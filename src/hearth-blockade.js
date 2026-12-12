@@ -420,6 +420,16 @@ function protectCordonHull(e,previousHull=e.health){
   if(!s.distress){s.distress='hit';save()}
  }
 }
+function lifeboatReceiver(){
+ return !!p.paleWatch?.receiver&&!!step()?.escapeFlight&&['rescue','academy'].includes(p.mission.escapeFlight?.phase);
+}
+function locateLifeboat(){
+ if(!lifeboatReceiver()||warp||transit||flight.sequence)return;
+ const boat=nearest(world.filter(e=>e.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)));
+ if(!boat){notify('Rescue cradle · No free lifeboat signal in range');return}
+ focusId=boat.id;
+ notify('Valve signal · '+boat.name+' · '+displayDistance(dist(flight.pos,boat.pos)),4000);
+}
 function rescueResoluteBoat(e){
  const s=p.mission?.escapeFlight,boat=s?.boats?.[e.boatIndex];
  if(!boat||e.dead||boat.aboard)return;
@@ -648,7 +658,8 @@ function escapeOrders(){
  if(phase==='launch')return ['Depart Hearth with Kade.','Head for the Juniper trade lane.'];
  if(phase==='siege')return ['Survive the naval cordon.','The Resolute is blocking the academy ring.'];
  if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
-  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.','Optional · tractor the drifting lifeboats within 1.5 km.'];
+  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.',lifeboatReceiver()?
+   'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.':'Optional · tractor the drifting lifeboats within 1.5 km.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
  if(phase==='academy')return ['Escape through the academy lane.','Dock with the marked ring. Ward and Kade will follow.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];

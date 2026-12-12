@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle]]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -63,6 +63,9 @@ const { values: opt } = parseArgs({ options: {
   'freight-desk': { type:'string' },
   'pale-relief': { type:'string' },
   'hearth-ledger': { type:'boolean',default:false },
+  'hearth-witness': { type:'string' },
+  'reoffer': { type:'boolean',default:false },
+  'tune-cradle': { type:'boolean',default:false },
   'pale-patrol': { type:'boolean',default:false },
   'pale-work': { type:'boolean',default:false },
   'pale-search': { type:'boolean',default:false },
@@ -87,7 +90,10 @@ if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol 
 if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
 if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Error('--pale-relief accepts wing or ahead');
 if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger'].filter(name=>opt[name]);
+if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))throw Error('--hearth-witness accepts buyer or ledger');
+if(opt.reoffer&&!opt['hearth-witness'])throw Error('--reoffer requires --hearth-witness');
+if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -138,6 +144,9 @@ const READS = Object.freeze({
      o.p.apronCall=!!p.departureInvited;
      o.p.apronCourse=!!p.departureCourse;
      o.p.apron=p.mission?.departure?.room;
+     o.p.reoffer=p.departureBookmark?.room;
+     o.p.evidence=p.havenStone?.evidence;
+     o.p.tuned=!!p.paleWatch?.receiver;
      if(p.mission?.sunwardFlight?.squadron){
        const wing=p.mission.sunwardFlight,d=p.mission.defense;
        o.p.relief={leg:wing.squadron.leg,phase:d?.phase,flag:d?.flagOnScene,bombers:d?.bombers,
@@ -391,6 +400,10 @@ async function main() {
     if(opt['hearth-ledger']&&(pilot.chapter!==3||pilot.rank<7||pilot.departureBookmark||
         pilot.mission&&!['ledger','offer'].includes(pilot.mission.departure?.room)))
       throw Error('Use a free rank seven pilot before the Hearth meeting, or a save at the casualty roll');
+    if(opt['hearth-witness']&&(pilot.chapter!==3||pilot.port!=='Manhattan'||pilot.havenStone||
+        !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
+      throw Error('Start at the private flight plan or after declining it');
+    if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
     if(opt['pale-patrol']&&(pilot.chapter!==3||pilot.rank!==6||pilot.system!=='California'||
         (pilot.mission?pilot.mission.def?.kind!=='Combat patrol':pilot.port!=='Willard Research Station')))
       throw Error('Start at Pale Reach at rank six or resume the local combat patrol');
@@ -404,6 +417,7 @@ async function main() {
   }
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
+  if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
   if(opt['pale-patrol']&&!saveJson)throw Error('Use --from with --pale-patrol');
   if(opt['pale-work']&&!saveJson)throw Error('Use --from with --pale-work');
   if(opt['pale-search']&&!saveJson)throw Error('Use --from with --pale-search');
@@ -475,6 +489,19 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['hearth-witness']&&s.mode==='station'&&s.p){
+      if(s.p.evidence){
+        const expected=opt['hearth-witness']==='buyer'?'ticket':'ladder';
+        if(opt['tune-cradle']&&!s.p.tuned)throw Error('Missing receiver tuning');
+        if(s.p.evidence!==expected||opt.reoffer&&!checkpointed.has('declined'))throw Error('Unexpected outcome of the meeting with Kez');
+        await checkpoint('stone-'+expected);await shot('stone-'+expected,s);
+        stopReason='Kez Marr · '+expected+' · Milo '+s.p.witness;break;
+      }
+      const key=s.p.reoffer?'declined':s.p.apron;
+      if(key&&!checkpointed.has(key)){
+        checkpointed.add(key);await checkpoint(key);await shot(key,s);
+      }
     }
     if(opt['hearth-ledger']&&s.p){
       if(s.p.apron==='offer'&&s.mode==='station'&&s.dom.tab==='departure'){

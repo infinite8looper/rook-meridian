@@ -36,6 +36,7 @@ function showBeckford(){
  const survivors=p.mission.escapeFlight?.boats?.filter(boat=>boat.aboard).length;
  if(survivors&&!p.resoluteBoatCrews){
   p.resoluteBoatCrews=survivors;log('Beckford infirmary · handed over '+survivors+' lifeboat crew'+(survivors===1?'':'s')+' from the Resolute.');
+  if(p.paleWatch?.receiver)log('To Jori Olt · They teach it on the Resolute too. There’s a whole table of people here who want to thank your sister.');
  }
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  mode='station';page='station';lastPortTab='beckford';const lines=beckfordLines(),i=p.mission.labLine||0,[speaker,line]=lines[i];
@@ -52,6 +53,7 @@ function beckfordControls(i,lines,speaker,line){
    (exam?button('Examine the stone','beckford:bench','smallBtn'):'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Beckford Research Station</span><h1>Collection laboratory</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+
    (close?'<strong class="hearth-inspection-readout">Kez Marr’s stone · Optical bench</strong>':'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>')+
+   (i===0&&p.resoluteBoatCrews&&p.paleWatch?.receiver?'<aside class="timing-strip">In the next room a sailor from the Resolute taps three times on his cup. I tap three times on the door.</aside>':'')+
    '<div class="actions beckford-controls">'+actions+'</div></section>';
 }
 function beckfordAction(key){

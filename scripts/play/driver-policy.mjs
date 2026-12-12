@@ -530,6 +530,15 @@ export async function dockedPolicy(ctx, s) {
     if(worn)return deskControl(ctx,s,worn.action,'lab');
     return;
   }
+  if(opt['hearth-witness']&&s.mode==='station'){
+    if(s.p.reoffer||s.p.apron==='reoffer')st.declinedPlan=true;
+    const sign=opt.reoffer&&!st.declinedPlan?'departure:later':'departure:join';
+    const mail=opt['tune-cradle']&&!s.p.tuned?['departure:tune','departure:message']:['departure:close'];
+    const choices=s.p.reoffer?['acceptstory','dock:dispatch']:
+      [...mail,sign,'departure:'+opt['hearth-witness'],'departure:leave','departure:review','departure:next','departure:open','dock:departure'];
+    const action=choices.find(key=>s.buttons.some(b=>b.action===key));
+    return deskControl(ctx,s,action,'witness');
+  }
   if(opt['hearth-ledger']&&s.mode==='station'){
     if(s.p.port!=='Manhattan')return deskControl(ctx,s,'launch','apron');
     const action=['departure:review','departure:next','departure:open','dock:departure','acceptstory'].find(key=>s.buttons.some(b=>b.action===key));

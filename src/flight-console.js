@@ -107,6 +107,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');
  if(page==='Nav'&&p.mission?.trial)controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
+ if(page==='Nav'&&lifeboatReceiver())controls+=button('Locate lifeboat','flightcmd:lifeboat','receiver-open');
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
 }
@@ -119,6 +120,7 @@ function setConsolePage(page){
 function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='trail')trailBorder();
+ else if(code==='lifeboat'&&lifeboatReceiver()){setConsolePage('close');locateLifeboat()}
  else if(code==='rear'){flight.rearLook=!flight.rearLook;setConsolePage('close');}
  else if(code==='pickcontact'){
   setConsolePage('close');resetFlightPointer();flight.pickingContact=true;
@@ -168,6 +170,7 @@ function updateFlightConsole(){
  const command=!page&&host.parentElement?.classList.contains('deck-center')?centerSensorCommand():'';
  if(command)signature+='/'+command;
  if(page==='Ship')signature+='/'+foldedFlightPanels();
+ if(page==='Nav'&&lifeboatReceiver())signature+='/lifeboat';
  if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');

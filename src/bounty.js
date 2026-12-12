@@ -266,7 +266,9 @@ function updateBounty(dt){
  }
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
- say(bountyRadio.painted,'Lane control',2);
+ const call=p.mission.def.patrolCall;
+ if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
+ else say(bountyRadio.painted,'Lane control',2);
  if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
  else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
  save();

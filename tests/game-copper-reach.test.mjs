@@ -519,6 +519,44 @@ test('the Hearth plan can be declined repeatedly while the pilot takes independe
  assert.ok(run("previousSave&&restored&&signed&&ashore&&room()==='witness'&&p.mission.step===0"));
 });
 
+test('Jori’s letter waits through Continue and a second offer keeps the tuning without paying the flight fee',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',
+   paleWatch:{rescue:'the lab',transfer:true}});spawnLocal();startMission('story',3);
+ const plan=()=>p.mission.departure,act=departureAction,credits=p.credits;
+ while(plan().line<departureDialogue(plan()).length-1)act('next');
+ act('review');act('message');act('tune');`);
+ assert.ok(run("!plan().message&&!p.paleWatch.receiver&&!ui.innerHTML.includes('Jori Olt')"));
+ run(`delete p.paleWatch.transfer;showDeparturePad();act('message');act('join');`);
+ assert.ok(run("plan().message&&ui.innerHTML.includes('wash')&&plan().room==='offer'"));
+ run(`act('close');p.paleWatch.ferry={early:true};act('message')`);
+ assert.ok(run("ui.innerHTML.includes('pie')"));
+ run(`act('close');p.paleWatch.ferry.early=false;act('message');
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.ok(run("ui.innerHTML.includes('turned our ferry back')&&plan().message"));
+ run(`act('tune');act('tune');act('later');act('next');act('next');startMission('story',3);act('next');act('review')`);
+ assert.ok(run("p.paleWatch.receiver&&ui.innerHTML.includes('cradle tuned')&&p.credits===credits&&p.log.filter(l=>l.includes('Tuned my rescue cradle')).length===1"));
+ run(`act('join');act('next');act('next');for(let i=0;i<4;i++)act('next')`);
+ assert.ok(run("ui.innerHTML.includes('Jori’s cuff')&&plan().room==='witness'"));
+});
+
+test('the rescue cradle picks a free drifting boat by key or by Nav and leaves the escape route intact',()=>{
+ const run=game(true);blockadePilot(run,'rescue');
+ run(`s.boats=[1250,320,680].map(z=>({pos:V.add(flight.pos,[0,0,z]),vel:[0,0,0]}));restoreResoluteBoats(s);
+ const goal=objectiveId;const selectBoat=()=>keyFlight('KeyN',{shiftKey:true});
+ selectBoat();`);
+ assert.ok(run("focusId===goal&&!consoleMarkup('Nav').includes('Locate lifeboat')"));
+ run('p.paleWatch={receiver:true};selectBoat()');
+ assert.ok(run("target().boatIndex===1&&consoleMarkup('Nav').includes('Locate lifeboat')&&escapeOrders()[1].includes('Shift + N')"));
+ run(`const consolePanel={dataset:{},isConnected:true},element=ui.querySelector;
+   ui.querySelector=sel=>sel==='.flight-console'?consolePanel:element(sel);
+   flight.consolePage='Nav';interact(target());consoleCommand('lifeboat')`);
+ assert.equal(run('consolePanel.dataset.open'),'false');
+ assert.ok(run("target().boatIndex===2&&objectiveId===goal&&world.find(e=>e.boatIndex===1).tractor"));
+ run("updateSalvageTractor(2);keyFlight('KeyN',{shiftKey:false})");
+ assert.ok(run("s.boats[1].aboard&&focusId===goal"));
+});
+
 function blockadePilot(run,phase){
  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.rank=7;p.havenStone={witness:'Kez Marr',evidence:'ticket'};p.system='New York';p.port=null;
  p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:1};spawnLocal();enterFlight();const s=escapeState();
@@ -766,12 +804,14 @@ test('Van Esch sights along the loupe and withdraws his measuring hand before Ro
 
 test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
  const run=game(true);blockadePilot(run,'dust');run(`escapeState().cue=2;escapeState().age=35;
- escapeState().boats=[{aboard:true}];p.port='Beckford Research Station';
+ escapeState().boats=[{aboard:true}];p.paleWatch={receiver:true};p.port='Beckford Research Station';
  const stuck=JSON.stringify(p);readStore=()=>JSON.parse(stuck);startPilot('classic');
  const lab=laneRoutePort('Beckford Research Station'),waiting=mode==='flight'&&flight.berthQueued&&nearBerthEntry(lab,flight.pos)&&escapeState().cue===2;
  radio=null;updateEscapeFlight(2);const departure=escapeState().cue===3&&p.mission.step===1;
  radio=null;updateEscapeFlight(23);if(mode==='approach')finishApproach();else dockAt(lab);`);
  assert.ok(run("waiting&&departure&&atBeckford()&&p.resoluteBoatCrews===1"));
+ run('showBeckford()');
+ assert.ok(run("ui.innerHTML.includes('taps three times')&&p.log.filter(l=>l.includes('To Jori Olt')).length===1"));
 });
 
 test('the Cresset run follows seven surveyed rings and restores an active approach through the dust',()=>{

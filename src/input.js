@@ -13,7 +13,7 @@ function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
+ switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':if(e.shiftKey&&lifeboatReceiver()){keys.delete('ShiftLeft');keys.delete('ShiftRight');locateLifeboat()}else missionTarget();break;case 'KeyT':case 'KeyR':
   if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Semicolon':case 'Quote':cycleTargetFitting(code==='Semicolon'?-1:1);break;

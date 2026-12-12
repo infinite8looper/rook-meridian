@@ -114,6 +114,19 @@ const apronShotDescription={
  'pad-standoff':'Rook kneels beside Kez while Kade faces the patrol officer.',
  'apron-aftermath':'Kade and Rook crouch beside the landing gear with the stone.'
 };
+function hasOltMail(s){
+ return s.room==='offer'&&p.paleWatch?.rescue&&!p.paleWatch.transfer&&!p.paleWatch.receiver;
+}
+function oltMessage(){
+ const ferry=p.paleWatch.ferry;
+ const place=!ferry?'Mina brought my cuff back from the wash.':ferry.early?
+  'Dad’s still got your plate on the table. Mina says I can have your pie.':
+  'They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.';
+ return '<span class="eyebrow">Personal mail / Jori Olt</span><h2>Three taps, then wait</h2>'+
+  '<p>'+place+'</p><p>I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.</p>'+
+  '<p>Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.</p>'+
+  '<aside class="timing-strip">Suit 16 · Valve telemetry<br>Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
+}
 function showDeparturePad(){
  if(!atDeparturePad())return;
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
@@ -130,6 +143,9 @@ function showDeparturePad(){
  let actions=button('Continue','departure:next','act primary');
  if((s.room==='ledger'||s.room==='reoffer')&&last)actions=button('Read Kade’s flight plan','departure:review','act primary');
  if(offer)actions=button('Sign the flight plan','departure:join','act primary')+button('Decline','departure:later');
+ const mail=hasOltMail(s);
+ if(mail)actions=s.message?button('Tune the rescue cradle','departure:tune','act primary')+button('Back to flight plan','departure:close'):
+   actions+button('Message from Jori Olt','departure:message');
  if(s.room==='decline'&&last)actions=button('Return to the concourse','departure:next','act primary');
  if(witness&&last&&!s.question)actions=button(departureTalk.ledgerQuestion[1],'departure:ledger')+button(departureTalk.buyerQuestion[1],'departure:buyer');
  if(officer&&last)actions=button('Stow the stone and return to the ship','departure:leave','act primary');
@@ -140,9 +156,12 @@ function showDeparturePad(){
  const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
  const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
  const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':
-  s.room==='ledger'&&s.line===1?paleWatchEvidence():'';
+  s.room==='ledger'&&s.line===1?paleWatchEvidence():
+  offer&&p.paleWatch?.receiver?'<aside class="timing-strip">Rescue cradle tuned · Shift + N or Controls → Nav to locate a lifeboat.</aside>':
+  witness&&s.line===4&&p.paleWatch?.rescue&&!p.paleWatch.transfer?
+   '<aside class="timing-strip">The stitches are as long as the ones in Jori’s cuff. Somebody had to do this in a hurry.</aside>':'';
  const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+details+slip+'<div class="actions">'+actions+'</div></section>';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+(mail&&s.message?oltMessage():details)+slip+'<div class="actions">'+actions+'</div></section>';
  ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
 }
 function departureAction(key){
@@ -150,6 +169,17 @@ function departureAction(key){
  if(key==='open'){showDeparturePad();return}
  if(lastPortTab!=='departure')return;
  const s=p.mission.departure,last=s.line===departureDialogue(s).length-1;
+ if(hasOltMail(s)){
+  if(s.message){
+   if(key!=='tune'&&key!=='close')return;
+   if(key==='tune'){
+    p.paleWatch.receiver=true;
+    log('Suit 16 · Tuned my rescue cradle to Jori’s valve signal. Shift + N or Controls → Nav to locate a lifeboat.');
+   }
+   delete s.message;showDeparturePad();return;
+  }
+  if(key==='message'){s.message=true;showDeparturePad();return}
+ }
  if(key==='next'&&s.room==='officer'&&[0,3].includes(s.line))sound('laser');
  if(key==='review'&&last&&['ledger','reoffer'].includes(s.room)){s.room='offer';s.line=0}
  else if(key==='join'&&s.room==='offer'){
