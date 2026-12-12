@@ -195,6 +195,8 @@ function yardLines(room){
  if(room==='offer')return ['bowl','brass','law','glove','name','fired','ask','answer','choice',p.yardPromise||'warn',p.yardPromise==='roll'?'rollReply':'warnReply','offer','toast'];
  return [...(p.mission?.spireRecalled||[]),'academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
 }
+const nightGatePass={type:'artifact',id:'onda-pass',name:'Onda’s night gate pass'};
+const gatePassFace=back=>back?['Six pencil marks · the last one apart','Read the clock stamp']:['Quiet Landing · last exit 06:12','Turn the pass over'];
 function showYardRoom(){
  const room=yardRoom();if(!room)return;
  const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i],d=yardRooms[room];
@@ -204,11 +206,26 @@ function showYardRoom(){
  if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
  if(room==='hold'&&chartedBrassSpire())actions+=button('Look out over the freight quay','dock:spireWindow-quay','act');
+ if(key==='fired'){
+  const [label,turn]=gatePassFace(p.yardPassBack);
+  recordObservation('artifact',nightGatePass.id,nightGatePass.name,'Onda · Slate Landing noodle counter');
+  showPortDialogue('yard',d,yardTalk[key],act(turn,'turn')+actions,0,undefined,
+    {entry:nightGatePass,label,heading:p.yardPassBack?Math.PI+.08:.08});
+  return;
+ }
  showPortDialogue('yard',d,yardTalk[key],actions);
 }
 function yardRoomAction(action){
  const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;
  const m=p.mission,keys=yardLines(room),i=m?.yardLine??p.yardBookmark??0,key=keys[i];
+ if(key==='fired'&&action==='turn'){
+  p.yardPassBack=!p.yardPassBack;
+  if(p.yardPassBack)p.ondaMarks=true;
+  const [label,turn]=gatePassFace(p.yardPassBack);
+  turnFieldObject(p.yardPassBack,label,'yard:turn',turn);
+  save();return;
+ }
+ if(key==='fired'&&action==='next'){delete p.yardPassBack;releaseDocket()}
  if(key==='offer'||key==='returnOffer'){
   if(action==='later'){p.yardDeferred=true;p.yardBookmark=0;log('Slate Landing · Onda will hold the night watch open. Return to the noodle counter when ready.');AudioDeck.stopVoice();stationPage('concourse');save();return}
   if(action==='sign'&&!m)startMission('story',7,{signed:true});return;

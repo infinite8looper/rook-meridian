@@ -206,6 +206,14 @@ function frameFieldObject(entry,heading,zoom){
 function frameDocket(reverse){
  frameFieldObject(blueDocket,reverse?Math.PI+.08:.08,1);
 }
+function turnFieldObject(reverse,caption,action,actionLabel){
+ setModelSpin(false);
+ const heading=reverse?Math.PI+.08:.08;
+ if(counter.view)counter.view.turn={from:counter.heading,tilt:counter.tilt,delta:normAngle(heading-counter.heading),time:0};
+ const label=ui.querySelector('.vlabel'),control=ui.querySelector('[data-action="'+action+'"]');
+ if(label)label.textContent=caption;
+ if(control)control.textContent=actionLabel;
+}
 function releaseDocket(){
  if(tableViewer){Object.assign(counter,tableViewer);tableViewer=null}
 }
@@ -273,13 +281,8 @@ function expeditionRoomAction(action){
   if(action==='turn'){
    m.docketBack=!m.docketBack;
    if(m.docketBack)p.vossStamps=true;
-   setModelSpin(false);
-   const heading=m.docketBack?Math.PI+.08:.08;
-   if(counter.view)counter.view.turn={from:counter.heading,tilt:counter.tilt,delta:normAngle(heading-counter.heading),time:0};
    const [caption,actionLabel]=docketFace(m.docketBack);
-   const label=ui.querySelector('.vlabel'),control=ui.querySelector('[data-action="expedition:turn"]');
-   if(label)label.textContent=caption;
-   if(control)control.textContent=actionLabel;
+   turnFieldObject(m.docketBack,caption,'expedition:turn',actionLabel);
    save();return;
   }
   if(action==='next')delete m.docketBack;

@@ -3582,6 +3582,88 @@
     }
     return m;
   }
+  // Quiet Landing. The outer edge, brass eye and its bore share one set of
+  // rays so the opening stays clear on both faces, even in the Canvas view.
+  function nightGatePass(){
+    const m=mesh(),rand=grow(612),ink='#223736',rust='#9e3926',jade='#15544e',stock='#e0c496';
+    const outline=[];
+    for(const [x,y,start] of [[2.07,1.16,0],[-2.07,1.16,1],[-2.07,-1.16,2],[2.07,-1.16,3]]){
+      for(let j=0;j<=6;j++){
+        const a=(start+j/6)*TAU/4;
+        outline.push([x+.13*Math.cos(a),y+.13*Math.sin(a)]);
+      }
+    }
+    const eye=[1.86,.94],rays=[];
+    for(const [i,a] of outline.entries()){
+      const b=outline[(i+1)%outline.length],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.056);
+      for(let j=0;j<n;j++){
+        const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;
+        rays.push({x,y,dir:unit([x-eye[0],y-eye[1],0])});
+      }
+    }
+    const contour=(r,z)=>rays.map(({x,y,dir})=>r?[eye[0]+r*dir[0],eye[1]+r*dir[1],z]:[x,y,z]);
+    join(m,contour(0,-.026),contour(0,.026),'#765838');
+    recess(m,contour(.097,-.041),contour(.097,.041),'#593a23');
+    for(const side of [-1,1]){
+      const band=(a,b,col)=>{
+        for(let i=0;i<a.length;i++){
+          const j=(i+1)%a.length;
+          quad(m,a[i],a[j],b[j],b[i],col,.12,[0,0,-side*3]);
+        }
+      };
+      const at=(r,z)=>contour(r,side*z);
+      band(at(0,.026),at(.212,.026),side>0?stock:'#cfb78d');
+      band(at(.212,.026),at(.177,.029),'#906541');
+      band(at(.177,.029),at(.16,.05),'#8c5926');
+      band(at(.16,.05),at(.117,.055),'#e7b461');
+      band(at(.117,.055),at(.097,.041),'#ffdd98');
+    }
+    // Coordinates read from left to right on each side of the badge.
+    const print=(x,y,w,h,c=ink,s=1,z=.031)=>{
+      const a=-s*x,b=s*z;
+      quad(m,[a-w/2,y-h/2,b],[a+w/2,y-h/2,b],[a+w/2,y+h/2,b],[a-w/2,y+h/2,b],c,.15,[0,0,0]);
+    };
+    const glyph={
+      O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17],D:[30,17,17,17,17,17,30],
+      A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],T:[31,4,4,4,4,4,4],
+      0:[14,17,19,21,25,17,14],6:[14,16,16,30,17,17,14],1:[4,12,4,4,4,4,14],
+      2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0]
+    };
+    const stamp=(word,x,y,k,c)=>{
+      for(const [i,ch] of [...word].entries()){
+        const drift=(rand()-.5)*k*.32;
+        for(const [r,bits] of glyph[ch].entries())for(let j=0;j<5;j++)
+          if(bits&(16>>j))print(x+(6*i+j)*k,y-r*k+drift,k*.99,k*1.02,shade(c,.87+.24*rand()),1,.041);
+      }
+    };
+    print(.31,.94,3.52,.45,jade);
+    for(let i=0;i<26;i++)print(-1.29+.054*i,.94,.031,.21,'#acc3a1',1,.038);
+    for(const x of [.87,1.48])print(x,.94,.51,.13,'#ffce83',1,.038);
+    stamp('ONDA',-1.38,.49,.095,ink);
+    for(let j=0;j<38;j++)print(1.08+.024*j,.19,.006+.016*rand(),.52);
+    for(const y of [-.27,-.38,-.94])print(0,y,4.06,.014,jade);
+    print(-.94,-.665,.016,.56);
+    print(.5,-.665,.016,.56);
+    stamp('OUT',-1.85,-.51,.049,rust);
+    stamp('06:12',-.77,-.5,.043,rust);
+    for(let j=0;j<17;j++)print(.67+j*.074,-.67,.033,.034,'#846a50');
+    for(let i=0;i<40;i++)print(-1.98+i*.101,-1.095,.027,i%5?.052:.132);
+    // Sumi's looping ink, six separate strokes of graphite and an erasure.
+    for(const y of [-.85,-.35,.15,.65])print(-.26,y,3.52,.012,'#957c59',-1);
+    print(-1.69,-.1,.024,2.05,rust,-1);
+    const pen=(p,q,col,r=.015)=>tube(m,[...p,-.04],[...q,-.04],r,r*.87,col,6);
+    const hand=[[-.76,.81],[-.89,.95],[-1.22,.99],[-1.45,.89],[-1.18,.79],[-.93,.68],[-1.22,.59],[-1.45,.68],[-.82,.74],[-.61,.88],[-.68,.67],[-.39,.87],[-.47,.66],[-.24,.69],[.02,.96],[-.12,.65],[.27,.92],[.11,.67],[.46,.72],[1.19,.79]];
+    for(let i=1;i<hand.length;i++)pen(hand[i-1],hand[i],'#223753');
+    for(let i=0;i<31;i++){
+      const x=-1.57+2.65*rand(),y=-.82+.28*rand();
+      pen([x,y],[x+.06+rand()*.12,y+.03*rand()],'#b59e78',.005);
+    }
+    for(const x of [-1.32,-1.11,-.87,-.66,-.44,.25]){
+      pen([x,-.37+.05*rand()],[x+.065+.07*rand(),.07+.09*rand()],'#3e3b36',.021);
+    }
+    pen([-.01,-.08],[.026,.097],'#978161',.006);
+    return m;
+  }
   function vossDocket(tallied=false){
     const m=mesh(),rand=grow(4716),ink='#142d44',paper='#87c1d8',chalk='#def1ed';
     const burn=Array.from({length:33},(_,i)=>{
@@ -8379,6 +8461,7 @@
   }
   globalThis.Landmarks=Object.freeze({
     payTokens:()=>cache.payTokens??=payTokens(),
+    nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),

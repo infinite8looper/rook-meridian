@@ -362,18 +362,23 @@ class SpaceRenderer{
      result=col*occlusion*(.38+.58*max(0.,dot(metalN,key))+.31*grain+.072*lathe);
      result=mix(result,vec3(.13,.24,.18),tarnish*(.5+.7*grain));
      result+=sqrt(col)*(vec3(1.,.79,.45)*warm+vec3(.5,.8,1.25)*cold+vec3(.26,.32,.39)*edge);
-   }else if(mode==33){
+   }else if(mode==33||mode==36){
      // Paper fibres and the crease in a folded field copy stay fixed to the sheet.
      vec2 page=loc.xy;
      float fold=page.x+.018*sin(4.*page.y);
      float fibre=sin(181.*page.y+1.4*sin(53.*page.x))+sin(167.*page.x+sin(71.*page.y));
-     float crease=.11*sin(54.*fold)*exp(-abs(fold)*17.);
+     float crease=(mode==33?.11:.035)*sin(54.*fold)*exp(-abs(fold)*17.);
      vec2 cell=floor(page*vec2(142.,207.));
      float fleck=fract(52.982*fract(dot(cell,vec2(.06711,.00584))));
      float edge=min(2.2-abs(page.x),1.29-abs(page.y));
      float scorch=1.-smoothstep(.68,.98,length(page-vec2(-2.2,1.29))+.036*fleck);
      float diffuse=.75+.24*abs(dot(nn,view))+.035*page.y+.012*fibre+crease+.105*(fleck-.5);
-     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-.53*scorch;
+     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-(mode==33?.53*scorch:0.);
+     if(mode==36){
+      float eye=length(page-vec2(1.86,.94));
+      diffuse*=1.-.17*exp(-abs(eye-.22)*40.)-.085*smoothstep(1.93,2.2,abs(page.x));
+      if(eye<.18)diffuse+=.33*pow(abs(dot(nn,normalize(view+vec3(-.7,.6,.45)))),12.);
+     }
      result=col*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
    }else if(mode==32){
      vec3 incident=vec3(10./255.);

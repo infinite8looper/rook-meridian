@@ -921,6 +921,8 @@ export async function dockedPolicy(ctx, s) {
   }
   if(opt['night-watch']&&s.mode==='station'){
     const has=k=>s.buttons.some(b=>b.action==='yard:'+k);
+    const turn=s.buttons.find(b=>b.action==='yard:turn');
+    if(turn&&turn.label==='Turn the pass over')return deskControl(ctx,s,'yard:turn','night watch');
     const action=s.dom.tab!=='yard'?'dock:yard':has('warn')?'yard:'+opt['night-watch']:
       has('sign')?(opt.reoffer&&!s.p.slate.deferred?'yard:later':'yard:sign'):'yard:next';
     return deskControl(ctx,s,action,'night watch');
