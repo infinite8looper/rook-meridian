@@ -1208,7 +1208,7 @@ export async function dockedPolicy(ctx, s) {
     if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('The shallow crossing'))?.action);
     const card='surveyhandoff:'+opt['tide-board'];
     if(s.buttons.some(b=>b.action===card))return press(card);
-    const rows=[...s.dom.text.matchAll(/West ([\d.]+) m · East ([\d.]+) m/g)];
+    const rows=[...s.dom.text.matchAll(/\d\d:\d\d\s+([\d.]+) m\s+([\d.]+) m/g)];
     const i=rows.findIndex((row,n)=>Number(row[1])>=2.4&&Number(rows[n+1]?.[2])>=2.4);
     if(i<0)throw Error('No school ferry crossing clears both ramps on the printed strip');
     return press('surveyhandoff:sail'+i);

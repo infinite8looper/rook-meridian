@@ -17,6 +17,12 @@ button:is(.act,.menubtn).primary:hover:enabled{color:#211407;background:linear-g
 .listitem.selected,.catalogItem.active{color:#ffdcad;background:linear-gradient(90deg,#9a652d45,#382f2250);box-shadow:inset 3px 0 var(--navigation);border-color:#ffbc7345}
 .equiprow,.tr{border-color:#91bfca24}.equiprow b{color:#e1eff0}.equiprow>span{color:#bdd1d8;font-variant-numeric:tabular-nums}
 .faction-register{max-width:64rem}
+.ferry-strip{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}
+.ferry-strip th,.ferry-strip td{padding:4px 2px;border-bottom:1px solid var(--line)}
+.ferry-strip thead{color:var(--navigation)}
+.ferry-strip td:last-child,.ferry-strip th:last-child{text-align:right}
+.ferry-strip td span{display:block;width:90%;padding-bottom:4px;background:linear-gradient(90deg,transparent 79%,var(--navigation) 79% 81%,transparent 81%) bottom/100% 5px no-repeat,linear-gradient(90deg,var(--signal) var(--depth),var(--line) var(--depth)) bottom/100% 2px no-repeat}
+.ferry-strip tr:has(button:is(:hover,:focus-visible)){background:#9ee9e20f}
 .faction-row{border-top:1px solid var(--line);background:linear-gradient(105deg,#192d36ab,#09171f80)}
 .faction-row summary{display:grid;grid-template-columns:.8rem minmax(7rem,1fr) 8rem minmax(5rem,1fr);align-items:center;gap:.6rem;padding:.9rem;cursor:pointer}
 .faction-row summary:before{content:"▸";color:var(--signal)}

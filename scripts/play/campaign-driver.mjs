@@ -1473,7 +1473,7 @@ async function main() {
       await checkpoint('patrol-paid');await shot('patrol-paid',s);
       stopReason='Rank '+s.p.rank+' after patrol · '+s.p.credits+' cr';break;
     }
-    if(opt['pale-work']&&s.towing&&!checkpointed.has('recorder-tow')){
+    if((opt['pale-work']||opt['tide-board'])&&s.towing&&!checkpointed.has('recorder-tow')){
       checkpointed.add('recorder-tow');await shot('recorder-tow',s);
     }
     if(opt['pale-work']&&s.mode==='station'&&!s.m&&s.p?.rank>=7){

@@ -23,6 +23,7 @@ for(const card of ['boat','kade'])test('Azure school ferry · compare both ramps
  const sample=key=>{const e=world.find(x=>x.surveySite===key);flight.pos=e.pos.slice();focusId=e.id;scanTarget();updateFieldSurvey(5)};
  const choose=k=>doAction('surveyhandoff:'+k);`);
  assert.equal(run('job.title'),'The shallow crossing');
+ assert.ok(run("!job.steps[0].radio&&job.steps[1].text.includes('out of sync')&&job.steps.slice(1,4).every(st=>st.radio==='Lane control — '+surveyRadio[st.phase])"));
  assert.ok(run("exits.size===3&&!contractRestriction(job)&&other===jobs().slice(1).map(j=>j.title).join()&&!note().includes('school ferry')"));
  run(`doAction('job:0');finishApproach();sample('standard');sample('east');resume();sample('west');
  const bad=p.mission.fieldSurvey.faulty;

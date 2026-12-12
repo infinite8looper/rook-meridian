@@ -434,9 +434,11 @@ function tideBoardJob(){
   const height=()=>Math.max(12,27-4*Math.abs(i-peak-.5)+Math.floor(rand()*3)-1);
   return {time:'0'+(start+Math.floor(i/3))+':'+['00','20','40'][i%3],west:height(),east:height()};
  });
- const steps=fieldSurveySteps(false).map(({kind,phase,text})=>({kind,phase,text,system:p.system}));
+ const steps=fieldSurveySteps(false).map(step=>({...step,system:p.system}));
+ // The regular introduction is about two transports disputing a berth.
+ delete steps[0].radio;
  steps[0].text='Scan the time standard above the ferry channel.';
- steps[1].text='Scan both repeaters to find which tide board is losing time.';
+ steps[1].text='Scan both repeaters to find which tide board is out of sync.';
  steps.push({kind:'dock',fieldHandoff:true,system:p.system,targetName:p.port,text:'Take the recorder to Azure Coast. Find a crossing for the school ferry at Dispatch.'});
  return {title:'The shallow crossing',kind:'Survey',employer:portOwner(p.port),system:p.system,
   rankRequired:13,reward:7200,tideBoard,fieldSeed,steps,
@@ -450,10 +452,12 @@ function tideBoardDesk(m){
   button('Send it to Kade · '+num(m.def.reward)+' cr','surveyhandoff:kade','act primary')+
   button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div></article>';
  const hint=s.missed==null?'':rows[s.missed].west<24?'The west ramp is too shallow at departure.':'Check the east ramp twenty minutes later. The boat would ground on arrival.';
+ const depth=n=>'<td><span style="--depth:'+(100*n/30)+'%">'+(n/10).toFixed(1)+' m</span></td>';
  return header+'<p>Corrected strip from the '+s.faulty+' recorder. The ferry needs at least 2.4 m at both ramps. Leave west and land east 20 minutes later. Which departure clears both?</p>'+
   (hint?'<p role="status">'+hint+'</p>':'')+
-  rows.map((row,i)=>'<div class="equiprow"><b>'+row.time+'</b><span>West '+(row.west/10).toFixed(1)+' m · East '+(row.east/10).toFixed(1)+' m</span>'+
-    (i===rows.length-1?'End of strip':button('Sail '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</div>').join('')+'</article>';
+  '<table class="ferry-strip" aria-label="Ramp depths"><thead><tr><th>Time</th><th>West</th><th>East</th><th>Departure</th></tr></thead><tbody>'+
+  rows.map((row,i)=>'<tr><th scope="row">'+row.time+'</th>'+depth(row.west)+depth(row.east)+'<td>'+
+    (i===rows.length-1?'End of strip':button('Sail '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</td></tr>').join('')+'</tbody></table></article>';
 }
 function tideBoardHandoff(m,key){
  if(p.tideBook)return;
