@@ -85,6 +85,10 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['eisenmark-ring']){
+    if(!s.p.inbound?.deployed)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['veil-fleet']){
     const r=s.p.veil;
     if(!r?.formed||r.waiting)return input.hold([],f.keys);
@@ -840,7 +844,7 @@ async function navigate(ctx, s) {
   }
   let desired = 'goto';
   if(ctx.opt['cedar-feeds']&&contact.kind==='station'&&s.p.channel.phase==='berth')desired='dock';
-  if(ctx.opt['azure-crossing']&&contact.kind==='planet')desired='dock';
+  if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring'])&&contact.kind==='planet')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;

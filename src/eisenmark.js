@@ -54,6 +54,20 @@ function placeEisenmarkFields(){
   hazardZones.push({kind:'dust',name,pos,axes,cos:Math.cos(angle),sin:Math.sin(angle),color:'#564c43',r:Math.max(...axes),visibility:19000});
  }
 }
+// The receiving desk numbers the entire survey. A missing endpoint
+// must not renumber the next line. Keep gridIndex local for routing.
+function numberEisenmarkLine(chart,entry){
+ let first=1;
+ for(const line of eisenmarkLanes){
+  if(line===chart)break;
+  first+=line.rings.length;
+ }
+ for(const id of entry.gridRings){
+  const relay=getE(id);
+  relay.eisenmarkRing=first+relay.gridIndex;
+  relay.name=relay.name.split(' · ')[0]+' · relay '+relay.eisenmarkRing;
+ }
+}
 function eisenmarkInboundRelay(){return gridRing(['New Berlin → Brandenburg Border Station',3])}
 
 // Mission Ten places the naval inspection wall on station five seconds after

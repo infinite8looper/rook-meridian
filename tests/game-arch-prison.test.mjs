@@ -224,7 +224,7 @@ test('Hasumi waits through a declined offer, independent port visits and a secon
  run("act('turn');reload()");
  assert.match(run('ui.innerHTML'),/Sunday calls[\s\S]*Read the address/);
  assert.equal(run("kesselCurrent('map')"),'address');
- assert.match(run("kesselLog()"),/Kade kept the other copy[\s\S]*House no.[\s\S]*Sunday calls/);
+ assert.match(run("kesselLog()"),/Kade kept the other copy[\s\S]*Collect in person[\s\S]*Sunday calls/);
  run("readTo('collar');act('next')");assert.equal(run('expeditionLeg()'),'kesselDepart');assert.equal(run('!!p.kesselAtTable'),false);
  assert.equal(run('p.mission.addressBack'),undefined);
 });

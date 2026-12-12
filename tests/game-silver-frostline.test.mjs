@@ -405,6 +405,10 @@ test('Eisenmark has eight surveyed lines, a separate landing ring and a safe ent
  assert.equal(run("world.filter(e=>e.kind==='lane').length"),66);
  assert.equal(run("new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size"),8);
  assert.equal(run("ring.pos.join()"),'31815,0,22613');
+ assert.ok(run(`world.filter(e=>e.kind==='lane').map(e=>e.eisenmarkRing).sort((a,b)=>a-b).every((n,i)=>n===i+1)`));
+ assert.match(run("ring.name"),/ · relay 50$/);
+ assert.match(run("gridRing(['New Berlin → gate:Frankfurt',0]).name"),/ · relay 40$/);
+ assert.match(run("gridRing(['New Berlin → gate:Frankfurt',6]).name"),/ · relay 46$/);
  assert.equal(run("berthFrame(capital).mouth.join()"),'51956,0,9796');
  assert.ok(run("capital.r===58000&&laneRoutePort('Kiln Moon').uninhabited&&environmentAt([0,0,0]).stellarDamage>0&&!environmentAt(flight.pos).stellarDamage"));
  run("delete p.eisenmarkSurvey;p.loc={pos:[200,50,-800]};p.port=null;spawnLocal(true)");
@@ -420,6 +424,7 @@ test('Eisenmark gives a solo inbound pilot a timed receiving window and a repeat
  run("updateKesselFlight(.2);const watch=expeditionShips().filter(e=>e.eisenmarkWatch);");
  assert.ok(run("watch.length===9&&watch.filter(e=>e.gunboat).length===6&&watch.every(e=>!isHostile(e)&&!isFriendly(e))"));
  assert.ok(run("kesselObjective()===relay&&coupledExit(relay,[0,0,1]).gridIndex===0"));
+ assert.ok(run("eisenmarkOrders(expeditionState())[0].includes('relay '+relay.eisenmarkRing+' ')"));
  run("boardExpeditionLane(relay)");assert.ok(run("watch.every(e=>!e.pendingLane&&!e.npcLane)"));
  run("updateKesselFlight(40);const elapsed=expeditionState().eisenmarkApproach.elapsed;save();spawnLocal(true);enterFlight()");
  assert.ok(run("expeditionState().eisenmarkApproach.elapsed===elapsed&&expeditionState().heard.includes('house')&&expeditionShips().length===9"));

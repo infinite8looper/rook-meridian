@@ -226,7 +226,7 @@ function eisenmarkSlip(copy,back){
   '<span>BRASS SPIRE &nbsp; / &nbsp; NIGHT DESK</span><strong>Sunday calls</strong>'+
   '<div class="ring-tally">III &nbsp; III &nbsp; III &nbsp; III &nbsp; III</div><small>Last call &nbsp; / &nbsp; connected</small>':
   '<span>EISENMARK &nbsp; / &nbsp; LOWER MARKET</span><strong>Bellfoundry Row</strong>'+
-  '<div>Upstairs &nbsp; · &nbsp; over the scales</div><small>House no.</small>'+six;
+  '<div>Upstairs &nbsp; · &nbsp; over the scales</div><small>Collect in person</small>'+six;
  return '<article class="eisenmark-slip'+(copy?' carbon':'')+(back?' reverse':'')+'">'+face+
   '<i>'+(copy?'N. K. &nbsp; / &nbsp; 02':'H. &nbsp; / &nbsp; 01')+'</i></article>';
 }
