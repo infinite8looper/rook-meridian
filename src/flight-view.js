@@ -566,6 +566,9 @@ function renderFlightFrame(dt){
  }
  const film=activeSphereFilm();if(film){if(ui.dataset.sphereFilm!=='true')ui.dataset.sphereFilm='true';renderSphereFilm(film);return}
  const broadcast=!!flightBroadcastName();
+ // The regular HUD tick can lag a cut by 150 ms. Release or remount
+ // the live console in the same frame as the glass and camera change.
+ if((ui.dataset.broadcast==='true')!==broadcast)updateHUD();
  renderWorld(flightCamera(dt),broadcast);
  if(broadcast||exteriorPassage)resizeOverlay();else overlayFlight();
 }

@@ -39,3 +39,16 @@ test('cruiser lock and running lamps remain inside the relief hull envelope',()=
  assert.ok(run("portLights.every(light=>vertices.some(v=>dist(v,light.pos)<.025))"));
  assert.ok(run("vertices.some(v=>v[2]>2.03&&Math.abs(v[0])<.14)"));
 });
+
+test('broadcast cuts switch the cockpit panels on the rendering frame without waiting for the HUD timer',()=>{
+ const {run}=game();
+ run(`let camera='',ticks=0;const cuts=[];
+ flightBroadcastName=()=>camera;
+ ui.dataset.broadcast='false';
+ updateHUD=()=>{ticks++;ui.dataset.broadcast=String(!!camera)};
+ flightCamera=()=>renderer.cam;renderWorld=(_,exterior)=>cuts.push(ui.dataset.broadcast===String(exterior));
+ resizeOverlay=()=>{};overlayFlight=()=>{};
+ renderFlightFrame(0);camera='Greyfin';renderFlightFrame(.01);renderFlightFrame(.01);camera='';renderFlightFrame(.01)`);
+ assert.equal(run('ticks'),2);
+ assert.ok(run('cuts.length===4&&cuts.every(Boolean)'));
+});
