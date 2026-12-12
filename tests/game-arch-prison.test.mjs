@@ -105,6 +105,29 @@ test('yard mines, surviving battleships, and Anja’s rearguard survive a flight
  assert.equal(run("kesselRoomLines('deck').includes('remaining')"),true);
 });
 
+test('the print room separates missing harbour pilots from the next watch across reload',()=>{
+ for(const count of [0,1,2,5]){
+  const run=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'Frankfurt',port:'Bruchsal Base',forgeSurvey:true});
+   p.mission={source:'story',index:9,step:9,n:0,system:p.system,kesselRevision:2,kesselLine:'manifest',
+    kesselLost:['assault2','reserve1',...Array.from({length:${count}},(_,i)=>'press'+i)]};
+   const spoken=[];AudioDeck.speak=(text,actor)=>spoken.push(text);
+   spawnLocal();stationPage('kessel');
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
+  assert.equal(run('amberWatch().missing.length'),count);
+  assert.equal(run('amberWatch().answering.length'),5-count);
+  assert.match(run('ui.innerHTML'),count?/No reply from/:/All five answered/);
+  assert.ok(run("pressFlightNames.every(name=>ui.innerHTML.includes(name))&&ui.innerHTML.includes('Riveter')"));
+  assert.ok(run("!spoken.some(line=>line.includes('Four of us'))"));
+  run("kesselRoomAction('next')");
+  assert.match(run('p.log[0]'),count?/tug to search/:/tug to the lift/);
+  assert.equal(run('p.mission.kesselLine'),'plot');
+  run("for(let i=0;i<10&&p.mission.step===9;i++)kesselRoomAction('next')");
+  assert.ok(run("p.kesselPlans==='Rook'&&p.mission.step===10"));
+ }
+});
+
 test('Emil writes his answer without speaking, and remembers the boundary on a later visit',()=>{
  for(const decision of ['yes','stop']){
   const run=game();run(`mountViewer=()=>{};p=newPilot('classic');

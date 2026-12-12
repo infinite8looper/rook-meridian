@@ -1067,6 +1067,8 @@ export async function dockedPolicy(ctx, s) {
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['pump-keeper']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
+  if(opt['print-room']&&s.mode==='station')
+    return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
   if(opt.vahls&&s.mode==='station'&&s.p.stall){
     const act=s.p.stall.key==='read'?(opt.vahls==='ask'?'yes':'stop'):'next';
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:'+act:'dock:kessel','The scales');

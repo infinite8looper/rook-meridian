@@ -253,11 +253,38 @@ function showEmilReply(tab,room,returning){
  showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
  ui.classList.add('weighing-slate');
 }
+// The harbour interceptors (press0…4) and the compositors who leave with
+// Riveter (rebel0…4) are separate watches. A missing hull is no death notice.
+function amberWatch(){
+ const lost=p.mission.kesselLost||[],missing=[],answering=[];
+ for(let i=0;i<5;i++)(lost.includes('press'+i)?missing:answering).push(i+1);
+ return {missing,answering};
+}
+function showPrintManifest(){
+ const {missing,answering}=amberWatch();
+ const names=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>Press '+(i+1)+'</b></li>').join('');
+ const status=missing.length?'No reply from '+missing.join(', ')+'. Send the tug to the last suit signals.':
+  'All five answered. Release the tug to the freight lift.';
+ const note=missing.length?'Leave the space for the return time blank. The families get the first sheets off this press.':
+  'Five pencil ticks in the margin. Someone has drawn a little house around each one.';
+ AudioDeck.stopVoice();mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.shop.art);
+ ui.className='hearth-meeting address-reading';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Amber Rest · Print room</span><h1>Change of watch</h1></div>'+
+  button('Flight menu','pause','smallBtn')+'</header>'+
+  '<article class="eisenmark-slip press-sheet"><span>Harbour patrol &nbsp; / &nbsp; 5 interceptors</span>'+
+  '<div>Answering &nbsp; '+(answering.join(' · ')||'None')+'</div><div class="tug-order">'+status+'</div>'+
+  '<strong>Yard flight</strong><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
+  '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+
+  '</p><div class="actions">'+button(missing.length?'Pass the search order to the tug':'Send the tug to the lift','kessel:next','act primary')+'</div></section>';
+ ensurePadFocus();save();
+}
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
+ if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
  if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
   p.kesselAddress??=p.mission.addressCopied?'copy':'original';
   mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
@@ -291,6 +318,11 @@ function kesselRoomAction(action){
  if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
  if(key==='slate')p.vahlSlateRead=true;
+ if(key==='manifest'&&chartedForge()){
+  const {missing}=amberWatch();
+  log(missing.length?'Amber Rest · Sent the tug to search for harbour interceptor'+(missing.length===1?' ':'s ')+missing.join(', ')+'. No word yet.':
+   'Amber Rest · Five harbour interceptors answered. Sent the tug to the lift.');
+ }
  if(key==='address')delete m.addressBack;
  if(key==='carbon'){p.kesselPlans='Rook';log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.')}
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
