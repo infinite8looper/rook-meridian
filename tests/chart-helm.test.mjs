@@ -101,3 +101,38 @@ test('a stale berth, revoked clearance or a new job cannot revive a personal doc
  run("p.rep[portOwner(port)]=-100;restoreChartHelm(request)");
  assert.ok(run('!dockingAllowed(port)&&!flight.auto'));
 });
+
+for(const [name,label] of [['Fort Bush','dock'],['gate:California','jump']]){
+ test('the local chart can finish a trade lane course with a '+label+' request after Continue',()=>{
+  const {run}=game();
+  run(`const destination=()=>laneRoutePort('${name}');focusId=destination().id;
+   openPage('map');doAction('navlevel:local');doAction('navcontact:'+focusId);`);
+  assert.ok(run(`ui.innerHTML.includes('Best path + ${label}')`));
+  run(`doAction('lanedock:'+destination().id);
+   const expected=flight.localCourse?.itinerary.length;
+   save();startPilot('free');`);
+  assert.ok(run("expected>0&&flight.localCourse?.requestDock&&getE(flight.auto)?.kind==='lane'"));
+  run(`let rides=0;
+   while(flight.localCourse&&rides<8){
+    const entry=getE(flight.auto);
+    flight.pos=entry.pos.slice();transitStart(entry);
+    if(!transit?.lane)throw Error('Expected trade lane');
+    updateTransit(.3);save();startPilot('free');
+    if(!flight.localCourse?.requestDock||!transit?.lane)throw Error('Lost requested arrival');
+    for(let i=0;i<1500&&transit;i++)updateTransit(.1);
+    rides++;
+   }`);
+  assert.ok(run("rides>0&&rides<8&&!flight.localCourse&&getE(flight.auto)===destination()&&flight.autoMode==='dock'"));
+ });
+}
+
+test('the optional docking order respects manual flight, ordinary Best Path and active jobs',()=>{
+ const {run}=game();
+ run(`const destination=laneRoutePort('Fort Bush');plotLocalCourse(destination,true);
+  manualFlight();save();startPilot('free');const port=laneRoutePort('Fort Bush')`);
+ assert.ok(run('!flight.localCourse&&!flight.auto'));
+ run("flight.pos=V.add(navigationPoint(port),[0,0,750]);plotLocalCourse(port)");
+ assert.ok(run("flight.autoMode==='goto'&&getE(flight.auto)===port"));
+ run("manualFlight();p.mission={source:'job'}");
+ assert.ok(run('!plotLocalCourse(port,true)&&!flight.auto'));
+});

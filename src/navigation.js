@@ -912,9 +912,15 @@ function updateFormationLane(dt){
 }
 
 
-function plotLocalCourse(destination){
+function canRouteToBerth(e){
+ return !p.port&&!p.mission&&(p.slot==='free'||p.chapter>=13)&&e&&!e.dead&&!e.mission&&
+  ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
+  (e.destination?!concordGateRestriction(e):dockingAllowed(e));
+}
+function plotLocalCourse(destination,requestDock=false){
  if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
- flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[]};return advanceLocalCourse();
+ if(requestDock&&!canRouteToBerth(destination))return false;
+ flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[],requestDock};return advanceLocalCourse();
 }
 function plottedLaneExit(entry){
  const course=flight.localCourse;
@@ -925,6 +931,13 @@ function advanceLocalCourse(){
  const course=flight.localCourse;if(!course)return false;const destination=getE(course.destination);
  if(!destination){flight.localCourse=null;flight.auto=null;flight.autoMode=null;notify('Local course ended · destination unavailable');return false;}
  const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},{pos:navigationPoint(destination)},true),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.exits=plan.exits;course.nextLane=entry?.id||null;
+ if(!entry&&course.requestDock){
+  // Hand off to the normal docking controller. Do not retain a standing
+  // request after refusal, manual cancellation or a change of system.
+  flight.localCourse=null;flight.auto=null;flight.autoMode=null;
+  if(!canRouteToBerth(destination)){notify('Best path ended · check destination clearance');return false}
+  maneuver('dock',destination);return true;
+ }
  maneuver(entry?'dock':'goto',entry||destination,true);notify('Best path · '+destination.name+(entry?' · '+plan.entries.length+' lane '+(plan.entries.length===1?'leg':'legs'):''));return true;
 }
 

@@ -74,6 +74,7 @@ function restoreChartHelm(s){
   const used=ids(c.used),itinerary=ids(c.itinerary);
   const exits=Array.isArray(c.exits)?ids(c.exits):undefined;
   flight.localCourse={destination:destination.id,used,itinerary,exits,nextLane:entry?.id??null};
+  if(c.requestDock===true&&canRouteToBerth(destination))flight.localCourse.requestDock=true;
   replan=itinerary.length!==c.itinerary.length||!!(exits&&exits.length!==itinerary.length)||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
  }else if(s.ride||s.ring||!directChartOrder(destination,s.mode))return;
  if(replan&&!transit)advanceLocalCourse();

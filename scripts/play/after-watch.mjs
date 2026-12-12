@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 export const name='after-watch';
 export default async function afterWatch(play){
  const route=process.env.WATCH_ROUTE||'civil';
+ const lanes=process.env.WATCH_LANES==='1';
  assert.ok(['civil','service','free'].includes(route));
  const {pilot}=JSON.parse(await readFile(process.env.WATCH_PILOT,'utf8'));
  assert.ok(pilot.slot==='classic'&&pilot.chapter===13&&pilot.pardonGranted&&!pilot.mission);
@@ -35,7 +36,19 @@ export default async function afterWatch(play){
    const [system,goal,gate,arrival]=await read('[p.system,target()?.name,target()?.destination,copyStops[secondCopyPage().stop][0]]');
    assert.equal(system===arrival?goal:gate,system===arrival?port:arrival,'Unexpected course to '+goal);
    play.note('Requesting clearance for '+goal);
-   await play.tap('F3');await play.wait(650);
+   if(lanes){
+    const id=await read('target().id');
+    await play.tap('KeyM');await play.waitFor("page==='map'");
+    await click('navlevel:local');
+    if(!await read(`!!ui.querySelector('[data-action="lanedock:${id}"]')`)){
+     if(!await read("document.querySelector('#chartDirectory').open"))await play.clickSelector('#chartDirectory summary');
+     await click('navcontact:'+id);
+    }
+    await play.shot(port+'-chart-'+leg);
+    await click('lanedock:'+id);
+    await play.waitFor("mode==='flight'");
+   }else await play.tap('F3');
+   await play.wait(650);
    await play.shot(port+'-departure-'+leg);
    if(port==='Willard Research Station'&&!leg){
     await click('console:Helm');await click('console:Nav');await click('console:Larch');

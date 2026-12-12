@@ -92,7 +92,8 @@ function surveyedCourseRecord(course,destination){
 }
 function surveyedCourseLegs(course){
  const keys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
- return {used:keys(course.used),itinerary:keys(course.itinerary),...(course.exits?{exits:keys(course.exits)}:{})};
+ return {used:keys(course.used),itinerary:keys(course.itinerary),...(course.exits?{exits:keys(course.exits)}:{}),
+  ...(course.requestDock?{requestDock:true}:{})};
 }
 function resumeSurveyedCourse(course,entry){
  // The cross-sector helm restores the exact active leg after regional traffic is populated.
@@ -101,6 +102,7 @@ function resumeSurveyedCourse(course,entry){
  if(!destination)return;
  const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
  flight.localCourse={destination:destination.id,used:ids(course.used),itinerary:ids(course.itinerary),exits:Array.isArray(course.exits)?ids(course.exits):undefined,nextLane:entry?.id??null};
+ if(course.requestDock===true&&canRouteToBerth(destination))flight.localCourse.requestDock=true;
  if(entry)focusId=entry.id;
  else if(!transit)advanceLocalCourse();
 }
