@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -62,6 +62,7 @@ const { values: opt } = parseArgs({ options: {
   'scan-iona': { type:'boolean',default:false },
   'freight-desk': { type:'string' },
   'pale-relief': { type:'string' },
+  'pale-search': { type:'boolean',default:false },
   'watch-copy': { type:'string' },
   'until-pale-diversion': { type:'boolean',default:false },
   'challenge-patrol': { type:'boolean',default:false },
@@ -83,7 +84,7 @@ if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol 
 if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
 if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Error('--pale-relief accepts wing or ahead');
 if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -129,6 +130,7 @@ const READS = Object.freeze({
      o.p.reply=p.striderReply;
      o.p.rescue=p.researchRescue;
      o.p.watch=p.paleWatch?.copy;
+     o.p.suit=p.paleWatch?.rescue;
      if(p.mission?.sunwardFlight?.squadron){
        const wing=p.mission.sunwardFlight,d=p.mission.defense;
        o.p.relief={leg:wing.squadron.leg,phase:d?.phase,flag:d?.flagOnScene,bombers:d?.bombers,
@@ -157,6 +159,7 @@ const READS = Object.freeze({
        local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
+     o.towing=!!ob?.physicalPod&&!!ob.tractor;
      const keep=new Set([o.f.focus,o.f.objective,o.f.route]);
      const marked=seen.filter(e=>!isHostile(e)&&keep.has(e.id)).map(view);
      const others=seen.filter(e=>!isHostile(e)&&!keep.has(e.id)&&(e.mission||['station','planet','gate','lane','hole','escort','traffic','wreck','beacon','salvage','waypoint'].includes(e.kind))).map(view).sort((a,b)=>a.d-b.d).slice(0,40);
@@ -378,9 +381,13 @@ async function main() {
       if(pilot.system!=='California'||!active&&!returning)throw Error('Start at the relief diversion, in battle or returning to Pale Reach');
       if(returning&&opt['watch-copy']&&!pilot.paleWatch)throw Error('Restore an earlier report to record this watch');
     }
+    if(opt['pale-search']&&(!pilot.paleWatch||pilot.paleWatch.rescue||pilot.chapter!==3||
+        (pilot.mission?!pilot.mission.def?.paleSearch:pilot.port!=='Willard Research Station')))
+      throw Error('Start at Pale Reach after the report or resume A borrowed suit');
     saveJson = JSON.stringify(pilot);
   }
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
+  if(opt['pale-search']&&!saveJson)throw Error('Use --from with --pale-search');
   if(opt['pale-relief']&&!saveJson)throw Error('Use --from with --pale-relief');
   if(opt['weather-run']&&!saveJson)throw Error('Use --from with --weather-run');
   const game = await openGame(gpu, url, saveJson);
@@ -449,6 +456,17 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['pale-search']&&s.p){
+      if(s.p.suit&&s.mode==='station'&&!s.m){
+        await checkpoint('infirmary');await shot('pale-infirmary',s);
+        stopReason='Suit 16 · survivor from '+s.p.suit+' delivered · '+s.p.credits+' cr';break;
+      }
+      const key=s.towing?'tow':s.m?.readings&&'bearing-'+s.m.readings;
+      if(key&&!checkpointed.has(key)){
+        checkpointed.add(key);await shot(key,s);
+        if(!s.towing)await checkpoint(key);
+      }
     }
     if(opt['pale-relief']&&s.p?.rescue&&s.mode==='station'){
       if(s.p.port!=='Willard Research Station')throw Error('Wrong repair berth');

@@ -151,10 +151,13 @@ function updateFieldSurvey(dt){
  const pending=world.filter(q=>surveySamples[st.phase].includes(q.surveySite)&&!s.readings[q.surveySite]);
  if(pending.length){focusId=objectiveId=nearest(pending).id;save()}
  else{
-  if(st.phase==='bearings'){s.fix=surveyFix(s);log('Three-bearing intersection plotted in the navigation computer.')}
+  if(st.phase==='bearings'){s.fix=surveyFix(s);if(m.def.paleSearch)m.casePod=s.fix.slice();log('Three-bearing intersection plotted in the navigation computer.')}
   progressStage();
  }
- notify(key==='source'&&surveyPost()&&!surveyPost().lost?'Archive recovered · Nav → Field receiver to send the forecast ahead.':receipt,6000);
+ if(m.def.paleSearch){
+  const signal=['Suit 16 · Oxygen valve cycling.','Suit 16 · Manual signal. Three taps, a pause, three taps.','Fix confirmed · One heartbeat. Tractor the pod.'][Object.keys(s.readings).length-1];
+  log(signal);notify(signal,6000);
+ }else notify(key==='source'&&surveyPost()&&!surveyPost().lost?'Archive recovered · Nav → Field receiver to send the forecast ahead.':receipt,6000);
 }
 function recoverSurveyRecorder(e){
  const m=p.mission;
@@ -206,21 +209,21 @@ function damageSurveyHardware(e,damage){
 
 function surveyPlot(key){
  if(mode!=='flight'||p.mission?.system!==p.system)return;
- const e=world.find(q=>!q.dead&&(q.surveySite===key||key==='source'&&q.surveyFix||key==='recorder'&&q.surveyRecorder));
+ const e=world.find(q=>!q.dead&&(q.surveySite===key||key==='source'&&q.surveyFix||key==='recorder'&&q.surveyRecorder||key==='pod'&&q.physicalPod));
  if(e)maneuver('goto',e);
 }
 function surveyReceiverHTML(){
  const s=p.mission.fieldSurvey,st=step();
  const sites=surveySamples[st.phase]||[];
- const live=st.phase==='recover'?['recorder']:sites;
+ const live=st.livePod?['pod']:st.phase==='recover'?['recorder']:sites;
  const keys=[...new Set([...live,...Object.keys(s.readings)])];
  const rows=keys.map(key=>{
   const enabled=live.includes(key)&&p.system===p.mission.system;
-  const name=key==='source'&&!s.acquired?'Carrier intersection':surveyNames[key];
+  const name=key==='pod'?st.targetName:key==='source'&&!s.acquired?'Carrier intersection':surveyNames[key];
   const label=enabled?button(name,'surveyplot:'+key,'receiver-site','Go To '+name):'<span>'+esc(name)+'</span>';
-  return '<div class="receiver-row">'+label+'<span>'+esc(s.readings[key]||(key==='recorder'?'1 cargo unit':'Awaiting reading'))+'</span></div>';
+  return '<div class="receiver-row">'+label+'<span>'+esc(s.readings[key]||(key==='pod'?'One heartbeat':key==='recorder'?'1 cargo unit':'Awaiting reading'))+'</span></div>';
  }).join('');
- const action=p.system!==p.mission.system?consoleControl('Select route gate','KeyN'):st.phase==='isolate'?consoleControl('Release selected recorder','KeyE'):st.phase==='recover'?consoleControl('Tractor recorder','tractorone'):
+ const action=p.system!==p.mission.system?consoleControl('Select route gate','KeyN'):st.livePod?consoleControl('Tractor pod','tractorone'):st.phase==='isolate'?consoleControl('Release selected recorder','KeyE'):st.phase==='recover'?consoleControl('Tractor recorder','tractorone'):
   st.kind==='dock'?consoleControl('Select return berth','KeyN'):consoleControl('Scan selected site','KeyO');
  const post=postControls();
  const archive=post&&st.fieldHandoff?'<details class="post-readings"><summary>Recorded bearings and pressure archive</summary>'+rows+'</details>':rows;
@@ -234,7 +237,7 @@ function surveyReceiverStatus(){
  if(sample&&sample.id===e?.id)return Math.min(99,Math.floor(100*sample.time/surveySeconds))+'% integrated';
  if(p.mission.system!==p.system)return 'Return to '+DisplayNames.text(p.mission.system);
  if(step()?.kind==='dock')return 'Ready to deliver';
- if(e?.surveySite||e?.surveyFix||e?.surveyRecorder)return e.name+' · '+displayDistance(dist(e.pos,flight.pos));
+ if(e?.surveySite||e?.surveyFix||e?.surveyRecorder||e?.physicalPod)return e.name+' · '+displayDistance(dist(e.pos,flight.pos));
  return 'Select a site';
 }
 
@@ -242,6 +245,7 @@ function updateSurveyReceiver(host){
  host.querySelector('[data-sample-state]').textContent=surveyReceiverStatus();
  const control=host.querySelector('.receiver-action button'),e=target();
  if(control.dataset.action==='flightcmd:KeyN')return;
+ if(step()?.livePod){control.disabled=!e?.physicalPod||!!e.tractor||!inTractorRange(e);return}
  const recovery=step()?.phase==='recover';
  control.disabled=recovery?(!e?.surveyRecorder||dist(e.pos,flight.pos)>fieldRange(e)):
   (!surveySamples[step()?.phase]?.includes(e?.surveySite)||dist(e.pos,flight.pos)>surveyReach||flight.surveySample?.id===e.id);
@@ -250,10 +254,12 @@ function updateSurveyReceiver(host){
 function surveyDeskReady(){
  const m=p.mission,st=step();
  if(!st?.fieldHandoff||!m?.fieldSurvey||p.system!==m.system||p.port!==st.targetName)return false;
+ if(m.def.paleSearch)return !!m.fieldSurvey.survivor;
  return m.def.kind==='Survey'?m.fieldSurvey.recorder:!!m.fieldSurvey.readings.source;
 }
 function surveyDeskBody(){
  const m=p.mission,s=m.fieldSurvey,clock=m.def.kind==='Survey';
+ if(m.def.paleSearch)return paleSearchDesk();
  if(m.def.berthInquiry)return berthInquiryDesk(s);
  const entries=Object.entries(s.readings).map(([key,value])=>'<div class="equiprow"><b>'+esc(surveyNames[key])+'</b><span>'+esc(value)+'</span></div>').join('');
  const question=clock?'Who signed the two clearances?':'Who is waiting for the mailboat?';
@@ -265,6 +271,7 @@ function surveyDeskBody(){
 function surveyHandoff(action){
  if(mode!=='station'||lastPortTab!=='dispatch'||!surveyDeskReady())return;
  const m=p.mission,clock=m.def.kind==='Survey';
+ if(m.def.paleSearch)return paleSearchHandoff(action);
  if(m.def.berthInquiry&&action!=='ask'){
   if(action!=='deliver')return reopenTugEntry(m.fieldSurvey,action);
   if(!m.fieldSurvey.reopened||p.fennClaim?.inquiry)return;
@@ -294,5 +301,48 @@ function surveyHandoff(action){
 function surveyReceiptBody(){
  const receipt=p.lastFieldReport;
  if(!receipt||receipt.port!==p.port||receipt.system!==p.system)return '';
- return '<article class="leftcard"><span class="eyebrow">Last field report · '+num(receipt.reward)+' cr paid</span><h2>'+esc(receipt.title)+'</h2><p>Lane control · “'+esc(receipt.line)+'”</p></article>';
+ return '<article class="leftcard"><span class="eyebrow">Last field report · '+num(receipt.reward)+' cr paid</span><h2>'+esc(receipt.title)+'</h2><p>'+esc(receipt.speaker||'Lane control')+' · “'+esc(receipt.line)+'”</p></article>';
+}
+
+// The extra pulse belongs to a person, not to the ship on the watch sheet.
+// One suit and two names came out of the same shift change.
+function paleSearchJob(){
+ if(!atPaleWatch()||p.paleWatch.rescue||p.mission)return null;
+ const {hulls,copy}=p.paleWatch;
+ const missing=['guard','cruiser1','cruiser2'].find(role=>hulls[role]===0);
+ const origin=({guard:'Bellwether',cruiser1:'Downriver',cruiser2:'Mercer'})[missing]||'the lab';
+ const clue=copy==='yard'?'The freight crew found a pulse under the yard carrier.':
+  copy==='control'?'Control marked a fourth pulse on my copy of the register.':'The rescue desk has one pulse it can’t account for.';
+ const steps=[
+  {kind:'fieldSurvey',phase:'bearings',text:'Scan three listening posts to locate the suit transmitter.'},
+  {kind:'salvage',livePod:true,count:1,targetName:'Escape pod · Suit 16',text:'Tractor the escape pod at the three-bearing fix.'},
+  {kind:'dock',fieldHandoff:true,targetName:p.port,text:'Bring the survivor to Pale Reach. Check the suit tag at Dispatch.'}
+ ].map(st=>({...st,system:p.system}));
+ return {title:'A borrowed suit',kind:'Recon sweep',employer:portOwner(p.port),system:p.system,
+  rankRequired:6,reward:4600,paleSearch:origin,fieldSeed:'Pale Reach/suit/'+p.hullRegistry,steps,
+  brief:clue+' Suit 16 came off '+origin+'. The woman it belongs to is standing here beside me. Take bearings, bring the pod in on the rescue cradle and find out whose family we should call.'};
+}
+function paleSearchDesk(){
+ const {fieldSurvey:s,def}=p.mission;
+ return '<article class="leftcard section"><span class="eyebrow">Pale Reach / Infirmary</span><h2>A borrowed suit</h2>'+
+  '<p>The medic rolls the stretcher through the double doors. The woman at the desk is picking stitches out of the collar.</p>'+
+  '<div class="equiprow"><b>Suit 16 · '+esc(def.paleSearch)+'</b><span>Issued to Mina Olt</span></div>'+
+  (s.checkedTag?'<p>Under Mina’s tape there’s a brass disc on a thread. “Jori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.”</p>':
+   '<p>The clerk has a notice ready to send to Mina’s family. She asks me for a knife.</p>')+
+  (s.badName?'<p role="status">Mina holds out her hand for the knife. “That’s my name you’re about to send. Look underneath.”</p>':'')+
+  '<div class="actions">'+(s.checkedTag?button('Report Jori safe · '+num(def.reward)+' cr','surveyhandoff:jori','act primary'):
+   button('Cut the stitches','surveyhandoff:tag')+button('File the printed name','surveyhandoff:mina'))+'</div></article>';
+}
+function paleSearchHandoff(action){
+ const {fieldSurvey:s,def}=p.mission;
+ if(action==='jori'&&s.checkedTag&&!p.paleWatch.rescue){
+  p.paleWatch.rescue=def.paleSearch;
+  p.lastFieldReport={system:p.system,port:p.port,title:def.title,reward:def.reward,speaker:'Mina Olt, on the family line',
+   line:'Dad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.'};
+  log('Pale Reach · Jori Olt came home in his sister’s suit. Mina made the call herself.');
+  progressStage();return;
+ }
+ if(s.checkedTag||!['tag','mina'].includes(action))return;
+ s.badName=action==='mina';s.checkedTag=action==='tag';
+ save();stationPage('dispatch');
 }

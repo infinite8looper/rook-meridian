@@ -247,7 +247,7 @@ function paleWatchRows(){
   const hull=hulls[role];
   return '<div><span>'+name+'</span>'+(hull?'<b>'+num(hull)+'%</b>':'<strong>Search open</strong>')+'</div>';
  });
- return '<div class="pale-roll">'+rows.join('')+'</div><p>Balance paid · '+num(balance)+' cr'+
+ return '<div class="pale-roll">'+rows.join('')+'</div>'+paleInfirmaryNote()+'<p>Balance paid · '+num(balance)+' cr'+
   (deduction?' &nbsp; / &nbsp; Rescue fund · '+num(deduction)+' cr':'')+'</p>';
 }
 function paleWatchNote(){
@@ -276,8 +276,13 @@ function keepPaleCopy(key){
  log('Pale Reach · '+(key==='control'?'I signed the watch register.':'The yard has the carbon copy.'));
  save();stationPage('paleWatch');
 }
+function paleInfirmaryNote(){
+ if(!p.paleWatch?.rescue)return '';
+ if(p.paleWatch.transfer)return '<p>Suit 16 · The local medics took the survivor off my hands. I never learned the name under the tape.</p>';
+ return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Mina took the first watch.</p>';
+}
 function paleWatchLog(){
- if(!p.paleWatch?.copy)return '';
+ if(!p.paleWatch?.copy)return p.paleWatch?.rescue?'<details class="section"><summary>Pale Reach · Suit 16</summary>'+paleInfirmaryNote()+'</details>':'';
  return '<details class="section"><summary>Pale Reach · Relief register</summary><p>'+paleWatchNote()+'</p>'+paleWatchRows()+'</details>';
 }
 function paleWatchEvidence(){

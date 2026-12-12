@@ -127,7 +127,11 @@ function collectAshbyPod(pod,elapsed){
     if(!finishPodRecovery())return;
   }
   delete p.mission.podTow;
-  pod.dead=true;p.mission.prisoner=true;flight.auto=null;sound('tractor');progressStage();
+  if(p.mission.def?.paleSearch){
+    p.mission.fieldSurvey.survivor=true;
+    log('Rescue cradle · Suit 16 aboard. One heartbeat. The left cuff has been let out by hand.');
+  }else p.mission.prisoner=true;
+  pod.dead=true;flight.auto=null;sound('tractor');progressStage();
 }
 // Sweep in the pod's frame. The projected beam can reach it partway through
 // a step. It then travels in a straight line until pickup or the end of the step.

@@ -477,6 +477,14 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['pale-search']&&s.mode==='station'){
+    if(s.m&&s.m.kind!=='dock')return deskControl(ctx,s,'launch','suit');
+    if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','suit');
+    const action=s.m?s.buttons.find(b=>['surveyhandoff:tag','surveyhandoff:jori'].includes(b.action)):
+      s.buttons.find(b=>b.offer?.includes('A borrowed suit'));
+    if(!action)throw Error('Missing rescue assignment or infirmary record');
+    return deskControl(ctx,s,action.action,'suit');
+  }
   if(opt['pale-relief']&&s.page==='contacts'){
     const selected=s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true');
     if(!selected)return deskControl(ctx,s,'contactband:Solars','lab');
