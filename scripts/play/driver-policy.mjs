@@ -210,7 +210,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   if(ctx.opt['hearth-ledger']&&!s.p.apronCourse)return;
-  const errand=!s.m&&(ctx.opt['hearth-ledger']&&s.p.apronCourse||ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade);
+  const errand=!s.m&&(ctx.opt['hearth-ledger']&&s.p.apronCourse||ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade||ctx.opt['voss-visit']&&s.p?.quillRoute);
   if((errand||crossing||ctx.opt['copper-table']&&s.m?.kind==='dock')&&address!=null){
     if(f.localCourse){st.chartLeg=s.p.system;return}
     if(st.chartLeg!==s.p.system){
@@ -625,6 +625,19 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['voss-visit']){
+    const visit=action=>deskControl(ctx,s,action,'university');
+    if(s.page==='map')return visit(localPlotAction(ctx,s));
+    if(s.mode==='station'){
+      if(s.p.port!=='Cambridge')return visit('launch');
+      if(s.dom.tab!=='expedition')return visit('dock:bar');
+      const has=key=>s.buttons.some(b=>b.action==='expedition:'+key);
+      const branch=opt['voss-visit'];
+      if(has('join'))return visit('expedition:'+(branch==='later'?'later':'join'));
+      if(has('paper'))return visit('expedition:'+branch);
+      return visit('expedition:next');
+    }
+  }
   if(opt['dead-letters']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'letters');
     if(s.m)return press('launch');
