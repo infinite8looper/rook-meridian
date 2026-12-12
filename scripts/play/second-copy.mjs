@@ -27,7 +27,7 @@ async function reviewPage(){
  const ordered=Object.keys(descriptions).filter(name=>shots.has(name)).map(name=>[name,shots.get(name)]);
  const links=ordered.map(([name])=>'<a href="#'+name+'">'+descriptions[name]+'</a>').join('');
  const sections=ordered.map(([name,frames])=>'<section id="'+name+'"><h2>'+descriptions[name]+'</h2><div>'+
-  frames.map(({width,file})=>'<figure><figcaption>'+(width===1366?'Both carriers arrived · Service route':'Larch lost · Civilian route')+
+  frames.map(({width,file})=>'<figure><figcaption>'+(width===1366?'Sable Passage · Both ships arrived · Service route':'Sable Passage · Larch lost · Civilian route')+
    '</figcaption><a href="'+file+'"><img loading="lazy" alt="'+descriptions[name]+' at '+width+' pixels" src="'+file+'"></a></figure>').join('')+
   '</div><a href="#top">All scenes ↑</a></section>').join('');
  await writeFile(path.join(out,'index.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,6 +71,15 @@ try{
     await tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    }else await tab.clickAt(...point);
+   if(action==='dock:bar'){
+    await tab.waitFor("mode==='station'&&lastPortTab==='bar'&&document.querySelector('.green-copy')!==null",5000);
+    await ev(`(async()=>{
+     const urls=[...getComputedStyle(backdrop).backgroundImage.matchAll(/url[(]"([^"]+)"[)]/g)];
+     await Promise.all(urls.map(([,url])=>{const image=new Image();image.src=url;return image.decode()}));
+     await document.fonts.ready;
+     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    })()`);
+   }
    history.push([action,await ev('[p?.port,p?.secondCopy?.step,lastPortTab]')]);
   }
   const snapshot=async name=>{
@@ -128,6 +137,9 @@ try{
   const visit=async(system,port)=>{
    if(fly&&port!=='Manhattan')await travel(system,port);
    else await ev(`p.system='${system}';p.port='${port}';spawnLocal();stationPage('concourse');save()`);
+   // The station becomes interactive before the physical docking fade has
+   // lifted. Wait for the real compositor instead of saving a dark frame.
+   await tab.waitFor("!document.getElementById('transitionCover')||Number(getComputedStyle(document.getElementById('transitionCover')).opacity)===0",5000);
    await click('dock:bar');
   };
   const send=async id=>{

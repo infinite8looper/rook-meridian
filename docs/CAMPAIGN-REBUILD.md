@@ -27,6 +27,28 @@ The implementation needs stable character and scene identifiers, separate campai
 
 Acceptance requires watching and playing these interactions in sequence, checking motivation and continuity as well as technical triggers. These are requirements for the rebuild, not features already present in the current script.
 
+## What follows the pilot across chapters
+
+Use the footage studies below to judge how long a question stays open, where the pilot can act on it and how the next quiet scene changes its meaning. This is a test plan for Rook’s own story. A variable in a save establishes where to look. It cannot tell us whether the turn felt earned. For each pair of runs, keep the preceding pilot, time spent off duty, losses, next encounter and what each character could reasonably know. Capture the first moment the player can perceive the difference.
+
+| Chapter | Dramatic purpose | What to compare on two pilots |
+| --- | --- | --- |
+| 1 · Foundry | Make the stranger flying beside Rook someone he feels responsible for. | [Read the loss orders](../src/foundry-patrol.js) after bringing everyone in and after sending only a stern fix. Ask Iona about the Wren on one run and challenge Ward about the crew on the other. Look for the same concern in Ward’s next briefing. |
+| 2 · Ashby | Turn a paid arrest into a question about who can be trusted with a witness. | [Ask about the faces or the windows](../src/ashby-briefing.js). Listen for Kade protecting a family or checking missing camera footage. Check that the conversation still makes sense after a long spell of independent work. |
+| 3 · Pale Reach | Let the cost of a bad manifest land on a person the player knows. | [Escort Iona](../src/barrera-convoy.js) in both histories. Compare her first command with Alder waiting for a reply. At the freight desk compare a signed scan with a personal statement. Remember which evidence left the room. |
+| 4 · Leaving Hearth | Test the cost of taking someone into confidence when Rook himself is wanted. | [Tell Tobin the name or stay quiet](../src/wayfarer.js). Check the kettle, who is expected at the table and the pilot’s handwritten reaction in the news archive. Repeat with Beckford’s ledger aboard and check which fact takes precedence in the news archive. |
+| 5 · Looking for Quill | Make an absent scientist a lead the player can follow. | [Ask Voss about the paper or the pilot](../src/quill-expedition.js). Compare the first outbound call after the interview and again after a checkpoint reload. Check that the call arrives before the discovery it explains. |
+| 6 · Hollis | Let an audience turn a private bargain into public pressure. | [Ask about the watch or fare](../src/wager-race.js). Lose a start and return to the grid. Listen for the witnesses while racing and for the earlier question in the private conversation after winning. |
+| 7 · Krell | Ask what the people who sheltered the fugitives put at risk. | [Revisit the workshop, relay and archive](../src/krell-refuge.js). Change the promise made on leaving Tobin’s shop this chapter and the question about the crew. Try the relay and archive in opposite orders. Check that the message has actually arrived before it is played. |
+| 8 · The Glass Heron | Give a yard worker leverage over the plan and a stake in the extraction. | [Promise a roll call or warning](../src/shipyard-raid.js). Leave the table and return. Check the order given on approach and who is missing at the bench after shift. |
+| 9 · The Arch | Decide which part of a death to carry home. | [Describe the door or the question about Onda’s father](../src/arch-sortie.js). Attend the wake with Sumi on one run. Skip it on the other. Note which account can reach the next briefing. |
+| 10 · Forge Vale | Put a human cost on the official tally. | [Hear von Kessel out or stop the reading](../src/directorate-extraction.js). Compare a crossing with Anja present and one without her. Check the report against actual losses, including surviving ships. |
+| 11 · Night Ferry | Make a rescue depend on ordinary people inside the prison. | [Ask about the ticket or the aunt](../src/presidential-rescue.js). Listen for Strider remembering Rook’s earlier answer about duty. At the report, check the laundry or letters against the conversation on departure. |
+| 12 · The cell | Make custody of the discovery matter from the dangerous pickup to the quiet examination. | [Track the cradle and handover](../src/choir-lair.js). Lose the recovery flight once. Verify who holds the cell on retry, at receiving and on Senet’s pad. Compare the recording and the print. |
+| 13 · Homecoming | Give Rook a choice about his obligations after the public pardon. | Keep Orrel’s number or leave it with the barman. [Follow Tes’s letter](../src/second-copy.js) through the civilian and service routes. Read the private copy and the public correction on separate saves. Check the chapter one and three losses independently. |
+
+Before planning the later expansion, mark which relationships end with a promise outstanding, which information is public and which is private. For example, a future freight clerk may know that six accounts reopened only on the filed route. Neither the public report nor a sealed family copy gives that clerk permission to name Iona. A new pilot without this history needs another way to learn about the yard.
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.
@@ -44,12 +66,24 @@ Start in Hearth’s arrivals bar with a pardoned campaign pilot who has a record
 
 Run `node --test tests/second-copy.test.mjs tests/hearth-homecoming.test.mjs` for state and choice coverage. With a fresh compiled build, run `node scripts/play/second-copy.mjs --build /path/to/build` for the desktop and phone-size browser checks. The default review sets docked locations to test reading, actions and Continue. Add `--fly` to stage only the starting pilot, equipment and berth. Plot each address, launch and give F3 orders through Chrome. Simulation time advances between orders. Judge pacing in a separate normal-speed run.
 
+### Who knows what about the Larch
+
+Use this sheet when adding encounters. Keep a separate column for what someone could know in the room. Rehearse the two versions with the relevant save open. A performer should be able to explain why a particular word, gesture or silence belongs to that history.
+
+| Person | What drives them | What a later scene can draw on |
+| --- | --- | --- |
+| Iona | At nineteen she released a tow on one green light. Her brother swam the line across. She now checks both ends and still keeps his bulbs. | Only pilots who asked her about the Wren have heard that story from her. Her first command matters because Alder has known her as an engineer for eleven years. After the loss in Sable Passage, keep her words in records made before the loss. |
+| Tes | A bill or a packet of effects has brought her sister’s name back to the counter. She wants the crew’s paper without putting the family on the public wire. | She can hear from Rook and operate her own yard switch. The two receipts, or their absence, belong to Rook. The family can settle privately even when the office never issues a public correction. |
+| Alder | He hired Iona to count washers. Calling her captain costs him an old habit. He knows who actually made port. | In the surviving crew’s account the title matters. In the other account he remembers what she could hear in a crate. He can take the tow in her absence. The loss of a ship alone leaves the fate of any missing crew unresolved. |
+| Kade | She needs evidence of when a record was altered. She also honors a crew’s words in their own right. | A signed cargo scan supports the numerical comparison. A personal statement supports a remembered phrase. An absent statement supplies neither. |
+| Orrel | He has left a channel open for Rook after their official work is over. | The service inquiry gives him a hull name. He can trace the permit and hold a bill. He never receives a list of family members. The civilian path gives him no role in the settlement. |
+
 ### A name can move to a new boat
 
 The Larch can break apart during the first escort. Iona is then an engineer on the Alder. When she later takes command, the yard has given a different carrier the same call sign. Check the following chain against a pilot who brought all three freighters home.
 
 1. On the Foundry run, scan either drifting half of a lost trailer within 700 m of the hull. Select the other beacon on sensors and repeat. Each fix belongs to its own wreck. A retry that restores the ship discards its fixes. Continue preserves an unfinished search.
-2. Read back the search order at the pad. No fix, one fix and two fixes give the launch different bearings. Rook’s log keeps the order as it was when he landed, even if he visits the wreck again. The dispatcher’s response is written. There is no simulated rescue launch yet.
+2. Read back the search order at the pad. Compare the last known position, a single beacon and the drift line from two beacons. Rook’s log keeps the order as it was when he landed, even if he visits the wreck again. The dispatcher’s response is written. There is no simulated rescue launch yet.
 3. If the first Larch was lost, look for Iona’s transfer to S42 in the Copper Reach briefing, over the ship and at Pale Reach. F17 stays on the original wreck. If both hulls were lost, the inquiry must still distinguish the two losses. The replacement record never appears simply because a different trailer was lost.
 4. After the pardon, try both registrations at Pale Reach. Compare the correct permit to the cargo totals and continue to Foundry. The old record cannot open the crew drawer.
 
