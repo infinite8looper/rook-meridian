@@ -498,7 +498,9 @@ function archCasualty(e){
  if(!['onda','kade','hasumi'].includes(role)){
   if(s.silverFlight?.battle&&!e.expeditionFoe)s.silverFlight.battle.losses++;
   if(role==='relief0'){m.expeditionCalls=(m.expeditionCalls||[]).filter(k=>archTalk[k]?.[0]!=='Aki Noda');queueExpedition('missing')}
-  (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true;
+  (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];
+  if(s.silverFlight?.battle&&!e.expeditionFoe)copySilverRoll(s);
+  selectExpedition();save();return true;
  }
  const anchor=s.checkpoint||archStart();world=world.filter(q=>!q.expeditionRole);bolts=[];s.ships={};s.age=0;delete s.transit;transit=null;
  flight.pos=V.add(anchor,[-55,65,-80]);flight.vel=[0,0,0];flight.cruise=false;flight.auto=null;flight.charge=0;

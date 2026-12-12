@@ -895,3 +895,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  border:1px solid #b99453;background:#33291c
 }
 #ui.flight .deck-stage #archroute:not([hidden])+#objectivebox .minilabel{display:none}
+.silver-roll{margin:1rem 0}
+.silver-roll summary{cursor:pointer;color:#ffcf8d;padding:.5em 0}
+.silver-roll article{background:repeating-linear-gradient(90deg,#4829040d,transparent 1px,transparent 7px),linear-gradient(93deg,#d3b07c,#eddbb0 48%,#d4b788 50%,#f2dfb0 56%,#dabe91);color:#382a21;padding:1rem 1.25rem;font:italic 1rem/1.5 Georgia,serif}
+.silver-roll article b,.silver-roll article small{color:#643926;font:600 .8rem var(--mono)}
+.silver-roll article small{display:block}
+.silver-roll article li{padding:.2em 0 .4em;border-block-end:1px solid #83583a63}
+.silver-roll article p{color:#37271e;font:inherit}

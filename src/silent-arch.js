@@ -112,14 +112,44 @@ function buildSilverPatrol(s,i){
    {foe:true,silverPatrol:i,passSlot:slot,cloak:patrol.engaged?0:1,gunIndex:slot?6:8});
  }
 }
+// The radio, the ship tags and the lift desk's unanswered roll share
+// identities. Never infer a pilot's fate from loss of the ship signal.
+const silverCrew={
+ first0:['Kaoru Imai','first flight'],first1:['Tomoe Abe','Serpent wing Two'],first2:['Ren Iwai','Serpent wing Three'],
+ relief0:['Aki Noda','ore lift lead'],relief1:['Kei Isoda','Second flight 2'],relief2:['Toru Mori','Second flight 3'],
+ lift0:['Ena Sano','Third flight 1'],lift1:['Sora Kai','Third flight 2'],lift2:['Yui Ueda','Third flight 3'],lift3:['Rei Ito','Third flight 4'],
+ reserve0:['Haruto Nishi','reserve lead'],reserve1:['Mio Kato','Silver Spire reserve 2'],
+ reserve2:['Jun Seki','Silver Spire reserve 3'],reserve3:['Rin Ota','Silver Spire reserve 4']
+};
+function copySilverRoll(s){
+ const reported=s.silverFlight?.battle?.reported;
+ if(!reported)return;
+ const missing=(p.mission.archLost||[]).filter(id=>Object.hasOwn(silverCrew,id));
+ if(!missing.length)return;
+ recordObservation('station',['Chugoku','Kyoto Base'],'Kyoto Base','Onda’s survey chart',{brassSpire:true},'Chugoku');
+ const entry=p.notebook[ondaBookKey];
+ entry.silverRoll=missing.map(id=>silverCrew[id].slice());
+}
+function silverRollCard(entry){
+ if(!Array.isArray(entry.silverRoll))return '';
+ const roll=entry.silverRoll.filter(row=>Array.isArray(row)&&row.length===2&&row.every(value=>typeof value==='string'));
+ if(!roll.length)return '';
+ const back=roll.length>=5;
+ const lines=group=>group.map(([name,call])=>'<li>'+esc(name)+' <small>'+esc(call)+'</small></li>').join('');
+ return '<details class="silver-roll"><summary>'+(back&&entry.ondaChart?'Turn over Onda’s chart':'Silver Spire · Unanswered calls')+' · '+roll.length+'</summary>'+
+  '<article><b>Silver Spire · Lift desk</b><ol>'+lines(roll.slice(0,5))+'</ol>'+
+  (roll.length>5?'<b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol>':'')+
+  '<p>'+(back?'He wrote them down in the order we lost their signals. The pencil went through the paper on the fifth name.':'I copied the calls while the flight was regrouping.')+
+  ' I left room beside each one for the rescue crews to write back.</p></article></details>';
+}
 function buildSilverFlights(s){
  const run=s.silverFlight;
- const names=['Kaoru Imai · first flight','Serpent wing Two','Serpent wing Three'];
- for(let i=0;i<3;i++)archActor('first'+i,names[i],11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
+ copySilverRoll(s);
+ for(let i=0;i<3;i++)archActor('first'+i,silverCrew['first'+i].join(' · '),11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
  for(let i=0;i<7;i++){
   const group=i<3?0:1,slot=i<3?i:i-3,role=(group?'lift':'relief')+slot;
   const anchor=[-52440,group?-100:-300,7378],pos=V.add(anchor,[slot%2?75:-75,slot*20+8,-slot*87]);
-  const title=i===0?'Aki Noda · ore lift lead':(group?'Third':'Second')+' flight '+(slot+1);
+  const title=silverCrew[role].join(' · ');
   archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
  }
  if(run.battle?.reserves)buildSilverReserves();
@@ -227,13 +257,14 @@ function buildSilverReserves(){
  const anchor=[-42532,2000,17084];
  for(let i=0;i<4;i++){
   const pos=V.add(anchor,[[0,0,0],[-72,25,-90],[72,25,-90],[0,-40,-155]][i]);
-  archActor('reserve'+i,i?'Silver Spire reserve '+(i+1):'Haruto Nishi · reserve lead',i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
+  archActor('reserve'+i,silverCrew['reserve'+i].join(' · '),i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
  }
 }
 function reportSilverLosses(s){
  const r=s.silverFlight,b=r.battle;
  while(b.reported<Math.min(5,b.losses)){
   const calls=silverLossCalls[b.reported++];
+  copySilverRoll(s);
   queueFlightOrders(r,...calls);
   if(b.reported===2){b.reserves=true;buildSilverReserves()}
   save();

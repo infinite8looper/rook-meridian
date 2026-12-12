@@ -34,6 +34,7 @@ export async function flightPolicy(ctx, s) {
     const r=s.p.channel;
     await input.hold([],f.keys);
     if(!r||r.phase!=='siege')return;
+    await replenishEscort(ctx,s);
     if(r.bore!=null){
       if(!f.auto)return navigate(ctx,s);
       return;

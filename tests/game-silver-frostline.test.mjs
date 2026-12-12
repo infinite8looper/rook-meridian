@@ -930,3 +930,23 @@ test('the Meridian recovery saves the surviving escort at the gate and pays the 
  run("showPresidentialRoom();for(let i=0;i<18;i++)presidentialAction('next');");
  assert.equal(run("!p.mission&&p.credits===bank+10000&&!p.iversAboard&&p.wardRecorder==='Vigil'&&p.rank>=17"),true);
 });
+
+test('the chart preserves unanswered pilot names in order, including later calls from the relief flight',()=>{
+ const run=silverInterceptTest();
+ run(`const roster=()=>p.notebook[ondaBookKey]?.silverRoll;
+ const rollPage=()=>silverRollCard(p.notebook[ondaBookKey]);
+ const firstName=expeditionShip('first1').name;
+ hit('first1');hit('relief1',5);
+ for(const e of archActors('advance'))hurt(e,9999,9999,'pulse',false);tick();`);
+ assert.equal(run('roster().length'),2);
+ assert.equal(run('roster()[0].join(" · ")'),run('firstName'));
+ assert.match(run('rollPage()'),/Unanswered calls/);
+ run(`hit('lift0',5);hit('lift1',5);hit('lift2',5);tick();
+ p.notebook[ondaBookKey].ondaChart=[[63,0,460],[15573,0,67]];
+ const later=expeditionShip('reserve3');hurt(later,9999,9999,'pulse',false);
+ save();startPilot('classic');restored();`);
+ assert.equal(run('roster().length'),6);
+ assert.equal(run('roster()[5].join(" · ")'),run('later.name'));
+ assert.match(run('rollPage()'),/Turn over Onda’s chart[\s\S]*Tomoe Abe[\s\S]*Later calls[\s\S]*Rin Ota/);
+ assert.ok(run("!rollPage().includes('Jade advance')&&!rollPage().includes('Aki Noda')&&!!expeditionShip('relief0')"));
+});
