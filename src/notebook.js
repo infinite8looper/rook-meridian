@@ -405,7 +405,11 @@ function notebookNote(e){
   if(e.name==='Gammu')return 'Ice and cloud all the way to the horizon. Traffic control spoke first, then sent the same clearance again as a column of figures. I kept the figures for the return trip.';
   if(e.name==='Primus')return 'Rust-coloured highlands. There was a light in the landing office long before anybody answered the radio. Across the gap the other world looks almost white.';
  }
- if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
+ if(e.type==='planet'&&e.texture==='greyhaven'){
+  const home='From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
+  const order=p.quayBreakfast;
+  return home+(order?' '+order.note:'')+(order?.reply?' A note from Tobin came through at the next port. “'+order.reply+'”':'');
+ }
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
  if(isLanternNotebookEntry(e)){
   const course=p.lanternAcknowledged? 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.':

@@ -92,6 +92,57 @@ function finishGreyhavenShop(){
  delete visit.counter;settleTobinStanding();progressStage();return true;
 }
 
+// Tobin can feed everyone himself. Helping costs a real unit of cargo or
+// the price on the slip and leaves the independent earnings target alone.
+const quayBreakfastPrice=8*6;
+function atTobinPantry(){
+ return p.system==='Leeds'&&p.port==='Leeds'&&!p.mission&&waitingForHollis();
+}
+function tobinPantryCard(){
+ const order=p.quayBreakfast;
+ if(order?.reply){
+   if(order.read||p.mission)return '';
+   return '<article class="leftcard section"><span class="eyebrow">Private post · Tobin Vale</span><h2>Eight breakfasts</h2><p>'+esc(order.reply)+'</p>'+
+    button('Keep in Greyhaven notes','pantry:file','act')+'</article>';
+ }
+ if(!atTobinPantry())return '';
+ const caption='<article class="leftcard section"><span class="eyebrow">Tobin’s shop · back door</span>';
+ if(order)return caption+'<h2>Eight breakfasts</h2><p>'+esc(order.note)+'</p></article>';
+ const count=p.cargo['Food Rations']||0;
+ return caption+'<h2>Eight breakfasts</h2><p>There’s a bill tucked under the wiper of the yard cart. Eight hot pies from the quay, six credits each. Tobin’s crossed out “engine parts” and written “my account” underneath.</p>'+
+  '<div class="actions">'+button('Pay the baker · '+quayBreakfastPrice+' cr','pantry:baker','act','',p.credits<quayBreakfastPrice)+
+  button('Send one crate of rations · '+count+' aboard','pantry:hold','act','',count<1)+
+  button('Leave it to Tobin','pantry:tobin','act')+'</div></article>';
+}
+function answerTobinBill(choice){
+ if(mode!=='station'||lastPortTab!=='concourse'||p.mission)return;
+ if(choice==='file'&&p.quayBreakfast?.reply&&!p.quayBreakfast.read){
+   p.quayBreakfast.read=true;save();stationPage('concourse');return;
+ }
+ if(p.quayBreakfast||!atTobinPantry())return;
+ let note;
+ if(choice==='hold'&&p.cargo['Food Rations']>=1){
+   p.cargo['Food Rations']--;
+   if(!p.cargo['Food Rations']&&p.cargoAge)delete p.cargoAge['Food Rations'];
+   note='I sent a crate of rations up with the cart. It came back full of empty pie tins. Tobin had pinned a note to the handle. “I’m saving your lot for tomorrow, lad.”';
+ }else if(choice==='baker'&&p.credits>=quayBreakfastPrice){
+   p.credits-=quayBreakfastPrice;
+   note='I paid the baker '+quayBreakfastPrice+' credits. She put the bill back under the wiper, paid side down. We’ll see how long it takes him.';
+ }else if(choice==='tobin'){
+   note='I left the bill under the wiper. You can take the cold side of the bed upstairs or the last cup in the pot. You can’t buy Tobin’s guests their breakfast.';
+ }else return;
+ p.quayBreakfast={choice,note};log('Greyhaven · '+note);save();stationPage('concourse');
+}
+function receiveTobinPost(port){
+ const order=p.quayBreakfast;
+ if(!order||order.reply||p.system==='Leeds'&&port==='Leeds')return;
+ const first=order.choice==='hold'?'Your crate’s on the shelf. Someone’s written “emergency pies” across the lid.':
+  order.choice==='baker'?'Found the receipt. Six credits a head and you forgot the one doing the washing up.':
+  'All eight ate. One of them stayed to help me wash up.';
+ order.reply=first+' The two from the lamps have sorted my screws. Where did you put the little magnet we used to mix them up again?';
+ log('Private post · Tobin Vale · '+order.reply);
+}
+
 const greyhavenSurrenderFix=[37875,87,7730],greyhavenHomeApproach=[7890,25,56125];
 function releaseGreyhavenWing(s){
  const wing=[];

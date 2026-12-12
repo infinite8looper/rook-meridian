@@ -1504,3 +1504,27 @@ test('Amber Crossing keeps all three ships separated and composed when the pilot
   assert.ok(Math.hypot(point.x-x,point.y-y)<.09,JSON.stringify(point));
  }
 });
+
+for(const choice of ['baker','hold','tobin'])test('Greyhaven breakfast · '+choice+' survives reload and gets one letter at the next port',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ mountViewer=()=>{};AudioDeck.unlock=()=>{};p=newPilot('classic');p.chapter=5;p.port=p.system='Leeds';p.senetSheltered=true;p.mission=null;
+ p.credits=0;p.cargo={};p.cargoAge={};beginStoryInterval();spawnLocal();stationPage('concourse');
+ doAction('pantry:hold');doAction('pantry:baker');doAction('pantry:unknown');const guarded=!p.quayBreakfast;
+ p.credits=100;p.cargo['Food Rations']=1;beginStoryInterval();const cost=p.storyWork.target;
+ p.mission={source:'job'};answerTobinBill('tobin');p.mission=null;const reserved=!p.quayBreakfast;
+ stationPage('concourse');const offered=ui.innerHTML.includes('pantry:baker')&&ui.innerHTML.includes('pantry:hold');
+ doAction('pantry:${choice}');doAction('pantry:baker');doAction('pantry:hold');
+ startPilot('classic');const order=p.quayBreakfast;
+ const same=order.choice==='${choice}'&&cost===p.storyWork.target&&waitingForHollis()&&!ui.innerHTML.includes('pantry:hold');
+ receiveTobinPost('Leeds');const early=!!order.reply;
+ const berth=world.find(e=>e.kind==='station');dockAt(berth);
+ const letter=order.reply,visible=ui.innerHTML.includes('pantry:file');receiveTobinPost(berth.name);
+ doAction('pantry:file');save();startPilot('classic');
+ const note=notebookNote({type:'planet',texture:'greyhaven'});
+ const filed=p.quayBreakfast.read&&!ui.innerHTML.includes('pantry:file')&&note.includes(letter)&&note.includes(order.note);
+ const once=p.log.filter(line=>line.includes('Private post · Tobin Vale')).length===1;`);
+ for(const key of ['guarded','reserved','offered','same','!early','visible','filed','once'])assert.ok(run(key),key);
+ assert.equal(run('p.credits'),choice==='baker'?52:100);
+ assert.equal(run("p.cargo['Food Rations']"),choice==='hold'?0:1);
+});

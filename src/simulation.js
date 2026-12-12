@@ -829,6 +829,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  else terminalPrisonerDock();
  if(p.dispatchRevision||p.arrivalStandings){p.dispatchVisit=(p.dispatchVisit||0)+1;p.dispatchRefresh=boardSeed=0}
  flight.vel=[0,0,0];p.shield=maxShield();p.shieldRecovery=0;log('Docked · '+e.name);sound('dock');
+ receiveTobinPost(e.name);
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.system==='New York'&&e.name==='Manhattan'&&!waitingForDeparture()){startMission('story',3);return}
  if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true);
  if(wagerIsRunning()&&e.name==='Battleship Wager'&&wagerState().phase==='won')progressStage();

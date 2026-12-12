@@ -683,6 +683,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['quay-breakfast']&&s.mode==='station')return deskControl(ctx,s,'pantry:'+opt['quay-breakfast'],'Greyhaven');
   if(opt['tobin-home']&&s.mode==='station'){
     if(s.dom.tab==='concourse'&&!s.p?.senetHome?.sheltered)return deskControl(ctx,s,'dock:expedition','Greyhaven');
     const visit=s.p?.senetHome,line=visit?.shop;
