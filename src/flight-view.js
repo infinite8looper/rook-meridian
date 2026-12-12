@@ -225,8 +225,20 @@ function drawContact(e,r,camera,t){
  case 'gate':case 'ring':case 'lane':{
  if(surveyedBuiltGate(e)){drawBuiltGate(e,r,t);break}
  if(twinLaneRelay(e)){drawTexasRelay(e,r,t);break}
- renderGateField(e,r,t);if(e.choirGate)break;const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
- for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
+ renderGateField(e,r,t);if(e.choirGate)break;
+ if(e.kind==='lane'){
+  const offline=!!laneOffline(e),distant=range>e.scale*(fallback?9:36);
+  r.mesh('trade-lane-'+offline+'-'+distant,()=>Models.tradeLane(offline,distant),e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');
+  const side=V.dot(V.sub(camera.eye,e.pos),rot[2])>0?1:-1;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,at=mountToWorld([1.477*Math.cos(a),1.477*Math.sin(a),side*.72],e.pos,rot,e.scale);
+   const flash=offline?.5+.45*Math.cos(5*t):.6+.4*Math.cos(t*3-a);
+   r.glow(at,offline?'#ff3920':'#ffb258',e.scale*(.063+.098*flash));
+  }
+  break;
+ }
+ r.mesh('gate',Models.gate,e.pos,e.scale,rot);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*1.90;const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'cruiserDebris':drawRecoverySection(r,recoveryFragmentModel(e.cruiserFragment),e.pos,e.scale,e.fragmentAxes);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
