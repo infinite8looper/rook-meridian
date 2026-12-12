@@ -585,9 +585,8 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
  if(expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
- if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight)resumeFieldHelm(p.mission.expeditionState.azureFlight);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
- const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach;
+ const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(convoy&&!state.transit){
   // Earlier Juniper and Verdant saves only identified the final Dock approach.
   if(convoy.onApproach)maneuver('dock',krellPort());
@@ -936,7 +935,7 @@ function boardExpeditionLane(e,exit){
   else queueFlightOrders(s.departure,'embargo');
  }
  assignExpeditionLane(s,e);
- if(s.examinerFlight&&(s.phase==='firstLane'||s.phase==='secondLane'))save();
+ if(s.cedarFlight||s.azureFlight||s.examinerFlight&&(s.phase==='firstLane'||s.phase==='secondLane'))save();
 }
 function assignExpeditionLane(s,e){
  for(const q of expeditionShips())if(!q.expeditionFoe&&!q.eisenmarkWatch&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);

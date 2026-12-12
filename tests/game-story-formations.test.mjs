@@ -1007,6 +1007,24 @@ test('the outbound guide waits for the scientists’ call and physically turns h
 });
 
 
+test('Continue restores Cedar and both ferry couplings without restarting the approach',()=>{
+ for(const [system,step,route] of [['Tau-31',2,0],['Kyushu',10,0],['Kyushu',10,1]]){
+  const run=game(true);
+  run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+   p=newPilot('classic');Object.assign(p,{system:'${system}',port:null,chapter:6,mission:{source:'story',step:${step},index:6,n:0,system:'${system}',krellRevision:3}});
+   spawnLocal();enterFlight();const s=expeditionState();
+   if(s.azureFlight){s.route=${route};s.azureFlight.course=true}else s.cedarFlight.laneOpen=true;
+   const ring=krellLane(),i=ring.gridIndex;
+   flight.pos=V.add(ring.pos,[0,15,38]);maneuver('goto',ring);save();transitStart(ring);
+   startPilot('classic');
+   if(!transit?.gridRide||transit.e.gridIndex!==i||flight.auto!=null||!expeditionShip('kade').pendingLane)
+    throw Error('Lost coupling at '+ring.name);
+   updateTransit(.25);save();startPilot('classic');updateTransit(.25);
+   if(transit.age!==.5||!flight.pos.every(Number.isFinite)||flight.auto!=null)throw Error('Restarted the approach');
+  `);
+ }
+});
+
 test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper and clears the orbital ring',()=>{
  const run=game();
  run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
