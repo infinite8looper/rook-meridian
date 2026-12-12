@@ -563,6 +563,24 @@ function blockadePilot(run,phase){
  s.relieved=${!['siege','launch'].includes(phase)};escapePhase('${phase}');`);
 }
 
+test('the marked Juniper approach stays inside the cordon before and after Kade diverts',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();
+ const start=flight.pos.slice(),end=escapeLane('Manhattan → Fort Bush'),academy=escapeLane(escapeRoutes[0]);
+ const route=(a,b)=>{for(let i=0;i<=100;i++){
+   flight.pos=V.mix(a,b,i/100);updateEscapeFlight(.01);
+   if(mode!=='flight'||escapeState().warned)throw Error('Unsafe marked approach at '+i);
+ }};
+ route(start,end.pos);flight.auto=end.id;flight.throttle=1;flight.cruise=true;transitStart(end);
+ const waiting=!flight.auto&&!flight.cruise&&!flight.throttle&&!transit;
+ escapePhase('siege');route(end.pos,academy.pos);route(academy.pos,end.pos);
+ flight.pos=V.add(end.pos,[-2600,0,0]);updateEscapeFlight(.01);
+ const warned=escapeState().warned&&escapeOrders()[1].includes(displayDistance(1000));
+ flight.pos=end.pos.slice();updateEscapeFlight(.01);`);
+ assert.ok(run("waiting&&warned&&!escapeState().warned&&mode==='flight'"));
+});
+
 test('the Hearth escape climbs through the surveyed ring with both cruiser screens and no solid inside the planet',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:2};
