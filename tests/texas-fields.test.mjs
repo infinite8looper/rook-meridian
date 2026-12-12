@@ -16,6 +16,34 @@ function sector(){
  };`);
  return run;
 }
+test('flight computer tracks crossing scrap without cancelling cruise for harmless drift',()=>{
+ const run=sector();
+ run(`world=[];flight.pos=[0,0,0];flight.vel=[0,0,150];flight.speed=150;
+ const goal=add('beacon','Exit',[0,0,9000],{r:1}),r=texasDebrisModel('tiny').radius;
+ const chip=add('rock','Scrap',[0,0,150],{texasDrifter:true,texasScrap:'tiny',vel:[24,0,0],r,scale:r});
+ const detour=()=>autopilotObstacle(goal,flight);`);
+ assert.equal(run('detour()'),null,'the chip will have cleared our nose');
+ assert.ok(run('chip.pos[0]=-24;detour()'),'the same chip crossing into our path');
+ assert.ok(run('chip.vel=[0,0,0];chip.pos[0]=r+fittedPilotSweep(flight.pos,flight.pos,flight).radius-.1;detour()'),'allow for fittings');
+ assert.equal(run('chip.pos[0]=27;detour()'),null);
+ assert.ok(run('chip.texasDrifter=false;detour()'),'retain the braking margin for fixed wreckage');
+});
+test('at cruise the pilot clears a head-on fragment and holds course past one abeam',()=>{
+ for(const x of [0,24]){
+  const run=sector();
+  run(`world=[];flight.pos=[12000,0,-10000];flight.vel=[0,0,565];flight.speed=565;
+   flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
+   const goal=add('beacon','Exit',V.add(flight.pos,[0,0,9000]),{r:1}),r=texasDebrisModel('tiny').radius;
+   const chip=add('rock','Scrap',V.add(flight.pos,[${x},0,150]),{texasDrifter:true,texasScrap:'tiny',vel:[0,0,0],r,scale:r,riftAxes:V.basis()});
+   let impacts=0;const impact=resolveHullImpact;
+   resolveHullImpact=(...args)=>{impacts++;return impact(...args)};
+   maneuver('goto',goal);flight.cruise=true;
+   for(let i=0;i<120;i++)updateFlight(1/60);`);
+  assert.equal(run('impacts'),0);
+  assert.ok(run('mode==="flight"&&flight.pos[2]>chip.pos[2]'));
+  assert.equal(run('flight.cruise'),x===24);
+ }
+});
 test('six Texas fields stream their original native cube stencils and forward dynamic spheres',()=>{
  const run=sector();
  const expected=[

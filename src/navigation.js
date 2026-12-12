@@ -750,22 +750,23 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  }
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
- let first=Infinity,waypoint=null,nearSweep=null,crossing=null;
+ let first=Infinity,waypoint=null,nearSweep=null,crossing=null,fittedRadius;
  const plannedSpeed=Math.max(f.speed,Math.min(ship().speed,d));
+ function clearanceRadius(){return fittedRadius??=fittedPilotSweep(f.pos,f.pos,f).radius}
  function fittedPath(){
   if(!nearSweep){
    const motion=V.mul(forward,Math.min(horizon,Math.max(140,f.speed*1.5)));
-   const radius=fittedPilotSweep(f.pos,f.pos,f).radius;
+   const radius=clearanceRadius();
    // Allow for the ship turning during the lookahead. Flight contact uses each
    // individual part once the pilot actually moves.
    nearSweep={mesh(mesh,pos,basis,scale){return sweepHullSphere(mesh,pos,V.sub(pos,motion),basis,scale,f.pos,radius)}};
   }
   return nearSweep;
  }
- function skirt(center,radius,contact,fitted,globe=false){
+ function skirt(center,radius,contact,fitted,globe=false,margin=padding){
   const fromCenter=V.sub(f.pos,center),distance=V.len(fromCenter),along=-V.dot(fromCenter,forward);
   if((along<=0&&!contact)||distance<.001)return;
-  const safe=radius+padding,entry=raySphere(f.pos,forward,center,safe);
+  const safe=radius+margin,entry=raySphere(f.pos,forward,center,safe);
   if(entry===null||entry>(globe?d:horizon)||entry>=first)return;
   if(contact){
    const [right,up]=lookAt([0,0,0],forward).basis;
@@ -773,6 +774,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    const origins=[f.pos,...[right,up].flatMap(v=>[-1,1].map(sign=>V.add(f.pos,V.mul(v,sign*clearance))))];
    if(!origins.some(origin=>contact(origin,forward,horizon))&&!(fitted&&fitted(fittedPath())))return;
   }
+  // Even a narrow obstruction needs full steering lead at cruise speed.
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
@@ -832,6 +834,14 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.plasmaCube||e.ironCube){
    skirt(e.pos,e.r,(from,axis,limit)=>orientedMeshContact(asteroidMesh(e),e.pos,e.riftAxes,e.scale,from,axis,limit),
     sweep=>sweep.mesh(asteroidMesh(e),e.pos,e.riftAxes,e.scale));
+  }else if(e.texasDrifter){
+   // Short-lived scrap can cross the course before we reach it. Aim around
+   // its position at closest approach, allowing for the fitted hull rather
+   // than the much wider braking margin of a fixed asteroid.
+   const closing=V.sub(V.mul(forward,plannedSpeed),e.vel);
+   const t=V.dot(V.sub(e.pos,f.pos),closing)/Math.max(1,V.dot(closing,closing));
+   if(t>0&&t*plannedSpeed<=horizon)
+    skirt(V.add(e.pos,V.mul(e.vel,t)),e.r,null,null,false,clearanceRadius()+2);
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
    skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
