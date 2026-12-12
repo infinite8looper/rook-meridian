@@ -39,6 +39,7 @@ const hoshinWorlds=[
 function placeHoshinSurvey(){
  placeSurveyPorts(hoshinPorts);
  const landing=laneRoutePort('Shinagawa Station');landing.slateLanding=true;landing.r=135;landing.scale=1;
+ landing.concourseNotice='Freighters circle above the landing lights, waiting for a crane. The trolley under arrivals rattles the bowls at the noodle counter.';
  const planet=laneRoutePort('New Tokyo');planet.r=planet.scale=4000;planet.landingRing=[-4755,0,49962];planet.texture='terran';
  placeChartedPlanet(planet,57000,.33,.17);
  for(const [name,pos,r,texture] of hoshinWorlds){
@@ -54,6 +55,33 @@ function visitSlateLanding(port,r,basis,t=worldClock){
 }
 
 const hoshinSun={pos:[0,0,0],radius:2000,atmosphere:11000,lethalRadius:10000};
+// Keep the crane queue above the launch axis. These are the same freighters
+// the pilot can scan or hail outside, with the same heading on the apron.
+const slateCraneRate=.034;
+function slateFreightPose(slot,angle){
+ const r=510,rate=slateCraneRate,a=angle+slot*Math.PI/2;
+ const x=Math.sin(a),z=Math.cos(a);
+ return {pos:V.add(laneRoutePort('Shinagawa Station').pos,[r*x,94,r*z]),
+  yaw:a+Math.PI/2,vel:[r*rate*z,0,-r*rate*x]};
+}
+function slateCraneQueue(){
+ const names=['April Loom','Hearth Finch','Five Lanterns','Winding Road'];
+ for(const [i,name] of names.entries()){
+  const angle=p.slateCraneAngles?.[i]??2.44,pose=slateFreightPose(i,angle);
+  const ship=createRegionalTransport('Kishiro Technologies',pose.pos,i);
+  Object.assign(ship,pose,{name,slateQueue:i,craneAngle:angle,hullBirth:hash('Slate/'+name)});
+ }
+}
+function flySlateQueue(e,dt){
+ const expected=slateFreightPose(e.slateQueue,e.craneAngle);
+ // A pilot pulled out of the circuit by a fight joins ordinary port
+ // traffic instead of jumping back to its previous position.
+ if(dist(expected.pos,e.pos)>1){delete e.slateQueue;return false}
+ e.craneAngle=(e.craneAngle+dt*slateCraneRate)%(Math.PI*2);
+ (p.slateCraneAngles??=[])[e.slateQueue]=e.craneAngle;
+ Object.assign(e,slateFreightPose(e.slateQueue,e.craneAngle));
+ return true;
+}
 function placeHoshinFields(){
  hazardZones=[{name:'Hoshin primary',kind:'stellar atmosphere',pos:hoshinSun.pos,r:hoshinSun.atmosphere,star:hoshinSun}];
  const belts=[
@@ -72,6 +100,7 @@ function placeHoshinFields(){
    add('rock',name+' fragment',pos,{r,scale:r,fieldRock:true,model:i%18,good:'Scrap Metal',ore:2,spin:rand()*.02,yaw:rand()*6});
   }
  }
+ slateCraneQueue();
 }
 
 function plotHoshinLanes(arrival){

@@ -37,3 +37,22 @@ test('The double-sided gate pass has a clear lanyard hole, a front stamp and han
  assert.ok(run('view.desk&&view.mode===36&&hole>.092&&front>100&&reverseCount>100'));
  assert.ok(run('passMesh.n.every(Number.isFinite)&&points.length===passMesh.n.length&&points.length===passMesh.c.length&&points.length===passMesh.e.length*3'));
 });
+
+test('Slate freight stays clear of the apron, persists through a reload and leaves the orbit after an interruption',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'New Tokyo',port:'Shinagawa Station'});
+ spawnLocal();stationPage('concourse');
+ const fleet=()=>world.filter(e=>e.slateQueue!=null),q=fleet(),port=laneRoutePort(p.port),b=berthFrame(port);
+ const initial=q[0].pos,visible=ui.innerHTML.includes('waiting for a crane');
+ for(let i=0;i<200;i++){
+   for(const e of q){
+    updateNpcRoute(e,1);
+    if(Math.abs(V.dot(V.unit(e.vel),V.basis(e.yaw,e.pitch)[2])-1)>.00001||
+       Math.abs(V.dot(V.sub(e.pos,b.inside),b.basis[1]))<=e.r+20||
+       q.some(other=>other!==e&&dist(e.pos,other.pos)<e.r+other.r))throw Error(e.name);
+   }
+ }
+ const spot=q[0].pos.slice();save();startPilot('classic');`);
+ assert.ok(run('visible&&q.length===4&&dist(initial,spot)>100&&dist(fleet()[0].pos,spot)<.001'));
+ assert.ok(run('const diverted=fleet()[0];diverted.pos[0]+=70;!flySlateQueue(diverted,.1)&&diverted.slateQueue==null&&dist(diverted.pos,spot)>60'));
+});

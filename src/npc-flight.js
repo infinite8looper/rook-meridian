@@ -99,6 +99,7 @@ function npcSceneryDetour(e,destination,direction,distance){
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
+ if(e.slateQueue!=null&&!assignedPort&&flySlateQueue(e,dt))return true;
  if(e.recoveryWait>0){
    e.recoveryWait=Math.max(0,e.recoveryWait-dt);e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
