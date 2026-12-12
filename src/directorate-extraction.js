@@ -211,7 +211,7 @@ function kesselRoomLines(room){
   if(!p.mission&&p.kesselConversation==='return')return ['copiesReady','pencil','choiceAgain'];
   return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport',...(p.mission?.kesselRevision>=2?['address','recognition']:[]),'folio','pad','collar'];
  }
- if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','forgive','terrace','rings'];
+ if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','slate','forgive','terrace','rings'];
  if(room==='terrace')return ['coat','trade','wire','consent','wet','leave'];
  if(room==='shop')return ['grease','list','manifest','plot',...(chartedForge()?['pressProof','pressDate','pressLift','pressType','pressKey']:[]),'cost','promise','carbon'];
  const report=p.kesselShipsDestroyed==null?null:p.kesselAnjaLost?'missing':p.kesselShipsDestroyed===(p.kesselShipTotal||3)?'signedFor':'remaining';
@@ -241,10 +241,23 @@ function showKesselAddress(turning){
   button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
  ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
 }
+// Emil writes his own answer. Keep the room and the sound of the market,
+// and never send the chalk text to the voice or mouth animation systems.
+function showEmilReply(tab,room,returning){
+ const stopped=p.kesselReading==='stop';
+ const words=returning?'I remember the man at the door. I still don’t know his name. I thought you might like to know I kept my word.':
+  stopped?'I’ve let go. The brass is covered. You can stay where you are. I’ll move the scales.':
+  'Yes. I remember the man at the door. I don’t know his name. I won’t ask you for it, and I won’t put him in the book.';
+ const label=returning?'Give Emil the chalk back':stopped?'Make room on the counter':'Wipe the slate clean';
+ AudioDeck.stopVoice();
+ showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
+ ui.classList.add('weighing-slate');
+}
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
+ if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
  if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
   p.kesselAddress??=p.mission.addressCopied?'copy':'original';
   mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
@@ -277,6 +290,7 @@ function kesselRoomAction(action){
  }
  if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
+ if(key==='slate')p.vahlSlateRead=true;
  if(key==='address')delete m.addressBack;
  if(key==='carbon'){p.kesselPlans='Rook';log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.')}
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
@@ -697,11 +711,13 @@ function kesselVisit(){
  return p.cargo[warClaim.name]>0&&!p.kesselClaimFiled?'claim':null;
 }
 function kesselVisitKeys(){
- return kesselVisit()==='claim'?['ticket','carbonCopy','stamp']:[...(p.kesselReading==='stop'?['saw']:[]),'letter','pouch','answer'];
+ const greeting=p.kesselReading==='stop'?['saw']:p.vahlSlateRead&&p.kesselReading==='yes'?['slate']: [];
+ return kesselVisit()==='claim'?['ticket','carbonCopy','stamp']:[...greeting,'letter','pouch','answer'];
 }
 function showKesselVisit(){
  if(!kesselVisit())return;
  const keys=kesselVisitKeys(),key=keys[p.kesselVisitLine||0],last=key===keys.at(-1);
+ if(key==='slate')return showEmilReply('kesselVisit',kesselVisitRoom,true);
  showPortDialogue('kesselVisit',kesselVisitRoom,kesselTalk[key],button(last?'Leave the stall':'Continue','kesselVisit:next','act primary'));
 }
 function advanceKesselVisit(){

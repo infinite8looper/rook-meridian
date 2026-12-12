@@ -157,6 +157,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .timing-strip .actions{margin-top:.4rem}
 .timing-strip button{font-family:var(--mono);min-height:36px}
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
+#ui.hearth-meeting.weighing-slate .hearth-dialogue{
+ color:#f1edd6;border:3px solid #93633b;outline:1px solid #362519;
+ background:repeating-linear-gradient(176deg,#cdebe00a,transparent 1px 4px),linear-gradient(120deg,#263938,#192c2c 60%,#243638);
+ box-shadow:inset 0 0 0 1px #ebb37075,inset 0 0 28px #081114ad,0 4px 22px #0009
+}
+.weighing-slate .hearth-dialogue p{font-family:Georgia,serif;font-style:italic;letter-spacing:.015em;color:#fff5de}
 .rell-record{padding:10px 13px;margin:0 0 12px;border:1px solid #99d9ef40;background:#08141fbb;color:#d5e4ed;font:15px/1.4 var(--sans)}
 .rell-record b{display:block;font:600 11px var(--mono);color:var(--signal);letter-spacing:.08em;margin-bottom:4px}
 

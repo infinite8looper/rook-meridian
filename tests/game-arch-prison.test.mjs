@@ -105,6 +105,27 @@ test('yard mines, surviving battleships, and Anja’s rearguard survive a flight
  assert.equal(run("kesselRoomLines('deck').includes('remaining')"),true);
 });
 
+test('Emil writes his answer without speaking, and remembers the boundary on a later visit',()=>{
+ for(const decision of ['yes','stop']){
+  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'New Berlin',port:'New Berlin'});
+   p.mission={source:'story',index:9,step:4,n:0,system:p.system,kesselRevision:2,kesselLine:'read'};
+   const spoken=[];AudioDeck.speak=(text,actor)=>spoken.push(actor);
+   spawnLocal();stationPage('kessel');kesselRoomAction('${decision}');kesselRoomAction('next');
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
+  assert.equal(run('p.mission.kesselLine'),'slate');
+  assert.match(run('ui.innerHTML'),decision==='yes'?/won’t put him in the book/:/I’ve let go/);
+  assert.ok(run("spoken.includes('Elias Rook')&&!spoken.includes('Emil Vahl')"));
+  run("kesselRoomAction('next')");
+  assert.ok(run("p.vahlSlateRead&&p.mission.kesselLine==='forgive'"));
+  run("p.chapter=10;p.mission=null;showKesselVisit()");
+  assert.match(run('ui.innerHTML'),decision==='yes'?/I kept my word/:/cover over the brass/);
+  assert.ok(run("!spoken.includes('Emil Vahl')"));
+  run("advanceKesselVisit()");
+  assert.match(run('ui.innerHTML'),/letter came for you/);
+ }
+});
+
 test('Eisenmark keeps interrupted calls, remembers consent and files a recovered passenger list',()=>{
  const run=game();run("mountViewer=()=>{}");
  run(`p.slot='classic';p.chapter=9;p.system='New Berlin';p.port='New Berlin';mode='station';

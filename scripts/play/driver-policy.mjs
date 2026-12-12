@@ -1043,6 +1043,10 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt.vahls&&s.mode==='station'&&s.p.stall){
+    const act=s.p.stall.key==='read'?(opt.vahls==='ask'?'yes':'stop'):'next';
+    return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:'+act:'dock:kessel','The scales');
+  }
   if(opt['folded-address']&&s.mode==='station'&&s.p.address){
     const a=s.p.address;
     if(s.dom.tab==='yardVisit')return deskControl(ctx,s,'yardVisit:next','The wake');
