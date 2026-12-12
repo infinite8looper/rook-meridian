@@ -97,3 +97,25 @@ test('turning over the slip adds a question for Ilan without cancelling the rout
  run("choice('post')");
  assert.ok(run("!cartReaderAvailable()"));
 });
+
+test('a survey drawing uses the lighter’s six mounted fittings until the rack is opened',()=>{
+ const run=start();
+ run(`bar();choice('fix');launch();finishApproach();approach(590);scanTarget();
+ const wreckNote=p.notebook[key];
+ const capture=()=>{
+  const list=[];
+  const view=notebookModel(wreckNote,{mesh:(k,build,pos,size,basis)=>list.push([k,pos,size,basis])});
+  view.extra();
+  const measured=[];
+  view.inspectionParts((k,build,pos,size,basis)=>measured.push([k,pos,size,basis]));
+  if(JSON.stringify(list)!==JSON.stringify(measured))throw Error('Framing omits a fitting');
+  return list.filter(([k])=>k.startsWith('mounted-gun-')).length;
+ };`);
+ assert.equal(run('capture()'),6);
+ run("home()");
+ assert.equal(run('capture()'),6);
+ run("p.outerWreckStores={Cortez:{[wreckNote.burialSerial]:{open:true}}}");
+ assert.equal(run('capture()'),0);
+ run("delete p.outerWreckStores;p.discovered['Cortez/Sinking Fund']=true");
+ assert.equal(run('capture()'),0);
+});

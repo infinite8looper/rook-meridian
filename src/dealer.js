@@ -263,16 +263,21 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   const finish=type==='ship'&&i===p.ship&&mesh.wearFaces?pilotHullFinish():null;
   counter.view={mesh,key:'catalog-'+type+'-'+i,el,mode:finish?{mode:0,hullFinish:finish}:0};
  }
- if(['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
+ if(counter.view.inspectionParts||['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
   // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();
-  for(let i=0;i<points.length;i+=3){
-   const x=position[0]+size*points[i],y=position[1]+size*points[i+1],z=position[2]+size*points[i+2],key=Math.floor(y*8);
+  function include(x,y,z){
+   const key=Math.floor(y*8);
    let slice=slices.get(key);
    if(!slice){slice={low:y,high:y,radius2:0};slices.set(key,slice)}
    slice.low=Math.min(slice.low,y);slice.high=Math.max(slice.high,y);slice.radius2=Math.max(slice.radius2,x*x+z*z);
   }
+  for(let i=0;i<points.length;i+=3)include(position[0]+size*points[i],position[1]+size*points[i+1],position[2]+size*points[i+2]);
+  view.inspectionParts?.((key,build,pos,k,axes)=>{
+   const vertices=(typeof build==='function'?build():build).p;
+   for(let i=0;i<vertices.length;i+=3)include(...mountToWorld([vertices[i],vertices[i+1],vertices[i+2]],pos,axes,k));
+  });
   view.orbitEnvelope=Array.from(slices.values(),s=>({low:s.low,high:s.high,radius:Math.sqrt(s.radius2)}));
   const heights=view.orbitEnvelope;
   view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;

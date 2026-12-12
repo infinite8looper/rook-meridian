@@ -769,11 +769,19 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels'){view.raking=true;view.desk=true}
- if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
+ const lighter=e.type==='wreck'&&e.outerWreck&&Models.names[e.model]==='Armored Transport'&&wreckSurveySite(e)?.turret;
+ if(lighter||e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
   const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
-  const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
-  view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());
+  if(lighter){
+   // Earlier survey notes predate the rack flag. The hold ledger survives
+   // departure from this system and distinguishes opened from intact hulls.
+   actor.rackOpen=actor.salvaged=!!(e.rackOpen||graveState(e)?.open||p.discovered?.[e.system+'/'+e.name]);
+  }
+  const fittings=render=>drawWreckFittings(actor,{cam:{eye:[0,0,0]},
+   mesh:(key,build,pos,k,axes,...mat)=>render(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)},V.basis());
+  view.mode=22;view.extra=()=>fittings((...args)=>r.mesh(...args));
+  if(lighter)view.inspectionParts=fittings;
  }
  if(e.gasGiant){
   view.size*=.55;view.extra=()=>drawVesperRings({pos:view.position,r:view.size,polarBasis:vesperPole},r);
