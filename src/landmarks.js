@@ -4438,6 +4438,12 @@
   }
   function boardingStair(height,side){
     const m=mesh(),steps=Math.max(4,Math.ceil(height/.215)),run=.26*steps,half=.34;
+    m.wheelCentres=[];
+    const treadMark=m.treadMark=mesh();
+    for(const sign of [-1,1]){
+      box(treadMark,[.054,0,sign*.045],[.032,.016,.004],'#d2b575');
+      box(treadMark,[-.054,0,sign*.045],[.032,.012,.004],steel);
+    }
     const rubber='#393a36',frame='#a4946c',tread='#778381';
     // The top landing extends from z=0 to .64. Each nosing covers the leading edge of its tread.
     for(const s of [-1,1]){
@@ -4450,6 +4456,7 @@
         // The stair rolls away along local X. Fit the axle across that
         // travel and leave the tyre exposed between the two fork plates.
         for(const side of [-1,1])box(m,[x,.115,z+side*.055],[.064,.108,.014],steel);
+        m.wheelCentres.push([x,.079,z]);
         tube(m,[x,.079,z-.044],[x,.079,z+.044],.079,.079,rubber,16);
         tube(m,[x,.079,z-.068],[x,.079,z+.068],.027,.027,titanium,12);
       }

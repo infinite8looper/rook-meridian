@@ -47,3 +47,36 @@ test('the low Ember sun sends a rising ship shadow out of view without flooding 
   assert.ok(air.area<=hull.area*2,'unexpected shadow expansion at '+height);
  }
 });
+
+test('a shore lead pays out by length and reaches the same socket as the parked connection',()=>{
+ const {run}=game();
+ run(`const deck=parkedLayout({plan:{frame:'surface',frameScale:1,frameX:.5,mirror:false,face:.42,berthNumber:1}},1.6);
+ const cord=apronPowerLead(deck.service,parkedGearSockets(shipMesh(ship().model)),deck.direction);
+ const lengthOf=path=>path.slice(1).reduce((sum,end,i)=>sum+dist(path[i],end),0);`);
+ assert.equal(run('apronCablePath(cord,0).length'),0);
+ assert.ok(run('apronCablePath(cord,1)===cord'));
+ assert.ok(run(`Array.from({length:99},(_,i)=>(i+1)/100).every(paid=>{
+  const path=apronCablePath(cord,paid);
+  return dist(path[0],cord[0])<1e-8&&Math.abs(dist(path.at(-2),path.at(-1))-.095)<1e-8&&
+   Math.abs(lengthOf(path)-(.095+(lengthOf(cord)-.095)*paid))<1e-8&&path.every(q=>q[1]>=.029);
+ })`));
+});
+
+test('the boarding stair rolls both ways with the same tyre travel as the deck displacement',()=>{
+ const {run}=game();
+ assert.ok(run(`(()=>{
+  const steps=boardingSteps(Models.ship(0),1.45,1);
+  const origin=[5,0,2],dir=V.basis(.92),marks=[];
+  const r={mesh(key,mesh,pos,size,basis){if(mesh===steps.mesh.treadMark)marks.push({pos,basis})}};
+  for(const sign of [-1,1]){
+   const travel=sign*Math.PI*.079/2;
+   drawBoardingSteps(r,steps,origin,dir,travel);
+   if(marks.length!==4)return false;
+   for(const {pos,basis} of marks){
+    if(Math.abs(pos[1]-.079)>1e-6||dist(basis[0],[0,-sign,0])>1e-6)return false;
+   }
+   marks.length=0;
+  }
+  return true;
+ })()`));
+});

@@ -267,6 +267,17 @@ function boardingSteps(hull,clearance,side){
  const [x,y,z]=V.mul(hull.boardingSill,pilotHullScale),height=clearance+y-.45;
  return {mesh:Landmarks.boardingStair(height,side),at:[side*(x+.43),0,z],key:'boarding steps '+height.toFixed(3)+' '+side};
 }
+function drawBoardingSteps(r,steps,floor,direction,travel=0){
+ const origin=mountToWorld(V.add(steps.at,[travel,0,0]),floor,direction,1);
+ r.mesh(steps.key,steps.mesh,origin,1,direction);
+ // Each contact point has zero speed against the deck. Derive roll from
+ // signed travel so loading mid-shot also restores the marks on the tyres.
+ const wheels=V.basis(0,0,-travel/.079).map(axis=>mountToWorld(axis,[0,0,0],direction,1));
+ for(const centre of steps.mesh.wheelCentres){
+  r.mesh('boarding stair wheel stripes',steps.mesh.treadMark,mountToWorld(centre,origin,direction,1),1,wheels);
+ }
+ return origin;
+}
 function parkedEnvelope(direction){
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  function include(mesh,origin,k,axes){
@@ -469,6 +480,46 @@ function apronPowerLead(service,sockets,basis){
  return [plug,V.add(cart,[-.04,.47,-1.00]),V.add(cart,[-.08,.17,-1.13]),out,belly,
    near,collar,end];
 }
+// Pay the cable out from the cart along its measured path. Keep the plug
+// short even on a long straight run, and keep the slack down on the deck.
+function apronCablePath(path,paid){
+ if(!path.length||paid<=0)return [];
+ if(paid>=1)return path;
+ const lengths=path.slice(1).map((end,i)=>dist(path[i],end));
+ const plug=lengths.at(-1),total=lengths.reduce((a,b)=>a+b,0);
+ let remaining=paid*(total-plug);
+ const points=[path[0]];
+ for(let i=0;i<lengths.length-1;i++){
+  const axis=V.unit(V.sub(path[i+1],path[i]));
+  if(remaining<=lengths[i]){
+   const start=V.add(path[i],V.mul(axis,remaining));
+   if(remaining>1e-6)points.push(start);
+   const end=V.mix(path[i+1],path[i+2],clamp((remaining+plug-lengths[i])/lengths[i+1],0,1));
+   // The tip can pivot over the lip of the cart. Extrapolating the last
+   // sloping segment would drive the connector through the floor.
+   let aim=V.unit(V.sub(end,start));
+   const minimum=(.052-start[1])/plug;
+   if(aim[1]<minimum){
+    const flat=V.unit([aim[0],0,aim[2]]);
+    aim=V.mul(flat,Math.sqrt(1-minimum*minimum));aim[1]=minimum;
+   }
+   points.push(V.add(start,V.mul(aim,plug)));
+   break;
+  }
+  points.push(path[i+1]);remaining-=lengths[i];
+ }
+ return points;
+}
+function drawApronLead(r,layout,sockets,paid){
+ const {service,direction,floor}=layout;
+ if(service.type!=='power'||paid<=0)return;
+ const cable=apronCablePath(apronPowerLead(service,sockets,direction),paid);
+ for(let i=1;i<cable.length;i++){
+  const delta=V.sub(cable[i],cable[i-1]),span=V.len(delta),axis=V.unit(delta),plug=i===cable.length-1;
+  const axes=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
+  r.mesh('apron cable '+plug,()=>Landmarks.apronCable(plug),V.add(floor,cable[i-1]),[1,1,span],axes);
+ }
+}
 // Capture the outside-facing lining and the wall behind the ship separately.
 // A reflection follows its world ray, including when the frame artwork is mirrored.
 // The panoramic map is shared by the parked hull, fittings and software glazing.
@@ -534,19 +585,9 @@ function drawHangarInterior(v){
  r.begin(cam,null,'#778998',prefs.quality,null,light?{pos:V.add(cam.eye,light),directional:true}:null,1,v.surfaceLights);
  const {service}=placement;
  r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
- if(envelope.steps){
-  const steps=envelope.steps;
-  r.mesh(steps.key,steps.mesh,mountToWorld(steps.at,floor,direction,1),1,direction);
- }
+ if(envelope.steps)drawBoardingSteps(r,envelope.steps,floor,direction);
  const sockets=parkedGearSockets(shipMesh(ship().model));
- if(service.type==='power'){
-  const cable=apronPowerLead(service,sockets,direction);
-  for(let i=1;i<cable.length;i++){
-   const delta=V.sub(cable[i],cable[i-1]),span=V.len(delta),axis=V.unit(delta),plug=i===cable.length-1;
-   const axes=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
-   r.mesh('apron cable '+plug,()=>Landmarks.apronCable(plug),V.add(floor,cable[i-1]),[1,1,span],axes);
-  }
- }
+ drawApronLead(r,placement,sockets,1);
  const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
  drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
@@ -561,6 +602,8 @@ function renderPortVista(){
    direction:[V.mul(b.basis[0],-1),b.basis[1],inward],vel:[0,0,0],speed:0});
   renderWorld(cobaltMoorCamera(v.port),true);return;
  }
+ const surfaceShot=flight.sequence?.surfaceAge!=null;
+ const stage=surfaceShot?surfacePadStage(v,flight.sequence):null;
  if(v.plan.surface){
   if(v.plan.frame==='surface'&&v.frame){
    const plate=Art.image(v.plan.plate);
@@ -585,10 +628,12 @@ function renderPortVista(){
   }
   if(flight.sequence?.surfaceAge!=null&&v.port.name==='Baden-Baden'){
    const t=flight.sequence.surfaceAge,launch=flight.sequence.kind==='launch',tracking=t>=2.75&&t<12.812;
-   const u=launch?smoothStep(emberProgress(t,1.031,10.937)):tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
+   const apron=launch&&stage?.apron;
+   const u=apron?0:launch?smoothStep(emberProgress(t,1.031,10.937)):tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
    v.camera.surfacePan=clamp(v.plan.pan+(launch?.22*u:tracking?-.24+.24*u:t<2.75?.18:0),0,1);
    v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(launch?1-.08*u:tracking?.91+.09*u:1));
-   document.getElementById('game').style.setProperty('--landing-crop','1');
+   // A small push-in applies to sky, painted deck, shadows and models together.
+   document.getElementById('game').style.setProperty('--landing-crop',String(apron?emberApronCrop(t):1));
   }else if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
    const age=flight.sequence.surfaceAge,track=smoothStep(clamp((age-1.218)/7.407,0,1));
    const settle=smoothStep(clamp((age-5.717)/2.907,0,1));
@@ -606,7 +651,7 @@ function renderPortVista(){
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
  }else renderWorld(v.camera,true);
- if(flight.sequence?.surfaceAge!=null)drawCopperfieldLanding(v,flight.sequence);else drawHangarInterior(v);
+ if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;

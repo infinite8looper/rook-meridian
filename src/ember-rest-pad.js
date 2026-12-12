@@ -44,8 +44,12 @@ function emberLeadCamera(eye,body,fov,aspect,weight){
  const aim=V.add(body,V.add(V.mul(cam.basis[0],halfHeight*aspect*.19),V.mul(cam.basis[1],-halfHeight*.46)));
  return lookAt(eye,aim,fov);
 }
-// The closing camera is registered to the painted pad and its deck marks.
-// The opening camera and tracking shot share the same ship-relative projection.
+// Keep the whole apron in the surveyed camera until the ship rises into the
+// exterior shot. A narrow screen fits the hull from farther away, so use the
+// projected ascent rather than a fixed second to choose the cut.
+function emberApronCrop(t){
+ return 1+.11*smoothStep(emberProgress(t,0,4));
+}
 function emberPadStaging(layout,m,t,launch,aspect,scale){
  const {cam,floor,direction,envelope}=layout,yaw=Math.atan2(direction[2][0],direction[2][2]);
  const heading=V.basis(yaw+(m.yaw||0),m.pitch||0,m.roll||0);
@@ -62,10 +66,19 @@ function emberPadStaging(layout,m,t,launch,aspect,scale){
   const eye=world(V.sub(pos,emberSettled));
   return {body,heading,camera:emberLeadCamera(eye,body,2*Math.atan(Math.tan(Math.PI/18)/horizon),aspect,1)};
  }
+ const ly=Math.tan(cam.fov*.5),crop=emberApronCrop(t);
+ const frame=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},body);
+ if(t<5.5&&frame.z>0&&frame.y>.405)return {body,heading,camera:cam,apron:true};
  const follow=smoothStep(emberProgress(t,1.031,10.937));
  const end=V.mix([-172.4772,174.6961,-289.7281],[-205.0544,139.9278,-484.5736],smoothStep(emberProgress(t,6,5.937)));
  const eye=V.mix(cam.eye,world(V.sub(end,emberPad)),follow);
- const fixed=V.add(eye,V.mul(cam.basis[2],Math.max(1,dist(eye,body))));
- const target=V.mix(fixed,body,smoothStep(emberProgress(t,.187,1.8)));
- return {body,heading,camera:emberLeadCamera(eye,target,cam.fov+(2*Math.atan(Math.tan(Math.PI*25/360)/horizon)-cam.fov)*follow,aspect,smoothStep(emberProgress(t,1,4)))};
+ // Match the pilot's position across the cut, then let the tracking camera
+ // lead the turn. The shared CSS crop is centred at (50%,72%) on the pad.
+ const fov=cam.fov+(2*Math.atan(Math.tan(Math.PI*25/360)/horizon)-cam.fov)*follow;
+ const mix=smoothStep(clamp(Math.max((.405-frame.y)/.38,(t-5.5)/1.5),0,1));
+ const [right,up]=lookAt(eye,body).basis,half=dist(eye,body)*Math.tan(fov/2);
+ const dx=(1-2*frame.x)*crop*(1-mix)+.19*mix;
+ const dy=(2*(.72-.315*crop)-1)*(1-mix)-.46*mix;
+ const aim=V.add(body,V.add(V.mul(right,half*aspect*dx),V.mul(up,half*dy)));
+ return {body,heading,camera:lookAt(eye,aim,fov)};
 }

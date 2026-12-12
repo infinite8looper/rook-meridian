@@ -99,7 +99,7 @@ function copperfieldPadStaging(layout,m,t,launch,aspect,scale){
  }
  return {body,heading,camera};
 }
-function drawCopperfieldLanding(v,s){
+function surfacePadStage(v,s){
  const r=hangarRenderer;if(!r)return;
  const aspect=r.canvas.clientWidth/Math.max(1,r.canvas.clientHeight);
  if(!v.landingLayout||v.landingAspect!==aspect){
@@ -107,29 +107,35 @@ function drawCopperfieldLanding(v,s){
  }
  const layout=v.landingLayout;
  if(!layout){r.canvas.style.visibility='hidden';return}
- r.canvas.style.visibility='visible';
- const {floor,direction,envelope,service}=layout,t=s.surfaceAge,launch=s.kind==='launch';
+ const {envelope}=layout,t=s.surfaceAge,launch=s.kind==='launch';
  const ember=s.port.name==='Baden-Baden',m=surfacePadPose(s);
  const scale=clamp((envelope.hi[2]-envelope.lo[2])/30,.34,1.8);
- const {body,heading,camera}=(ember?emberPadStaging:copperfieldPadStaging)(layout,m,t,launch,aspect,scale);
+ const pose=(ember?emberPadStaging:copperfieldPadStaging)(layout,m,t,launch,aspect,scale);
+ const apron=ember&&launch?!!pose.apron:!m.wide;
+ return {...pose,apron,layout,m,t,launch,ember};
+}
+function drawCopperfieldLanding(v,stage){
+ const r=hangarRenderer;if(!r||!stage)return;
+ r.canvas.style.visibility='visible';
+ const {body,heading,camera,apron,layout,m,t,launch,ember}=stage;
+ const {floor,direction,envelope,service}=layout;
  camera.closeupDetail=true;
- v.frame.style.visibility=m.wide?'hidden':'visible';
- const mark=backdrop.querySelector('.apron-stencil');if(mark)mark.style.visibility=m.wide?'hidden':'visible';
- const padOpacity=ember&&launch?1-smoothStep(emberProgress(t,.9,3)):1;
- v.frame.style.opacity=padOpacity;v.shadows.style.opacity=padOpacity;if(mark)mark.style.opacity=padOpacity;
+ v.frame.style.visibility=apron?'visible':'hidden';
+ const mark=backdrop.querySelector('.apron-stencil');if(mark)mark.style.visibility=v.frame.style.visibility;
  if(!launch&&t>=(ember?22.68:15.45)){drawHangarInterior(v);return}
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);r.roomLight=(v.plan.mirror?-1:1)*2;
  const light=apronLightAt(v,floor);
  r.begin(camera,null,'#778998',prefs.quality,null,light?{pos:V.add(camera.eye,light),directional:true}:null,1,v.surfaceLights);
  const hull=shipMesh(ship().model),sockets=parkedGearSockets(hull);
  let stairPos;
- if(!m.wide&&padOpacity>.02){
+ if(apron){
   const where=V.add(floor,service.offset);r.mesh('apron service '+service.type+service.finish,service.mesh,where,1,V.basis());
+  const paid=launch?1-smoothStep(clamp(t/1.25,0,1)):smoothStep(clamp((t-(ember?21:14.242))/(ember?1.65:1.2),0,1));
+  drawApronLead(r,layout,sockets,paid);
   if(envelope.steps){
    // Tow the stair in only after the wheels settle.
    const steps=envelope.steps,slide=launch?smoothStep(clamp(t/1.35,0,1)):1-smoothStep(clamp((t-(ember?18.281:13.25))/(ember?3.9:2.2),0,1));
-   stairPos=mountToWorld(V.add(steps.at,[Math.sign(steps.at[0])*4*slide,0,0]),floor,direction,1);
-   r.mesh(steps.key,steps.mesh,stairPos,1,direction);
+   stairPos=drawBoardingSteps(r,steps,floor,direction,Math.sign(steps.at[0])*4*slide);
   }
  }
  if(m.gear>0){
@@ -143,7 +149,7 @@ function drawCopperfieldLanding(v,s){
   const radius=1.4+phase*5.6,point=V.add(floor,[Math.sin(angle)*radius,.12+phase*.36,Math.cos(angle)*radius]);
   r.card('vent-smoke/'+(i%3),point,width,angle+phase*.5,i%2?1:-1,.13*m.wash*Math.sin(phase*Math.PI));
  }
- if(!m.wide&&padOpacity>.02){
+ if(apron){
   drawHangarShadow(v.shadows,r,layout,sockets,light,{body,heading,stairPos});
  }else if(v.shadows.width!==1)v.shadows.width=1;
  r.finish();
