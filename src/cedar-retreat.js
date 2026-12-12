@@ -113,6 +113,15 @@ function visitCedarMissileTurrets(e,r){
   }
  }
 }
+// The post can hear traffic on the wing frequency, but it cannot track a
+// ship through the retreat. Use the same openings that let shots through.
+function cedarWatchClear(e,from,to){
+ if(!e.cedarDefense)return true;
+ const port=archPort();
+ if(!port?.cedarRetreat)return true;
+ const delta=V.sub(to,from),range=V.len(delta);
+ return range<1e-6||!berthSurface(port,from,V.mul(delta,1/range),range);
+}
 function cedarTurretTarget(contacts,barrel,range,canPoint){
  let chosen=null;
  for(const candidate of contacts){
@@ -139,7 +148,7 @@ function updateCedarMissiles(e,engaged,dt){
   if(scan){
    const chosen=cedarTurretTarget(contacts,barrel,cedarMissile.seekerRange,candidate=>{
     const bearing=V.unit(V.sub(candidate.pos,pos));
-    return V.dot(bearing,base[1])>=0&&!orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,bearing);
+    return V.dot(bearing,base[1])>=0&&!orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,bearing)&&cedarWatchClear(e,barrel,candidate.pos);
    });
    state.target=chosen===flight?'pilot':chosen?.expeditionRole;
   }
@@ -153,7 +162,7 @@ function updateCedarMissiles(e,engaged,dt){
   state.axis=localWeaponAxis(aimed,base);
   if(state.reload>0||V.dot(aimed,desired)<.995)continue;
   const {muzzle,roundScale}=cedarTurretPose(e,mount);
-  if(orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,aimed))continue;
+  if(orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,aimed)||!cedarWatchClear(e,muzzle,victim.pos))continue;
   const {vel,...motion}=missileFlight(cedarMissile,aimed,e.vel);
   launchBolt(muzzle,vel,{...motion,who:'enemy',source:e.id,mount:mount.key,victim:victim.id,
    warhead:cedarMissile,roundScale,missileKind:'missile',weaponKind:'explosive',col:'#ffa664',

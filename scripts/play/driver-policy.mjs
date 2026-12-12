@@ -678,8 +678,10 @@ async function fight(ctx, s, hostiles) {
     say('CONTACT', hostiles.length, disposition+' ·', nearest.name, '(' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ')', Math.round(nearest.d) + ' m'); shot('fight-first-contact', s); ledger.event(s, 'combat-start', hostiles.length + ' '+disposition+', nearest ' + nearest.name + ' (' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ') at ' + Math.round(nearest.d) + ' m');
   } else if (every(st, 'fightShot', 12000)) shot('fight-mid', s);
   // Reserves, the way a pilot under fire uses them.
-  if (s.p.shield < .25 * s.maxShield && s.p.bats > 0 && f.lastHitAgo < 6 && every(st, 'lastBat', 5000)) { await input.tap('KeyF', 'shield battery'); ledger.event(s, 'supply', 'shield battery at shield ' + Math.round(s.p.shield)); }
-  if (s.p.hull < .5 * s.maxHull && s.p.bots > 0 && every(st, 'lastBot', 5000)) { await input.tap('KeyG', 'nanobots'); ledger.event(s, 'supply', 'nanobots at hull ' + Math.round(s.p.hull)); }
+  // The patrol leads straight to the cruiser. Keep two shield refills in reserve.
+  const saveForClimb=ctx.opt['silver-patrol']&&s.p.hull>.55*s.maxHull;
+  if (s.p.shield < .25 * s.maxShield && s.p.bats > (saveForClimb?6:0) && f.lastHitAgo < 6 && every(st, 'lastBat', 5000)) { await input.tap('KeyF', 'shield battery'); ledger.event(s, 'supply', 'shield battery at shield ' + Math.round(s.p.shield)); }
+  if (s.p.hull < (saveForClimb?.8:.5) * s.maxHull && s.p.bots > 0 && every(st, 'lastBot', 5000)) { await input.tap('KeyG', 'nanobots'); ledger.event(s, 'supply', 'nanobots at hull ' + Math.round(s.p.hull)); }
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
