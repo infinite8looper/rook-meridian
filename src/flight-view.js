@@ -638,10 +638,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
 }
 // A mullion can hide the first few letters of a target on the side glass.
-// Keep the caption over its own bracket. The reticle never moves.
+// Allow one mask cell and a bracket corner past the text edge. The reticle never moves.
 function glassCaptionX(visible,x,y,half){
  if(!visible||visible(x,y-4,half,9))return x;
- for(let offset=3;offset<=Math.min(60,half);offset+=3){
+ for(let offset=3;offset<=Math.min(68,half+18);offset+=3){
   if(visible(x-offset,y-4,half,9))return x-offset;
   if(visible(x+offset,y-4,half,9))return x+offset;
  }

@@ -75,6 +75,7 @@ test('a side pillar moves the caption only as far as the glass above its bracket
  run('const pane=(x,y,r,h)=>x-r>=1240&&x+r<=1380&&y-h>=80');
  assert.equal(run('glassCaptionX(pane,1260,200,45)'),1287);
  assert.equal(run('glassCaptionX(pane,1360,200,45)'),1333);
+ assert.equal(run('glassCaptionX(pane,1234,200,45)'),1285);
  assert.equal(run('glassCaptionX(pane,1300,200,45)'),1300);
  assert.equal(run('glassCaptionX(pane,1200,200,45)'),1200);
  assert.equal(run('glassCaptionX(null,1260,200,45)'),1260);
