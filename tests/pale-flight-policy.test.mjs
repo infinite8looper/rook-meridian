@@ -407,3 +407,22 @@ test('Quiet Landing approaches the captive transport, signals and answers the po
  r.requestPending=false;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F2','KeyO','KeyB']);
 });
+
+test('The escort flies on Heron’s wing and waits for the watch before taking the mast',async()=>{
+ for(const name of ['heron-escort','spire-arrival']){
+  const {ctx,actions}=controls(name);
+  ctx.ledger={event(){}};ctx.input.hold=()=>{};
+  const heron={phase:'escort'},spire={};
+  const c={id:7,kind:'traffic',name:'Glass Heron',d:4000,r:30};
+  const s={f:{focus:7,objective:7},m:{kind:'expedition'},p:{heron,spire},contacts:[c],buttons:[]};
+  if(name==='spire-arrival'){
+   await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+   spire.inbound=true;
+  }
+  await flightPolicy(ctx,s);assert.deepEqual(actions,['F4']);
+  ctx.state.lastNav=0;
+  if(name==='spire-arrival'){spire.permit=true;c.kind='station'}
+  else{heron.cleared=true;c.kind='hole'}
+  await flightPolicy(ctx,s);assert.deepEqual(actions,['F4','F3']);
+ }
+});

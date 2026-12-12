@@ -1145,6 +1145,8 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 * Start `--serpent-flight` from `night-signed.json`. Sell freight and replenish missiles and batteries at the counters before departure. Follow the fifteen calls through the gate diversion to `heartwater.json`.
 * Continue with `--quiet-landing` from `heartwater.json` at step 2. Check the sightline, the bridge watch, both air clocks, the tractor and the pressure deadline. Reload `heron-free.json` to verify the passengers and escort hulls before the convoy leaves.
 
+* Fly `--heron-escort` from `heron-free.json`. Compare the siding, four pursuers, rejoin, clearance and jump. Then fly `--spire-arrival` from `spire-picket.json`. Watch the signal lamps, form up, wait for the doors, dock and keep `spire-hold.json` before deciding what to send to Hasumi.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |

@@ -30,6 +30,20 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['spire-arrival']){
+    const r=s.p.spire;
+    if(!r?.inbound&&!r?.permit)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['heron-escort']){
+    const r=s.p.heron;
+    const targets=s.contacts.filter(c=>c.hostile&&c.mission);
+    if(r?.phase==='intercept'&&targets.length)return fight(ctx,s,targets);
+    await leaveCombat(ctx,s);
+    if(!r||r.waiting)return input.hold([],f.keys);
+    if(f.mouseFlight)return input.tap('Space','release helm to rejoin Glass Heron');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['quiet-landing']){
     const r=s.p.heartwater;
     if(!r?.marked)return input.hold([],f.keys);
@@ -747,6 +761,7 @@ async function navigate(ctx, s) {
   }
   let desired = 'goto';
   if(ctx.opt['azure-crossing']&&contact.kind==='planet')desired='dock';
+  if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
