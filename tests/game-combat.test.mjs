@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 import {furnaceAreaSetup} from './helpers/flight-fixtures.mjs';
 
+test('a volley skips distant hulls but still catches a fast crossing and an expiring shot',()=>{
+ const run=game();
+ run(`world=[];const runnerShip=makeEnemy([100,0,0]);world=[runnerShip];runnerShip.shield=100;
+ vesselStepOrigins=new Map([[runnerShip,[-100,0,0]]]);
+ const shot={who:'player'},crossing=t=>projectileImpact(shot,[0,0,-2],[0,0,2],null,t);
+ const expected=crossing(1),check=weaponRayContact;let visits=0;
+ weaponRayContact=(...args)=>{visits++;return check(...args)};
+ volleyBounds=new Map();
+ const far=()=>projectileImpact(shot,[0,0,1000],[0,0,1010]);
+ far();far();`);
+ assert.equal(run('visits'),1);
+ assert.ok(run('expected?.entity===runnerShip&&crossing(1)?.fraction===expected.fraction'));
+ assert.ok(run('crossing(.5)?.entity===runnerShip&&crossing(.1)===null'));
+});
+
 test('a short segment skips distant scenery while a long crossing still sees the exact surface',()=>{
  const run=game();
  run(`const rocks=world.filter(e=>e.kind==='rock'),rings=world.filter(e=>e.kind==='lane');

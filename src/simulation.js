@@ -1692,8 +1692,9 @@ function updateLocalWorld(dt,playerFrom){
  if(prisonerTow)prisonerTow.pod.towStep=prisonerTow;
  try{
   for(const mine of retailMines)if(!mine.dead&&mode==='flight'&&(scene===world||world.includes(mine)))updateMine(mine,dt,playerFrom);
+  if(bolts.length>=4)volleyBounds=new Map();
   for(const b of bolts)updateProjectile(b,dt,playerFrom);
- }finally{vesselStepOrigins=null;if(prisonerTow)delete prisonerTow.pod.towStep}
+ }finally{volleyBounds=null;vesselStepOrigins=null;if(prisonerTow)delete prisonerTow.pod.towStep}
  if(prisonerTow&&mode==='flight'&&!prisonerTow.pod.dead){
   if(prisonerTow.arrived)collectAshbyPod(prisonerTow.pod,prisonerTow.end);
   else if(recoveringAshby())updatePodRecovery(dt);

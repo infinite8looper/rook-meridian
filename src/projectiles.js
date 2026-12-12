@@ -44,6 +44,17 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
 // while that step's projectiles advance, so a shot is swept against the ship's
 // whole movement in the step and not just its final position.
 let vesselStepOrigins=null;
+// The first ray to reach a regular hull records a conservative box for
+// subsequent rounds in this simulation step. Include the whole motion,
+// even when a round expires partway through the step. Special surfaces
+// that bypass the regular hull test never enter this cache.
+let volleyBounds=null;
+function rememberVolleyHull(e){
+ const start=vesselStepOrigins?.get(e)||e.pos;
+ const radius=Math.max(vesselReach(e),contactTree(vesselHullMesh(e)).radius*e.scale+4);
+ const travel=Math.max(Math.abs(start[0]-e.pos[0]),Math.abs(start[1]-e.pos[1]),Math.abs(start[2]-e.pos[2]));
+ volleyBounds.set(e,radius+travel);
+}
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
  let nearest=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);
  const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
@@ -55,6 +66,13 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
   if((e.kind==='rock'||e.kind==='lane')&&!e.builtGate&&!e.choirGate){
    const reach=Math.max(e.r||0,4*e.scale)+best;
    if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+  }
+  if(volleyBounds&&(e.kind==='traffic'||e.kind==='enemy')){
+   const radius=volleyBounds.get(e);
+   if(radius!==undefined){
+    const reach=radius+best;
+    if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+   }
   }
   if(e.flareSpec){
    const hit=(!e.dead||e.expired)&&retailFlareImpact(b,e,from,to,pilotFraction,travel);

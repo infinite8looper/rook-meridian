@@ -74,6 +74,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  }
  const plain=plainVesselHull(e);
+ if(plain&&volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e);
  // With its shield down a cruiser or other vessel without separate gun
  // targets is struck on its hull, not on the sphere that used to stand in for it.
  if(plain&&!(e.shield>0)&&!hasTargetableFittings(e))return vesselSurfaceContact(e,from,axis,limit);
