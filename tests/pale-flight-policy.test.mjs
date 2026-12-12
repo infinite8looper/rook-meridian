@@ -517,3 +517,17 @@ test('the Silver intercept pilot leaves the ore lift only with the relief crew a
  s.f.mouseFlight=false;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F2','Space','F2']);
 });
+
+test('the Cedar pilot plots through Orders and lets the helm turn at each shaft light',async()=>{
+ const {ctx,actions}=controls('cedar-bore');
+ ctx.ledger={event(){}};ctx.input.hold=()=>{};
+ const channel={phase:'siege'},s={f:{},m:{kind:'expedition'},p:{channel}};
+ for(const action of ['deckpage:orders','archroute']){
+  s.buttons=[{action,hit:true}];ctx.state.plotBore=0;
+  await flightPolicy(ctx,s);
+ }
+ for(const bore of [0,1,2]){channel.bore=bore;s.f.auto=42;await flightPolicy(ctx,s)}
+ delete channel.bore;channel.below=true;ctx.state.plotBore=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['deckpage:orders','archroute']);
+});

@@ -888,3 +888,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .onda-table .onda-pencil{stroke-dasharray:1;animation:onda-pencil 1.75s ease-out both}
  @keyframes onda-pencil{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
+/* The service shaft control must fit above the fold on the 224 × 145 display. */
+#ui.flight .deck-stage #archroute:not([hidden]){
+ display:block;width:100%;margin:0 0 3px;padding:4px 2px;min-height:24px;
+ font:700 12px/1.15 var(--mono);letter-spacing:0;text-transform:none;color:#ffdc99;
+ border:1px solid #b99453;background:#33291c
+}
+#ui.flight .deck-stage #archroute:not([hidden])+#objectivebox .minilabel{display:none}

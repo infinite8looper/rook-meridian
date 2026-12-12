@@ -30,6 +30,23 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['cedar-bore']){
+    const r=s.p.channel;
+    await input.hold([],f.keys);
+    if(!r||r.phase!=='siege')return;
+    if(r.bore!=null){
+      if(!f.auto)return navigate(ctx,s);
+      return;
+    }
+    if(r.below||!every(st,'plotBore',1400))return;
+    const visible=action=>s.buttons.find(b=>b.action===action&&b.hit&&!b.disabled);
+    if(visible('resumeflightview'))return;
+    const orders=visible('deckpage:orders');
+    const button=visible('archroute')||(orders?.pressed!=='true'&&orders);
+    if(!button)throw Error('Cannot find the lower service bore on the Orders panel');
+    await shot('bore-'+button.action.replace(':','-'),s);
+    await input.click(button,'plot service bore');return;
+  }
   if(ctx.opt['silver-patrol']){
     const r=s.p.channel;
     if(!r?.joined)return input.hold([],f.keys);
