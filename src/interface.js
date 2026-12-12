@@ -41,13 +41,14 @@ function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab,vis
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(place)+'</span><h1>'+esc(title)+'</h1></div></header>'+visit+'<nav class="wager-windows">'+switches+button(returnLabel,'dock:'+returnTab,'act')+'</nav>';
  ensurePadFocus();
 }
-function openPaintedRoomMotion(camera,art,shade,drawRoom){
- if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!camera.isConnected)return;
+function openPaintedRoomMotion(camera,art,shade,drawRoom,keepProps=false){
+ const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ if((still&&!keepProps)||!camera.isConnected)return;
  const el=document.createElement('div');el.setAttribute('aria-hidden','true');
  el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none';camera.appendChild(el);
  const tint=document.createElement('div');tint.style.cssText='position:absolute;inset:0;pointer-events:none';tint.style.backgroundImage=shade;
  camera.style.backgroundImage='url("'+Art.url('art/'+art+'.webp')+'")';camera.appendChild(tint);
- portMotion={el,camera,art,t:0,frame:-1,drawRoom};drawRoom(portMotion,0);
+ portMotion={el,camera,art,t:0,frame:-1,drawRoom,still};drawRoom(portMotion,0);
 }
 function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
@@ -57,6 +58,7 @@ function setStoryBackdrop(art){
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='folio-network')lightFolioNetwork(camera);
+ if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
  if(art==='juniper-pump')openTerraceWater(camera,shade);
  if(art==='slate-noodle-counter'||art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
