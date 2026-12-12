@@ -1427,8 +1427,17 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 11 | `rescue-signed.json` | `--vigil-launch` | Pay for service, launch, request passage and check both wingmates on the far side. |
 | 11 | `badlands-entry.json` | `--badlands-watch` | Survive the picket, regroup, follow the approach calls and request a berth. |
 | 11 | `repair-berth.json` | `--empty-bunks ticket` or `--empty-bunks aunt` | Let the crew finish speaking. Compare what Strider says about the passage on each branch. |
+| 11 | `short-passage.json` | `--inner-fold` | Follow Kade’s bearing once the captain takes the long way round. Check the white stitch and the package against the earlier flight. |
+| 11 | `lower-arrival.json` or `receiver-dish.json` | `--receiver-watch` | Turn across Ward’s slot. The range should fall below 6.5 km within ten seconds of selecting Go To. Check that Ward confirms both the installation and the six interceptors are gone. |
+| 11 | `receiver-muster.json` | `--frostline-convoy` | Join Greyfin. Stay in formation through the turn even when the marker moves to the gate. Check both cruisers and the fighter screen before first contact. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
+
+#### The second page
+
+Back on Night Ferry the repair-berth question changes what Rook does with the envelope. On the ticket branch he addresses a reply to the laundry. On the other branch he puts the nameplate inside. Finish the briefing, then go back to Hearth in Concord on the same pilot. The letter at passenger enquiries can wait until after the campaign. It resolves Kade’s interrupted service speech and gives the player another way to remember Strider. The family book takes either the story of the cap from this flight or the story of the slow clock from Copper Reach.
+
+Try saving after opening the letter and reading it again in the bar. Check that the reply and the sister’s original page remain in the personal log, that the other reply cannot overwrite the first, and that a separate pilot never sees the letter. The letter is written correspondence. It uses no synthetic voice.
 
 Around 5:11 in the second session, the player launches from the carrier with two wingmates. The marked jump hole stays ahead for over twelve kilometres. The order changes on approach, and a fight breaks out almost immediately across the hole. There is a landing at the repair base before the next launch. [Session 2 gameplay recording](https://archive.org/details/sinatar_Freelancer_2003)
 

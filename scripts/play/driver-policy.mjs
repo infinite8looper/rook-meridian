@@ -94,7 +94,27 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
-  if(ctx.opt['vigil-launch']){
+  if(ctx.opt['frostline-convoy']){
+    await replenishEscort(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for Greyfin');
+    if(s.p.dispatchWing?.phase!=='muster'||f.autoMode==='formation')return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['receiver-watch']){
+    const a=s.p.dispatchWing;
+    if(!a||['start','reception','confirmation','muster'].includes(a.phase))return leaveCombat(ctx,s);
+    const ships=s.contacts.filter(c=>c.hostile&&c.mission&&/^Receiver intercept /.test(c.name));
+    const receiver=s.contacts.find(c=>c.hostile&&c.name==='Wake-tracking gas collector');
+    if(a.phase==='scramble'){
+      if(ships.length)return fight(ctx,s,ships);
+      if(receiver&&receiver.d<1600)return fight(ctx,s,[receiver]);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','reacquire the receiver');
+    await replenishEscort(ctx,s);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['vigil-launch']||ctx.opt['inner-fold']){
     const a=s.p.dispatchWing;
     if(!a||a.phase==='start'||a.waiting)return input.hold([],f.keys);
     return navigate(ctx,s);
@@ -1248,7 +1268,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['inner-fold']||opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

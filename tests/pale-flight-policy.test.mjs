@@ -685,3 +685,20 @@ test('the pilot lets Strider finish and only selects the requested question',asy
   s.p.bunks='choose';await dockedPolicy(ctx,s);assert.deepEqual(actions,['president:'+choice]);
  }
 });
+
+test('the pilot waits for Kade, takes the inner fold and stays with Greyfin when the gate becomes the objective',async()=>{
+ const {ctx,actions}=controls('inner-fold');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const dispatchWing={phase:'start'},fix={name:'Inner fold',kind:'hole',id:31,r:35,d:2800};
+ const s={f:{objective:31,focus:31},m:{kind:'expedition'},p:{dispatchWing},contacts:[fix],buttons:[]};
+ const fly=async phase=>{
+  ctx.state.lastNav=0;dispatchWing.phase=phase;await flightPolicy(ctx,s);
+ };
+ await fly('start');await fly('course');assert.deepEqual(actions,['F3']);
+ ctx.opt={'receiver-watch':true};fix.kind='enemy';
+ await fly('reception');await fly('dish');await fly('confirmation');
+ assert.deepEqual(actions,['F3','F2']);
+ ctx.opt={'frostline-convoy':true};fix.kind='traffic';
+ await fly('muster');s.f.autoMode='formation';fix.kind='gate';await fly('fence');
+ assert.deepEqual(actions,['F3','F2','F4']);
+});
