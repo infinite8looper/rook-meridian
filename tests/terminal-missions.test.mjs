@@ -498,3 +498,18 @@ test('relief pilots only appear on the return sheet if they actually launched',(
   assert.ok(run("note.line.includes("+(when==='early'?"'rail'":when==='safe'?"crew.safe":"'flight recording'")+")"));
  }
 });
+
+test('a relief wingmate can draw pursuit ahead of the lead and requests cover once across saves',()=>{
+ const {run}=assistedFlight(9);
+ run(`updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const [lead,wing]=escortSeats(),attacker=enemies()[0];
+ lead.pos=V.add(attacker.pos,[500,0,0]);wing.pos=V.add(attacker.pos,[100,0,0]);
+ const targetAt=range=>patrolCoverTarget(attacker,[lead,wing],range);
+ const chosen=targetAt(800)===wing&&!targetAt(90);
+ wing.docked=true;const skipped=targetAt(800)===lead;wing.docked=false;
+ wing.health=wing.maxHealth*.55;
+ const calls=[];notify=text=>calls.push(text);
+ flyTerminalSupport(wing,.01);resumePilot();flyTerminalSupport(escortSeats()[1],.01);`);
+ assert.ok(run('chosen&&skipped'));
+ assert.equal(run("calls.filter(t=>t.includes(wing.name)&&t.includes('Draw their fire')).length"),1);
+});

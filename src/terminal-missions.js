@@ -342,6 +342,8 @@ function updateTerminalFleet(st,s,dt,restoring=false){
   if(support.joined[group]!=null||time>now)return;
   spawnTerminalSupportGroup(st,s,group,true);
   support.joined[group]=time;
+  const crew=p.mission.def.patrolCrew;
+  if(crew)notify(crew.name+' · '+spec.count+(spec.count===1?' ship':' ships')+' joining the patrol',4000);
  }
  // First group is hostile. The one-second ally precedes the hostile reserve;
  // if the first enemy flight is wiped out early, the required reserve still
@@ -371,7 +373,26 @@ function loseTerminalSupport(e){
  if(s)s.ships[e.terminalSupportSlot]={down:true};
  if(s&&p.mission.def.patrolCrew)notify(e.name+' · signal lost');
 }
+// Use the closest member of the relief flight, even if the lead is
+// still flying. The pilot can draw fire by getting close and engaging.
+function patrolCoverTarget(attacker,ships,range){
+ let best=null,gap=range*.85;
+ for(const ship of ships){
+  if(ship.dead||ship.docked)continue;
+  const d=dist(attacker.pos,ship.pos);
+  if(d<gap){best=ship;gap=d}
+ }
+ return best;
+}
 function flyTerminalSupport(e,dt){
+ if(p.mission?.def.patrolCrew&&e.health<=e.maxHealth*.6){
+  const support=p.mission.bounty.support,slot=e.terminalSupportSlot;
+  const called=support.coverCalls??={};
+  if(!called[slot]){
+   called[slot]=true;
+   notify(e.name+' · Taking hull damage. Draw their fire!',5500);
+  }
+ }
  const target=nearest(world.filter(q=>!q.dead&&q.bountyLeg===step()?.leg),e.pos);
  if(!target)return;
  prepareNpc(e);e.fire-=dt;

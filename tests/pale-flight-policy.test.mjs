@@ -294,3 +294,20 @@ test('payroll pursuit accepts terms on a disabled drive and picks up the capsule
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyP','KeyE']);
 });
+
+test('Spindle follows the signed route and stops for Kade without chasing more salvage',async()=>{
+ const {ctx,actions}=controls('crew-patrol');
+ ctx.ledger={event(){}};
+ ctx.input.hold=keys=>actions.push(keys);
+ const s={f:{throttle:.4},contacts:[],p:{patrol:{active:false}},buttons:[{action:'flightcmd:intercept',hit:true}]};
+ await flightPolicy(ctx,s);
+ s.f.localCourse=true;
+ await flightPolicy(ctx,s);
+ delete s.p.patrol;
+ ctx.state.paid=Date.now();
+ ctx.state.lootUntil=Date.now()+5000;
+ s.p.wager={playing:true};
+ s.loot={d:300,name:'Shield batteries'};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['flightcmd:intercept',['KeyS']]);
+});

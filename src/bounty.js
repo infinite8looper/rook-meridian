@@ -444,7 +444,7 @@ function briefPatrolCrew(job,index){
  const st=job.steps[0],spec=st.terminalSupport;
  job.patrolCrew={name,safe,missing};
  job.title=name+' patrol';
- job.brief=name+' lead · “'+request+'” Clear the marked flight. '+st.wing+' on the first pass'+(st.reserve?', '+st.reserve+' in reserve':'')+'.'+
+ job.brief=name+' lead · “'+request+'” Clear the convoy route. '+st.wing+' on the first pass'+(st.reserve?', '+st.reserve+' in reserve':'')+'.'+
   (st.terminalLateFlight?' Expect another flight if the fight drags on.':'');
 }
 function patrolArrival(spec){

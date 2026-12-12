@@ -30,6 +30,15 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['crew-patrol']){
+    if(s.p.patrol&&!s.p.patrol.active&&!s.p.patrol.closing)return plotContract(ctx,s,'patrol');
+    if(s.contacts.some(c=>c.kind==='salvage'&&c.tractor)&&every(st,'lastB',1500))await input.tap('KeyB','recover nearby salvage');
+    if(st.paid||s.p.patrol?.closing){
+      await leaveCombat(ctx,s);
+      if(!s.p.wager.playing&&!s.p.wager.called&&await loot(ctx,s))return;
+      return input.hold(f.throttle>.05?['KeyS']:[],f.keys);
+    }
+  }
   if(ctx.opt.payroll&&s.p.custody)return payrollFlight(ctx,s);
   if(ctx.opt['low-water']&&s.p.freight){
     const job=s.p.freight,target=s.contacts.find(c=>c.id===f.objective);
@@ -434,7 +443,7 @@ async function leaveCombat(ctx, s) {
 // After a fight a pilot sweeps up the repair supplies the wrecks dropped (nanobots, shield batteries).
 async function loot(ctx, s) {
   const { input, state: st, say, ledger, W, H } = ctx, f = s.f, item = s.loot;
-  if (!st.lootUntil || Date.now() > st.lootUntil || !item || item.d > 900 || s.p.bots >= 5 && s.p.bats >= 5) { if (st.looting) { st.looting = false; await input.hold([], f.keys); await input.move(W / 2, H / 2); } st.lootUntil = 0; return false; }
+  if (!st.lootUntil || Date.now() > st.lootUntil || !item || item.d > 900 || !ctx.opt['crew-patrol'] && s.p.bots >= 5 && s.p.bats >= 5) { if (st.looting) { st.looting = false; await input.hold([], f.keys); await input.move(W / 2, H / 2); } st.lootUntil = 0; return false; }
   if (!st.looting) { st.looting = true; say('salvage sweep ·', item.name, Math.round(item.d) + ' m'); ledger.event(s, 'salvage', 'flying to ' + item.name + ' at ' + Math.round(item.d) + ' m'); }
   if (item.tractor && every(st, 'lastB', 1500)) await input.tap('KeyB', 'tractor ' + item.name);
   if (f.auto != null || f.cruise || f.charge > 0) { if (every(st, 'lastEsc', 900)) await input.tap('Escape', 'manual flight for salvage'); return true; }
@@ -485,7 +494,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = ctx.opt['low-water']&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -543,7 +552,7 @@ async function fight(ctx, s, hostiles) {
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
   if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, 650) && f.energy > 6) keys.push('KeyJ');
-  if (s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
+  if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
   const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
@@ -626,7 +635,7 @@ async function weatherDesk(ctx,s){
     }
   }else if(s.dom.tab!=='dispatch')action='dock:dispatch';
   else action=s.buttons.find(b=>b.offer?.includes('weather archive'))?.action;
-  return deskControl(ctx,s,action,ctx.opt['berth-inquiry']?'tug':'weather');
+  return deskControl(ctx,s,action,ctx.opt['crew-patrol']?'patrol':ctx.opt['berth-inquiry']?'tug':'weather');
 }
 
 // Read the three frequencies shown in Orders. Never read the mission's
@@ -762,6 +771,16 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['crew-patrol']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'patrol');
+    if(s.m)return press('launch');
+    if(s.p.cargo)return weatherDesk(ctx,s);
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    const job=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes(opt['crew-patrol']+' patrol'));
+    if(!job)throw Error('Missing posting for '+opt['crew-patrol']);
+    if(job.pressed!=='true')return press(job.action);
+    return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
+  }
   const exhibit=opt.payroll==='court'&&st.paid;
   if(opt.payroll&&!exhibit&&s.mode==='station'){
     if(!s.m&&st.startContracts!=null)return;
