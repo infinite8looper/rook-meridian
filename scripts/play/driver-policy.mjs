@@ -25,6 +25,40 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['hearth-escape']&&s.m?.kind==='escapeCordon'){
+    const phase=s.p.cordon,flag=s.contacts.find(c=>c.id===f.objective&&c.name==='CNS Resolute');
+    if(phase==='rescue'&&flag&&!s.p.distress&&flag.d<1200&&flag.hostile)return fight(ctx,s,[flag]);
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight){if(every(st,'lastSpace',700))await input.tap('Space','return to the escape course');return}
+    if(s.p.shield<s.maxShield*.3&&s.p.bats&&every(st,'lastBat',5000))await input.tap('KeyF','shield battery');
+    if(s.p.hull<s.maxHull*.55&&s.p.bots&&every(st,'lastBot',5000))await input.tap('KeyG','nanobots');
+    if(ctx.opt['hearth-escape']==='boats'&&['rescue','academy'].includes(phase)&&s.p.boats>s.p.recovered){
+      if(s.p.boatTow)return;
+      const boat=s.contacts.find(c=>c.id===f.focus&&c.name.startsWith('Resolute · lifeboat'));
+      if(!boat){
+        if(!every(st,'openCradle',650))return;
+        const b=['flightcmd:lifeboat','console:Nav','console:Helm'].map(action=>s.buttons.find(b=>b.action===action&&b.hit)).find(Boolean);
+        if(!b)throw Error('No rescue cradle control');
+        if(b.action==='flightcmd:lifeboat')await shot('lifeboat-console',s);
+        if(await input.click(b,'locate lifeboat'))ledger.event(s,'press',b.label);
+        return;
+      }
+      if(boat.d<1430){
+        if(every(st,'boatTractor',1100)){
+          ledger.event(s,'rescue',boat.name+' at '+Math.round(boat.d)+' m');
+          await input.tap('KeyE','bring in '+boat.name);
+        }
+      }else if(f.auto!==boat.id&&every(st,'boatCourse',1800))await input.tap('F2','approach '+boat.name);
+      return;
+    }
+    if(phase==='rescue'&&s.p.distress)return;
+    if(phase==='siege'&&flag&&flag.d<800){
+      if(f.auto!=null&&every(st,'lastEsc',1300))await input.tap('Escape','hold near the flagship');
+      else await input.hold(f.throttle>.05?['KeyS']:[],f.keys);
+      return;
+    }
+    return navigate(ctx,s);
+  }
   if(ctx.opt['pale-relief']&&((ctx.opt['pale-relief']==='ahead'&&s.m?.kind==='cruiserRun')||(s.p.rescue&&!s.m))){
     const port=s.contacts.find(c=>c.name==='Willard Research Station');
     if(!port)throw Error('No Pale Reach contact');
@@ -487,10 +521,13 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['hearth-escape']&&s.mode==='station')return deskControl(ctx,s,'launch','escape');
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
   if(opt['pale-patrol']&&s.mode==='station'){
     if(s.m)return deskControl(ctx,s,'launch','patrol');
     if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','patrol');
+    const ward=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes('Morning Rounds'));
+    if(ward&&ward.pressed!=='true')return deskControl(ctx,s,ward.action,'patrol');
     if(!/Combat patrol/i.test(s.dom.text))throw Error('Missing patrol posting');
     const assignment=s.buttons.find(b=>b.action?.startsWith('takeposting:'));
     return deskControl(ctx,s,assignment?.action,'patrol');

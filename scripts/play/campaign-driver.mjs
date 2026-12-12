@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle]]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -66,6 +66,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-witness': { type:'string' },
   'reoffer': { type:'boolean',default:false },
   'tune-cradle': { type:'boolean',default:false },
+  'hearth-escape': { type:'string' },
   'pale-patrol': { type:'boolean',default:false },
   'pale-work': { type:'boolean',default:false },
   'pale-search': { type:'boolean',default:false },
@@ -93,7 +94,8 @@ if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['wa
 if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))throw Error('--hearth-witness accepts buyer or ledger');
 if(opt.reoffer&&!opt['hearth-witness'])throw Error('--reoffer requires --hearth-witness');
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness'].filter(name=>opt[name]);
+if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -147,6 +149,11 @@ const READS = Object.freeze({
      o.p.reoffer=p.departureBookmark?.room;
      o.p.evidence=p.havenStone?.evidence;
      o.p.tuned=!!p.paleWatch?.receiver;
+     const escape=p.mission?.escapeFlight;
+     o.p.cordon=escape?.phase;
+     o.p.distress=escape?.distress;
+     o.p.recovered=escape?.boats?.filter(b=>b.aboard).length;
+     o.p.boats=escape?.boats?.length;
      if(p.mission?.sunwardFlight?.squadron){
        const wing=p.mission.sunwardFlight,d=p.mission.defense;
        o.p.relief={leg:wing.squadron.leg,phase:d?.phase,flag:d?.flagOnScene,bombers:d?.bombers,
@@ -176,6 +183,7 @@ const READS = Object.freeze({
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
      o.towing=!!(ob?.physicalPod||ob?.surveyRecorder)&&!!ob.tractor;
+     o.p.boatTow=seen.some(e=>e.boatIndex!==undefined&&!!e.tractor);
      const keep=new Set([o.f.focus,o.f.objective,o.f.route]);
      const marked=seen.filter(e=>!isHostile(e)&&keep.has(e.id)).map(view);
      const others=seen.filter(e=>!isHostile(e)&&!keep.has(e.id)&&(e.mission||['station','planet','gate','lane','hole','escort','traffic','wreck','beacon','salvage','waypoint'].includes(e.kind))).map(view).sort((a,b)=>a.d-b.d).slice(0,40);
@@ -404,6 +412,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['hearth-escape']&&(pilot.chapter!==3||pilot.system!=='New York'||!pilot.havenStone||
+       pilot.mission?.source!=='story'||pilot.mission.step!==1||opt['hearth-escape']==='boats'&&!pilot.paleWatch?.receiver))
+      throw Error('Use the escape from Hearth after collecting the stone. For boats, tune Jori’s receiver first.');
     if(opt['pale-patrol']&&(pilot.chapter!==3||pilot.rank!==6||pilot.system!=='California'||
         (pilot.mission?pilot.mission.def?.kind!=='Combat patrol':pilot.port!=='Willard Research Station')))
       throw Error('Start at Pale Reach at rank six or resume the local combat patrol');
@@ -418,6 +429,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['hearth-escape']&&!saveJson)throw Error('Use --from with --hearth-escape');
   if(opt['pale-patrol']&&!saveJson)throw Error('Use --from with --pale-patrol');
   if(opt['pale-work']&&!saveJson)throw Error('Use --from with --pale-work');
   if(opt['pale-search']&&!saveJson)throw Error('Use --from with --pale-search');
@@ -489,6 +501,19 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['hearth-escape']&&s.p){
+      if(s.mode==='station'&&s.p.port==='Beckford Research Station'){
+        await checkpoint('beckford');await shot('beckford',s);
+        stopReason='Beckford · '+(s.p.recovered||0)+' boat crews aboard';break;
+      }
+      if(s.mode==='flight'&&!s.f?.sequence&&s.p.cordon){
+        for(const key of [s.p.cordon,s.p.distress,s.p.boatTow?'under-tow':null,s.p.recovered?'crew-'+s.p.recovered:null]){
+          if(key&&!checkpointed.has(key)){
+            checkpointed.add(key);await shot('cordon-'+key,s);await checkpoint('cordon-'+key);
+          }
+        }
+      }
     }
     if(opt['hearth-witness']&&s.mode==='station'&&s.p){
       if(s.p.evidence){
@@ -669,7 +694,7 @@ async function main() {
 
     // Stall watch: mission position, page, or anything measurable must move.
     const objective = s.contacts && s.f ? s.contacts.find(c => c.id === (s.f.objective ?? s.f.route)) : null;
-    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.m?.customs, s.p?.passage, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
+    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.m?.customs, s.p?.passage, s.p?.cordon, s.p?.distress, s.p?.recovered, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
     const caption = s.radio || s.cine || s.dialogue; let moved = signature !== progress.signature;
     if (caption && !progress.seenCaptions.has(caption.line)) { progress.seenCaptions.add(caption.line); moved = true; }
     if (objective && objective.d < progress.bestDistance - 60) { progress.bestDistance = objective.d; moved = true; }

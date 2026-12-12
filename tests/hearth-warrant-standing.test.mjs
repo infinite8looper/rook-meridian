@@ -31,3 +31,19 @@ test('an airborne escape save from before the warrant update keeps the player’
  const restored=[factionStanding('Lane Hackers'),factionStanding('Liberty Navy')];`);
  assert.deepEqual(Array.from(run('restored')),[37,-76]);
 });
+
+test('the warrant does not turn Kade or Ward hostile as they leave formation to land',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2,commandVariant:true};
+ spawnLocal();launch();finishApproach();p.havenWarrant=true;
+ const kade=escapeShip('kade'),flag=escapeShip('flag');
+ const ward=escapeActor('ward','Ellis Ward',6,V.add(kade.pos,[0,0,100]),460);
+ const lab=laneRoutePort('Beckford Research Station');releaseEscapeGroup([]);
+ kade.routeDestination=lab.id;kade.reliefWatch=0;`);
+ assert.ok(run("wantedByConcord(kade.faction)&&kade.formerEscapeRole==='kade'&&!kade.escapeRole"));
+ assert.ok(run("[kade,ward].every(e=>isFriendly(e)&&!isHostile(e)&&contactDisposition(e)==='Friendly')"));
+ assert.ok(run("isHostile(flag)&&!isFriendly(flag)&&!dockingAllowed(laneRoutePort('Manhattan'))"));
+ run("kade.retaliating=true;ward.docked=true");
+ assert.ok(run("isHostile(kade)&&!isFriendly(ward)&&!isHostile(ward)"));
+});
