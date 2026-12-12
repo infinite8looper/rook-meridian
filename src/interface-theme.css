@@ -682,3 +682,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 #ui.flight .deck-stage :is(.compact-target-tools,.compact-status-tools){justify-content:flex-start}
 @media(pointer:coarse){#ui.flight :is(.target-switch,.status-switch,.compact-target-tools,.compact-status-tools) button{min-height:32px}}
+
+/* Personal correspondence has its own paper trail beside the station terminals. */
+.green-copy{border-left:3px solid #88cea9;background:linear-gradient(110deg,#102b2af5,#0b1b26ee);max-width:44rem}
+.green-copy .eyebrow{color:#a4dbbd}
+.green-copy p{line-height:1.5}
+.green-copy .actions{flex-wrap:wrap}
+.tow-lamps{display:flex;gap:1.3em;flex-wrap:wrap;padding:12px 0;border-block:1px solid #88cea94d}
+.tow-lamps>div{display:grid;gap:10px;flex:1;min-width:8rem}
+.tow-lamps .tow-lamp{display:flex;gap:.6em;align-items:center;font:600 .8rem var(--display)}
+.tow-lamps .tow-lamp::before{content:"";width:.78em;height:.78em;border-radius:50%;background:#182128;border:1px solid #617580}
+.tow-lamps .tow-lamp.latched::before{background:#adffcf;border-color:#e6fff2;box-shadow:0 0 9px #54ee9b}
+@media(max-width:540px){
+ .green-copy.leftcard{padding:14px}
+ .green-copy.leftcard p{margin:9px 0 12px;font-size:15px;line-height:1.4}
+ .green-copy.leftcard h2{font-size:23px}
+ .tow-lamps{gap:8px}
+ .tow-lamps .act{padding:9px 5px;font-size:14px}
+}

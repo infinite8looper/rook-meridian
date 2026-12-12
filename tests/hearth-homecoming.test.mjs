@@ -56,3 +56,17 @@ test('a completed legacy pilot can read the homecoming without inferring a priva
  run("p=newPilot('free');p.chapter=13;logPage()");
  assert.doesNotMatch(run('ui.innerHTML'),/Hearth · After the watch/);
 });
+
+test('the letter waits for the last reunion line and remembers which reply was given to Orrel',()=>{
+ for(const reply of ['keep','later']){
+  const run=returnToHearth();
+  run("p.wardReply='iona';p.passageArrival='leader';p.passageStatement='listen'");
+  for(let n=0;n<17;n++){
+   assert.equal(run('secondCopyPage()'),null);
+   run("evacuationAction(evacuationLine('home')==='terms'?'"+reply+"':'next')");
+  }
+  run("startPilot('classic');doAction('dock:bar')");
+  assert.match(run('ui.innerHTML'),/hat on my knee/);
+  assert.equal(run('secondCopyPage().actions[0][0]'),reply==='keep'?'call':'envelope');
+ }
+});

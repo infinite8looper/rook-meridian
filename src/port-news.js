@@ -30,6 +30,11 @@ const portReports=[
 let currentReport=null;
 function availablePortReports(){
   const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports;
+  if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
+    id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
+    body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
+      'Six more crews have brought their duplicate receipts to the counter. The yard will accept a copy with names covered if both totals and the permit number are legible.']
+  });
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){

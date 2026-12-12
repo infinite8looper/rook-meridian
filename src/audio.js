@@ -771,6 +771,11 @@
       case 'ratchet':
         if(!samples?.play('chain',effects,at,1.78,.12*volume,.056,p,.002,5700))n(0,'highpass',2100,3800,.025,.063,1,.002);
         t(0,'triangle',1180,520,.019,.041,.001);break;
+      case 'tow-horn':
+        t(0,'triangle',154,147,.42,.10,.033,p,870);
+        t(.014,'sine',225,220,.48,.053,.038,p);
+        n(0,'bandpass',370,190,.38,.044,1.6,.025);
+        break;
       case 'lamp-switch':
         if(!samples?.play('rack',effects,at,1.65,.10*volume,.075,p,.002,3700))n(0,'bandpass',2200,930,.040,.061,1.4,.002);
         t(0,'triangle',620,340,.031,.033,.002);break;

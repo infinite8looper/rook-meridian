@@ -27,6 +27,23 @@ The implementation needs stable character and scene identifiers, separate campai
 
 Acceptance requires watching and playing these interactions in sequence, checking motivation and continuity as well as technical triggers. These are requirements for the rebuild, not features already present in the current script.
 
+## The second copy · what a promise costs after the pardon
+
+In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.
+
+| What the pilot lived through | What changes in [the playable inquiry](../src/second-copy.js) |
+| --- | --- |
+| Ward’s first debrief | Tes mentions the Wren only if Rook asked Iona about it. Otherwise she explains the two signals herself. |
+| Sable Passage | If both ships arrived, Iona is teaching a deckhand and writes in her sister’s place. When the Larch was lost, the receiving line stays blank and Alder takes the tow. |
+| Pale Reach freight desk | A countersigned scan, a personal statement and no statement produce different readings of the crew tally. The two versions of the statement remember who actually arrived. |
+| Last night on Hearth | Keeping the number allows direct contact. Leaving it with the barman requires retrieving it. The civilian option sends either pilot to the carbon index at Waystation Nine. |
+| Tes’s request | The pilot can send only the totals and permit number or keep the entire matter private. Only the public correction reaches the news archive. |
+| Foundry’s switch box | Tes operates the yard latch and the player operates the far one. Two green lamps are insufficient until each has lit alone. Reopening either latch removes the release command. |
+
+Start in Hearth’s arrivals bar with a pardoned campaign pilot who has a recorded convoy outcome and Orrel reply. Personal mail can ride alongside a paying contract. The pilot log retains the letters and forwarding address. The inquiry grants no automatic credits or rank and never overwrites the earlier decisions. Older pilots without those decisions cannot receive fabricated testimony. The letters are written correspondence. The controls and sound cues work at the counter. A staged character performance and an exterior tow animation remain separate work subject to the one-scene review.
+
+Run `node --test tests/second-copy.test.mjs tests/hearth-homecoming.test.mjs` for state and choice coverage. With a fresh compiled build, run `node scripts/play/second-copy.mjs --build /path/to/build` for the desktop and phone-size browser checks. The default review sets docked locations to test reading, actions and Continue. Add `--fly` to stage only the starting pilot, equipment and berth. Plot each address, launch and give F3 orders through Chrome. Simulation time advances between orders. Judge pacing in a separate normal-speed run.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)
