@@ -1169,6 +1169,8 @@ The branches about the scaffold crews, rescue pods, signed slip and coat pegs ar
 
 ## Chapter Nine · The Governor’s Arch
 
+From the filed Tumbler letter pilot, try `--chapters 9 --spire-contract 'The Understudy'`. Scan a marked first-wave ship before reserves arrive. Check the title and the theatre’s new booking against its last letter at Azure Coast. Use `--spire-mail` on the paid checkpoint for the journey home. A pilot who has earned rank 16 can use `--chapters 9 --onda-table --reoffer` from Brass Spire. Compare Onda’s account of the signature with the decision in the hold, leave the table, come back, read the chart and copy its bearing. The copy should remain in the station notebook. Check the cockpit on departure too. The passage can be marked before Onda finishes speaking but he still has to arrive.
+
 | Playthrough reference | Browser encounter |
 | --- | --- |
 | Ozu meets Trent privately, identifies the fortified retreat, offers the Tome and admits he has kept Juni out of the plan. The player can decline and refit. [Private briefing and reward screen](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=16915s) | Onda pulls out the loading slip or its rubbing from Chapter Eight. Rook can postpone his decision. After accepting, he asks what Kade knows. Onda offers the Folio for the operation. The return to Brass Spire also pays a cash commission. |
