@@ -20,6 +20,17 @@ test('a live beacon takes priority, and a released Slate pilot is recognized on 
  assert.deepEqual(warnings,['ally-turned-hostile']);
 });
 
+test('after the strikers fall the driver can select the last guard beyond a red friendly',async()=>{
+ const keys=[];
+ const ctx={state:{},opt:{},shot(){},say(){},ledger:{event(){},anomaly(){}},
+  input:{hold(){},tap(code){keys.push(code)}}};
+ await flightPolicy(ctx,{p:{chapter:1,system:'Colorado'},f:{focus:1,objective:2,keys:[]},
+  m:{index:1,source:'story',customs:'defend'},dom:{objective:'1 hostile contact'},
+  contacts:[{name:'Ellis Ward · Gamma Six',mission:true,id:1,kind:'traffic',hostile:true,d:35},
+   {name:'Reach raider Four',mission:true,id:2,kind:'enemy',hostile:true,d:1000}]});
+ assert.deepEqual(keys,['KeyN']);
+});
+
 test('crossfire injures Ward and Slate without provoking them, aimed hits still count',()=>{
  const {run}=game();
  run(`p=newPilot('classic');p.chapter=1;p.port=null;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
@@ -64,6 +75,9 @@ test('Verdant Reach marks the two pressure threats and retains pilot choice when
  const marked=obj(),other=npcOpponent(wing());`);
  assert.ok(run("defenders().length===6&&marked.stationStriker&&other.stationStriker&&marked!==other&&nearest(defenders())===bait"));
  assert.match(run("customsOrders()[1]"),/is hitting the (aerial|compressor)/);
+ assert.match(run("sensorReadout()"),/(Aerial|Compressor) · Air 84%/);
+ run('state().hull=180;focusId=bait.id');
+ assert.match(run("sensorReadout()"),/Guard · Air 50%/);
  run('focusId=other.id');
  assert.ok(run('npcOpponent(wing())===marked'));
  run('focusId=bait.id;hurt(marked,1e5)');

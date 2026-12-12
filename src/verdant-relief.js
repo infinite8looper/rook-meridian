@@ -25,6 +25,16 @@ function reachWingAtStation(){
   const s=p.mission?.customs;
   return reachPatrol()&&s?.prepared&&['relief','defend','report'].includes(s.phase);
 }
+function reachSection(e){
+ return e.passSlot===0?'Aerial':'Compressor';
+}
+// The radio occupies the centre monitor during the run. Keep the damage
+// report beside the target, including when the pilot selects a guard.
+function reachTargetReport(e){
+ if(!e.watchRaider||!reachWingAtStation()||p.mission.customs.phase!=='defend')return '';
+ const section=e.stationStriker?reachSection(e):'Guard';
+ return section+' · Air '+Math.ceil(p.mission.customs.hull/360*100)+'%';
+}
 // The chart room is running out of air. Assign the pair striking the
 // pressure sections first, then let each pilot cover the nearest threat.
 function reachDefenseTarget(wing=null){

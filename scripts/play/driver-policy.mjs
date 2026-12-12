@@ -62,7 +62,7 @@ export async function flightPolicy(ctx, s) {
   // An escort's mission flag clears at handoff. Recognize the flight by
   // its call signs even if Continue goes straight into the next leg.
   const section = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic'&&
-    /^(?:Ellis Ward · Gamma Six|(?:Slate|Birch) (?:Lead|Two|Three|Four))$/.test(c.name);
+    /^(?:Ellis Ward · Gamma Six|Juniper Lead|(?:Slate|Birch) (?:Lead|One|Two|Three|Four))$/.test(c.name);
   const turned = s.contacts.filter(c => c.hostile && (c.mission||section(c)) && c.kind !== 'enemy'&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
@@ -125,7 +125,12 @@ async function fight(ctx, s, hostiles) {
   const order = s.m?.kind==='assault' && ctx.opt['depot-priority'];
   const battery = c => c && /^(West|East) battery$/.test(c.name);
   const fighter = c => c && /^(Rogue scout|Depot guard|Depot relief|Depot reserve) /.test(c.name);
-  const pilotTarget = s.m?.customs==='defend'&&marked&&/is hitting the/.test(s.dom.objective)?marked:
+  // R selects the nearest red contact, which can be Ward or a freighter
+  // after a bad pass. N still selects the actual remaining attacker.
+  const firstRed=s.contacts.find(c=>c.hostile);
+  const defend=s.m?.customs==='defend'&&marked&&
+    (/is hitting the/.test(s.dom.objective)||firstRed?.kind!=='enemy');
+  const pilotTarget = defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
   if(pilotTarget&&pilotTarget!==focus){

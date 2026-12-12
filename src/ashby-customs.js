@@ -482,7 +482,7 @@ function customsOrders(){
       const count=world.filter(e=>e.watchRaider&&!e.dead).length;
       const marked=obj();
       if(marked?.stationStriker)return ['Defend Verdant Reach · '+Math.ceil(s.hull/360*100)+'% life support',
-        marked.name+' is hitting the '+(marked.passSlot===0?'aerial':'compressor')+' · '+count+' hostiles'];
+        marked.name+' is hitting the '+reachSection(marked).toLowerCase()+' · '+count+' hostiles'];
       return ['Defend Verdant Reach.',count+' hostile contact'+(count===1?'':'s')+' · life support '+Math.ceil(s.hull/360*100)+'%'];
     }
   }
