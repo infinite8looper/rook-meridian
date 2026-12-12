@@ -92,7 +92,9 @@ function stationTabs(){
  const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
-function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+function stationPage(tab){
+ const previousTab=lastPortTab;
+ hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -112,7 +114,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(presidentialRoom()&&(['president','bar'].includes(tab)||tab==='concourse'&&(presidentialRoom()==='roster'||vigilOfferPlaying()))){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}
  if(archRoom()&&['arch','bar'].includes(tab)){showArchRoom();return}
- if(yardRoom()&&['yard','bar'].includes(tab)){showYardRoom();return}
+ if(yardRoom()&&['yard','bar'].includes(tab)){showYardRoom(previousTab?.startsWith('spireWindow-'));return}
  if(krellRoom()&&(tab==='krell'||tab==='bar'&&krellRoom()!=='farewell'||tab==='outfit'&&krellRoom()==='farewell'&&p.krellBookmark!==2)){showKrellRoom();return}
  if(bellRoom()&&['bell','bar','outfit'].includes(tab)){showBellRoom();return}
  if(canMeetHollis()&&['bar','wager'].includes(tab)){startMission('story',5);return}

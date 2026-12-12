@@ -202,9 +202,14 @@ function heronTagFace(back){
  return [p.yardPromise==='roll'?'Quiet Landing · initials in blue':'Quiet Landing · countersigned','Read the back'];
 }
 const gatePassFace=back=>back?['Six pencil marks · the last one apart','Read the clock stamp']:['Quiet Landing · last exit 06:12','Turn the pass over'];
-function showYardRoom(){
+const lastHoldReading=new WeakMap();
+function showYardRoom(fromWindow=false){
  const room=yardRoom();if(!room)return;
  const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i],d=yardRooms[room];
+ // The window leaves the current recording playing. Going straight from
+ // arrivals to the gallery, however, must still play the first line.
+ const resume=fromWindow&&room==='hold'&&lastHoldReading.get(p.mission)===i;
+ if(room==='hold')lastHoldReading.set(p.mission,i);
  const act=(label,id,primary=false)=>button(label,'yard:'+id,primary?'act primary':'act');
  let actions=act(i+1===keys.length?'Return to the port':'Continue','next',true);
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
@@ -215,7 +220,7 @@ function showYardRoom(){
   const back=p.mission.inspectionBack??(key==='record'),[label,turn]=heronTagFace(back);
   if(back)p.heronTagRead=true;
   recordObservation('artifact',heronTag.id,heronTag.name,'Sumi Hara · Glass Heron cargo hold');
-  showPortDialogue('yard',d,yardTalk[key],act(turn,'tag')+actions,0,undefined,
+  showPortDialogue('yard',d,yardTalk[key],act(turn,'tag')+actions,resume?null:0,undefined,
     {entry:heronTag,label,heading:back?Math.PI+.08:.08});
   return;
  }
@@ -227,7 +232,7 @@ function showYardRoom(){
     {entry:nightGatePass,label,heading:p.yardPassBack?Math.PI+.08:.08});
   return;
  }
- showPortDialogue('yard',d,yardTalk[key],actions);
+ showPortDialogue('yard',d,yardTalk[key],actions,resume?null:0);
 }
 function yardRoomAction(action){
  const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;

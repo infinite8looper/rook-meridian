@@ -56,3 +56,16 @@ test('The quay tracks Glass Heron without passing a crane post or cable across t
  assert.deepEqual(Array.from(run('hidden')),[]);
  assert.ok(run("p.spireFreighter.phase==='unloading'&&p.spireFreighter.link===1"));
 });
+
+test('The watch gallery preserves the current sentence and still lets a first visitor hear the greeting',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:7,system:'Chugoku',port:'Kyoto Base',brassSpireSurvey:true,
+  mission:{source:'story',index:7,step:5,n:0,system:'Chugoku',yardRevision:2}});
+ spawnLocal();stationPage('concourse');const spoken=[];AudioDeck.speak=line=>spoken.push(line);
+ stationPage('spireWindow-quay');stationPage('yard');
+ stationPage('spireWindow-quay');stationPage('spireWindow-mast');stationPage('yard');
+ const first=ui.innerHTML.includes(yardTalk.academy[1]);
+ yardRoomAction('next');`);
+ assert.ok(run("first&&spoken.join('|')===[yardTalk.academy[1],yardTalk.student[1]].join('|')"));
+});
