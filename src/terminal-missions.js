@@ -251,9 +251,10 @@ function terminalJobs(){
    if(!plan)break;
   }
  }
- let calls=0;
+ let calls=0,crews=0;
  for(const job of jobs){
-  briefLocalPatrol(job,calls,plans[0].key);
+  briefLocalPatrol(job,calls,plans[0].key,crews);
+  if(job.patrolCrew)crews++;
   if(job.patrolCall)calls++;
  }
  briefDeadLetters(jobs);
@@ -304,7 +305,8 @@ function spawnTerminalSupportGroup(st,s,group,formed){
   if(record?.down||world.some(e=>!e.dead&&e.terminalSupportSlot===slot))continue;
   const side=slot%2?-1:1;
   const offset=formed?terminalFighterSeat(seat,faction):[side*(620+100*seat),160*(seat%3),-1050-group*240];
-  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:faction+' support '+(slot+1),model:spec.model});
+  const name=p.mission.def.patrolCrew?.name||faction+' support';
+  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:name+' '+(slot+1),model:spec.model});
   if(formed&&!record){
    const nose=terminalFlightOffset([0,0,-1]);
    e.yaw=Math.atan2(nose[0],nose[2]);
@@ -367,6 +369,7 @@ function saveTerminalSupport(s){
 function loseTerminalSupport(e){
  const s=p.mission?.bounty?.support;
  if(s)s.ships[e.terminalSupportSlot]={down:true};
+ if(s&&p.mission.def.patrolCrew)notify(e.name+' · signal lost');
 }
 function flyTerminalSupport(e,dt){
  const target=nearest(world.filter(q=>!q.dead&&q.bountyLeg===step()?.leg),e.pos);

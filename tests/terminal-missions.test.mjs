@@ -470,3 +470,31 @@ for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the
  run("p.port='Leeds'");
  assert.ok(run("patrolMail().includes('Dead letters')&&!terminalJobs().some(j=>j.patrolCall?.mail)"));
 });
+
+test('a signed relief crew carries its callsigns, losses and bar mail across a reload',()=>{
+ const {run}=assistedFlight(9);
+ run(`const crew=p.mission.def.patrolCrew;
+ updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const count=escortSeats().length,one=escortSeats()[0].name;
+ damageEscort(escortSeats()[0],1e6);resumePilot();
+ const order=bountyOrders()[1],two=escortSeats()[0].name;
+ for(const e of enemies())destroyShip(e,false);
+ updateRadio(5.002);resumePilot();`);
+ assert.ok(run("one===crew.name+' 1'&&two===crew.name+' 2'&&order.includes((count-1)+' of '+count)"));
+ assert.ok(run("p.lastPatrolCall.sent===count&&p.lastPatrolCall.lost.join()==='1'&&p.lastPatrolCall.line.includes(crew.missing)"));
+ assert.ok(run("!patrolMail()&&(p.port=p.lastPatrolCall.port,patrolMail().includes(one))"));
+});
+
+test('relief pilots only appear on the return sheet if they actually launched',()=>{
+ for(const when of ['early','safe','missing']){
+  const {run}=assistedFlight(60);
+  if(when!=='early')run('updateBounty(60)');
+  if(when==='missing')run('for(const ship of escortSeats())destroyShip(ship,false)');
+  run(`const crew=p.mission.def.patrolCrew;
+  while(enemies().length)destroyShip(enemies()[0],false);
+  updateRadio(5.002);const note=p.lastPatrolCall`);
+  assert.equal(run('note.sent'),when==='early'?0:run('st.terminalSupport.count'));
+  assert.equal(run('note.lost.length'),when==='missing'?run('note.sent'):0);
+  assert.ok(run("note.line.includes("+(when==='early'?"'rail'":when==='safe'?"crew.safe":"'flight recording'")+")"));
+ }
+});

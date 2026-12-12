@@ -319,6 +319,13 @@ function bountyOrders(){
  if(!s.active)return [st.text,'Controls → Nav → Plot intercept · '+displayDistance(dist(flight.pos,s.sites[st.leg]))+' to contact sector'];
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
+ const crew=p.mission.def.patrolCrew;
+ if(crew){
+  const {sent,lost}=patrolRoll(p.mission);
+  const support=sent?(sent-lost.length)+' of '+sent+' still flying':patrolArrival(st.terminalSupport);
+  const extra=st.reserve&&!s.relief?' · '+st.reserve+' in reserve':'';
+  return ['Clear the marked flight · '+remaining+' remaining',crew.name+' · '+support+extra];
+ }
  const call=p.mission.def.patrolCall;
  if(call?.mail)return [st.text,s.warned?'Els has the forwarding list':'Scan the platform for Els before it goes down'];
  const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
@@ -328,7 +335,7 @@ function bountyOrders(){
 
 // The dispatcher's fix and the marker in space must agree. Supplement the
 // posted job without consuming any of the vendor's formation rolls.
-function briefLocalPatrol(job,index,seed){
+function briefLocalPatrol(job,index,seed,crewIndex=0){
  if(!['ships','installation'].includes(job.terminalType)||job.system!==p.system)return;
  const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
  if(!home||!site)return;
@@ -343,7 +350,11 @@ function briefLocalPatrol(job,index,seed){
   job.brief+=' '+(st.terminalSupport?'A relief wing will join you.':'You’ll be flying alone.');
   return;
  }
- if(!st.reserve||st.wing<2||st.terminalSupport)return;
+ if(st.terminalSupport){
+  briefPatrolCrew(job,hash(seed)+crewIndex);
+  return;
+ }
+ if(!st.reserve||st.wing<2)return;
  const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
  const routes=[
   ['First Chair','The school ferry has a clearance for a closed lane. Twelve children are already strapped in.','The class made the crossing. Their teacher sent me a drawing of my ship with twelve pilots in it.','The ferry turned back. The class spent the night in the ticket hall.'],
@@ -412,4 +423,45 @@ function patrolMail(){
  const note=p.lastPatrolCall;
  if(!note||p.port!==note.port||p.system!==note.system)return '';
  return '<article class="leftcard section"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p></article>';
+}
+
+
+// A shift belongs to a posting. Keep its words on the signed contract
+// so editing the pool later cannot change a pilot's homecoming.
+function briefPatrolCrew(job,index){
+ const shifts=[
+  ['Latchkey','The school run ends at six. We trade the early pass between us.','The children had their noses up against the glass. They counted us in twice.','The school sent a car. I rode back with the children on my knees.'],
+  ['Sparrow','We share a bunkroom with the day crew. Go easy on the bell when you call us.','Left our boots in the lock. First time in a month we got in without waking anybody.','The day crew were up when we got in. They’d made all the beds.'],
+  ['Chalk','I teach approach work. You’ll hear me counting the turns out loud.','My students timed the last pass. I owe six of them an apology.','I had to teach the lesson on breaking formation again this morning.'],
+  ['Breadline','The cook keeps our end of the table till the last drive comes in.','She’d saved us the heel of the loaf. We fought over it the whole way down the stairs.','Cook set a place for every number on the board. Left the plates out till morning.'],
+  ['Tumbler','Our fitter signed the inside of every canopy. He retires tonight.','We flew the old man down the apron once more. You should have seen him wave.','He’s staying on a week. Wants to go through the recordings himself.'],
+  ['Whistle','We used to sing to check the mics. Dispatch had complaints.','Tried it again on the way in. Somebody in the tower knew the harmony.','We came in on the private band. Nobody felt much like singing.'],
+  ['Spindle','My sister winds these drive coils. She knows our ships by ear.','She heard us coming before the scope did. Had the kettle on.','She knew before the clerk came down to tell her.'],
+  ['Cinder','Our yard has a sweep on the landing order. Last one in buys coffee.','The yard lost the bet. We came in abreast.','The yard put the whole pot toward the search.'],
+  ['Tin Roof','Watch the paint. The apprentice did our numbers freehand this morning.','She met us with the paint still open. Touched up every nick.','She kept the stencils. Says those numbers are taken.']
+ ];
+ const [name,request,safe,missing]=shifts[index%shifts.length];
+ const st=job.steps[0],spec=st.terminalSupport;
+ job.patrolCrew={name,safe,missing};
+ job.title=name+' patrol';
+ job.brief=name+' lead · “'+request+'” Clear the marked flight. '+st.wing+' on the first pass'+(st.reserve?', '+st.reserve+' in reserve':'')+'.'+
+  (st.terminalLateFlight?' Expect another flight if the fight drags on.':'');
+}
+function patrolArrival(spec){
+ return spec.arrivals.length===3?'three waves after the reserve':spec.arrivals[0]===60?'one minute after contact':'at first contact';
+}
+function patrolRoll(m){
+ const support=m.bounty?.support,spec=m.def.steps[0].terminalSupport;
+ const sent=(support?.joined||[]).filter(at=>at!=null).length*spec.count;
+ const lost=[];
+ for(let slot=0;slot<sent;slot++)if(support.ships[slot]?.down)lost.push(slot+1);
+ return {sent,lost};
+}
+function filePatrolRoll(m){
+ const crew=m.def.patrolCrew,{sent,lost}=patrolRoll(m);
+ const line=!sent?'We were still on the rail when you called it clear. They gave us the rest of the watch off.':
+  lost.length?'Missing on return · '+lost.map(number=>crew.name+' '+number).join(', ')+'. '+(lost.length===sent?'The launch desk has asked for your flight recording.':crew.missing):
+  sent+' of '+sent+' returned. '+crew.safe;
+ p.lastPatrolCall={ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line};
+ log(crew.name+' · '+line);
 }
