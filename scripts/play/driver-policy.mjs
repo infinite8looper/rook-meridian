@@ -70,7 +70,12 @@ export async function flightPolicy(ctx, s) {
       return navigate(ctx,s);
     }
   }
-  if(ctx.opt['quay-post']){
+  if(ctx.opt['crew-return']){
+    if(st.crewMail||s.p.wager.playing)return;
+    await replenishEscort(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','leave manual flight');
+  }
+  if(ctx.opt['quay-post']||ctx.opt['crew-return']){
     const port=s.contacts.find(e=>e.id===f.focus&&e.name==='Stokes Mining Station');
     if(f.autoMode==='dock')return;
     if(port&&(f.localCourse||port.d<3000)&&every(st,'postDock',2000))return input.tap('F3','request a berth at Cobalt Crossing');
@@ -635,7 +640,7 @@ async function weatherDesk(ctx,s){
     }
   }else if(s.dom.tab!=='dispatch')action='dock:dispatch';
   else action=s.buttons.find(b=>b.offer?.includes('weather archive'))?.action;
-  return deskControl(ctx,s,action,ctx.opt['crew-patrol']?'patrol':ctx.opt['berth-inquiry']?'tug':'weather');
+  return deskControl(ctx,s,action,ctx.opt['crew-patrol']||ctx.opt['crew-return']?'patrol':ctx.opt['berth-inquiry']?'tug':'weather');
 }
 
 // Read the three frequencies shown in Orders. Never read the mission's
@@ -771,6 +776,17 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['crew-return']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'return');
+    if(!st.crewMail)return press('dock:bar');
+    if(s.p.cargo)return weatherDesk(ctx,s);
+    if(s.p.hull<s.maxHull-.5||s.p.bats<8||s.p.bots<6){
+      if(!s.buttons.some(b=>b.action==='supply:bats'))return press('service');
+      return press(s.p.hull<s.maxHull-.5?'supply:repair':s.p.bats<8?'supply:bats':'supply:bots');
+    }
+    if(s.p.rank<11)throw Error('This haul fell short of the next dispatch');
+    return press('launch');
+  }
   if(opt['crew-patrol']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'patrol');
     if(s.m)return press('launch');
@@ -883,7 +899,7 @@ export async function dockedPolicy(ctx, s) {
     return;
   }
   if(opt['quay-post']&&s.mode==='station')return deskControl(ctx,s,s.p.port==='Leeds'?'launch':'pantry:file','private post');
-  if(opt['quay-post']&&s.page==='map'){
+  if((opt['quay-post']||opt['crew-return'])&&s.page==='map'){
     const press=action=>deskControl(ctx,s,action,'local chart');
     const ports=s.buttons.find(b=>b.action==='navfilter:ports');
     if(!ports)return press('navlevel:local');

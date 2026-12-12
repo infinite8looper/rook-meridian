@@ -513,3 +513,16 @@ test('a relief wingmate can draw pursuit ahead of the lead and requests cover on
  assert.ok(run('chosen&&skipped'));
  assert.equal(run("calls.filter(t=>t.includes(wing.name)&&t.includes('Draw their fire')).length"),1);
 });
+
+test('the center instrument distinguishes waiting, an intact launch, a damaged wingmate and a lost signal',()=>{
+ const {run}=assistedFlight(1);
+ assert.match(run('reliefTelemetry()'),/first contact/);
+ run('updateBounty(1);const pilot=escortSeats()[0]');
+ assert.match(run('reliefTelemetry()'),/Hulls intact/);
+ run('pilot.health=pilot.maxHealth*.4');
+ assert.equal(run('reliefTelemetry()'),run("pilot.name+' · Cover requested · 40% hull'"));
+ run('damageEscort(pilot,1e5);resumePilot()');
+ assert.match(run('reliefTelemetry()'),/Lost 1/);
+ run('while(enemies().length)destroyShip(enemies()[0],false)');
+ assert.equal(run('reliefTelemetry()'),'');
+});
