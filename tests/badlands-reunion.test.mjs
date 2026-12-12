@@ -138,3 +138,26 @@ test('the visitors’ shutter seals on command and comes back latched without an
  assert.match(run('wardGlass(p.mission.rescueLine,false)'),/class="ward-blades"/);
  assert.equal(run('closures'),1);
 });
+
+test('Rook waits for the stroke to finish, and a dismissed shutter cannot interrupt another scene',async()=>{
+ for(const dismissed of [false,true]){
+  const run=rescuePilot(7);
+  run(`p.system='Alaska';p.port='Prison Station Mitchell';p.mission.system=p.system;
+  p.mission.rescueLine='alarm';mode='station';showPresidentialRoom();
+  const panel={style:{},isConnected:true},spoken=[];
+  let latch;const finished=new Promise(resolve=>{latch=resolve});
+  const lookup=backdrop.querySelector.bind(backdrop);
+  backdrop.querySelector=q=>q==='.ward-blades'?{getAnimations:()=>[{finished}]}:lookup(q);
+  ui.querySelector=q=>q==='.hearth-dialogue'?panel:null;
+  AudioDeck.speak=(line,actor)=>spoken.push([actor,line]);
+  doAction('president:shutter');`);
+  assert.equal(run('panel.style.visibility'),'hidden');
+  assert.equal(run('spoken.length'),0);
+  await run(`panel.isConnected=${!dismissed};latch();finished`);
+  assert.equal(run('spoken.length'),dismissed?0:1);
+  if(!dismissed){
+   assert.equal(run('panel.style.visibility'),'');
+   assert.ok(run("JSON.stringify(spoken[0])===JSON.stringify(rescueTalk.curtain)"));
+  }
+ }
+});

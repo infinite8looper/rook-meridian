@@ -382,7 +382,9 @@ function showPresidentialRoom(closing=false){
   else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
  }
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
- showPortDialogue('president',scene,rescueTalk[key],actions,offset);
+ const latching=closing&&key==='curtain';
+ if(latching)AudioDeck.stopVoice();
+ showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset);
  if(scene.art==='prison-shutter'){
   const camera=backdrop.querySelector('.story-camera');
   if(camera){
@@ -390,6 +392,19 @@ function showPresidentialRoom(closing=false){
    const glass=['wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key);
    camera.style.setProperty('--ward-pan',glass?'99%':rescueTalk[key][0]==='Rook'?'19%':'63%');
    camera.innerHTML=wardGlass(key,closing);
+  }
+  if(latching){
+   const dialogue=ui.querySelector('.hearth-dialogue');
+   const stroke=backdrop.querySelector('.ward-blades')?.getAnimations?.()[0];
+   const speak=()=>AudioDeck.speak(rescueTalk[key][1],rescueTalk[key][0]);
+   // Continue restores a sealed window. Only a live closing stroke delays the line.
+   if(!stroke||!dialogue){speak();return}
+   dialogue.style.visibility='hidden';
+   const finish=()=>{
+    if(!dialogue.isConnected||mode!=='station'||lastPortTab!=='president'||presidentialRoom()!=='ward'||rescueLine('ward')!==key)return;
+    dialogue.style.visibility='';speak();ensurePadFocus();
+   };
+   stroke.finished.then(finish,finish);
   }
  }
 }
