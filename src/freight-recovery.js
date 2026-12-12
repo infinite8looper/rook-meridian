@@ -258,12 +258,15 @@ const pumpStages=[
 ];
 function atPumpDesk(){
  const r=p.pumpReceipt;
- return r&&!r.filed&&!p.mission&&r.system===p.system&&r.port===p.port&&mode==='station'&&lastPortTab==='dispatch';
+ return r&&Number.isSafeInteger(r.units)&&r.units>0&&Number.isSafeInteger(r.fee)&&r.fee>=0&&
+  !r.filed&&!p.mission&&r.system===p.system&&r.port===p.port&&mode==='station'&&lastPortTab==='dispatch';
 }
 function pumpReadout(label){
- return '<div class="equiprow"><b>'+esc(label)+'</b><span id="pump-head">0 kPa</span></div>'+
-   '<progress id="pump-gauge" max="320" value="0" aria-label="Delivery pressure"></progress>'+
-   '<p id="pump-caption" role="status">Waiting for the line…</p>';
+ const caption=pumpStages[pumpMonitor.stage-1]?.[1]||'Waiting for the line…';
+ const pressure=pumpMonitor.pressure||0;
+ return '<div class="equiprow"><b>'+esc(label)+'</b><span id="pump-head">'+pressure+' kPa</span></div>'+
+   '<progress id="pump-gauge" max="320" value="'+pressure+'" aria-label="Delivery pressure"></progress>'+
+   '<p id="pump-caption" role="status">'+esc(caption)+'</p>';
 }
 function pumpArchive(e){
  if(!e?.pumpNote)return '';
@@ -279,7 +282,7 @@ function playPumpArchive(){
 function pumpReceiptBody(){
  if(!atPumpDesk())return '';
  const r=p.pumpReceipt,listening=pumpMonitor?.receipt===r;
- return '<article class="leftcard section"><span class="eyebrow">Low Water · '+r.units+' seals signed · paid '+num(r.fee)+' cr</span>'+
+ return '<article class="leftcard section"><span class="eyebrow">Low Water · '+num(r.units)+(r.units===1?' seal':' seals')+' signed · paid '+num(r.fee)+' cr</span>'+
   '<h2>Outer pump · night shift</h2>'+
   (listening?pumpReadout('Voss · line open'):
    '<p>'+(r.heard?esc(r.note):'The fitters have the bearings in. Voss wants to hear the first turn. Receiving kept a line open to the pump room.')+'</p>'+
@@ -306,8 +309,11 @@ function updatePumpMonitor(dt){
   $('#pump-caption').textContent=next[1];sound('pump-'+next[2],{pan:0});s.stage++;
  }
  const pressure=Math.max(0,Math.round(285*clamp((t-2.4)/4.5,0,1)**2+(t>3?(t<6?9:3)*Math.sin(t*13):0)));
- $('#pump-gauge').value=pressure;
- $('#pump-head').textContent=pressure+' kPa';
+ if(s.pressure!==pressure){
+  s.pressure=pressure;
+  $('#pump-gauge').value=pressure;
+  $('#pump-head').textContent=pressure+' kPa';
+ }
  if(t<10)return;
  const r=s.receipt;pumpMonitor=null;
  if(s.entry){

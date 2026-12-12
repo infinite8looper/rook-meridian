@@ -650,6 +650,7 @@ test('Low Water pays at signature and shares the pump restart with Voss once, ev
  assert.ok(run("!pumpMonitor&&!p.pumpReceipt.heard&&pumpReceiptBody()===''"));
  run(`p=Registry.pilot(JSON.parse(JSON.stringify(p)));stationPage('dispatch');cues.length=0;
  hand('listen');hand('listen');tickLine(80)`);
+ assert.ok(run("pumpReceiptBody().includes('Water comes through')&&pumpReceiptBody().includes(pumpMonitor.pressure+' kPa')"));
  assert.equal(run("cues.join(',')"),'pump-crank,pump-shaft,pump-bleed,pump-water');
  assert.ok(run("$('#pump-gauge').value>275&&!p.pumpReceipt.heard"));
  run("tickLine(25);const count=p.log.length;hand('listen');tickLine(105)");
@@ -669,4 +670,6 @@ test('Low Water without the call keeps the ordinary receipt and never invents a 
  assert.ok(run("navLabel==='Plot return course'&&hint.includes(navLabel)"));
  run("hand('deliver');hand('listen')");
  assert.ok(run("!pumpMonitor&&!p.pumpReceipt&&p.contracts===contracts+1&&radio.line===recoveryRadio.receipt"));
+ run("p.pumpReceipt={system:p.system,port:p.port,units:'<b>3</b>',fee:1234}");
+ assert.equal(run("pumpReceiptBody()"),'');
 });

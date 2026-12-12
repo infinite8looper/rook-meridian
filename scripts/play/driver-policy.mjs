@@ -707,7 +707,7 @@ const NEVER = new Set(['home', 'export', 'restore', 'full', 'about', 'musichome'
 export async function dockedPolicy(ctx, s) {
   const { input, state: st, say, shot, ledger, opt } = ctx;
   const skip = opt['skip-scenes'], text = s.dom ? s.dom.text : '';
-  const sig = [s.mode, s.page, s.dom && s.dom.tab, hash(text)].join('|');
+  const sig = [s.mode, s.page, s.dom && s.dom.tab, hash(opt['low-water']?text.replace(/\d+ kPa/g,'kPa'):text)].join('|');
   if (sig !== st.pageSig) {
     st.pageSig = sig; st.pageSince = Date.now(); st.pageShot = false; st.pageSpoke = false; st.pageTries = {};
     say('PAGE', s.mode + '/' + s.page, s.dom && s.dom.tab || '', '·', (s.dom && s.dom.h1) || '', s.dialogue ? '· ' + s.dialogue.speaker + ': ' + s.dialogue.line.slice(0, 90) : '',
@@ -760,11 +760,16 @@ export async function dockedPolicy(ctx, s) {
     if(archive){
       if(!note?.text.includes('Two knocks'))throw Error('Missing shift note');
       const play=s.buttons.find(b=>b.action==='pumpplay');
-      if(play&&!play.hit){
+      if(play&&(!play.hit||play.y+125>s.panel.y+s.panel.h/2)&&!st.shiftScrolled){
+        st.shiftScrolled=true;
         await input.move(s.panel.x+s.panel.w*.47,s.panel.y);
         await input.wheel(play.y-s.panel.y);return;
       }
-      if(play&&!st.replayedPump)return deskControl(ctx,s,'pumpplay','journal');
+      if(play&&!st.replayedPump){
+        if(st.shiftStarted)throw Error('Archived recording ended without the water caption');
+        return deskControl(ctx,s,'pumpplay','journal');
+      }
+      if(!play)st.shiftStarted=true;
       if(!play&&s.pumpCaption?.includes('Water comes through')&&!st.replayedPump){
         await shot('archived-shift',s);st.replayedPump=true;
       }
