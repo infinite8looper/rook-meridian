@@ -85,6 +85,20 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['badlands-watch']){
+    const a=s.p.dispatchWing,watch=s.contacts.filter(c=>c.hostile&&c.mission&&/^Border picket /.test(c.name));
+    if(a?.phase==='ambush'&&watch.length)return fight(ctx,s,watch);
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','return to the repair berth course');
+    await replenishEscort(ctx,s);
+    if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['vigil-launch']){
+    const a=s.p.dispatchWing;
+    if(!a||a.phase==='start'||a.waiting)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['night-ferry']){
     await replenishEscort(ctx,s);
     const a=s.p.ferry;
@@ -884,6 +898,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
+  if(ctx.opt['badlands-watch']&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
   if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
@@ -1089,6 +1104,11 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['empty-bunks']&&s.mode==='station'){
+    if(s.p.bunks==='choose')return deskControl(ctx,s,'president:'+opt['empty-bunks'],'Strider’s question');
+    if(s.dom.tab!=='president'&&s.p.bunks)return deskControl(ctx,s,'dock:president','Strider’s repair berth');
+    return; // The crew speak on their own clock.
+  }
   if(opt['laundry-ticket']&&s.mode==='station'&&s.p.ticket){
     const action=s.p.ticket.line==='offer'?(opt['laundry-ticket']==='refit'?'later':'sign'):'next';
     return deskControl(ctx,s,s.dom.tab==='president'?'president:'+action:'dock:president','The laundry ticket');
@@ -1228,7 +1248,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

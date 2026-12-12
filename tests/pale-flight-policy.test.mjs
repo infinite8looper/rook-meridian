@@ -658,3 +658,30 @@ test('a pilot on the Forge survey keeps formation with Otto and can reacquire th
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F2']);
 });
+
+test('the rescue flight waits for both wing calls and a landing slot at the repair berth',async()=>{
+ const {ctx,actions}=controls('vigil-launch');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const dispatchWing={phase:'start'},fix={name:'Badlands',kind:'hole',id:31,r:35,d:2800};
+ const s={f:{objective:31,focus:31},m:{kind:'expedition'},p:{dispatchWing},contacts:[fix],buttons:[]};
+ const fly=async(phase,waiting=false)=>{
+  ctx.state.lastNav=0;Object.assign(dispatchWing,{phase,waiting});await flightPolicy(ctx,s);
+ };
+ await fly('start');await fly('course');await fly('open',true);
+ assert.deepEqual(actions,['F3']);
+ ctx.opt={'badlands-watch':true};fix.kind='station';
+ await fly('regroup');await fly('approach');await fly('berth',true);
+ assert.deepEqual(actions,['F3','F2']);
+ await fly('berth');assert.deepEqual(actions,['F3','F2','F3']);
+});
+
+test('the pilot lets Strider finish and only selects the requested question',async()=>{
+ for(const choice of ['ticket','aunt']){
+  const {ctx,actions}=controls('empty-bunks');ctx.opt['empty-bunks']=choice;ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{text:'Repair berth',tab:'president'},m:{step:3},p:{bunks:'chair'},
+   buttons:['next','ticket','aunt'].map(k=>({action:'president:'+k,label:k,hit:true}))};
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;
+  await dockedPolicy(ctx,s);assert.deepEqual(actions,[]);
+  s.p.bunks='choose';await dockedPolicy(ctx,s);assert.deepEqual(actions,['president:'+choice]);
+ }
+});

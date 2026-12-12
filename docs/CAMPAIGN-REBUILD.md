@@ -1414,6 +1414,22 @@ The first carrier landing sets Vigil standing to +90. Finishing the shipboard de
 
 ### The carrier dispatch into the Badlands
 
+#### Following the same pilot from the yard
+
+Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoint-every-step` and a fresh output directory for each flight. Pass the preceding checkpoint as `--from`. These are ordinary browser saves. Keep the branches separate so a later visit to Amber Rest can distinguish a parcel in the post from a key in Rook’s pocket.
+
+| Chapter | Save | Option | Look for |
+| --- | --- | --- | --- |
+| 10 | `tidehaven-arrival.json` | `--night-ferry` | Otto lands first. Listen through Hasumi’s count, then post the key if Anja is missing and Niko entrusted it to Rook. |
+| 10 | `deck-missing.json` | `--night-ferry --carry-key` | Take the key personally. Check the log after crossing. Her sister works days at Amber Rest. The clipping changes when the key gets home. |
+| 11 | `pressure-test-complete.json` | `--laundry-ticket refit` | Inspect the printing on both halves, join them and leave Ward’s offer open. |
+| 11 | Either the preceding save or `ticket-refit.json` | `--laundry-ticket sign` | Return to Ward, sign and look for the proof in the log. |
+| 11 | `rescue-signed.json` | `--vigil-launch` | Pay for service, launch, request passage and check both wingmates on the far side. |
+| 11 | `badlands-entry.json` | `--badlands-watch` | Survive the picket, regroup, follow the approach calls and request a berth. |
+| 11 | `repair-berth.json` | `--empty-bunks ticket` or `--empty-bunks aunt` | Let the crew finish speaking. Compare what Strider says about the passage on each branch. |
+
+Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
+
 Around 5:11 in the second session, the player launches from the carrier with two wingmates. The marked jump hole stays ahead for over twelve kilometres. The order changes on approach, and a fight breaks out almost immediately across the hole. There is a landing at the repair base before the next launch. [Session 2 gameplay recording](https://archive.org/details/sinatar_Freelancer_2003)
 
 Rook’s flight starts 15.7 km from the charted hole. The two pilots take the fighter formation slots 45 metres to either side. Kade waits ten seconds to call. Orrel answers, the channel falls quiet for five seconds after his instructions, then Ward asks about Strider. Ward’s third line clears the physical jump hole. A pilot who has already requested passage crosses as soon as both escorts reach the mouth. Flying within five kilometres starts the last pair of calls. Ward’s final answer changes the navigation order to enter the hole. An early crossing files any remaining approach calls in the flight recorder, and a save inside the aperture restores the ships in passage. The cockpit gives separate orders to lead the flight and enter the hole. The two navy factions infiltrated by the Choir have their own standing, independent of the ordinary Directorate fleet. [Mission Eleven launch triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M11/m11.ini#L1408-L1596) · [Faction identifiers](https://swat-portal.com/forum/thread/12460-faction-names/)
