@@ -690,6 +690,30 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['quay-log']&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
+  if(opt['quay-log']&&s.page==='notebook'){
+    const home=!!st.readReceipt,group=home?'planet':'artifact',entry=home?'Greyhaven':'Golden Anchor research panels';
+    const tab=s.buttons.find(b=>b.action==='bookgroup:'+group);
+    if(!tab?.cls.includes('active'))return deskControl(ctx,s,'bookgroup:'+group,'journal');
+    const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.startsWith(entry));
+    if(!row)throw Error('No notebook record for '+entry);
+    if(!row.cls.includes('active')){
+      if(!row.hit){
+        await input.move(s.bookList.x,s.bookList.y);return input.wheel(row.y-s.bookList.y);
+      }
+      return deskControl(ctx,s,row.action,'journal');
+    }
+    const note=s.journal;
+    if(!note?.text.includes(home?'little magnet':'Mara signed for both panels'))throw Error('Missing story note for '+entry);
+    if(note.y+note.h/2>s.panel.y+s.panel.h/2){
+      await input.move(s.panel.x+s.panel.w*.47,s.panel.y);
+      await input.wheel(note.y+note.h/2-s.panel.y-s.panel.h/2+20);return;
+    }
+    await shot(home?'letter':'receipt',s);
+    if(home)st.readQuay=true;
+    else st.readReceipt=true;
+    return;
+  }
   if(opt['quay-post']&&s.mode==='station')return deskControl(ctx,s,s.p.port==='Leeds'?'launch':'pantry:file','private post');
   if(opt['quay-post']&&s.page==='map'){
     const press=action=>deskControl(ctx,s,action,'local chart');

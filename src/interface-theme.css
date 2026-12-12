@@ -390,6 +390,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
 .notebook-tabs button.active{border-color:var(--signal);color:#fff1bc}
 .notebook-layout .modelbox{height:clamp(215px,42vh,540px)}
+@media(min-width:761px){
+ .notebook-layout>.catalog{position:sticky;top:0;align-self:start}
+ .notebook-layout .catalogList{max-height:clamp(150px,44vh,540px)}
+ .notebook-layout .modelbox{height:clamp(215px,34vh,475px)}
+}
 .notebook-market summary{min-height:32px;line-height:32px;cursor:pointer}
 .notebook-market table,.notebook-scan table{border-collapse:collapse}
 .notebook-scan :is(td,th){padding:3px 8px;text-align:left}

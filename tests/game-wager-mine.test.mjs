@@ -686,8 +686,10 @@ test('Pike resumes the saved syllable after a higher-priority call, with a silen
  const held=radio.line==='Stand by'&&offsets.length===1;
  radio=null;speakBell();
  const resumed=radio.line===line&&Math.abs(radio.time-(4.56-1.75))<.001&&offsets.join() === '0,1.75';
+ openPage('log');const paused=!radio&&mode==='menu';back();speakBell();
+ const returned=mode==='flight'&&offsets.join()==='0,1.75,1.75';
  speaking=false;updateRadio(2.5);save();startPilot('classic');s=bellState();speakBell();
- const silent=offsets.length===2&&Math.abs(radio.time-.31)<.001;
+ const silent=offsets.length===3&&Math.abs(radio.time-.31)<.001;
  updateRadio(.32);speakBell();const completed=s.completedCall==='takeWing'&&!s.recording&&!s.onAir;`);
- for(const key of ['held','resumed','silent','completed'])assert.ok(run(key),key);
+ for(const key of ['held','resumed','paused','returned','silent','completed'])assert.ok(run(key),key);
 });

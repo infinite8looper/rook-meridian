@@ -50,3 +50,19 @@ test('purchase, visual identification, landing and legacy visits retain distinct
  assert.equal(run("notebookMarketReport({...landedEntry,landed:false})"),'');
  assert.equal(run("notebookMarketReport({...landedEntry,name:'Uncharted structure'})"),'');
 });
+
+test('field evidence opens face on without losing the pilot’s earlier notebook orbit',()=>{
+ const {run}=game();
+ run(`const original={heading:1.59,tilt:.94,spin:true,zoom:1.7};
+  Object.assign(counter,original);frameNotebookEntry(senetPanelEntry);
+  const rack=!counter.spin&&Math.abs(counter.heading)<.2&&counter.zoom<1.3;
+  counter.heading=-.4;p.docketCustody='tally';frameNotebookEntry(blueDocket);
+  const shown=!counter.spin&&counter.heading===Math.PI;
+  p.docketCustody='rook';frameNotebookEntry(blueDocket);
+  const face=Math.abs(counter.heading)<.1;
+  const restored=()=>Object.entries(original).every(([key,value])=>counter[key]===value);
+  frameNotebookEntry({type:'ship'});const switching=restored();
+  frameNotebookEntry(senetPanelEntry);mode='menu';page='notebook';stack.push('log');back();
+  const leaving=restored()&&page==='log';`);
+ for(const key of ['rack','shown','face','switching','leaving'])assert.ok(run(key),key);
+});
