@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The apprentice’s pencil
+
+**Start here.** Read PLAYER-BRIEF.md and CAMPAIGN-REBUILD.md. Continue with the earned classic pilot in `dist/review/dec12-pale256/checkpoints/spire-filed.json`. Rook sent the rubbing. Worth 146,042 of 164,747, 122,191 cash. Buy missiles. The Understudy on this board already performed on the radio at Azure Coast. Give the company a return engagement and check the local bar names. Fly the next work, invitation, Onda’s reaction to each slip and the Arch. Keep the alternate pilot in 253. Keep the human pilot limited to Senet awaiting approval, and leave Galaxy on Fire 2 for issue #1. Develop original stories with comparable depth, freedom between jobs and consequences.
+
+**Relief roster.** bed84eb9 remembers earlier crews and missing numbers in subsequent assignments, including their debrief. 255 from 254/after-shift refitted and took Tumbler patrol. Contact at 101 s, three attackers followed by four reserves. Both pilots returned after 260 s. 9,600 paid, 81% hull and no missiles. 256 from 255/spire-paid took 115 s with a Jade Fleet interception. The bar letter reveals what the fitter left his apprentice. The station notebook showed the same letter. bbb93b46 guards the window to hold voice replay, tested separately. Muted flights cannot verify sound.
+
+**Review.** Open the local `dist/review/dec12-quiet-landing/review.html` for three before/after sliders and 21 frames (dd0d1923), or `dist/review/dec12-lantern/review.html#frame-420` for the return (423 images checked). On 898a2ea1 all 771 focused checks passed from the archive. No public media refresh or deployment. Keep using separate build outputs and only push this development branch.
+
 ## December 12 · The signed slip
 
 **Start here.** Follow PLAYER-BRIEF.md and CAMPAIGN-REBUILD.md plus the branch and build precautions below. Keep Rook Meridian’s own stories, original art and characters. The next earned pilots are `dist/review/dec12-pale254/checkpoints/after-shift.json` (Kade sent the rubbing) and `dist/review/dec12-pale253/checkpoints/after-shift.json` (Hasumi took the signed sheet). Rank 15, worth 134,747 against a target of 164,747. Both workers returned. Buy shield batteries before launch. Test the work interval from Brass Spire, the invitation, the response to each slip in Onda’s chart room, and the Arch. Preserve the earlier visits and the as-yet-unflown alternative watch agreement in 240. No sign-off on Senet or wider human refresh. GoF2 remains later design work.

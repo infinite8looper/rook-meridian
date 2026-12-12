@@ -1149,6 +1149,8 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 
 * Use `--chapters 8-9 --inspection-slip copy` and a separate `--inspection-slip lend` run from `spire-hold.json`. The chapter boundary falls before Sumi’s visit. Look over the freight quay until the sleeve meets the cargo hatch. Check the front mark against the countersignature and turn the slip during Sumi’s line. Verify the receiver, payment and coat pegs in `after-shift.json`. The missing crew and the night roll have different lines.
 
+* From `after-shift.json` use `--chapters 9 --spire-contract 'Tumbler patrol'`. Check the dispatch against the earlier retirement letter, including any missing call signs. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |
