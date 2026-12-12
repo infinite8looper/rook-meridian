@@ -27,7 +27,13 @@ function wickHullContact(e,against){
 function drawWickSurvey(e,r,rot,t){
  const part=e.wickPart??null;
  r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);
- if(part!==null||!(p.mission?.wickVisit?.alarm||p.mission?.wickPrint))return;
+ if(part!==null)return;
+ const sealed=p.mission?.wickVisit?.alarm||p.mission?.wickPrint;
+ for(const side of [-1,1]){
+  const lamp=mountToWorld([1.08+.068*side,.04,.347],e.pos,rot,48);
+  r.glow(lamp,sealed?'#ff572b':'#66ffb5',1.25);
+ }
+ if(!sealed)return;
  const pulse=Math.max(0,Math.cos(t*5))**4;
  if(pulse<.04)return;
  for(const x of [-20,-10]){

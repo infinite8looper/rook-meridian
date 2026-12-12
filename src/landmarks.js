@@ -7830,6 +7830,22 @@
   }
   function wickReceivingWorks(m){
     const iron='#3c4447',ochre='#b16e3b',bone='#bdb6a4',blue='#567882';
+    // The pad meets the bottom of the pressure gallery at deck height.
+    // Leave a strip of clear wall around the hatch for the two status lamps.
+    box(m,[1.08,.032,.258],[.367,.129,.127],steel);
+    box(m,[1.08,.019,.327],[.123,.104,.017],iron);
+    for(const side of [-1,1]){
+      const x=1.08+.025*side;
+      box(m,[x,.016,.337],[.047,.091,.009],bone);
+      box(m,[x,.031,.343],[.031,.026,.004],dark);
+      box(m,[x,.031,.346],[.026,.019,.003],blue,.18);
+      box(m,[1.08+.068*side,.04,.329],[.018,.037,.023],iron);
+      box(m,[1.08+.068*side,.04,.342],[.012,.029,.006],titanium);
+      for(const y of [.002,.018,.034,.05])box(m,[1.08+.116*side,y,.325],[.061,.008,.012],dark);
+      for(const i of [0,1,2,3])box(m,[1.08+side*(.009+.016*i),-.027,.365],[.009,.008,.064],ochre,0,-side*.32);
+    }
+    box(m,[1.08,.078,.351],[.17,.009,.061],iron);
+    box(m,[1.08,.072,.37],[.129,.004,.009],'#ffddad',.8);
     // Sill, return ducts and individual pressure panes across the darkroom.
     // The interior camera sits at z .316. Keep the outer frame behind it.
     box(m,[1.08,.258,.282],[.405,.178,.015],iron);

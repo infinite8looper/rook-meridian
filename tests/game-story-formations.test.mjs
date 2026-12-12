@@ -469,15 +469,17 @@ test('Wick backs onto its surveyed apron and keeps its hoist solid on the drifti
    }
    const atPort=beam(port),onPiece=beam(piece);
    const lamps=[],r={mesh(){},glow(...args){lamps.push(args)}};
+   p.mission={};drawWickSurvey(port,r,rotation,0);
+   const green=lamps.length===2&&lamps.every(l=>l[1]==='#66ffb5');lamps.length=0;
    p.mission={wickPrint:true};drawWickSurvey(port,r,rotation,0);const on=lamps.length;
    drawWickSurvey(piece,r,rotation,0);drawWickSurvey(port,r,rotation,Math.PI/5);
-   return {hits,atPort,onPiece,on,total:lamps.length,aim:V.dot(facing.basis[2],pose.basis[2]),
+   return {hits,atPort,onPiece,on,green,sealed:lamps.every(l=>l[1]!=='#66ffb5'),total:lamps.length,aim:V.dot(facing.basis[2],pose.basis[2]),
      fix:dist(navigationPoint(port),frame.exit),land:dist(landing.pos,pose.pos),near:inInteractionRange(port,craft.pos),off:inInteractionRange(port,port.pos)};
  })()`);
  assert.equal(state.hits,0,JSON.stringify(state));assert.ok(state.near&&!state.off);
  assert.ok(state.fix<1e-6&&state.land<1e-6&&state.aim>.99999,JSON.stringify(state));
  assert.ok(state.atPort>1&&state.atPort<1.3&&Math.abs(state.atPort-state.onPiece)<1e-6,JSON.stringify(state));
- assert.equal(state.on,2);assert.equal(state.total,2);
+ assert.ok(state.green&&state.sealed);assert.equal(state.on,4);assert.equal(state.total,6);
 });
 
 test('Wick Sound returns the field print and perimeter contacts to the launch deck after reload',()=>{
