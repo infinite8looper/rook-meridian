@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { flightPolicy, dockedPolicy } from './driver-policy.mjs';
 import { Ledger } from './driver-ledger.mjs';
+import { writeFlightReview } from './flight-review.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { values: opt } = parseArgs({ options: {
@@ -357,7 +358,16 @@ async function main() {
   const ctx = { opt, W, H, say, input, ledger, state: {} };
   const maxMs = Number(opt['max-minutes']) * 60000, stallMs = Number(opt['stall-minutes']) * 60000;
   let exitCode = 0, stopReason = '', shotQueue = Promise.resolve(), lastStatus = 0, prev = null, checkpointed = new Set(), lastStepKey = null;
-  const shot = (label, s) => { const file = ledger.shotPath(label, s); shotQueue = shotQueue.then(() => game.screenshot(file)).catch(error => say('screenshot failed', label, error.message)); return shotQueue; };
+  const frames = [];
+  const shot = (label, s) => {
+    const file = ledger.shotPath(label, s);
+    const note = s ? 'Chapter '+s.chapter+' · '+ledger.clock(s)+' s · '+s.mode : '';
+    shotQueue = shotQueue.then(async () => {
+      await game.screenshot(file);
+      frames.push({file,label:label.replaceAll('-', ' '),note});
+    }).catch(error => say('screenshot failed', label, error.message));
+    return shotQueue;
+  };
   ctx.shot = shot;
   const checkpoint = async name => {
     const raw = await game.read('slot'); if (!raw) return null;
@@ -519,6 +529,7 @@ async function main() {
   await shotQueue;
   const file = await checkpoint('last').catch(() => null);
   ledger.finish(last || prev, stopReason, file);
+  writeFlightReview(opt.out, frames, stopReason || 'Campaign flight');
   say('STOP', stopReason, '· exit', exitCode, '· wall', ((Date.now() - started) / 60000).toFixed(1), 'min');
   return exitCode;
 }
