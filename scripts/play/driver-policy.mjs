@@ -521,6 +521,16 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['beckford-exam']&&s.mode==='station'){
+    const atBench=s.buttons.some(b=>b.action==='beckford:bench');
+    if(!atBench)return deskControl(ctx,s,'beckford:next','lab');
+    const reading=s.dom.text,open=s.buttons.some(b=>b.action==='beckford:lamp');
+    if(s.p.exam!=null)return deskControl(ctx,s,open?'beckford:bench':'beckford:next','lab');
+    if(!open)return deskControl(ctx,s,'beckford:bench','lab');
+    if(/Turn the stone under/.test(reading))return deskControl(ctx,s,'beckford:left','lab');
+    if(/Light the lamp|Dim the lamp without/.test(reading))return deskControl(ctx,s,'beckford:lamp','lab');
+    return;
+  }
   if(opt['hearth-escape']&&s.mode==='station')return deskControl(ctx,s,'launch','escape');
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
   if(opt['pale-patrol']&&s.mode==='station'){

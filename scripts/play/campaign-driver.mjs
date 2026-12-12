@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -67,6 +67,7 @@ const { values: opt } = parseArgs({ options: {
   'reoffer': { type:'boolean',default:false },
   'tune-cradle': { type:'boolean',default:false },
   'hearth-escape': { type:'string' },
+  'beckford-exam': { type:'boolean',default:false },
   'pale-patrol': { type:'boolean',default:false },
   'pale-work': { type:'boolean',default:false },
   'pale-search': { type:'boolean',default:false },
@@ -95,7 +96,7 @@ if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))th
 if(opt.reoffer&&!opt['hearth-witness'])throw Error('--reoffer requires --hearth-witness');
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -149,6 +150,8 @@ const READS = Object.freeze({
      o.p.reoffer=p.departureBookmark?.room;
      o.p.evidence=p.havenStone?.evidence;
      o.p.tuned=!!p.paleWatch?.receiver;
+     o.p.exam=p.beckfordOptics?.angle;
+     o.p.referral=!!p.beckfordReferral;
      const escape=p.mission?.escapeFlight;
      o.p.cordon=escape?.phase;
      o.p.distress=escape?.distress;
@@ -412,6 +415,8 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['beckford-exam']&&(pilot.chapter!==3||pilot.port!=='Beckford Research Station'||pilot.mission?.step!==2))
+      throw Error('Use a checkpoint at the Beckford optical bench');
     if(opt['hearth-escape']&&(pilot.chapter!==3||pilot.system!=='New York'||!pilot.havenStone||
        pilot.mission?.source!=='story'||pilot.mission.step!==1||opt['hearth-escape']==='boats'&&!pilot.paleWatch?.receiver))
       throw Error('Use the escape from Hearth after collecting the stone. For boats, tune Jori’s receiver first.');
@@ -429,6 +434,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['beckford-exam']&&!saveJson)throw Error('Use --from with --beckford-exam');
   if(opt['hearth-escape']&&!saveJson)throw Error('Use --from with --hearth-escape');
   if(opt['pale-patrol']&&!saveJson)throw Error('Use --from with --pale-patrol');
   if(opt['pale-work']&&!saveJson)throw Error('Use --from with --pale-work');
@@ -501,6 +507,16 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['beckford-exam']&&s.p){
+      if(s.p.exam!=null&&!checkpointed.has('examined')){
+        checkpointed.add('examined');await shot('examined',s);await checkpoint('examined');
+      }
+      if(s.mode==='flight'&&s.p.referral&&s.m?.kind==='outlaw'&&!s.f?.sequence){
+        if(s.p.exam==null)throw Error('Departed without comparing the stone');
+        await checkpoint('lower-collar');await shot('lower-collar',s);
+        stopReason='Beckford · comparison at '+s.p.exam+' degrees · '+s.p.evidence;break;
+      }
     }
     if(opt['hearth-escape']&&s.p){
       if(s.mode==='station'&&s.p.port==='Beckford Research Station'){

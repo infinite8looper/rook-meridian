@@ -366,7 +366,13 @@ function notebookNote(e){
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
  if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
- if(e.id==='kez-stone')return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside. Kez carried that in a coat pocket.';
+ if(e.id==='kez-stone'){
+  const clue=p.havenStone?.evidence;
+  const witness=clue==='ticket'?'I keep the torn half of the tailor’s ticket with it. Somewhere the buyer has the other half.':
+   clue==='ladder'?'A little girl remembered the bent rung on my ladder. That’s how Kez found me. I’m leaving it bent.':'Kez carried that in a coat pocket.';
+  const lamp=p.beckfordOptics?' I held the stage at '+p.beckfordOptics.angle+'°. The violet rim faded with the lamp. The edge was still there.':'';
+  return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside.'+lamp+' '+witness;
+ }
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
  if(e.type==='planet'&&e.system==='Unknown Gamma'){

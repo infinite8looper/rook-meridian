@@ -800,6 +800,23 @@ test('the Beckford optical bench restores a turn mid-motion and records only a l
  assert.ok(run("p.mission.labLine===beckfordTalk.door.length+1&&notebookNote(entry).includes('dark edge')"));
 });
 
+test('a fixed-angle comparison survives Continue and the notebook attributes only what Kez told Rook',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.havenStone={evidence:'ladder'};p.mission={source:'story',index:3,step:2,n:0,departureRevision:2,system:p.system,labLine:8};
+ spawnLocal();showBeckford();beckfordAction('bench');beckfordAction('left');renderBeckfordLab(1);
+ const note=()=>notebookNote(p.notebook[JSON.stringify(['artifact','kez-stone'])]);
+ beckfordAction('lamp');renderBeckfordLab(.2);beckfordAction('lamp');`);
+ assert.ok(run("!p.beckfordOptics&&note().includes('bent rung')&&!note().includes('ticket')"));
+ run(`beckfordAction('lamp');renderBeckfordLab(.7);beckfordAction('right');renderBeckfordLab(.1);beckfordAction('lamp');renderBeckfordLab(1)`);
+ assert.ok(run("!p.beckfordOptics"));
+ run(`beckfordAction('left');renderBeckfordLab(1);beckfordAction('lamp');renderBeckfordLab(.7);
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');beckfordAction('lamp');
+ beckfordAction('lamp');renderBeckfordLab(1);beckfordAction('lamp');`);
+ assert.ok(run("p.beckfordOptics.angle===315&&note().includes('315°')&&p.log.filter(l=>l.includes('dimmed the lamp')).length===1"));
+ run("p.havenStone.evidence='ticket'");
+ assert.ok(run("note().includes('ticket')&&!note().includes('bent rung')"));
+});
+
 test('Van Esch sights along the loupe and withdraws his measuring hand before Rook takes the stage',()=>{
  const run=game();
  run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
