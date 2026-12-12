@@ -3093,6 +3093,40 @@
       }
       left=right;
     }
+    // Grow a row of overlapping scales from each sloping face. The roots
+    // follow the flat chord, not a cylinder, so they stay seated at both
+    // ends without bridging the exposed gold channels.
+    for(const [start,end] of [[6,5],[9,10],[2,1],[13,14]]){
+      const [z0,r0]=stations[start],[z1,r1]=stations[end],outer=r0>60;
+      for(let i=0;i<12;i++){
+        const angle=(i+.5)*TAU/12,axis=[Math.cos(angle),Math.sin(angle),0];
+        function face(u,v,h){
+          const radius=r0+(r1-r0)*v;
+          const x=radius*Math.cos(TAU/24)+h,y=radius*Math.sin(TAU/24)*u;
+          return [axis[0]*x-axis[1]*y,axis[1]*x+axis[0]*y,z0+(z1-z0)*v];
+        }
+        const patina=shade(i%3?'#597177':'#757572',.92+.12*Math.sin(i*7+start));
+        for(const side of [-1,1]){
+          const contour=[[.09,.06],[.47,.12],[.94,.33],[.89,.77],[.51,.96],[.14,.73]];
+          const border=(inset,h)=>contour.map(([u,v])=>face(side*(u+(.5-u)*inset),v+(.5-v)*inset,h));
+          const root=border(0,-.25),edge=border(.06,.53),lid=border(.18,1.14);
+          join(m,root,edge,'#293944');join(m,edge,lid,'#aa936e');
+          const crest=face(side*.47,.43,1.67);
+          for(let j=0;j<lid.length;j++)tri(m,lid[j],lid[(j+1)%lid.length],crest,shade(patina,1-.07*j),0,mean(root));
+          if(outer){
+            const elbow=face(side*.42,.53,1.51);
+            tube(m,face(0,.24,1.8),elbow,.64,.48,'#b48550',6);
+            tube(m,elbow,face(side*.80,.68,.98),.48,.26,'#d9b47a',6);
+          }
+        }
+        const at=h=>face(0,.24,h),size=outer?2.3:1.4;
+        tube(m,at(-.2),at(1.7),size,size*.78,'#92724f',10);
+        tube(m,at(1.7),at(2),size*.76,size*.56,'#20333b',10);
+        tube(m,at(2),at(2.24),size*.41,size*.32,'#ffda88',10,.42);
+      }
+    }
+    // The raised metal uses the triplanar Choir finish over vertex colour.
+    while(m.uv.length<m.e.length*2)m.uv.push(-1,-1);
     return m;
   }
   function lairEmitter(active){

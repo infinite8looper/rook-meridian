@@ -177,7 +177,8 @@ function drawContact(e,r,camera,t){
  if(e.lairFeed){
   const watch=p.mission?.expeditionState?.plasmaWatch;
   const powered=!watch||watch.contactAt!=null&&watch.clock-watch.contactAt>=1;
-  if(e.plasmaFeed)r.mesh('plasma-shield-generator',Landmarks.plasmaGenerator,e.pos,1,rot);
+  if(e.plasmaFeed)r.mesh('plasma-shield-generator',Landmarks.plasmaGenerator,e.pos,1,rot,
+   {mode:0,lights:plasmaFeedLighting(e,rot,powered,t)});
   else r.mesh(powered?'lair-emitter':'lair-emitter-dormant',()=>Landmarks.lairEmitter(powered),e.pos,1,rot);
   if(powered)r.glow(e.plasmaFeed?mountToWorld(plasmaFeedFxSocket,e.pos,rot,1):V.add(e.pos,[0,20,0]),'#c7a8ff',10);
   return;
