@@ -165,6 +165,38 @@ function archLines(room){
  if(room==='chamber')return ['hall','father','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence'];
  return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names',...(p.cedarTagChoice?[p.cedarTagPhoto?'cedarPrint':'cedarDirections']:[]),'fury','debt','read','contact','lead'];
 }
+const ondaBookKey=JSON.stringify(['station',['Chugoku','Kyoto Base']]);
+function easternChannel(){
+ const home=yardPort(),hole=archPortal();
+ if(!chartedBrassSpire()||!home||!hole)return null;
+ return [home.pos.slice(),hole.pos.slice()];
+}
+function channelReading(fixes){
+ const [a,b]=fixes,v=V.sub(b,a),heading=(360+Math.round(Math.atan2(v[0],v[2])*180/Math.PI))%360;
+ return String(heading).padStart(3,'0')+'° · '+(dist(a,b)/1000).toFixed(1)+' km';
+}
+function easternChart(fixes){
+ if(!Array.isArray(fixes)||fixes.length!==2||!fixes.every(waypointPositionValid))return '';
+ const reading=channelReading(fixes);
+ // Painted sheet, in the native 1672 x 941 frame. Keep the pencil
+ // below the hand and terminate at the ring, never on Onda’s finger.
+ return '<figure class="onda-sheet"><svg viewBox="425 495 892 290" role="img" aria-label="Onda’s route from Brass Spire to the Silent Arch passage">'+
+  '<image href="'+Art.url('art/arch-supper-chart.webp')+'" width="1672" height="941"/>'+
+  '<g fill="none" stroke="#81301a" stroke-width="2.4"><path class="onda-pencil" pathLength="1" d="M703 668 Q711 649 732 659 Q744 677 722 674 L708 671 M736 668 C843 657 923 694 1032 679 Q1045 685 1065 678"/>'+
+  '<path d="M748 681l-1 8m68-7v7m68 3v7m68-1v7m68-9v7"/></g>'+
+  '<g transform="matrix(1 0 -.16 .81 92 127)"><text x="470" y="697">Brass Spire</text><text x="792" y="738">'+reading+'</text><text x="1100" y="699">Silent Arch</text></g></svg>'+
+  '<figcaption>Eastern channel <b>'+reading+'</b></figcaption></figure>';
+}
+function showOndaSheet(fixes){
+ mode='station';page='station';lastPortTab='arch';ui.className='hearth-meeting onda-table';
+ setStoryBackdrop('arch-supper-chart');
+ const copied=p.mission.ondaCopied;
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Brass Spire Station</span><h1>The folded chart</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  easternChart(fixes)+'<section class="hearth-dialogue"><span class="eyebrow">Elias Rook · Flight notes</span><p>'+
+  (copied?'I folded my copy the way he did. The crease goes right through the two watch lights.':'From the tower to the eastern passage. The pencil’s worn right through at the turn. I can put this on the helm before we leave.')+
+  '</p><div class="actions">'+(copied?'':button('Copy bearing to helm','arch:copy','act primary'))+button('Return to the port','arch:next',copied?'act primary':'act')+'</div></section>';
+ ensurePadFocus();save();
+}
 function showArchRoom(){
  const room=archRoom();if(!room)return;
  const keys=archLines(room),i=p.mission?.archLine??p.archBookmark??0,key=keys[i],d=archRooms[room];
@@ -175,6 +207,10 @@ function showArchRoom(){
  if(key==='hand')buttons=act('Get through the pressure door','next',true);
  if(key==='read')buttons=act('Give the Folio to Kade','next',true);
  if(key==='offer')buttons=act('Fly with Onda','sign',true)+act('Finish business here','later');
+ if(key==='pocket'&&p.mission&&easternChannel()){
+  if(p.mission.ondaSheet){showOndaSheet(easternChannel());return}
+  buttons=act('Read the chart','trace',true)+act('Return to the port','next');
+ }
  if(key==='choose')buttons=act('Tell them about the door','handle',true)+act('Tell them what he asked','hearing');
  if(room==='chamber'&&p.mission.cedarVisit){
   if(key==='cedarMark')buttons=act('Photograph the service tag','photograph',true)+act('Remember the valve’s location','remember');
@@ -193,6 +229,17 @@ function showArchRoom(){
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;
  const m=p.mission,keys=archLines(room),i=m?.archLine??p.archBookmark??0,key=keys[i];
+ if(room==='map'&&key==='pocket'&&m&&['trace','copy'].includes(action)){
+  const fixes=easternChannel();if(!fixes)return;
+  if(action==='trace'){AudioDeck.stopVoice();m.ondaSheet=true}
+  else{
+   if(!m.ondaSheet||m.ondaCopied)return;
+   recordObservation('station',[p.system,p.port],p.port,'Onda’s chart',{brassSpire:true});
+   p.notebook[ondaBookKey].ondaChart=fixes;
+   m.ondaCopied=true;log('Brass Spire · Copied Onda’s bearing to the helm. Eastern channel · '+channelReading(fixes));
+  }
+  showOndaSheet(fixes);return;
+ }
  if(key==='offer'){
   if(action==='later'){if(p.brassSpireSurvey){if(!p.archDeferred)log('Brass Spire · Asked Onda to hold the chart while I finish my work.');p.archDeferred=true;p.archBookmark=0}else p.archBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign'&&!m)startMission('story',8,{signed:true});return;
@@ -210,7 +257,7 @@ function archRoomAction(action){
  if(key==='take'){p.archFolio=true;p.folioCustody='Rook';log('The Meridian Folio · received from Lieutenant Onda.')}
  if(key==='read'){p.folioCustody='Kade';log('The Meridian Folio · Kade accepted custody for the scientists.')}
  if(i+1<keys.length){if(m)m.archLine=i+1;else p.archBookmark=i+1;showArchRoom();return}
- delete m.archLine;if(room==='map')delete p.archDeferred;AudioDeck.stopVoice();
+ delete m.archLine;if(room==='map'){delete p.archDeferred;delete m.ondaSheet}AudioDeck.stopVoice();
  if(room==='chamber'){p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
  if(room==='home'){p.rank=Math.max(17,p.rank||1);openKesselInvitation();log('Brass Spire · '+archTalk[p.ondaAccount][1])}
  progressStage();if(room==='chamber')launch();else stationPage('concourse');save();

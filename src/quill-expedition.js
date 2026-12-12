@@ -441,7 +441,7 @@ function expeditionState(){
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
   if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{},battle:{losses:0,reported:0,hits:{}}};
-  if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[]};
+  if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[],marked:!!m.ondaCopied};
   if(leg==='yardHome'&&chartedBrassSpire()&&m.yardRevision>=2)m.expeditionState.spireArrival={calls:[],heard:[]};
   if(leg==='yardConvoy'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heronEscort={calls:[],heard:[]};
   if(leg==='yardRaid'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heartwaterFlight={calls:[],heard:[]};

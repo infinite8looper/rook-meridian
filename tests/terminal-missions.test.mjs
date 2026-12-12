@@ -650,3 +650,25 @@ for(const slip of ['lend','copy'])test('the last crew letter and Onda’s privat
  run("doAction('arch:next');doAction('arch:next');doAction('arch:sign');stationPage('bar')");
  assert.ok(run("lastPortTab==='arch'&&p.mission?.index===8&&ui.innerHTML.includes('Did you tell Kade')"));
 });
+
+for(const copy of [false,true])test('Onda’s reading survives Continue and marks the passage on launch only if copied · '+copy,()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true,yardSlip:'copy'});spawnLocal();
+ stationPage('arch');
+ for(let i=0;i<5;i++)archRoomAction('next');
+ archRoomAction('sign');for(let i=0;i<3;i++)archRoomAction('next');
+ archRoomAction('copy');`);
+ assert.ok(run("!p.mission.ondaCopied&&ui.innerHTML.includes('Read the chart')"));
+ run("archRoomAction('trace');save();startPilot('classic')");
+ assert.match(run('ui.innerHTML'),/091° · 15.5 km/);
+ assert.equal(run('lastPortTab'),'arch');
+ if(copy){
+  run("archRoomAction('copy');archRoomAction('copy');save();startPilot('classic')");
+  assert.ok(run("p.log.filter(l=>l.includes('Copied Onda')).length===1&&!ui.innerHTML.includes('arch:copy')"));
+  assert.ok(run("dist(p.notebook[ondaBookKey].ondaChart[1],archPortal().pos)===0"));
+ }
+ run("archRoomAction('next');launch();finishApproach();const route=expeditionState()");
+ assert.ok(run("!p.mission.ondaSheet&&route.archDeparture.heard.length===0&&!archDepartureReady()"));
+ assert.equal(run("archDepartureObjective(route)===archPortal()"),copy);
+ assert.equal(run("!!p.notebook[ondaBookKey]?.ondaChart"),copy);
+});
