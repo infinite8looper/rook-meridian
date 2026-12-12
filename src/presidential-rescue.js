@@ -232,10 +232,11 @@ function infirmaryTicket(joined=true){
 }
 // The sister worked the Haven landing at Hearth. Keep her correspondence
 // private, available on a later visit even after the last story flight.
-function atGreyfinDesk(){
- return p.slot==='classic'&&p.chapter>=11&&p.system==='New York'&&p.port==='Manhattan'&&
+function greyfinInvitation(){
+ return p.slot==='classic'&&p.chapter>=11&&p.system==='New York'&&
   ['waiting','open'].includes(p.greyfinPost);
 }
+function atGreyfinDesk(){return greyfinInvitation()&&p.port==='Manhattan'}
 function greyfinLetter(){
  const enclosure=p.plateQuestion==='ticket'?
   'The nurse’s father put Ada’s answer in the pocket of a clean shirt. He says he checked it three times before he let the bag go.':
@@ -272,7 +273,8 @@ function greyfinPostLog(){
  return '<details class="section"><summary>Hearth · The second page</summary>'+
   (p.greyfinPost==='waiting'?'':greyfinLetter())+
   (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
-   '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>')+'</details>';
+   '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>'+
+   '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';
 }
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
@@ -426,7 +428,7 @@ function presidentialAction(action){
   log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.');
   if(p.vigilSurvey&&p.striderFell&&p.plateQuestion){
    p.greyfinPost='waiting';
-   log('Hearth · Strider’s sister will leave word at passenger enquiries on the landing concourse.');
+   log('Hearth · Orrel signed a visitor pass. Strider’s sister will leave word at passenger enquiries on the landing concourse.');
   }
  }
  delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();

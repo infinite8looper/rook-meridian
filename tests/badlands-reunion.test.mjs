@@ -161,3 +161,20 @@ test('Rook waits for the stroke to finish, and a dismissed shutter cannot interr
   }
  }
 });
+
+test('Orrel’s visitor pass admits the invited pilot to Hearth between jobs without lifting police orders or changing standing',()=>{
+ const run=rescuePilot(10);
+ run(`p.chapter=11;p.mission=null;p.port=null;p.greyfinPost='waiting';
+ spawnLocal();enterFlight();
+ const hearth=laneRoutePort('Manhattan'),police=portOwner(hearth);
+ p.rep[police]=-90;
+ const admitted=()=>dockingAllowed(hearth);
+ const normalOrder=policeHostileTo;`);
+ assert.ok(run("admitted()&&factionStanding(police)===-90&&greyfinPostLog().includes('visitor pass')"));
+ assert.ok(run("!dockingAllowed(laneRoutePort('Fort Bush'))"));
+ assert.ok(run("policeHostileTo=()=>true;!admitted()"));
+ assert.ok(run("policeHostileTo=normalOrder;p.mission={source:'board'};!admitted()"));
+ assert.ok(run("p.mission=null;p.greyfinPost='open';admitted()"));
+ assert.ok(run("p.greyfinPost='clock';!admitted()&&factionStanding(police)===-90"));
+ assert.ok(run("p.greyfinPost='waiting';p.slot='free';!admitted()"));
+});
