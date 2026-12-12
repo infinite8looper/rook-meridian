@@ -1119,6 +1119,27 @@ The original sortie includes more radio traffic, longer character performances, 
 
 ## Chapter Eight · The Glass Heron
 
+### The wait for Hasumi
+
+Kade learned to read the tide boards on the way home with her father. The next time Rook opens Dispatch on Azure Coast, that memory gives him a piece of local knowledge he can use. **The shallow crossing** stays optional. Leaving town, trading or taking a different contract keeps the ferry office open for later.
+
+Start from the paid ferry conversation above. Use separate output folders when trying another choice or resuming an approach.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
+  --from "$REVIEW/coast/checkpoints/hasumi-paid.json" --tide-board kade \
+  --checkpoint-every-step --max-minutes 7 --out "$REVIEW/school"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
+  --from "$REVIEW/school/checkpoints/tide-strip.json" --tide-board boat \
+  --checkpoint-every-step --max-minutes 3 --out "$REVIEW/school-boat"
+```
+
+* Read the reference clock and the repeaters. Pick the clock outside tolerance in the field receiver. Track the recorder through ejection and recovery, including the moment it disappears behind the cockpit sill. Leave one cargo unit free.
+* At Dispatch use the corrected depths, reading west at departure and east one row later. Try each kind of grounding, then check the right sailing. Neri offers a drawing. Both decisions pay 7,200 credits once. At Slate Landing, check the sender and file the letter. Read it again under Azure Coast in the notebook.
+* On the station terminal try `--coast-contract 'relay 7'` from `ferry-filed.json`, using a distinct review directory and the same chapter option. The argument is a visible part of a local platform or combat patrol posting. Pick a current title if the board differs. The pilot uses Plot intercept and requests a berth from the local chart after payment. Continue from `coast-return.json` to choose another job. Verify that the displayed amount still needed for the next dispatch accounts for supplies spent in flight.
+
+### From the counter to the shipyard
+
 | Original sequence | Playable sequence |
 | --- | --- |
 | The original sets a route to Shinagawa when Juni calls a pilot in space. The recorded pilot takes independent work, shops before the briefing, and returns to the dealer after meeting Ozu. The station bar scene runs from the walk to the table at 3h26m until after 3h28m. Declining installs a separate repeatable meeting. Acceptance changes Blood Dragon standing and sets the launch objective. [Independent flight, dealer and bounty](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=10060) · [Offer and reoffer triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L418-L491) · [System survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/KU01/ku01.ini) | At rank 14, Kade plots Slate Landing from space. The route from Azure Coast covers about 210 km, including three Hoshin lines. The station’s freight trolley runs below the glazed concourse. The night watch calls back about the player’s choice if the mission is deferred. Onda’s offer can be deferred again or accepted. |
