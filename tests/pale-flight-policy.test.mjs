@@ -257,3 +257,29 @@ test('Tobin’s post follows the chart to Cobalt Crossing before requesting a be
  await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
  assert.deepEqual(actions,['KeyM','localcourse:14','F3','pantry:file']);
 });
+
+test('Low Water reads the distress ship, scans before hailing and tractors only after release',async()=>{
+ const {ctx,actions}=controls('low-water');
+ ctx.input.hold=()=>{};
+ const job={phase:'log'},target={id:1,d:512},s={p:{freight:job},f:{objective:1,focus:1},contacts:[target,{name:'Tern Nine'}]};
+ await flightPolicy(ctx,s);
+ job.phase='intercept';
+ await flightPolicy(ctx,s);
+ job.identified=true;target.shield=0;
+ await flightPolicy(ctx,s);
+ job.phase='pickup';target.tractor=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyO','KeyO','KeyP','KeyB']);
+});
+
+test('the recovery route stays on its lane until the station approach',async()=>{
+ const {ctx,actions}=controls('low-water');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const target={id:7,kind:'station',d:110000},s={p:{freight:{phase:'return'}},m:{kind:'dock'},buttons:[],
+  f:{objective:7,localCourse:true,autoMode:'dock',auto:5,focus:5},contacts:[target]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ target.d=2800;s.f.focus=7;s.f.autoMode='goto';
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+});

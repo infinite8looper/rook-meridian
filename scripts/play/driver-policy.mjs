@@ -30,6 +30,36 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['low-water']&&s.p.freight){
+    const job=s.p.freight,target=s.contacts.find(c=>c.id===f.objective);
+    if(job.phase==='log'&&target&&target.id===f.focus&&target.d<520){
+      if(every(st,'readLog',1200))await input.tap('KeyO','read Low Water’s register');
+      return;
+    }
+    if(job.phase==='log'||job.phase==='trail')return plotContract(ctx,s,job.phase);
+    if(job.phase==='intercept'&&target&&target.id===f.focus){
+      if(!job.identified&&target.d<700){
+        await input.hold([],f.keys);
+        if(every(st,'readSeal',800))await input.tap('KeyO','identify the cases');
+        return;
+      }
+      if(job.identified&&target.d<900&&(target.shield===0||!s.contacts.some(c=>c.name==='Tern Nine'))){
+        await input.hold([],f.keys);
+        if(every(st,'hailCarrier',800))await input.tap('KeyP','request a handover');
+        return;
+      }
+    }
+    if(job.phase==='pickup'||job.phase==='return'){
+      await leaveCombat(ctx,s);
+      if(f.mouseFlight)return input.tap('Space','hands off for recovery');
+      if(job.phase==='return'&&(f.localCourse||f.autoMode!=='dock'||f.auto!==f.objective)&&(!target||target.d>3200))return plotContract(ctx,s,'return');
+      if(job.phase==='pickup'&&target?.tractor){
+        if(every(st,'pullCases',1300))await input.tap('KeyB','bring the cases aboard');
+        return;
+      }
+      return navigate(ctx,s);
+    }
+  }
   if(ctx.opt['quay-post']){
     const port=s.contacts.find(e=>e.id===f.focus&&e.name==='Stokes Mining Station');
     if(f.autoMode==='dock')return;
@@ -95,18 +125,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   if(ctx.opt['dead-letters']&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
-    const visible=action=>s.buttons.find(b=>b.hit&&!b.disabled&&b.action===action);
-    if(f.localCourse&&!visible('console:close'))return;
-    if(!every(st,'mailPlot',800))return;
-    const actions=f.localCourse?['console:close']:['flightcmd:intercept','console:Nav','console:Helm'];
-    const button=actions.map(visible).find(Boolean);
-    if(!button)return;
-    if(button.action==='flightcmd:intercept')await shot('plot-mail',s);
-    if(await input.click(button,'sorting office route')){
-      say('letters',button.label);
-      ledger.event(s,'press',button.label);
-    }
-    return;
+    return plotContract(ctx,s,'mail');
   }
   if(ctx.opt['greyhaven-home']&&s.p.tobin)return navigate(ctx,s);
   if(ctx.opt['lantern-sortie']&&s.p.raid){
@@ -354,6 +373,21 @@ export async function flightPolicy(ctx, s) {
   await navigate(ctx, s);
 }
 
+async function plotContract(ctx,s,task){
+  const {state:st,shot,input,say,ledger}=ctx,f=s.f;
+  const visible=action=>s.buttons.find(b=>b.hit&&!b.disabled&&b.action===action);
+  if(f.localCourse&&!visible('console:close'))return;
+  if(!every(st,'mailPlot',800))return;
+  const actions=f.localCourse?['console:close']:['flightcmd:intercept','console:Nav','console:Helm'];
+  const button=actions.map(visible).find(Boolean);
+  if(!button)return;
+  if(button.action==='flightcmd:intercept')await shot('plot-'+task,s);
+  if(await input.click(button,task+' route')){
+    say(task,button.label);
+    ledger.event(s,'press',button.label);
+  }
+}
+
 async function leaveCombat(ctx, s) {
   const { input, state: st, say, ledger, W, H } = ctx;
   if (st.combat) { say('combat over ·', ((Date.now() - st.combat.since) / 1000).toFixed(0) + ' s · hull', Math.round(s.p.hull), 'shield', Math.round(s.p.shield)); ledger.event(s, 'combat-end', 'after ' + ((Date.now() - st.combat.since) / 1000).toFixed(0) + ' s'); st.combat = null; st.lastNav = 0; st.lootUntil = Date.now() + 35000; await input.hold([], s.f.keys); await input.move(W / 2, H / 2); }
@@ -413,7 +447,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = ctx.opt['low-water']&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -690,6 +724,23 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['low-water']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Low Water');
+    if(s.m&&s.m.kind!=='dock')return press('launch');
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    if(!s.m&&s.p.pump&&!s.p.pump.filed){
+      if(s.buttons.some(b=>b.action==='recoveryhandoff:listen'))return press('recoveryhandoff:listen');
+      return;
+    }
+    if(!s.m){
+      const offer=s.buttons.find(b=>b.offer?.includes('outer pumping station'));
+      if(!offer)throw Error('No Low Water posting');
+      return press(offer.action);
+    }
+    if(!s.p.freight.reply)return press('recoveryhandoff:call');
+    if(!s.audio?.speaking)return press('recoveryhandoff:deliver');
+    return;
+  }
   if(opt['quay-log']&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
   if(opt['quay-log']&&s.page==='notebook'){
     const home=!!st.readReceipt,group=home?'planet':'artifact',entry=home?'Greyhaven':'Golden Anchor research panels';

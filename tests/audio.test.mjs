@@ -273,3 +273,15 @@ test('moving the recorder head silences queued taps and preserves each key hold'
  assert.equal(head.out,undefined);
  assert.ok(tones[0].out.out.out);
 });
+
+test('the pump line has distinct mechanical and water cues with a finite tail and no music dependency',()=>{
+ const {run,tones,advance}=audio();
+ run('AudioDeck.setMusic(false)');
+ const before=tones.length;
+ for(const [i,cue] of ['crank','shaft','bleed','water'].entries()){
+  advance(i*3);run("AudioDeck.cue('pump-"+cue+"',0)");
+ }
+ const sounds=tones.slice(before);
+ assert.equal(sounds.length,8);
+ assert.ok(sounds.every(o=>o.begin<o.end&&o.end<13.1));
+});

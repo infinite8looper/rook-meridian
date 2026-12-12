@@ -737,6 +737,28 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'pump-crank':
+        for(const beat of [0,.86,1.58]){
+          n(beat,'bandpass',1700,350,.17,.33,1.2);
+          t(beat,'triangle',beat<1?184:470,beat<1?104:395,.35,.12,.004,-.2,1200);
+        }
+        break;
+      case 'pump-shaft':
+        n(0,'highpass',2300,950,.15,.23);
+        for(const ratio of [1,2,3])t(.08,'triangle',31*ratio,92*ratio,3.2,.12/ratio,1.8,-.12,710);
+        break;
+      case 'pump-bleed':
+        for(const [i,offset] of [0,.25,.69,1.17].entries())n(offset,'bandpass',3350,800,.34+i*.17,.24,1.4,.04);
+        break;
+      case 'pump-water':
+        for(let i=0;i<10;i++){
+          air(at+i*.29,'bandpass',860+i%3*160,310,1.35,.31,.68,.36,i%2?.22:-.22);
+          n(i*.29,'lowpass',3100,1450,1.1,.075,.65,.33);
+        }
+        t(.05,'sine',91,92,3.7,.06,.75);
+        n(2.56,'bandpass',2900,740,.19,.23);
+        t(2.57,'triangle',680,630,.36,.055,.003,.22);
+        break;
       case 'carrier-cloak': n(0,'bandpass',430,110,4.6,.29,.75,.7);t(.2,'sine',96,46,4.75,.22,.65);break;
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;

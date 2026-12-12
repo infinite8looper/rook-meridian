@@ -243,6 +243,9 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'');
+}
+function observationNote(e){
  if(e.id==='voss-docket'){
   const note=(p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
     'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.')+

@@ -627,3 +627,39 @@ test('outbound inspection respects both manifest fields and a moving suspect can
  if(dist(firstPos,hauler.pos)<4200)throw Error('Target did not cross the line')`);
  assert.ok(run('!p.mission&&p.contracts===0'));
 });
+
+function bringBearingsHome(){
+ const run=game();takeRecovery(run,2);
+ run(`approach();kill(actor('carrier'));for(const e of cases())pull(e);
+ const contracts=p.contracts,credits=p.credits;
+ stationPage=tab=>{mode='station';lastPortTab=tab};AudioDeck.unlock=()=>{};
+ dockAt(world.find(e=>e.name===home.name));
+ const cues=[];AudioDeck.cue=name=>cues.push(name);
+ const hand=key=>doAction('recoveryhandoff:'+key),tickLine=n=>{for(let i=0;i<n;i++)updatePumpMonitor(.1)};`);
+ return run;
+}
+
+test('Low Water pays at signature and shares the pump restart with Voss once, even after an interrupted call',()=>{
+ const run=bringBearingsHome();
+ run("hand('call');hand('deliver');hand('deliver')");
+ assert.ok(run("radio.speaker==='Voss'&&!p.mission&&p.contracts===contracts+1&&p.credits===credits+offer.reward&&pumpReceiptBody().includes('Patch Voss')"));
+ run("hand('listen');AudioDeck.isSpeaking=()=>true;tickLine(25)");
+ assert.equal(run('pumpMonitor.stage'),0);
+ run("AudioDeck.isSpeaking=()=>false;tickLine(34);stationPage('bar');tickLine(1);hand('listen')");
+ assert.ok(run("!pumpMonitor&&!p.pumpReceipt.heard&&pumpReceiptBody()===''"));
+ run(`p=Registry.pilot(JSON.parse(JSON.stringify(p)));stationPage('dispatch');cues.length=0;
+ hand('listen');hand('listen');tickLine(80)`);
+ assert.equal(run("cues.join(',')"),'pump-crank,pump-shaft,pump-bleed,pump-water');
+ assert.ok(run("$('#pump-gauge').value>275&&!p.pumpReceipt.heard"));
+ run("tickLine(25);const count=p.log.length;hand('listen');tickLine(105)");
+ assert.ok(run("p.log.length===count&&p.pumpReceipt.heard&&p.credits===credits+offer.reward&&pumpReceiptBody().includes('Replay')"));
+ assert.ok(run("Object.values(p.notebook).some(e=>e.name===home.name&&notebookNote(e).includes('Two knocks'))"));
+ run("hand('file');hand('listen')");
+ assert.ok(run("!pumpMonitor&&!pumpReceiptBody()&&p.contracts===contracts+1"));
+});
+
+test('Low Water without the call keeps the ordinary receipt and never invents a conversation',()=>{
+ const run=bringBearingsHome();
+ run("hand('deliver');hand('listen')");
+ assert.ok(run("!pumpMonitor&&!p.pumpReceipt&&p.contracts===contracts+1&&radio.line===recoveryRadio.receipt"));
+});

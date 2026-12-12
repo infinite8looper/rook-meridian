@@ -227,10 +227,73 @@ function freightDeskBody(){
   '<div class="actions">'+(speaker?button('Call '+speaker,'recoveryhandoff:call'):'')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
 }
 function freightHandoff(action){
+ if(action==='listen'||action==='file'){pumpDeskAction(action);return}
  if(mode!=='station'||lastPortTab!=='dispatch'||!atFreightDesk())return;
  const m=p.mission,s=m.recovery,v=m.def.steps[0].variant;
  if(action==='call'&&recoveryLogs[v]){s.heardReply=true;stationPage('dispatch');say(recoveryReplies[v],recoveryLogs[v][0],2);save();return}
  if(action!=='deliver')return;
  log(recoveryGoods[v].hull+' · '+recoveryItem(m.def.steps[0])+' · '+s.units+' sealed '+(s.units===1?'case':'cases')+' delivered · '+(s.surrendered?'carrier surrendered':'recovered from wreckage'));
- progressStage();recoveryCall('receipt');
+ const stay=v===2&&s.heardReply;
+ if(stay)p.pumpReceipt={system:p.system,port:p.port,units:s.units,fee:m.def.reward};
+ progressStage();
+ if(!stay)recoveryCall('receipt');
+}
+
+// The dock has the shift's end of the call. Keep the receipt on the pilot,
+// but only monitor the line while the receiving desk is actually open.
+let pumpMonitor=null;
+const pumpStages=[
+ [0,'The hand crank knocks twice. Someone lifts the pawl.','crank'],
+ [2.1,'The contactor closes. The shaft picks up speed.','shaft'],
+ [4.4,'Air spits out of the bleed pipe.','bleed'],
+ [6,'Water comes through. The hand crank has gone quiet.','water']
+];
+function atPumpDesk(){
+ const r=p.pumpReceipt;
+ return r&&!r.filed&&!p.mission&&r.system===p.system&&r.port===p.port&&mode==='station'&&lastPortTab==='dispatch';
+}
+function pumpReceiptBody(){
+ if(!atPumpDesk())return '';
+ const r=p.pumpReceipt,listening=pumpMonitor?.receipt===r;
+ return '<article class="leftcard section"><span class="eyebrow">Low Water · '+r.units+' seals signed · paid '+num(r.fee)+' cr</span>'+
+  '<h2>Outer pump · night shift</h2>'+
+  (listening?'<div class="equiprow"><b>Voss · line open</b><span id="pump-head">0 kPa</span></div>'+
+   '<progress id="pump-gauge" max="320" value="0" aria-label="Delivery pressure"></progress>'+
+   '<p id="pump-caption" role="status">Waiting for the line…</p>':
+   '<p>'+(r.heard?esc(r.note):'The fitters have the bearings in. Voss wants to hear the first turn. Receiving kept a line open to the pump room.')+'</p>'+
+   '<div class="actions">'+button(r.heard?'Replay the shift recording':'Patch Voss through','recoveryhandoff:listen','act primary')+
+   button(r.heard?'File the recording':'Close the line','recoveryhandoff:file')+'</div>')+'</article>';
+}
+function pumpDeskAction(action){
+ if(!atPumpDesk()||pumpMonitor)return;
+ const r=p.pumpReceipt;
+ if(action==='file'){r.filed=true;save()}
+ else if(action==='listen')pumpMonitor={receipt:r,elapsed:0,stage:0};
+ else return;
+ stationPage('dispatch');
+}
+function updatePumpMonitor(dt){
+ const s=pumpMonitor;
+ if(!s)return;
+ if(s.receipt!==p?.pumpReceipt||!atPumpDesk()){pumpMonitor=null;return}
+ if(document.hidden||!s.stage&&AudioDeck.isSpeaking())return;
+ const t=s.elapsed+=dt,next=pumpStages[s.stage];
+ if(next&&t>=next[0]){
+  $('#pump-caption').textContent=next[1];sound('pump-'+next[2],{pan:0});s.stage++;
+ }
+ const pressure=Math.max(0,Math.round(285*clamp((t-2.4)/4.5,0,1)**2+(t>3?(t<6?9:3)*Math.sin(t*13):0)));
+ $('#pump-gauge').value=pressure;
+ $('#pump-head').textContent=pressure+' kPa';
+ if(t<10)return;
+ const r=s.receipt;pumpMonitor=null;
+ if(!r.heard){
+  r.heard=true;
+  r.note=(p.vossQuestion?'Voss used to fly Mara home. Before that he worked the night pump. ':'')+
+   'We listened to the pump come up together. Two knocks, then a long hiss. When the water came through, somebody hung the crank back on its hook. Voss stayed on until they shut the lights off.';
+  log('Low Water · '+r.note);
+  const entry=Object.values(p.notebook||{}).find(e=>e.system===r.system&&e.name===r.port&&['station','planet'].includes(e.type));
+  if(entry)entry.pumpNote=r.note;
+  save();
+ }
+ stationPage('dispatch');
 }

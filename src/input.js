@@ -253,6 +253,7 @@ function gameLoop(now){
  const dt=(opening||film)&&document.hidden?0:Math.min(elapsed,film?sphereFilmDuration-film.age:opening?1:.1);
  lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='station')updateTerminalClosing(dt);
+ if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
   let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){renderFlightFrame(dt);if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
