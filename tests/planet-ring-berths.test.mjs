@@ -71,3 +71,22 @@ test('a partly closed leaf reverses continuously on a new grant and an untouched
  reservePlanetRing(port(),7,1);const beforeMove=planetRingOpening(port(),1);worldClock+=1;
  Math.abs(halfway-.5)<1e-8&&beforeMove===halfway&&Math.abs(planetRingOpening(port(),1)-.75)<1e-8&&planetRingOpening(port(),0)===0`));
 });
+
+test('off-axis flight above a large world skips triangle work, while a grazing fitting still hits midway',()=>{
+ const run=setup();
+ run(`const exact=sweepHullSphere;
+  let calls=0;sweepHullSphere=(...args)=>{calls++;return exact(...args)};
+  const center=[0,0,0],n=V.unit([1,1,1]),across=V.unit([1,-1,0]);
+  function pass(altitude){
+   const mid=V.mul(n,10000+altitude);
+   const from=V.add(mid,V.mul(across,-600)),to=V.add(mid,V.mul(across,600));
+   return fittedShipSweep(from,to,(part,set)=>{
+    const hull=shipMesh(ship().model);
+    part(hull,to,1,V.basis());
+    set('outrigger');part(hull,V.sub(to,V.mul(n,18)),1,V.basis());
+   }).sphere(center,10000);
+  }
+  const clear=pass(200),skipped=calls===0,graze=pass(17);`);
+ assert.ok(run('!clear&&skipped'));
+ assert.ok(run("calls>0&&graze?.fitting==='outrigger'&&graze.distance>0&&graze.distance<600"));
+});

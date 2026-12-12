@@ -351,6 +351,10 @@ function fittedShipSweep(from,to,collect){
    return earliest((p,t)=>sweepHullMesh(p.mesh,p.start,p.end,p.basis,p.scale,fixed,pos,basis,scale,acceptEmbedded,t),limit);
   },
   sphere(pos,surfaceRadius){
+   // The landing ring extends far above the planet. Near an oblique
+   // horizon its body's enclosing box overlaps every triangle of the
+   // pilot ship even at a safe altitude. Bound the entire fitted sweep.
+   if(segmentGap(from,to,pos)>surfaceRadius+radius+1e-6)return null;
    return earliest(p=>sweepHullSphere(p.mesh,p.start,p.end,p.basis,p.scale,pos,surfaceRadius));
   }
  };
