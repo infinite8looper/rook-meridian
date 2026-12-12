@@ -49,6 +49,13 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
  const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
  let best=nearest?nearest.fraction*length:length+1e-7;
  for(const e of world){
+  // Fixed rocks and lane rings dominate the contact list. Reject only
+  // segments that cannot reach even their outer bound. Leave moving
+  // vessels and custom gate surfaces to the swept tests below.
+  if((e.kind==='rock'||e.kind==='lane')&&!e.builtGate&&!e.choirGate){
+   const reach=Math.max(e.r||0,4*e.scale)+best;
+   if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+  }
   if(e.flareSpec){
    const hit=(!e.dead||e.expired)&&retailFlareImpact(b,e,from,to,pilotFraction,travel);
    if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}

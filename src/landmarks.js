@@ -5788,12 +5788,17 @@
     return m;
   }
   function cruiserCradle(){
-    const m=mesh();disc(m,-.12,.16,.63,.53,steel);box(m,[0,.16,0],[.79,.34,.82],charcoal);return m;
+    // Local geometry is rigid. Reuse its contact tree while the renderer
+    // and the collision pass supply a fresh pose for each mount.
+    if(cache.cruiserCradle)return cache.cruiserCradle;
+    const m=mesh();disc(m,-.12,.16,.63,.53,steel);box(m,[0,.16,0],[.79,.34,.82],charcoal);
+    return cache.cruiserCradle=m;
   }
   function cruiserBarrels(){
+    if(cache.cruiserBarrels)return cache.cruiserBarrels;
     const m=mesh();box(m,[0,.16,.13],[.92,.36,.74],titanium);
     for(const x of [-.24,.24]){tube(m,[x,.19,.31],[x,.19,1.66],.15,.082,dark,8);tube(m,[x,.19,1.25],[x,.19,1.52],.135,.12,steel,8);}
-    return m;
+    return cache.cruiserBarrels=m;
   }
   function slipCoupling(length,outer,radius){
     const m=mesh(),low=-length/2,high=length/2;

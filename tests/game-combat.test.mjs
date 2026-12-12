@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 import {furnaceAreaSetup} from './helpers/flight-fixtures.mjs';
 
+test('a short segment skips distant scenery while a long crossing still sees the exact surface',()=>{
+ const run=game();
+ run(`const rocks=world.filter(e=>e.kind==='rock'),rings=world.filter(e=>e.kind==='lane');
+ world=[...rings,...rocks];const rock=rocks[0],shot={who:'player'};
+ const check=weaponRayContact;let visits=0;
+ weaponRayContact=(...args)=>{visits++;return check(...args)};
+ projectileImpact(shot,[1e6,1e6,1e6],[1e6,1e6,1e6+10]);`);
+ assert.ok(run('rocks.length&&rings.length&&visits===0'));
+ run(`world=[rock];const origin=V.add(rock.pos,[0,0,-2500]),end=V.add(rock.pos,[0,0,2500]);
+ const hit=projectileImpact(shot,origin,end),exact=check(origin,[0,0,1],rock,5000);`);
+ assert.ok(run('hit?.entity===rock&&Math.abs(hit.fraction*5000-exact.distance)<1e-6'));
+});
+
+test('cruiser fittings reuse the local mesh and contact tree across poses',()=>{
+ const run=game();
+ assert.ok(run('[Landmarks.cruiserCradle,Landmarks.cruiserBarrels].every(build=>contactTree(build())===contactTree(build()))'));
+});
+
 test('named campaign carrier materializes and remains a real berth after mission completion and reload',()=>{const run=game();run(`stationPage=()=>{mode='station'};p.slot='classic';p.chapter=9;let def=allStory()[9];p.system=def.steps.at(-1).system;p.port=null;spawnLocal();p.mission={source:'story',index:9,kesselRevision:1,step:def.steps.length-1,n:0,system:p.system};buildStage(false);let carrier=obj();`);assert.equal(run('carrier.name'),'Battleship Night Ferry');assert.equal(run('carrier.carrier'),true);assert.equal(run('carrier.model'),37);assert.equal(run('portOwner(carrier)'), 'The Order');run(`flight.pos=V.add(carrier.pos,[0,0,fieldRange(carrier)-1]);interact(carrier);finishApproach();showKesselRoom();while(p.mission)kesselRoomAction('next');p=JSON.parse(JSON.stringify(p));spawnLocal(true)`);assert.equal(run('p.port'),'Battleship Night Ferry');assert.equal(run(`world.filter(e=>e.name==='Battleship Night Ferry').length`),1);assert.equal(run(`world.find(e=>e.name===p.port).carrier`),true);run("while(rescueLine('brief')!=='offer')presidentialAction('next');presidentialAction('later');launch()");assert.equal(run('flight.sequence.port.name'),'Battleship Night Ferry');run(`p.port='Battleship Night Ferry'`);assert.equal(run(`dealerStock('ship').includes(30)`),true);});
 test('missing named campaign destination cannot be satisfied by an unrelated station',()=>{const run=game();run(`p.slot='classic';let berth=allStory()[0].steps.findIndex(s=>s.kind==='dock');allStory()[0].steps[berth].targetName='Missing story berth';p.mission={source:'story',index:0,step:berth,n:0,system:p.system};buildStage(false);stationPage=()=>{};dockAt(world.find(e=>e.kind==='station'))`);assert.equal(run('objectiveId'),null);assert.equal(run('p.chapter'),0);assert.equal(run('p.mission.step===berth'),true);});
 test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];p.credits=2e6;let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
