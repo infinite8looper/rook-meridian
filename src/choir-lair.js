@@ -138,6 +138,8 @@ function showLairRoom(){
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound')actions=act('Sound the glyphs','sound',true);
  let scene=lairRooms[room];
+ if(room==='pad'&&p.mission.lairRecalled?.includes(key))
+  return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
  if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
  if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
  showPortDialogue('lair',scene,lairTalk[key],actions);

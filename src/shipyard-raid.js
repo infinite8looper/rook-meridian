@@ -224,7 +224,12 @@ function showYardRoom(fromWindow=false){
     {entry:heronTag,label,heading:back?Math.PI+.08:.08});
   return;
  }
- if(room==='hold'&&chartedBrassSpire())actions+=button('Look out over the freight quay','dock:spireWindow-quay','act');
+ if(room==='hold'){
+  const windowAction=chartedBrassSpire()?button('Look out over the freight quay','dock:spireWindow-quay','act'):'';
+  if(i<p.mission.spireRecalled?.length)
+   return showApproachRecording('yard',d,yardTalk[key],i,p.mission.spireRecalled.length,resume?null:0,windowAction);
+  actions+=windowAction;
+ }
  if(key==='fired'){
   const [label,turn]=gatePassFace(p.yardPassBack);
   recordObservation('artifact',nightGatePass.id,nightGatePass.name,'Onda · Slate Landing noodle counter');

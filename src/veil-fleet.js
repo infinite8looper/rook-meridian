@@ -101,6 +101,7 @@ function moveVeilBattleShip(e,s,dt){
  if(e.capital){
   if(reserve)steerPatrol(e,[-17000,group===0?2500:500,-7000],120,dt);
   else if(e.veilOrder>=2&&r.screenLosses>=e.veilOrder-1&&dist(e.pos,veilBattle)>850)steerPatrol(e,veilBattle,74,dt);
+  else e.vel=[0,0,0];
   if(dist(e.pos,victim.pos)<2000)updateDefenseBattery(e,victim,dt);
   return true;
  }

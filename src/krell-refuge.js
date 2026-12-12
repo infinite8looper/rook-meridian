@@ -271,6 +271,13 @@ function showKrellRoom(visit=false){
  const caption=actor==='Bartender'?'Anja · Relay operator':actor;
  showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption);
 }
+// Arrival can interrupt the last calls on approach. Play them in order
+// from the flight log without presenting them as speech in the room.
+function showApproachRecording(tab,room,talk,index,count,offset=0,extra=''){
+ const caption='Flight log · Recorded on approach · '+(index+1)+' of '+count+' · '+talk[0];
+ const next=index+1<count?'Next transmission':'Close the flight log';
+ showPortDialogue(tab,room,talk,button(next,tab+':next','act primary')+extra,offset,caption);
+}
 function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,inspection=null){
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';

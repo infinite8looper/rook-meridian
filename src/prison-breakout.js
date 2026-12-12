@@ -126,7 +126,8 @@ function movePrisonBreakout(e,s,dt){
  }
  if(e.prisonWatch||e.prisonBlockship||e.prisonGunboat){
   if(role==='block0'&&r.blockedAt!=null&&dist(e.pos,[65000,-150,33591])>300)steerPatrol(e,[65000,-150,33591],65,dt);
-  if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500)steerPatrol(e,lead.pos,265,dt);
+  else if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500)steerPatrol(e,lead.pos,265,dt);
+  else e.vel=[0,0,0];
   const victim=e.prisonBlockship&&r.blockedAt!=null?(r.ramAt!=null?lead:expeditionShip('tender'))||flight:rescueVictim(e)||flight;if(dist(victim.pos,e.pos)<1800)updateDefenseBattery(e,victim,dt);
   return true;
  }

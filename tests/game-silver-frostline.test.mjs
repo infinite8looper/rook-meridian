@@ -231,6 +231,16 @@ function freshVeilFleet(run){
  flight.pos=V.add(laneRoutePort('hole:Chugoku').pos,[0,0,130]);updateKesselFlight(.05);`);
 }
 
+test('the lead marker settles when a Veil cruiser reaches the battle line',()=>{
+ const run=game();freshVeilFleet(run);
+ run(`v.engaged=true;v.screenLosses=4;
+ const shipAtLine=expeditionShip('line5');shipAtLine.pos=V.add(veilBattle,[855,0,0]);
+ moveVeilBattleShip(shipAtLine,s,.1);const rest=shipAtLine.pos.slice();`);
+ assert.equal(run('V.len(shipAtLine.vel)'),74);
+ run('moveVeilBattleShip(shipAtLine,s,.1)');
+ assert.ok(run('V.len(shipAtLine.vel)===0&&dist(rest,shipAtLine.pos)===0'));
+});
+
 test('the Veil division waits on station, releases its cruisers after each escort loss and calls both reserve formations separately',()=>{
  const run=game();freshVeilFleet(run);
  assert.equal(run("expeditionShips().filter(e=>e.veilPicket!=null).length"),14);
@@ -967,7 +977,14 @@ test('Sumi files a single rescue reply at supper and the lift desk keeps Aki’s
  spawnLocal();copySilverRoll({silverFlight:{battle:{reported:3}}});
  const record=()=>p.notebook[ondaBookKey];
  const cue=()=>archLines('home')[p.mission.archLine||0];
- stationPage('arch');for(let i=0;i<15&&cue()!=='names';i++)archRoomAction(cue()==='choose'?'handle':'next')`);
+ p.mission.archRecalled=['witness','back'];stationPage('arch')`);
+ assert.match(run('ui.innerHTML'),/Recorded on approach · 1 of 2[\s\S]*Next transmission/);
+ run("archRoomAction('next');save();startPilot('classic');stationPage('arch')");
+ assert.match(run('ui.innerHTML'),/Recorded on approach · 2 of 2 · Kade[\s\S]*Close the flight log/);
+ run("archRoomAction('next')");
+ assert.equal(run('cue()'),'table');
+ assert.doesNotMatch(run('ui.innerHTML'),/Recorded on approach/);
+ run("for(let i=0;i<15&&cue()!=='names';i++)archRoomAction(cue()==='choose'?'handle':'next')");
  assert.match(run('ui.innerHTML'),/Read the lift desk reply/);
  run("archRoomAction('wire');save();startPilot('classic');stationPage('arch')");
  assert.match(run('ui.innerHTML'),/Kaoru Imai[\s\S]*Aki’s set is still quiet/);

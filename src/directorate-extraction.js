@@ -224,6 +224,7 @@ function showKesselRoom(){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
+ if(key.startsWith('radio/'))return showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
@@ -231,7 +232,7 @@ function showKesselRoom(){
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
- showPortDialogue('kessel',kesselRooms[room],key.startsWith('radio/')?kesselFlightTalk[key.slice(6)]:talk[key],buttons);
+ showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
 }
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;

@@ -200,6 +200,8 @@ function showOndaSheet(fixes){
 function showArchRoom(){
  const room=archRoom();if(!room)return;
  const keys=archLines(room),i=p.mission?.archLine??p.archBookmark??0,key=keys[i],d=archRooms[room];
+ if(room==='home'&&i<p.mission.archRecalled?.length)
+  return showApproachRecording('arch',d,archTalk[key],i,p.mission.archRecalled.length);
  const act=(label,action,primary=false)=>button(label,'arch:'+action,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?(room==='chamber'?'Escape to the landing deck':'Return to the port'):'Continue','next',true);
  if(key==='glass')buttons=act('Inspect the museum seal','next',true);

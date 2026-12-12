@@ -170,6 +170,8 @@ function showEvacuationRoom(){
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
+ if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
+  return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
 }
 // Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the

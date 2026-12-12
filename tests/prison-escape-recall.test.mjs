@@ -21,6 +21,20 @@ function prisonLaunch(){
  return run;
 }
 
+test('the blockship and pursuit ship report zero speed on station and can move again',()=>{
+ const run=prisonLaunch();
+ run(`r.blockedAt=10;r.warnedAt=9;reopen();
+ const block=expeditionShip('block0'),pursuer=expeditionShip('prisonGunboat');
+ block.pos=[65301,-150,33591];pursuer.pos=V.add(greyfin().pos,[1501,0,0]);
+ const advancePair=()=>[block,pursuer].forEach(e=>movePrisonBreakout(e,s,.1));
+ advancePair();const settled=[block.pos.slice(),pursuer.pos.slice()];`);
+ assert.ok(run('V.len(block.vel)===65&&V.len(pursuer.vel)===265'));
+ run('advancePair()');
+ assert.ok(run('[block,pursuer].every((e,i)=>V.len(e.vel)===0&&dist(settled[i],e.pos)===0)'));
+ run('greyfin().pos[0]-=200;advancePair()');
+ assert.equal(run('V.len(pursuer.vel)'),265);
+});
+
 test('Greyfin’s departure transmission opens the 8 km gate recall until the cruiser’s gate sighting',()=>{
  const run=prisonLaunch();
  run(`until(()=>radio?.flightOrder==='wakeLights');const before=!r.recall;
