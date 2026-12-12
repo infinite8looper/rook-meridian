@@ -75,7 +75,10 @@ function buildFieldSurvey(st){
  }
  if(st.phase==='recover'){
   const relay=world.find(e=>e.surveySite===s.faulty);
-  return add('salvage',surveyNames.recorder,recorderPosition(relay,s.ejectAge||0),{r:3,scale:relay.scale,mission:true,surveyRecorder:true,yaw:relay.yaw,pitch:relay.pitch});
+  const pod=add('salvage',surveyNames.recorder,s.looseRecorder?.pos.slice()||recorderPosition(relay,s.ejectAge||0),{r:3,scale:relay.scale,mission:true,surveyRecorder:true,yaw:relay.yaw,pitch:relay.pitch});
+  pod.towedCase=!!s.looseRecorder?.towed;
+  if(!p.port)restoreTractorPull(pod,s.looseRecorder?.tractor);
+  return pod;
  }
  if(st.phase==='source'&&!s.acquired)return add('waypoint','Carrier intersection',s.fix.slice(),{r:12,mission:true,surveyFix:true});
  return nearest(contacts.filter(e=>!s.readings[e.surveySite]))||nearest(contacts);
@@ -130,7 +133,13 @@ function updateFieldSurvey(dt){
  const phase=step()?.phase;
  if(phase==='recover'&&mission.fieldSurvey.ejectAge<2.5){
   const s=mission.fieldSurvey,pod=obj(),relay=world.find(e=>e.surveySite===s.faulty);
-  if(relay&&pod?.surveyRecorder){s.ejectAge=Math.min(2.5,s.ejectAge+dt);pod.pos=recorderPosition(relay,s.ejectAge)}
+  if(relay&&pod?.surveyRecorder){
+   const before=s.ejectAge;
+   s.ejectAge=Math.min(2.5,before+dt);
+   const free=recorderPosition(relay,s.ejectAge);
+   if(!pod.towedCase)pod.pos=free;
+   else if(!pod.tractor)pod.pos=V.add(pod.pos,V.sub(free,recorderPosition(relay,before)));
+  }
  }
  const fix=phase==='source'&&obj();
  if(fix?.surveyFix&&dist(flight.pos,fix.pos)<1200){
@@ -159,11 +168,20 @@ function updateFieldSurvey(dt){
   log(signal);notify(signal,6000);
  }else notify(key==='source'&&surveyPost()&&!surveyPost().lost?'Archive recovered · Nav → Field receiver to send the forecast ahead.':receipt,6000);
 }
+function rememberSurveyRecorder(){
+ const m=p.mission,s=m?.fieldSurvey;
+ if(!s||step()?.phase!=='recover'||m.system!==p.system)return;
+ const pod=world.find(e=>e.surveyRecorder&&!e.dead);
+ if(!pod)return;
+ if(!pod.tractor&&!pod.towedCase){delete s.looseRecorder;return}
+ s.looseRecorder={pos:pod.pos.slice(),towed:!!pod.towedCase};
+ if(pod.tractor&&!warp&&!transit&&!p.port)s.looseRecorder.tractor={...pod.tractor};
+}
 function recoverSurveyRecorder(e){
  const m=p.mission;
  if(step()?.phase!=='recover'||!m?.fieldSurvey||e.dead||!world.includes(e))return;
  if(load()>=holdSize()){notify('Cargo hold full · free one unit for the sealed timing recorder.');return}
- observeContact(e,'Tractor recovery');m.fieldSurvey.recorder=true;e.dead=true;tractorEffect(e);sound('tractor');log('Timing recorder secured in the cargo hold.');progressStage();
+ observeContact(e,'Tractor recovery');delete m.fieldSurvey.looseRecorder;m.fieldSurvey.recorder=true;e.dead=true;sound('tractor');log('Timing recorder secured in the cargo hold.');progressStage();
 }
 function recorderPosition(relay,age){
  const b=V.basis(relay.yaw,relay.pitch),distance=relay.scale*.78+age*9;
@@ -247,7 +265,7 @@ function updateSurveyReceiver(host){
  if(control.dataset.action==='flightcmd:KeyN')return;
  if(step()?.livePod){control.disabled=!e?.physicalPod||!!e.tractor||!inTractorRange(e);return}
  const recovery=step()?.phase==='recover';
- control.disabled=recovery?(!e?.surveyRecorder||dist(e.pos,flight.pos)>fieldRange(e)):
+ control.disabled=recovery?(!e?.surveyRecorder||!!e.tractor||!inTractorRange(e)):
   (!surveySamples[step()?.phase]?.includes(e?.surveySite)||dist(e.pos,flight.pos)>surveyReach||flight.surveySample?.id===e.id);
 }
 

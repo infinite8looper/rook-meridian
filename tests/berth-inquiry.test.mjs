@@ -19,7 +19,7 @@ for(const decision of ['appeal','print'])test('the tug office reopens one arriva
  sample('standard');sample('east');sample('west');
  const bad=p.mission.fieldSurvey.faulty;
  const relay=world.find(e=>e.surveySite===bad);flight.pos=relay.pos.slice();focusId=relay.id;interact(relay);
- flight.pos=obj().pos.slice();collect(true);dockAt(obj());
+ flight.pos=obj().pos.slice();collect(true);updateSalvageTractor(2);dockAt(obj());
  const check=key=>doAction('surveyhandoff:'+key);
  const right=bad==='west'?'Sedge':'Marigold',other=bad==='west'?'Marigold':'Sedge';
  check('deliver');check(other);check('deliver');`);

@@ -31,7 +31,7 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
@@ -43,6 +43,7 @@ function tractorRoom(e){
   return step()?.escapeFlight&&boat&&!boat.aboard;
  }
  if(e.terminalPrisoner)return p.mission?.arrest?.phase==='pod';
+ if(e.surveyRecorder)return step()?.phase==='recover'&&load()<holdSize();
  if(e.physicalPod)return !!step()?.livePod&&!p.mission.hunt?.recoveryFailed;
  if(e.courierPacket)return !courierPickupBlock(e);
  if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
@@ -63,6 +64,7 @@ function takeLooseSalvage(e,elapsed){
  if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
  if(e.terminalPrisoner)return takeArrestPod(e);
+ if(e.surveyRecorder)return recoverSurveyRecorder(e);
  if(e.physicalPod)return collectAshbyPod(e,elapsed);
  if(e.courierPacket)return collectCourier(e);
  if(e.recoveryCase!==undefined)return collectRecovery(e);
@@ -114,7 +116,7 @@ function updateSalvageTractor(dt,worldStep=false){
    prisonerTow={pod:e,from:e.pos,start,end,arrived,until:Math.min(end,air)};
   }
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
-  if(step>0&&(e.recoveryCase!==undefined||e.courierPacket))e.towedCase=true;
+  if(step>0&&(e.recoveryCase!==undefined||e.courierPacket||e.surveyRecorder))e.towedCase=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
   if(e.artifactCase)p.looseArtifacts[e.artifactCase]=e.pos.slice();
   if(pull.haul>1e-9)continue;

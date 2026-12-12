@@ -490,7 +490,14 @@ test('field survey readings, coordinates and the sealed recorder survive a pilot
  run(`interact(selectRelay(faulty));const cartridge=obj(),g=U.goods[0].name;p.cargo={[g]:holdSize()};
  flight.pos=cartridge.pos.slice();collect(true);`);
  assert.ok(run("step().phase==='recover'&&!cartridge.dead&&!p.mission.fieldSurvey.recorder"));
- run(`p.cargo[g]--;collect(true);p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ run(`p.cargo[g]--;updateFieldSurvey(.25);flight.pos=V.add(cartridge.pos,[0,0,650]);collect(true);
+  updateSalvageTractor(.65);const firstTow=cartridge.tractor.haul,position=cartridge.pos.slice();save();
+  p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ assert.ok(run("firstTow>0&&firstTow<1&&obj().tractor.haul===firstTow&&dist(obj().pos,position)<.01&&!p.mission.fieldSurvey.recorder"));
+ run(`flight.pos=V.add(position,[0,0,2200]);updateSalvageTractor(.1);updateFieldSurvey(2.5);save();
+  p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ assert.ok(run('!obj().tractor&&dist(obj().pos,position)>10&&dist(obj().pos,position)<25'));
+ run(`flight.pos=V.add(obj().pos,[0,0,650]);collect(true);updateSalvageTractor(2);p=JSON.parse(JSON.stringify(p));buildStage(false)`);
  assert.ok(run("step().kind==='dock'&&p.mission.fieldSurvey.recorder&&load()===holdSize()&&obj().name===home.name"));
  run(`const before=p.credits;mountViewer=()=>{};dockAt(obj())`);
  assert.ok(run("surveyDeskReady()&&p.credits===before&&load()===holdSize()"));
