@@ -197,10 +197,13 @@ const quillTalk={
 const blueDocket={type:'artifact',id:'voss-docket',name:'Voss’s blue docket'};
 const docketFace=back=>back?['Two red stamps · visitors','Read the field number']:['Golden Anchor · field GA 4716','Turn the docket over'];
 let tableViewer;
-function frameDocket(reverse){
+function frameFieldObject(entry,heading,zoom){
  tableViewer??={heading:counter.heading,tilt:counter.tilt,spin:counter.spin,zoom:counter.zoom};
- counter.spin=false;counter.heading=reverse?Math.PI+.08:.08;counter.tilt=.08;counter.zoom=1;
- mountViewer(blueDocket);
+ counter.spin=false;counter.heading=heading;counter.tilt=.08;counter.zoom=zoom;
+ mountViewer(entry);
+}
+function frameDocket(reverse){
+ frameFieldObject(blueDocket,reverse?Math.PI+.08:.08,1);
 }
 function releaseDocket(){
  if(tableViewer){Object.assign(counter,tableViewer);tableViewer=null}

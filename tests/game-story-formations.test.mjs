@@ -377,17 +377,20 @@ test('Golden Anchor keeps the inspected cut and loaded rack through reload, incl
  p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:index,system:p.system,n:0,quillRevision:1,universityOffer:true};
  mountViewer=()=>{};spawnLocal();showExpeditionRoom();
  const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp'})[goldenCue()]||'next');
+ Object.assign(counter,{heading:.88,spin:true,zoom:.79,tilt:.37});
  for(let i=0;i<40&&goldenCue()!=='panelCut';i++)advance();
+ const still=!counter.spin&&Math.abs(counter.heading)<.1&&counter.zoom>1;
  expeditionRoomAction('trace');const locked=goldenCue()==='panelCut';
- expeditionRoomAction('light');startPilot('classic');const lamp=p.mission.goldenVisit.rakingLight;
+ expeditionRoomAction('light');startPilot('classic');const lamp=p.mission.goldenVisit.rakingLight&&!counter.spin;
  expeditionRoomAction('trace');
+ const restored=counter.spin&&counter.heading===.88&&counter.zoom===.79&&counter.tilt===.37;
  for(let i=0;i<30&&goldenCue()!=='rackCall';i++)advance();
  expeditionRoomAction('next');const waiting=goldenCue()==='rackCall'&&!p.senetPanels;
  const capacity=load();expeditionRoomAction('stow');startPilot('classic');expeditionRoomAction('stow');
  const secured=p.senetPanels==='aboard'&&load()===capacity&&goldenCue()==='rackSeat';
  const notes=Object.values(p.notebook).filter(e=>e.id==='golden-anchor-panels');
  for(let i=0;i<8&&goldenCue()!=='rackRelease';i++)advance();expeditionRoomAction('board');startPilot('classic');const brief=p.mission.goldenVisit.briefing&&ui.innerHTML.includes('Survival');expeditionRoomAction('depart');`);
- for(const expr of ['locked','lamp','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
+ for(const expr of ['locked','lamp','still','restored','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
 });
 
 test('Golden Anchor keeps both landing marks clear of equipment, with continuous dressed rock behind the laboratory',()=>{

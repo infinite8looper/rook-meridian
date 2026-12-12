@@ -691,7 +691,7 @@ function notebookModel(e,r){
    }
   };
  }
- if(e.id==='golden-anchor-panels')view.raking=true;
+ if(e.id==='golden-anchor-panels'){view.raking=true;view.desk=true}
  if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
   const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};

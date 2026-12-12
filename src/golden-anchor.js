@@ -46,13 +46,16 @@ function showGoldenScene(){
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
  ui.className='hearth-meeting golden-visit'+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls():'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
   (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
   (inspection?shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
   (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
   button(present?'Let Kade answer':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
  if(present||tally)frameDocket(tally);
- if(inspection){counter.heading=.25;counter.tilt=.12;counter.zoom=1;mountViewer(senetPanelEntry);if(counter.view)counter.view.raking=!!s.rakingLight}
+ if(inspection){
+  frameFieldObject(senetPanelEntry,.06,1.24);
+  if(counter.view){counter.view.raking=!!s.rakingLight;viewerFrame(0)}
+ }
  if(!art)renderGoldenCanyon(s);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
