@@ -784,3 +784,15 @@ test('campaign berths clear the equipped Bale, open their pressure shutters and 
   assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
  }
 });
+
+test('an active formation seat still yields a collision warning when its pilot drifts across the bow',()=>{
+ const run=game();
+ run(`flight.pos=[0,0,0];flight.vel=[0,0,100];
+ const wingmate={pos:[35,0,35],vel:[-100,0,0],r:6,slotLeader:'pilot',slotTime:simTime};
+ const risk=()=>trafficConflict(wingmate,flight,[0,0,1],100,600);`);
+ assert.ok(run('risk()'));
+ run("wingmate.vel=[0,0,100];wingmate.pos=[0,0,45]");
+ assert.equal(run('risk()'),null);
+ run("wingmate.slotTime-=1;wingmate.vel=[0,0,0]");
+ assert.ok(run('risk()'));
+});

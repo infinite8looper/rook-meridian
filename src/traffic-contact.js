@@ -158,7 +158,11 @@ function resolveMovingTraffic(records,playerFrom,dt){
 function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  const offset=V.sub(e.pos,pilot.pos),along=V.dot(offset,course);
  if(along<=0||along>horizon+vesselReach(e))return null;
- const velocity=e.vel||[0,0,0],closing=V.sub(V.mul(course,speed),velocity),rate=V.dot(closing,closing);
+ // A wingmate turns with its leader. Projecting an instant change of
+ // heading for just the leader can put the same wing across every new
+ // course. Check actual relative motion while the slot is tracking.
+ const wing=pilot===flight&&e.slotLeader==='pilot'&&simTime-e.slotTime<.15;
+ const velocity=e.vel||[0,0,0],closing=V.sub(wing?pilot.vel:V.mul(course,speed),velocity),rate=V.dot(closing,closing);
  if(rate<1)return null;
  const radius=trafficClearance(e)+trafficClearance(pilot)+margin;
  const transverse=V.sub(velocity,V.mul(course,V.dot(velocity,course))),across=V.len(transverse);
@@ -167,7 +171,7 @@ function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
   if(crossTime>=-radius/across&&crossTime<=5&&V.len(V.add(lateral,V.mul(transverse,crossTime)))<radius)return {yield:true,time:crossTime};
  }
  const t=V.dot(offset,closing)/rate;
- if(t<0||t>Math.min(5,horizon/speed))return null;
+ if(t<0||t>Math.min(wing ? .5 : 5,horizon/speed))return null;
  if(V.len(V.sub(offset,V.mul(closing,t)))>radius)return null;
  return {yield:across>15&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
 }

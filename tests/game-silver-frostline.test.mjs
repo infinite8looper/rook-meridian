@@ -1071,3 +1071,27 @@ test('the distress carrier interrupts the western autopilot only, with a steady 
   run("expeditionState().phase='regroup'");assert.equal(run("lights('kade',1).length"),0);
  }
 });
+
+test('Go To turns across Ward’s slot after the inner fold without chasing him in circles',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'New York',port:null,chapter:10,vigilSurvey:1,hearthSurvey:1,ship:U.ships.findIndex(s=>s.name==='Lintel')});
+ p.mission={source:'story',index:10,step:5,system:p.system,ferryOrigin:'Texas',foldCrossed:true,rescueRevision:1};
+ spawnLocal();enterFlight();
+ const state=expeditionState(),wing=[expeditionShip('ward'),expeditionShip('kade')];
+ for(let i=0;i<200&&state.phase!=='dish';i++){updateRadio(.1);updateRescueFlight(.1)}
+ flight.yaw=-.712;flight.pitch=flight.roll=0;flight.direction=V.basis(flight.yaw,0,0);
+ flight.pos=V.add(rescueMouth('shortOut').pos,V.mul(flight.direction[2],956));
+ flight.speed=60;flight.vel=V.mul(flight.direction[2],60);
+ for(const [i,e] of wing.entries()){
+  e.pos=mountToWorld([i?-45:45,0,-14],flight.pos,flight.direction,1);e.vel=flight.vel.slice();
+ }
+ const dish=expeditionShip('dish'),range=dist(dish.pos,flight.pos);
+ maneuver('goto',dish);let clearance=Infinity;
+ for(let i=0;i<200;i++){
+  updateFlight(.05);
+  for(const e of wing)clearance=Math.min(clearance,dist(e.pos,flight.pos));
+ }`);
+ assert.equal(run('ship().name'),'Lintel');
+ assert.ok(run('range>8000&&dist(dish.pos,flight.pos)<6200&&clearance>15&&state.phase==="challenge"'));
+});
