@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The weighing slate
+
+**Start here.** Read PLAYER-BRIEF.md and CAMPAIGN-REBUILD.md, including “The scales and the pump”, and the build and branch cautions below. Continue the earned classic Lintel in chapter ten with `--amber-rest` from `dist/review/dec12-pale304/checkpoints/with-otto.json`. Follow the defenders into the print works, check the roll of survivors against the next launch, then follow the yard flight. Keep Jeremy’s Senet review separate. Keep the 277 shield approach, motion review and later issue #1 open.
+
+**Emil.** 297 from 295/eisenmark-market on 5a16700a took 94 s. Rook asked a question only Emil could answer and got an apology from Greta. 9411b7b6 lets him write a reply, recalled in the later families’ desk exchange. 298 and 299 from 297/emil-read took 59 and 56 s. Compare frame 011 of each. Reload and silence checks cover both answers and the later visit. 1,087 focused checks passed on that snapshot excluding both long campaign runs.
+
+**Marta.** 300 and 301 from those two tin-kettle saves both paid 2,496 cr for service, launched with Marta and reached Forge Vale in 107 s. She told Rook to cut power but the ship carried 60 m/s through clearance. e2cea1c3 lets an automatic approach coast to idle and respects manual and formation control. 303 from 300/kettle-relay took 74 s. Compare helm and velocity at kettle-clear. 302 from 300/forge-arrival followed both lanes and the 8,502 m approach, heard all five calls and landed in 108 s. 304 from 302/juniper-terrace took 57 s through the pump keeper’s coat, trade, wire, consent, wet and leave lines. The spillway and harbour move. The lower iron plinth needs a separate falling stream and impact. d54ecc65 extends the browser pilot and 42 policy and water tests passed.
+
 ## December 12 · Three rings on Sunday
 
 **Start here.** Keep PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Earned classic Lintel in chapter ten. Continue from `dist/review/dec12-pale294/checkpoints/eisenmark-market.json` or the 295 repeat. Find the Vahls at the landing market, test both responses to Emil, follow Marta out on relays 40–46 and verify her actual crossing. Rook’s account at Sumi’s roll call matters at the wake. Keep Senet as the sole human animation review with Jeremy, preserve earlier branches, including the open shield approach from 277, and keep issue #1 for later.
