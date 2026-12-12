@@ -45,6 +45,20 @@ test('Wager formation can be flown manually, recalled and disqualified across a 
  run("save();startPilot('classic');s=wagerState();cross(wagerGate(0),.1)");
  assert.ok(run("s.phase==='retry'&&s.attempt===3&&s.failure==='recalled'&&wagerObjective().wagerShip&&checkDocking(wagerObjective())"));
 });
+test('a reload keeps the gallery angle and the most recent missed crossing',()=>{
+ const run=loadWagerHeat();
+ run(`flight.pos=wagerGrid();wagerRival().pos=hollisGrid();stageWagerGrid();
+ const shot=()=>JSON.stringify(wagerGridCamera(chaseCam(0))),opening=shot();
+ startPilot('classic');s=wagerState();`);
+ assert.ok(run("s.phase==='countdown'&&opening===shot()"));
+ run(`startWagerLap(s);
+ const hoop=wagerGate(0),outside=V.add(hoop.pos,[0,300,0]);
+ s.previous=V.sub(outside,hoop.gateAxis);flight.pos=V.add(outside,hoop.gateAxis);flight.thruster=17;
+ updateWagerRace(.2);startPilot('classic');s=wagerState();`);
+ assert.ok(run("s.missed===0&&s.passed===0&&s.time===.2&&dist(flight.pos,outside)<2&&flight.thruster===17"));
+ run('stageWagerGrid()');
+ assert.ok(run('s.missed==null'));
+});
 test('Wager no-show and gate clocks use flight time and survive reload',()=>{
  const run=loadWagerHeat();
  run("leaveFlightBroadcast();updateWagerRace(45);");

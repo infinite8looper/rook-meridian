@@ -8,6 +8,23 @@ function controls(option){
  return {ctx,actions};
 }
 
+test('the Wager pilot boosts during charge, recovers a missed hoop and docks after clearance',async()=>{
+ const {ctx,actions}=controls('founders-heat');
+ ctx.ledger={event(){}};
+ ctx.input.hold=keys=>{if(keys.length)actions.push(keys.join('+'))};
+ ctx.input.move=()=>{};
+ const heat={phase:'lap',passed:2},goal={id:42,kind:'ring',d:250,local:[0,0,250],axis:[0,0,1]};
+ const s={f:{objective:42,focus:42,mouseFlight:true,drift:[0,0,0],speed:90},p:{heat},m:{kind:'wagerRace'},contacts:[goal]};
+ await flightPolicy(ctx,s);
+ heat.missed=2;goal.local=[0,0,-50];s.f.cruise=true;
+ await flightPolicy(ctx,s);
+ heat.phase='won';s.f.mouseFlight=false;goal.kind='station';
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyW+Tab','KeyC','KeyS']);
+ heat.clear=true;await flightPolicy(ctx,s);
+ assert.equal(actions.at(-1),'F3');
+});
+
 test('the sorting office flight plots once on the console and leaves both lane approaches alone',async()=>{
  const {ctx,actions}=controls('dead-letters');
  ctx.ledger={event(){}};

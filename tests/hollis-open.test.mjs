@@ -62,7 +62,7 @@ test('Hollis records the same finish at different frame rates, including frames 
   while(s.rivalFinish==null&&s.elapsed<100){s.elapsed+=${dt};flyFoundersRival(rival,s,${dt})}
   return s.rivalFinish;
  })()`));
- assert.ok(finishes[0]>82&&finishes[0]<86);
+ assert.ok(finishes[0]>87&&finishes[0]<90);
  for(const time of finishes)assert.ok(Math.abs(time-finishes[0])<1e-8);
 });
 

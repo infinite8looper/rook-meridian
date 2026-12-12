@@ -412,9 +412,21 @@ async function flyFoundersHeat(ctx,s){
     if(every(st,'raceHelm',750))await input.tap('Space','race helm');
     return;
   }
-  await input.hold(f.cruise?[]:['KeyW','Tab'],f.keys);
-  if(!f.cruise&&!f.charge&&every(st,'raceCruise',800))await input.tap('KeyC','engage race cruise');
-  const [x,y,z]=goal.local,[vx,vy]=f.drift;
+  const miss=r.missed===r.passed&&goal.axis;
+  if(!miss)st.resetGate=null;
+  // Return upstream of the scoring plane before turning back into the hoop.
+  if(miss&&goal.local.reduce((sum,v,i)=>sum+v*goal.axis[i],0)>215)st.resetGate=goal.id;
+  const recover=miss&&st.resetGate!==goal.id;
+  const [x,y,z]=recover?goal.local.map((v,i)=>v-350*goal.axis[i]):goal.local,[vx,vy]=f.drift;
+  if(miss&&(recover||z<0)){
+    await input.hold(f.cruise||f.charge||z<0?['KeyS']:['KeyW'],f.keys);
+    if(z<0)return input.move(W*(x<0 ? .025 : .975),H/2);
+  }else{
+    if(f.thruster<2)st.boostCooling=true;
+    if(f.thruster>18)st.boostCooling=false;
+    await input.hold(f.cruise?[]:st.boostCooling?['KeyW']:['KeyW','Tab'],f.keys);
+    if(!f.cruise&&!f.charge&&!f.cruiseDisabled&&every(st,'raceCruise',800))await input.tap('KeyC','engage race cruise');
+  }
   const lag=Math.min(.56,goal.d/Math.max(1,f.speed)*.68);
   const yaw=Math.atan2(x-vx*lag,Math.max(35,z)),pitch=Math.atan2(y-vy*lag,Math.max(35,z));
   const axis=a=>Math.sign(a)*Math.min(.95,.055+.945*Math.pow(Math.abs(a)*(f.cruise?3.9:2),1/1.2));
@@ -619,7 +631,8 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
-  if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (!s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
+  const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
+  if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
@@ -809,6 +822,17 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['hollis-chart']&&s.mode==='station'){
+    const w=s.p.wager;
+    if(w.cue==='fix'){
+      if(s.routeFold){
+        if(!s.routeFold.hit)throw Error('The four fixes are out of reach');
+        return input.click(s.routeFold,'read the four fixes');
+      }
+      if(w.route!==opt['hollis-chart'])return deskControl(ctx,s,'wager:chartRoute','chart');
+    }else if(w.cue!=='parting')return;
+    return deskControl(ctx,s,'wager:next','chart');
+  }
   if(opt['founders-heat']&&s.page==='wagerStart')return deskControl(ctx,s,'wager:start','race');
   if(opt['founders-heat']&&s.mode==='station')return deskControl(ctx,s,'launch','race');
   if(opt['hollis-visit']&&s.mode==='station'){

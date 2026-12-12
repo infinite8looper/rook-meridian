@@ -497,7 +497,8 @@ function wagerClaim(key){const s=wagerState();if(!s.heard.includes(key)){s.heard
 function stageWagerGrid(){
  const s=wagerState(),grid=wagerGrid(),dir=V.unit(V.sub(wagerPoint(0),grid)),h=wagerRival();
  const show=surveyedWagerStart(),returning=s.phase==='retry';
- flight.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera():null;
+ s.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera():null;
+ delete s.missed;
  s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;if(!show)delete s.manualCamera;delete s.rivalArc;
  if(returning){if(s.regrid)s.rematchFilm=!s.regrid.manual;delete s.falseStarts;delete s.failure;delete s.regrid}
  s.gridAway=0;
@@ -639,7 +640,9 @@ function foundersRivalLeg(leg){
   if(i===16||i===17)return 150;
   if(i===wagerGateCount-1)return 300;
   const at=point(i),into=V.unit(V.sub(at,point(i-1))),out=V.unit(V.sub(point(i+1),at));
-  return clamp(300-160*(1-V.dot(into,out)),150,300);
+  // A sixty-degree corner costs 112.5 m/s at the apex. A clean lap
+  // leaves room for one cruise interruption on the closing straight.
+  return clamp(300-225*(1-V.dot(into,out)),150,300);
  }
  const start=point(leg-1),end=point(leg),lengths=[0];
  let previous=start;
@@ -789,7 +792,7 @@ function updateWagerRace(dt){
  const gate=wagerGate(s.passed),from=s.previous||flight.pos,fraction=gate&&wagerCrossing(from,flight.pos,gate);s.previous=flight.pos.slice();
  if(surveyedWagerStart()&&s.time-dt+(fraction??1)*dt-(s.gateStart||0)>30){wagerLose(false,true);return}
  if(gate&&fraction==null&&s.missed!==s.passed&&V.dot(V.sub(from,gate.pos),gate.gateAxis)<0&&V.dot(V.sub(flight.pos,gate.pos),gate.gateAxis)>=0){
-  s.missed=s.passed;notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
+  s.missed=s.passed;save();notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
  }
  if(fraction!=null){
   s.passed++;s.gateStart=s.time-dt+fraction*dt;delete s.missed;sound('scan');
@@ -890,7 +893,7 @@ function wagerGridCamera(chase){
   return blendCamera(chase,shot,smoothStep(clamp(s.time/.6,0,1))*smoothStep(clamp((11-s.time)/1.5,0,1)));
  }
  const eye=V.add(grid,[90-185*sweep,18+12*Math.sin(sweep*Math.PI),-69-30*Math.sin(sweep*Math.PI)]);
- const shot=blendCamera(flight.gridCameraEntry||chase,lookAt(eye,target,.90),smoothStep(clamp(s.time/2,0,1)));
+ const shot=blendCamera(s.gridCameraEntry||chase,lookAt(eye,target,.90),smoothStep(clamp(s.time/2,0,1)));
  return blendCamera(chase,shot,smoothStep(clamp((23-s.time)/2,0,1)));
 }
 function wagerOrders(){
