@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · The night gate
+
+**Start here.** Follow the player brief and campaign rebuild notes. Work from a classic save, keep the game’s original cast, setting, language and decisions, and compare the depth and pacing of the experience. The next live check is the bridge rescue from `dist/review/dec12-pale241/checkpoints/heartwater.json` (or the later watch saves from 243). Use `--chapters 8 --quiet-landing` with the other driver options described below. Follow Glass Heron to Brass Spire afterward. Verify each consequence with real travel, including stragglers, losses and a return visit. Senet’s service door still needs human approval before applying the human scene treatment elsewhere. Keep review output private, preserve the user’s existing files and build with a separate --output.
+
+**Getting to the table.** Two muted Metal Chrome flights started from 235’s earned payment. 237 used the old 104 km cruise leg, reaching Hoshin at 253 s and Slate Landing at 371 s. 238 picked up the lane after 14.38 km, took three lines in each system and arrived in 159 s and 277 s respectively. Both read Kade’s reply at arrivals. 239 started from 237’s slate-arrival, examined both faces of the pass, asked for a warning, left and returned. Onda heard two flashes back. 240 from 238’s arrival asked for the roll instead. Both ended in night-signed. The first pilot in 241 sold twenty units, repaired and restocked, took the line, waited through the diversion and reached Heartwater after all fifteen calls (204 s including the counters). Restore 241’s wing-ride to test a mid-lane save. The roll branch still needs an outbound flight.
+
+**Physical details.** 9bb16144 gives Onda’s pass a punched eyelet, the last clock stamp and six pencil marks that Rook can record. 414a66c5 puts four freighters in a holding circuit visible through the apron and in flight. daaddcd2 moves the freight trolley outside the central block onto its own rails. 242 flew the approach from 238’s hoshin-inbound and docked without a strike. Frame 374 in `dist/review/dec12-lantern/review.html` shows the new truss. Compare 373 before the change. 378–379 show both sides of the pass. These are development comparisons. The exterior still has flat surfaces and fairly uniform lighting. Check perspective, shadow depth and materials against painted art before calling this finished. The inside view deliberately omits the station itself.
+
+**Verification.** 534 tests including both accelerated walkthroughs on 3579e36b. The classic walkthrough alone took 526 seconds. 604 focused passes on 9bb16144, 660 on 414a66c5. e318cb7d includes --serpent-flight. The next entry should report the pod and yard work separately.
+
 ## December 12 · Tumbler returns
 
 **Guide.** Follow PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the decisions below. Keep the stories original. Check the human pilot scene with Jeremy before extending its treatment. Keep private footage under dist/review. A default build can erase it, so build with an explicit separate output.

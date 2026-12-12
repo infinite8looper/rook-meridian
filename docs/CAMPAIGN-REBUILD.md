@@ -1142,6 +1142,9 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 * From a rank 14 payment use `--slate-arrival`. Follow Kade’s call from space, or start from the port after a refit. Check the first lane against the pilot’s actual location. At Slate Landing collect any school ferry mail. Preserve `slate-concourse.json` before filing.
 * Branch from `slate-arrival.json` using `--night-watch warn --reoffer` and `--night-watch roll` in separate directories. Compare what Onda knows on the return visit. Keep `night-signed.json` for departure.
 
+* Start `--serpent-flight` from `night-signed.json`. Sell freight and replenish missiles and batteries at the counters before departure. Follow the fifteen calls through the gate diversion to `heartwater.json`.
+* Continue with `--quiet-landing` from `heartwater.json` at step 2. Check the sightline, the bridge watch, both air clocks, the tractor and the pressure deadline. Reload `heron-free.json` to verify the passengers and escort hulls before the convoy leaves.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |
