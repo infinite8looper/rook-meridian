@@ -477,8 +477,13 @@ function lairSealActive(lower=false){
  return !lower&&['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start');
 }
 function lairFeedDetour(target,pos,axis,distance){
- if(!target.lairFeed||!lairSurface(pos,axis,distance))return null;
+ if(!target.lairFeed)return null;
  const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
+ // From between the ridges a chord toward the outer rim can itself
+ // intersect a plate. Clear the crest before turning across the shell.
+ if(target.plasmaFeed&&at[1]>0&&at[1]<285&&Math.hypot(at[0],at[2])<1500)
+  return lairOffset([at[0],345,at[2]]);
+ if(!lairSurface(pos,axis,distance))return null;
  const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
  const next=bearing+clamp(turn,-.52,.52);
  const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
@@ -489,6 +494,27 @@ function sweepLairHull(from,to,dt=0){
   return;
  }
  if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
+ if(p.mission.lairChart){
+  const at=V.sub(from,lairCenter),radius=Math.hypot(at[0],at[2]);
+  if(radius>265&&radius<1600&&at[1]>0&&at[1]<330){
+   const hull=Landmarks.choirLair(true),basis=V.basis(0);
+   const craft=fittedPilotSweep(from,to);
+   // A saved pilot can already overlap a rib. Only correct an actual
+   // overlap, and clear the top plate before resuming the course.
+   if(!flight.checkedShellFit){
+    flight.checkedShellFit=true;
+    const height=350-at[1];
+    const seat=sweepHullSphere(hull,lairOffset([0,-height,0]),lairCenter,basis,1,from,craft.radius);
+    if(seat&&height-seat.distance<45&&craft.mesh(hull,lairCenter,basis,1,true)?.embedded){
+     flight.pos=V.add(from,[0,height-seat.distance+.3,0]);
+     flight.vel[1]=Math.max(0,flight.vel[1]);return;
+    }
+   }
+   const hit=craft.mesh(hull,lairCenter,basis,1);
+   if(hit)resolveHullImpact(from,V.unit(V.sub(to,from)),hit);
+   return;
+  }
+ }
  sweepShipAgainst(from,to,lairSurface);
 }
 function holdLairCourse(e){

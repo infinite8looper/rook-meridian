@@ -166,14 +166,17 @@ function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  if(rate<1)return null;
  const radius=trafficClearance(e)+trafficClearance(pilot)+margin;
  const transverse=V.sub(velocity,V.mul(course,V.dot(velocity,course))),across=V.len(transverse);
- if(held&&across>15){
+ // Crossing traffic normally moves on. An interceptor keeps steering at
+ // the pilot, so braking to give it right of way can hold us indefinitely.
+ const yieldToTraffic=across>15&&(pilot!==flight||!isHostile(e));
+ if(held&&yieldToTraffic){
   const lateral=V.sub(offset,V.mul(course,along)),crossTime=-V.dot(lateral,transverse)/(across*across);
   if(crossTime>=-radius/across&&crossTime<=5&&V.len(V.add(lateral,V.mul(transverse,crossTime)))<radius)return {yield:true,time:crossTime};
  }
  const t=V.dot(offset,closing)/rate;
  if(t<0||t>Math.min(wing ? .5 : 5,horizon/speed))return null;
  if(V.len(V.sub(offset,V.mul(closing,t)))>radius)return null;
- return {yield:across>15&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
+ return {yield:yieldToTraffic&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
 }
 function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||0,(e.scale||1)*2.4)}
 
