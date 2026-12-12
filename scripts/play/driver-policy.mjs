@@ -85,6 +85,23 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['veil-fleet']){
+    const r=s.p.veil;
+    if(!r?.formed||r.waiting)return input.hold([],f.keys);
+    if(r.engaged&&!r.recalled){
+      const ships=s.contacts.filter(c=>c.mission&&c.hostile);
+      if(ships.length)return fight(ctx,s,ships);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','return to the passage bearing');
+    await replenishEscort(ctx,s);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['veil-departure']){
+    const r=s.p.veil;
+    if(!r?.formed||r.waiting||r.leg!=='kesselDepart')return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['silver-lift']){
     const r=s.p.channel;
     if(!r?.marked||r.waiting||r.inside)return input.hold([],f.keys);
@@ -734,7 +751,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1022,6 +1039,14 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['folded-address']&&s.mode==='station'&&s.p.address){
+    const a=s.p.address;
+    if(s.dom.tab==='yardVisit')return deskControl(ctx,s,'yardVisit:next','The wake');
+    if(s.dom.tab!=='kessel')return deskControl(ctx,s,a.wake?'dock:bar':'dock:yardVisit','Brass Spire');
+    const offer=s.buttons.some(b=>b.action==='kessel:sign');
+    const action=offer?(opt.reoffer&&a.line==='offer'?'later':'sign'):'next';
+    return deskControl(ctx,s,'kessel:'+action,'The folded address');
+  }
   if(opt['cedar-supper']&&s.mode==='station'&&s.m?.step===6){
     const action=[opt['cedar-supper'],'wire','next'].find(k=>s.buttons.some(b=>b.action==='arch:'+k));
     return deskControl(ctx,s,action?'arch:'+action:'dock:arch','Supper');
@@ -1140,7 +1165,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

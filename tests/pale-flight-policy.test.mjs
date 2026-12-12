@@ -581,3 +581,33 @@ test('the supper pilot gives the chosen account, reads the reply and folds it in
  }
  assert.deepEqual(actions,['arch:hearing','arch:wire','arch:next']);
 });
+
+test('Sumi gets her visit before Hasumi and a deferred address can be accepted on the second visit',async()=>{
+ const {ctx,actions}=controls('folded-address');
+ ctx.opt.reoffer=true;ctx.ledger={event(){}};
+ const address={wake:false};
+ const s={mode:'station',page:'station',dom:{text:'Brass Spire'},p:{address}};
+ for(const [tab,action,line] of [['concourse','dock:yardVisit'],['yardVisit','yardVisit:next'],
+    ['concourse','dock:bar'],['kessel','kessel:later','offer'],['kessel','kessel:sign','choiceAgain']]){
+  address.wake=actions.length>=2;address.line=line;s.dom.tab=tab;
+  s.buttons=[...new Set([action,...(line?['kessel:sign']:[])])].map(action=>({action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ assert.deepEqual(actions,['dock:yardVisit','yardVisit:next','dock:bar','kessel:later','kessel:sign']);
+});
+
+test('the Veil pilot waits for the scout, then breaks off after recall even with a ship in range',async()=>{
+ const {ctx,actions}=controls('veil-departure');
+ ctx.ledger={event(){}};ctx.input.hold=ctx.input.move=()=>{};
+ const veil={leg:'kesselDepart'},hole={name:'Veil-13',kind:'hole',id:21,d:8000,r:6};
+ const s={f:{objective:21,focus:21},p:{veil},m:{kind:'expedition'},contacts:[hole],buttons:[]};
+ await flightPolicy(ctx,s);
+ veil.formed=true;await flightPolicy(ctx,s);
+ veil.waiting=true;ctx.state.lastNav=0;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+ ctx.opt={'veil-fleet':true};Object.assign(veil,{leg:'kesselVeil',engaged:true,recalled:true,waiting:false});
+ s.contacts.unshift({id:22,hostile:true,mission:true,name:'Division screen 7',d:150});
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3','F3']);
+});

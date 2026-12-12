@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -80,6 +80,9 @@ const { values: opt } = parseArgs({ options: {
   'serpent-flight': { type:'boolean' },
   'night-watch': { type:'string' },
   'silver-refit': { type:'boolean' },
+  'veil-fleet': { type:'boolean' },
+  'veil-departure': { type:'boolean' },
+  'folded-address': { type:'boolean' },
   'cedar-supper': { type:'string' },
   'cedar-west': { type:'boolean' },
   'cedar-gallery': { type:'string' },
@@ -160,7 +163,7 @@ if(opt['cedar-supper']!==undefined&&!['handle','hearing'].includes(opt['cedar-su
 if(opt['cedar-gallery']!==undefined&&!['photograph','remember'].includes(opt['cedar-gallery']))throw Error('--cedar-gallery accepts photograph or remember');
 if(opt['inspection-slip']&&!['lend','copy'].includes(opt['inspection-slip']))throw Error('--inspection-slip accepts lend or copy');
 if(opt['night-watch']&&!['warn','roll'].includes(opt['night-watch']))throw Error('--night-watch accepts warn or roll');
-if(opt.reoffer&&!opt['onda-table']&&!opt['night-watch']&&!opt['hearth-witness']&&!opt['hollis-visit']&&!opt['shop-key'])throw Error('--reoffer requires --onda-table, --hearth-witness, --hollis-visit, --night-watch or --shop-key');
+if(opt.reoffer&&!opt['folded-address']&&!opt['onda-table']&&!opt['night-watch']&&!opt['hearth-witness']&&!opt['hollis-visit']&&!opt['shop-key'])throw Error('--reoffer requires --folded-address, --onda-table, --hearth-witness, --hollis-visit, --night-watch or --shop-key');
 if(opt['hollis-visit']&&!['watch','fare'].includes(opt['hollis-visit']))throw Error('--hollis-visit accepts watch or fare');
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
@@ -173,7 +176,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+const routes=['veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -265,6 +268,10 @@ const READS = Object.freeze({
          outer:!!a?.outer,tides:!!a?.tides,harbour:!!a?.harbour,call:radio?.flightOrder};
      }
      if(p.port==='Kyoto Base'&&p.system==='Chugoku'){
+       if(p.chapter===9){
+         o.p.address={wake:!!p.ondaWakeVisited,visit:yardVisit(),conversation:p.kesselConversation,
+           line:kesselRoom()==='map'?kesselCurrent('map'):null,custody:p.folioCustody};
+       }
        if(p.chapter===8){
          const room=archRoom(),m=p.mission;
          o.p.onda={deferred:!!p.archDeferred,slip:p.yardSlip,sheet:!!m?.ondaSheet,copied:!!m?.ondaCopied,
@@ -273,6 +280,12 @@ const READS = Object.freeze({
        o.p.inspection={read:p.heronTagRead,back:p.mission?.inspectionBack,slip:p.yardSlip,secured:p.heronSecured,
          crew:p.yardRescued,visited:p.yardBenchVisited,line:p.mission?.yardLine,
          approach:p.spireFreighter?.phase,linked:p.spireFreighter?.link===1};
+     }
+     if(dig?.veilDeparture||dig?.veilFleet){
+       const r=dig.veilDeparture||dig.veilFleet;
+       o.p.veil={leg:dig.leg,phase:dig.phase,formed:!!r.formed,waiting:!!r.waiting,sounding:r.breakaway!=null,
+         sighted:!!r.sighted,engaged:!!r.engaged,recalled:!!r.recalled,losses:r.screenLosses,
+         repaired:!!r.repaired,atHole:!!r.atHole,reserves:r.reserves,across:!!r.scoutAcross,heard:r.heard,scout:expeditionShip('serpent0')?.name,relief:!!p.reliefLeadLost};
      }
      if(dig?.cedarEscort){
        const crew=dig.cedarEscort;
@@ -711,6 +724,15 @@ async function main() {
       throw Error('Start at Slate Landing before signing with Onda and keep the same promise when resuming');
     if(opt['silver-refit']&&(pilot.system!=='Chugoku'||pilot.port!=='Kyoto Base'||pilot.mission?.index!==8||pilot.mission.step!==1))
       throw Error('Start at Brass Spire with the signed chart before departing');
+    if(opt['veil-fleet']&&(pilot.system!=='Sigma-13'||pilot.mission?.index!==9||pilot.mission.step!==2||
+       !pilot.mission.expeditionState?.veilFleet))
+      throw Error('Start on the far side of the passage with the Veil strike wing');
+    if(opt['veil-departure']&&(pilot.system!=='Chugoku'||pilot.mission?.index!==9||pilot.mission.step!==1||
+       pilot.mission.kesselRevision!==2||!pilot.brassSpireSurvey))
+      throw Error('Start at Brass Spire with the address or on the flight out to the Veil passage');
+    if(opt['folded-address']&&(pilot.system!=='Chugoku'||pilot.port!=='Kyoto Base'||pilot.chapter!==9||
+       !pilot.ondaAccount||!pilot.heronSecured||pilot.mission&&(pilot.mission.index!==9||pilot.mission.step!==0)))
+      throw Error('Start at Brass Spire after Sumi’s roll call or during the meeting with Hasumi');
     if(opt['cedar-supper']&&(pilot.system!=='Chugoku'||pilot.port!=='Kyoto Base'||pilot.mission?.index!==8||
        pilot.mission.step!==6||pilot.ondaAccount&&pilot.ondaAccount!==opt['cedar-supper']))
       throw Error('Start from the supper at Brass Spire and keep any account already given to Sumi');
@@ -884,6 +906,9 @@ async function main() {
   if((opt['inspection-slip']||opt['spire-arrival']||opt['heron-escort']||opt['quiet-landing'])&&!saveJson)throw Error('Use --from for Quiet Landing');
   if((opt['slate-arrival']||opt['night-watch']||opt['serpent-flight'])&&!saveJson)throw Error('Use --from for Slate Landing');
   if(opt['silver-refit']&&!saveJson)throw Error('Use --from with --silver-refit');
+  if(opt['veil-fleet']&&!saveJson)throw Error('Use --from with --veil-fleet');
+  if(opt['veil-departure']&&!saveJson)throw Error('Use --from with --veil-departure');
+  if(opt['folded-address']&&!saveJson)throw Error('Use --from with --folded-address');
   if(opt['cedar-supper']&&!saveJson)throw Error('Use --from with --cedar-supper');
   if(opt['cedar-west']&&!saveJson)throw Error('Use --from with --cedar-west');
   if(opt['cedar-gallery']&&!saveJson)throw Error('Use --from with --cedar-gallery');
@@ -1017,6 +1042,45 @@ async function main() {
     if(opt['silver-refit']&&s.mode==='station'&&s.p.hullName==='Lintel'){
       await checkpoint('lintel');await shot('lintel',s);
       stopReason='Brass Spire · Lintel registered · '+s.p.credits+' cr left';break;
+    }
+    if(opt['veil-fleet']&&s.mode==='flight'&&!s.f?.transit){
+      const a=s.p?.veil;
+      const key=s.m?.step===3?'eisenmark-inbound':!a?null:
+        a.phase==='open'?'veil-alone':a.atHole?'veil-farewell':a.repaired?'veil-graves':a.recalled?'veil-withdraw':
+        a.reserves?.some(Boolean)?'veil-reserves':a.engaged?'veil-screen':a.sighted?'veil-sighted':'veil-approach';
+      if(key&&!checkpointed.has(key)){
+        say(key,a?.scout,a?.losses,a?.heard);
+        checkpointed.add(key);await shot(key,s);await checkpoint(key);
+      }
+      if(key==='eisenmark-inbound'){
+        stopReason='Eisenmark · arrived alone';break;
+      }
+    }
+    if(opt['veil-departure']&&s.mode==='flight'&&s.p?.veil&&!s.f?.transit){
+      const a=s.p.veil;
+      const key=a.leg==='kesselVeil'?'veil-through':a.phase==='open'?'veil-clear':a.across?'scout-through':
+        a.sounding?'scout-sounding':a.formed?'veil-formed':'veil-launch';
+      if(!checkpointed.has(key)){
+        say(key,a.scout,a.heard);
+        checkpointed.add(key);await shot(key,s);await checkpoint(key);
+      }
+      if(key==='veil-through'){
+        if(!a.scout?.startsWith(a.relief?'Kaoru Imai':'Aki Noda'))throw Error('The scout did not rejoin across the passage');
+        stopReason='Veil-13 · through with '+a.scout;break;
+      }
+    }
+    if(opt['folded-address']&&s.mode==='station'&&s.p?.address){
+      const a=s.p.address;
+      const key=s.m?.step===1?'address-signed':s.dom.tab==='yardVisit'&&a.visit==='wake'?'onda-wake':
+        s.dom.tab==='kessel'&&['offer','choiceAgain','address','recognition'].includes(a.line)?'hasumi-'+a.line:
+        s.dom.tab==='concourse'&&a.conversation==='return'?'address-deferred':null;
+      if(key&&!checkpointed.has(key)){
+        await checkpoint(key);await shot(key,s);checkpointed.add(key);
+      }
+      if(key==='address-signed'){
+        if(!a.wake||a.custody!=='Kade')throw Error('Missed the wake or lost track of the Folio');
+        stopReason='Brass Spire · address aboard · Folio with Kade';break;
+      }
     }
     if(opt['cedar-supper']&&s.mode==='station'&&s.p?.chapter===9){
       await checkpoint('cedar-supper');await shot('cedar-supper',s);
