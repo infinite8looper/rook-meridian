@@ -24,9 +24,9 @@ function wickHullRadius(e){return contactTree(Landmarks.wickSurvey(e.wickPart??n
 function wickHullContact(e,against){
  return against(Landmarks.wickSurvey(e.wickPart??null),e.pos,V.basis(e.yaw,e.pitch,e.roll),48);
 }
-function drawWickSurvey(e,r,rot,t){
+function drawWickSurvey(e,r,rot,t,light=null){
  const part=e.wickPart??null;
- r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);
+ r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot,light?34:0,'#ffffff',null,light);
  if(part!==null)return;
  const sealed=p.mission?.wickVisit?.alarm||p.mission?.wickPrint;
  for(const side of [-1,1]){
@@ -99,7 +99,7 @@ function showWickScene(reframe=false){
  ui.innerHTML=instrument+'<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>'+(gallery?'Observation gallery':'Survey darkroom')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   note+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(compare?'Rook’s notebook · Kez’s stone':actor)+'</span><p>'+esc(compare?wickPrintNote():quillTalk[key][1])+'</p><div class="actions">'+inspect+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>';
  if(compare){
-  frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},.12,1);
+  frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},.12,.91);
   if(counter.view){counter.view.desk=true;viewerFrame(0)}
  }
  ensurePadFocus();renderWickGlass(0);
@@ -172,18 +172,44 @@ function showWickDeck(){
   '<section class="hearth-dialogue"><span class="eyebrow">Pressure alarm</span><p>The crew are sealed in the Dapple Mare. The gunboat has crossed the perimeter. Kade is waiting at the outer hatch.</p><div class="actions">'+button('Launch with the survey crew','launch','act primary')+'</div></section>';
  ensurePadFocus();renderWickDeck(0);save();
 }
+// The parked hull sits 2.4 metres to port and 7.2 metres forward of the
+// apron centre. Cast in the deck frame so a tilted station keeps the shadows.
+let wickApronLight;
+function wickContactLight(){
+ const hull=shipMesh(ship().model);
+ if(wickApronLight?.hull===hull)return wickApronLight;
+ const w=512,h=576,density=8,x0=-32,z0=-36,pixels=new Uint8Array(w*h).fill(255);
+ const map={w,h,x0,z0,density};
+ const shade=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,pixels,x,z,rx,rz,opacity);
+ for(const x of [-20,-10])for(const z of [17,21])shade(x,z,1.5,1.6,.88);
+ for(const z of [5.8,9.4,13])shade(-13.5,z,1.94,3.6,.91);
+ shade(4.4,26,5.4,3.6,.95);
+ const axes=V.basis(-.18);
+ const foot=(x,z)=>[-2.4+axes[0][0]*x+axes[2][0]*z,7.2+axes[0][2]*x+axes[2][2]*z];
+ for(const section of hullWireSections(hull)){
+  let lo=Infinity,hi=-Infinity,sum=0;
+  for(const p of section){lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0]);sum+=p[2]}
+  const centre=foot((lo+hi)*pilotHullScale*.5,sum/section.length*pilotHullScale);
+  shade(...centre,(hi-lo)*pilotHullScale*.58+1.25,1.8,.54);
+ }
+ for(const [x,,z] of parkedGearSockets(hull))shade(...foot(x*1.08,z*1.035),.71,.85,.92);
+ // Convert metres to Wick's 48 m hull units before uploading.
+ wickApronLight={hull,w,h,x0:1.09+x0/48,z0:.92+z0/48,density:density*48,pixels,revision:1};
+ return wickApronLight;
+}
 function renderWickDeck(dt){
  const port=laneRoutePort('Wick Sound Survey Station');if(!port)return;
  worldClock+=dt;
- const eye=wickGalleryPoint(port,[1.22,.13,.84]),aim=wickGalleryPoint(port,[1.04,.055,1.07]);
+ const sweep=.032*Math.sin(worldClock*.22);
+ const eye=wickGalleryPoint(port,[1.25+sweep,.153,.81+sweep*.6]),aim=wickGalleryPoint(port,[1.04,-.044,1.07]);
  const {basis,pos,floor,clearance}=wickDeckPose(port);
  const camera=lookAt(eye,aim,1.07);camera.interiorPort=port;camera.opaqueDeck=true;
  camera.workLamps=[[-12,4.64,16.77],[4.4,3.445,24.19]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
  renderWorld(camera,true,r=>{
-  drawWickSurvey(port,r,V.basis(port.yaw,port.pitch,port.roll),worldClock);
+  drawWickSurvey(port,r,V.basis(port.yaw,port.pitch,port.roll),worldClock,wickContactLight());
   const sockets=parkedGearSockets(shipMesh(ship().model));
   r.mesh('wick gear '+ship().model+' '+clearance.toFixed(3),()=>Landmarks.parkedUndercarriage(sockets,clearance),floor,1,basis);
-  drawShip(ship().model,pos,pilotHullScale,basis,ship().livery||null,0,r);
+  drawShip(ship().model,pos,pilotHullScale,basis,ship().livery||null,0,r,false,false,worldClock,null,pilotHullFinish());
   renderPlayerEquipment({pos,direction:basis});
  });
 }

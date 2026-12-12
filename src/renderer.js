@@ -684,6 +684,7 @@ class SpaceRenderer{
     }
     // Fighter glazing has its own smooth loft normals. The plate relief and
     // chipped metal colour belong on the frame around the window.
+    if(mode==34){n2=nn;rough=.58;ao=1.;}
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
@@ -779,6 +780,10 @@ class SpaceRenderer{
       float diffuse=max(dot(n2,ray),0.),glint=pow(max(dot(n2,normalize(ray+view)),0.),mix(90.,12.,rough));
       linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2*workLamps[i].w/(1.+.030*dot(delta,delta));
      }
+    }
+    if(mode==34&&abs(loc.y+.0325)<.0001&&localN.y>.5){
+     vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     linear*=.09+.91*texture2D(relief,uv).r;
     }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
@@ -1367,7 +1372,7 @@ class SpaceRenderer{
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
-  if((mode===5||mode===26||mode===27||mode===12)&&deckLight){
+  if((mode===5||mode===26||mode===27||mode===12||mode===34)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
    const layer=deckLight.layer||mode;

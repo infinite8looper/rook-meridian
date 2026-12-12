@@ -1363,3 +1363,21 @@ for(const custody of ['rook','tally'])test('Wick Sound compares the stone to the
  assert.equal(run("note.includes('Nell’s count')"),custody==='tally');
  assert.equal(run("note.includes('Two signatures')"),custody==='rook');
 });
+
+test('Wick apron contact light follows the ship, the landing feet and the hoist',()=>{
+ const run=game();
+ const state=run(`(()=>{
+  p=newPilot('classic');
+  const map=wickContactLight(),axes=V.basis(-.18);
+  const sample=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+  const clear=sample(1.47,.91),hoist=sample(1.09-20/48,.92+21/48);
+  const feet=parkedGearSockets(shipMesh(ship().model)).map(([x,,z])=>{
+   const pt=mountToWorld([x*1.08,0,z*1.035],[1.04,0,1.07],axes,1/48);
+   return sample(pt[0],pt[2]);
+  });
+  const reused=wickContactLight()===map;
+  p.ship=U.ships.findIndex(h=>h.model!==ship().model);
+  return {clear,hoist,feet,reused,changed:wickContactLight()!==map};
+ })()`);
+ assert.ok(state.reused&&state.changed&&state.clear===255&&state.hoist<80&&state.feet.length===3&&state.feet.every(v=>v<72),JSON.stringify(state));
+});
