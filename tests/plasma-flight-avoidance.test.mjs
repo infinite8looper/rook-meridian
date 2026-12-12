@@ -62,7 +62,7 @@ test('Continue frees an enclosed older hull and preserves the pose of the same p
   const trapped=[603.5114772808992,6567.4274498403975,40395.5448615728];
   flight.pos=trapped.slice();flight.yaw=.0605126;flight.pitch=-.4683206;flight.roll=-2.9711638;
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
-  p.mission.lairChart=1;lairState().phase='approach';watch().foldAt=36;watch().clock=87;
+  p.mission.lairChart=1;p.mission.plasmaRocks=1;lairState().phase='approach';watch().foldAt=36;watch().clock=87;
   maneuver('goto',lairObjective());save();startPilot('classic');
   const cleared=flight.pos.slice(),offset=dist(cleared,trapped),angles=[flight.yaw,flight.pitch,flight.roll];
   save();startPilot('classic');const stable=dist(cleared,flight.pos);
