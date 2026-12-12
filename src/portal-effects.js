@@ -18,11 +18,28 @@ function gateFieldState(e,t){
  }
  return field;
 }
+// The cloud originates outside the passage. At the hold point its wisps
+// have already passed the windshield, leaving the actual opening invisible.
+// Tie the inner flow to the transit plane and keep the distant cloud intact.
+const holeLight={
+ standard:[.35,.53,1],light:[.72,.78,1],red:[1,.21,.18],orange:[1,.58,.14],green:[.36,1,.47]
+};
+function renderHoleEye(r,e,f){
+ if(!r.field)return;
+ const offset=V.sub(e.pos,r.cam.eye),range=V.len(offset)/e.scale;
+ if(range>=54)return;
+ const axis=Math.abs(V.dot(offset,f.basis[2]))/e.scale;
+ const fade=smoothStep(clamp((axis-.28)/.77,0,1))*(1-smoothStep(clamp((range-22)/32,0,1)));
+ if(fade<=0)return;
+ r.field({kind:'holeEye',pos:e.pos,basis:f.basis,radius:e.scale*(2.46+.31*f.charge),
+  phase:f.phase,charge:fade*(.75+.25*f.charge),tint:holeLight[f.holeVariant]||holeLight.standard});
+}
 function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
  const field=gateFieldState(e,t);
  if(field.offline)return;
  if(e.kind==='hole'){
+  renderHoleEye(r,e,field);
   renderHoleCloud(r,e,field);
   if(r.gl||r.faces)renderHoleActivation(r,e,field);
   return;
@@ -112,6 +129,22 @@ function drawCanvasField(r,f){
  const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
  const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
  ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
+ if(f.kind==='holeEye'){
+  const tint='rgb('+f.tint.map(c=>Math.round(c*255)).join(',')+')';
+  const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [at,color] of [[0,'#060516e0'],[.32,'#101132b0'],[.45,tint],[.5,'#5772ac73'],[.77,'#32296122'],[1,'#0000']])glow.addColorStop(at,color);
+  ctx.globalAlpha=f.charge*.78;ctx.fillStyle=glow;ctx.fillRect(-1,-1,2,2);
+  ctx.globalCompositeOperation='screen';
+  for(let k=0;k<22;k++){
+   ctx.beginPath();
+   for(let j=0;j<=36;j++){
+    const q=j/36,a=k*2.4+q*2.9+f.phase*.32,rad=.38+q*q*(.32+.18*Math.cos(k))+.034*Math.sin(3*a+f.phase);
+    ctx.lineTo(rad*Math.cos(a),rad*Math.sin(a));
+   }
+   ctx.strokeStyle=k%4?tint:'#fff';ctx.lineWidth=.004+.006*(k%3);ctx.globalAlpha=f.charge*(.12+.1*Math.sin(f.phase+k));ctx.stroke();
+  }
+  ctx.restore();return;
+ }
  if(f.kind==='folioCorona'){
   ctx.globalCompositeOperation='screen';
   const glow=ctx.createRadialGradient(0,0,0,0,0,1);

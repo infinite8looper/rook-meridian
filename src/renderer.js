@@ -961,9 +961,23 @@ class SpaceRenderer{
     }`);
   this.portal=program(commonGL+`attribute vec2 uv;uniform vec3 center,axisX,axisY;varying vec2 st;
     void main(){st=uv;gl_Position=project(center+uv.x*axisX+uv.y*axisY);}`,
-    `precision highp float;varying vec2 st;uniform float phase,charge,kind,hasFilaments;uniform sampler2D filaments;
+    `precision highp float;varying vec2 st;uniform float phase,charge,kind,hasFilaments;uniform sampler2D filaments;uniform vec3 eyeTint;
     void main(){float r=length(st);if(r>1.)discard;
      float a=atan(st.y,st.x),t=phase;
+     if(kind>1.5&&kind<2.5){
+      float bend=a+2.8*log(.19+r)-t*.31;
+      vec2 uv=vec2(bend/6.283185+.5,1.34*r+t*.086);
+      float grain=mix(.34,texture2D(filaments,fract(uv)).g,hasFilaments);
+      float warp=.036*sin(3.*a+.72*t)+.019*sin(7.*a-.54*t)+.033*(grain-.35);
+      float d=r-.44-warp;
+      float thread=pow(.5+.5*sin(17.*bend+5.*sin(3.*bend+t*.67)+grain*7.),5.);
+      float knot=.65+.26*cos(2.*bend+.74*t)+.09*sin(a*11.-t);
+      float rim=exp(-abs(d)*46.)*knot;
+      float spiral=exp(-d*d*13.)*smoothstep(.25,.46,r)*(.08+.34*thread+.52*grain);
+      float haze=(1.-smoothstep(.73,1.,r))*charge;
+      vec3 emission=eyeTint*(spiral+rim*.76)+vec3(.98,.96,.94)*rim*rim*.61;
+      gl_FragColor=vec4(haze*emission,haze*.75*(1.-smoothstep(.04,.5,r)));return;
+     }
      if(kind>5.5){
       float rim=.76+.009*sin(10.*a-t*1.3)+.007*cos(3.*a+t*.64);
       float d=r-rim,core=exp(-d*d*1080.),vapor=exp(-d*d*83.);
@@ -1551,13 +1565,14 @@ class SpaceRenderer{
   if(!this.fields.length)return;
   const gl=this.gl,p=this.portal;this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(p,'uv',2,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const material=this.fields.some(f=>f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona')?this.tex('art/transit-filaments.webp'):null;
+  const material=this.fields.some(f=>f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona'||f.kind==='holeEye')?this.tex('art/transit-filaments.webp'):null;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material||this.white);
   gl.uniform1f(this.loc(p,'hasFilaments'),material?Art.opacity('art/transit-filaments.webp'):0);
   for(const f of this.fields){
    gl.uniform3fv(this.loc(p,'center'),f.pos);gl.uniform3fv(this.loc(p,'axisX'),V.mul(f.basis[0],f.radius));
    gl.uniform3fv(this.loc(p,'axisY'),V.mul(f.basis[1],f.radius));gl.uniform1f(this.loc(p,'phase'),f.phase);
-   gl.uniform1f(this.loc(p,'kind'),f.kind==='airlockRim'?6:f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
+   if(f.kind==='holeEye')gl.uniform3fv(this.loc(p,'eyeTint'),f.tint);
+   gl.uniform1f(this.loc(p,'kind'),f.kind==='airlockRim'?6:f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='holeEye'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
    gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.depthMask(true);gl.disable(gl.BLEND);

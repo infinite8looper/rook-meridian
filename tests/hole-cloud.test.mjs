@@ -51,3 +51,17 @@ test('a near card extending across the viewing frustum remains visible with its 
   [visible,draws,screen.every(([x,y])=>x>=-.001&&x<=720.001&&y>=-.001&&y<=480.001)]`);
  assert.ok(counts[0]>0);assert.equal(counts[0],counts[1]);assert.ok(counts[2]);
 });
+
+test('the close passage follows the physical crossing plane through a bank, fading before the camera passes through it',()=>{
+ const run=fixture();
+ run(`function eyeAt(range,kind='light',charge=0){
+   let eye=null;
+   const r={cam:{eye:V.add(hole.pos,V.mul(f.basis[2],range))},field:q=>eye=q};
+   renderHoleEye(r,hole,{...f,holeVariant:kind,charge});return eye;
+ }`);
+ assert.ok(run(`const hold=eyeAt(110);
+  hold.kind==='holeEye'&&hold.pos===hole.pos&&hold.basis===f.basis&&
+  eyeAt(-110).charge===hold.charge&&hold.radius<eyeAt(110,'light',1).radius`));
+ assert.ok(run('new Set(Object.keys(holeCloudMaterials).map(k=>eyeAt(110,k).tint.join())).size===5'));
+ assert.ok(run('!eyeAt(1)&&!eyeAt(1400)&&eyeAt(16).charge<hold.charge&&eyeAt(1000).charge<hold.charge'));
+});
