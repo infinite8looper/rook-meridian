@@ -377,12 +377,69 @@ function briefLocalPatrol(job,index,seed,crewIndex=0){
   ['Linotype','A stop order has reached the newspaper boat. A hundred bundles are still warm from the press.','The morning edition made the first shift. Our correction ran above the fold.','The first shift got yesterday’s paper. The editor took the lot back for pulp.'],
   ['Thin Blue','A glassworks tug has a tow order for an occupied cabin. The demolition crew is already waiting.','The tug pulled the empty cabin. The family next door watched from their kitchen.','The tow was called off. The crew spent the night chalking numbers on the doors.']
  ];
- const [ship,brief,early,late]=ward?
+ const [ship,...opening]=ward?
   ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
   routes[(hash(seed)+index)%routes.length];
+ // Receipts stay at the hiring port. Crews can meet Rook anywhere,
+ // including before anyone has carried their letter to the notebook.
+ const calls=ward?[]:[...(p.patrolPost||[]),p.lastPatrolCall].filter(n=>n?.ship===ship&&typeof n.early==='boolean');
+ const [brief,early,late]=(calls.length&&returnClearance(ship,calls,near.name))||opening;
  job.patrolCall={ship,early,late,ward:!!ward};
  job.title=ship+' · False clearance';
  job.brief=brief+' Clear the marked flight. Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
+}
+
+function returnClearance(ship,calls,mark){
+ const last=calls.at(-1).early;
+ if(calls.length>1){
+  // Later runs use local landmarks. Don't tell the first two stories twice.
+  const bridge=last?'The mate still has your frequency.':'The mate wants you to check this one personally.';
+  return calls.length%2===0?
+   [bridge+' Someone has cleared '+ship+' across the tug channel near '+mark+' during a heavy tow.',
+    'We held at the lights. The tow took nine minutes to clear. I timed it on the galley clock.',
+    'We had to come back stern first. The tugs used up every word I knew and a couple I didn’t.']:
+   [bridge+' The relief pilot is waiting near '+mark+'. Someone has diverted '+ship+' to an empty mooring.',
+    'She took the controls with a minute to spare. The old man was asleep before she reached the lock.',
+    'We ran out of hours. The relief pilot brought us supper in a launch.'];
+ }
+ switch(ship){
+  case 'The Understudy':return [
+   (last?'The carpenter’s playing the king again. His whole shop booked seats.':'The night watch heard act one on the radio. They’ve hired the barge for act two.')+' Her clearance puts the audience on the wrong side of a pressure door.',
+   'The king forgot his first line. Forty voices gave it back to him through the door as it opened.',
+   'The door stayed shut. We played to the little red eye on the intercom. At curtain call somebody on the other side knocked for an encore.'];
+  case 'Three Bells':return [
+   (last?'The passenger who rang the bell is taking her pilot test.':'One of the crew who slept on the buoy is taking her pilot test.')+' The examiner sent a course through a sealed lock. He swears it isn’t his.',
+   'She landed clean. We gave her the bell rope. She made us all jump anyway.',
+   'They scrubbed the test. She stayed up in the wheelhouse practising the turns with a dinner plate.'];
+  case 'First Chair':return [
+   (last?'Your twelve little pilots have a flying lesson.':'The children brought blankets this time.')+' The ferry’s been booked into a hangar with no air.',
+   'Each child got a turn on the trainer. I had to fly home the way they showed me.',
+   'We made a cockpit out of chairs in the ticket hall. The teacher had to be the storm.'];
+  case 'Salt Glass':return [
+   (last?'The fish auction paid for a new pump.':'The crew sold enough salt fish to buy a pump.')+' The delivery boat has orders to drop it at a scrap chute.',
+   'We fitted it at lunch. So quiet down here you can hear the little bones ticking in the filter.',
+   'We missed the delivery. The old pump runs if you sit on it. I’ve got the first watch.'];
+  case 'Red Pencil':return [
+   (last?'The foreman kept his word. Tonight they’re all off.':'The night shift put their overtime together.')+' They’ve chartered a launch for a wedding. Each family got a different gate.',
+   'Both families made it. The foreman walked her down the aisle in a clean pair of welding gloves.',
+   'We held the ceremony over the gate phones. The bride threw her bouquet to the dispatcher.'];
+  case 'Night Jar':return [
+   (last?'Cook saved you the last bottle cap.':'Cook has three borrowed tins to pay back.')+' The tender is bringing the nursery staff home. Their landing pass expired before it was issued.',
+   'All ashore. Cook slept through the landing and the children put her coat over her.',
+   'We stayed aboard. Cook taught me how to warm milk on the back of the radio.'];
+  case 'Loft Six':return [
+   (last?'The last pigeon came in with an old brass band.':'The skipper gave the pigeons to his daughter.')+' A freight order sends the loft to quarantine. The vet says she signed a release.',
+   'The birds went up together. For a moment their shadows made the whole dome blink.',
+   'Another night in quarantine. The vet brought a bag of peas and sat down among them.'];
+  case 'Linotype':return [
+   (last?'The correction brought in a sack of letters.':'The editor kept one copy out of the pulp.')+' The printer’s apprentice has found a forged customs seal on the next run.',
+   'The apprentice set her own name under the story. I bought the first copy off the boat.',
+   'Customs held the edition. The apprentice stood on a packing case and read her story aloud.'];
+  case 'Thin Blue':return [
+   (last?'The family who watched us tow the cabin hired us.':'The family kept the chalk number on their door.')+' They’re moving house. Our tow docket lists the whole row.',
+   'One cabin, safely berthed. They had the kettle on before we got our hooks back.',
+   'The row stayed put. We carried their things over one box at a time.'];
+ }
 }
 
 // One old sorting office per board. Keep the vendor's draw, support and

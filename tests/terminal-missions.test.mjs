@@ -584,3 +584,48 @@ test('A missing relief number stays out of a returning crew’s formation, telem
  assert.equal(run("p.lastPatrolCall.lost.join()"),'2');
  assert.match(run('p.lastPatrolCall.line'),/Tumbler 2/);
 });
+
+test('the theatre returns after a radio performance, even with the first letter still at another port',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`p.chapter=8;p.rank=15;p.rep['Blood Dragons']=87;p.heronSecured=true;spawnLocal();
+ const pick=j=>j.patrolCall?.ship==='The Understudy';
+ const original=findPosting(pick);
+ recordPatrolMail({ship:'The Understudy',early:false,system:'Kyushu',port:'Kyushu',line:'broadcast'});
+ recordPatrolMail({ship:'Tumbler',sent:2,lost:[]});
+ const repeat=terminalJobs()[original.i];`);
+ assert.match(run('original.job.brief'),/matinee/);
+ assert.match(run('repeat.brief'),/act one on the radio/);
+ assert.ok(run('repeat.reward===original.job.reward&&JSON.stringify(repeat.steps)===JSON.stringify(original.job.steps)'));
+ run(`signPosting({i:original.i});save();doAction("slot:classic")`);
+ assert.equal(run('p.mission.def.brief'),run('repeat.brief'));
+ assert.match(run('p.mission.def.patrolCall.early'),/Forty voices/);
+ assert.match(run('p.mission.def.patrolCall.late'),/intercom/);
+ assert.ok(run('!p.patrolPost[0].filed'));
+});
+
+test('each clearance crew remembers a warning or a turnback and then moves on to local work',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ const seen=new Map();
+ for(let v=0;v<120&&seen.size<9;v++){
+  p.dispatchVisit=v;
+  for(const j of terminalJobs())if(j.patrolCall)seen.set(j.patrolCall.ship,j);
+ }`);
+ assert.equal(run('seen.size'),9);
+ assert.ok(run(`[...seen].every(([ship,job])=>{
+  const saved={ship,early:true,filed:true};
+  const a=returnClearance(ship,[saved],'West');
+  const b=returnClearance(ship,[{...saved,early:false}],'West');
+  const c=returnClearance(ship,[saved,saved],'West');
+  return a&&b&&a[0]!==b[0]&&a[1]!==job.patrolCall.early&&a[2]!==job.patrolCall.late&&
+   c[0].includes('West')&&c[1]!==a[1]&&c[2]!==a[2];
+ })`));
+});
+
+test('the bar gives visiting pilots the names on the local chart',()=>{
+ const {run}=terminal();
+ for(const [sys,port] of [['New Tokyo','Slate Landing'],['Kyushu','Copper Landing'],['Honshu','Quiet Landing'],['Hokkaido','Slate Spire'],['Chugoku','Brass Spire'],['Tohoku','Silver Spire']]){
+  assert.ok(run('Voices.rumor('+JSON.stringify(sys)+')').includes(port));
+ }
+ assert.match(run("Voices.rumor('Chugoku',1)"),/Brass Spire/);
+});

@@ -1695,7 +1695,7 @@ async function main() {
         checkpointed.add(key);await shot(key,s);await checkpoint(key);
       }
     }
-    if(opt['pale-patrol']&&s.p?.warned&&!checkpointed.has('patrol-warned')){
+    if((opt['pale-patrol']||opt['spire-contract'])&&s.p?.warned&&!checkpointed.has('patrol-warned')){
       checkpointed.add('patrol-warned');await shot('patrol-warned',s);await checkpoint('patrol-warned');
     }
     if(opt['pale-patrol']&&s.mode==='flight'&&!s.m&&s.p?.rank>=7){
