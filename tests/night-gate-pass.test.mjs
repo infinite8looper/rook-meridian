@@ -56,3 +56,25 @@ test('Slate freight stays clear of the apron, persists through a reload and leav
  assert.ok(run('visible&&q.length===4&&dist(initial,spot)>100&&dist(fleet()[0].pos,spot)<.001'));
  assert.ok(run('const diverted=fleet()[0];diverted.pos[0]+=70;!flySlateQueue(diverted,.1)&&diverted.slateQueue==null&&dist(diverted.pos,spot)>60'));
 });
+
+test('The loaded trolley clears the pressure collar throughout the traverse and bears on both rails',()=>{
+ const {run}=game();
+ run(`const dock=Landmarks.slateLandingWorks(),car=Landmarks.slateFreightTrolley();
+ const track=t=>{let point;visitSlateLanding({pos:[0,0,0]},{mesh:(id,mesh,pos)=>{
+   if(id==='slate-freight-trolley')point=pos;
+ }},V.basis(),t);return point};
+ const start=track(-Math.PI/.17),end=track(Math.PI/.17),span=dist(start,end);
+ const body=contactTree(car),[cx,cy,cz]=track(0);
+ const gaps=[];
+ for(let y=body.lo[1];y<=1.1;y+=.25)for(let z=body.lo[2];z<=body.hi[2];z+=.25){
+   const hit=meshContact(dock,V.add(start,[body.lo[0],y,z]),[1,0,0],span+body.hi[0]-body.lo[0]);
+   if(hit)gaps.push([y,z]);
+ }
+ const tread=[-1,1].every(side=>{
+   const rail=meshContact(dock,[cx,cy+3.2,cz+side*3.7],[0,-1,0],2);
+   return rail&&Math.abs(rail.distance-.6)<.001;
+ });`);
+ assert.equal(run('span'),124);
+ assert.equal(run('gaps.length'),0);
+ assert.ok(run('tread'));
+});

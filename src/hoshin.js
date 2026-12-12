@@ -50,7 +50,7 @@ function placeHoshinSurvey(){
 function visitSlateLanding(port,r,basis,t=worldClock){
  r.mesh('slate-freight-works',Landmarks.slateLandingWorks,port.pos,1,basis,9);
  const x=62*Math.sin(t*.085);
- const trolley=mountToWorld([x,13.4,-71.5],port.pos,basis,1);
+ const trolley=mountToWorld([x,24.4,-94],port.pos,basis,1);
  r.mesh('slate-freight-trolley',Landmarks.slateFreightTrolley,trolley,1,basis,9);
 }
 

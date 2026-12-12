@@ -2093,19 +2093,68 @@
       if(x%3===0)box(m,[x,24.1,-64.5],[.3,4,.5],oxide);
       box(m,[x,17.4,-65],[.8,2,3.6],oxide);
     }
-    for(const z of [-75,-68]){
-      tube(m,[-66,15,z],[66,15,z],.7,.7,ceramic,8);
-      for(const x of [-60,-30,0,30,60])tube(m,[x,16,z],[x,20,-60],.7,.7,shadow,8);
+    // Cantilever the rail past the pressure collar. Its lower flange
+    // carries the trolley wheels at y=27 on either side of the lock.
+    for(const z of [-97,-91]){
+      box(m,[0,26.7,z],[139,.6,2.2],rim);
+      box(m,[0,28.15,z],[139,2.3,.42],shadow);
+      box(m,[0,29.5,z],[139,.42,1.7],plating);
+      box(m,[0,34.2,z],[139,.53,.67],oxide);
+      for(let i=-11;i<12;i++){
+        const x=i*6;
+        tube(m,[x-3,29.6,z],[x+3,34.2,z],.21,.21,ceramic,6);
+        box(m,[x-3,32,z],[.38,4.45,.49],shadow);
+        box(m,[x,28.5,z-.25],[2.4,.32,.2],i%3?shadow:'#fbad64',i%3?0:.88);
+      }
+    }
+    for(let x=-66;x<=66;x+=22){
+      box(m,[x,34,-80],[1.6,1.2,36],shadow);
+      tube(m,[x,34.2,-97],[x,30,-91],.45,.45,oxide,8);
+      tube(m,[x,29.9,-97],[x,34,-91],.36,.36,plating,8);
+      tube(m,[x,34,-94],[x,40,-55],.34,.34,rim,8);
+      box(m,[x,36,-61],[1.1,8,.93],plating);
+      box(m,[x,40.3,-61],[.67,.46,.67],'#ff4b29',1);
+    }
+    for(const side of [-1,1]){
+      const x=side*69;
+      box(m,[x,27.5,-94],[1.1,6.8,9.3],oxide);
+      for(let i=0;i<4;i++)box(m,[x,25+i*1.55,-98.72],[1.16,.72,.22],'#ffd788',.75);
+      // Maintenance galleries beside the mouth, outside the swept hull.
+      const at=side*25;
+      box(m,[at,2,-84],[6,17,13],shadow);
+      for(const y of [-5,1,7]){
+        box(m,[at,y,-91],[8,.6,3],ceramic);
+        for(let i=-3;i<=3;i+=2)box(m,[at+i,y+1.1,-92.3],[.09,2.1,.1],rim);
+        box(m,[at,y+2,-92.3],[7.7,.11,.12],rim);
+        for(let i=-2;i<=2;i++)box(m,[at+i*1.08,y+2,-90.62],[.86,1.42,.28],i%2?'#48717a':'#dfae74',i%2?.23:.55);
+        tube(m,[at,y-.5,-90],[at+side*3,y-4,-78],.38,.38,oxide,6);
+      }
+      for(let i=0;i<3;i++){
+        const u=side*(30+i*1.5);
+        tube(m,[u,-12,-82],[u,14,-82],.63,.63,i===0?oxide:plating,9);
+        for(let y=-11;y<=14;y+=5)tube(m,[u,y,-82],[u,y+.35,-82],.76,.76,rim,9);
+        tube(m,[u,14,-82],[u,20,-63],.63,.63,ceramic,9);
+      }
     }
     return m;
   }
   function slateFreightTrolley(){
-    const m=mesh();
-    box(m,[0,0,0],[9,2.8,9],'#333e43');
-    box(m,[0,-3.8,0],[7,4.8,6.8],'#bd7343');
-    for(const x of [-3,3]){
-      box(m,[x,-4,0],[.6,5.3,7],'#6c5744');
-      box(m,[x,.4,-4.6],[.9,.7,.4],'#f4d391',1);
+    const m=mesh(),steel='#545c5e',frame='#302d29',paint='#b76331';
+    box(m,[0,0,0],[9.8,1.8,9.4],frame);
+    box(m,[0,-3.65,0],[8.2,5.25,7.7],paint);
+    for(const side of [-1,1]){
+      const z=side*3.93;
+      for(let i=-6;i<=6;i++)box(m,[i*.56,-3.65,z],[.16,4.73,.21],'#743825');
+      for(const y of [-1.2,-6.13])box(m,[0,y,z],[8.3,.33,.44],steel);
+      box(m,[0,-3.42,z+side*.22],[2.4,1.44,.08],'#d7ba89');
+      for(let j=0;j<7;j++)box(m,[-.8+j*.25,-3.45,z+side*.29],[j%2?.07:.17,.81,.07],frame);
+      for(const x of [-3.8,3.8]){
+        box(m,[x,-3.7,z],[.56,5.5,.57],frame);
+        box(m,[x,1.86,side*4.37],[.72,3.26,.37],steel);
+        tube(m,[x,3.2,side*3.36],[x,3.2,side*4.04],.6,.6,frame,16);
+        tube(m,[x,3.2,side*3.41],[x,3.2,side*4.7],.21,.21,'#c48641',10);
+        box(m,[x,.1,side*4.75],[1.1,.46,.26],'#ffe2ab',1);
+      }
     }
     return m;
   }
