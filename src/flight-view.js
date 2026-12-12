@@ -622,11 +622,12 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const printed=frame?(frame.glassLabels=new Set()):null;
  const aim=aft?null:aimAt(renderer,gun(),flight.pos);
  if(aim)occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
- const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;
+ const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
   if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important,marked);
-  if(e===courseTarget&&!important&&!hostile)continue;
+  if(!hostile&&(e===guide?.entry||e===guide?.entity&&(!important||e.kind==='waypoint')))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
@@ -655,7 +656,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
  drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed);
- drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
+ drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
  if(!aft){const ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
@@ -746,14 +747,23 @@ function drawFlightFlash(w,h){
  g.restore();
 }
 
-function drawCourseGuide(w,h,g=pen){
- const guide=localCourseGuides()[0];if(!guide)return;const point=guide.point||guide.entity.pos,pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
+function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
+ if(!guide)return;const point=guide.point||contactFix(guide.entity),pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
  let x=pp.x*w,y=pp.y*h,off=pp.z<=0||x<40||x>w-40||y<90||y>h-110;
  g.save();g.strokeStyle='#c99aff';g.fillStyle='#e1caff';g.lineWidth=1.5;
  if(off){const angle=Math.atan2(-V.dot(d,renderer.cam.basis[1]),V.dot(d,renderer.cam.basis[0])),scale=Math.min(w*.37/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))));x=w/2+scale*Math.cos(angle);y=h/2+scale*Math.sin(angle);g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(20,0);g.lineTo(13,-4);g.lineTo(13,4);g.closePath();g.fill();g.restore();}
  g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.closePath();g.stroke();
  g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#01050a';g.shadowBlur=4;g.fillText(String(guide.number),x,y);
- const labelX=clamp(x,145,w-145);g.fillText(DisplayNames.text(guide.entity.name),labelX,y-26,270);g.fillText(guide.action+' · '+displayDistance(dist(flight.pos,point)),labelX,y+32);g.restore();
+ const caption=DisplayNames.text((guide.entry||guide.entity).name);
+ const range=guide.action+' · '+displayDistance(dist(flight.pos,point));
+ const place=(text,cy,side)=>{
+  const half=Math.min(135,text.length*3.7+3);
+  return flightCaptionSlot(visible,occupied,clamp(x,half+6,w-half-6),cy,half,side);
+ };
+ const name=place(caption,y-26,-1),distance=place(range,y+32,1);
+ if(name){g.fillText(caption,name.x,name.y,270);printed?.add(guide.entity.id)}
+ if(distance)g.fillText(range,distance.x,distance.y,270);
+ g.restore();
 }
 
 function flightDriveStatus(){

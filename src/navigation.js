@@ -936,7 +936,9 @@ function localCourseGuides(){
  const guides=[];let number=(course.used?.length||0)+1;
  for(const id of course.itinerary){const entry=getE(id),exit=getE(entry?.mate);if(!entry||!exit)continue;
   if(transit?.e?.id!==entry.id)guides.push({entity:entry,number,action:'Enter lane'});
-  guides.push({entity:exit,number:number+1,action:'Lane exit'});number+=2;
+  // The opposite ring is named for the return trip. Use its coordinates,
+  // but retain the direction shown on the entry we actually boarded.
+  guides.push({entity:exit,entry,number:number+1,action:'Lane exit'});number+=2;
  }
  guides.push({entity:getE(course.destination),number,action:'Destination'});return guides;
 }

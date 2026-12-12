@@ -161,6 +161,18 @@ test('course guides advance to the exit on coupling and keep numbers after relea
  const run=game();run(localCourseFixture+`plotLocalCourse(port);transitStart(a)`);assert.equal(run('localCourseGuides()[0].entity.id'),run('b.id'));assert.equal(run('localCourseGuides()[0].number'),2);
  run('updateTransit(transit.duration)');assert.equal(run('localCourseGuides()[0].entity.id'),run('c.id'));assert.equal(run('localCourseGuides()[0].number'),3);run('manualFlight()');assert.equal(run('localCourseGuides().length'),0);
 });
+test('the cockpit marks the exit with the boarded direction and avoids an occupied caption',()=>{
+ const run=game();
+ run(localCourseFixture+`a.name='North → East';b.name='East → North';plotLocalCourse(port);transitStart(a);
+ const guide=localCourseGuides()[0],printed=new Set(),text=[],occupied=[{x:500,y:274,half:100}];
+ const drawing={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},
+  fillText:(name,x,y)=>text.push({name,x,y})};
+ let projected;
+ renderer={cam:{eye:flight.pos},project:point=>{projected=point;return {x:.5,y:.5,z:700}}};
+ drawCourseGuide(1000,600,drawing,guide,occupied,null,printed);`);
+ assert.ok(run("projected===b.pos&&guide.entry===a&&printed.has(b.id)"));
+ assert.ok(run("text.length===3&&text[1].name===a.name&&text[1].y<=259&&text[2].name.startsWith('Lane exit')"));
+});
 test('course guides discard a missing final destination and contain no stale replan nodes',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);damageLane(a,999);updateFlight(.01)`);assert.equal(run('localCourseGuides().some(g=>g.entity.id===a.id||g.entity.id===b.id)'),false);run('port.dead=true');assert.equal(run('localCourseGuides().length'),0);
 });
