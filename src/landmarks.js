@@ -3500,6 +3500,60 @@
     return m;
   }
 
+  // Two carbon leaves crimped to a card. The edge of the burn is the
+  // silhouette of the paper itself, visible on both sides of the docket.
+  function vossDocket(){
+    const m=mesh(),rand=grow(4716),ink='#142d44',paper='#87c1d8',chalk='#def1ed';
+    const burn=Array.from({length:33},(_,i)=>{
+      const a=TAU*i/128,r=.64+.09*rand()+.045*Math.sin(8*a);
+      return [2.2-r*Math.cos(a),1.29-r*Math.sin(a)];
+    });
+    const at=([x,y],z)=>[-x,y,z];
+    const inset=(p,d)=>[p[0]+(p[0]-2.2)*d,p[1]+(p[1]-1.29)*d];
+    for(const [z,c] of [[-.025,'#d4ac79'],[0,'#334358'],[.025,paper]]){
+      const rim=[[-2.2,-1.29],[-2.2,1.29],...burn,[2.2,-1.29]].map(p=>at(p,z));
+      const back=rim.map(p=>add(p,[0,0,-.022]));
+      join(m,back,rim,'#594333');
+      for(let i=0;i<rim.length;i++){
+        const j=(i+1)%rim.length;
+        tri(m,[0,0,z],rim[i],rim[j],c,.18);
+        tri(m,[0,0,z-.022],back[j],back[i],c,.12);
+      }
+    }
+    for(const [d,b,c,z] of [[0,.38,'#82705c',.027],[0,.18,'#51372c',.029],[0,.07,'#271d23',.031]]){
+      for(let i=1;i<burn.length;i++){
+        const l=burn[i-1],r=burn[i];
+        quad(m,at(inset(l,d),z),at(inset(r,d),z),at(inset(r,b),z),at(inset(l,b),z),shade(c,.8+.3*rand()));
+      }
+    }
+    const print=(x,y,w,h,c=ink,z=.034)=>box(m,[-x,y,z],[w,h,.006],c,.14);
+    print(-.40,1,3.31,.31);
+    print(-1.72,1,.45,.095,chalk,.044);
+    for(let i=0;i<6;i++)print(-1.32+i*.134,1,.052,.17,chalk,.044);
+    for(const y of [.66,-.39,-1.04])print(0,y,3.99,.022);
+    for(let i=0;i<29;i++)print(-1.25,-1.16+.081*i,.022,.04,ink);
+    for(let i=0;i<42;i++)print(-.99+i*.039,-.72,.008+rand()*.021,.32);
+    for(let i=0;i<3;i++){
+      const y=.45-i*.24;
+      print(-1.66,y,.51,.11);
+      print(-1.66,y-.08,.51,.018,chalk);
+    }
+    // Stamped characters remain legible at a shallow viewing angle.
+    const letters={G:[15,16,16,23,17,17,14],A:[14,17,17,31,17,17,17],
+      4:[2,6,10,18,31,2,2],7:[31,1,2,4,8,8,8],1:[4,12,4,4,4,4,14],6:[14,16,16,30,17,17,14]};
+    for(const [i,ch] of [...'GA4716'].entries())for(const [row,bits] of letters[ch].entries()){
+      for(let x=0;x<5;x++)if(bits&(16>>x))print(-1.02+i*.48+x*.076+(i>=2?.11:0),.39-row*.084,.072,.081);
+    }
+    // Staple, its folded feet and a red duplicate stamp on the reverse.
+    for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y,.056],.022,.022,steel,8);
+    tube(m,[2.06,.36,.056],[2.06,.6,.056],.022,.022,titanium,8);
+    for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y===.6?.51:.45,-.057],.022,.022,titanium,8);
+    for(const x of [-.4,.4])tube(m,[x,0,-.05],[x,0,-.058],.30,.30,'#963c31',32);
+    for(const y of [-.7,-.8])print(.22,y,2.3,.024,'#5b4233',-.054);
+    for(let i=0;i<9;i++)tube(m,[-.78-i*.12,-.72+.09*Math.sin(i*3),.044],[-.9-i*.12,-.72+.09*Math.sin((i+1)*3),.044],.012,.012,ink,6);
+    return m;
+  }
+
   function platform(fixedGuns=true){
     const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
     // Fixed armored base and rotating weapon cradle; the turret points along +Z.
@@ -7908,6 +7962,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    vossDocket:()=>cache.vossDocket??=vossDocket(),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),
     planetRingPart:(part,detailed=true)=>cache[(detailed?'planetary berth ':'distant planetary berth ')+part]??=buildPlanetRingPart(part,{mesh,box,tube,quad,join,cap},detailed),

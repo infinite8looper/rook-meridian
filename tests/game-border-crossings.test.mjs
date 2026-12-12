@@ -594,6 +594,28 @@ test('Kade holds the third chair through refusal and reload, and asks again befo
  `);for(const expr of ['offered&&restored&&free','reoffer&&joined&&present',"p.credits===funds&&expeditionLeg()==='yards'"])assert.ok(run(expr),expr);
 });
 
+for(const question of ['paper','pilot'])test('the field number on Voss’s docket survives Continue after asking about '+question,()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'Cambridge',chapter:4,rank:9,tobinGift:true,port:'Cambridge',storyWork:{chapter:4,earned:true}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();stationPage('bar');const cue=()=>expeditionLines('pub')[p.mission.quillLine||0];
+ const notes=()=>Object.values(p.notebook).filter(r=>r.id==='voss-docket');
+ for(let n=0;n<20&&cue()!=='warning';n++)expeditionRoomAction(cue()==='offer'?'join':cue()==='empty'?'${question}':'next');
+ const before=notes().length;
+ expeditionRoomAction('next');
+ const front=ui.innerHTML.includes('GA 4716')&&!counter.spin;
+ if('${question}'==='paper')expeditionRoomAction('turn');
+ save();startPilot('classic');`);
+ assert.ok(run("before===0&&front&&notes().length===1&&cue()==='destination'"));
+ assert.equal(run("ui.innerHTML.includes('Two red stamps')"),question==='paper');
+ assert.equal(run("notebookNote(notes()[0]).includes('Two red visitor stamps')"),question==='paper');
+ assert.match(run("notebookNote(notes()[0])"),question==='paper'?/stair door/:/licence hearing/);
+ assert.ok(run('notebookModel(notes()[0]).mesh.p.every(Number.isFinite)'));
+ run("expeditionRoomAction('next')");
+ assert.ok(run("cue()==='museum'&&counter.spin&&!p.mission.docketBack"));
+});
+
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;
  p.mission={index:3,source:'story',step:3,n:0,system:'New York',departureRevision:2};spawnLocal();enterFlight();

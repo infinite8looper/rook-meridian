@@ -658,6 +658,7 @@ export async function dockedPolicy(ctx, s) {
       const branch=opt['voss-visit'];
       if(has('join'))return visit('expedition:'+(branch==='later'?'later':'join'));
       if(has('paper'))return visit('expedition:'+branch);
+      if(has('turn')&&branch==='paper'&&/Turn the docket over/.test(text))return visit('expedition:turn');
       return visit('expedition:next');
     }
   }

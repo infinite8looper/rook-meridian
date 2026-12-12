@@ -216,6 +216,7 @@ function bindViewerPointers(el){
  const gap=()=>{const [a,b]=[...held.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  el.onpointerdown=e=>{
   if(e.target.closest?.('button')||held.size>=2)return;
+  if(counter.view)delete counter.view.turn;
   held.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture?.(e.pointerId);setModelSpin(false);
   if(held.size===2)spread=gap();
   e.preventDefault();
@@ -282,6 +283,12 @@ function inspectionRange(view,cosTilt){
  return Math.max(nearest+.35,fit/counter.zoom);
 }
 function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;
+ if(cv.turn){
+  const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
+  counter.heading=turn.from+turn.delta*t;
+  counter.tilt=turn.tilt*(1-t)+.08*t+.12*Math.sin(t*Math.PI);
+  if(t===1)delete cv.turn;
+ }
  if(cv.apron){renderApronInspection(cv);return}
  const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
  cam.closeupDetail=true;

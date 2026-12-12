@@ -194,6 +194,9 @@ const quillTalk={
  thanks:['Kade','That’s kind of you. Elias said the bed upstairs was his once. I can see why he wanted to come home.']
 };
 
+const blueDocket={type:'artifact',id:'voss-docket',name:'Voss’s blue docket'};
+const docketFace=back=>back?['Two red stamps · visitors','Read the field number']:['Golden Anchor · field GA 4716','Turn the docket over'];
+let tableViewer;
 const quillRooms={
  pub:{title:'University public house',place:'Scholar’s Reach',art:'voss-docket'},
  dig:{title:'The western trench',place:'Golden Anchor',art:'senet-field'},
@@ -236,7 +239,24 @@ function showExpeditionRoom(){
  if(key==='empty')buttons=act('Ask about the burnt docket','paper',true)+act('Ask about flying with Senet','pilot');
  const offer=room==='pub'&&key==='offer';
  const terms=offer?'<h2>Find Rowan Quill</h2><dl><dt>Lead</dt><dd>Interview Quill’s former transport pilot at the university.</dd><dt>Flight partner</dt><dd>Nami Kade</dd><dt>Proposed fee</dt><dd>Unpaid</dd></dl>':'';
- ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const docket=room==='pub'&&key==='destination';
+ const reverse=docket&&p.mission.docketBack;
+ if(docket){
+  recordObservation(blueDocket.type,blueDocket.id,blueDocket.name,'At the university table with Voss');
+  buttons=act(docketFace(reverse)[1],'turn')+buttons;
+  tableViewer??={heading:counter.heading,tilt:counter.tilt,spin:counter.spin,zoom:counter.zoom};
+  counter.spin=false;
+ }else if(tableViewer){
+  Object.assign(counter,tableViewer);tableViewer=null;
+ }
+ ui.className=offer?'hearth-meeting apron-offer':docket?'hearth-meeting golden-inspection':'hearth-meeting';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  (docket?modelViewerControls(docketFace(reverse)[0]):'')+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ if(docket){
+  counter.heading=reverse?Math.PI+.08:.08;counter.tilt=.08;counter.zoom=1;
+  mountViewer(blueDocket);
+ }
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function expeditionRoomAction(action){
@@ -244,6 +264,21 @@ function expeditionRoomAction(action){
  if(room==='darkroom'&&p.mission.wickVisit){wickSceneAction(action);return}
  if(room==='dig'&&p.mission.goldenVisit){goldenAction(action);return}
  const m=p.mission,i=m.quillLine||0,lines=expeditionLines(room),key=lines[i];
+ if(room==='pub'&&key==='destination'){
+  if(action==='turn'){
+   m.docketBack=!m.docketBack;
+   if(m.docketBack)p.vossStamps=true;
+   setModelSpin(false);
+   const heading=m.docketBack?Math.PI+.08:.08;
+   if(counter.view)counter.view.turn={from:counter.heading,tilt:counter.tilt,delta:normAngle(heading-counter.heading),time:0};
+   const [caption,actionLabel]=docketFace(m.docketBack);
+   const label=ui.querySelector('.vlabel'),control=ui.querySelector('[data-action="expedition:turn"]');
+   if(label)label.textContent=caption;
+   if(control)control.textContent=actionLabel;
+   save();return;
+  }
+  if(action==='next')delete m.docketBack;
+ }
  if(key==='offer'){
   if(action==='later'){m.quillDeclining=true;m.quillLine=0;showExpeditionRoom();return}
   if(action!=='join')return;
