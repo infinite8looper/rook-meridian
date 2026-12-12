@@ -955,6 +955,23 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Compare the two signed saves. Look for a single 8,150-credit payment in each. In the court branch, look in the notebook under Artifacts for the ring and play Voss’s last recorded call. Check the Cobalt Crossing station entry for the statement in each branch. See the [prop study](SCENE-DETAIL.md#the-night-shift-exhibit) for the modeling process.
 
+#### Spindle patrol
+
+The pilot has a reason to look closely at the board. A lower offer can have more cover, fewer reserves and a shorter return to the shops. The station lists the local fix and support timing alongside the employer and fee. Read the lead’s message before accepting. In flight the relief wing can lose a ship. Watch the center instrument during a transmission and again after the radio goes quiet. A wingmate at 60% hull or below requests cover. Engage the pursuer to draw it away. The bar’s roll only counts ships that actually joined the fight.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/hearing/checkpoints/signed-court.json" --crew-patrol Spindle \
+  --checkpoint-every-step --max-minutes 10 --out "$REVIEW/spindle"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/spindle/checkpoints/patrol-paid.json" --crew-return \
+  --checkpoint-every-step --max-minutes 8 --out "$REVIEW/yard"
+```
+
+The roster above comes from the signed court pilot. A different board can use a different callsign. Use quotes for names with spaces. Check the recorded rank before the second command. If Kade has already called, the first flight produces its own `wager-course.json`. Otherwise the return flight reads the bar message, sells the hold, refits and launches. In the observed return flight the sale of six units of mining machinery earned the call. Another flight earned it on the spot. Drops, damage and repair costs vary. Use ordinary trade or another job if the sale falls short.
+
+Kade’s route starts at the pilot’s location. From Cobalt Crossing, the planner picks up the return lane to Greyhaven followed by the outbound leg to the Crownwell gate. A pilot near an intermediate relay can join there in the direction of the gate. Check a reload in the first lane, then check that the next target advances only once. Pilots already at the gate can proceed directly.
+
 #### Earning the next dispatch
 
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
