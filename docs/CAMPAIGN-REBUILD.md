@@ -858,6 +858,16 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 Look back at the four collar sections after the flash. Wait for Senet’s course, use Go To on the quiet pocket and leave Kade’s formation intact when the watch goes quiet. The flight check ends on entering the darkroom with both panels secured.
 
+From the light table, look at the empty clip on the left. Put Senet’s print under it. When she talks about Quill’s handwriting, compare the stone or go straight to the gallery. Reading the note should leave a single entry for Kez’s stone. Repeat with the other pilot’s evacuation save to compare Rook’s recollection.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/ice/checkpoints/darkroom.json" --checkpoint-every-step \
+  --wick-glass --max-minutes 4 --out "$REVIEW/print"
+```
+
+Repeat from `comparison.json` with a fresh output directory. The dated print, notebook page and stone should return together. The driver follows the conversation through the perimeter alarm and saves `apron.json` at the launch prompt.
+
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
 
 The descent flies through the rendered canyon. The original uses a moving cinematic for that search. The surface conversations use illustrated dialogue with player-paced replies. Shot timing, character animation, voice performances and human-played difficulty remain open comparisons. [Original field-site approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9909s)
