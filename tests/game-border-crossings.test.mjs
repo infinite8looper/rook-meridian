@@ -845,3 +845,22 @@ test('the founders’ race uses a single start and finish ring and keeps its fir
  race.phase='won';const safe=world.filter(e=>e.wagerPlatform!=null).every(isFriendly);`);
  for(const expr of ["original>20525&&original<20527&&expanded>36820&&expanded<36840","physical===21&&guns.length===7&&shared&&other","quiet&&hot&&loaded&&smooth&&overtaken&&safe"])assert.ok(run(expr),expr);
 });
+
+test('Kade identifies the second signature in the notebook only after her radio explanation',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,vossQuestion:'paper',
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();
+ recordObservation('artifact','voss-docket','Voss’s blue docket','University');
+ const copy=Object.values(p.notebook).find(e=>e.id==='voss-docket');
+ const state=expeditionState(),contact=state.glassContact;
+ contact.open=true;state.phase='approach';
+ queueFlightOrders(contact,'fieldPaper','fieldName');
+ updateGlassContact(state);
+ const initial=notebookNote(copy);
+ for(let i=0;i<150&&!contact.heard.includes('fieldPaper');i++){updateRadio(.25);updateGlassContact(state)}
+ const waiting=notebookNote(copy);
+ for(let i=0;i<150&&!contact.heard.includes('fieldName');i++){updateRadio(.25);updateGlassContact(state)}`);
+ assert.ok(run("initial===waiting&&!waiting.includes('Rowan Quill')"));
+ assert.ok(run("p.quillSigned&&notebookNote(copy).includes('Rowan Quill')&&!p.vossStamps"));
+});

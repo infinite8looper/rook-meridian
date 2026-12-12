@@ -1186,6 +1186,9 @@ function updateGlassContact(state){
   contact.hailed=true;queueFlightOrders(contact,'glassHail','glassHold','glassCargo','glassAnswer','glassAck','glassCoordinates');save();
  }
  playFlightOrders(contact,quillTalk);
+ if(!p.quillSigned&&contact.heard.includes('fieldName')&&broughtBlueCopy()){
+  p.quillSigned=true;save();
+ }
  if(state.phase==='clearance'&&contact.heard.includes('glassCoordinates')){
   state.phase='approach';state.age=0;selectExpedition();save();
   if(p.riftSurvey){state.digCheckpoint=JSON.parse(JSON.stringify(p));save()}

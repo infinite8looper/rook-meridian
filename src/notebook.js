@@ -244,8 +244,9 @@ function notebookHoleDestination(e){
 }
 function notebookNote(e){
  if(e.id==='voss-docket'){
-  const note=p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
-    'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.';
+  const note=(p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
+    'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.')+
+    (p.quillSigned?' Kade knew the second hand on the back. Rowan Quill signed for the finds before they’d come out of the ground.':'');
   const stamps=p.vossStamps?' Two red visitor stamps on the back. Somebody had a head start.':'';
   if(p.docketCustody==='tally')return note+' GA 4716. Nell gave me the blue copy back at the ramp. Six pencil marks under the stamps. Then a gap, then two more. I keep running my thumb over that gap.';
   if(p.docketCustody==='senet')return note+' I handed GA 4716 to Mara across the string at the trench.'+stamps;
