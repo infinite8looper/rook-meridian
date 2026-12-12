@@ -599,7 +599,14 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const e=resolveEscortLane(t);if(e)transit={...t.motion,e,gate:e.id};
+ const e=resolveEscortLane(t);if(!e)return;
+ transit={...t.motion,e,gate:e.id};
+ // Early Drift saves captured the blockade before the ride and wing orders.
+ // Rebuild those fields in place without spawning a second gate watch.
+ if(state.driftBlockade&&transit.lane&&!transit.end){
+  prepareLaneMotion(transit);
+  assignExpeditionLane(state,e);
+ }
 }
 function expeditionActor(role,name,model,pos,hull,foe=false,options={}){
  const s=expeditionState(),live=expeditionShip(role);if(live||s.lost.includes(role))return live;
@@ -905,7 +912,7 @@ function boardExpeditionLane(e,exit){
  if(s.eisenmarkInspection)s.eisenmarkInspection.rode=true;
  if(s.serpentFlight){serpentLaneRide(s,e);return}
  if(s.examinerFlight&&s.phase==='secondLane'&&!s.driftBlockade){
-  s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);save();
+  s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);
  }
  if(s.examinerFlight&&s.phase==='firstLane'){
   const run=s.exchangeFlight??={calls:[],heard:[],losses:0,passage:{}};
@@ -918,6 +925,10 @@ function boardExpeditionLane(e,exit){
   if(s.route===0)queueFlightOrders(s.departure,p.vossQuestion==='paper'?'radioPaper':'radioPilot','border','borderReply');
   else queueFlightOrders(s.departure,'embargo');
  }
+ assignExpeditionLane(s,e);
+ if(s.examinerFlight&&(s.phase==='firstLane'||s.phase==='secondLane'))save();
+}
+function assignExpeditionLane(s,e){
  for(const q of expeditionShips())if(!q.expeditionFoe&&!q.eisenmarkWatch&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);
 }
 function exitExpeditionLane(e){

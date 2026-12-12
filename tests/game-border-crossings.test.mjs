@@ -394,6 +394,8 @@ test('Cobalt watch tracks four inbound fighters through the reverse relay, a mid
  p.mission={source:'story',index:6,n:0,system:'Leeds',step:1,krellRevision:3,expeditionState:{leg:'greyRun',phase:'firstLane',age:0,section:0,route:0,ships:{},lost:['agent0','agent1'],heard:[],examinerFlight:{calls:[],heard:[],launched:true}}};
  flight=newFlight();spawnLocal();enterFlight();let st=expeditionState(),entry=krellLane(),station=laneRoutePort('Stokes Mining Station');
  flight.pos=V.add(entry.pos,[0,0,55]);transitStart(entry);
+ startPilot('classic');st=expeditionState();station=laneRoutePort('Stokes Mining Station');
+ if(!transit?.gridRide||!st.exchangeFlight?.riding||!expeditionShip('quill').pendingLane)throw Error('Missing first relay autosave');
  const tick=()=>{if(transit)updateTransit(.05);for(const e of expeditionShips())moveExpedition(e,.05);updateKrellFlight(.05);updateRadio(.05)};
  function until(check,n=3200){for(let i=0;i<n&&!check();i++)tick();if(!check())throw Error('Cobalt flight stalled '+expeditionState().phase+' '+JSON.stringify(expeditionState().exchangeFlight))}
  let last=dist(flight.pos,station.pos);while(!st.exchangeFlight.spawned&&transit){last=dist(flight.pos,station.pos);tick()}
@@ -426,6 +428,18 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
  }
  function tick(){if(transit)updateTransit(.1);for(const e of expeditionShips())moveExpedition(e,.1);updateKrellFlight(.1);updateRadio(.1)}
  function until(f,n=2100){for(let i=0;i<n&&!f();i++)tick();if(!f())throw Error('Gate stalled '+JSON.stringify(expeditionState().driftBlockade))}
+ beginGate();
+ const before=JSON.parse(store.get('sirius.pilot.3.classic'));
+ const initial=before.mission.expeditionState;
+ if(!initial.transit?.motion.gridRide||!initial.ships.senet.pendingLane)throw Error('Missing second relay autosave');
+ startPilot('classic');updateTransit(.1);
+ const first=flight.pos.slice();
+ for(const key of ['end','startVelocity','startYaw','startPitch','startRoll','gridRide'])delete initial.transit.motion[key];
+ for(const ship of Object.values(initial.ships))delete ship.pendingLane;
+ store.set('sirius.pilot.3.classic',JSON.stringify(before));
+ startPilot('classic');updateTransit(.1);
+ if(!transit?.gridRide||!expeditionShip('quill').pendingLane||expeditionHostiles().length!==7||
+    !flight.pos.every(Number.isFinite)||dist(first,flight.pos)>.01)throw Error('Lost legacy lane entry');
  for(const early of [true,false]){
   beginGate();let s=expeditionState(),b=s.driftBlockade;
   if(expeditionHostiles().length!==7||dist(expeditionShip('cruiser').pos,[40628,500,-68662])>.01||!laneRoutePort('Glasgow Outpost').driftBreach)throw Error('Wrong gate watch');

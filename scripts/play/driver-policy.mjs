@@ -30,6 +30,18 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['drift-gate']){
+    const d=s.p.drift;
+    if(!d||d.waiting)return input.hold([],f.keys);
+    if(d.phase==='pit'&&d.watch||d.phase==='blockade'&&d.attack&&!d.cleared){
+      const threats=s.contacts.filter(c=>c.hostile&&c.mission);
+      if(threats.length)return fight(ctx,s,threats);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release helm for the convoy');
+    if(d.phase==='pit'||d.phase==='blockade')return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['shop-key']){
     const k=s.p.shop;
     if(k.phase==='agents'&&!k.withdrawing){
