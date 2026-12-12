@@ -1096,7 +1096,7 @@ function takeHit(n,kind,shieldPower=n,contact=null,exposedBlast=null){
  shake=Math.max(shake,.35);flash=Math.min(hitFlashPeak,flash+.1);flashHull=hullDamage>0;sound(was>0?'shield':'hit');
  if(p.hull===0){flight.auto=null;mode='dead';deathPage()}
 }
-function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false,attacker=playerCredit?'player':null,exposedBlast=null){
+function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false,attacker=playerCredit?'player':null,exposedBlast=null,point=null){
  if(e.outerBattery!=null||e.plasmaBattery)return; // The fixed plinth remains after its fitted gun is destroyed.
  if(e.rescueAttacker&&e.foundryPass!==undefined&&!p.mission?.rescueEngaged)return;
  if(e.yardBattery&&e.depotSlot!=null&&p.mission?.assault?.rally?.surveyed&&!p.mission.assault.engaged)return;
@@ -1174,7 +1174,11 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e,priorHull);
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
  recordCombatDamage(e,attacker,Math.max(0,shield-e.shield)+Math.max(0,hull-Math.max(0,e.health)));
- if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
+ if(e.health>0){
+  if(point)vesselImpactLight(e,point,shield>e.shield,hull>e.health);
+  else{effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18)}
+  return;
+ }
  const selected=target(),oldObjective=objectiveId,hostile=selected===e?selectedHostile:isHostile(e),mission=p.mission,previousStep=mission?.step;
  destroyShip(e,playerCredit);
  if(hostile&&mode==='flight'&&p.mission===mission&&mission?.step===previousStep)

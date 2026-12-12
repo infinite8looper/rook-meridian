@@ -162,7 +162,19 @@ function resolveVesselProjectile(b,hit,player,attacker){
  if(player&&!b.guidedCollateral&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;
  if(b.disrupt)disruptNpcCruise(e);
  const hull=hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);
- hurt(e,hull,b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker,b.exposedBlast);
+ hurt(e,hull,b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker,b.exposedBlast,hit.point);
+}
+// A direct strike throws fragments away from the contact. Keep the blue
+// field ripple for an actual shield hit, even when a shot breaks through.
+function vesselImpactLight(e,point,field,metal){
+ if(field)effect3D('shield',point,clamp(e.r*.32,3,8));
+ if(!metal)return;
+ const out=V.unit(V.sub(point,e.pos));
+ for(let i=0;i<4;i++){
+  const dir=V.unit(V.add(out,[Math.random()-.5,Math.random()-.5,Math.random()-.5]));
+  debris.push({pos:point.slice(),vel:V.add(e.vel||[0,0,0],V.mul(dir,11+Math.random()*26)),
+   age:0,ttl:.12+Math.random()*.22,col:i?'#ffad57':'#fff0bb',size:.36+Math.random()*.64,streak:true});
+ }
 }
 function updateProjectile(b,dt,pilotFrom=null){
  if(b.age>=b.ttl)return;
