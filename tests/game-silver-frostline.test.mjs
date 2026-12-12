@@ -929,14 +929,23 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  hurt(tender,1e6,null,'projectile',false);updateRescueFlight(.1);`);
  assert.equal(run("r.finalAt-r.blockedAt<1&&expeditionShip('tender').health===1&&r.calls.includes('downriverHelp')&&r.calls.includes('downriverLast')&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"),true);
  run(`hurt(expeditionShip('boat1'),1e5);save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
- const seen=[];let closeDistance=null;for(let i=0;i<4000&&s.phase!=='open';i++){
+ const seen=[];let closeDistance=null,lastGap;for(let i=0;i<4000&&s.phase!=='open';i++){
   updateRadio(.1);updateRescueFlight(.1);
   for(const e of expeditionShips())if(!e.expeditionFoe||e.expeditionRole==='block0')moveRescueShip(e,.1);
   const a=expeditionShip('strider'),b=expeditionShip('block1');
   if(r.closeAt!=null&&closeDistance==null)closeDistance=dist(a.pos,b.pos);
+  if(a&&b)lastGap=dist(a.pos,b.pos);
   if(!seen.includes(s.phase))seen.push(s.phase);
  }`);
  assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
+ assert.ok(run('r.contactGap>110&&r.contactGap<145&&Math.abs(lastGap-r.contactGap)<.1'));
+ run(`const debrisAt=t=>{
+  const rows=[],copy=JSON.parse(JSON.stringify(s));copy.prisonEscape.clock=r.fuseAt+3+t;
+  drawGreyfinWake({cam:{eye:s.impact},mesh:(key,get,pos,size)=>{rows.push([key,get().p.length,pos,size])},glow(){}},copy);
+  return rows;
+ };`);
+ assert.ok(run("debrisAt(-.1).length===0&&debrisAt(12)[0][0]==='greyfin-stern'&&debrisAt(12)[0][1]>45000"));
+ assert.ok(run("Models.greyfinRemnant(true).exhaust.length===0&&dist(debrisAt(2)[0][2],debrisAt(12)[0][2])>30&&JSON.stringify(debrisAt(6))===JSON.stringify(debrisAt(6))"));
  assert.equal(run("['tender','strider','block0','block1','boat1'].every(role=>s.lost.includes(role)&&!expeditionShip(role))&&s.evacuated.length===2&&r.heard.includes('boatsTwo')&&r.heard.includes('gatePassage')&&r.heard.indexOf('goodbye')<r.heard.indexOf('gap')"),true);
 });
 

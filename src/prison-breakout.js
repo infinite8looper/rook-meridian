@@ -137,7 +137,11 @@ function movePrisonBreakout(e,s,dt){
    const target=expeditionShip('block1');
    if(role==='strider'&&r.ramAt!=null&&target){
     const range=dist(e.pos,target.pos);
-    steerPatrol(e,target.pos,range<1000?300:r.heard.includes('turnAway')?125:48,dt);return true;
+    if(range<1000&&r.ramAxis){
+     r.contactGap??=greyfinContactGap(e,target,r.ramAxis);
+     steerPatrol(e,V.sub(target.pos,V.mul(r.ramAxis,r.contactGap)),300,dt);
+    }else steerPatrol(e,target.pos,r.heard.includes('turnAway')?125:48,dt);
+    return true;
    }
    if(role==='tender'&&r.finalAt!=null){e.vel=V.mul(e.vel,Math.exp(-dt*.9));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true}
    steerPatrol(e,rescueGateOffset(role==='strider'?[-240,100,-3950]:[340,120,-1250]),role==='strider'?150:185,dt);return true;
@@ -208,6 +212,50 @@ function updatePrisonGateBattle(s){
  if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
  playPrisonEscapeOrders(r);
 }
+// Sample both hulls on the same lines through the bow. Aiming at October's
+// centre put the two bridges inside each other for the last second.
+function greyfinContactGap(lead,target,axis){
+ const bow=shipMesh(lead.model),hull=shipMesh(target.model);
+ const a=V.basis(lead.yaw,lead.pitch,lead.roll),b=V.basis(target.yaw,target.pitch,target.roll);
+ const back=V.mul(axis,-1);
+ let gap=0;
+ for(let x=-9;x<=9;x+=3)for(let y=-5;y<=7;y+=2){
+  const origin=mountToWorld([x,y,0],target.pos,a,1);
+  const nose=orientedMeshContact(bow,target.pos,a,lead.scale,V.add(origin,V.mul(axis,100)),back);
+  if(!nose)continue;
+  const side=orientedMeshContact(hull,target.pos,b,target.scale,V.add(origin,V.mul(back,200)),axis);
+  if(side)gap=Math.max(gap,300-nose.distance-side.distance);
+ }
+ return gap||lead.scale*2+target.scale;
+}
+function greyfinSternPosition(s,age){
+ const forward=s.prisonEscape.ramAxis;
+ const gap=(s.prisonEscape.contactGap??129)+1.8*32;
+ return V.add(V.sub(s.impact,V.mul(forward,gap+age*3.2)),[0,age*1.5,0]);
+}
+// Debris has the same clock as the transmission, including after Continue.
+function drawGreyfinWake(renderer,s){
+ const r=s?.prisonEscape;
+ if(r?.fuseAt==null||!r.ramAxis||!s.impact)return;
+ const age=r.clock-r.fuseAt-3;
+ if(age<0||age>90||dist(renderer.cam.eye,s.impact)>3500)return;
+ const stern=greyfinSternPosition(s,age),heading=Math.atan2(r.ramAxis[0],r.ramAxis[2]);
+ const basis=V.basis(heading-.14*age,.075*age,-.18*age);
+ renderer.mesh('greyfin-stern',()=>Models.greyfinRemnant(true),stern,32,basis);
+ const heat=Math.exp(-age*.15);
+ for(let i=-2;i<=2;i++){
+  const seat=mountToWorld([i*.19,.08*Math.sin(i),.37],stern,basis,32);
+  renderer.glow(seat,'#ff9845',(9+3*Math.sin(age*6+i))*heat);
+ }
+ for(let i=0;i<60;i++){
+  const a=i*2.4,b=Math.sin(i*7.1),v=V.unit([Math.cos(a),b,Math.sin(a)]);
+  const origin=V.mix(s.impact,stern,(i%7)/7);
+  const pos=V.add(origin,V.mul(v,25+(3+i%17)*age));
+  const size=.5+(i%9)**2*.102;
+  renderer.mesh('greyfin-plate',()=>Models.greyfinRemnant(false),pos,size,V.basis(a+age*b,age*.35+i,age*.23));
+  if(i%3!==1)renderer.glow(pos,i%2?'#eb6023':'#ffbd77',(.8+size*.65)*Math.sqrt(heat));
+ }
+}
 function prisonRamCamera(s,chase){
  const r=s.prisonEscape,lead=expeditionShip('strider'),end=s.impact;
  let shot;
@@ -217,9 +265,15 @@ function prisonRamCamera(s,chase){
  }else{
   // Stay broadside so the captain and October remain separately visible as the gap closes.
   const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross(forward,[0,1,0]));
-  const focus=lead?V.mix(end,lead.pos,.48):end,span=lead?dist(lead.pos,end):0;
+  const last=lead?.pos||V.sub(end,V.mul(forward,r.contactGap??129));
+  const focus=V.mix(end,last,.48),span=dist(last,end);
   const eye=V.add(focus,V.add(V.mul(side,405+span*.66),[0,135+span*.13,0]));
-  shot=lookAt(eye,focus,.90);
+  const age=r.fuseAt==null?-1:r.clock-r.fuseAt-3;
+  if(age>=0&&r.ramAxis){
+   const pan=smoothStep(clamp(age/12,0,1)),stern=greyfinSternPosition(s,age);
+   const near=V.add(stern,V.add(V.mul(side,118),[0,31,0]));
+   shot=lookAt(V.mix(eye,near,pan),V.mix(focus,stern,pan),.90);
+  }else shot=lookAt(eye,focus,.90);
  }
  const fade=r.fuseAt==null?1:smoothStep(clamp((21-(r.clock-r.fuseAt))/2,0,1));
  return blendCamera(chase,shot,smoothStep(clamp(s.age/1.2,0,1))*fade);

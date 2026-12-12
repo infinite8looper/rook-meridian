@@ -380,7 +380,8 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.projectorContact=null;r.canvasBody=null;
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
- if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
+ if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState)}
+ if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
  if(chartedGikka())drawGikkaField(r,camera,t);
