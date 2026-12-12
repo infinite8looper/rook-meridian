@@ -835,3 +835,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .pale-roll b{color:#abebe0}
 .pale-roll strong{color:#ffbd8c}
 .pale-watch .actions{margin-top:.9rem}
+
+/* Keep the local map controls inside the space left by the header and the
+   course bar. The canvas handles wheel zoom, so scrolling over it cannot
+   uncover a legend below the fold. The directory scrolls independently. */
+@media(min-width:761px){
+ .panelmain:has(>.starplot){display:flex;flex-direction:column}
+ .panelmain:has(>.starplot)>.tabs{flex:none}
+ .panelmain>.starplot{flex:1 0 240px;min-height:240px;grid-template-rows:minmax(0,1fr)}
+ .starplot>.navsurface{height:100%;min-height:0}
+ .starplot>.navside{min-height:0;max-height:100%}
+}
