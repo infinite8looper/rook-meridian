@@ -30,6 +30,20 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['verdant-flight']){
+    const v=s.p.verdant;
+    if(!v||v.waiting)return input.hold([],f.keys);
+    if(v.phase==='fleet'&&v.battle&&!v.victory){
+      const threats=s.contacts.filter(q=>q.mission&&q.hostile);
+      if(threats.length)return fight(ctx,s,threats);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','resume the passage with Shear');
+    await replenishEscort(ctx,s);
+    if(s.m.step===5&&(v.phase==='start'&&!v.course||v.phase==='fleet')||
+        s.m.step===6&&!v.marked)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['cedar-flight']){
     const c=s.p.cedar;
     if(!c||c.waiting)return input.hold([],f.keys);
@@ -606,7 +620,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -693,7 +707,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
-  if(ctx.opt['cedar-flight']&&s.m?.step===3&&contact.kind==='station')desired='dock';
+  if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
@@ -885,6 +899,14 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['bell-visit']&&s.mode==='station'){
+    const tab=opt['bell-visit']==='chart'?'dispatch':'bellWindow-'+opt['bell-visit'];
+    if(s.dom.tab!==tab)return deskControl(ctx,s,'dock:'+tab,'Visit');
+    const act=s.buttons.find(b=>b.action?.startsWith('bellmail:visit-'));
+    if(!act)throw Error('No pending letter for this window');
+    st.personalSlot=act.action.at(-1);
+    return deskControl(ctx,s,act.action,'Visit');
+  }
   if(opt['cedar-flight']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Juniper');
     if(s.m?.step===5)return press(s.dom.tab==='dispatch'?'bellmail:file':'dock:dispatch');
@@ -907,7 +929,12 @@ export async function dockedPolicy(ctx, s) {
     }
     if(!s.m&&(!s.p.shop.deferred||st.serviced))return press(s.dom.tab==='concourse'?'dock:krell':'dock:concourse');
   }
-  if((opt['long-measure']||opt['shop-key'])&&s.mode==='station'){
+  if(opt['verdant-flight']&&s.mode==='station'&&s.m?.step>=7){
+    const press=action=>deskControl(ctx,s,action,'Verdant');
+    if(s.dom.tab!=='krell')return press('dock:krell');
+    return press(s.buttons.some(b=>b.action==='krell:names')?'krell:'+opt['verdant-flight']:'krell:next');
+  }
+  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight'])&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

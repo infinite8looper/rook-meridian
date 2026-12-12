@@ -534,6 +534,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .bell-post dt{color:#f1c686;font-weight:650}
 .bell-post dd{line-height:1.5;margin:.5rem 0 1rem}
 .bell-post dd b{color:#9ed8ce}
+#ui.hearth-meeting>.bell-post{width:min(100%,30rem);align-self:flex-start;margin:auto 0 1rem;padding:14px 18px}
+#ui.hearth-meeting>.bell-post h2{margin:.3rem 0 .55rem}
+#ui.hearth-meeting>.bell-post p{margin:0;line-height:1.45}
 @media(max-width:575px){
  .bell-post.leftcard{padding:14px}
  .bell-post .bell-endings{grid-template-columns:1fr}

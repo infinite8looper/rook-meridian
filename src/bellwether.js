@@ -190,7 +190,9 @@ function bellRoomAction(action){
 }
 function addBellMine(){
  const axis=V.unit(V.sub((world.find(e=>e.inshore)?.pos||bellLamp),bellPosition));
- return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
+ const concourseNotice=p.quillReturned?'The skips are running again. Follow the yellow rail up to the weighhouse for the hoist, the channel light and the freight berth.':
+  'The weighhouse overlooks the ore hoist. From the far window you can see the channel light that guides ships through the spoil heaps.';
+ return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,concourseNotice,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
 }
 function bellHoistPose(port,rot,side,time=worldClock){
  const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
