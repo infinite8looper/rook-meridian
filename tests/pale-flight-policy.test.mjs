@@ -215,3 +215,25 @@ test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhave
  }
  assert.deepEqual(actions,['F2','F2','F3']);
 });
+
+test('Greyhaven follows the relay clearance, enters the shop and waits for the receipt',async()=>{
+ const {ctx,actions}=controls('tobin-home');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const d={phase:'start'},s={p:{senetHome:d,tobin:{visited:true}},m:{kind:'expedition'},f:{objective:3,focus:3},
+  contacts:[{id:3,kind:'lane',d:6000}],buttons:[]};
+ await flightPolicy(ctx,s);
+ d.marked=true;await flightPolicy(ctx,s);
+ d.open=true;await flightPolicy(ctx,s);
+ d.phase='orbit';ctx.state.lastNav=0;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','F3']);
+ s.mode='station';s.page='station';s.dom={text:'Greyhaven',tab:'concourse'};
+ s.buttons=['dock:expedition','expedition:receipt','expedition:next'].map(action=>({action,hit:true}));
+ for(const line of [undefined,'shopWait','shopRack','notes','shopLast']){
+  d.shop=line;
+  if(line){s.dom.tab='expedition';s.dom.text=line}
+  await dockedPolicy(ctx,s);
+  ctx.state.pageSince=0;ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+ }
+ assert.deepEqual(actions.slice(2),['dock:expedition','expedition:receipt','expedition:next']);
+});

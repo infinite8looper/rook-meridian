@@ -30,6 +30,14 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['tobin-home']&&s.p?.senetHome){
+    const d=s.p.senetHome;
+    if(s.m?.kind==='dock')return navigate(ctx,s);
+    if(!d.marked||d.phase==='orbit')return;
+    if(d.open)return navigate(ctx,s);
+    if(f.objective==null||f.auto===f.objective||!every(st,'homeRing',1500))return;
+    return input.tap(f.focus===f.objective?'F2':'KeyN','approach relay three');
+  }
   if(ctx.opt['amber-crossing']&&s.p?.amber){
     const d=s.p.amber;
     if(d.phase==='guide'&&ctx.opt['compare-calls']){
@@ -675,6 +683,12 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['tobin-home']&&s.mode==='station'){
+    if(s.dom.tab==='concourse'&&!s.p?.senetHome?.sheltered)return deskControl(ctx,s,'dock:expedition','Greyhaven');
+    const line=s.p?.senetHome?.shop;
+    if(line==='shopRack'||line==='shopLast')return deskControl(ctx,s,line==='shopRack'?'expedition:receipt':'expedition:next','Tobin shop');
+    return;
+  }
   if(opt['compare-calls']&&s.page==='log')return deskControl(ctx,s,'recorder','radio log');
   if(opt['wick-escape']&&s.mode==='station'&&s.dom.tab==='wickDeck')return deskControl(ctx,s,'launch','Wick deck');
   if(opt['wick-glass']&&s.mode==='station'){
