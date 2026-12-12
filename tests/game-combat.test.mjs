@@ -18,6 +18,22 @@ test('a volley skips distant hulls but still catches a fast crossing and an expi
  assert.ok(run('crossing(.5)?.entity===runnerShip&&crossing(.1)===null'));
 });
 
+test('the Forge perimeter skips distant contact tests but preserves crossing, near miss and nearest hit',()=>{
+ const run=game();
+ run(`const girder={kind:'kesselFrame',id:11,r:105,pos:[0,0,0],size:[9,11,192],scale:1,yaw:0,pitch:0,roll:0},
+  hazard={kind:'hazard',id:12,r:7,pos:[-60,0,0],scale:2},shot={who:'player'};
+ world=[girder,hazard];
+ const check=weaponRayContact;let visits=0;
+ weaponRayContact=(...args)=>{visits++;return check(...args)};
+ const cross=y=>projectileImpact(shot,[-200,y,0],[200,y,0]);
+ projectileImpact(shot,[1000,0,0],[900,0,0]);`);
+ assert.equal(run('visits'),0);
+ assert.ok(run('cross(0)?.entity===hazard&&cross(80)===null'));
+ assert.ok(run('projectileImpact(shot,[-67.1,0,0],[-66.9,0,0])?.entity===hazard'));
+ run('hazard.dead=true');
+ assert.ok(run('cross(0)?.entity===girder'));
+});
+
 test('a short segment skips distant scenery while a long crossing still sees the exact surface',()=>{
  const run=game();
  run(`const rocks=world.filter(e=>e.kind==='rock'),rings=world.filter(e=>e.kind==='lane');
