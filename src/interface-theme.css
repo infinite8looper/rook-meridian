@@ -937,13 +937,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .eisenmark-slip .ring-tally{color:#1d3d67;letter-spacing:.1em;font-style:italic}
 .address-pages .eisenmark-slip{font-size:12px}
 .press-sheet{transform:rotate(-.85deg)}
+.watch-ticks{float:right;width:7em;fill:none;stroke:#334972;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .press-sheet span{margin-bottom:.55em}
-.press-sheet .tug-order{color:#6a2b17;font-weight:bold}
+.press-sheet .tug-order{clear:both;color:#6a2b17;font-weight:bold}
 .press-sheet ol{list-style:none;padding:0;margin:0}
 .press-sheet li{display:flex;justify-content:space-between;border-bottom:1px dotted #47312975;line-height:1.55}
 .press-sheet b{font-weight:500;color:#1d3d67}
 .press-sheet small{margin-top:.65em}
 @media(max-width:480px){
+ .eisenmark-slip.press-sheet{font-size:clamp(11px,3.35vw,14px)}
  .eisenmark-slip{padding-inline:1.1em}
  .eisenmark-slip .pencil-six{width:3.1em;right:.7em}
  .eisenmark-slip strong{font-size:1.52em}

@@ -263,6 +263,9 @@ function amberWatch(){
 function showPrintManifest(){
  const {missing,answering}=amberWatch();
  const names=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>Press '+(i+1)+'</b></li>').join('');
+ const ticks=missing.length?'':'<svg class="watch-ticks" viewBox="0 0 126 28" aria-hidden="true">'+
+  answering.map((n,i)=>'<g transform="translate('+(3+25*i)+' '+(i%2?2:0)+') rotate('+[-6,4,-3,6,-4][i]+' 10 12)">'+
+   '<path d="M0 11 L9 2 20 10 M2 10 L3 22 18 21 18 10 M5 14 l4 4 7 -10"/></g>').join('')+'</svg>';
  const status=missing.length?'No reply from '+missing.join(', ')+'. Send the tug to the last suit signals.':
   'All five answered. Release the tug to the freight lift.';
  const note=missing.length?'Leave the space for the return time blank. The families get the first sheets off this press.':
@@ -272,7 +275,7 @@ function showPrintManifest(){
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Amber Rest · Print room</span><h1>Change of watch</h1></div>'+
   button('Flight menu','pause','smallBtn')+'</header>'+
   '<article class="eisenmark-slip press-sheet"><span>Harbour patrol &nbsp; / &nbsp; 5 interceptors</span>'+
-  '<div>Answering &nbsp; '+(answering.join(' · ')||'None')+'</div><div class="tug-order">'+status+'</div>'+
+  '<div>'+ticks+'Answering &nbsp; '+(answering.join(' · ')||'None')+'</div><div class="tug-order">'+status+'</div>'+
   '<strong>Yard flight</strong><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
   '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
   '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+

@@ -540,6 +540,15 @@ test('the Amber Rest sortie deploys on Otto’s approach, releases reserves afte
  run("let local=expeditionShip('press2');local.pos=berthFrame(base).exit;moveKesselShip(local,.05);for(let i=0;i<1200&&!local.docked;i++)moveKesselShip(local,.05);");
  assert.equal(run("local.docked&&r.landed.includes('press2')"),true);
 });
+test('the Forge sensor bounds include every tilted passage corner, light and clearing',()=>{
+ const run=game(true);
+ assert.ok(run(`forgeTracks.every(t=>Array.from({length:8},(_,k)=>t.basis.reduce((pos,axis,i)=>
+  V.add(pos,V.mul(axis,t.half[i]*(k&(1<<i)?.999:-.999))),t.pos)).every(insideForgePassage))`));
+ assert.ok(run(`Object.values(forgeBuoys).every(points=>points.slice(1).every((point,i)=>
+  insideForgePassage(V.add(V.mix(points[i],point,.5),[0,74.95,0]))))`));
+ assert.ok(run("insideForgePassage([-24059,3500,-45620])&&!insideForgePassage([-24059,3501,-45620])"));
+});
+
 test('leaving Otto without cover restores a playable shore checkpoint and preserves pre-survey sorties',()=>{
  const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
  p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselRelief'),n:0,system:p.system};

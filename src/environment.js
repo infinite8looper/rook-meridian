@@ -306,7 +306,7 @@ function sensorVisible(e){
  if(e.mission||e.id===objectiveId||surveyedOreMoor(e)||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;
  if(scannerContact(e)&&distance>shipContactRange+(e.r||0))return false;
  if(discoveryContact(e)&&!locationKnown(e)&&distance>discoveryRange(e))return false;
- return distance<=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);
+ return distance<=environment.sensorRange&&distance<=environmentAt(e.pos).sensorRange;
 }
 // The receiver reports the incident field and the fitted ship’s expected hull loss.
 function radiationReading(env=environment){

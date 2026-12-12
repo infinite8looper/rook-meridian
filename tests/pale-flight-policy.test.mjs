@@ -646,3 +646,15 @@ test('Otto’s pilot flies the approach, releases the helm after the fight and a
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F2','Space','F3']);
 });
+
+test('a pilot on the Forge survey keeps formation with Otto and can reacquire the next lamp after reload',async()=>{
+ const {ctx,actions}=controls('forge-lights');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={f:{autoMode:'formation',objective:82,focus:82},m:{kind:'expedition'},p:{yard:{phase:'inbound'}},
+  contacts:[{name:'Survey light 3',kind:'waypoint',id:82,d:720,r:7}],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ s.f.autoMode=null;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});

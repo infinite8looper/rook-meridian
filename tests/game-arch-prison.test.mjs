@@ -118,6 +118,7 @@ test('the print room separates missing harbour pilots from the next watch across
   assert.equal(run('amberWatch().missing.length'),count);
   assert.equal(run('amberWatch().answering.length'),5-count);
   assert.match(run('ui.innerHTML'),count?/No reply from/:/All five answered/);
+  assert.equal(run("ui.innerHTML.includes('watch-ticks')"),count===0);
   assert.ok(run("pressFlightNames.every(name=>ui.innerHTML.includes(name))&&ui.innerHTML.includes('Riveter')"));
   assert.ok(run("!spoken.some(line=>line.includes('Four of us'))"));
   run("kesselRoomAction('next')");
