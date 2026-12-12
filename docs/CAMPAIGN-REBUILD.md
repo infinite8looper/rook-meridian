@@ -117,6 +117,25 @@ Kade’s call on the way back to Foundry leaves Lena to decide when to name the 
 
 Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --from dist/review/dec12-run2/checkpoints/chapter-02-start.json --out dist/review/kestrel-table` for both versions. Substitute your own post-patrol Foundry save. Omitting `--from` stages the return with the full survey enabled. Chrome uses on-screen controls including Dock, flies both legs with accelerated simulation ticks and reloads at Waystation Nine. Each `*-handover.json` is a playable save from Hearth before the script stages the later return to Foundry. The checks are synthesized radio keys. The letters and replies are text.
 
+### Night Sort
+
+Give independent work a face the pilot can find again. The first weather archive commissioned at Hearth has a customer in orbit. The weather closes a landing slot. Rook can change when that slot opens. The decision pays the same either way.
+
+1. At Hearth, sell the cargo recovered on patrol. Take the **Survey chain** offer that mentions a weather archive. In flight, open **Controls → Nav → Field receiver**. Select Night Sort, hail Ira before taking the readings and read his story about the boy at the sorting window. Reselect the objective to resume the sweep.
+2. Take three bearings, follow the fix and read the buoy. Try **Send forecast ahead** in the receiver. Watch the tender join inbound traffic. Keep the archive aboard until Dispatch pays for it.
+3. In a separate pilot, hold the forecast for Dispatch. Ask who is waiting, then file. On the next launch get clear of the exit. Night Sort must wait for a safe approach. Return to the Hearth bar and compare the sorting window. If the tender is lost, the family and the dispatcher should know.
+4. When payment earns the Ashby invitation, check the written receipt while Kade speaks. Continue from the saved pilot and check the log, rank, money and choice of handover. A pilot who earned less on patrol may still need more paid work.
+
+For a normal-speed run use the two handovers from [The fourth cup](#the-fourth-cup). These commands assume a local WebGL build on macOS. Change the output folder for each run.
+
+```sh
+node scripts/play/campaign-driver.mjs --from dist/review/kestrel-table/390-handover.json --weather-run --send-forecast --chapters 2 --gpu metal --checkpoint-every-step --out dist/review/early
+node scripts/play/campaign-driver.mjs --from dist/review/kestrel-table/1366-handover.json --weather-run --chapters 2 --gpu metal --checkpoint-every-step --out dist/review/desk
+node scripts/play/night-sort.mjs --build /tmp/rook-copy-build --from dist/review/early/checkpoints/chapter-02-step-02.json --out dist/review/post
+```
+
+The two normal flights end at the invitation. The third command checks mouse and emulated touch on a compiled build. It reloads the buoy checkpoint, hails Ira and sends the reading, then stages the observer’s position to inspect the landing. The tender still has to fly the approach. Treat those frames as staged visual checks. Use the normal flights for travel and timing.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)
