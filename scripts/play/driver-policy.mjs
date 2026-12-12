@@ -38,14 +38,17 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   // Mission allies that turn hostile (stray fire) are not targets: a pilot knows his own wing.
-  const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy');
+  // The marked survey pilot resists the order to stop. Ward can disable
+  // the ship while we follow, even when we never fire on the civilian.
+  const resisting = c=>['order','disable'].includes(s.m?.customs)&&c.id===f.objective&&c.kind==='traffic';
+  const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy'&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
   const alliedContacts = st.turnedContacts ??= new Set();
   const contactKey = c => [s.p.chapter, s.p.system, c.id, c.name].join('/');
   for (const c of turned) alliedContacts.add(contactKey(c));
-  const hostiles = s.contacts.filter(c => c.hostile && !alliedContacts.has(contactKey(c))), nearest = hostiles[0];
+  const hostiles = s.contacts.filter(c => c.hostile && !resisting(c) && !alliedContacts.has(contactKey(c))), nearest = hostiles[0];
   let fighting = nearest && (nearest.d < 900 || nearest.mission && nearest.d < 1500 || f.lastHitAgo < 5 && nearest.d < 1900 || st.combat && nearest.d < 2600);
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
@@ -100,7 +103,8 @@ async function fight(ctx, s, hostiles) {
   const order = s.m?.kind==='assault' && ctx.opt['depot-priority'];
   const battery = c => c && /^(West|East) battery$/.test(c.name);
   const fighter = c => c && /^(Rogue scout|Depot guard|Depot relief|Depot reserve) /.test(c.name);
-  const pilotTarget = order==='platforms' && battery(marked) ? marked :
+  const pilotTarget = s.m?.customs==='defend'&&marked&&/is hitting the/.test(s.dom.objective)?marked:
+    order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
   if(pilotTarget&&pilotTarget!==focus){
     await input.hold([],f.keys);
@@ -176,6 +180,14 @@ async function navigate(ctx, s) {
   const contact = s.contacts.find(c => c.id === id);
   if (f.focus !== id) { if (every(st, 'lastN', 1200)) await input.tap('KeyN', 'select mission objective'); return; }
   if (!contact) return;
+  if(s.m?.customs==='inspect'&&contact.kind==='traffic'&&contact.mission&&contact.d<=700){
+    if(every(st,'scanBond',1500)){
+      say('scan cargo', contact.name, Math.round(contact.d)+' m');
+      ledger.event(s,'scan',contact.name+' at '+Math.round(contact.d)+' m');
+      await input.tap('KeyO','read bonded manifest');
+    }
+    return;
+  }
   let desired = 'goto';
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (!s.m || s.m.kind === 'dock' || f.objective == null)) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
@@ -274,6 +286,9 @@ export async function dockedPolicy(ctx, s) {
   const tried = b => st.pageTries[b.action] || 0;
   let choice = null, why = '';
   if (s.mode === 'home' || s.page === 'home' || s.page === 'campaigns') { choice = find('slot:classic') || find('campaigns'); why = 'start or continue the story campaign'; }
+  else if(find('ashby:faces')&&find('ashby:windows')){
+    choice=find('ashby:'+ctx.opt['ashby-question']);why='ask Lonner about the shuttle';
+  }
   else if (s.page === 'pause') { choice = find('back'); why = 'resume'; }
   else {
     if (find('launch') && /cancel launch/i.test(find('launch').label)) return; // holding for traffic

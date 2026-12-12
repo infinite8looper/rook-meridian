@@ -243,6 +243,17 @@ function npcOpponent(e){
  }
  if(reachWingAtStation()&&p.mission.customs.engaged){
  if(e.watchRaider&&(e.passSlot===2||e.passSlot===3))return world.find(q=>q.caseWing&&!q.dead);
- if(e.caseWing&&p.mission.customs.phase==='defend')return world.filter(q=>q.watchRaider&&!q.dead).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
- }if(e.arrestRole?.startsWith('wing')&&p.mission?.arrest?.phase==='contact'&&arrestJob()?.variant===1)return arrestShip('subject');if(e.bellRole)return bellOpponent(e);if(e.expeditionRole)return expeditionVictim(e);if(e.outlawRole)return outlawVictim(e);if(e.escapeRole)return escapeVictim(e);if(step()?.stationDefense&&(e.returnRole||e.defenseRole))return defenseState().phase==='battle'?defenseVictim(e):null;if(e.returnRole)return returnOpponent(e);if(e.passageRole)return passageOpponent(e);if(e.custodyAlly)return custodyOpponent(e);if(e.huntNavy)return huntSupportTarget(e);if(e.caseWing&&step()?.kind==='hunt'&&p.mission.hunt?.phase!=='duel')return huntSupportTarget(e);if(e.caseWing)return nearest(world.filter(q=>q.mission&&q.kind==='enemy'&&!q.dead&&dist(e.pos,q.pos)<700));if(e.patrolRole)return patrolOpponent(e);if(e.isarAlly)return world.find(q=>q.isarFoe&&!q.dead&&dist(e.pos,q.pos)<900);if(e.searchWing)return nearest(world.filter(q=>q.depotSlot>=2&&!q.scout&&!q.dead&&dist(e.pos,q.pos)<850));if(e.mission&&e.kind==='enemy')return null;if(!isFriendly(e))return null;return world.filter(t=>t!==e&&isHostile(t)&&dist(t.pos,e.pos)<800&&factionAccord(e.faction,t.faction)<=0).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||null}
+ if(e.caseWing&&p.mission.customs.phase==='defend')return reachDefenseTarget(e);
+ }if(e.arrestRole?.startsWith('wing')&&p.mission?.arrest?.phase==='contact'&&arrestJob()?.variant===1)return arrestShip('subject');if(e.bellRole)return bellOpponent(e);if(e.expeditionRole)return expeditionVictim(e);if(e.outlawRole)return outlawVictim(e);if(e.escapeRole)return escapeVictim(e);if(step()?.stationDefense&&(e.returnRole||e.defenseRole))return defenseState().phase==='battle'?defenseVictim(e):null;if(e.returnRole)return returnOpponent(e);if(e.passageRole)return passageOpponent(e);if(e.custodyAlly)return custodyOpponent(e);if(e.huntNavy)return huntSupportTarget(e);if(e.caseWing&&step()?.kind==='hunt'&&p.mission.hunt?.phase!=='duel')return huntSupportTarget(e);if(e.caseWing)return nearest(world.filter(q=>q.mission&&q.kind==='enemy'&&!q.dead&&dist(e.pos,q.pos)<700));if(e.patrolRole)return patrolOpponent(e);if(e.isarAlly)return world.find(q=>q.isarFoe&&!q.dead&&dist(e.pos,q.pos)<900);if(e.searchWing)return nearest(world.filter(q=>q.depotSlot>=2&&!q.scout&&!q.dead&&dist(e.pos,q.pos)<850));if(e.mission&&e.kind==='enemy')return null;if(!isFriendly(e))return null;
+ // A busy orbit can hold hundreds of distant contacts. Check distance
+ // before resolving faction and mission state for each nearby candidate.
+ let closest=null,best=800*800;
+ const from=e.pos;
+ for(const t of world){
+  if(t===e)continue;
+  const x=t.pos[0]-from[0],y=t.pos[1]-from[1],z=t.pos[2]-from[2],d=x*x+y*y+z*z;
+  if(d<best&&isHostile(t)&&factionAccord(e.faction,t.faction)<=0){closest=t;best=d}
+ }
+ return closest;
+}
 function prepareNpc(e){if(e.health==null){e.health=e.maxHealth=70;e.shield=30}e.t0=e.t0||0;e.slow=e.slow||0;e.fire=e.fire??1;e.pitch=e.pitch||0}

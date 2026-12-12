@@ -25,6 +25,18 @@ function reachWingAtStation(){
   const s=p.mission?.customs;
   return reachPatrol()&&s?.prepared&&['relief','defend','report'].includes(s.phase);
 }
+// The chart room is running out of air. Assign the pair striking the
+// pressure sections first, then let each pilot cover the nearest threat.
+function reachDefenseTarget(wing=null){
+ const alive=world.filter(e=>e.watchRaider&&!e.dead);
+ const strike=alive.filter(e=>e.stationStriker);
+ if(!wing)return nearest(strike.length?strike:alive);
+ if(strike.length){
+  const pilot=strike.find(e=>e.id===focusId)||strike.find(e=>e.id===objectiveId);
+  return strike.find(e=>e!==pilot)||strike[0];
+ }
+ return alive.sort((a,b)=>dist(wing.pos,a.pos)-dist(wing.pos,b.pos))[0];
+}
 function reachConvoyBerth(role){
   if(role==='freight0')return trackerFix();
   if(role==='freight1')return watchSurveyPoint(-28904,48313);
@@ -71,7 +83,7 @@ function buildReachRaid(){
       health:hull.hull*difficulty,maxHealth:hull.hull*difficulty,shield:hull.shield*difficulty,gunIndex:0,gunSlots:i<2?3:2,turretSlots:0,fitClass:2
     });
   }
-  return nearest(world.filter(e=>e.watchRaider&&!e.dead))||port;
+  return reachDefenseTarget()||port;
 }
 function holdReachPerimeter(e,dt){
   const s=p.mission?.customs;
@@ -105,7 +117,7 @@ function updateReachRelief(s){
       const entry=nearest(relays);s.rejoin=gridKey(entry);focusWatch(entry);
     }
     if(range>4000)return true;
-    setWatchPhase('defend');focusWatch(nearest(world.filter(e=>e.watchRaider&&!e.dead))||port);
+    setWatchPhase('defend');focusWatch(reachDefenseTarget()||port);
     watchTransmission(s,'inbound');save();return true;
   }
   if(s.phase==='defend'){

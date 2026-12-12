@@ -143,6 +143,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .port-news aside{border-left:2px solid #74b9ba;padding-left:16px;margin:24px 0}
 .port-news aside b{color:#9fd6d6}
 .port-news aside p{margin-top:5px}
+.fenn-claim .actions,.fenn-counter .actions{flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:690px){
+ .port-news article:has(.fenn-claim){padding:12px}
+ .port-news .fenn-claim{padding-left:10px;font-size:15px;line-height:1.35}
+ .port-news .fenn-claim p{margin:7px 0}
+ .fenn-claim .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+ .fenn-claim .actions button{white-space:normal;font-size:14px;padding:5px 3px}
+}
+.fenn-claim button[aria-pressed=true]{background:#174343;border-color:#78ccc4}
+.fenn-claim [role=status]{color:#f3c589}
 @media(max-width:690px){.port-news{grid-template-columns:1fr}.port-news nav{display:flex;max-width:100%;overflow-x:auto}.port-news nav button{min-width:min(68vw,245px);flex:0 0 64%;border-right:1px solid var(--edge)}}
 
 #backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}

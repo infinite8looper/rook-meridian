@@ -1,0 +1,110 @@
+'use strict';
+
+// Preserve the record only once the stop ends. A failed interception can be
+// retried and should leave neither a claim nor telemetry from the lost ship.
+function recordFennRelease(s,ship){
+ if(!ship?.driveOut||p.fennStop)return;
+ p.fennStop={
+  reader:s.wardScan?'Ward':s.scans.includes('survey')?'Rook':null,
+  held:Math.floor(s.time),pieces:ship.cargo?.Artifacts,
+  hull:Math.ceil(100*ship.health/ship.maxHealth),camera:!!surveyedRedMesa()
+ };
+}
+function fennClaimAvailable(){
+ return p.slot==='classic'&&p.chapter>=2&&(p.fennTestimony||p.log.some(line=>line.includes('Detention record · Merrit Fenn')));
+}
+function fennAtCounter(){
+ return p.system==='Colorado'&&p.port==='Pueblo Station';
+}
+function fennRecord(){
+ const stop=p.fennStop;
+ // A pilot imported from before the recorder has the signed testimony.
+ // Never manufacture a timestamp, condition or scanner attribution for it.
+ if(!stop)return 'Signed testimony · Fenn held a carriage license. His drive was offline when the patrol released him.';
+ const manifest=stop.reader?stop.reader+' read the cargo bond. ':'';
+ const count=stop.pieces==null?'':stop.pieces+' licensed pieces. ';
+ return manifest+count+'At release · '+stop.held+' s since surrender · hull '+stop.hull+'% · drive offline · recovery requested.';
+}
+function fennLog(){
+ if(!fennClaimAvailable())return '';
+ const s=p.fennClaim;
+ const line=!s?.sent?'Open the survey pilot’s claim in Station news. I owe Fenn a copy of the stop.':
+  !s.met?'I sent the correction. His daughter has the yard ledger at the Verdant Reach bar.':
+  !s.decision?'The ledger has a blank space for a witness. Meet Nell at the Verdant Reach bar.':
+  s.decision==='print'?'Nell and I put the yard figures in the Commercial. We kept the family seal out of it.':
+  'Nell took my signed copy to the adjuster. The yard ledger stayed in her hands.';
+ return '<details class="section"><summary>Red Mesa · The missing tow</summary><p>'+esc(fennRecord())+'</p><p>'+esc(line)+'</p></details>';
+}
+function fennClaimBody(){
+ if(!fennClaimAvailable())return '';
+ const s=p.fennClaim;
+ if(s?.decision)return '<p>Signed correction received · Carbon copy in the pilot log.</p>';
+ if(s?.sent)return '<aside><b>Signed correction received</b><p>“They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.” · Nell Fenn</p></aside>';
+ if(!s)return button('Compare the release docket','fenn:open','act');
+ const camera=p.fennStop?.camera;
+ const proof=(key,title,selected)=>'<button type="button" class="act" aria-pressed="'+!!selected+'" data-action="fenn:'+key+'">'+(selected?'✓ ':'＋ ')+esc(title)+'</button>';
+ return '<aside class="fenn-claim"><b>From Nell Fenn · Accounts</b>'+
+  '<p>“We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.”</p>'+
+  '<p><b>Docket</b> · M. Fenn · Left under own power</p>'+
+  '<p><b>My flight record</b> · '+esc(fennRecord())+'</p>'+
+  '<div class="actions">'+proof('bond','Carrier license',s.bond)+proof('drive','Drive at release',s.drive)+
+  (camera?proof('seal','Seal photo',s.seal):'')+proof('pod','Prisoner transfer',s.pod)+'</div>'+
+  (s.error?'<p role="status">'+esc(s.error)+'</p>':'')+
+  button('Sign and send to Nell','fenn:send','act')+'</aside>';
+}
+function fennCounter(tab){
+ if(!fennClaimAvailable()||p.fennClaim?.kept)return '';
+ const s=p.fennClaim;
+ if(p.system===homeSys&&p.port==='Battleship Platte'&&!s?.met&&tab==='concourse')
+  return '<article class="leftcard section"><h2>Nell Fenn · Accounts</h2>'+
+   (s?.sent?'<p>She’s asked me to meet her at the Verdant Reach bar in Red Mesa.</p>':
+    '<p>The Commercial has a story about a drive repair. I know the name on the bill.</p>'+button('Read Fenn’s claim','fenn:story','act'))+'</article>';
+ if(!s?.sent||!fennAtCounter())return '';
+ let body;
+ if(tab==='concourse')body=button('Find Nell at the bar','dock:bar','act');
+ else if(!s.met)body='<p>A woman has drawn a row of tiny houses up the margin of a ledger. She’s using the roof of the last one to point at a figure.</p>'+
+  '<p>“You’re Rook. Dad said he’d know your voice in his sleep. I thought he’d come in with me, but he got as far as the door.”</p>'+
+  button('Give her my seat and look at the figures','fenn:meet','act');
+ else if(!s.decision)body='<p>“That’s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.”</p>'+
+  '<p>“I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They’ll print your name with mine. Dad says it’s your call.”</p>'+
+  '<div class="actions">'+button('Sign the private appeal','fenn:appeal','act')+button('Put our names to the figures','fenn:print','act')+'</div>';
+ else body='<p>'+esc(s.decision==='print'?
+  'Nell folds the slip into a paper house. “That’s my name in the evening edition. Dad bought six. He’s out there trying to sell one back to the editor.”':
+  'The adjuster stamps the third slip. Nell goes out to the corridor. A minute later a man leans round the door. “Thank you for putting the time down,” he says.')+'</p>'+
+  button('Keep the carbon copy','fenn:keep','act');
+ return '<article class="leftcard section fenn-counter"><span class="eyebrow">Verdant Reach · Nell Fenn</span><h2>The missing tow</h2>'+body+'</article>';
+}
+function fennClaimAction(action){
+ if(mode!=='station'||!fennClaimAvailable())return;
+ const s=p.fennClaim;
+ if(action==='story'&&lastPortTab==='concourse'&&p.system===homeSys&&p.port==='Battleship Platte'){
+  currentReport='fenn';stationPage('news');return;
+ }
+ if(lastPortTab==='news'&&currentReport==='fenn'&&!s?.sent){
+  if(action==='open'&&!s)p.fennClaim={};
+  else if(!s)return;
+  else if(['bond','drive','pod','seal'].includes(action)){
+   if(action==='seal'&&!p.fennStop?.camera)return;
+   s[action]=!s[action];delete s.error;
+  }else if(action==='send'){
+   if(s.pod||s.seal)s.error=s.pod?'That was a different pilot. Leave his transfer out.':'The picture belongs to the family. The license identifies the ship.';
+   else if(!s.bond||!s.drive)s.error='Nell needs both the carrier’s identity and the condition of the drive.';
+   else{
+    p.fennClaim={sent:true};
+    log('Merrit Fenn · Sent the corrected release record. Meet Nell at the Verdant Reach bar in Red Mesa.');
+   }
+  }else return;
+ }else if(lastPortTab==='bar'&&fennAtCounter()&&s?.sent&&!s.kept){
+  if(action==='meet'&&!s.met)s.met=true;
+  else if(s.met&&!s.decision&&['appeal','print'].includes(action)){
+   s.decision=action;
+   log(action==='print'?'Red Mesa Commercial · Nell and I signed the yard figures.':'Verdant Reach · The adjuster accepted Fenn’s tow slip.');
+  }else if(action==='keep'&&s.decision)s.kept=true;
+  else return;
+ }else return;
+ save();refreshStation();
+ if(['open','send','meet','appeal','print'].includes(action)){
+  const card=lastPortTab==='news'?'.port-news article aside':'.fenn-counter';
+  ui.querySelector(card)?.scrollIntoView?.({block:'center'});
+ }
+}

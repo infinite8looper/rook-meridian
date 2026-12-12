@@ -104,10 +104,24 @@ function ashbyDepartureTarget(){
  if(s.leg>=2)return laneRoutePort('gate:Colorado');
  return gridRing(s.rejoin)||ashbyLaneRing(s.leg);
 }
+// Clip lengths in seconds also pace the text when speech is disabled.
+const departureSeconds={lead:8.48,apron:7.12,debt:7.2,money:3.76,faces:7.84,windows:7.84,paper:10,
+ first:6.8,manifest:5.28,reply:8,switch:8.16,watch:8.88,challenge:6.56,request:7.84,granted:5.04,proceed:5.84};
+let departureBank;
 function departureCall(key){
  const s=outboundAshby()?.outbound;if(!s||s.calls[key])return;
- s.calls[key]=true;const [speaker,line]=ashbyDepartureCalls[key];say(line,speaker,1);
+ s.calls[key]=true;
+ const channel=s.channel??={calls:[],heard:[]};
+ // If Rook is still telling Ward about the stairs, give the junction
+ // instruction before starting the separate question about freight IDs.
+ const manifest=channel.calls.indexOf('manifest');
+ if(key==='switch'&&manifest>0){channel.calls.splice(manifest,0,key);return}
+ queueFlightOrders(channel,key);
 }
+function playDepartureCalls(s){
+ if(s.channel)playFlightOrders(s.channel,departureBank??={...ashbyDepartureCalls,...ashbyGateRadio},departureSeconds);
+}
+function departurePending(s){return !!s?.channel?.calls.length}
 function exitAshbyLane(entry){
  const m=outboundAshby(),s=m?.outbound;
  if(!s||s.leg>=2||!s.boarded||entry.laneRoute!==juniperRoutes[s.leg]||dist(flight.pos,ashbyLaneRing(s.leg,true).pos)>280)return false;
@@ -141,11 +155,13 @@ function moveDepartureWing(ward,dt){
 function updateAshbyDeparture(dt){
  const m=outboundAshby();if(!m)return false;
  const s=m.outbound,goal=ashbyDepartureTarget();
- if(s.leg>=2)return false;
+ if(s.leg>=2){playDepartureCalls(s);return false}
  s.age=(s.age||0)+dt;
- if(s.leg===0&&s.met&&!s.boarded){
+ if(s.leg===0&&s.met){
+  // A pilot can reach the lane in 18 seconds. Finish this exchange before
+  // starting the next one even if the ring captures the ship mid-sentence.
   for(const [at,key] of [[8,'apron'],[15,'debt'],[25,'money'],[31,p.ashbyQuestion==='windows'?'windows':'faces'],[42,'paper']]){
-   if(s.age>=at&&!s.calls[key]){departureCall(key);break}
+   if(s.age>=at||s.boarded||transit?.lane)departureCall(key);
   }
  }
  if(s.age>=55&&departureCameraActive())leaveFlightBroadcast();
@@ -161,7 +177,8 @@ function updateAshbyDeparture(dt){
   if(!s.leg&&s.rideTime>=2)departureCall('manifest');
   if(!s.leg&&s.rideTime>=9)departureCall('reply');
   if(s.leg&&s.rideTime>=3)departureCall('watch');
- }else if(!s.leg&&s.met&&(s.age>=55||s.manualCamera)&&dist(flight.pos,goal.pos)<900)departureCall('first');
+ }else if(!s.leg&&s.met&&(s.age>=55||s.manualCamera)&&dist(flight.pos,goal.pos)<900&&!departurePending(s))departureCall('first');
+ playDepartureCalls(s);
  return true;
 }
 function markNextJuniperRing(t,leg){
@@ -177,7 +194,12 @@ function markNextJuniperRing(t,leg){
 }
 function ashbyDepartureHud(){
  const m=outboundAshby();if(!m)return null;
- const s=m.outbound;if(s.leg===2)return ['Approach the Red Mesa jump gate.',m.gateCleared?'Both ships cleared · dock with the gate':'Listen for the Vigilant’s identification check.'];
+ const s=m.outbound;
+ if(s.leg===2){
+  const live=departurePending(s);
+  if(flight.gateQueued&&live)return ['Hold for the Vigilant’s clearance.','Jump queued · Ward will signal when both ships can cross.'];
+  return ['Approach the Red Mesa jump gate.',m.gateCleared&&!live?'Both ships cleared · dock with the gate':'Listen for the Vigilant’s identification check.'];
+ }
  if(transit?.lane&&s.boarded){
   const ring=obj(),end=ashbyLaneRing(s.leg,true),km=(dist(flight.pos,end.pos)/1000).toFixed(1);
   return [s.leg?'Ride the Red Mesa lane.':'Ride the Juniper lane.',km+' km to release · '+(ring?.throughRelay?'next relay':'exit ring')];

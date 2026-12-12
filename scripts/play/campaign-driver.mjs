@@ -6,7 +6,7 @@
  *   node scripts/play/campaign-driver.mjs --out <dir> [--chapters 1-3] [--from save.json]
  *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
- *        [--weather-run] [--send-forecast] [--audit] [--probe-gpu]
+ *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -37,6 +37,8 @@ const { values: opt } = parseArgs({ options: {
   port: { type: 'string', default: '8131' },
   chapters: { type: 'string', default: '1-13' },
   from: { type: 'string' },
+  'until-ashby-watch': { type:'boolean',default:false },
+  'ashby-question': { type:'string',default:'faces' },
   'depot-priority': { type: 'string',default:'opportunity' },
   gpu: { type: 'string', default: 'auto' },
   viewport: { type: 'string', default: '1440x900' },
@@ -50,6 +52,7 @@ const { values: opt } = parseArgs({ options: {
   'probe-gpu': { type: 'boolean', default: false },
   chrome: { type: 'string', default: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
 } });
+if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-question accepts faces or windows');
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
 const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
@@ -74,7 +77,7 @@ const READS = Object.freeze({
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.maxHull=maxHull();o.maxShield=maxShield();
-     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
+     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
      const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
@@ -348,6 +351,14 @@ async function main() {
       if (lastStepKey !== null) { shot('step-change', s); if (opt['checkpoint-every-step'] && s.m) await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-step-' + String(s.m.step).padStart(2, '0')); }
       say('STEP', stepKey, s.m ? s.m.kind + ' · ' + s.m.text : '(no mission)', '· mode', s.mode); lastStepKey = stepKey; ctx.state.stepSince = Date.now();
     }
+    if(opt['checkpoint-every-step']&&chapter===2&&s.m?.source==='story'&&['relief','defend'].includes(s.m.customs)){
+      // Keep the first earned approach even if the player later has to retry.
+      const name='chapter-02-'+s.m.customs;
+      if(!checkpointed.has(name)&&await checkpoint(name))checkpointed.add(name);
+    }
+    if(opt['until-ashby-watch']&&chapter===2&&s.m?.source==='story'&&s.m?.customs==='post'&&s.mode==='flight'){
+      stopReason='Arrived at the Red Mesa watch';await shot('watch',s);break;
+    }
     if (opt['weather-run'] && s.mode==='station' && s.p?.report && s.p.invited && s.p.rank>=3 && !s.m) {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
@@ -359,7 +370,7 @@ async function main() {
 
     // Stall watch: mission position, page, or anything measurable must move.
     const objective = s.contacts && s.f ? s.contacts.find(c => c.id === (s.f.objective ?? s.f.route)) : null;
-    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
+    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.m?.customs, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
     const caption = s.radio || s.cine || s.dialogue; let moved = signature !== progress.signature;
     if (caption && !progress.seenCaptions.has(caption.line)) { progress.seenCaptions.add(caption.line); moved = true; }
     if (objective && objective.d < progress.bestDistance - 60) { progress.bestDistance = objective.d; moved = true; }

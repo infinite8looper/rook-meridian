@@ -400,7 +400,11 @@ function hitWatchPort(e,damage,source,explosive,point){
 function watchRaiderLost(e){
   const s=p.mission?.customs;if(!s||!e.watchRaider)return false;
   s.lost.push(e.watchRole);delete s.ships[e.watchRole];
-  if(e.id===objectiveId)focusWatch(nearest(world.filter(q=>q.watchRaider&&!q.dead))||watchPort());
+  if(e.id===objectiveId){
+    const next=reachWingAtStation()?reachDefenseTarget():nearest(world.filter(q=>q.watchRaider&&!q.dead));
+    objectiveId=(next||watchPort()).id;
+    if(focusId===e.id||!target())focusId=objectiveId;
+  }
   save();return true;
 }
 function updateCustoms(dt){
@@ -436,6 +440,7 @@ function updateCustoms(dt){
       const key=calls[s.line++][1];customsCall(key);
       if(key==='identity')watchShip('survey').name='Merrit Fenn · survey pilot';
       if(s.line===calls.length){
+        recordFennRelease(s,watchShip('survey'));
         p.fennTestimony=true;log('Detention record · Merrit Fenn, licensed survey carrier. Ashby identified at Verdant Reach.');
         for(const e of world.filter(q=>q.watchRole&&!q.dead)){
           e.mission=false;e.routeDestination=watchPort().id;delete e.watchRole;
@@ -475,6 +480,9 @@ function customsOrders(){
     }
     if(s.phase==='defend'){
       const count=world.filter(e=>e.watchRaider&&!e.dead).length;
+      const marked=obj();
+      if(marked?.stationStriker)return ['Defend Verdant Reach · '+Math.ceil(s.hull/360*100)+'% life support',
+        marked.name+' is hitting the '+(marked.passSlot===0?'aerial':'compressor')+' · '+count+' hostiles'];
       return ['Defend Verdant Reach.',count+' hostile contact'+(count===1?'':'s')+' · life support '+Math.ceil(s.hull/360*100)+'%'];
     }
   }

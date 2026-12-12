@@ -152,10 +152,11 @@ function updateAshbyGate(dt){
    const s=m.outbound;
    if(m.gateWait==null){m.gateWait=0;departureCall('challenge')}
    m.gateWait=Math.min(28,m.gateWait+dt);
-   if(m.gateWait>=7&&!s.request){s.request=true;say(ashbyGateRadio.request[1],'Ward',1)}
-   if(m.gateWait>=15&&!m.gateCleared){m.gateCleared=true;say(ashbyGateRadio.granted[1],'Lane control',1)}
+   if(m.gateWait>=7&&!s.request){s.request=true;departureCall('request')}
+   if(m.gateWait>=15&&!m.gateCleared){m.gateCleared=true;departureCall('granted')}
    if(m.gateWait>=23)departureCall('proceed');
-   if(flight.gateQueued&&m.gateWait>=28&&dist(flight.pos,gate.pos)<=fieldRange(gate)){flight.gateQueued=false;transitStart(gate)}
+   playDepartureCalls(s);
+   if(flight.gateQueued&&m.gateWait>=28&&!departurePending(s)&&dist(flight.pos,gate.pos)<=fieldRange(gate)){flight.gateQueued=false;transitStart(gate)}
    return;
   }
   if(m.gateWait==null){m.gateWait=0;say(ashbyGateRadio.request[1],ashbyGateRadio.request[0]);save()}
@@ -174,7 +175,7 @@ function holdAtAshbyGate(e){
   if(outboundAshby()&&p.mission.outbound.leg<2){
    flight.auto=null;flight.gateQueued=false;notify('Vigilant control · follow the marked patrol lane');return true;
   }
-  if(step().custodyCrossing?custodyState().gateTime>=28:p.mission.gateWait>=(outboundAshby()?28:15))return false;
+  if(step().custodyCrossing?custodyState().gateTime>=28:p.mission.gateWait>=(outboundAshby()?28:15)&&!departurePending(outboundAshby()?.outbound))return false;
   flight.gateQueued=true;flight.auto=null;flight.cruise=false;flight.throttle=0;
   flight.charge=0;flight.engineKill=false;flight.boost=false;
   notify(step().custodyCrossing?'Hold for prisoner beacon clearance':'Hold for the customs key check');return true;
@@ -232,7 +233,11 @@ function retryAshbyContact(e){
   const departure=outboundAshby()?.outbound;
   if(!e.caseWing&&!(e.gateWatch&&departure))return false;
   if(departure){
-    delete departure.request;delete departure.calls.challenge;delete departure.calls.proceed;
+    delete departure.request;
+    for(const key of ['challenge','request','granted','proceed'])delete departure.calls[key];
+    if(departure.channel){
+      for(const list of ['calls','heard'])departure.channel[list]=departure.channel[list].filter(key=>departure.calls[key]);
+    }
     if(e.gateWatch){delete departure.watch;placedVigilant()}
     if(e.caseWing){delete departure.wardLane;delete departure.following;departure.sailed=departure.leg-1}
   }

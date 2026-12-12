@@ -1,46 +1,14 @@
 // Replay an earned buoy checkpoint with real taps. Stage only the observer
 // after checking the receiver. The tender follows its own clock and berth.
 import {parseArgs} from 'node:util';
-import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import {startChrome,startServer,Tab} from '../menu-walk/browser.mjs';
+import {reviewControls} from './control-review.mjs';
 
 const {values:{build,out,from}}=parseArgs({options:{from:{type:'string'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/night-sort'}}});
 const pilot=from&&JSON.parse(await readFile(from,'utf8')).pilot;
 assert.ok(pilot?.slot==='classic'&&pilot?.mission?.fieldSurvey?.readings.source&&pilot.mission.fieldSurvey.post&&!pilot.hearthPost,'Use an unsent Hearth weather archive from the buoy');
-await mkdir(out,{recursive:true});
-const server=await startServer(path.resolve(build),35996);
-let chrome;
-try{
- chrome=await startChrome(server.port+1,process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
- for(const [width,height] of [[1366,768],[390,844]]){
-  const tab=await Tab.open(chrome.endpoint,30000),ev=s=>tab.evaluate(s);
-  await tab.send('Page.enable');
-  await tab.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width===390});
-  if(width===390)await tab.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
-  const home=async()=>tab.waitFor("document.readyState==='complete'&&typeof mode!=='undefined'&&mode==='home'",20000);
-  await tab.send('Page.navigate',{url:server.url});await home();
-  const click=async key=>{
-   const point=await ev(`(async()=>{
-    const button=[...document.querySelectorAll('[data-action="${key}"]')].find(b=>b.getClientRects().length);if(!button||button.disabled)return;
-    button.scrollIntoView({block:'center',behavior:'instant'});
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-    if(button.contains(document.elementFromPoint(x,y)))return [x,y];
-   })()`);
-   assert.ok(point,width+' '+key);
-   const [x,y]=point;
-   if(width===390){
-    await tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    await tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   }else await tab.clickAt(x,y);
-  };
-  const shot=async name=>{
-   await ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
-   const frame=await tab.send('Page.captureScreenshot',{format:'png'});
-   await writeFile(path.join(out,width+'-'+name+'.png'),Buffer.from(frame.data,'base64'));
-  };
+await reviewControls({build,out,port:35996},async({width,tab,ev,click,shot})=>{
   await ev(`localStorage.setItem(slotKey('classic'),${JSON.stringify(JSON.stringify(pilot))})`);
   await click('campaigns');await click('slot:classic');
   await tab.waitFor("mode==='flight'&&!!hearthPacket()",12000);
@@ -75,7 +43,5 @@ try{
   assert.ok(await ev("step().fieldHandoff&&p.credits==="+pilot.credits));
   await observe([43,11,115],0);await shot('rim');
   await observe([-51,16,-116],0);await shot('reverse');
-  await tab.close();
   console.log(width,'landed with archive still unpaid');
- }
-}finally{await chrome?.close();await server.close()}
+});

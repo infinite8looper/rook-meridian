@@ -11,9 +11,8 @@ const portReports=[
     body:['Two lamps hang over the freight entrance. The second one used to come on only when the night foreman remembered. Now a jumper runs between the switches.',
       'Iona, who rode with the last convoy, fitted it herself. Asked what the lamp was for, she pointed down the apron. From the deck of a ship waiting in the dark, one light could be anywhere. Two meant you were home.']},
   {id:'fenn',chapter:2,desk:'Red Mesa Commercial',place:'Outer lane customs',title:'Survey pilot files a claim for a drive',
-    body:['Merrit Fenn has submitted a repair bill for the drive of his gray survey fighter. The customs docket confirms that he carried twenty licensed excavation pieces. It gives the time his ship stopped and the time he was released. There is no space on the form for the hours between.',
-      'Fenn wants the docket amended before his insurer sees it. His daughter handles the invoices. He says she should be able to read the official account and recognize what happened to her father.'],
-    note:'Rook’s custody log pairs Fenn’s repair claim with the beacon number of the pilot actually brought aboard.'},
+    body:['Merrit Fenn has submitted a repair bill for the drive of his gray survey fighter. The customs docket confirms that he carried twenty licensed excavation pieces. It gives the time his ship stopped and the time he was released. The carbon copy says he left under his own power.',
+      'Fenn wants the docket amended before his insurer sees it. His daughter handles the invoices. He says she should be able to read the official account and recognize what happened to her father.']},
   {id:'slate',chapter:2,desk:'Meridian Wire',place:'Slate Reach Command',title:'Navy acknowledges receiving a live prisoner',
     body:['The medical watch at Slate Reach Command has confirmed that a prisoner arrived in a sealed rescue pod. The duty officer released the receiving time and withheld the name of the hospital compartment. The seal was intact.',
       'Four ships intercepted the transport near Juniper Reach. Port control records two patrol sections leaving their pads during the engagement. The Navy referred questions about the prisoner’s next hearing to the office that ordered the transfer.']},
@@ -29,7 +28,12 @@ const portReports=[
 ];
 let currentReport=null;
 function availablePortReports(){
-  const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports;
+  const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
+    id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',
+    body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
+      'Bookkeeper Nell Fenn and independent pilot Elias Rook supplied the totals. The yard is inviting other pilots to bring their carbon copies to the tug office.']
+  });
   if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
     id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
@@ -48,7 +52,7 @@ function reportNote(report){
     const lead=ashbyQuestions[p.ashbyQuestion];
     if(lead)return 'On the Hearth service stairs, you asked Lonner, “'+lead.ask+'” His answer was “'+lead.reply+'”';
   }
-  if(report.id==='fenn'&&!p.fennTestimony&&!p.log.some(line=>line.includes('Detention record · Merrit Fenn')))return '';
+  if(report.id==='fenn')return fennClaimAvailable()&&(!p.fennClaim||p.fennClaim.sent)?fennRecord():'';
   return report.note||'';
 }
 function portNewsBody(){
@@ -60,7 +64,7 @@ function portNewsBody(){
   return '<section class="port-news"><nav aria-label="News headlines">'+headlines+'</nav><article><header><div class="eyebrow">'+esc(selected.desk)+
     '</div><h2>'+esc(selected.title)+'</h2><div class="news-dateline">'+esc(selected.place)+'</div></header>'+
     selected.body.map(paragraph=>'<p>'+esc(paragraph)+'</p>').join('')+(note?'<aside><b>Your flight record</b><p>'+esc(note)+'</p></aside>':'')+
-    button(clipped?'Filed in pilot log':'File clipping in pilot log','clipnews:'+selected.id,'smallBtn','',clipped)+'</article></section>';
+    (selected.id==='fenn'?fennClaimBody():'')+button(clipped?'Filed in pilot log':'File clipping in pilot log','clipnews:'+selected.id,'smallBtn','',clipped)+'</article></section>';
 }
 function portNewsAction(action,id){
   if(mode!=='station'||lastPortTab!=='news')return;

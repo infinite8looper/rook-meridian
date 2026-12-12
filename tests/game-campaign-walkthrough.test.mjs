@@ -131,7 +131,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
-  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
+  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateRadio(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
   else if(stage.kind==='custody'){
    if(homeboundState()&&custodyState().phase==='inbound'){
     for(let i=0;i<360&&!homeboundState().spoken.includes('why');i++){updateRadio(1);updateCustodyEscort(1)}
