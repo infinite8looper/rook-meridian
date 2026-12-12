@@ -502,3 +502,18 @@ test('the Silver flight waits for a bearing and the two crews, crossing on F3 an
  ctx.state.lastNav=0;channel.inside=true;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3','F2']);
 });
+
+test('the Silver intercept pilot leaves the ore lift only with the relief crew and gives the helm back after the patrol',async()=>{
+ const {ctx,actions}=controls('silver-patrol');
+ ctx.ledger={event(){}};ctx.input.hold=()=>{};
+ const channel={phase:'approach'},c={kind:'station',name:'Cedar Spire',id:7,d:19000,r:60};
+ const s={f:{focus:7,objective:7},m:{kind:'expedition'},p:{channel},contacts:[c],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ channel.joined=true;await flightPolicy(ctx,s);
+ channel.phase='patrol';ctx.state.lastNav=0;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+ channel.phase='ridge';s.f.mouseFlight=true;await flightPolicy(ctx,s);
+ s.f.mouseFlight=false;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','Space','F2']);
+});

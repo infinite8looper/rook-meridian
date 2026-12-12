@@ -30,6 +30,18 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['silver-patrol']){
+    const r=s.p.channel;
+    if(!r?.joined)return input.hold([],f.keys);
+    if(r.phase==='patrol'){
+      const targets=s.contacts.filter(c=>c.hostile&&c.mission&&c.name.startsWith('Jade advance patrol'));
+      if(targets.length)return fight(ctx,s,targets);
+      return input.hold([],f.keys);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['silver-lift']){
     const r=s.p.channel;
     if(!r?.marked||r.waiting||r.inside)return input.hold([],f.keys);
