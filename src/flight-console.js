@@ -172,7 +172,7 @@ function updateFlightConsole(){
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
  if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
- if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,Object.keys(survey.readings)].join('/');
+ if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,surveyPost()?.cleared,surveyPost()?.arrived,surveyPost()?.lost,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){
   host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page,command);if(page==='Helm')updateTouchControls();

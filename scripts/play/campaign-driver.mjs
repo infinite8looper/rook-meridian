@@ -6,7 +6,7 @@
  *   node scripts/play/campaign-driver.mjs --out <dir> [--chapters 1-3] [--from save.json]
  *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
- *        [--audit] [--probe-gpu]
+ *        [--weather-run] [--send-forecast] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -42,6 +42,8 @@ const { values: opt } = parseArgs({ options: {
   viewport: { type: 'string', default: '1440x900' },
   'max-minutes': { type: 'string', default: '60' },
   'stall-minutes': { type: 'string', default: '6' },
+  'send-forecast': { type: 'boolean', default: false },
+  'weather-run': { type: 'boolean', default: false },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -70,9 +72,9 @@ const READS = Object.freeze({
    const o={now:performance.now(),frames:window.__drv?window.__drv.frames:0,mode,page,gameClock,simTime,hidden:document.hidden,focus:document.hasFocus()};
    const V3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
    try{if(p){
-     o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last};
+     o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.maxHull=maxHull();o.maxShield=maxShield();
-     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
+     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
      const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
@@ -82,7 +84,7 @@ const READS = Object.freeze({
        sequence:f.sequence?{kind:f.sequence.kind,t:f.sequence.t,duration:f.sequence.duration,port:f.sequence.port&&f.sequence.port.name}:null,
        keys:[...keys],mouse:{x:mouse.x,y:mouse.y,inside:mouse.inside,steer:mouse.steer,fire:mouse.fire},
        focus:t?t.id:null,objective:ob?ob.id:null,route:rt?rt.id:null,gunRange:g?g.range:600,gunSpeed:g?(g.projectileSpeed||600):600,lastHitAgo:simTime-f.lastHit,cruiseDisabled:p.cruiseDisabled||0};
-     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(d),r:e.r||0,hostile:!!isHostile(e),health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,faction:e.faction||null,
+     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(V3(contactFix(e),f.pos)),r:e.r||0,hostile:!!isHostile(e),health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,faction:e.faction||null,
        local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
@@ -99,9 +101,11 @@ const READS = Object.freeze({
      const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
      const ur=ui.getBoundingClientRect();o.ui={left:ur.left,top:ur.top,width:ur.width,height:ur.height,cls:ui.className};
      o.buttons=[...document.querySelectorAll('button[data-action],button[data-mode]')].filter(b=>b.offsetParent!==null).map(b=>{const r=rect(b);const hit=document.elementFromPoint(r.x,r.y);
-       return {action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
+       return {offer:b.dataset.action?.startsWith('job:')?b.closest('article')?.textContent:null,action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
          zone:b.closest('.actions')?'actions':b.closest('nav,.tabs,.viewhead,.hearth-top,.hudtop,.util')?'nav':b.closest('.panelFoot')?'foot':'body'}});
      const text=s=>{const e=document.querySelector(s);return e?[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' · '):null};
+     const panel=ui.querySelector('.panelmain');
+     if(panel)o.panel=rect(panel);
      o.dom={objective:text('#objectivebox'),toast:document.querySelector('#toast.show')?text('#toast'):null,h1:text('#ui h1'),eyebrow:text('#ui .eyebrow'),
        text:mode==='flight'?'':(ui.innerText||'').replace(/\\s+/g,' ').trim().slice(0,1500),tab:typeof lastPortTab==='string'?lastPortTab:null,backdrop:typeof storyBackdrop==='string'?storyBackdrop:null};
      const speakerNode=document.querySelector('#ui .hearth-dialogue .eyebrow, #ui .cinesub .eyebrow, #ui .dialogue .eyebrow, #ui .leftcard .eyebrow');
@@ -142,7 +146,7 @@ function audit(print) {
   if (print) {
     console.log('Runtime.evaluate expression classes (all read-only):');
     for (const [name, expression] of Object.entries(READS)) console.log('  READS.' + name + ' · ' + expression.length + ' chars · ' + expression.replace(/\s+/g, ' ').slice(0, 110) + '…');
-    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
+    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
     console.log('Page instrumentation before load (passive): frame counter on its own rAF chain; Audio and AudioContext constructor taps' + (opt.from ? '; --from save installed into localStorage' : ''));
     console.log('State-changing channel: Input.dispatchKeyEvent, Input.dispatchMouseEvent only (the `input` object).');
     console.log(problems.length ? 'AUDIT FAILED:\n  ' + problems.join('\n  ') : 'Audit passed.');
@@ -224,7 +228,7 @@ async function openGame(gpu, url, saveJson) {
     if (result.exceptionDetails) throw Error('read(' + name + ') threw: ' + (result.exceptionDetails.exception && result.exceptionDetails.exception.description || result.exceptionDetails.text));
     return result.result.value;
   }
-  const VK = { KeyN: 78, KeyR: 82, KeyT: 84, KeyE: 69, KeyJ: 74, KeyW: 87, KeyS: 83, KeyA: 65, KeyD: 68, KeyF: 70, KeyG: 71, KeyC: 67, KeyX: 88, KeyI: 73, KeyK: 75, KeyY: 89, KeyQ: 81, KeyB: 66, Space: 32, Tab: 9, Escape: 27, Enter: 13, F2: 113, F3: 114, F4: 115, F5: 116 };
+  const VK = { KeyO: 79, KeyN: 78, KeyR: 82, KeyT: 84, KeyE: 69, KeyJ: 74, KeyW: 87, KeyS: 83, KeyA: 65, KeyD: 68, KeyF: 70, KeyG: 71, KeyC: 67, KeyX: 88, KeyI: 73, KeyK: 75, KeyY: 89, KeyQ: 81, KeyB: 66, Space: 32, Tab: 9, Escape: 27, Enter: 13, F2: 113, F3: 114, F4: 115, F5: 116 };
   const held = new Set(), pointer = { x: W / 2, y: H / 2, buttons: 0 }, actions = [];
   const note = text => { actions.push(stamp() + ' ' + text); if (actions.length > 120) actions.shift(); };
   const keyEvent = (type, code) => cdp.send('Input.dispatchKeyEvent', { type, code, key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code === 'Space' ? ' ' : code, windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code] });
@@ -297,8 +301,12 @@ async function main() {
   if (opt.from) {
     const parsed = JSON.parse(fs.readFileSync(opt.from, 'utf8')), pilot = parsed.pilot || parsed;
     if (pilot.slot !== 'classic') throw Error('--from must be a story campaign pilot (slot classic)');
+    if(opt['weather-run']&&(pilot.ashbyInvited||pilot.hearthPost?.filed||!pilot.mission&&pilot.port!=='Manhattan'||pilot.chapter!==1||pilot.system!=='New York'||pilot.mission&&pilot.mission.def?.kind!=='Recon sweep'||!pilot.kestrelTable?.delivery))
+      throw Error('--weather-run requires a Kestrel handover or its in-progress weather survey');
     saveJson = JSON.stringify(pilot);
   }
+  if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
+  if(opt['weather-run']&&!saveJson)throw Error('Use --from with --weather-run');
   const game = await openGame(gpu, url, saveJson);
   const rendererName = await game.read('gpu');
   say('1-minute load average', os.loadavg()[0].toFixed(1), 'on', os.cpus().length, 'cores');
@@ -340,13 +348,18 @@ async function main() {
       if (lastStepKey !== null) { shot('step-change', s); if (opt['checkpoint-every-step'] && s.m) await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-step-' + String(s.m.step).padStart(2, '0')); }
       say('STEP', stepKey, s.m ? s.m.kind + ' · ' + s.m.text : '(no mission)', '· mode', s.mode); lastStepKey = stepKey; ctx.state.stepSince = Date.now();
     }
+    if (opt['weather-run'] && s.mode==='station' && s.p?.report && s.p.invited && s.p.rank>=3 && !s.m) {
+      if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
+      stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
+      await shot('weather-receipt',s);break;
+    }
     if (s.p && chapter > chapterTo && s.mode !== 'cine') { stopReason = 'chapters ' + opt.chapters + ' complete'; break; }
     if (Date.now() - started > maxMs) { stopReason = '--max-minutes ' + opt['max-minutes'] + ' reached'; break; }
     if (stopping) break;
 
     // Stall watch: mission position, page, or anything measurable must move.
     const objective = s.contacts && s.f ? s.contacts.find(c => c.id === (s.f.objective ?? s.f.route)) : null;
-    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
+    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
     const caption = s.radio || s.cine || s.dialogue; let moved = signature !== progress.signature;
     if (caption && !progress.seenCaptions.has(caption.line)) { progress.seenCaptions.add(caption.line); moved = true; }
     if (objective && objective.d < progress.bestDistance - 60) { progress.bestDistance = objective.d; moved = true; }

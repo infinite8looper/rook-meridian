@@ -65,6 +65,7 @@ function fieldSurveyLayout(m){
 
 function buildFieldSurvey(st){
  const m=p.mission,s=m.fieldSurvey??=fieldSurveyLayout(m);
+ waitForPost(m);
  const live=surveySamples[st.phase]||[],known=new Set([...Object.keys(s.readings),...live]);
  const contacts=[];
  for(const key of known){
@@ -153,7 +154,7 @@ function updateFieldSurvey(dt){
   if(st.phase==='bearings'){s.fix=surveyFix(s);log('Three-bearing intersection plotted in the navigation computer.')}
   progressStage();
  }
- notify(receipt,4500);
+ notify(key==='source'&&surveyPost()&&!surveyPost().lost?'Archive recovered · Nav → Field receiver to send the forecast ahead.':receipt,6000);
 }
 function recoverSurveyRecorder(e){
  const m=p.mission;
@@ -221,8 +222,11 @@ function surveyReceiverHTML(){
  }).join('');
  const action=p.system!==p.mission.system?consoleControl('Select route gate','KeyN'):st.phase==='isolate'?consoleControl('Release selected recorder','KeyE'):st.phase==='recover'?consoleControl('Tractor recorder','tractorone'):
   st.kind==='dock'?consoleControl('Select return berth','KeyN'):consoleControl('Scan selected site','KeyO');
+ const post=postControls();
+ const archive=post&&st.fieldHandoff?'<details class="post-readings"><summary>Recorded bearings and pressure archive</summary>'+rows+'</details>':rows;
  const spec=p.mission.def.kind==='Survey'?'Tolerance ±0.05 Hz':'Carrier direction';
- return '<div class="field-receiver"><div class="receiver-heading"><b>Field receiver</b><span>'+spec+'</span></div>'+rows+
+ return '<div class="field-receiver"><div class="receiver-heading"><b>Field receiver</b><span>'+spec+'</span></div>'+
+  (post?'<div class="receiver-row">'+post+'</div>':'')+archive+
   '<div class="receiver-action">'+action+'<output data-sample-state></output></div></div>';
 }
 function surveyReceiverStatus(){
@@ -264,9 +268,22 @@ function surveyHandoff(action){
   m.fieldSurvey.asked=true;stationPage('dispatch');save();say(clock?surveyRadio.clockQuestion:surveyRadio.weatherQuestion,'Lane control',1);return;
  }
  if(action!=='deliver')return;
- const line=clock?surveyRadio.clockReceipt:surveyRadio.weatherReceipt;
+ const mail=surveyPost();
+ if(mail){
+  releasePost(mail,false);
+  p.hearthPost=mail;mail.filed=true;
+ }
+ const line=clock?surveyRadio.clockReceipt:
+  mail?.lost?'Night Sort never made it. The archive will get the relief flight through.':
+  mail?.arrived?'Night Sort has landed. I hear them sorting the mail upstairs.':
+  mail?.early?'Your reading reached us ahead of the reel. Night Sort already has clearance.':surveyRadio.weatherReceipt;
  p.lastFieldReport={system:p.system,port:p.port,title:m.def.title,reward:m.def.reward,line};
- log('Dispatch · '+line);progressStage();say(line,'Lane control',1);
+ // Payment may unlock Kade's invitation inside stationPage. Leave that
+ // call on the channel and keep the written receipt on the counter.
+ const invited=p.ashbyInvited;
+ log('Dispatch · '+line);progressStage();
+ if(!invited&&p.ashbyInvited)recordTransmission(line,'Lane control');
+ else say(line,'Lane control',1);
 }
 function surveyReceiptBody(){
  const receipt=p.lastFieldReport;

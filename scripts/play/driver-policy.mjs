@@ -26,6 +26,17 @@ export async function flightPolicy(ctx, s) {
   }
   st.transitKey = null;
 
+  if(ctx.opt['send-forecast']&&ctx.opt['weather-run']&&s.m?.kind==='dock'&&!st.sentPost){
+    if(!every(st,'forecastButton',950))return;
+    const actions=s.p.post?.early?['console:close']:s.buttons.some(b=>b.action==='post:send')?
+      ['post:send']:['console:Receiver','console:Nav','console:Helm'];
+    const button=actions.map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
+    if(!button){say('Waiting for weather control',s.buttons.filter(b=>/^(console|post):/.test(b.action)).map(b=>b.action+(b.hit?'':'!')));return}
+    await shot('forecast-'+button.action.replace(':','-'),s);
+    say('forecast',button.action);
+    if(await input.click(button,'send forecast')&&button.action==='console:close')st.sentPost=true;
+    return;
+  }
   // Mission allies that turn hostile (stray fire) are not targets: a pilot knows his own wing.
   const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy');
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
@@ -176,6 +187,13 @@ async function navigate(ctx, s) {
   const arrived = desired === 'goto' && contact.d < contact.r + 160;
   if (arrived) {
     if (!st.arrivedAt) st.arrivedAt = Date.now();
+    if (s.m?.kind==='fieldSurvey' && contact.kind==='beacon') {
+      if (every(st,'lastSurvey',5600)) {
+        ledger.event(s,'scan',contact.name+' at '+Math.round(contact.d)+' m');
+        await input.tap('KeyO','scan '+contact.name);
+      }
+      return;
+    }
     if (['beacon', 'wreck', 'salvage'].includes(contact.kind) && every(st, 'lastE', 4000)) await input.tap('KeyE', 'interact with ' + contact.name);
     return;
   }
@@ -191,6 +209,42 @@ function shopChoice(s, find, tried) {
   return (s.p.hull < s.maxHull - .5 ? pick('supply:repair', 'repair hull') : null)
     || (s.p.bots < 5 ? pick('supply:bots', 'buy nanobots', 3) : null) || (s.p.bats < 5 ? pick('supply:bats', 'buy shield batteries', 3) : null)
     || (s.p.credits > 2500 ? pick('upgrade:reactor', 'buy a power plant upgrade') || pick('upgrade:shield', 'buy a shield upgrade') : null);
+}
+
+// Replay the independent interval from Lena's delivery. A weather survey
+// pays less than the required gain, so sell the recovered cargo first.
+async function weatherDesk(ctx,s){
+  const {state:st,input,ledger,shot,say}=ctx;
+  const button=action=>s.buttons.find(b=>b.action===action);
+  let action;
+  if(s.m){
+    if(s.m.kind!=='dock')action='launch';
+    else if(s.dom.tab!=='dispatch')action='dock:dispatch';
+    else action=st.weatherAsked?'surveyhandoff:deliver':'surveyhandoff:ask';
+  }else if(s.p.cargo){
+    if(s.dom.tab!=='market')action='dock:market';
+    else if(!button('stock:hold')?.cls.includes('active'))action='stock:hold';
+    else {
+      const count=Number(button('transact')?.label.match(/^Sell (\d+)/)?.[1]);
+      const units=Number(s.buttons.find(b=>b.action?.startsWith('pickware:')&&b.cls.includes('active'))?.label.match(/(\d+) units/)?.[1]);
+      action=count<units?'lot:max':'transact';
+    }
+  }else if(s.dom.tab!=='dispatch')action='dock:dispatch';
+  else action=s.buttons.find(b=>b.offer?.includes('weather archive'))?.action;
+  const target=button(action);
+  if(!target||target.disabled)throw Error('No available weather run control '+action);
+  if(!target.hit){
+    const panel=s.panel;
+    await input.move(panel.x,panel.y);
+    await input.wheel(Math.sign(target.y-panel.y)*Math.min(panel.h*.76,Math.abs(target.y-panel.y)));
+    await sleep(350);return;
+  }
+  if(!every(st,'weatherAction',1300))return;
+  say('weather run',action,target.label);
+  ledger.event(s,'press',target.label+' ['+action+']');
+  await shot('weather-'+action.replace(':','-'),s);
+  if(await input.click(target,'weather run')&&action==='surveyhandoff:ask')st.weatherAsked=true;
+  await sleep(350);
 }
 
 /* ---------- everything that is not flight: home, menus, docked rooms ---------- */
@@ -214,6 +268,7 @@ export async function dockedPolicy(ctx, s) {
     if (s.audio && s.audio.speaking && age < 60000) return;
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
+  if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
   const find = action => usable.find(b => b.action === action);
   const tried = b => st.pageTries[b.action] || 0;
