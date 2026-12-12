@@ -10,6 +10,11 @@ const PORT = ['station', 'planet'], PASSAGE = ['gate', 'hole', 'lane'], SHIP = [
 const MANEUVER_KEY = { goto: 'F2', dock: 'F3', wing: 'F4' };
 
 /* ---------- flight ---------- */
+async function replenishEscort({input,state:st},s){
+  if(s.p.shield<s.maxShield*.3&&s.p.bats&&every(st,'lastBat',5000))await input.tap('KeyF','shield battery');
+  if(s.p.hull<s.maxHull*.55&&s.p.bots&&every(st,'lastBot',5000))await input.tap('KeyG','nanobots');
+}
+
 export async function flightPolicy(ctx, s) {
   const { input, state: st, say, shot, ledger, W, H } = ctx, f = s.f;
   if (!f) return;
@@ -25,13 +30,43 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['beckford-flight']&&s.p.collector){
+    // Kade holds still to talk. Break formation when the attack starts,
+    // keep moving around the collar, then lead her to the gate.
+    await replenishEscort(ctx,s);
+    const wing=s.contacts.find(c=>c.id===f.objective&&SHIP.includes(c.kind));
+    if(wing&&s.p.collector.attack&&!s.p.collector.lost){
+      if(f.auto!=null){
+        if(!every(st,'breakAway',1000))return;
+        const manual=s.buttons?.find(b=>b.action==='sensorcmd:manual'&&b.hit&&!b.disabled);
+        if(manual){
+          await shot('break-formation',s);
+          if(await input.click(manual,'break formation'))ledger.event(s,'press',manual.label);
+        }else await input.tap('Escape','break formation under fire');
+        return;
+      }
+      const [x,y,z]=wing.local,keys=['KeyW'];
+      // Fly a wide circuit. Turn in before the 2.5 km escort warning.
+      if(wing.d>1500)st.turnBack=true;
+      if(wing.d<850)st.turnBack=false;
+      if(st.turnBack){
+        if(z<0||Math.abs(x)>wing.d*.15)keys.push(x>0?'ArrowRight':'ArrowLeft');
+        if(Math.abs(y)>wing.d*.15)keys.push(y>0?'ArrowUp':'ArrowDown');
+      }
+      keys.push(Math.floor(now/1900)%2?'KeyA':'KeyD');
+      if(f.thruster>35&&f.lastHitAgo<2)keys.push('Tab');
+      await input.hold(keys,f.keys);
+      return;
+    }
+    if(s.p.collector.waiting||s.p.queued)return;
+    return navigate(ctx,s);
+  }
   if(ctx.opt['hearth-escape']&&s.m?.kind==='escapeCordon'){
     const phase=s.p.cordon,flag=s.contacts.find(c=>c.id===f.objective&&c.name==='CNS Resolute');
     if(phase==='rescue'&&flag&&!s.p.distress&&flag.d<1200&&flag.hostile)return fight(ctx,s,[flag]);
     await leaveCombat(ctx,s);
     if(f.mouseFlight){if(every(st,'lastSpace',700))await input.tap('Space','return to the escape course');return}
-    if(s.p.shield<s.maxShield*.3&&s.p.bats&&every(st,'lastBat',5000))await input.tap('KeyF','shield battery');
-    if(s.p.hull<s.maxHull*.55&&s.p.bots&&every(st,'lastBot',5000))await input.tap('KeyG','nanobots');
+    await replenishEscort(ctx,s);
     if(ctx.opt['hearth-escape']==='boats'&&['rescue','academy'].includes(phase)&&s.p.boats>s.p.recovered){
       if(s.p.boatTow)return;
       const boat=s.contacts.find(c=>c.id===f.focus&&c.name.startsWith('Resolute · lifeboat'));

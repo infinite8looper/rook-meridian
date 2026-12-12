@@ -40,3 +40,45 @@ for(const bad of ['east','west']){
   assert.deepEqual(actions,['surveyplot:'+bad,'KeyE']);
  });
 }
+
+test('Beckford escort follows Kade, takes the gate and waits through a queued crossing',async()=>{
+ const {ctx,actions}=controls('beckford-flight');
+ ctx.ledger={event(){}};
+ ctx.input.hold=keys=>assert.deepEqual(keys,[]);
+ const s={f:{objective:1,focus:1},p:{collector:{},hull:73,shield:0,bats:0,bots:8},maxHull:100,maxShield:113,
+  contacts:[{id:1,kind:'traffic',name:'Nami Kade',d:272},{id:2,kind:'gate',name:'Wayfarer',d:8800},
+    {id:3,kind:'enemy',name:'Shear One',hostile:true,d:100}],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F4']);
+ s.f.objective=2;
+ s.p.hull=44;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F4','KeyG','KeyN']);
+ s.p.hull=73;
+ s.f.focus=2;
+ ctx.state.lastNav=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F4','KeyG','KeyN','F3']);
+ ctx.state.lastNav=0;
+ s.p.collector.waiting=true;
+ await flightPolicy(ctx,s);
+ assert.equal(actions.length,4);
+});
+
+test('the escort pilot breaks away under fire and turns back before losing Kade',async()=>{
+ const {ctx,actions}=controls('beckford-flight');
+ const wing={id:1,kind:'traffic',local:[200,-500,-1600],d:1700};
+ const s={f:{objective:1,auto:1,thruster:60,lastHitAgo:1},p:{collector:{attack:true}},contacts:[wing]};
+ let held;
+ ctx.input.hold=keys=>{held=keys};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['Escape']);
+ s.f.auto=null;
+ await flightPolicy(ctx,s);
+ assert.ok(['KeyW','ArrowRight','ArrowDown','Tab'].every(k=>held.includes(k)));
+ wing.d=800;
+ wing.local=[0,0,800];
+ s.f.thruster=10;
+ await flightPolicy(ctx,s);
+ assert.ok(held.includes('KeyW')&&!held.some(k=>k==='Tab'||k.startsWith('Arrow')));
+});
