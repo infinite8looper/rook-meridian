@@ -651,28 +651,74 @@
     }
     return m;
   }
+  // The sealed holds have replaceable pressure bands. Keep their four
+  // flat landing shoes at y = -.46 for the rams on the Quiet Landing bed.
+  function glasswingHold(m,side,i,z,paint){
+    const x=side*.57,inside=[x,-.03,z],rim='#ad9574';
+    const rings=[[-.39,.22,.30],[-.36,.29,.37],[-.30,.34,.416],[-.27,.35,.43],
+      [.27,.35,.43],[.30,.34,.416],[.36,.29,.37],[.39,.22,.30]];
+    const circle=(at,w,h)=>Array.from({length:24},(_,j)=>{
+      const a=TAU*j/24;
+      const bend=v=>Math.sign(v)*Math.pow(Math.abs(v),.69);
+      return [x+w*bend(Math.cos(a)),-.03+h*bend(Math.sin(a)),z+at];
+    });
+    const join=(a,b,col)=>{
+      for(let j=0;j<a.length;j++){
+        const k=(j+1)%a.length;
+        quad(m,a[j],a[k],b[k],b[j],typeof col==='function'?col(j):col,0,inside);
+      }
+    };
+    const rows=rings.map(r=>circle(...r));
+    cap(m,rows[0],'gun',0,inside);cap(m,rows[7],'gun',0,inside);
+    for(let j=1;j<rows.length;j++)join(rows[j-1],rows[j],j===4?
+      k=>k>=14&&k<22?'steel':k===1||k===10?'gun':tint(paint,.86+((k+i*3)%5)*.035):
+      ['','seam','gun','edge','','edge','gun','seam'][j]);
+    for(const end of [-1,1]){
+      const a=circle(end*.249,.35,.43),b=circle(end*.24,.361,.438),
+        c=circle(end*.205,.361,.438),d=circle(end*.196,.35,.43);
+      join(a,b,'gun');join(b,c,rim);join(c,d,'seam');
+      box(m,[side*.918,.017,z+end*.222],[.045,.122,.063],'gun');
+      box(m,[side*.943,.02,z+end*.222],[.008,.044,.049],'edge');
+    }
+    box(m,[x,-.439,z],[.32,.042,.38],'gun');
+    box(m,[x,.42,z],[.32,.08,.51],'gun');
+    for(let j=0;j<5;j++)box(m,[x,.464,z-.16+j*.08],[.25,.014,.038],'seam');
+    // The lock has an inset circular plug and a pair of telltales.
+    const plug=(a,b,r,t,col,e=0)=>tube(m,[side*a,.016,z],[side*b,.016,z],r,t,col,16,e);
+    plug(.89,.922,.174,.16,'gun');plug(.922,.934,.152,.145,'edge');
+    plug(.934,.938,.121,.121,'dark');plug(.938,.942,.097,.094,mix(paint,'steel',.45));
+    box(m,[side*.944,.012,z],[.008,.029,.142],'seam');
+    for(const end of [-1,1])box(m,[side*.948,.012,z+end*.042],[.004,.017,.032],end>0?'amber':'ice',.83);
+    for(const y of [.209,.255]){
+      const u=side*(y>.22?.859:.899);
+      tube(m,[u,y,z-.248],[u,y,z+.248],.014,.014,y>.22?'gun':'edge',6);
+    }
+  }
   function glasswing(stripe='#958373'){
     const m=mesh(),hull='#d2cbb6';
-    body(m,0,[[-2.8,.42,.34,0],[-2.18,.59,.43,.01],[1.56,.42,.37,0],[2.47,.22,.24,.06]],hull,'steel','dark');
+    body(m,0,[[-2.8,.42,.34,0],[-2.18,.59,.43,.01],[1.56,.42,.37,0],[2.47,.22,.24,.06]],hull,'steel','dark',true);
     for(const side of [-1,1]){
       for(let i=0;i<4;i++){
-        const z=-1.73+i*.84,x=side*.57;
-        body(m,x,[[z-.39,.23,.32,-.03],[z-.29,.35,.43,-.03],[z+.29,.35,.43,-.03],[z+.39,.23,.32,-.03]],i%2?hull:stripe,'steel');
-        box(m,[x,.42,z],[.32,.08,.51],'gun');box(m,[side*.90,-.07,z],[.039,.27,.43],stripe);
-        for(const end of [-.24,.24]){
-          box(m,[side*.91,.06,z+end],[.04,.24,.055],'edge');
-          box(m,[x,.427,z+end],[.48,.045,.047],'edge');
-        }
-        box(m,[side*.926,-.06,z],[.023,.091,.24],'dark');
-        box(m,[side*.94,-.048,z+.074],[.016,.031,.045],'amber');
-        for(let j=0;j<3;j++)box(m,[x,.469,z-.12+j*.10],[.24,.018,.033],'seam');
+        glasswingHold(m,side,i,-1.73+i*.84,i%2?hull:stripe);
       }
+      const rail=side*.276;
+      cylinderZ(m,rail,.447,-2.17,1.18,.043,.034,'gun',10);
+      for(let i=0;i<6;i++){
+        const z=-1.85+i*.57;
+        box(m,[rail,.405,z],[.125,.15,.064],'edge');
+        box(m,[rail,.486,z],[.086,.013,.045],'amber',.65);
+      }
+      box(m,[side*.638,.718,-2.01],[.02,.17,.70],'seam');
+      for(let j=0;j<4;j++)box(m,[side*.65,.735,-2.25+j*.16],[.014,.095,.114],j===1?'glass':'ice',j===1?0:.55);
+      box(m,[side*.449,.61,-1.59],[.35,.053,.18],'edge');
+      tube(m,[side*.49,.34,-1.29],[side*.49,.61,-1.58],.044,.037,'gun',9);
       engine(m,side*.38,-.04,-2.76,.26,'steel','amber');
       tube(m,[side*.43,.23,-1.81],[side*.50,.82,-2.17],.07,.06,'edge',7);
       gun(m,side*.55,.32,1.57);
     }
     box(m,[0,.70,-2.01],[1.27,.31,.76],'steel');cockpit(m,0,.80,-1.87,.88);
     box(m,[0,.91,-2.07],[1.36,.09,.69],hull);gun(m,0,.13,2.31);
+    m.runningLights=[-1,1].map(side=>({side,pos:[side*.66,.92,-2.35]}));
     return m;
   }
   function capstan(stripe='#d89648') {

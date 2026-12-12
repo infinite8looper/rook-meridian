@@ -325,7 +325,7 @@ function buildYardFlight(){
  const s=expeditionState(),leg=s.leg,origin=yardOrigin();
  yardCrew(origin,leg!=='yardOutbound'||['join','open'].includes(s.phase));
  if(leg==='yardRaid'){
-  const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
+  const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,thrust:0,hullIndex:U.ships.findIndex(h=>h.model===43)});
   if(s.heartwaterFlight)buildHeartwaterGuard(s);
   else if(['watch','assault','board','release'].includes(s.phase)){
    for(let i=0;i<2;i++)yardActor('battery'+i,(i?'Starboard':'Port')+' yard battery',35,V.add(berth,[i?320:-310,95,i?125:-140]),685,
@@ -543,9 +543,10 @@ function moveYardShip(e,dt){
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
  if(role==='heron'){
   if(s.leg==='yardRaid'){
-   if(s.phase!=='release'||s.age<=yardBridgeTime)e.vel=[0,0,0];
+   if(s.phase!=='release'||s.age<=yardBridgeTime){e.vel=[0,0,0];e.thrust=0}
    else{
     const moving=s.age-yardBridgeTime;
+    e.thrust=smoothStep(clamp(moving/1.3,0,1))*(.55+.65*Math.exp(-((moving-1.4)**2)));
     steerPatrol(e,V.add(yardBerth(),[0,50,520]),48*smoothStep(clamp(moving/2,0,1)),Math.min(dt,moving));
    }
    return true;

@@ -127,3 +127,12 @@ test('The release tracking shot keeps Glass Heron in sight through the crane lin
  }`);
  assert.deepEqual(Array.from(run('hidden')),[]);
 });
+
+test('Glass Heron lights the drives only after the cradle has opened',()=>{
+ const run=bridge();
+ run(`const h=yardShip('heron'),s=expeditionState(),heronMesh=shipMesh(43);
+ s.phase='release';s.age=yardBridgeTime;moveYardShip(h,.1);`);
+ assert.ok(run("h.thrust===0&&heronMesh.runningLights.length>=2&&heronMesh.wearFaces.length>0&&heronMesh.p.every(Number.isFinite)"));
+ run('s.age+=1.4;moveYardShip(h,.1)');
+ assert.ok(run("h.thrust>1"));
+});
