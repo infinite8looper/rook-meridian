@@ -44,8 +44,12 @@ function chartHelmEntity(ref){
 function directChartOrder(goal,order){
  if(!goal)return false;
  if(goal.waypointKey!=null||bellApproachFix(goal))return order==='goto'||order==='use';
- if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||
-    !['planet','station'].includes(goal.kind)||goal.mission)return false;
+ if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||goal.mission)return false;
+ // Surveyed passages keep their approach and door timing in savedHoleDoorStates.
+ if(goal.kind==='hole'||goal.kind==='gate'){
+  return order==='dock'&&!surveyedBuiltGate(goal)&&!surveyedHolePassage(goal)&&canRouteToBerth(goal);
+ }
+ if(!['planet','station'].includes(goal.kind))return false;
  return order==='goto'||order==='dock'&&!goal.gasGiant&&!goal.uninhabited&&dockingAllowed(goal);
 }
 function savedChartHelm(){
@@ -94,5 +98,9 @@ function restoreChartHelm(s){
   flight.auto=(entry||destination).id;flight.autoMode=entry?'dock':s.mode;
  }else if(!transit)advanceLocalCourse();
  restoreManualDrive(s.drive);
- focusId=chartHelmEntity(s.focus)?.id??null;
+ // A release save still points at the ring we just used. Keep the new
+ // helm target in that case, but preserve any independent sensor selection.
+ const selected=chartHelmEntity(s.focus);
+ if(c&&!s.ride&&!s.ring&&selected?.kind==='lane'&&selected===escortRing(c.itinerary[0])&&flight.auto)return;
+ focusId=selected?.id??null;
 }

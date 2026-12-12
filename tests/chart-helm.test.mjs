@@ -136,3 +136,41 @@ test('the optional docking order respects manual flight, ordinary Best Path and 
  run("manualFlight();p.mission={source:'job'}");
  assert.ok(run('!plotLocalCourse(port,true)&&!flight.auto'));
 });
+
+for(const system of ['New York','Omicron Major','Omicron Minor']){
+ test('the final approach survives Continue at independent portals in '+system,()=>{
+  const {run}=game();
+  run(`arrive('${system}');
+   const independent=()=>world.filter(e=>['gate','hole'].includes(e.kind)&&!surveyedHolePassage(e)&&!surveyedBuiltGate(e));
+   const names=independent().map(e=>e.name);`);
+  const names=run('names');
+  assert.equal(names.length,2);
+  for(const name of names){
+   run(`{
+    const portal=independent().find(e=>e.name===${JSON.stringify(name)});
+    flight.pos=V.add(portal.pos,[0,0,1200]);rememberLocation(portal);
+    if(!plotLocalCourse(portal,true)||flight.localCourse||flight.autoMode!=='dock')throw Error('Missing final approach');
+    save();startPilot('free');
+   }`);
+   assert.equal(run("getE(flight.auto)?.name"),name);
+   assert.equal(run("flight.autoMode"),'dock');
+   run("manualFlight();save();startPilot('free')");
+   assert.ok(run("!flight.auto"));
+  }
+ });
+}
+
+for(const changed of [false,true]){
+ test('lane release autosave restores '+(changed?'a separate contact':'the next leg instead of the spent ring'),()=>{
+  const {run}=game();
+  run(`plotLocalCourse(laneRoutePort('Fort Bush'),true);
+   const entry=getE(flight.auto);flight.pos=entry.pos.slice();transitStart(entry);
+   if(${changed})focusId=laneRoutePort('Manhattan').id;
+   for(let i=0;i<1500&&transit;i++)updateTransit(.1);
+   const held=readStore(slotKey('free')).loc.chartHelm.focus;
+   startPilot('free')`);
+  assert.equal(run('held.kind'),changed?'planet':'lane');
+  assert.equal(run("getE(flight.auto)?.name"),'Fort Bush');
+  assert.equal(run("target()?.name"),changed?'Manhattan':'Fort Bush');
+ });
+}
