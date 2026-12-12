@@ -1279,6 +1279,16 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  const marked=nearest(contacts.filter(contactObjective));
  const incoming=nearest(contacts.filter(e=>e.torpedoSerial));
  if(incoming&&dist(incoming.pos,flight.pos)<=gun().range&&(!marked||dist(incoming.pos,flight.pos)<dist(marked.pos,flight.pos)))return incoming;
+ // Both blockade ships stay marked for identification. During the evacuation
+ // the escort can actually draw the fighters off Downriver.
+ const s=p.mission?.expeditionState;
+ if(marked?.prisonBlockship&&s?.prisonEscape&&(s.phase==='blockade'||s.phase==='evacuate')){
+  const pursuit=contacts.filter(e=>e.prisonPursuit&&dist(e.pos,flight.pos)<2600);
+  if(pursuit.length){
+   const tender=expeditionShip('tender');
+   return (tender&&nearest(pursuit.filter(e=>prisonPursuitTarget(e)===tender)))||nearest(pursuit);
+  }
+ }
  return marked||nearest(contacts.filter(isFlightVessel))||incoming;
 }
 function handOffLostTarget(lost,selected,oldObjective){
