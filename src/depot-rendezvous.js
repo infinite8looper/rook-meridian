@@ -7,6 +7,36 @@ const depotPatrols=[
  ['Slate Lead',5,[3800,1400,-10800]],['Slate Two',5,[3900,1420,-10890]],
  ['Kiln Lead',6,[4400,-1800,6300]],['Kiln Two',6,[4520,-1770,6190]],['Slate Three',6,null]
 ];
+// Pod recovery keeps the patrol's progress. Set the pilot down on the
+// approach side of the active search, clear of the ships that survived.
+// A loss en route must not jump Rook ahead to the depot.
+function depotPickupPoint(){
+ if(step()?.kind!=='assault'||!p.mission.assault?.rally||p.mission.system!==p.system)return;
+ rememberDepotRally();savePatrol();
+ return flight.pos.slice();
+}
+function recoverDepotPilot(pickup){
+ const contact=obj(),point=contact?.pos||patrolAnchor(step());
+ const near=dist(point,pickup)<5000;
+ const origin=near?point:pickup;
+ const home=patrolPoint([0,0,0]),inward=V.sub(home,origin);
+ const bearing=Math.atan2(inward[0],inward[2]);
+ const foes=world.filter(e=>!e.dead&&!e.docked&&e.kind==='enemy'&&e.mission);
+ // Check the full forward release path, including freighters and rocks.
+ for(let i=0;i<24;i++){
+  const yaw=bearing+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/12;
+  const candidate=V.add(origin,V.mul(V.basis(yaw,.14)[2],near?2350:350));
+  const fwd=V.unit(V.sub(point,candidate));
+  if(foes.some(e=>dist(e.pos,candidate)<1600))continue;
+  if(portalReleaseDistance(null,fwd,candidate,0,true)>0)continue;
+  flight.pos=candidate;flight.yaw=Math.atan2(fwd[0],fwd[2]);flight.pitch=Math.asin(clamp(fwd[1],-1,1));
+  flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch);
+  flight.throttle=flight.speed=0;flight.vel=[0,0,0];
+  say(contact?'Patrol still on station. Rejoin at '+contact.name+'.':step().text,'Flight control');
+  return;
+ }
+}
+
 function depotRallyShip(slot){return world.find(e=>e.depotFlight===slot&&!e.dead)}
 function rememberDepotRally(){
  const s=p.mission?.assault,r=s?.rally;
