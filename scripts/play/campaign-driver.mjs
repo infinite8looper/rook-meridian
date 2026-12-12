@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --bell-visit channel|berth|hoist|chart]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --bell-visit channel|berth|hoist|chart]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -73,6 +73,7 @@ const { values: opt } = parseArgs({ options: {
   'watch-mail': { type:'string' },
   'bell-visit': { type:'string' },
   'slate-arrival': { type:'boolean' },
+  'quiet-landing': { type:'boolean' },
   'serpent-flight': { type:'boolean' },
   'night-watch': { type:'string' },
   'coast-mail': { type:'boolean' },
@@ -155,7 +156,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+const routes=['quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -244,6 +245,12 @@ const READS = Object.freeze({
        const a=dig?.azureFlight||dig?.coastGuide;
        o.p.coast={course:!!a?.course,waiting:!!a?.waiting,turning:!!a?.turning,route:dig?.route,
          outer:!!a?.outer,tides:!!a?.tides,harbour:!!a?.harbour,call:radio?.flightOrder};
+     }
+     if(dig?.heartwaterFlight){
+       const r=dig.heartwaterFlight;
+       o.p.heartwater={phase:dig.phase,marked:r.marked,revealed:r.revealed,weapons:r.weapons,confirmed:p.mission.yardWatchConfirmed,
+         requestPending:r.calls.includes('breach'),pull:world.some(e=>e.yardTow&&!e.dead&&e.tractor?.haul!=null),
+         first:r.first,second:r.second,six:r.six,heard:r.heard,workers:p.mission.yardPatients?.map(w=>w.name+' '+w.state)};
      }
      if(dig?.serpentFlight){
        const r=dig.serpentFlight;
@@ -368,6 +375,16 @@ const READS = Object.freeze({
      const marked=seen.filter(e=>!isHostile(e)&&keep.has(e.id)).map(view);
      const others=seen.filter(e=>!isHostile(e)&&!keep.has(e.id)&&(e.mission||['station','planet','gate','lane','hole','escort','traffic','wreck','beacon','salvage','waypoint'].includes(e.kind))).map(view).sort((a,b)=>a.d-b.d).slice(0,40);
      o.contacts=[...hostile.slice(0,24),...marked,...others];
+     if(o.p.heartwater&&t?.yardBattery){
+       // The station's bounds wrap the open cradle. Test the visible
+       // gantry between pilot and platform, keeping the other contacts.
+       const dock=seen.find(e=>e.yardGantry),contact=dock&&o.contacts.find(c=>c.id===dock.id);
+       if(contact){
+         const delta=V3(t.pos,f.pos),length=len(delta),dir=delta.map(v=>v/(length||1));
+         contact.occludesTarget=!!berthBodyContact(dock,(mesh,pos,basis,size)=>
+           orientedMeshContact(mesh,pos,basis,size,f.pos,dir,length));
+       }
+     }
      const loot=seen.filter(e=>e.kind==='salvage'&&(${!!opt['crew-patrol']}?!e.mission&&!e.tractor:/nanobot|shield batter/i.test(e.name))).map(view).sort((a,b)=>a.d-b.d)[0];
      if(loot){const e=world.find(q=>q.id===loot.id),q=renderer.project(e.pos);o.loot={...loot,x:q.x,y:q.y,z:q.z}}o.hostiles=hostile.length;o.hostileHealth=hostile.reduce((s,e)=>s+(e.health||0),0);
      if(t&&renderer&&renderer.project){const q=renderer.project(t.pos);o.aim={id:t.id,x:q.x,y:q.y,z:q.z};
@@ -445,7 +462,7 @@ function audit(print) {
   if (print) {
     console.log('Runtime.evaluate expression classes (all read-only):');
     for (const [name, expression] of Object.entries(READS)) console.log('  READS.' + name + ' · ' + expression.length + ' chars · ' + expression.replace(/\s+/g, ' ').slice(0, 110) + '…');
-    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, invitedPort, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
+    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, invitedPort, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, berthBodyContact, orientedMeshContact, AudioDeck.isSpeaking, VoiceBank.key');
     console.log('Page instrumentation before load (passive): frame counter on its own rAF chain; Audio and AudioContext constructor taps' + (opt.from ? '; --from save installed into localStorage' : ''));
     console.log('State-changing channel: Input.dispatchKeyEvent, Input.dispatchMouseEvent only (the `input` object).');
     console.log(problems.length ? 'AUDIT FAILED:\n  ' + problems.join('\n  ') : 'Audit passed.');
@@ -621,6 +638,9 @@ async function main() {
          (chart?pilot.port!=='Cali Base'||!pilot.krellShelter:pilot.port!=='Bellwether Mine'))
         throw Error('Start with filed letters at the matching station');
     }
+    if(opt['quiet-landing']&&(pilot.system!=='Honshu'||pilot.mission?.index!==7||pilot.mission.step!==2||
+       pilot.mission.yardRevision!==2||pilot.port))
+      throw Error('Start in flight at Heartwater before Glass Heron leaves the cradle');
     if(opt['serpent-flight']&&(pilot.system!=='New Tokyo'||pilot.mission?.index!==7||pilot.mission.step!==1||
        pilot.mission.yardRevision!==2||pilot.port&&pilot.port!=='Shinagawa Station'))
       throw Error('Start after signing for the night watch or aboard the outbound wing');
@@ -770,6 +790,7 @@ async function main() {
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
   if(opt['bell-visit']&&(!saveJson||!['channel','berth','hoist','chart'].includes(opt['bell-visit'])))throw Error('Use --from with --bell-visit channel, berth, hoist or chart');
+  if(opt['quiet-landing']&&!saveJson)throw Error('Use --from for Quiet Landing');
   if((opt['slate-arrival']||opt['night-watch']||opt['serpent-flight'])&&!saveJson)throw Error('Use --from for Slate Landing');
   if(opt['coast-mail']&&!saveJson)throw Error('Use --from with --coast-mail');
   if(opt['coast-contract']&&!saveJson)throw Error('Use --from with --coast-contract');
@@ -890,6 +911,25 @@ async function main() {
     if(opt['bell-visit']&&s.mode==='station'&&ctx.state.personalSlot!=null&&s.p.personalCalls?.includes(ctx.state.personalSlot)){
       await checkpoint('visit-'+opt['bell-visit']);await shot('visit-'+opt['bell-visit'],s);
       stopReason='Personal call · '+opt['bell-visit'];break;
+    }
+    if(opt['quiet-landing']&&s.p){
+      if(s.m?.step===3&&s.mode==='flight'){
+        await checkpoint('heron-free');await shot('heron-free',s);
+        stopReason='Glass Heron cleared the cradle';break;
+      }
+      const r=s.p.heartwater;
+      const rescue=r?.pull?'watch-pull':r?.workers?.length===2&&r.workers.every(w=>w.endsWith(' aboard'))?'crew-aboard':null;
+      if(rescue&&s.mode==='flight'&&!checkpointed.has(rescue)){
+        checkpointed.add(rescue);say(rescue,r.workers);
+        await checkpoint(rescue);await shot(rescue,s);
+      }
+      const key=!r||s.mode!=='flight'?null:r.phase==='release'?'heron-release':r.phase==='board'?'heron-bridge':
+        r.second?'platforms-clear':r.first?'bridge-pods':r.confirmed?'watch-confirmed':r.weapons?'watch-open':
+        r.revealed?'yard-sightline':r.marked?'transport-fix':null;
+      if(key&&!checkpointed.has(key)){
+        checkpointed.add(key);say(key,r.workers||[],r.heard?.at(-1));
+        await checkpoint(key);await shot(key,s);
+      }
     }
     if(opt['serpent-flight']&&s.p){
       const r=s.p.serpents;

@@ -400,13 +400,25 @@ function yardRollCall(){
  const rescued=(p.mission?.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
  return rescued.length===2?'bothSafe':rescued.includes('Masu')?'masuSafe':rescued.includes('Iri')?'iriSafe':'namesLost';
 }
+function yardPodOrders(){
+ const pods=(p.mission.yardPatients||[]).filter(w=>w.state==='adrift');
+ if(!pods.length)return '';
+ let loose=false;
+ const lines=pods.map(w=>{
+  const beam=world.find(e=>!e.dead&&e.yardTow&&e.yardPatient===w.name)?.tractor;
+  if(!beam)loose=true;
+  const status=!beam?'':beam.haul==null?' · locking':' · tow '+Math.floor(100*(1-beam.haul))+'%';
+  return w.name+' '+Math.ceil(w.oxygen)+'s'+status;
+ });
+ return (loose?'Tractor (B) · ':'')+lines.join(' / ');
+}
 function openYardPods(){
  if(p.mission.yardPatients)return;
  p.mission.yardPatients=[
   {name:'Masu',pos:V.add(yardBerth(),[85,65,-68]),vel:[1.6,.3,-.9],oxygen:135,state:'adrift'},
   {name:'Iri',pos:V.add(yardBerth(),[165,25,140]),vel:[-.5,.4,1.8],oxygen:155,state:'adrift'}
  ];
- if(expeditionState().heartwaterFlight)queueFlightOrders(expeditionState().heartwaterFlight,'breach');else queueExpedition('breach');
+ if(expeditionState().heartwaterFlight)queueFlightOrders(expeditionState().heartwaterFlight,'breach','yardGunReply');else queueExpedition('breach');
  spawnYardPods();save();
 }
 function spawnYardPods(){

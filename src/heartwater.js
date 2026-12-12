@@ -105,10 +105,10 @@ function heartwaterOrders(s){
  const active=expeditionHostiles(),guns=active.filter(q=>q.yardBattery).length;
  const tally=Math.min(6,s.lost.filter(role=>/^escort[0-7]$/.test(role)).length);
  const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+'s pressure reserve';
- const pods=(p.mission.yardPatients||[]).filter(w=>w.state==='adrift').map(w=>w.name+' '+Math.ceil(w.oxygen)+'s');
- const detail=[guns+' batteries · '+tally+'/6 guards driven off'+clock,pods.length?'Tractor (B) · '+pods.join(' / '):''].filter(Boolean).join(' · ');
+ const pods=yardPodOrders();
+ const detail=[guns+' batteries · '+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
  if(s.phase==='watch')return [p.yardPromise==='roll'?'Scan the night watch clock (O within 650 m).':'Signal the scaffold lamps (O within 650 m).',detail];
- if(s.phase==='release')return ['Cover Glass Heron as she clears the cradle.','Sumi has the helm.'];
+ if(s.phase==='release')return ['Cover Glass Heron as she clears the cradle.',pods||'Sumi has the helm.'];
  return [guns?'Silence the yard batteries.':tally<6?'Hold the pressure bridge against the yard guard.':'Cover the boarding car.',detail];
 }
 function moveHeartwaterGuard(e,s,dt){
@@ -156,8 +156,19 @@ function updateHeartwaterRaid(s,dt){
  }
  if(r.weapons){
   const guns=expeditionHostiles().filter(e=>e.yardBattery).length;
-  if(guns<2&&!r.first){r.first=true;delete r.remaining;queueFlightOrders(r,'one','yardGunReply');openYardPods()}
+  if(guns<2&&!r.first){r.first=true;delete r.remaining;queueFlightOrders(r,'one');openYardPods()}
   if(!guns&&!r.second){r.second=true;delete r.remaining;save()}
+  // Leave a line already on air (or saved mid-sentence) intact. A fast
+  // pilot can finish either job before the corresponding call gets a turn.
+  if(r.first&&r.calls.length){
+   const bothAdrift=p.mission.yardPatients?.every(w=>w.state==='adrift');
+   for(const key of ['breach','one','yardGunReply']){
+    if(key==='breach'?bothAdrift:!r.second)continue;
+    if(r.orderRecording?.key===key||radio?.orderBook===r&&radio.flightOrder===key)continue;
+    const i=r.calls.indexOf(key);
+    if(i!==-1)r.calls.splice(i,1);
+   }
+  }
   if(r.first&&!r.second&&!r.secondClock&&r.heard.includes('one')){r.secondClock=true;r.remaining=130;save()}
   if(r.remaining!=null){
    r.remaining-=dt;

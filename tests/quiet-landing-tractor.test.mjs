@@ -35,3 +35,22 @@ test('The air clocks keep running on the beam and a cut line resumes free drift'
  run("flight.pos=V.add(pod('Iri').pos,[0,40,0]);collect();tow(1.2)");
  assert.equal(run("yardRollCall()"),'iriSafe');
 });
+
+test('Orders show lock, tow and individual air until the last opportunity to collect',()=>{
+ const run=bridge();
+ run("collect();tow(.1)");
+ assert.match(run('yardPodOrders()'),/Masu 135s · locking.*Iri 155s · locking/);
+ run("tow(.6);const s=expeditionState();s.phase='release';Object.assign(s.heartwaterFlight,{marked:true,revealed:true,weapons:true})");
+ assert.match(run('heartwaterOrders(s)[1]'),/Masu 135s · tow \d+%.*Iri 155s · tow \d+%/);
+ run("tow(.9)");
+ assert.equal(run('heartwaterOrders(s)[1]'),'Sumi has the helm.');
+});
+
+test('No late radio request for rescued workers or warnings about the second platform after it falls',()=>{
+ const run=bridge();
+ run(`const s=expeditionState(),r=s.heartwaterFlight;
+ Object.assign(r,{first:true,weapons:true,calls:['signal','one','breach','yardGunReply']});
+ collect();tow(2);hurt(yardShip('battery1'),5000);hurt(yardShip('battery0'),5000);
+ updateYardFlight(.01);`);
+ assert.ok(run("r.second&&!['one','breach','yardGunReply'].some(key=>r.calls.includes(key)||r.heard.includes(key))"));
+});

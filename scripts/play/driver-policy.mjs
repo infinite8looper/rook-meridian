@@ -30,6 +30,25 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['quiet-landing']){
+    const r=s.p.heartwater;
+    if(!r?.marked)return input.hold([],f.keys);
+    const pods=s.contacts.filter(c=>c.mission&&c.kind==='salvage'&&c.name.includes('escape pod'));
+    if(!r.requestPending&&pods.some(c=>c.tractor)&&every(st,'rescuePod',1300))await input.tap('KeyB','recover the bridge crew');
+    if(r.weapons&&r.confirmed&&r.phase!=='release'){
+      const targets=s.contacts.filter(c=>c.hostile&&c.mission&&(!r.six||c.name.includes('yard battery')));
+      if(targets.length)return fight(ctx,s,targets);
+    }
+    await leaveCombat(ctx,s);
+    if(r.phase==='release')return input.hold([],f.keys);
+    const watch=s.contacts.find(c=>c.id===f.objective&&c.kind==='beacon');
+    if(watch&&watch.d<640&&f.focus===watch.id){
+      if(every(st,'signalWatch',1500))await input.tap('KeyO','contact the night watch');
+      return;
+    }
+    if(r.confirmed)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['serpent-flight']){
     const r=s.p.serpents;
     if(!r?.marked||r.waiting||r.pilotOut&&!r.diverted||r.met&&!r.hole)return input.hold([],f.keys);
@@ -639,7 +658,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['coast-contract']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -688,6 +707,7 @@ async function fight(ctx, s, hostiles) {
   const along = c => c.local.reduce((sum, v, i) => sum + v * direction[i], 0);
   const blocked = s.contacts.find(c => {
     if (!['traffic', 'escort', 'station'].includes(c.kind)||c===focus||c.hostile&&hostiles.includes(c)) return false;
+    if(c.occludesTarget!=null)return c.occludesTarget;
     const depth = along(c);
     if (depth <= 0 || depth - c.r > length) return false;
     return Math.hypot(...c.local.map((v, i) => v - direction[i] * depth)) < c.r + 6;
@@ -731,6 +751,7 @@ async function navigate(ctx, s) {
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  if(ctx.opt['quiet-landing']&&contact.name==='Glass Heron')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
   if (f.dockingWait != null) return; // holding for a berth

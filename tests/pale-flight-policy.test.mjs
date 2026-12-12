@@ -393,3 +393,17 @@ test('The night watch sells freight before refitting and waits for the diversion
  await call('hole',{waiting:true});
  assert.deepEqual(actions,['dock:market','service','launch','F3','F2','F3']);
 });
+
+test('Quiet Landing approaches the captive transport, signals and answers the pod request',async()=>{
+ const {ctx,actions}=controls('quiet-landing');
+ ctx.ledger={event(){}};ctx.input.hold=()=>{};
+ const r={marked:true};
+ const s={f:{focus:7,objective:7},m:{kind:'expedition'},p:{heartwater:r},contacts:[{id:7,kind:'traffic',name:'Glass Heron',d:4000,r:30}],buttons:[]};
+ await flightPolicy(ctx,s);
+ r.weapons=true;s.contacts=[{id:7,kind:'beacon',d:535}];await flightPolicy(ctx,s);
+ r.confirmed=r.requestPending=true;
+ s.contacts=[{mission:true,kind:'salvage',name:'Masu · escape pod',tractor:true}];
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','KeyO']);
+ r.requestPending=false;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','KeyO','KeyB']);
+});
