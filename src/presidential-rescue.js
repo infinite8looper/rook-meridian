@@ -230,6 +230,50 @@ function infirmaryTicket(joined=true){
    </svg></div>`;
  return '<figure class="linen-ticket '+(joined?'joined':'apart')+'" aria-label="Two halves of infirmary laundry ticket 14 · 082. Both signed Ada Ivers with the same loop below the name." style="--tear:'+edge+'">'+face('desk')+face('shirt')+'</figure>';
 }
+// The sister worked the Haven landing at Hearth. Keep her correspondence
+// private, available on a later visit even after the last story flight.
+function atGreyfinDesk(){
+ return p.slot==='classic'&&p.chapter>=11&&p.system==='New York'&&p.port==='Manhattan'&&
+  ['waiting','open'].includes(p.greyfinPost);
+}
+function greyfinLetter(){
+ const enclosure=p.plateQuestion==='ticket'?
+  'The nurse’s father put Ada’s answer in the pocket of a clean shirt. He says he checked it three times before he let the bag go.':
+  'The plate came through the corner of the President’s envelope. I knew his name by the dent under the S before I’d even got it open.';
+ return '<p>Elias,</p><p>'+enclosure+'</p>'+
+  '<p>Nami called last night. She read me the speech she wrote for the first service. Halfway down the second page she stopped. I could hear her turning it over and over.</p>'+
+  '<p>“You can skip the bit about his singing,” I said. She laughed so hard we had to start again. We got to the end this time.</p>'+
+  '<p>His daughter is putting a book together. Could you send her one thing you remember about her father? There’s plenty in the papers about his ship.</p>'+
+  '<p>His sister<br>Hearth passenger enquiries</p>';
+}
+function greyfinMemory(){
+ if(p.greyfinPost==='cap')return 'Your dad got his cap back just before we left the repair berth. Nami caught him trying to get it on under his helmet. She told him he’d bend the peak. I hear you had a picture tucked in there.';
+ if(p.greyfinPost==='clock')return 'Nami told me she once gave your father a bad tide table. He corrected her in front of me. The table was right. His clock was eleven minutes slow. He still remembered it to the minute.';
+ return '';
+}
+function greyfinDesk(){
+ const opening=p.greyfinPost==='waiting';
+ return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>The second page</h2>'+
+  (opening?'<p>The woman behind the glass takes a folded sheet from under the telephone. It has my name on it in the same square hand as the labels on the unclaimed shoes.</p>':greyfinLetter())+
+  '<div class="actions">'+(opening?button('Read the letter from Strider’s sister','greyfinPost:open','act primary'):
+    button('Write about his cap','greyfinPost:cap','act primary')+button('Write about the slow clock','greyfinPost:clock','act'))+'</div></article>';
+}
+function answerGreyfinPost(action){
+ if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!atGreyfinDesk())return;
+ if(p.greyfinPost==='waiting'?action!=='open':!['cap','clock'].includes(action))return;
+ p.greyfinPost=action;
+ if(action!=='open')log('Hearth · I left a page for Strider’s daughter. '+greyfinMemory());
+ stationPage(lastPortTab);save();
+ if(action!=='open')notify('A copy is in your flight log · The second page');
+}
+function greyfinPostLog(){
+ if(!p.greyfinPost||p.chapter<11)return '';
+ const reply=greyfinMemory();
+ return '<details class="section"><summary>Hearth · The second page</summary>'+
+  (p.greyfinPost==='waiting'?'':greyfinLetter())+
+  (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
+   '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>')+'</details>';
+}
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
  if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
@@ -239,7 +283,7 @@ function vigilRescueLog(){
   '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
  return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
   '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
-  infirmaryTicket()+'<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
+  infirmaryTicket()+'<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck+greyfinPostLog();
 }
 function rescueLines(room){
  const scenes={
@@ -282,6 +326,8 @@ function showPresidentialRoom(){
  let actions=act(key===lines.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Bring the president home','sign',true)+act('Let me refit first','later');
  if(key==='alarm')actions=act('Close the visitors’ shutter','shutter',true);
+ if(key==='letters')actions=act('Slip the plate into the envelope','next',true);
+ if(key==='linen')actions=act('Address the reply to the laundry','next',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
  let scene=presidentialRooms[room];
  if(room==='brief'&&['proof','live'].includes(key)){
@@ -308,7 +354,14 @@ function presidentialAction(action){
  const lines=rescueLines(room),next=lines[lines.indexOf(key)+1];
  if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom();return}
  if(room==='ward'){p.iversAboard=true;p.wardRecorder='Kade';log('Frostline · Ivers boarded Kade’s fighter with the prison ward recorder.')}
- if(room==='report'){p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.')}
+ if(room==='report'){
+  p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);
+  log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.');
+  if(p.vigilSurvey&&p.striderFell&&p.plateQuestion){
+   p.greyfinPost='waiting';
+   log('Hearth · Strider’s sister will leave word at passenger enquiries on the landing concourse.');
+  }
+ }
  delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){

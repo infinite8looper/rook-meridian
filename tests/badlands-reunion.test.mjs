@@ -91,3 +91,30 @@ for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket'
   assert.equal(run("vigilRescueLog().split('Strider’s repair berth').length-1"),1);
  });
 }
+
+for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','clock','eleven minutes slow']]){
+ test('the '+choice+' answer comes back to Hearth and the '+answer+' page survives the final chapter',()=>{
+  const run=rescuePilot(10);
+  run(`p.port=ferryName;p.striderFell=true;p.plateQuestion='${choice}';
+   p.mission.rescueLine='${choice==='ticket'?'linen':'letters'}';
+   mode='station';showPresidentialRoom();`);
+  assert.match(run('ui.innerHTML'),choice==='ticket'?/Address the reply/:/Slip the plate/);
+  assert.doesNotMatch(run('vigilRescueLog()'),/The second page/);
+  run("for(let i=0;i<16&&p.mission?.index===10;i++)doAction('president:next')");
+  assert.equal(run('p.chapter'),11);
+  assert.match(run('vigilRescueLog()'),/Hearth landing concourse/);
+  run("doAction('greyfinPost:open')");
+  assert.equal(run('p.greyfinPost'),'waiting');
+  run("p.chapter=ClassicStory.length;p.port='Manhattan';p.mission=null;save();reopen();doAction('dock:concourse');doAction('greyfinPost:cap')");
+  assert.equal(run('p.greyfinPost'),'waiting');
+  assert.match(run('ui.innerHTML'),/Read the letter/);
+  run("doAction('greyfinPost:open');reopen();doAction('dock:bar')");
+  assert.match(run('ui.innerHTML'),choice==='ticket'?/nurse’s father/:/dent under the S/);
+  assert.match(run('ui.innerHTML'),/speech she wrote/);
+  run(`doAction('greyfinPost:${answer}');doAction('greyfinPost:${answer==='clock'?'cap':'clock'}');reopen();`);
+  assert.equal(run('p.greyfinPost'),answer);
+  assert.ok(run('vigilRescueLog()').includes(memory));
+  assert.equal(run('p.log.filter(s=>s.includes("page for Strider")).length'),1);
+  assert.doesNotMatch(run('ui.innerHTML'),/greyfinPost:/);
+ });
+}

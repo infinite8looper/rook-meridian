@@ -6,7 +6,7 @@ function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
  // Kade is off camera at the repair berth. Hold on Strider's reaction.
  if(art==='badlands-roster'){
-  shot.style.setProperty('--berth-focus',speaker==='Rook'?'17%':'85%');
+  shot.style.setProperty('--berth-focus',speaker==='Rook'?'24%':'80%');
   return;
  }
  const cast=art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='juniper-requisition'?{'President Ivers':33,Orrel:64}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':32,'Chancellor Vey':70}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-border-envoy'?{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
@@ -146,7 +146,6 @@ function stationPage(tab){
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
    '<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>';
  }
- if(['concourse','bar'].includes(tab)&&amberKeyReturn())body='<article class="leftcard section"><span class="eyebrow">Morning shift</span><h2>The print room</h2><p>A woman in a blue apron is trying to slip the latch with a printer’s rule. She has Anja’s hands.</p>'+button('Give Niko’s key to Anja’s sister','returnAmberKey','act primary')+'</article>'+body;
  if(['concourse','bar'].includes(tab)&&kesselVisit())body='<article class="leftcard section"><h2>The families’ desk</h2>'+button(kesselVisit()==='claim'?'Show Greta the gas-fleet counterfoil':'Collect Marta’s letter','dock:kesselVisit','act primary')+'</article>'+body;
  if(tab==='concourse'&&evacuationRoom()){const d=evacuationRooms[evacuationRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:evac','act primary')+'</article>'+body}
  if(atPaleWatch()){
@@ -180,6 +179,8 @@ function stationPage(tab){
   const d=archRooms.map;
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
+ if(['concourse','bar'].includes(tab)&&atGreyfinDesk())body=greyfinDesk()+body;
+ if(['concourse','bar'].includes(tab)&&amberKeyReturn())body='<article class="leftcard section"><span class="eyebrow">Morning shift</span><h2>The print room</h2><p>A woman in a blue apron is trying to slip the latch with a printer’s rule. She has Anja’s hands.</p>'+button('Give Niko’s key to Anja’s sister','returnAmberKey','act primary')+'</article>'+body;
  if(tab==='bar')body=tugOfficeReply()+postWindow()+patrolMail()+body;
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
  if(['bar','concourse'].includes(tab))body=kestrelBody(tab)+secondCopyBody(tab)+fennCounter(tab)+body;
@@ -538,6 +539,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='evac'){evacuationAction(k);return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
+ if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}
  if(a==='arch'){archRoomAction(k);return}
