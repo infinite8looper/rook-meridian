@@ -28222,5 +28222,25 @@
     "text": "Two, hold fire. Look at her running lights. That\u2019s a survey boat. I say again, hold fire.",
     "reference_sha256": "4ee0df0bb4871480f6f021446385fc8ad975078c6a1a6b2fb69e6bb21af7f694",
     "reference_text": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station."
+  },
+  "66afdd249bb4e9f0737f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1722801444,
+    "speaker": "Voss",
+    "text": "Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody\u2019s still collecting.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "f5d2bd21f597ce2cbf33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4124228897,
+    "speaker": "Voss",
+    "text": "The clerk found my brass in the cash drawer. There were eleven others on the same ring. She\u2019s kept the whole lot.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
   }
 }

@@ -516,9 +516,11 @@ test('archive tractor preserves position through rebuild and follows the ship ho
  }
 });
 
-function openArrest(run,variant){
+function openArrest(run,variant,witness=false){
  run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
- const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Prisoner recovery'&&j.steps[0].variant===${variant});
+ const issuer=p.port,origin=p.system;
+ if(${witness}){recordObservation('station',[origin,issuer],issuer,'Landing clearance');p.notebook[JSON.stringify(['station',[origin,issuer]])].pumpNote='I listened with Voss.'}
+ let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Prisoner recovery'&&j.steps[0].variant===${variant});
  startMission('job',0,offer);finishApproach();arrive(offer.system);
  const s=p.mission.arrest,st=step(),lead=obj(),initial=dist(lead.pos,flight.pos);
  function approach(e,offset=40){focusId=e.id;flight.pos=V.add(e.pos,[0,0,-offset])}
@@ -672,4 +674,29 @@ test('Low Water without the call keeps the ordinary receipt and never invents a 
  assert.ok(run("!pumpMonitor&&!p.pumpReceipt&&p.contracts===contracts+1&&radio.line===recoveryRadio.receipt"));
  run("p.pumpReceipt={system:p.system,port:p.port,units:'<b>3</b>',fee:1234}");
  assert.equal(run("pumpReceiptBody()"),'');
+});
+
+test('the night shift payroll follows an intact courier and a court or company decision through a reload',()=>{
+ for(const court of [true,false]){
+  const run=game(true);openArrest(run,2,true);
+  assert.ok(run("s.brass&&offer.brief.includes('night crew')&&p.transmissions.some((_,i)=>recorderEntry(i)?.[1]===arrestTalk.brass[1])"));
+  run("approach(subject);hail();disruptNpcCruise(subject);approach(subject,900);hail();save();rebuild()");
+  assert.ok(run("p.mission.arrest.phase==='contact'&&arrestOrders()[1].includes('drive restart')&&sensorAction(subject,500)[0]==='sensorcmd:KeyP'"));
+  run("approach(subject);hail();save();rebuild()");
+  assert.ok(run("p.mission.arrest.paySheet&&p.mission.arrest.vacated&&!isHostile(subject)&&obj().arrestPod"));
+  run("retrieve();mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));const credits=p.credits;");
+  assert.ok(run("arrestDeskReady()&&arrestDeskBody().includes('arrestreceipt:court')"));
+  run("doAction('arrestreceipt"+(court?":court":"")+"');doAction('arrestreceipt:court');const receipt=p.notebook[JSON.stringify(['station',[origin,issuer]])]");
+  assert.ok(run("!p.mission&&p.contracts===1&&p.credits===credits+pay&&!pumpWitness(issuer,origin)"));
+  assert.ok(run(court?"radio.line===arrestTalk.drawer[1]&&notebookNote(receipt).includes('twelve pay tokens')":
+   "radio.line===arrestTalk.received[1]&&notebookNote(receipt).includes('court envelope')"));
+ }
+});
+
+test('a wreck cannot yield an original payroll and the desk rejects a stale evidence action',()=>{
+ const run=game();openArrest(run,2);
+ run("approach(subject);disruptNpcCruise(subject);moveArrestShip(subject,5.1);hail()");
+ assert.ok(run("!s.brass&&!s.paySheet&&s.phase==='contact'"));
+ run("hurt(subject,1e6,1e6,'laser');retrieve();mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));doAction('arrestreceipt:court')");
+ assert.ok(run("arrestDeskReady()&&!arrestDeskBody().includes('arrestreceipt:court')&&!p.contracts"));
 });

@@ -243,7 +243,7 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
- return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'');
+ return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
  if(e.id==='voss-docket'){

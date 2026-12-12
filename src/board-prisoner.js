@@ -1,6 +1,8 @@
 'use strict';
 
 const arrestTalk={
+ brass:['Voss','Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.'],
+ drawer:['Voss','The clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.'],
  record:['Lane control','The departure record is yours. I have marked the last place the flight broke radio silence.'],
  rendezvous:['Voss','I put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.'],
  tag:['Lane control','The tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.'],
@@ -20,6 +22,15 @@ const arrestBriefs=[
  'A custody transport missed its check-in. The last watch officer can give you its route. Reach the transport, cover the guards and take their passenger through the transfer collar.',
  'A courier carrying a stolen payroll is running under a borrowed registry. The port attached a tracker before departure. Read its last pulse and intercept the courier before it reaches a passage.'
 ];
+function pumpWitness(issuer,origin){
+ const entry=p.notebook?.[JSON.stringify(['station',[origin,issuer]])];
+ return entry?.pumpNote&&!entry.payrollNote?entry:null;
+}
+function arrestBrief(st){
+ if(st.variant!==2)return arrestBriefs[st.variant];
+ const link=pumpWitness(st.issuer,st.origin)?' The missing sheet lists the night crew at the outer pump.':'';
+ return arrestBriefs[2]+link+' Hail within 700 m while the courier’s cruise drive is disrupted for a chance to recover the signed original.';
+}
 function arrestSteps(variant,origin,issuer,system,seed){
  const n=hash(seed),pilot=['Sela','Ravi','Tomas','Irena','Adri','Emil','Noor','Lea'][n%8]+' '+['Orven','Dast','Felner','Askel','Brenn','Corvin','Tenner','Vergas'][(n>>>8)%8];
  const clue=['Departure log buoy','Last watch launch','Payroll tracker relay'][variant];
@@ -87,7 +98,11 @@ function readArrestLead(e,action){
  if(warp||transit||dist(flight.pos,e.pos)>700+e.r){notify('Approach within 700 m');return true}
  const st=arrestJob(),s=p.mission.arrest;s.phase='travel';
  e.mission=false;delete e.arrestRole;delete e.arrestLead;focusContractTarget(buildArrest(st));
- log(st.clue+' · '+st.pilot+' · custody seal '+st.seal);arrestCall(['record','rendezvous','tag'][st.variant]);save();return true;
+ if(st.variant===2&&pumpWitness(st.issuer,st.origin)){
+  s.brass=true;
+  log('Outer pump · Voss recognized his old pay number on the tracker copy. Recover the original by hailing the courier while the drive is disrupted.');
+ }
+ log(st.clue+' · '+st.pilot+' · custody seal '+st.seal);arrestCall(s.brass?'brass':['record','rendezvous','tag'][st.variant]);save();return true;
 }
 function releaseArrestPod(e,fromWreck){
  const st=arrestJob(),s=p.mission.arrest;
@@ -106,6 +121,11 @@ function hailArrest(e){
  const st=arrestJob(),s=p.mission.arrest;
  if(dist(e.pos,flight.pos)>700+e.r||warp||transit){notify('Hail within 700 m');return true}
  if(st.variant===1){if(!s.contact){s.contact=true;arrestCall('ferry');save()}else notify('Maintain transfer range · 230 m');return true}
+ if(st.variant===2&&e.cruiseDisabled>0){
+  s.paySheet=true;
+  log(st.pilot+' · “Put the sheet in with my statement. The signatures are all in the same hand.”');
+  releaseArrestPod(e,false);return true;
+ }
  if(st.variant===0&&s.offered){releaseArrestPod(e,false);return true}
  notify(st.variant===0?'The fugitive refuses to surrender.':'No reply from the courier.');return true;
 }
@@ -203,12 +223,13 @@ function takeArrestPod(e){
 function arrestOrders(){
  const st=arrestJob(),s=p.mission.arrest;
  if(!s||s.phase==='lead')return [st.text,'Use the custody course in Controls → Nav.'];
- if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.','Controls → Nav → Plot custody course'];
+ if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.',s.brass?'Voss recognized his pay number · Nav → Plot custody course':'Controls → Nav → Plot custody course'];
  if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · recovery cradle ready'];
  if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+(p.mission.def.terminal?' · dock at the issuing berth':' · hand over at Dispatch')];
  if(st.variant===1)return [s.contact?'Hold within 230 m of the transfer collar.':'Hail the custody transport and cover its transfer.',Math.floor(s.pressure/12*100)+'% pressure equalized · watch the raiders'];
  if(st.variant===2){
   const runner=arrestShip('subject'),passage=world.find(q=>q.name===s.exit);
+  if(runner?.cruiseDisabled>0)return ['Hail '+st.pilot+' within 700 m to accept surrender.',Math.ceil(runner.cruiseDisabled)+' s to drive restart · recover the original pay sheet'];
   return ['Intercept '+st.pilot+' before the crossing.',(runner&&passage?displayDistance(dist(runner.pos,passage.pos))+' to ':'')+s.exit+' · disrupt cruise or plot the cutoff'];
  }
  if(st.variant===0&&s.offered)return ['Hail '+st.pilot+' to accept surrender.','Approach within 700 m · keep the capsule intact'];
@@ -221,9 +242,27 @@ function arrestRegister(){
  if(s?.recoveredOxygen)rows.push(['Contact to capsule release',Math.ceil(s.flightTime)+' s'],['Life support at recovery',s.recoveredOxygen+' s'],['Recovery',s.vacated?(st.variant===1?'Pressurized transfer':'Voluntary surrender'):'Emergency ejection']);
  return '<section class="courier-waybill"><span class="eyebrow">Custody register</span><h3>'+esc(st.pilot)+'</h3><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></section>';
 }
-function signArrestReceipt(){
+function arrestDeskBody(){
+ const s=p.mission.arrest;
+ const evidence=s.paySheet?'<p>“Put the sheet in with my statement. The signatures are all in the same hand.”</p>'+
+   '<p>'+(s.brass?'Voss’s old pump number heads the list. ':'')+'The company wants the original back. The court will take it as evidence if you attach it now.</p>':
+   s.brass?'<p>The original went down with the ship. Voss’s old pay number is still on the tracker copy.</p>':'';
+ return '<article class="leftcard">'+arrestRegister()+evidence+'<div class="actions">'+
+  (s.paySheet?button('Attach pay sheet to testimony','arrestreceipt:court','act primary'):'')+
+  button(s.paySheet?'Return sheet to company':'Sign live custody transfer','arrestreceipt',s.paySheet?'act':'act primary')+'</div></article>';
+}
+function signArrestReceipt(choice){
  if(!arrestDeskReady()||mode!=='station')return;
- log(arrestJob().pilot+' received alive · '+arrestJob().seal+' · '+p.port);progressStage();arrestCall('received');
+ const s=p.mission.arrest,st=arrestJob(),court=choice==='court';
+ if(court&&!s.paySheet)return;
+ const witness=s.brass&&pumpWitness(st.issuer,st.origin);
+ if(s.paySheet){
+  const note=court?'I filed the original with '+st.pilot+'’s testimony.'+(witness?' The clerk found twelve pay tokens on a ring in the drawer. One was Voss’s.':''):
+   'I gave the pay sheet back to the company. '+st.pilot+' watched the clerk take it out of the court envelope.';
+  if(witness)witness.payrollNote=note;
+  log(st.seal+' · '+note);
+ }
+ log(st.pilot+' received alive · '+st.seal+' · '+p.port);progressStage();arrestCall(court&&witness?'drawer':'received');
 }
 function arrestVitals(e){
  if(!e.arrestPod)return '';

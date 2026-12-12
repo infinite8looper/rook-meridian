@@ -2534,6 +2534,8 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nTwo sets are transmitting. Hold your distance until we have both ends of the call.": "assets/voices/66aa35492ffa30ab4481.mp3",
   "Lane control\nBoth callers are on record. Get a close scan of the receiving ship before it leaves with the invoice.": "assets/voices/e6fd86f6d61342535d51.mp3",
   "Voss\nBring the record back to the desk that issued your clearance. I will put the receiving time against your name.": "assets/voices/08c0b5c07ec938d386cc.mp3",
+  "Voss\nRook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody\u2019s still collecting.": "assets/voices/66afdd249bb4e9f0737f.mp3",
+  "Voss\nThe clerk found my brass in the cash drawer. There were eleven others on the same ring. She\u2019s kept the whole lot.": "assets/voices/f5d2bd21f597ce2cbf33.mp3",
   "Lane control\nThe departure record is yours. I have marked the last place the flight broke radio silence.": "assets/voices/def3401f7ddfc19d94d3.mp3",
   "Voss\nI put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.": "assets/voices/04d07726ae5780becfeb.mp3",
   "Lane control\nThe tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.": "assets/voices/f1a7f3bd6893d594bbe6.mp3",

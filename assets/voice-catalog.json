@@ -42837,6 +42837,40 @@
     "scene": "board-border"
   },
   {
+    "key": "Voss\nRook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "line": "Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "speaker": "Voss",
+    "text": "Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Voss\nThe clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "line": "The clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "speaker": "Voss",
+    "text": "The clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
     "key": "Lane control\nThe departure record is yours. I have marked the last place the flight broke radio silence.",
     "line": "The departure record is yours. I have marked the last place the flight broke radio silence.",
     "speaker": "Lane control",

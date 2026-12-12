@@ -936,7 +936,7 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --checkpoint-every-step --max-minutes 12 --out "$REVIEW/pump"
 ```
 
-Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who spent three rations on breakfast finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
+Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who sent a crate of rations to the baker finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
 
 #### Earning the next dispatch
 
