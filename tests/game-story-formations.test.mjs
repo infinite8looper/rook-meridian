@@ -809,11 +809,21 @@ test('Cedar waits for its calls, conceals both flanks and remembers the convoy a
  const held=krellLane()===null;
  r.heard.push('cedarLane');updateCedarFlight(s,0);const first=krellLane()===gridRing([krellLanes.iceRun[0],0]);
  krellPhase('approach');r.pumpWatch=r.outbound=true;flight.pos=V.add(cedarFlagFix,[4501,0,0]);updateCedarFlight(s,1);
+ function continueCedar(){
+  const fix=krellObjective().name;
+  maneuver('goto',krellObjective());flight.cruise=true;flight.throttle=.82;flight.vel=[11,12,13];
+  save();startPilot('classic');s=expeditionState();r=s.cedarFlight;
+  if(getE(flight.auto)?.name!==fix||flight.autoMode!=='goto'||!flight.cruise||flight.throttle!==.82||flight.vel[2]!==13)
+   throw Error('Lost helm at '+fix);
+  manualFlight();
+ }
+ continueCedar();
  const outside=r.hailAge==null;flight.pos=V.add(cedarFlagFix,[4499,0,0]);updateCedarFlight(s,.5);
  flight.pos=V.add(cedarFlagFix,[2900,0,0]);updateCedarFlight(s,2);const waited=!r.revealed;
  save();startPilot('classic');s=expeditionState();r=s.cedarFlight;flight.pos=V.add(cedarFlagFix,[3001,0,0]);updateCedarFlight(s,1);
  const rangeHeld=!r.revealed;flight.pos=V.add(cedarFlagFix,[2999,0,0]);updateCedarFlight(s,.05);
  const revealed=s.phase==='divert'&&r.revealed&&krellObjective().constructionFrame==='A8';
+ continueCedar();
  const t=expeditionShip('tug0');moveCedarShip(t,s,.1);const diversion=cedarVictim(t)===expeditionShip('wall');
  flight.pos=krellObjective().pos.slice();updateCedarFlight(s,.05);const checkpoint=!!s.cedarCheckpoint&&expeditionShip('rearGun0').health===410;
  const neutral=!isHostile(expeditionShip('rearGun0'));r.heard.push('cedarFrames');updateCedarFlight(s,.05);
@@ -824,7 +834,10 @@ test('Cedar waits for its calls, conceals both flanks and remembers the convoy a
  flight.pos=gridRing([ring.laneRoute,2]).pos.slice();const atBreak=cedarLaneBreak(transit);interruptKrellLane(ring);
  const firing=isHostile(expeditionShip('rearGun0'));hurt(expeditionShip('rearGun0'),.1,.1,'laser',false);
  const alliedHits=r.gunHits||0;for(let i=0;i<30;i++)hurt(expeditionShip('rearGun0'),.1,.1,'laser');
- r.heard.push('cedarRefuse');for(const key of ['rearGun0','rearGun1'])hurt(expeditionShip(key),10000);
+ for(const key of ['rearGun0','rearGun1'])hurt(expeditionShip(key),10000);
+ updateCedarFlight(s,0);
+ if(!r.calls.includes('cedarRefuse')||r.calls.some(key=>['cedarGuns','guard','cedarKill','cedarFar'].includes(key)))throw Error('Stale rearguard orders');
+ r.heard.push('cedarRefuse');
  updateCedarFlight(s,0);const cleared=s.phase==='rally';
  flight.pos=V.add(cedarRallyPoint(),[2599,0,0]);updateCedarFlight(s,.05);const credited=r.calls.includes('proud')&&!r.calls.includes('cedarScold');
  hurt(expeditionShip('quill'),10000);const recovery=expeditionState().phase==='divert'&&expeditionState().cedarFlight.inspected&&!expeditionState().cedarFlight.debrief;
@@ -864,6 +877,8 @@ test('Juniper Hollow queues the pilot behind Quill, resumes the approach and let
  const closed=holdHollowBerth(port)&&!r.waiting&&krellObjective()===expeditionShip('kade');
  r.heard.push('hollowHeading');flight.pos=V.add(port.pos,[2150,0,0]);updateHollowApproach(s);
  const marked=r.marked&&!r.hailed&&krellObjective()===port;
+ maneuver('goto',port);save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();
+ if(flight.auto!==port.id||flight.autoMode!=='goto')throw Error('Lost station Go To');
  maneuver('dock',port);save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();q=expeditionShip('quill');
  const approach=flight.auto===port.id&&flight.autoMode==='dock';flight.pos=V.add(port.pos,[1999,0,0]);updateHollowApproach(s);
  const stationHailed=r.hailed&&r.calls.includes('hollowFirst')&&!r.landing;

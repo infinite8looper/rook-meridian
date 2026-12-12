@@ -519,15 +519,12 @@ function snapshotExpedition(){
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
+ if(s.driftBlockade||s.cedarFlight)saveFieldHelm(s.driftBlockade||s.cedarFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
  const approach=s.hollowFlight||s.verdantApproach;
  if(approach){
   const q=expeditionShip('quill');approach.berth=q&&!q.docked?escortPortVisit(q):null;
-  if(mode==='flight'){
-   const r=approach;r.onApproach=flight.autoMode==='dock'&&getE(flight.auto)===krellPort();
-   if(r.waiting||r.onApproach)r.helm={vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
-   else delete r.helm;
-  }
+  if(mode==='flight'&&!transit){delete approach.onApproach;saveFieldHelm(approach)}
  }
  if(s.examinerFlight&&mode==='flight')s.examinerFlight.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
@@ -590,10 +587,11 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
  if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight)resumeFieldHelm(p.mission.expeditionState.azureFlight);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
- if(expeditionLeg()==='relayRun'||expeditionLeg()==='refugeRun'){
-  const state=p.mission.expeditionState,r=state?.hollowFlight||state?.verdantApproach;
-  if(r?.onApproach)maneuver('dock',krellPort());
-  if(r?.helm)Object.assign(flight,r.helm,{vel:r.helm.vel.slice(),speed:V.len(r.helm.vel)});
+ const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach;
+ if(convoy&&!state.transit){
+  // Earlier Juniper and Verdant saves only identified the final Dock approach.
+  if(convoy.onApproach)maneuver('dock',krellPort());
+  resumeFieldHelm(convoy);
  }
  if(expeditionLeg()==='greyRun'&&p.mission.expeditionState?.examinerFlight?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));

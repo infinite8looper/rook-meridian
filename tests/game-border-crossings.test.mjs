@@ -473,6 +473,8 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
   if(heldDockOrder()?.target!==laneRoutePort('Glasgow Outpost'))throw Error('Repair request did not replace jump on reload');
   until(()=>s.phase==='open');if(!b.heard.includes('helpCall')||!b.heard.includes('gateSheet')||!expeditionCrossing(krellPortal())||holdExpedition(laneRoutePort('Glasgow Outpost')))throw Error('Missing gate or outpost clearance');
   tick();if(b.waiting||flight.auto!==laneRoutePort('Glasgow Outpost').id)throw Error('Repair approach did not release');
+  startPilot('classic');s=expeditionState();b=s.driftBlockade;
+  if(flight.auto!==laneRoutePort('Glasgow Outpost').id||flight.autoMode!=='dock')throw Error('Repair approach lost after clearance');
   manualFlight();
   let gate=krellPortal();flight.pos=gate.pos.slice();expeditionShip('quill').pos=V.add(gate.pos,[1900,0,0]);
   transitStart(gate);if(!b.waiting||transit)throw Error('Missing convoy hold');

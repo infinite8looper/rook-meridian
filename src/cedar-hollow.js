@@ -117,9 +117,20 @@ function updateCedarFlight(s,dt){
   }
   if(!run.constructionOpen&&run.heard.includes('cedarFrames')){run.constructionOpen=true;selectExpedition();save()}
  }
+ if(run.calls.length&&(s.phase==='rearguard'||s.phase==='rally'||s.phase==='open')){
+  const lost=Number(s.lost.includes('rearGun0'))+Number(s.lost.includes('rearGun1'));
+  if(lost||s.phase!=='rearguard'){
+   const active=radio?.orderBook===run?radio.flightOrder:run.orderRecording?.key;
+   const obsolete=key=>key!==active&&(key==='cedarGuns'||key==='cedarFar'||
+    (lost===2||s.phase!=='rearguard')&&['guard','cedarKill'].includes(key));
+   if(run.calls.some(obsolete))run.calls=run.calls.filter(key=>!obsolete(key));
+  }
+ }
  if(s.phase==='rearguard'){
   const kade=expeditionShip('kade');
-  if(!run.warned&&dist(flight.pos,cedarPatrolFix)>6000){run.warned=true;queueFlightOrders(run,'cedarFar')}
+  if(!run.warned&&dist(flight.pos,cedarPatrolFix)>6000&&expeditionShip('rearGun0')&&expeditionShip('rearGun1')){
+   run.warned=true;queueFlightOrders(run,'cedarFar');
+  }
   if(run.heard.includes('cedarRefuse')&&(kade&&dist(kade.pos,cedarRallyPoint())<500||s.lost.filter(role=>role.startsWith('rearGun')).length>=2)){
    queueFlightOrders(run,'away');krellPhase('rally');
   }
