@@ -922,6 +922,7 @@ export async function dockedPolicy(ctx, s) {
   }
   if(opt['coast-mail']&&s.page==='log')return deskControl(ctx,s,'notebook','crew mail');
   if(opt['coast-mail']&&s.page==='notebook'){
+    if(s.crewNote)return;
     const group=s.buttons.find(b=>b.action==='bookgroup:planet');
     if(!group)throw Error('No planets in the log');
     if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'crew mail');
@@ -967,7 +968,10 @@ export async function dockedPolicy(ctx, s) {
   }
   if(opt['azure-crossing']&&s.mode==='station'&&s.m?.step===11)
     return deskControl(ctx,s,s.dom.tab==='krell'?'krell:next':'dock:krell','Ferry');
-  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing'])&&s.mode==='station'){
+  if(opt['coast-contract']&&s.mode==='station'&&!s.m&&!s.p.cargo)
+    st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
+  const coastService=st.needsService&&!st.serviced;
+  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||coastService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
@@ -975,7 +979,7 @@ export async function dockedPolicy(ctx, s) {
     const next=stock.find(b=>b&&!b.disabled);
     if(next)return press(next.action);
     if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Departure service incomplete');
-    await shot('convoy-refit',s);st.serviced=true;return;
+    await shot(coastService?'coast-refit':'convoy-refit',s);st.serviced=true;return;
   }
   if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');
   if(opt['hollis-chart']&&s.mode==='station'){

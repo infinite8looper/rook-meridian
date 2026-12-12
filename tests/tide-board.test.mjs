@@ -47,3 +47,12 @@ for(const card of ['boat','kade'])test('Azure school ferry · compare both ramps
  assert.ok(run('!tideLetterWaiting()&&p.credits===before+7200'));
  assert.match(run('note()'),card==='boat'?/Little Toma/:/funny little mark/);
 });
+
+test('The ferry bar respects dialogue inside a longer rumor and quotes bare speech once',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:'Kyushu'});spawnLocal();barIndex=0;
+   const readRumor=line=>{discoveryRumor=()=>line;return barBody()}`);
+ assert.match(run("readRumor('Watch the water.')"),/Ferry bar .*<p>“Watch the water\.”<\/p>/);
+ assert.match(run("readRumor('“Watch the water.”')"),/<p>“Watch the water\.”<\/p>/);
+ assert.match(run("readRumor('She says “West.” Then looks east.')"),/<p>She says “West\.” Then looks east\.<\/p>/);
+});

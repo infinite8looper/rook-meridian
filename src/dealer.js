@@ -286,6 +286,11 @@ function inspectionRange(view,cosTilt){
  }
  return Math.max(nearest+.35,fit/counter.zoom);
 }
+// Keep the globe's day side visible while the reader turns it under the lamp.
+function notebookGlobeLight({eye,basis:[right,up,forward]}){
+ const ray=V.add(V.mul(forward,-1),V.add(V.mul(right,-.73),V.mul(up,.53)));
+ return {directional:true,pos:V.add(eye,ray)};
+}
 function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;
  if(cv.turn){
   const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
@@ -296,7 +301,9 @@ function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!
  if(cv.apron){renderApronInspection(cv);return}
  const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
  cam.closeupDetail=true;
- const r=modelRenderer;r.begin(cam,cv.desk?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
+ const r=modelRenderer,light=cv.globe?notebookGlobeLight(cam):null;
+ r.begin(cam,cv.desk?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality,null,light,cv.globe ? .59 : 1);
+ if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;

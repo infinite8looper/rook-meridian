@@ -328,3 +328,21 @@ test('Spindle follows the signed route and stops for Kade without chasing more s
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['flightcmd:intercept',['KeyS']]);
 });
+
+test('a long coast patrol gets a complete refit before the pilot accepts another job',async()=>{
+ const {ctx,actions}=controls('coast-contract');
+ ctx.ledger={event(){}};
+ const supply=(key,label,disabled=true)=>({action:'supply:'+key,label,hit:true,disabled});
+ const s={mode:'station',page:'station',dom:{text:'Service',tab:'outfit'},maxHull:100,
+  p:{bats:4,bots:10,missiles:12,hull:100,cargo:0},
+  buttons:[supply('repair','Intact'),supply('bats','Buy 3',false),supply('bots','Full'),supply('missiles','Full')]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;
+ for(const bats of [4,7,10]){
+  s.p.bats=bats;
+  if(bats===10)s.buttons[1]=supply('bats','Full');
+  ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ assert.equal(ctx.state.serviced,true);
+ s.buttons=[{action:'dock:dispatch',hit:true}];ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['supply:bats','supply:bats','dock:dispatch']);
+});

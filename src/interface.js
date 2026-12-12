@@ -342,8 +342,12 @@ function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.cr
  else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;p.credits-=price;p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
-function barBody(){const owner=sys().ports?.find(o=>o.name===p.port)?.owner||localProfile.faction;let rumor=barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
- const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">Station bar / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>“'+esc(rumor)+'”</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+button('Buy a round · 90 cr','round','act','',p.credits<90)+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
+function barBody(){
+ const port=sys().ports?.find(o=>o.name===p.port),owner=port?.owner||localProfile.faction;
+ const place=port?.type==='planet'?(p.port==='Kyushu'?'Ferry bar':'Port bar'):'Station bar';
+ const rumor=barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+ const line=rumor.includes('“')?rumor:'“'+rumor+'”';
+ const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+button('Buy a round · 90 cr','round','act','',p.credits<90)+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
 let recorderOffset=0,recorderLines;
 function recordTransmission(line,speaker){
  if(!p)return;

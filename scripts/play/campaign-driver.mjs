@@ -877,8 +877,11 @@ async function main() {
       }
       if(ctx.state.coastLetter&&s.page==='notebook'&&s.crewNote){
         if(s.crewNote!==ctx.state.coastLetter)throw Error('The notebook and the crew letter disagree');
-        await checkpoint('coast-filed');await shot('coast-filed',s);
-        stopReason='Coast patrol · crew mail filed at Azure Coast';break;
+        ctx.state.inspectCoast??=s.wall;
+        if(s.wall-ctx.state.inspectCoast>=3000){
+          await checkpoint('coast-filed');await shot('coast-filed',s);
+          stopReason='Coast patrol · crew mail filed at Azure Coast';break;
+        }
       }
     }
     if(opt['coast-contract']&&s.p){

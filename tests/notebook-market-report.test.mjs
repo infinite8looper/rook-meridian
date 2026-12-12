@@ -66,3 +66,13 @@ test('field evidence opens face on without losing the pilot’s earlier notebook
   const leaving=restored()&&page==='log';`);
  for(const key of ['rack','shown','face','switching','leaving'])assert.ok(run(key),key);
 });
+
+test('Planet inspection keeps the lamp above the day side throughout a full orbit',()=>{
+ const {run}=game();
+ run(`const inspectWorld=(eye)=>{
+  const cam=lookAt(eye,[0,0,0]),light=notebookGlobeLight(cam),dir=V.unit(V.sub(light.pos,eye));
+  return light.directional&&V.dot(dir,cam.basis[1])>.3&&V.dot(dir,cam.basis[2])<-.7;
+ }`);
+ for(const eye of [[0,0,6],[6,1,0],[0,0,-6],[-6,-2,0],[0,6,0],[0,-6,0]])
+  assert.equal(run('inspectWorld('+JSON.stringify(eye)+')'),true);
+});
