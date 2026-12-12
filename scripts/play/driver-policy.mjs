@@ -37,14 +37,21 @@ export async function flightPolicy(ctx, s) {
     const wing=s.contacts.find(c=>c.id===f.objective&&SHIP.includes(c.kind));
     if(wing&&s.p.collector.attack&&!s.p.collector.lost){
       if(f.auto!=null){
-        if(!every(st,'breakAway',1000))return;
         const manual=s.buttons?.find(b=>b.action==='sensorcmd:manual'&&b.hit&&!b.disabled);
+        // Continue can restore the autopilot a frame before the glass controls.
+        st.formationSeen??=now;
+        if(!manual&&s.buttons&&now-st.formationSeen<800)return;
+        if(!every(st,'breakAway',1000))return;
         if(manual){
           await shot('break-formation',s);
           if(await input.click(manual,'break formation'))ledger.event(s,'press',manual.label);
-        }else await input.tap('Escape','break formation under fire');
+        }else{
+          say('No formation switch in reach. Using Escape.');
+          await input.tap('Escape','break formation under fire');
+        }
         return;
       }
+      delete st.formationSeen;
       const [x,y,z]=wing.local,keys=['KeyW'];
       // Fly a wide circuit. Turn in before the 2.5 km escort warning.
       if(wing.d>1500)st.turnBack=true;

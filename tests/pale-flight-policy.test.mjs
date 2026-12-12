@@ -82,3 +82,14 @@ test('the escort pilot breaks away under fire and turns back before losing Kade'
  await flightPolicy(ctx,s);
  assert.ok(held.includes('KeyW')&&!held.some(k=>k==='Tab'||k.startsWith('Arrow')));
 });
+
+test('a restored formation allows time for the cockpit button before falling back to the keyboard',async()=>{
+ const {ctx,actions}=controls('beckford-flight');
+ ctx.ledger={event(){}};
+ const s={f:{objective:1,auto:1},p:{collector:{attack:true}},contacts:[{id:1,kind:'traffic'}],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ s.buttons.push({action:'sensorcmd:manual',hit:true,label:'Break formation'});
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['sensorcmd:manual']);
+});
