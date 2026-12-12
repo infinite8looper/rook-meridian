@@ -89,6 +89,13 @@ function deckText(g,text,x,y,size,color,align='left',width=200){
 // shield fails. Leave the voice caption alone and keep the roll visible.
 function reliefTelemetry(){
  const m=p?.mission,crew=m?.def?.patrolCrew;
+ const watch=m?.bellFlight;
+ if(watch?.leg==='station'&&step()?.bellFlight==='station'&&['challenge','battle'].includes(watch.phase)){
+  const mine=bellPort(),hull=mine?Math.ceil(100*mine.health/mine.maxHealth):0;
+  const count=bellFoes().length;
+  const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
+  return 'Bellwether '+hull+'% · '+status;
+ }
  if(!crew||!m.bounty?.active)return '';
  const {sent,lost}=patrolRoll(m);
  if(!sent)return crew.name+' · '+patrolArrival(m.def.steps[0].terminalSupport);

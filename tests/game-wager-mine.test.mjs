@@ -582,7 +582,8 @@ test('the ore survey fix hands Go To to the mine and combat waits for the record
   const waiting=bellState().phase==='challenge'&&bellState().onAir==='refuseBoarding';save();radio=null;startPilot('classic');tick();
   const resumed=radio.line===bellTalk.refuseBoarding[1];talking=false;
   for(let i=0;i<30&&bellState().phase!=='battle';i++)tick();
-  hurt(bellShip('battle-gun'),1e5);const guard=bellShip('battle-gun'),guarded=guard.health===guard.maxHealth*.9;
+  const choice=bellState().standoff&&bellFoes().every(e=>!isHostile(e))&&reliefTelemetry().includes('Hold or engage');
+  hurt(bellShip('battle-gun'),1e5);const guard=bellShip('battle-gun'),guarded=guard.health===guard.maxHealth*.9&&isHostile(guard);
   for(let i=0;i<100&&!bellState().weaponsFree;i++)tick();
   hurt(bellShip('battle-gun'),1e5);const released=bellShip('battle-gun')===undefined;
   const recorder=bellState().recorder;p.bots=0;p.mounts=[null];hurt(bellPort(),1e5);const lost=mode==='dead'&&page==='loss';
@@ -590,7 +591,26 @@ test('the ore survey fix hands Go To to the mine and combat waits for the record
   const retry=mode==='flight'&&bellState().phase==='challenge'&&dist(flight.pos,recorder.pos)<.01&&p.bots===recorder.stores.bots&&bellFoes().length===5&&p.kills===recorder.gear.kills;
 
  `);
- assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&guarded&&released&&lost&&persisted&&retry"));
+ assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&choice&&guarded&&released&&lost&&persisted&&retry"));
+});
+
+test('a passive Bellwether pilot can hear the order through a reload before the fighting starts',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,bellSurvey:true,mission:{source:'story',index:5,step:3,wagerRevision:4,n:0,system:'Dublin'}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();enterFlight();flight.pos=V.add(bellPosition,[0,0,5900]);updateBell(.1);
+ let talking=false;AudioDeck.isSpeaking=()=>talking;
+ const tick=()=>{updateRadio(1);updateBell(1)};
+ for(let i=0;i<100&&bellState().onAir!=='openFire';i++)tick();
+ talking=true;save();radio=null;startPilot('classic');tick();
+ const gunboat=bellShip('battle-gun'),pos=gunboat.pos.slice();
+ for(let i=0;i<30;i++){tick();moveBell(gunboat,1)}
+ const held=bellState().standoff&&bellState().onAir==='openFire'&&dist(pos,gunboat.pos)===0&&
+   !bellFoes().some(isHostile)&&reliefTelemetry()==='Bellwether 100% · Hold or engage first';
+ talking=false;for(let i=0;i<30&&!bellState().weaponsFree;i++)tick();
+ const released=!bellState().standoff&&bellState().weaponsFree&&bellFoes().every(e=>isHostile(e));
+ save();startPilot('classic');`);
+ assert.ok(run("held&&released&&reliefTelemetry()==='Bellwether 100% · 5 hostiles'&&isHostile(bellShip('battle-gun'))"));
 });
 
 test('the surviving mine watch regroups, holds for twenty seconds and takes separate berths across reloads',()=>{

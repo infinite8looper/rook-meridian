@@ -30,6 +30,16 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['bell-approach']){
+    if(s.m?.step===3&&s.p.mine?.phase==='battle'){
+      const threats=s.contacts.filter(c=>c.hostile&&c.mission);
+      if(threats.length)return fight(ctx,s,threats);
+      return leaveCombat(ctx,s);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for Bellwether');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['founders-heat']&&s.p?.heat)return flyFoundersHeat(ctx,s);
   if(ctx.opt['hollis-visit']){
     if(s.p.wager?.playing)return;
@@ -825,6 +835,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');
   if(opt['hollis-chart']&&s.mode==='station'){
     const w=s.p.wager;
     if(w.cue==='fix'){

@@ -650,7 +650,7 @@ function moveBell(e,dt){
  if(inbound?.surveyInbound&&moveBellInbound(e,inbound,dt))return true;
  if(bellLeg()==='station'){
   const s=bellState();if(p.bellSurvey&&e.bellFoe)e.cloak=bellRaidCloak(s);
-  if(s.phase!=='battle')return true;
+  if(s.phase!=='battle'||s.standoff)return true;
  }
  if(bellState().surveyConvoy&&e.bellRole.startsWith('ambush-')){
   e.cloak=bellPicketCloak(e,bellState());
@@ -946,8 +946,14 @@ function updateSurveyedMine(s,from){
  }else if(s.phase==='challenge'||s.phase==='battle'){
   // speakBell removes a line from the queue when it actually starts playing.
   // The current call is saved and replays after a fresh browser session.
-  if(s.phase==='challenge'&&s.completedCall==='refuseBoarding')setBellPhase('battle');
-  if(s.completedCall==='openFire'&&!s.weaponsFree){s.weaponsFree=true;save()}
+  // The refusal gives Rook the initiative. Older saves already in
+  // combat have no standoff marker and must not suspend a live fight.
+  if(s.phase==='challenge'&&s.completedCall==='refuseBoarding'){
+   s.standoff=true;setBellPhase('battle');
+  }
+  if(s.completedCall==='openFire'&&!s.weaponsFree){
+   delete s.standoff;s.weaponsFree=true;save();
+  }
   if(s.phase==='battle'&&s.weaponsFree&&!bellFoes().length){
    s.clearTime??=s.time;
    if(s.time-s.clearTime>=2){
@@ -959,6 +965,7 @@ function updateSurveyedMine(s,from){
 }
 function bellOrders(){
  const s=bellState(),q=bellShip('quill');
+ if(s.standoff)return ['Cover the pressure doors.','Hold for the examiner’s order or engage first.'];
  if(s.leg==='station'&&s.clearTime!=null)return ['Hold for Bellwether docking clearance.','The pressure lock is cycling.'];
  if(s.leg==='station'&&innerOreCourse()&&s.phase==='start')return ['Fly to the old ore lane survey fix.','Bellwether also monitors direct approaches.'];
  if(s.leg==='station')return [({start:'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.',lamp:'Find the light in the minefield.',approach:'Fly to Bellwether Mine.',challenge:'Listen to the gunboat’s demand.',battle:'Defend the mine’s pressure doors.'})[s.phase],s.phase==='battle'?bellFoes().length+' hostile contacts · station hull '+Math.ceil((bellPort()?.health||0)/18)+'%':'Keep the channel lights in sight.'];

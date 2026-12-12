@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -70,6 +70,7 @@ const { values: opt } = parseArgs({ options: {
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
   'compare-calls': { type:'boolean',default:false },
+  'bell-approach': { type:'boolean',default:false },
   'hollis-chart': { type:'string' },
   'founders-heat': { type:'boolean',default:false },
   'hollis-visit': { type:'string' },
@@ -133,7 +134,7 @@ if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))thro
 if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast']))throw Error('--quay-breakfast accepts hold, baker or tobin');
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -172,6 +173,9 @@ const READS = Object.freeze({
      if(p.chapter===5){
        o.p.wager={called:!!p.hollisCalled,course:!!p.wagerCourse,playing:!!p.wagerDispatch,
          later:!!p.hollisBookmark,returning:!!p.mission?.wagerReoffer,asked:p.hollisQuestion};
+       const mine=p.mission?.bellFlight;
+       if(mine?.leg==='station')o.p.mine={phase:mine.phase,section:mine.section,route:p.oreApproach,
+         heard:mine.completedCall,alarm:!!mine.weaponsFree};
        if(p.mission?.index===5){
          if(p.mission.step===2)o.p.wager.cue=wagerLines('winner')[p.mission.wagerLine||0];
          o.p.wager.route=p.mission.oreChoice||'survey';
@@ -545,6 +549,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['bell-approach']&&(pilot.chapter!==5||pilot.system!=='Dublin'||pilot.mission?.index!==5||
+       ![3,4].includes(pilot.mission.step)||pilot.port==='Bellwether Mine'||!pilot.bellSurvey||!['survey','outer'].includes(pilot.oreApproach)))
+      throw Error('Use the pilot with the copied ore chart before the Bellwether engagement');
     if(opt['hollis-chart']&&(pilot.chapter!==5||pilot.port!=='Battleship Wager'||pilot.mission?.index!==5||
        pilot.mission.step!==2||pilot.mission.wagerRevision<4))
       throw Error('Use the winning pilot at the Wager landing deck');
@@ -643,6 +650,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['bell-approach']&&!saveJson)throw Error('Use --from with --bell-approach');
   if(opt['hollis-chart']&&!saveJson)throw Error('Use --from with --hollis-chart');
   if(opt['founders-heat']&&!saveJson)throw Error('Use --from with --founders-heat');
   if(opt['hollis-visit']&&!saveJson)throw Error('Use --from with --hollis-visit');
@@ -745,6 +753,26 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['bell-approach']&&s.m?.step===4){
+      if(!checkpointed.has('mine-clear')){
+        checkpointed.add('mine-clear');await checkpoint('mine-clear');await shot('mine-clear',s);
+      }
+      if(s.mode==='station'&&s.p.port==='Bellwether Mine'){
+        await checkpoint('mine-berth');await shot('mine-berth',s);
+        stopReason='Defended Bellwether and landed to meet Quill';break;
+      }
+    }
+    if(opt['bell-approach']&&s.mode==='flight'&&s.p?.mine&&s.m?.step===3){
+      const mine=s.p.mine;
+      const key='mine-'+mine.route+'-'+mine.phase+'-'+mine.section;
+      if(!checkpointed.has(key)){
+        checkpointed.add(key);say(key,mine.heard||'awaiting the first call');
+        await checkpoint(key);await shot(key,s);
+      }
+      if(mine.alarm&&!checkpointed.has('mine-defense')){
+        checkpointed.add('mine-defense');await checkpoint('mine-defense');await shot('mine-defense',s);
+      }
     }
     if(opt['hollis-chart']&&s.mode==='station'&&s.p?.wager){
       const w=s.p.wager;
