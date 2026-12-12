@@ -115,7 +115,7 @@ Kade’s call on the way back to Foundry leaves Lena to decide when to name the 
 2. Check the sleeves after correcting the assignments. Plot Hearth and take the copies to the arrivals bar. Decide who will hand them over. The strips establish the names of the missing pilots. Their fate remains open.
 3. Visit the Foundry bar again after Ashby. Read Lena’s reply and keep it. Check the pilot log after another Continue. Compare the reply against the other handover in a separate pilot.
 
-Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --out dist/review/kestrel-table` for both versions. Chrome starts at a staged post-patrol Foundry, flies both legs with accelerated simulation ticks, reloads at Waystation Nine and stages the later return to Foundry. The phone pass taps the station controls and uses F3 in space. The checks are synthesized radio keys. The letters and replies are text.
+Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --from dist/review/dec12-run2/checkpoints/chapter-02-start.json --out dist/review/kestrel-table` for both versions. Substitute your own post-patrol Foundry save. Omitting `--from` stages the return with the full survey enabled. Chrome uses on-screen controls including Dock, flies both legs with accelerated simulation ticks and reloads at Waystation Nine. Each `*-handover.json` is a playable save from Hearth before the script stages the later return to Foundry. The checks are synthesized radio keys. The letters and replies are text.
 
 ## Fitted tractor appearance
 

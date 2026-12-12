@@ -72,6 +72,16 @@ function kestrelBody(tab){
 function kestrelNapkin(){
  return [1,2,0].map(i=>'<p>'+esc(kestrelChecks[i].note)+'</p>').join('');
 }
+function cancelKestrelCourse(){
+ const s=p.kestrelTable;
+ if(!s?.departureTarget)return;
+ if(p.launchTarget===s.departureTarget)delete p.launchTarget;
+ delete s.departureTarget;
+}
+function cancelMailCourses(){
+ cancelKestrelCourse();
+ cancelSecondCopyCourse();
+}
 function kestrelAction(key){
  if(mode!=='station'||lastPortTab!=='bar'||p.system!==homeSys)return;
  const s=p.kestrelTable,desk=kestrelDesk();
@@ -79,6 +89,7 @@ function kestrelAction(key){
  if(key==='plot'&&s&&!s.delivery&&!p.mission&&s.lastPort===p.port&&desk!==p.port){
   const port=laneRoutePort(desk);
   if(!port||!chartContactVisible(port))return;
+  cancelSecondCopyCourse();s.departureTarget=port.name;
   routeEnd=null;p.launchTarget=port.name;focusId=port.id;save();notify('Course plotted · '+kestrelAddress(desk));return;
  }
  if(!kestrelHere())return;

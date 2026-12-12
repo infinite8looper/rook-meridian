@@ -152,6 +152,7 @@ function plotSecondCopy(){
  routeEnd=local?null:system;
  const target=local?laneRoutePort(port):routeTarget();
  if(!target||!chartContactVisible(target)){routeEnd=prior;notify('No charted departure for this address');return}
+ cancelKestrelCourse();
  p.launchTarget=target.name;
  p.secondCopy.course=page.stop;
  p.secondCopy.departureTarget=target.name;

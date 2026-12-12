@@ -475,7 +475,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='story'&&index===4&&waitingForQuill()){notify('Independent flight · Kade’s next dispatch opens at pilot rank 9.');return false}
  if(d.steps[0]?.briefing==='ashby'&&(awaitingAshby()||p.mission?.source==='job')){notify('Complete independent work before meeting Kade.');return false}
  if(d.steps[0]?.briefing==='ashby'&&p.chapter===1&&!p.mission&&(p.system!=='New York'||p.port!=='Manhattan')){
-  p.ashbyCourse=true;routeEnd=p.system==='New York'?null:'New York';
+  cancelMailCourses();p.ashbyCourse=true;routeEnd=p.system==='New York'?null:'New York';
   const dest=routeTarget()||invitedPort();if(dest)focusId=objectiveId=dest.id;
   notify('Course plotted · Hearth arrivals bar');save();return;
  }
@@ -500,7 +500,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='story'&&index===0&&p.slot==='classic'&&!p.foundryReturnSurvey){
   p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=1;spawnLocal(true);
  }
- cancelSecondCopyCourse();
+ cancelMailCourses();
  p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};
  if(d.barPatron)residentMissionOutcome(d,'active');
  if(source==='job'&&surveyPilotEligible()&&(p.port||p.builtGateSurveys?.[p.system]||p.jumpHoleSurveys?.[p.system])){
@@ -928,7 +928,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
   const s=sunwardFlight();flight.shortcutHelm=true;s.departurePilot=shortcutCheckpoint();shortcutRadio(s,0);
  }
  saveCollarDeparture();saveWickDeparture();if(p.mission?.expeditionState?.prisonEscape)recordPrisonDeparture();
- if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget&&chartContactVisible(e))?.id||focusId;p.launchTarget=null}save();sound('dock')}
+ if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget&&chartContactVisible(e))?.id||focusId;p.launchTarget=null;if(p.kestrelTable)delete p.kestrelTable.departureTarget}save();sound('dock')}
 function inInteractionRange(e,pos){
  if(surveyedBuiltGate(e))return builtGatePassageClear(e,pos);
  if(surveyedHolePassage(e))return insideHoleDock(e,pos);

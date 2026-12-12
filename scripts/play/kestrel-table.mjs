@@ -1,12 +1,14 @@
 // Stage the patrol return and later reply. Fly both errands with the real
 // launch and dock controls, advancing simulation time between inputs.
 import {parseArgs} from 'node:util';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {startChrome,startServer,Tab} from '../menu-walk/browser.mjs';
 
-const {values:{build,out}}=parseArgs({options:{build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/kestrel-table'}}});
+const {values:{build,out,from}}=parseArgs({options:{from:{type:'string'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/kestrel-table'}}});
+const pilot=from&&JSON.parse(await readFile(from,'utf8')).pilot;
+if(from)assert.ok(pilot?.slot==='classic'&&pilot.homewardRecorded&&pilot.port==='Pittsburgh'&&pilot.chapter===1&&!pilot.kestrelTable,'Choose a Foundry save before accepting the letter');
 await mkdir(out,{recursive:true});
 const server=await startServer(path.resolve(build),35992);
 let chrome;
@@ -55,7 +57,7 @@ try{
     if(mode==='approach')approachFrame(1/30);else if(mode==='station')updatePortDeparture(1/30);
    }`);
    assert.equal(await ev("mode==='flight'&&target()?.name"),port);
-   await tab.key('F3');
+   await click('huddock');
    const start=await ev('simTime');
    for(let i=0;i<75;i++){
     const [mode,at,t]=await ev(`(()=>{
@@ -73,8 +75,16 @@ try{
    }
    throw Error('Docking timed out at '+port);
   };
-  await ev("p=newPilot('classic');Object.assign(p,{chapter:1,mission:null,homewardRecorded:true})");
-  await visit('Pittsburgh');await click('dock:bar');await shot('letter');await act('take');
+  if(pilot){
+   await ev(`localStorage.setItem(slotKey('classic'),${JSON.stringify(JSON.stringify(pilot))})`);
+   await click('campaigns');await click('slot:classic');
+  }else{
+   // Accepting the convoy opens all three survey flags. A bare newPilot
+   // would place Foundry in the compact legacy system near Waystation Nine.
+   await ev("p=newPilot('classic');Object.assign(p,{chapter:1,mission:null,homewardRecorded:true,juniperGrid:1,slateSurvey:1,foundryReturnSurvey:1})");
+   await visit('Pittsburgh');
+  }
+  await click('dock:bar');await shot('letter');await act('take');
   await fly('Newark Station');await click('dock:bar');
   for(const i of [0,1,2]){await act('play'+i);await act('label'+i)}
   await act('check');await shot('duplicates');
@@ -83,6 +93,9 @@ try{
   assert.equal(await ev("p.kestrelTable.labels.join()"),'2,2,2');
   await act('label0');await act('label1');await act('label1');await shot('sleeves');
   await act('check');await fly('Manhattan');await click('dock:bar');await shot('counter');await act(delivery);await shot('receipt');
+  const saved=await ev("JSON.parse(localStorage.getItem(slotKey('classic')))");
+  assert.equal(saved.kestrelTable.delivery,delivery);
+  await writeFile(path.join(out,width+'-handover.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:saved}));
   await ev('p.chapter=2');await visit('Pittsburgh');await click('dock:bar');await shot('reply');await act('keep');
   assert.ok(await ev("p.kestrelTable.read&&kestrelLog().includes('Suvi Pell')"));
   console.log(width,delivery,'passed');

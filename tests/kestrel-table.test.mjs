@@ -46,3 +46,15 @@ for(const route of ['table','ward'])test('the '+route+' handover keeps the names
  assert.ok(run("!kestrelDesk()&&desk().read"));
  assert.match(run('kestrelLog()'),route==='table'?/brother walked/:/other side of the curtain/);
 });
+
+test('the next paid job or a new plotted course supersedes a pending letter without losing it',()=>{
+ const run=foundry();
+ run("p.homewardRecorded=true;act('take');act('plot');saved()");
+ assert.equal(run('p.launchTarget'),'Newark Station');
+ run("startMission('job',0,jobs()[0])");
+ assert.ok(run("p.mission.source==='job'&&!p.launchTarget&&!desk().departureTarget&&kestrelDesk()==='Newark Station'"));
+ run("p.mission=null;visit('Pittsburgh');act('plot');p.visited=['New York','Colorado'];mapChoice='Colorado';doAction('route')");
+ assert.ok(run("routeEnd==='Colorado'&&!p.launchTarget&&!desk().departureTarget"));
+ run("visit('Pittsburgh');act('plot');p.launchTarget='Manhattan';cancelMailCourses()");
+ assert.equal(run('p.launchTarget'),'Manhattan');
+});
