@@ -214,6 +214,22 @@ function vigilOfferPlaying(){
  // Older saves used the same bookmark for the decision and an explicit refit.
  return p.rescueOfferOpen??(p.rescueBookmark!=='offer');
 }
+function infirmaryTicket(joined=true){
+ // Use the same cut in both copies of the form. Both sides have
+ // a receipt number, a signature and half of the desk stamp.
+ const edge='50% 0,50.4% 8%,49.7% 16%,50.5% 21%,49.7% 28%,50.6% 33%,49.9% 39%,50.7% 44%,49.5% 48%,50.1% 59%,49.5% 63%,50.4% 75%,49.7% 82%,50.2% 90%,49.5% 96%,50% 100%';
+ const face=id=>`<div class="linen-form" aria-hidden="true">
+   <span>Infirmary</span><span>Patient’s copy</span>
+   <b>14 · 082</b><b>14 · 082</b>
+   <div>Shirt &nbsp; × 1<br>Clean issue</div><div>Shirt &nbsp; × 1<br>Received</div>
+   <svg viewBox="0 0 360 65" aria-hidden="true">
+    <g fill="none" stroke="#183f61" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+     <defs><path id="ada-stroke-${id}" d="M0 35 Q12 30 26 4 L18 32 M8 22 L29 19 M32 22 C30 13 21 29 26 29 Q35 28 40 5 Q29 37 43 24 C46 12 33 33 43 28 L50 18 Q38 38 63 23 M66 10 Q87 8 89 5 M78 9 L68 29 M60 33 L81 25 M84 17 Q78 40 96 13 C98 30 85 23 101 24 L108 15 L105 25 Q111 15 120 15 C110 25 129 23 108 30 C100 28 77 35 86 43 C94 53 105 26 78 33 L24 39"/></defs>
+     <use href="#ada-stroke-${id}" x="22" y="10"/><use href="#ada-stroke-${id}" x="208" y="7"/>
+    </g>
+   </svg></div>`;
+ return '<figure class="linen-ticket '+(joined?'joined':'apart')+'" aria-label="Two halves of infirmary laundry ticket 14 · 082. Both signed Ada Ivers with the same loop below the name." style="--tear:'+edge+'">'+face('desk')+face('shirt')+'</figure>';
+}
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
  if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
@@ -223,7 +239,7 @@ function vigilRescueLog(){
   '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
  return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
   '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
-  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
+  infirmaryTicket()+'<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
 }
 function rescueLines(room){
  const scenes={
@@ -268,6 +284,10 @@ function showPresidentialRoom(){
  if(key==='alarm')actions=act('Close the visitors’ shutter','shutter',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
  let scene=presidentialRooms[room];
+ if(room==='brief'&&['proof','live'].includes(key)){
+  scene={...scene,paper:infirmaryTicket(key==='live')};
+  if(key==='proof')actions=act('Match the torn edges','next',true);
+ }
  if(room==='ward'){
   if(['wardFace','veil','wardHesitate','wardTrigger','wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key))scene={...scene,art:'prison-shutter'};
   else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};

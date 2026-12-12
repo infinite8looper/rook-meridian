@@ -948,6 +948,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .morning-key svg{display:block;filter:drop-shadow(1px 4px 2px #38210855);margin:.6em 0 .3em}
 .morning-key small{margin-top:0}
 .morning-key strong{font-style:italic;color:#263c5c}
+.linen-ticket{
+ position:relative;align-self:center;width:min(94%,35em);aspect-ratio:2.12;flex:none;margin:1em auto;
+ font:600 clamp(10px,min(1.4vw,2vh),17px)/1.35 var(--mono);
+ color:#443933;filter:drop-shadow(1px 7px 6px #06080980);transform:rotate(-1.2deg)
+}
+.linen-form{
+ position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;
+ grid-template-rows:20% 21% 27% 32%;text-align:center;
+ background:linear-gradient(90deg,#ebddbb 48%,#dbc7a1 49.8%,#f8f1dc 50.1%,#e7dfc9 51%);
+ box-shadow:inset 0 0 2em #81552740;clip-path:polygon(0 0,var(--tear),0 100%);
+ --loose:translate(-3%,2%) rotate(-3deg)
+}
+.linen-form+.linen-form{clip-path:polygon(100% 0,var(--tear),100% 100%);--loose:translate(3%,-2%) rotate(4deg)}
+.linen-ticket.apart .linen-form{transform:var(--loose)}
+.hearth-meeting .linen-ticket.joined .linen-form{animation:join-linen .62s ease-out}
+@keyframes join-linen{from{transform:var(--loose)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.hearth-meeting .linen-ticket.joined .linen-form{animation:none}}
+.linen-form span{align-content:center;text-transform:uppercase;letter-spacing:.08em;background:#365660;color:#fff5de}
+.linen-form b{color:#973e29;font:700 1.4em/1 var(--mono);align-content:center}
+.linen-form div{align-content:center;border-block:1px solid #44393366}
+.linen-form svg{width:100%;height:100%;grid-column:1/-1}
+.linen-form::after{
+ content:'14';position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) rotate(-11deg);
+ border:3px double;border-radius:50%;color:#93402bbd;font:700 1.2em/2.2 Georgia,serif;width:2.2em
+}
 @media(max-height:550px){
  .morning-key{padding-block:.8em}
  .morning-key svg{width:50%;margin:.2em 0 .2em auto}

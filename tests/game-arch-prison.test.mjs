@@ -369,6 +369,22 @@ test('carrier reveal clips crossing faces and blends both ends of the broadcast 
  run('state.age=8');assert.equal(run('dist(kesselCamera(chase).eye,chase.eye)'),0);
 });
 
+test('the two laundry receipts join under Kade’s hand and remain legible in the flight log after signing',()=>{
+ const run=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:10,rank:17,port:'Battleship Night Ferry',system:'Texas',ferryCrossed:true,rescueBookmark:'proof'});
+ spawnLocal();showPresidentialRoom()`);
+ assert.match(run('ui.innerHTML'),/linen-ticket apart[\s\S]*Match the torn edges/);
+ run("presidentialAction('next');const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.equal(run("rescueLine('brief')"),'live');
+ assert.match(run('ui.innerHTML'),/linen-ticket joined[\s\S]*loop below the name/);
+ run("for(let i=0;i<10&&rescueLine('brief')!=='offer';i++)presidentialAction('next');presidentialAction('later')");
+ assert.equal(run('p.rescueBookmark'),'offer');
+ run("showPresidentialRoom();presidentialAction('sign')");
+ assert.match(run('vigilRescueLog()'),/linen-ticket joined/);
+ assert.equal(run('p.mission.rescueLine'),'lead');
+});
+
 test('the presidential rescue retains old commissions, cleared defenders, docked prisoners and escort damage',()=>{
  for(const [old,n,berth,next] of [[0,0,null,5],[1,2,null,5],[2,0,null,6],[2,0,'Prison Station Mitchell',7],[3,0,null,8]]){
   const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',port:${JSON.stringify(berth)},mission:{source:'story',index:10,step:${old},n:${n},system:'Alaska',escortState:{health:75}}});
