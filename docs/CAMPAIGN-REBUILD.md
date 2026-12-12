@@ -1074,11 +1074,20 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
   --from "$REVIEW/drift/checkpoints/drift-inbound.json" \
   --cedar-flight brass --checkpoint-every-step --max-minutes 12 --out "$REVIEW/ice"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/ice/checkpoints/juniper-filed.json" \
+  --verdant-flight names --checkpoint-every-step --max-minutes 17 --out "$REVIEW/refuge"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/refuge/checkpoints/verdant-keys.json" \
+  --azure-crossing --checkpoint-every-step --max-minutes 9 --out "$REVIEW/coast"
 ```
 
 * Return after declining the offer. Kade should remember the delay. Choose whether to ask Tobin to lock up or call the tugs. Send a memory or an account of the crossing for each missing pilot. When all survive, the shift desk gets the good news. Writing is optional and carries no payment.
 * Continue at both relay entrances and mid-ride. Kade and the two transports travel with Rook. Check the two-loss withdrawal at Cobalt and the separate attacks on the outpost and the convoy. Tobin should remember the key conversation even when he arrives after the fighting. While the flight sheet is being read, Dock can queue the gate or Silver Crossing Station. Try switching between them, cancelling and continuing after clearance.
 * At Cedar Hollow the silence on the pump frequency should matter. Follow the lights to the unfinished frame, give the science boats the coils and draw the pursuit away. Check that Tobin’s advice fits the ships still in view and that the rally reflects Rook’s contribution. Let Quill take the first berth at Juniper Hollow. Compare the photograph with Senet’s reading at the counter. File any replies, then check the private post under Bellwether Mine in the station notebook.
+* Try `--verdant-flight debt` on the second flight. Compare the two replies at the chart table. For a short visual inspection, start from `field-fleet-shear.json` and again from `field-fleet-breach.json`, adding `--through-breach` to the same flight option. Watch the plates beside the windows, the gas and the release back to the pilot. Check that damaged escorts stay damaged on the other side of the crossing.
+* Continue from `azure-outer-0-riding.json` using `--azure-crossing` in a fresh directory. Kade should reach the connecting line, remember the tide boards, then meet Hasumi at the ferry bar. Compare `hasumi-paid.json` against the uninterrupted flight. Check payment, net worth and the outstanding rank requirement.
+* For personal visits later, dock with an unanswered invitation and use `--bell-visit channel`, `berth` or `hoist` at Bellwether, or `--bell-visit chart` at Verdant Gate. Check that the letter and the visit agree and that the action clears on return.
 
 | Playthrough sequence | Browser implementation |
 | --- | --- |
