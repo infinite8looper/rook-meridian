@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · What came back from the lift
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Chapter nine, earned Lintel branch. `dist/review/dec12-pale279/checkpoints/cedar-gallery.json` is inside the receiving deck with the four feeds down. Use `--chapters 9 --cedar-gallery photograph` (280) or `--cedar-gallery remember` for the other decision. Follow the deck through the escape, escort, return and supper. Aki and Kaoru both lost contact. Check that Yae’s written reply arrives at Sumi’s roll call and that the next flight and wake agree. Also fly the open approach with `--cedar-feeds` from 277/cedar-shield. Keep the other slip, earlier branching checks, one-scene review with Jeremy and issue #1.
+
+**Two ships.** 271 and 272 both lost the Waylark on the way to the first light from 270. Rook had 152,166 cr available at the desk before launch. 273 from 262/arch-signed used the live ship exchange for a 52,800 cr Lintel. e30129a1 added Aki’s preflight note with an optional inspection. 275 bought the same model via her note and 276 returned with it. The fourth slider in `dist/review/dec12-silver-spire/review.html` shows the change. No rank, gear or funds injected.
+
+**To Cedar Spire.** 274 from 273/lintel took 233 s to resupply and join the flight. 277 from 274/silver-joined cleared the seven in 50 s, reached the shield in 106 s and retained all 22 batteries and 22 nanobots. Five signals lost. 278 from 277/cedar-shield cleared the lower route in 69 s with full hull, 275 shield, ten batteries and eight calls unanswered. 33dab8e0 removes each light as the helm passes it. Replay from 278/bore-shaft to check the scope.
+
+**The roll.** 279 from 278/bore-through on 471952e4 took 34 s in combat, requested docking from 148 m and landed at 49 s with 82% hull. Twelve signals missing, including both leads. f8aa12f9 gives Kaoru a way back in time for the next mission. Check the note on the chart and the later wake. 964 focused checks passed from the 471952e4 archive. Separate tests for the disappearing light and the gallery controls passed, as did the browser driver audit. Browser flights muted. No public previews or deployment.
+
 ## December 12 · The lift desk roll
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Follow the earned classic chapter nine pilot at `dist/review/dec12-pale270/checkpoints/cedar-shield.json` using `--chapters 9 --cedar-bore`. Then carry it through the shield feeds, gallery, escape, return and supper. Test the open approach separately. Keep the 253 slip and the earlier route checks. Senet still needs Jeremy's approval before rolling her treatment out to other scenes. Keep issue #1 for after the original Rook campaign.
