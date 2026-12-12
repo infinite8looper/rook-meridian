@@ -1447,6 +1447,8 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 12 | `valley-pad.json`, `lab-door.json` or `folio-choose.json` | `--folio-bench print` or `--folio-bench tape` | Pass Otto’s page to Kade or add `--trace-glider` to keep a pencil copy. Hand the cell to Senet, choose evidence and sound the intervals. Check who has the cell and which reading the pilot remembers at `folio-awake.json`. |
 | 13 | `folio-awake.json`, `ridge-benchTape.json` or `ridge-benchPhoto.json` | `--ridge-stores inspect` | Tap the near light in error, read Senet’s hint, then align the square or follow the answering pulse. Check `ridge-pin.json` and the new bearing. Compare portrait and landscape. |
 | 13 | `folio-awake.json`, `ridge-pin.json` or `ridge-hull.json` | `--ridge-stores sign` or `--ridge-stores refit` | Sign immediately or visit the dealer and service the existing ship. Check the repair receipt, ammunition and clearance. `ridge-launch.json` is still on the runway call. Use `ridge-ready.json` for the sortie. |
+| 13 | `ridge-ready.json` or `defense-capital.json` | `--ridge-defense` | Defend the runway with Amber and Kiln. Follow the launch vessel as it appears. When recalled, disengage and return with the surviving patrols still overhead. |
+| 13 | `last-lighter.json` or `apron-confirm.json` | `--last-lighter` | Secure the core and check the boarding list. Compare the mark in Quill’s case with the page from the arrival watch. Confirm custody before the escort in `lift-ready.json`. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
 

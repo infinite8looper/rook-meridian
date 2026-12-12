@@ -855,3 +855,21 @@ test('the stores pilot leaves enough cash for repairs even when the decoy counte
  await press();s.p.ridge.cm=12;await press();s.dom.tab='concourse';await press();
  assert.deepEqual(actions,['supply:cm','dock:concourse','dock:evac']);
 });
+
+test('the recall from the ridge takes priority over the surviving pursuit',async()=>{
+ const {ctx,actions}=controls('ridge-defense');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{defense:{phase:'berth'}},m:{kind:'expedition'},f:{focus:21,objective:21},buttons:[],
+  contacts:[{id:9,hostile:true,mission:true,d:173},{id:21,name:'Juniper Beacon',kind:'planet',r:2000,d:4950}]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+});
+
+test('the evacuation pilot uses the physical latch before looking at the register',async()=>{
+ const {ctx,actions}=controls('last-lighter');ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Locker',tab:'evac'},p:{ridge:{room:'pad'}},
+  buttons:['evac:next','evac:secure'].map(action=>({action,hit:true,label:action}))};
+ for(const line of ['confirm','apronCase']){
+  s.dom.text=s.p.ridge.line=line;await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ assert.deepEqual(actions,['evac:secure','evac:next']);
+});
