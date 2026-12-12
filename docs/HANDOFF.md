@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · The lift desk roll
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Follow the earned classic chapter nine pilot at `dist/review/dec12-pale270/checkpoints/cedar-shield.json` using `--chapters 9 --cedar-bore`. Then carry it through the shield feeds, gallery, escape, return and supper. Test the open approach separately. Keep the 253 slip and the earlier route checks. Senet still needs Jeremy's approval before rolling her treatment out to other scenes. Keep issue #1 for after the original Rook campaign.
+
+**Passage.** 263 from 262/arch-signed took 216 s to the active cage and the relief crews. Rook bought supplies and followed the copied bearing 15,524 m. At 105 s the opening had disappeared. Onda gave clearance at 120 s and Rook crossed at 123 s. 8050e297 added a moving inner channel to the jump holes. 265 replayed the same saved hold through the rendezvous and confirmed a visible opening. Compare the third slider in `dist/review/dec12-silver-spire/review.html`, a private 27-frame browser review. 929 checks on the eye archive, 931 on the roll archive. Browser audio was muted.
+
+**Relief flight.** 264 from 263/silver-joined reached the interception after 40 s. Seven attackers, 41 s to clear, five kills by Rook, five wing signals lost. Four reserves arrived. Roof sighted at 89 s and shield at 108 s. 77f15588 names the ships and puts the roll on the back of Onda’s chart. Rook writes in later calls. Leave room for a reply from the rescue crew. Do not assume anyone died. Check how the names carry forward into the aftermath.
+
+**Under the rock.** 266 could not reach the service control, moved it up in Orders in 24518870. 267 and 269 got to the shaft but died at the lip. 264 had spent all ten batteries before reaching the gallery. Two more signals went missing in the approach. 270 replayed the patrol from 263 with five batteries left, full hull, five wing losses and a different roll. 7f5b3336 also prevents the cruiser tracking the pilot through solid rock. Test both the exposed upper light and the protected middle of the climb. See tests/cedar-gun-batteries.test.mjs.
+
 ## December 12 · A bearing for the relief flight
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. The earned classic campaign is now in chapter nine. Use `dist/review/dec12-pale262/checkpoints/arch-signed.json` with `--chapters 9 --silver-lift` (263) then `silver-joined.json` with `--silver-patrol`. The driver takes supplies from the service desk before departure. Verify that the helm marks the passage on launch, Onda still has to arrive and call, and the relief flight actually assembles. Carry the resulting pilot through the gallery, return and supper. Keep 253/after-shift for the other slip, and preserve the earlier checkpoint list. Keep Senet as the only human pilot under review and issue #1 for later.
