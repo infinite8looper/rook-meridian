@@ -438,8 +438,21 @@ for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the
  const readAt=d=>{flight.pos=V.add(platform().pos,[0,0,d]);focusId=platform().id;scanTarget()};
  readAt(2600);`);
  assert.ok(run("!p.mission.bounty.warned&&bountyOrders()[1].includes('Scan the platform')"));
+ run(`const office=t=>{
+  const parts=[],lights=[];
+  drawContact(platform(),{gl:true,mesh:(id,build,center,scale,basis)=>parts.push({id,m:build(),basis}),
+    glow:(at,color)=>lights.push(color)},{eye:flight.pos},t);
+  return {parts,lights};
+ };
+ const first=office(0),second=office(2),capacity=platform().maxHealth;
+ platform().health-=33;`);
+ assert.ok(run("platform().sortingOffice&&first.parts.map(q=>q.id).join()==='sorting-office,mail-train'"));
+ assert.ok(run("first.parts.every(({m},i)=>m===second.parts[i].m&&m.p.every(Number.isFinite)&&m.p.length===m.n.length&&m.p.length===m.c.length)"));
+ assert.ok(run("first.parts[0].basis.join()===second.parts[0].basis.join()&&first.parts[1].basis.join()!==second.parts[1].basis.join()"));
  if(read)run('readAt(1200);readAt(1200)');
  run("resume()");
+ assert.ok(run("platform().maxHealth===capacity&&platform().health===capacity-33"));
+ assert.equal(run("office(3).lights[0]!==first.lights[0]"),read);
  assert.equal(run("!!p.mission.bounty.warned"),read);
  assert.ok(run("!p.noonCopy.mail&&p.credits===before"));
  run("destroyShip(platform(),false);updateRadio(5.01);resume();updateRadio(6)");

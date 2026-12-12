@@ -216,6 +216,13 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
   if(formed&&s.relief&&!later&&!saved)continue;
   const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model});
+  if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
+   e.sortingOffice=true;
+   e.vesselClass='Converted sorting office';
+   // The two reinforced decks take longer to clear than the free-standing
+   // platform. Snapshot restoration below preserves previously earned damage.
+   e.maxHealth=e.health*=5;
+  }
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(formed&&!saved){

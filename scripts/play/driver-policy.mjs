@@ -325,6 +325,7 @@ async function fight(ctx, s, hostiles) {
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
+  if(ctx.opt['dead-letters']&&focus?.mission&&focus.d<450&&every(st,'sortingShot',4000))shot('sorting-office',s);
   if(ctx.opt['dead-letters']&&focus?.mission&&focus.d<1970&&/Scan the platform/i.test(s.dom.objective)&&every(st,'mailScan',1200)){
     await input.tap('KeyO','transmit the forwarding list');
     ledger.event(s,'scan','forwarding list from '+focus.name);

@@ -284,6 +284,14 @@ function drawContact(e,r,camera,t){
  if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
+ if(e.sortingOffice){
+   const sent=!!p.mission?.bounty?.warned;
+   r.mesh('sorting-office',Landmarks.sortingOffice,e.pos,1,rot,0,'#ffffff','art/material-hull.webp');
+   r.mesh('mail-train',Landmarks.mailTrain,e.pos,1,V.basis(e.yaw+t*.19),0,'#ffffff','art/material-hull.webp');
+   const pulse=.5+.5*Math.cos(t*5);
+   r.glow(mountToWorld([0,24,0],e.pos,rot,1),sent?'#76f4cf':'#ff8138',sent?3:1+4*pulse);
+   break;
+ }
  if(isWalkerRig(e)){visitWalkerRig(e,r,rot);break}
  if(e.companyPlatform){visitCompanyPlatform(e,r,t);break}if(e.shelfBattery){visitShelfWorks(e,r,rot,t);break}if(e.yardBattery){r.mesh(e.foundryBattery?'foundry-battery':'yard-battery',e.foundryBattery?Landmarks.foundryBattery:Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;

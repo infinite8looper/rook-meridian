@@ -3432,6 +3432,74 @@
     }
     m.seats=seats;return m;
   }
+  // Greyhaven sorting office, in metres. The mail train runs between the
+  // rails at ±2.35 m. Its bins clear the fixed decks even at the corners.
+  function sortingOffice(train){
+    const m=mesh(),enamel='#c1b9a0',oxide='#9d4728',brass='#cd8d4b',ink='#202932',blue='#406377';
+    const rand=grow(4914);
+    if(train){
+      for(const y of [-1.65,1.65])ring(m,18.2,.18,y,72,steel);
+      for(let i=0;i<36;i++){
+        const a=i*TAU/36,paint=shade([blue,oxide,steel,enamel][Math.floor(rand()*4)],.72+rand()*.28);
+        box(m,radial(a,18.2,0),[2.75,3.12,2.96],ink,0,-a);
+        box(m,radial(a,19.64,0),[.19,2.83,2.71],paint,0,-a);
+        for(let k=-2;k<=2;k++)box(m,radial(a,19.76,0,.48*k),[.08,2.42,.12],paint,0,-a);
+        box(m,radial(a,19.85,.73),[.14,.55,1.3],enamel,0,-a);
+        for(let k=-2;k<=2;k++)box(m,radial(a,19.93,.73,.185*k),[.03,.38,.04+rand()*.09],ink,0,-a);
+      }
+      return m;
+    }
+    disc(m,-8,8,12,12,ink,48);
+    for(const side of [-1,1]){
+      const floor=(h,H,r,R,c)=>disc(m,side*h,side*H,r,R,c,48);
+      floor(2.1,2.65,20.4,20.7,titanium);
+      ring(m,18.2,.18,side*1.98,72,charcoal);
+      floor(2.65,6.3,20.45,20.45,steel);
+      floor(6.3,8.1,20.45,18.4,blue);
+      floor(8.1,8.45,18.4,18.1,enamel);
+      floor(8.45,10.5,15.7,12,ink);
+      floor(10.5,11,12,11.5,titanium);
+      floor(11,14,7.8,7.8,steel);
+      floor(14,15,7.9,6.6,oxide);
+      ring(m,20.52,.12,side*5.98,72,brass);
+      ring(m,12.8,.23,side*10.1,64,oxide);
+      ring(m,8,.13,side*13.6,48,ice,.45);
+      for(let i=0;i<24;i++){
+        const a=i*TAU/24;
+        const plate=(r,y,t,s,c,e=0)=>box(m,radial(a,r,side*y,t),s,c,e,-a);
+        plate(20.52,4.3,0,[.42,2.63,5.06],shade(enamel,.62+.36*rand()));
+        plate(20.8,4.39,0,[.19,1.34,4.42],ink);
+        for(const t of [-1.55,-.52,.52,1.55]){
+          const lit=rand()>.28;
+          plate(20.93,4.42,t,[.13,.8,.86],lit?(i%4?amber:ice):charcoal,lit?.75:0);
+        }
+        plate(16.83,8.54,0,[1.92,.25,4.16],i%3?steel:oxide);
+        plate(9.55,11.24,0,[2.14,.58,1.93],i%2?blue:charcoal);
+        for(const t of [-.6,0,.6])plate(9.55,11.59,t,[1.89,.16,.22],titanium);
+        if(i%4)continue;
+        // Paired capture doors, stripe, overhead lamp and the loading truss.
+        plate(22,4.44,0,[2.8,3.94,6.4],ink);
+        for(const sign of [-1,1]){
+          plate(23.51,4.44,sign*1.45,[.3,3.52,2.77],oxide);
+          plate(23.71,4.44,sign*1.45,[.14,.54,2.78],enamel);
+          tube(m,radial(a,22,side*6.4,sign*2.4),radial(a,13,side*10,sign*1.4),.33,.19,titanium,10);
+        }
+        plate(23.55,6.3,0,[.46,.26,3.8],ice,.94);
+      }
+    }
+    // Communication mast and stay cables above the former sorting hall.
+    disc(m,15,19,4.6,2.25,steel,24);
+    disc(m,19,24,.42,.21,titanium);
+    for(let i=0;i<4;i++){
+      const a=i*TAU/4;
+      tube(m,radial(a,6,15),[0,22,0],.11,.08,brass);
+      box(m,radial(a,2.35,19.8),[.52,2.6,2.8],enamel,0,-a);
+    }
+    disc(m,-15,-18,5,3.8,dark,24);
+    ring(m,3.8,.25,-18,32,amber,.72);
+    return m;
+  }
+
   function platform(fixedGuns=true){
     const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
     // Fixed armored base and rotating weapon cradle; the turret points along +Z.
@@ -7840,6 +7908,8 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
+    mailTrain:()=>cache.mailTrain??=sortingOffice(true),
     planetRingPart:(part,detailed=true)=>cache[(detailed?'planetary berth ':'distant planetary berth ')+part]??=buildPlanetRingPart(part,{mesh,box,tube,quad,join,cap},detailed),
     sphereCityPlatform:()=>cache.sphereCityPlatform??=buildSphereCityPlatform({mesh,quad,cap,tube}),
     unyoTransport:part=>cache['Unyo transport '+part]??=buildUnyoTransport(part,{mesh,box,tube,quad,tri}),
