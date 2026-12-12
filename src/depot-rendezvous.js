@@ -49,6 +49,7 @@ function rememberDepotRally(){
    if(e.returnToDepot)snapshot.returnToDepot=true;
    if(e.yardBattery&&e.batteries){
     snapshot.batteries=e.batteries.map(axis=>axis.slice());snapshot.batteryReload=e.batteryReload.slice();
+    if(e.batteryTrack)snapshot.batteryTrack=e.batteryTrack;
    }
    if(e.depotTube)snapshot.torpedoStock=e.torpedoStock;
    if(e.bomber!==undefined)s.bomberHull[e.bomber]=e.health;

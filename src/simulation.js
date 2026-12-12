@@ -1493,7 +1493,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.lensLookout||e.rift41Lookout){const victim=regionalLookoutOpponent(e);if(victim)updateDefenseBattery(e,victim,dt);continue}
   if(e.spireBattery||e.verdantBattery){const enemy=isHostile(e)?flight:npcOpponent(e);if(enemy)updateDefenseBattery(e,enemy,dt);continue}
   if(e.iceBattery!==undefined){moveLanternBattery(e,dt);continue}
-  if(e.yardBattery&&e.depotSlot!==undefined){updateDefenseBattery(e,flight,dt);continue}
+  if(e.yardBattery&&e.depotSlot!==undefined){updateDefenseBattery(e,depotBatteryTarget(e),dt);continue}
   if(e.strikeRole){
    if(!p.mission?.strike?.engaged||e.strikeRole==='support')continue;
    if(e.yardBattery){updateDefenseBattery(e,flight,dt);continue}

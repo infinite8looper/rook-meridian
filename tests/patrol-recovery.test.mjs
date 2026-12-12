@@ -28,3 +28,30 @@ test('a loss on the way to the recorder keeps the flight local without skipping 
  run(`flight.pos=V.add(obj().pos,[17000,1000,-400]);const lost=flight.pos.slice();pod();`);
  assert.ok(run("p.mission.assault.approach==='signal'&&dist(flight.pos,lost)<500&&dist(flight.pos,obj().pos)>16000"));
 });
+
+test('the patrol can draw a battery off Rook, hold a crossing pass through Continue and lose the track',()=>{
+ const run=patrol();
+ run(`Object.assign(state,{approach:'base',engaged:true,inbound:true});buildStage(false);
+  const post=()=>world.find(e=>!e.dead&&e.depotSlot===0);
+  const wing=()=>depotRallyShip(1);
+  const place=(q,d)=>{q.pos=V.add(post().pos,[0,d,0]);q.vel=[0,0,0]};
+  const targetNow=()=>depotBatteryTarget(post());
+  for(const q of world)if(q.depotFlight!=null||q.patrolRole==='ward')place(q,1800);
+  place(flight,450);place(depotRallyShip(3),120);
+  const protectedRun=targetNow()===flight;
+  place(wing(),300);
+  for(let i=0;i<160&&!bolts.length;i++)updateDefenseBattery(post(),targetNow(),.025);
+  const diverted=bolts.some(b=>b.who==='enemy'&&b.victim===wing().id);
+  place(flight,285);
+  const held=targetNow()===wing();
+  rememberDepotRally();save();startPilot('classic');`);
+ assert.ok(run('protectedRun&&diverted&&held'),run('JSON.stringify({protectedRun,diverted,held})'));
+ assert.equal(run('post().batteryTrack'),'wing1');
+ assert.ok(run('targetNow()===wing()'));
+ run('place(flight,195)');
+ assert.ok(run('targetNow()===flight'));
+ run('place(flight,510);targetNow();wing().dead=true');
+ assert.ok(run('targetNow()===flight'));
+ run('p.mission.assault.rally.impactAt=0');
+ assert.ok(run('targetNow()===depotRallyShip(3)'));
+});

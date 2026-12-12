@@ -442,7 +442,7 @@ function updateDefenseBattery(e,victim,dt){
    const gun=defenseBatteryPose(e,i),hull=Landmarks.foundryBattery(),basis=V.basis(e.yaw,e.pitch,e.roll);
    if(orientedMeshContact(hull,e.pos,basis,e.scale,gun.muzzle,axis,e.r*2))continue;
   }
-  const shot={who:victim===flight||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color};
+  const shot={who:victim===flight||e.foundryBattery||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color};
   if(e.rockPlatform){
    const {muzzles}=defenseBatteryPose(e,i,0,0),directions=muzzles.map(origin=>V.unit(V.sub(lead,origin)));
    if(V.dot(axis,directions[0])<=Math.cos(40*Math.PI/180))continue;
