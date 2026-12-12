@@ -79,7 +79,7 @@ function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','P
 function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
- const repairs=p.hull<maxHull()-.1||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
+ const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
  const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
@@ -248,9 +248,43 @@ function purchaseShip(exchange=null){
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');
  }log('Acquired · '+s.name);save();sound('reward');stationPage('ships')}
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
+function serviceBody(){
+ const offers=supplies(),hull=ship();
+ const meter=(label,value,max)=>{
+  const fraction=clamp(value/max,0,1);
+  return '<div class="bay-meter'+(fraction<.5?' caution':'')+'"><span>'+label+'</span><b>'+Math.floor(fraction*100)+'%</b>'+
+   '<i style="--fill:'+fraction*100+'%"></i></div>';
+ };
+ const service=k=>{
+  const [name,price,reason]=offers[k],disabled=!!reason||p.credits<price||k==='repair'&&!price;
+  const label=k==='repair'&&!price?'Intact':num(price)+' cr';
+  return '<div class="equiprow"><span>'+esc(name)+(reason?' · '+esc(reason):'')+'</span>'+
+   button(label,'supply:'+k,'smallBtn',name+' · '+label,disabled)+'</div>';
+ };
+ const stock=k=>{
+  const {count,price}=repairSupplyOffer(k),each=repairSupplyPrice[k],aboard=p[k]||0;
+  const name=k==='bots'?'Nanobots':'Shield batteries';
+  return '<div class="bay-stock"><div><b>'+name+'</b> <span>'+aboard+' / '+hull.repairCapacity+'</span></div><div class="bay-trade">'+
+   button('Sell 1 · '+num(each),'sellsupply:'+k,'smallBtn','Sell one · '+name+' · '+num(each)+' cr',!aboard)+
+   (count>1?button('Buy 1 · '+num(each),'onesupply:'+k,'smallBtn','Buy one · '+name+' · '+num(each)+' cr',p.credits<each):'')+
+   button(count?'Buy '+count+' · '+num(price):'Full','supply:'+k,'smallBtn',name+(count?' · buy '+count+' for '+num(price)+' cr':' · full'),!count||p.credits<price)+'</div></div>';
+ };
+ const systems=Object.entries(upgrades).map(([k,[label,detail,c]])=>{
+  const lvl=p.up[k],price=c*(lvl+1);
+  return '<div class="equiprow"><div><b>'+esc(label)+' · '+lvl+' / 5</b><div class="small">'+esc(detail)+'</div></div>'+
+   button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
+ }).join('');
+ const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
+ return '<div class="bay-panels"><section class="bay-work"><span class="eyebrow">'+esc(hull.name)+' / Service bay</span>'+
+  '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
+  service('repair')+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true)+
+  '<h2>Flight reserves <small>cr</small></h2>'+stock('bats')+stock('bots')+'</section>'+
+  '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
+  '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div></section>'+
+  '<section class="bay-work"><span class="eyebrow">Ammunition</span>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section></div>';
+}
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
- if(armTab==='upgrades'){body='<div class="section">'+Object.entries(upgrades).map(([k,[label,detail,c]])=>{const lvl=p.up[k],price=c*(lvl+1);return '<div class="equiprow"><div><b>'+label+' · '+lvl+' / 5</b><div class="small">'+detail+'</div></div>'+button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn','',lvl>=5||price>p.credits)+'</div>'}).join('')+'</div><h2>Service bay</h2>'+Object.entries(supplies()).map(([k,[name,price,reason]])=>'<div class="equiprow"><span>'+name+(reason?' · '+esc(reason):'')+'</span>'+button(num(price)+' cr','supply:'+k,'smallBtn','',!!reason||p.credits<price||(['bots','bats'].includes(k)&&repairSupplyOffer(k).count===0)||(k==='repair'&&price===0))+(['bots','bats'].includes(k)?button('Sell one · '+repairSupplyPrice[k]+' cr','sellsupply:'+k,'smallBtn','',!p[k]):'')+'</div>').join('')}
- if(armTab==='upgrades')body=gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true)+body+nullRoundCounter();
+ if(armTab==='upgrades')body=serviceBody();
  if(armTab==='hardware')body=hardwareBody();
  if(armTab==='ammo')body=ammunitionBody();
  return '<h2>Equipment dealer</h2>'+tabs+body}
@@ -480,6 +514,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='ammopick'||a==='ammoside'){if(a==='ammopick')ammoDesk.id=k;else ammoDesk.selling=k==='sell';ammoDesk.quantity=1;refreshCounter();setFocusAction(action);return}
   if(a==='ammotrade'){if(tradeRounds(ammoDesk.id,ammoDesk.quantity,ammoDesk.selling))sound('select');refreshCounter();setFocusAction(action);return}
  }
+ if(a==='onesupply'){buySingleRepairSupply(k);return}
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
  if(a==='rumor'||a==='round'){if(residentRoom())return;if(a==='round'&&p.credits<90)return;const met=meetFaction(portOwner(p.port));if(a==='round'){p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round')}if(met||a==='round')save();barIndex++;stationPage('bar');return}

@@ -32,3 +32,7 @@ function repairSupplyRow(k){const offer=repairSupplyOffer(k);return [offer.count
 function sellRepairSupply(k){if(!p.port||!repairSupplyPrice[k]||!(p[k]>0))return false;p[k]--;p.credits+=repairSupplyPrice[k];save();sound('select');refreshStation();return true}
 function repairSupplyCanister(k,count,position){if(!repairSupplyPrice[k]||!Number.isInteger(count)||count<1)return null;return add('salvage',repairSupplyName[k],position.slice(),{repairSupply:k,amount:count,r:3,scale:2})}
 function recoverRepairSupply(e,instant=true){if(e.dead||!repairSupplyPrice[e.repairSupply])return false;const k=e.repairSupply,n=Math.min(e.amount,Math.max(0,ship().repairCapacity-(p[k]||0)));if(!n){notify('Repair stores full · '+repairSupplyName[k]);return false}p[k]=(p[k]||0)+n;e.amount-=n;e.dead=e.amount===0;if(instant){tractorEffect(e);flight.auto=null}sound('tractor');notify('Recovered '+n+' '+repairSupplyName[k]);save();return true}
+function buySingleRepairSupply(k){
+ if(!p.port||!['bots','bats'].includes(k)||repairSupplyOffer(k).count<1||p.credits<repairSupplyPrice[k])return false;
+ p[k]=(p[k]||0)+1;p.credits-=repairSupplyPrice[k];save();sound('select');refreshStation();return true;
+}

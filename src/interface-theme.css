@@ -724,3 +724,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .kestrel-mail .key-track b,.kestrel-mail .key-track button,.kestrel-mail .key-track small{grid-row:auto}
  .kestrel-mail .key-track small{grid-column:1/-1}
 }
+
+/* Keep the hangar visible between opaque work surfaces. */
+.bay-panels{display:grid;grid-template-columns:repeat(2,minmax(0,29rem));justify-content:space-between;align-items:start;gap:14px;margin-top:12px}
+.bay-work{padding:16px 18px;background:linear-gradient(115deg,#102431fa,#07131cef);border:1px solid #83d2e14d;box-shadow:0 9px 24px #0006,inset 2px 0 #74d6d4aa;backdrop-filter:blur(7px)}
+.bay-work .eyebrow{color:#84e5dc;display:block;margin-bottom:10px}
+.bay-work h2{margin:14px 0 4px;font-size:17px}
+.bay-work h2 small{float:right;font:12px var(--mono);color:#f5cb8c}
+.bay-work .equiprow,.bay-trade,.bay-stock>div,.bay-meter{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bay-work .equiprow{padding:8px 0;flex-wrap:nowrap}
+.bay-work .equiprow>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.bay-work button{min-height:36px;white-space:nowrap;padding:7px 10px}
+.bay-work button:not(:disabled){border-color:#84cddd78;color:#def6fa}
+.bay-work button[data-action^="supply:"]:not(:disabled){border-color:#e4ad64a1;color:#ffcd87}
+.bay-readings{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bay-meter{position:relative;padding:4px 0 11px;font-size:14px;color:#dbeaf0}
+.bay-meter i{position:absolute;inset:auto 0 1px;height:5px;background:linear-gradient(90deg,#7fe4d7 var(--fill),#314650 var(--fill));mask-image:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
+.bay-meter.caution i{background:linear-gradient(90deg,#ffc277 var(--fill),#514033 var(--fill))}
+.bay-stock{padding:8px 0 4px;border-top:1px solid #91bfca24}
+.bay-stock span,.bay-meter b{font:14px var(--mono);color:#9cebe2}
+.bay-trade{padding-top:6px}
+.bay-trade button{flex:1}
+@media(max-width:930px){
+ .bay-panels{grid-template-columns:minmax(0,32rem)}
+ .bay-work{padding:12px}
+ .bay-work button{min-height:44px;font-size:13px;padding:6px}
+ .bay-stock .bay-trade{flex-wrap:wrap;gap:4px}
+}
+
+/* At a berth the header and footer stay fixed. Keep room between them
+   for the actual counter, including the eighth tab on a damaged ship. */
+@media(max-width:560px){
+ #ui .panel:has(>.tabs [data-action="dock:bar"]){gap:9px;padding:12px}
+ #ui .panel>.tabs:has([data-action="dock:bar"]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #ui .panel>.tabs:has([data-action="dock:bar"]) .tab{min-width:0;padding:4px 1px;text-align:center;white-space:normal;line-height:1.15;font-size:clamp(12px,3.3vw,14px)}
+ #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding-top:6px}
+ #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .smallBtn{padding:4px 1px;font-size:clamp(12px,3.4vw,13px);text-align:center}
+}
