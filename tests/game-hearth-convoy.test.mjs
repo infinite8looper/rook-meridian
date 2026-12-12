@@ -977,6 +977,32 @@ test('Cinder’s two damage calls follow the actual pressure hull and resume bet
  assert.ok(run("undamaged&&first&&held&&calls.join()==='break,bulkhead,bridgeAir'"));
 });
 
+test('Isar escorts accept a hit meant for the Vigil but recognize a direct attack after the search begins',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:1,n:0,system:p.system,foundryRevision:5,
+  isar:{phase:'combat',time:4,losses:[],ships:{},relief:true}};
+ buildStage(false);flight.pos=[0,0,0];flight.direction=V.basis();
+ const foe=world.find(e=>e.isarFoe),allies=world.filter(e=>e.isarAlly);
+ foe.pos=[0,0,250];foe.vel=[0,0,0];focusId=foe.id;bolts=[];firePrimary();
+ const shot=bolts.find(b=>b.who==='player');
+ const miss=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun());
+ const crossing=aimingAtFoundryEnemy(flight.pos,[.6,0,.8],gun());
+ const wing=allies.find(e=>e.isarKey==='ward'),before=wing.shield;
+ focusId=wing.id;applyProjectileImpact(shot,{entity:wing,point:wing.pos});
+ const accepted=wing.shield<before&&!wing.aggressed&&!isHostile(wing);
+ for(const e of world.filter(e=>e.isarFoe))hurt(e,1e6);
+ updateIsarIncident(.1);respawn();`);
+ assert.ok(run('accepted&&shot.patrolCrossfire&&crossing&&!miss'));
+ assert.match(run('radio.line'),/recovery cutters/);
+ assert.match(run('step().text'),/recovery cutters/);
+ run(`const screen=world.find(e=>e.isarKey==='screen1');
+ focusId=screen.id;bolts=[];firePrimary();
+ const direct=bolts.find(b=>b.who==='player');
+ applyProjectileImpact(direct,{entity:screen,point:screen.pos})`);
+ assert.ok(run('!direct.patrolCrossfire&&isHostile(screen)&&screen.aggressed'));
+});
+
 for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fire during the '+encounter+' takes damage and stays friendly',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();

@@ -10,12 +10,13 @@ const cinderWingOffsets=[[0,0,0],[35.85,.8,30.58],[-12.24,1.24,-45.49],[70.01,1.
 // that intent with the projectile even if Rook changes contacts in flight.
 function aimingAtFoundryEnemy(origin,axis,spec,contact,commanded=null){
  const mission=p?.mission;
- if(!(mission?.foundryRevision>=5&&(mission.rescueEngaged||mission.assault?.rally)))return false;
+ const incident=mission?.isar?.phase==='combat';
+ if(!incident&&!(mission?.foundryRevision>=5&&(mission.rescueEngaged||mission.assault?.rally)))return false;
  contact??=target();
  if(!contact||contact.dead)return false;
  const rescue=mission.rescueEngaged&&contact.rescueAttacker;
  const depot=mission.assault?.rally&&(contact.depotSlot!=null||contact.depot);
- if(!rescue&&!depot)return false;
+ if(!rescue&&!depot&&!(incident&&contact.isarFoe))return false;
  if(!axis)return true; // A missile already has a positive lock on this contact.
  const aim=aimSolution(contact,spec.projectileSpeed||600,origin,!!spec.beam)||contact.pos;
  // A gun slews toward the reticle. Either the bore or the commanded
@@ -25,6 +26,13 @@ function aimingAtFoundryEnemy(origin,axis,spec,contact,commanded=null){
   return along>0&&V.len(V.sub(offset,V.mul(ray,along)))<(contact.r||0)+along*.045;
  };
  if(dist(origin,contact.pos)>spec.range+(contact.r||0))return false;
+ // In the close escort screen the sight can travel several hull widths
+ // between trigger and impact. A closing Vigil in the firing arc counts
+ // as crossfire even while the sights are catching up to a new lock.
+ if(incident&&contact.isarFoe){
+  const toward=V.unit(V.sub(contact.pos,origin));
+  if(V.dot(toward,axis)>.5||commanded&&V.dot(toward,commanded)>.5)return true;
+ }
  return onSight(aim,axis)||onSight(contact.pos,axis)||commanded&&(onSight(aim,commanded)||onSight(contact.pos,commanded))||false;
 }
 
