@@ -487,3 +487,17 @@ test('Onda can wait at the table while the test pilot leaves, returns and traces
  await visit('arch','arch:next');
  assert.deepEqual(actions,['dock:arch','arch:later','dock:arch','arch:sign','arch:trace','arch:copy','arch:next']);
 });
+
+test('the Silver flight waits for a bearing and the two crews, crossing on F3 and approaching the ore lift without docking',async()=>{
+ const {ctx,actions}=controls('silver-lift');
+ ctx.ledger={event(){}};ctx.input.hold=()=>{};
+ const channel={},c={kind:'hole',name:'Eastern passage',id:7,d:12000,r:60};
+ const s={f:{focus:7,objective:7},m:{kind:'expedition'},p:{channel},contacts:[c],buttons:[]};
+ await flightPolicy(ctx,s);
+ channel.marked=true;await flightPolicy(ctx,s);
+ ctx.state.lastNav=0;channel.waiting=true;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+ c.kind='station';c.name='Silver Spire';channel.waiting=false;await flightPolicy(ctx,s);
+ ctx.state.lastNav=0;channel.inside=true;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3','F2']);
+});

@@ -30,6 +30,11 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['silver-lift']){
+    const r=s.p.channel;
+    if(!r?.marked||r.waiting||r.inside)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['spire-arrival']){
     const r=s.p.spire;
     if(!r?.inbound&&!r?.permit)return input.hold([],f.keys);
@@ -1056,7 +1061,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
