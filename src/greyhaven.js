@@ -42,7 +42,15 @@ function placeGreyhavenHorizon(restore,arrival){
  if(p.system!=='Leeds'||!p.greyhavenSurvey)return;
  if(!p.greyhavenHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.greyhavenHorizon=1;
- placeChartedPlanet(laneRoutePort('Leeds'),48000,1.06,-.22);
+ const home=laneRoutePort('Leeds');
+ placeChartedPlanet(home,48000,1.06,-.22);
+ // Aim the inbound path just below the limb of the enlarged world. Keep
+ // the surveyed ring and the original chart datum for mission triggers.
+ const chart=home.orbitalChart,down=V.sub(home.pos,home.landingRing);
+ const horizon=Math.acos(home.r/V.len(down))-Math.atan2(chart.mouthRadius,-down[1]);
+ const pitch=horizon+.095;
+ chart.axis=V.add(V.mul(chart.axis,Math.cos(pitch)),[0,Math.sin(pitch),0]);
+ chart.berthOrigin=V.sub(home.landingRing,V.mul(chart.axis,chart.mouthRadius));
 }
 function placeGreyhavenSmog(){
  if(chartedOuterWrecks())hazardZones.push({name:'LD-14 waste ground',kind:'radiation',pos:[-38713,0,-67918],r:8000,dose:.96});

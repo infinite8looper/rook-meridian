@@ -31,7 +31,7 @@ test('a short final does not send the pilot back to the outer turn',()=>{
  const run=game();
  run(`p.system='Magellan';spawnLocal();const port=laneRoutePort('Mactan Base'),frame=berthFrame(port);
  flight.pos=V.add(frame.exit,[90,15,-122]);
- const course=lanternDockCourse(port,flight,frame.exit);`);
+ const course=berthInterceptCourse(port,flight,frame.exit);`);
  assert.ok(run('dist(course.point,frame.exit)<.01&&dist(course.mouth,frame.mouth)<.01'));
 });
 
@@ -69,4 +69,27 @@ test('the outbound freighter turns clear of the inbound ship before releasing th
  assert.ok(run('blocked&&samples>400&&!portCorridorBusy(port)'));
  assert.ok(run('aligned&&minGap>40'),run('JSON.stringify({minGap,aligned})'));
  assert.ok(run('V.dot(V.unit(freighter.vel),frame.basis[0])<-.999'));
+});
+
+test('Greyhaven keeps the chart fix and puts the planet in the descent path through its ring',()=>{
+ const run=game();
+ run(`p.system='Leeds';p.greyhavenSurvey=1;spawnLocal();enterFlight();
+ const planet=laneRoutePort('Leeds'),frame=berthFrame(planet);
+ const inward=V.mul(frame.axis,-1),down=V.sub(planet.pos,frame.mouth);
+ const sky=V.add(V.mul(inward,Math.cos(.2)),V.mul(frame.basis[1],Math.sin(.2)));
+ const intersects=ray=>V.dot(down,ray)>0&&V.len(V.cross(ray,down))<planet.r;`);
+ assert.ok(run('dist(chartOrigin(planet),[16369,0,36660])<.01&&dist(frame.mouth,[13215,0,35862])<.01'));
+ assert.ok(run('intersects(inward)&&!intersects(sky)&&!intersects(frame.axis)'));
+ run(`flight.pos=[32933,0,49931];flight.yaw=-2.56;flight.direction=V.basis(flight.yaw);
+ maneuver('dock',planet);
+ let final=0,worst=1;
+ for(let i=0;mode==='flight'&&i<2200;i++){
+   updateFlight(.05);
+   if(dist(flight.pos,frame.mouth)<1000){
+     final++;
+     worst=Math.min(worst,V.dot(flight.direction[2],inward),V.dot(flight.direction[1],frame.basis[1]));
+   }
+ }`);
+ assert.ok(run("mode==='approach'&&flight.sequence.port===planet&&final>60&&worst>.99"),
+   run('JSON.stringify({mode,final,worst})'));
 });

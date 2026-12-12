@@ -47,7 +47,7 @@ function berthFrame(port,craft=flight){
   const pad=wickDeckPose(port);origin=pad.pos;basis=pad.basis;mouthRadius=36;depth=36;mesh=null;bound=0;
  }else if(planet){
   const chart=port.orbitalChart;
-  if(chart)origin=chart.origin;
+  if(chart)origin=chart.berthOrigin||chart.origin;
   const axis=chart?chart.axis:port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
   basis=lookAt([0,0,0],axis).basis;mouthRadius=chart?chart.mouthRadius:port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
   if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
@@ -125,13 +125,15 @@ function navigationPoint(e){
  return e.pos;
 }
 function nearBerthEntry(port,pos){return (guildMoor(port)||port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
-// Capture the hoist centreline outside the ice, then sight a point down
+// Capture the centreline outside the berth, then sight a point down
 // the line. This is a steering cue only. Clearance is still measured at
 // the real berth and obstacle checks must follow the curved approach.
-function lanternDockCourse(port,craft,exit){
+function berthInterceptCourse(port,craft,exit){
  const {axis,basis,mouth}=berthFrame(port,craft),rel=V.sub(craft.pos,exit);
  const along=V.dot(rel,axis),cross=V.len(V.sub(rel,V.mul(axis,along)));
- const join=smoothStep(clamp((cross-550)/1350,0,1));
+ // A ring approached from behind needs more room for the reversal.
+ // Keep the outer aim until the craft has passed abeam of the ring.
+ const join=smoothStep(clamp(port.kind==='planet'?(cross-180)/480:(cross-550)/1350,0,1));
  const offset=clamp(along-290,0,2750)*(1-join)+2750*join;
  return {point:V.add(exit,V.mul(axis,offset)),up:basis[1],mouth};
 }

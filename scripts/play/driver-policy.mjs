@@ -30,6 +30,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['greyhaven-home']&&s.p.tobin)return navigate(ctx,s);
   if(ctx.opt['lantern-sortie']&&s.p.raid){
     const raid=s.p.raid;
     const threats=s.contacts.filter(c=>c.kind==='enemy'&&c.mission&&c.hostile);
@@ -597,6 +598,20 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['greyhaven-home']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'tobin');
+    const t=s.p.tobin,has=action=>s.buttons.some(b=>b.action===action&&!b.disabled);
+    if(t.counter)return press('dock:concourse');
+    if(s.dom.tab!=='refuge')return press('dock:refuge');
+    if(has('refuge:tell'))return press('refuge:'+opt['greyhaven-home']);
+    if(t.inside){
+      if(t.lifted)return press('refuge:tin');
+      if(has('refuge:lift'))return press('refuge:lift');
+      return;
+    }
+    if(!t.lifted&&has('refuge:tin'))return press('refuge:tin');
+    return press('refuge:next');
+  }
   if(opt['lantern-sortie']&&s.mode==='station')return deskControl(ctx,s,'launch','sortie');
   if(opt['lantern-refit']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'lantern');

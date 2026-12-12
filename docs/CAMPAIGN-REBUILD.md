@@ -731,6 +731,37 @@ At Lantern, the lookout's lamps agree with the survivors of the previous flight.
 
 </details>
 
+#### The hoist lamp and the lookout
+
+The fugitives need shelter and a working ship. Mair needs to know how many pilots she brought home. The lookout knows what it costs a family when a ship stays on the missing board. At two kilometres the hoist counts its returning ships. The pilot can answer with the physical lamp, the target instrument or `]`, including when the projector is broken. Holding for traffic keeps the cockpit facing the collar. Outgoing freight clears the doors and turns away from the ore lift before the port releases the inbound pilot.
+
+Go to the repair press. After Mair explains who is keeping watch, visit the traffic desk. The lamp response, missing cutters and previous rescues change the paper beside the tally. The pilot may leave without signing anything. The following choices are exclusive and survive Continue.
+
+| Choice | At Lantern | After the fight |
+| --- | --- | --- |
+| Send an unsigned enquiry | The harbour wire asks about the crews left at Beckford, or the laboratory lock if nobody was delivered. The press can print only what Rook knew then. | When Kade takes her own course, check the log and the Lantern notebook entry. A fire in the gallery interrupts the reply. If necessary, Tobin retrieves it in Greyhaven. The reply remains private even when the player files the public clipping. |
+| Carry the sealed slip | No article appears. The pilot carries the enquiry past the warrant patrols. | Stay with Tobin until he offers the old tool tin. The lookout’s slip changes hands whether Rook wants to talk about Van Esch or sit quietly. After the chapter, look for Rook’s private note under the weather sheet story in port news. |
+| Walk away | The press and both exits still work. | No enquiry or answer is generated. |
+
+A flash or a radio tap cannot establish who survived. The lookout’s records should preserve that uncertainty. The press straightens Kade’s seat. Rook still pays for his own repairs at the service counter. Confirm that the dock offers a projector repair on an otherwise undamaged ship and that the launch restores the hologram in order.
+
+To replay from an earned campaign pilot, use Node 22. Build outside the review tree. Set `FROM` to the preceding Wayfarer arrival JSON and `SITE` to a fresh static build. Each run writes a new isolated review directory. Use a new value of `REVIEW` for comparisons.
+
+```sh
+mkdir -p dist/review
+REVIEW=$(mktemp -d "$PWD/dist/review/lantern.XXXXXX")
+run_lantern_leg() {
+  node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 4 --gpu metal \
+    --checkpoint-every-step --max-minutes 8 "$@"
+}
+run_lantern_leg --from "$FROM" --wayfarer-rescue --answer-lamp --out "$REVIEW/arrival"
+run_lantern_leg --from "$REVIEW/arrival/checkpoints/lantern.json" --lantern-refit wire --out "$REVIEW/press"
+run_lantern_leg --from "$REVIEW/press/checkpoints/refitted.json" --lantern-sortie --out "$REVIEW/departure"
+run_lantern_leg --from "$REVIEW/departure/checkpoints/greyhaven.json" --greyhaven-home tell --out "$REVIEW/home"
+```
+
+Repeat without `--answer-lamp` and use `--lantern-refit carry`. Inspect the saved hull, batteries, nanobots, projector and cash before and after. The driver buys no upgrades. For a shorter recheck use `ice-approach.json` for the first leg, `lookout.json` or `enquiry.json` for the press and a mid-fight save for the sortie. Use `--greyhaven-home quiet` for the other answer at the shop. A matching `tobin-spoken.json` checkpoint resumes inside the conversation. Confirm the wages are paid once and only once and both parts of the tin open before leaving the equipment counter. The driver uses ordinary controls. Its screenshots, radio timing and ledger record the particular pilot and build. Keep these comparison frames separate from published media.
+
 ### Chapter Five · Searching for Quill
 
 | Original playthrough | Playable route in Rook Meridian |

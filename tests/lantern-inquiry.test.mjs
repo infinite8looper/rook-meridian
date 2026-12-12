@@ -7,7 +7,7 @@ function visit(){
  run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{chapter:3,system:'Magellan',port:'Mactan Base',wayfarerSurvey:1,
    lanternFour:true,beckfordDestroyed:true});
- p.mission={source:'story',index:3,step:5,n:0,system:p.system,refugeLine:1};
+ p.mission={source:'story',index:3,departureRevision:2,step:5,n:0,system:p.system,refugeLine:1};
  spawnLocal();showOutlawRoom();
  const report=()=>availablePortReports().find(r=>r.id==='beckford-enquiry');
  const desk=k=>outlawRoomAction(k);
@@ -41,7 +41,7 @@ test('carrying the slip to Tobin keeps the enquiry private and survives either c
   run(`desk('next');desk('desk')`);
   assert.match(run('lanternDeskSlip(0)'),/running lights.*pressure door/);
   run(`desk('carry');desk('desk');resume();
-  p.system='Leeds';p.port='Leeds';p.mission={source:'story',index:3,step:7,n:0,system:p.system,refugeLine:3};
+  p.system='Leeds';p.port='Leeds';p.mission={source:'story',index:3,departureRevision:2,step:7,n:0,system:p.system,refugeLine:3};
   spawnLocal();showOutlawRoom();`);
   assert.ok(run('!report()&&!p.lanternInquiry.delivered'));
   run(`desk('${reply}');while(roomDialogue('tobin')[p.mission.refugeLine]!=='box')desk('next');
@@ -60,4 +60,19 @@ test('walking away leaves the lookout’s page blank, and the station log is nev
  assert.ok(run('!report()&&!p.lanternInquiry'));
  run(`p.beckfordLedger=true;desk('desk');desk('wire')`);
  assert.match(run('report().body.join(" ")'),/pressure lock.*station log is safe/);
+});
+
+test('a broken transmission is waiting beside the tool tin and survives a return to the shop',()=>{
+ const run=visit();
+ run(`p.resoluteBoatCrews=2;desk('next');desk('desk');desk('wire');desk('desk');
+ p.lanternGalleryBurned=true;relayLanternReply();
+ p.system='Leeds';p.port='Leeds';
+ p.mission={source:'story',index:3,departureRevision:2,step:7,n:0,system:p.system,greyhavenArrival:{calls:[],heard:[]},refugeLine:3};
+ spawnLocal();const oldCash=p.credits;showOutlawRoom();desk('quiet');
+ while(roomDialogue('tobin')[p.mission.refugeLine]!=='box')desk('next');
+ const atCounter=ui.innerHTML;desk('tin');const inspecting=ui.innerHTML;desk('tin');resume();`);
+ assert.match(run('atCounter'),/Three taps on the infirmary/);
+ assert.doesNotMatch(run('inspecting'),/Three taps/);
+ assert.match(run('ui.innerHTML'),/Three taps on the infirmary/);
+ assert.ok(run('p.credits===oldCash+25000&&p.lanternInquiry.relay==="counter"'));
 });

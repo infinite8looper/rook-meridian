@@ -361,8 +361,10 @@ function showOutlawRoom(){
 function showOutlawRoomControls(){
  const room=outlawRoom(),line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
  const lantern=room==='lantern',choosing=!lantern&&line===3;
- const slip=!lantern&&p.lanternInquiry?.delivered&&keys[line]==='box'&&!p.mission.tobinBench?.inside?
-  '<aside class="lantern-slip">I slide the sealed enquiry across the counter. Tobin tucks it into his apron and writes on the dusty lid of the tin. “Els Venn. My first landlady.”</aside>':'';
+ const paper=p.lanternInquiry?.delivered?
+  'I slide the sealed enquiry across the counter. Tobin tucks it into his apron and writes on the dusty lid of the tin. “Els Venn. My first landlady.”':
+  p.lanternInquiry?.relay==='counter'?lanternInquiryNote():'';
+ const slip=paper&&keys[line]==='box'&&!p.mission.tobinBench?.inside?'<aside class="lantern-slip">'+esc(paper)+'</aside>':'';
  const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):
   button(line===keys.length-1?(lantern?'Stay and refit':'Open the equipment counter'):'Continue','refuge:next','act primary');
  ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+'<strong class="hearth-inspection-readout">'+(lantern?'Seat runner':'Apprentice tool tin')+'</strong>'+'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p>'+slip+'<div class="actions">'+buttons+'</div></section>';
