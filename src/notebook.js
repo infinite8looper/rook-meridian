@@ -381,8 +381,11 @@ function notebookNote(e){
  }
  if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
- if(isLanternNotebookEntry(e)&&p.lanternAcknowledged)return 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.';
- if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
+ if(isLanternNotebookEntry(e)){
+  const course=p.lanternAcknowledged? 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.':
+   'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
+  return p.lanternInquiry?course+' '+lanternInquiryNote():course;
+ }
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
  if(e.alborada)return p.alboradaRegister?'Two columns on every berth plate. One column for the people who woke here, one for the people who left in the boats. The handwriting was the same in both.':'The aft drive is open all the way to the sleeping decks. The Castaways still call it their first address.';

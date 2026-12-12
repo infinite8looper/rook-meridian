@@ -29,6 +29,13 @@ const portReports=[
 let currentReport=null;
 function availablePortReports(){
   const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(p.lanternInquiry?.route==='wire'){
+    const {crews,ledger}=p.lanternInquiry;
+    const sought=crews?'A pilot delivered '+(crews===1?'one crew':crews+' crews')+' from the Resolute to the infirmary. Did anyone take patients off the station?':'Did anyone see a boat leave the laboratory pressure lock?';
+    reports.push({id:'beckford-enquiry',desk:'Harbour wire',place:'Missing traffic',title:'Who called at Beckford after the last noon report?',
+      body:[sought+' Please send the watch time and the berth you used. Leave the passenger list out of your reply.',
+        ledger?'The station log is safe. We still need the departures.':'Even an empty boat helps us account for a berth.']});
+  }
   if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
     id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',
     body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
@@ -50,7 +57,9 @@ function availablePortReports(){
 }
 function reportNote(report){
   if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
+  if(report.id==='beckford-enquiry')return lanternInquiryNote()+(p.beckfordLedger&&!p.lanternInquiry.ledger?' I found the log after we sent this.':'');
   if(report.id==='beckford'&&p.tobinGift){
+    if(p.lanternInquiry?.delivered)return 'Tobin took my slip to Els Venn. Her answer came folded in a weather sheet. “I kept every one. If you want his handwriting, take this one.” '+(p.beckfordLedger?'Same hand as the station log.':'Van Esch signed just below the pressure reading.');
     if(p.beckfordLedger)return 'The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
     return p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
   }

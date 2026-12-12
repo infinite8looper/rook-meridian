@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp]]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'lantern-refit': { type:'string' },
   'wayfarer-rescue': { type:'boolean',default:false },
   'answer-lamp': { type:'boolean',default:false },
   'pale-patrol': { type:'boolean',default:false },
@@ -100,7 +101,8 @@ if(opt.reoffer&&!opt['hearth-witness'])throw Error('--reoffer requires --hearth-
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
 if(opt['answer-lamp']&&!opt['wayfarer-rescue'])throw Error('--answer-lamp requires --wayfarer-rescue');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue'].filter(name=>opt[name]);
+if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw Error('--lantern-refit accepts wire or carry');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -154,6 +156,10 @@ const READS = Object.freeze({
      o.p.reoffer=p.departureBookmark?.room;
      o.p.evidence=p.havenStone?.evidence;
      o.p.tuned=!!p.paleWatch?.receiver;
+     o.p.desk=!!p.mission?.seatPress?.atDesk;
+     o.p.lanternLine=p.mission?.refugeLine||0;
+     o.p.inquiry=p.lanternInquiry?.route;
+     o.p.projector=p.projectorIntegrity??1;
      o.p.exam=p.beckfordOptics?.angle;
      o.p.referral=!!p.beckfordReferral;
      const siege=p.mission?.outlaw;
@@ -429,6 +435,10 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['lantern-refit']&&(pilot.chapter!==3||pilot.system!=='Magellan'||pilot.port!=='Mactan Base'||
+       pilot.mission?.source!=='story'||![5,6].includes(pilot.mission.step)||!pilot.beckfordDestroyed||
+       (pilot.lanternInquiry||pilot.mission.step===6)&&pilot.lanternInquiry?.route!==opt['lantern-refit']))
+      throw Error('Use a Lantern Anchor arrival or matching enquiry after Beckford');
     if(opt['wayfarer-rescue']&&(pilot.chapter!==3||pilot.system!=='Magellan'||pilot.port||
        pilot.mission?.source!=='story'||!pilot.mission.outlaw?.ice))
       throw Error('Start in Wayfarer after the survey gate or on approach to Lantern Anchor');
@@ -454,6 +464,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['lantern-refit']&&!saveJson)throw Error('Use --from with --lantern-refit');
   if(opt['wayfarer-rescue']&&!saveJson)throw Error('Use --from with --wayfarer-rescue');
   if(opt['beckford-flight']&&!saveJson)throw Error('Use --from with --beckford-flight');
   if(opt['beckford-exam']&&!saveJson)throw Error('Use --from with --beckford-exam');
@@ -529,6 +540,17 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['lantern-refit']&&s.mode==='station'&&s.p){
+      const mark=s.p.desk&&(s.p.inquiry?'enquiry':'lookout');
+      if(mark&&!checkpointed.has(mark)){checkpointed.add(mark);await checkpoint(mark)}
+      const stock=['repair','bats','bots'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
+      if(stock.every(b=>b?.disabled)){
+        if(s.p.inquiry!==opt['lantern-refit']||s.p.hull<s.maxHull||s.p.projector<1||
+            stock[0].label!=='Intact'||stock.slice(1).some(b=>b.label!=='Full'))throw Error('Lantern refit incomplete');
+        await checkpoint('refitted');await shot('lantern-refitted',s);
+        stopReason='Lantern Anchor · '+s.p.inquiry+' · refitted · '+s.p.credits+' cr';break;
+      }
     }
     if(opt['wayfarer-rescue']&&s.p){
       if(s.mode==='station'&&s.p.port==='Mactan Base'){

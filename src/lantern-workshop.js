@@ -581,11 +581,38 @@ function beginLanternWorkshop(line,speaker,spoken){
  for(const art of ['lantern-instruments','lantern-lookout','lookout-skin','lantern-fitter','mair-skin','lantern-seat-materials','hearth-motor-pool-metals','arrival-workwear','arrival-faces','rook-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin'])Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderLanternWorkshop(0);
 }
+// The lookout writes on the back of the traffic tally. The inquiry records
+// only what Rook could vouch for at the time, even if he later finds the log.
+function lanternInquiryReady(){
+ return p.beckfordDestroyed&&p.mission.refugeLine>=2&&!p.lanternInquiry;
+}
+function lanternInquiryNote(){
+ const q=p.lanternInquiry;
+ if(!q)return '';
+ if(q.route==='wire')return 'She sent my question out on the harbour wire. The space for my name is still blank.';
+ return q.delivered?'Tobin knows the woman who took the noon weather. He’s taking my slip to her.':'I have a sealed slip for the last reader of Beckford’s weather sheet. Tobin knows everyone on the Greyhaven docks.';
+}
+function lanternDeskSlip(lost){
+ const signal=p.lanternAcknowledged?'“Saw your flash. Thank you.”':'“I counted you in by your running lights.”';
+ const missing=lost?' She’s left '+(lost===1?'one line open.':lost+' lines open.'):'';
+ let note=lanternInquiryNote(),controls='';
+ if(lanternInquiryReady()){
+   const n=p.resoluteBoatCrews;
+   const witness=n?'I write down where I left the '+(n===1?'lifeboat crew':n+' lifeboat crews')+' from the Resolute.':'I draw the pressure door where I last saw Van Esch.';
+   note=witness+' She turns the sheet over. “I still ask after Dad. Shall I put this on the wire without names? Or take it to the woman in Greyhaven who used to get their noon weather.”';
+   controls=button('Send an unsigned enquiry','refuge:wire','smallBtn')+button('Carry it sealed to Greyhaven','refuge:carry','smallBtn');
+ }else if(!note)note='Two pencil marks for us. No names.';
+ return '<aside class="lantern-slip">'+esc(signal+missing+' '+note)+'</aside>'+controls;
+}
 function lanternPressAction(key){
  const s=p.mission.seatPress;
  if(!s||outlawRoom()!=='lantern')return;
  if(key==='inspect'&&!s.atDesk)s.inside=!s.inside;
  else if(key==='desk'&&!s.inside)s.atDesk=!s.atDesk;
+ else if((key==='wire'||key==='carry')&&s.atDesk&&lanternInquiryReady()){
+   p.lanternInquiry={route:key,crews:p.resoluteBoatCrews||0,ledger:!!p.beckfordLedger};
+   log('Lantern Anchor · '+lanternInquiryNote());
+ }
  else if(key==='stroke'&&s.inside&&(s.travel||0)>=(s.target||0)-.001&&(s.target||0)<3)s.target=(s.target||0)+1;
  else return;
  lanternPressControls();renderLanternWorkshop(0);save();ensurePadFocus();
@@ -599,7 +626,7 @@ function lanternPressControls(){
  if(s.atDesk){
    const lamps=lanternTrafficReturns(),lost=lamps.filter(l=>l==='missing').length;
    ui.querySelector('.hearth-inspection-readout').textContent='Traffic desk · '+lamps.filter(l=>l==='home').length+' home'+(lost?' · '+lost+' missing':'');
-   actions.innerHTML=button('Return to Mair','refuge:desk','act primary');
+   actions.innerHTML=lanternDeskSlip(lost)+button('Return to Mair','refuge:desk','act primary');
  }else if(s.inside){
    actions.innerHTML=button('Take up slack','refuge:stroke','smallBtn')+button('Return to Mair','refuge:inspect','act primary');
    updateLanternReadout();

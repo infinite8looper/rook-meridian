@@ -586,6 +586,20 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['lantern-refit']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'lantern');
+    if(s.m?.step===5){
+      if(s.dom.tab!=='refuge')return press('dock:refuge');
+      if(s.p.desk)return press('refuge:'+(s.p.inquiry?'desk':opt['lantern-refit']));
+      if(!s.p.inquiry&&s.p.lanternLine>=2)return press('refuge:desk');
+      return press('refuge:next');
+    }
+    const stock=['repair','bats','bots'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
+    if(!stock[0])return press('service');
+    const next=stock.find(b=>b&&!b.disabled);
+    if(next)return press(next.action);
+    throw Error('Missing essential supplies at Lantern Anchor');
+  }
   if(opt['beckford-exam']&&s.mode==='station'){
     const atBench=s.buttons.some(b=>b.action==='beckford:bench');
     if(!atBench)return deskControl(ctx,s,'beckford:next','lab');
