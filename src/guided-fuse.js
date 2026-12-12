@@ -74,25 +74,32 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
  const spec=guidedWarhead(b);
  if(!(spec?.fuse>0))return null;
  const radius=spec.fuse;
+ // Share just the conservative bounds of this flight step. The trigger
+ // can reach beyond a direct shot, and every round has its own radius.
+ const bounds=volleyBounds&&(volleyBounds.guided??=new Map());
+ const sweep=radius+Math.max(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]),Math.abs(to[2]-from[2]));
  let nearest=null;
  function check(e,origin,owner){
   const safe=spec.ownerSafe??-1;
   const age=b.age??0;
   if(owner&&(safe<0||age<safe))return;
   const first=owner&&travel>0?clamp((safe-(age-travel))/travel,0,1):0;
-  const motion=origin?V.sub(e.pos,origin):[0,0,0];
-  const start=V.mix(V.add(from,motion),V.add(to,V.mul(motion,1-pilotFraction)),first);
-  const end=V.add(to,V.mul(motion,1-pilotFraction));
-  const bound=e===flight?pilotModelRadius()+6:hasFixedBerth(e)?berthOuterRadius(e):
-   hasStrikeGeometry(e)?strikeRadius(e):vesselReach(e);
+  const motion=origin&&V.sub(e.pos,origin);
+  const initial=motion?V.add(from,motion):from;
+  const end=motion&&pilotFraction!==1?V.add(to,V.mul(motion,1-pilotFraction)):to;
+  const start=first?V.mix(initial,end,first):initial;
+  const bound=e===flight?pilotModelRadius()+6:guidedBodyRadius(e);
   if(guidedSphereFraction(start,end,e.pos,bound+radius)===null)return;
-  const step=V.sub(end,start),length=V.len(step);
+  const step=V.sub(end,start),length=V.len(step),reach=radius+length;
   let bodyFraction=null;
   const record=fraction=>{
    if(fraction!==null&&(bodyFraction===null||fraction<bodyFraction))bodyFraction=fraction;
   };
   visitGuidedFuseBody(e,(mesh,pos,axes,size)=>{
    if(bodyFraction===0)return;
+   // A capital ship may have dozens of fittings far from this segment.
+   const limit=contactTree(mesh).radius*size+reach;
+   if(Math.abs(start[0]-pos[0])>limit||Math.abs(start[1]-pos[1])>limit||Math.abs(start[2]-pos[2])>limit)return;
    if(guidedSphereTouchesMesh(mesh,pos,axes,size,start,radius)){record(0);return}
    if(length<1e-7)return;
    // In the missile's frame the hull translates opposite to the relative shot.
@@ -105,7 +112,22 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
    nearest={...(e===flight?{player:true}:{entity:e}),fraction,point:V.mix(from,to,fraction),proximity:true};
   }
  }
- for(const e of world)if(!e.dead&&!e.docked&&!e.flareSpec)check(e,vesselStepOrigins?.get(e),e.id===b.source);
+ for(const e of world){
+  if(e.dead||e.docked||e.flareSpec)continue;
+  if(bounds){
+   let extent=bounds.get(e);
+   if(extent===undefined){
+    extent=sweptVolleyRadius(e,guidedBodyRadius(e));
+    bounds.set(e,extent);
+   }
+   const reach=extent+sweep;
+   if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+  }
+  check(e,vesselStepOrigins?.get(e),e.id===b.source);
+ }
  check(flight,pilotFrom,b.who==='player');
  return nearest;
+}
+function guidedBodyRadius(e){
+ return hasFixedBerth(e)?berthOuterRadius(e):hasStrikeGeometry(e)?strikeRadius(e):vesselReach(e);
 }

@@ -24,6 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.cruiserFragment){
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,e.r);
   const entry=raySphere(from,axis,e.pos,e.r);
   return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
  }
@@ -59,6 +60,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r+(e.walkerWreck?5:0))===null)return null;
  if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return derelictSurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit));
  if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||(e.cedarDefense||e.veilPicket!=null||e.recoveryCapital&&cedarGunLayout(e))&&e.capital)&&e.shield<=0){
+  if(volleyBounds&&e.recoveryCapital&&!volleyBounds.has(e))rememberVolleyHull(e,vesselReach(e));
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
   let nearest=null;
@@ -70,7 +72,9 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(hullWreck(e)){
-  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),bound=contactTree(hull).radius*e.scale;
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,bound);
+  const entry=raySphere(from,axis,e.pos,bound);
   return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  }
  const plain=plainVesselHull(e);

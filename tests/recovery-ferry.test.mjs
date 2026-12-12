@@ -16,6 +16,26 @@ function setup(){
  return run;
 }
 
+test('successive rounds skip remote recovery hulls and still make the same first contact',()=>{
+ const run=setup();
+ run(`const port=ferry(),cap=expeditionShip('helmstead'),gate=world.find(e=>e.kind==='gate');
+ const targets=[port,cap,gate],shot={who:'player'};
+ const trace=e=>{
+  const from=V.add(e.pos,[0,0,-600]),to=V.add(e.pos,[0,0,600]);
+  const h=projectileImpact(shot,from,to);
+  return [h?.entity.id,h?.fraction];
+ };
+ const expected=targets.map(trace);
+ const precise=weaponRayContact;let visits=0;
+ weaponRayContact=(from,axis,e,...args)=>{if(targets.includes(e))visits++;return precise(from,axis,e,...args)};
+ volleyBounds=new Map();
+ const far=()=>projectileImpact(shot,[1e6,1e6,1e6],[1e6,1e6,1e6+10]);
+ far();far();`);
+ assert.equal(run('visits'),3);
+ assert.ok(run('expected[0][0]===port.id&&expected[1][0]===cap.id'));
+ assert.ok(run('JSON.stringify(expected)===JSON.stringify(targets.map(trace))'));
+});
+
 test('recovery carrier matches its measured compound and both sides of its operating hatch',()=>{
  const run=setup();
  const report=JSON.parse(run(`JSON.stringify((()=>{

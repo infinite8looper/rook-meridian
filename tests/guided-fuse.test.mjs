@@ -38,6 +38,23 @@ test('the earliest moving-body touch returns the missile world position during i
   direct.entity===crossing&&!direct.proximity&&direct.fraction>hit.fraction&&dist(direct.point,V.mix(start,end,direct.fraction))<1e-8`));
 });
 
+test('volley bounds include a crossing ship’s whole step and each round’s own trigger radius',()=>{
+ const run=flightRange();
+ run(`const crossing=makeEnemy([300,0,0],false,0);crossing.shield=100;crossing.scale=.02;crossing.r=5;
+ vesselStepOrigins=new Map([[crossing,[-100,0,0]]]);
+ const trace=()=>projectileImpact(probe,[0,0,-10],[0,0,10],null,.5,.5);
+ const hit=trace(),far=()=>projectileImpact(probe,[0,0,1000],[0,0,1010]);
+ const sphere=guidedSphereFraction;let visits=0;
+ guidedSphereFraction=(...args)=>{visits++;return sphere(...args)};
+ volleyBounds=new Map();far();far();`);
+ assert.equal(run('visits'),0);
+ assert.ok(run('hit.proximity&&hit.entity===crossing&&trace().fraction===hit.fraction'));
+ assert.ok(run(`const wide={...probe,warhead:{fuse:20}},near=add('decoy','Passing beacon',[15,0,0],{r:1});
+ crossing.dead=true;
+ const short=round=>projectileImpact(round,[0,0,0],[0,0,1]);
+ short(probe)===null&&short(wide)?.entity===near&&short(probe)===null`));
+});
+
 test('owner immunity does not postpone other contacts, and positive owner safety can end midway through travel',()=>{
  const run=flightRange();
  run(`flight.pos=[0,0,0];p.shield=100;const a=[0,0,-1],z=[0,0,1];

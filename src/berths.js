@@ -343,7 +343,9 @@ function berthBodyContact(port,against,includeHoists=true){
 }
 function berthSurface(port,from,axis,limit=Infinity){
  // Reject remote ports before constructing their local coordinate system.
- const outer=raySphere(from,axis,port.pos,berthOuterRadius(port));
+ const radius=berthOuterRadius(port);
+ if(volleyBounds&&!volleyBounds.has(port))rememberVolleyHull(port,radius);
+ const outer=raySphere(from,axis,port.pos,radius);
  if(outer===null||outer>limit)return null;
  const b=berthFrame(port);let solid=null;
  const bound=raySphere(from,axis,port.pos,port.asterFreeport||isFragmentDock(port)||ironmereMoorPort(port)?berthOuterRadius(port):b.body);
