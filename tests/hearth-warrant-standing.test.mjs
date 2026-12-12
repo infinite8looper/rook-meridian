@@ -47,3 +47,19 @@ test('the warrant does not turn Kade or Ward hostile as they leave formation to 
  run("kade.retaliating=true;ward.docked=true");
  assert.ok(run("isHostile(kade)&&!isFriendly(ward)&&!isHostile(ward)"));
 });
+
+test('a sealed ring shows the blockade and a damaged relay uses the last repair on the route',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();simTime=31;
+ const ring=escapeLane('Manhattan → Fort Bush');focusId=ring.id;`);
+ assert.ok(run("laneOffline(ring)&&sensorReadout().includes('NAVAL BLOCKADE')&&!sensorReadout().includes('REPAIR')"));
+ run(`p.mission=null;ring.convoyJammed=true`);
+ assert.ok(run("laneReadout(ring).includes('JAMMING SIGNAL')"));
+ run(`ring.convoyJammed=false;ring.disabledUntil=32;
+ const other=getE(ring.gridRings.at(-1));other.disabledUntil=42.3`);
+ assert.ok(run("laneOffline(ring)&&laneReadout(ring).includes('REPAIR 12s')"));
+ run("simTime=42.3");
+ assert.ok(run("!laneOffline(ring)&&!laneReadout(ring)"));
+});
