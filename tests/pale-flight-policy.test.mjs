@@ -749,3 +749,37 @@ test('the family errand uses the public Hearth directory and keeps both replies 
   assert.deepEqual(actions,['navcontact:2','greyfinPost:open','greyfinPost:'+answer]);
  }
 });
+
+test('the watch mess offers a refit, a signature and a return to the same order',async()=>{
+ for(const choice of ['refit','sign']){
+  const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']=choice;ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{text:'The old work order',tab:'lair'},p:{messLine:'offer'},
+   buttons:['sign','later','next'].map(k=>({action:'lair:'+k,label:k,hit:true}))};
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+  assert.deepEqual(actions,[choice==='refit'?'lair:later':'lair:sign']);
+ }
+});
+
+test('survey flight waits through the carrier move and releases the helm on first contact',async()=>{
+ const {ctx,actions}=controls('plasma-survey');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const plasma={heard:['ferry','dropFix']};
+ const s={p:{plasma},m:{kind:'expedition'},f:{objective:15,focus:15},buttons:[],
+  contacts:[{id:15,name:'Plasma survey fix',kind:'waypoint',d:9850,r:10}]};
+ await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+ plasma.heard.push('flank');await flightPolicy(ctx,s);
+ ctx.state.lastNav=0;plasma.contact=true;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});
+
+test('the shell run restores shields once and selects the ordered feed over the nearest guard',async()=>{
+ const {ctx,actions}=controls('shell-feeds');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={maxShield:300,maxHull:425,p:{plasma:{phase:'feeds'},shield:50,bats:6,hull:400},
+  f:{objective:35,focus:1,lastHitAgo:1},contacts:[
+   {id:1,hostile:true,name:'Guard',d:160},
+   {id:17,hostile:true,name:'Lair shield generator 1',d:1650},
+   {id:35,hostile:true,name:'Lair shield generator 3',d:2600}]};
+ await flightPolicy(ctx,s);await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyF','KeyN']);
+});

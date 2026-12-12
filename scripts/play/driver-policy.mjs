@@ -94,6 +94,22 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['shell-feeds']){
+    await replenishEscort(ctx,s);
+    const feeds=s.contacts.filter(c=>c.hostile&&/^Lair shield generator /.test(c.name));
+    if(feeds.length&&s.p.plasma?.phase==='feeds')return fight(ctx,s,feeds);
+    await leaveCombat(ctx,s);
+    return input.hold([],f.keys);
+  }
+  if(ctx.opt['plasma-survey']){
+    const a=s.p.plasma;
+    if(a?.contact)await replenishEscort(ctx,s);
+    if(!a||!a.heard.includes('flank')||a.contact){
+      if(a&&every(st,'watchCamera',2600))shot('carrier-departure',s);
+      return input.hold([],f.keys);
+    }
+    return navigate(ctx,s);
+  }
   if(ctx.opt['carrier-return']){
     const a=s.p.dispatchWing;
     if(!a||a.waiting||!a.heard.includes('homePursuit'))return input.hold([],f.keys);
@@ -880,7 +896,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1176,6 +1192,10 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['watch-mess']&&s.mode==='station'&&s.p.messLine){
+    const action=s.p.messLine==='offer'?(opt['watch-mess']==='refit'?'later':'sign'):'next';
+    return deskControl(ctx,s,s.dom.tab==='lair'?'lair:'+action:'dock:lair','Watch mess');
+  }
   if(opt['greyfin-letter']&&s.mode==='station'){
     const action=s.p.port!=='Manhattan'?'launch':s.dom.tab!=='concourse'?'dock:concourse':
       'greyfinPost:'+(s.p.greyfinPost==='waiting'?'open':opt['greyfin-letter']);
@@ -1331,7 +1351,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['ward-outbound']||opt['inner-fold']||opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['plasma-survey']||opt['ward-outbound']||opt['inner-fold']||opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
