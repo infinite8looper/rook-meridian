@@ -262,7 +262,9 @@ function rememberDefenseTorpedoes(state){
  }
 }
 function addDefenseTorpedo(t,afterRelief=false){
- return add('torpedo','Incoming heavy torpedo',t.pos.slice(),{mission:!afterRelief,paleRepairTorpedo:afterRelief,torpedoSerial:t.serial,victimRole:t.victim,
+ const victim=t.victim==='station'?'Pale Reach':t.victim==='guard'?'Bellwether':
+  cruiserNames.find((_,i)=>t.victim==='cruiser'+i);
+ return add('torpedo',victim?'Torpedo → '+victim:'Incoming heavy torpedo',t.pos.slice(),{mission:!afterRelief,paleRepairTorpedo:afterRelief,torpedoSerial:t.serial,victimRole:t.victim,
   vel:t.vel?.slice()||[0,0,0],yaw:t.yaw||0,pitch:t.pitch||0,r:3.4,scale:1.4,health:1,maxHealth:1});
 }
 function fireDefenseTorpedo(e,victim){
@@ -273,6 +275,7 @@ function fireDefenseTorpedo(e,victim){
 function clearDefenseTorpedo(e){
  e.dead=true;const state=e.paleRepairTorpedo?p.paleRepairs:p.mission?.defense;
  if(state)state.torpedoes=state.torpedoes.filter(t=>t.serial!==e.torpedoSerial);
+ if(focusId===e.id)focusId=nearestCombatTarget()?.id??null;
  burst(e.pos,'#ffc878',14,32);
 }
 function flyDefenseTorpedo(e,dt){

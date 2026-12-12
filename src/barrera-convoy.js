@@ -556,6 +556,9 @@ function sunwardConcourse(){
  if(p.system!=='California')return;
  if(p.port==='California Minor')return 'Warm air pours out of the seed vaults. The night shift has left a row of muddy boots under the canteen windows.';
  if(p.port!=='Willard Research Station')return;
+ if(atPaleWatch())return p.researchRescue==='casualties'?
+  'They’ve cleared a lane for the rescue cutters. Each time the inner door opens, the people along the rail stand up.':
+  'A lab technician is handing out dry socks from a sample box. On the wall behind her, somebody has chalked up the names of the ships that answered.';
  if(passageDeskAvailable()){
   if(p.passageArrival==='leader')return 'The dispatch clerk puts a strip of black tape across the second freight slot. Alder is waiting by the desk.';
   return 'A work crew has the casing off Alder’s port drive. Across the bay, Iona is counting the cases as they come off her ship.';

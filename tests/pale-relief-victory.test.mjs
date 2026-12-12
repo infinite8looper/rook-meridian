@@ -50,3 +50,31 @@ test('old active saves with the fleet already gone settle once; a loose round ca
  run("delete p.paleRepairs.torpedoes;again()");
  assert.equal(run("!p.mission&&!torps().length&&p.credits===beforeBalance+3000"),true);
 });
+
+for(const [copy,loss] of [['control',false],['yard',true]]){
+ test('the relief register carries the '+copy+' copy and the actual settlement to the Hearth apron',()=>{
+  const run=battle();
+  run(`p.passageArrival='both';p.passageStatement='listen';p.striderReply='duty';updateDefense(60);
+   if(${loss}){hurt(returnShip('cruiser1'),1e6,1e6);hurt(returnShip('screen0'),1e6,1e6)}
+   returnShip('cruiser0').health=900;
+   clearWing();updateDefense(.01);const funds=p.credits;
+   for(let i=0;i<350&&p.mission;i++){updateRadio(.5);updateDefense(.5)}again();
+   const roll=p.paleWatch;keepPaleCopy('yard');`);
+  assert.ok(run("!roll.copy&&roll.hulls.cruiser0===50&&roll.balance===p.credits-funds"));
+  assert.equal(run("roll.balance"),loss?2000:3000);
+  assert.equal(run("roll.deduction"),loss?1000:0);
+  assert.equal(run("roll.hulls.cruiser1===0&&roll.hulls.screen0===0"),loss);
+  run("mountViewer=()=>{};p.port='Willard Research Station';spawnLocal();stationPage('concourse')");
+  assert.ok(run("ui.innerHTML.includes('dock:paleWatch')"));
+  run("doAction('dock:paleWatch');doAction('palecopy:fake')");
+  assert.equal(run("ui.innerHTML.includes('Search open')"),loss);
+  run(`doAction('palecopy:${copy}');doAction('palecopy:${loss?'control':'yard'}');again()`);
+  assert.equal(run("p.paleWatch.copy"),copy);
+  assert.equal(run("p.log.filter(line=>/watch register|carbon copy/.test(line)).length"),1);
+  assert.ok(run("paleWatchLog().includes('50%')&&paleWatchLog().includes('Greyfin')"));
+  assert.ok(run("waitingForDeparture()"));
+  run("p.credits+=7000;pilotRank();p.system='New York';p.port='Manhattan';spawnLocal();startMission('story',3);departureAction('next')");
+  assert.ok(run("!p.paleRepairs&&ui.innerHTML.includes('Lost with all hands')"));
+  assert.ok(run(`ui.innerHTML.includes('${loss?'freight copy':'certified copy'}')`));
+ });
+}

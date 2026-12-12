@@ -139,7 +139,8 @@ function showDeparturePad(){
  ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage';
  const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
  const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
- const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':'';
+ const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':
+  s.room==='ledger'&&s.line===1?paleWatchEvidence():'';
  const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+details+slip+'<div class="actions">'+actions+'</div></section>';
  ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();

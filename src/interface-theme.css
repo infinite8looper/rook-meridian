@@ -803,3 +803,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .smallBtn{padding:4px 1px;font-size:clamp(12px,3.4vw,13px);text-align:center}
 }
+
+.pale-watch{max-width:44rem;padding:clamp(.75rem,1.6vw,1.4rem);background:linear-gradient(110deg,#051319eb,#0c2430cd);border:1px solid #87d8d047;border-top:2px solid var(--signal);box-shadow:0 10px 38px #0005}
+.pale-roll{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1px 1.5rem;max-width:43rem}
+.pale-roll>div{display:flex;justify-content:space-between;gap:.65rem;border-bottom:1px solid #8cc8c642;padding:.45rem .1rem;font:14px var(--mono)}
+.pale-roll b{color:#abebe0}
+.pale-roll strong{color:#ffbd8c}
+.pale-watch .actions{margin-top:.9rem}

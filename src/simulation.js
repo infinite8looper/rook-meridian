@@ -655,6 +655,7 @@ function settleMission(m,st,d){
  const promised=m.legacyReward??(m.willardRevision&&m.willardRevision<5?7100:d.reward);
  const reward=delivery?Math.max(delivery.amount,promised,paid):promised,bonus=st.ashbyHandoff?800:0;
  const balance=reward+bonus-deduction-paid,wasStory=m.source==='story';
+ if(st.kind==='standDown'&&m.sunwardFlight?.squadron&&p.paleRepairs)recordPaleWatch(m,balance+(m.balancePaid||0),deduction);
  if(delivery)p[delivery.receipt]=reward;
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
@@ -1245,7 +1246,12 @@ function sensedHostiles(){
  return world.filter(e=>isHostile(e)&&!(e.cloak>=.99)&&sensorVisible(e));
 }
 function nearestCombatTarget(contacts=sensedHostiles()){
- return nearest(contacts.filter(contactObjective))||nearest(contacts.filter(isFlightVessel));
+ // A short window to intercept. Preserve the mission designation for N
+ // while the nearest-hostile control can acquire a round crossing our nose.
+ const marked=nearest(contacts.filter(contactObjective));
+ const incoming=nearest(contacts.filter(e=>e.torpedoSerial));
+ if(incoming&&dist(incoming.pos,flight.pos)<=gun().range&&(!marked||dist(incoming.pos,flight.pos)<dist(marked.pos,flight.pos)))return incoming;
+ return marked||nearest(contacts.filter(isFlightVessel))||incoming;
 }
 function handOffLostTarget(lost,selected,oldObjective){
  const assigned=target();

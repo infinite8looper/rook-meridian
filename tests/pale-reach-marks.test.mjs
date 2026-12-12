@@ -52,3 +52,17 @@ test('Kade reports the first armed gunboat loss separately from a first bomber l
  run("reload();hurt(defenseVessel('gunboat2'),1e5)");
  assert.equal(run("sunwardFlight().calls.filter(c=>c==='firstGunboat').length"),1);
 });
+
+test('the nearest hostile key can interrupt the bomber lock to cover Greyfin without dropping its assignment',()=>{
+ const run=fleet();
+ run(`go(2900,2950);wait(61);
+ const bomber=obj(),round=addDefenseTorpedo({serial:51,victim:'cruiser0',pos:delta(2900+gun().range+100)});
+ bomber.pos=delta(4400);
+ findTarget(true,0)`);
+ assert.equal(run('target()===bomber&&bomber.bombRun'),true);
+ run('round.pos=delta(2920);findTarget(true,0)');
+ assert.equal(run("target()?.name"),'Torpedo → Greyfin');
+ assert.equal(run('obj()===bomber'),true);
+ run('clearDefenseTorpedo(round)');
+ assert.equal(run('target()===bomber'),true);
+});
