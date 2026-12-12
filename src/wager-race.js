@@ -123,8 +123,8 @@ function plotWagerCourse(){
  const lanes=wagerRouteLanes();
  const gate=lanes.length&&world.find(e=>!e.dead&&e.kind==='gate'&&e.destination===path[1]);
  if(gate&&flight?.pos){
-  const {entries}=npcLanePlan({pos:flight.pos},gate);
-  p.wagerLanes[p.system]={route:lanes.length,leg:0,connections:entries.map(id=>escortLaneKey(getE(id)))};
+  const {entries,exits}=npcLanePlan({pos:flight.pos},gate,true);
+  p.wagerLanes[p.system]={route:lanes.length,leg:0,connections:entries.map(id=>escortLaneKey(getE(id))),exits:exits.map(id=>escortLaneKey(getE(id)))};
  }
  const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
  notify(p.hollisBookmark!=null?'Return to Hollis when you are ready to race.':'Meet Hollis in the observation lounge of the Battleship Wager.');save();
@@ -149,17 +149,23 @@ function wagerApproachLane(){
 // bore and the ride must use the direction chosen by the lane planner.
 function wagerConnectionExit(entry){
  if(!entry.throughRelay||!p?.wagerCourse||p.mission||!p.wagerLanes?.[p.system]?.connections?.length)return null;
- return entry===wagerApproachLane()?getE(entry.mate):null;
+ if(entry!==wagerApproachLane())return null;
+ return escortRing(p.wagerLanes[p.system].exits?.[0])||getE(entry.mate);
 }
 function exitWagerApproach(e){
  if(!p.wagerCourse||!e||e!==wagerApproachLane())return false;
  const motion=p.wagerLanes[p.system];
- if(escortRing(motion.connections?.[0])===e)motion.connections.shift();
+ if(escortRing(motion.connections?.[0])===e){motion.connections.shift();motion.exits?.shift()}
  else{
   motion.leg++;
   if(!wagerApproachLane()){motion.route++;motion.leg=0}
  }
- const goal=routeTarget()||invitedPort();if(goal)focusId=objectiveId=goal.id;save();return true;
+ const goal=routeTarget()||invitedPort();
+ if(goal)focusId=objectiveId=goal.id;
+ // A pilot-plotted path may share the release ring with Kade's route.
+ // Keep its helm engaged even if its next destination is different.
+ if(flight.localCourse)advanceLocalCourse();
+ save();return true;
 }
 function beginWagerCall(fromPort){
  p.wagerDispatch={fromPort,delay:fromPort?12:0,calls:['summons'],heard:[]};

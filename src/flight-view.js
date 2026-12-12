@@ -634,7 +634,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
-  if(e.channelLamp&&dist(flight.pos,e.pos)>4200)continue;
+  // Unselected ore rings are landmarks on final approach. From the
+  // border their five captions otherwise occupy the same few pixels.
+  if((e.channelLamp||e.oreFrame!=null||e.oreTip)&&dist(flight.pos,e.pos)>4200)continue;
   if(e.constructionFrame&&dist(flight.pos,e.pos)>8000)continue;
   if(p.mission?.wagerRace?.phase==='lap'||mine?.leg==='station'&&['challenge','battle'].includes(mine.phase)&&dist(flight.pos,e.pos)>1300)continue;
  }
@@ -644,7 +646,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
   g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();
-  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1);
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1,primary||important);
   if(name){label(e.name,name.x,name.y,color,11);printed?.add(e.id)}
   if(primary){
    const range=flightCaptionSlot(visible,occupiedLabels,x,y+20,36,1);
@@ -686,7 +688,7 @@ function glassCaptionX(visible,x,y,half){
  }
  return x;
 }
-function flightCaptionSlot(visible,occupied,x,y,half,side){
+function flightCaptionSlot(visible,occupied,x,y,half,side,allowOverlap=true){
  // Start at the bracket. Move the lettering away from the sight, keeping
  // range and condition on the same side of the selected contact.
  let fallback;
@@ -698,6 +700,7 @@ function flightCaptionSlot(visible,occupied,x,y,half,side){
   if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||15)&&Math.abs(cx-o.x)<half+o.half+4))continue;
   occupied.push(slot);return slot;
  }
+ if(!allowOverlap)return;
  if(fallback)occupied.push(fallback);
  return fallback;
 }

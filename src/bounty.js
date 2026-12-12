@@ -87,8 +87,8 @@ function bountyBrief(def){
  return contractRouteBrief(def.issuer,sites,def.steps.at(-1).site,detail);
 }
 function contractRouteBrief(issuer,sites,destination,detail){
- const home=world.find(e=>e.name===issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
- const route=[contactFix(home),...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
+ const home=world.find(e=>e.name===issuer),{entries,exits}=npcLanePlan(home,{pos:sites[0]},true);
+ const route=[contactFix(home),...entries.flatMap((id,i)=>[getE(id).pos,getE(exits[i]).pos]),...sites];
  const km=route.slice(1).reduce((meters,pos,i)=>meters+dist(route[i],pos),0)/1000;
  return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound contract route" data-bounty-route="'+
   JSON.stringify(route.map(pos=>[pos[0],pos[2]]))+'" data-sites="'+sites.length+'"></canvas><figcaption>'+

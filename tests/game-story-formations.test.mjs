@@ -1568,3 +1568,50 @@ test('a patrol can join midway in the outbound direction or fly straight to the 
  const direct=routeTarget()===border&&!wagerApproachLane();`);
  for(const key of ['forward','correct','arrived','direct'])assert.ok(run(key),key);
 });
+
+test('the shared Wager lane still advances an explicit local course without a reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();flight.pos=escortExit(laneRoutePort('Stokes Mining Station'));plotWagerCourse();
+ const border=world.find(e=>e.kind==='gate'&&e.destination==='New London');
+ const entry=wagerApproachLane();plotLocalCourse(border);
+ const shared=flight.localCourse.nextLane===entry.id;
+ flight.pos=entry.pos.slice();transitStart(entry);updateTransit(transit.duration+1);
+ const next=wagerApproachLane();
+ const continuing=next!==entry&&flight.auto===next.id&&flight.localCourse.nextLane===next.id&&flight.localCourse.used.includes(entry.id);
+ flight.pos=next.pos.slice();transitStart(next);updateTransit(transit.duration+1);
+ const direct=routeTarget()===border&&flight.auto===border.id&&flight.localCourse.nextLane==null;`);
+ for(const key of ['shared','continuing','direct'])assert.ok(run(key),key);
+});
+
+test('an intermediate Cobalt relay goes straight home toward the junction across a reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();
+ const home=escapeLane('Leeds → Stokes Mining Station'),relay=getE(home.gridRings[3]);
+ flight.pos=relay.pos.slice();plotWagerCourse();save();startPilot('classic');
+ const entry=wagerApproachLane();
+ const homeward=entry.gridIndex===3&&wagerConnectionExit(entry).gridIndex===0;
+ transitStart(entry);updateTransit(1);startPilot('classic');
+ const inward=V.dot(transit.axis,V.unit(V.sub(home.pos,relay.pos)))>.999;
+ updateTransit(transit.duration+1);
+ const next=wagerApproachLane().laneRoute==='Leeds → gate:New London';`);
+ for(const key of ['homeward','inward','next'])assert.ok(run(key),key);
+});
+
+test('a pilot-plotted course shows the right exit and keeps the choice through Continue',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:10,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null});
+ spawnLocal();enterFlight();
+ const home=escapeLane('Leeds → Stokes Mining Station'),relay=getE(home.gridRings[3]);
+ flight.pos=V.add(relay.pos,[0,600,0]);plotLocalCourse(laneRoutePort('Leeds'));
+ const initial=localCourseGuides()[1].entity===home;
+ save();startPilot('classic');
+ const entry=getE(flight.localCourse.nextLane);
+ const plotted=entry.gridIndex===3&&localCourseGuides()[1].entity.gridIndex===0&&plottedLaneExit(entry).gridIndex===0;
+ transitStart(entry);updateTransit(transit.duration+1);
+ const done=flight.auto===laneRoutePort('Leeds').id&&flight.localCourse.used[1]===escapeLane('Leeds → Stokes Mining Station').id;`);
+ for(const key of ['initial','plotted','done'])assert.ok(run(key),key);
+});

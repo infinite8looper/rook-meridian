@@ -182,7 +182,7 @@ function npcDriveSnapshot(e){
  }
  return drive;
 }
-function npcLanePlan(e,destination){
+function npcLanePlan(e,destination,bothWays=false){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);
  const nodes=[{pos:start},{pos:end},...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
@@ -191,14 +191,24 @@ function npcLanePlan(e,destination){
   let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||cost[i]<cost[current]))current=i;
   if(current<0||!Number.isFinite(cost[current])||current===1)break;visited.add(current);
   for(let next=1;next<nodes.length;next++){if(next===current||visited.has(next))continue;
-   const distance=dist(nodes[current].pos,nodes[next].pos),lane=current>=2&&index.get(nodes[current].mate)===next;
+   const source=nodes[current],distance=dist(source.pos,nodes[next].pos);
+   // Pilots with a recorded exit can take either bore at a relay.
+   // Other consumers only know how to follow the default mate.
+   const lane=current>=2&&(index.get(source.mate)===next||bothWays&&source.throughRelay&&
+    (index.get(source.gridRings[0])===next||index.get(source.gridRings.at(-1))===next));
    // Equivalent cruise-distance cost, including coupling overhead. All edges
    // are positive, so a shortest route cannot loop back through a lane pair.
    const estimate=cost[current]+(lane?distance*.12+150:distance);
    if(estimate<cost[next]){cost[next]=estimate;previous[next]={from:current,lane};}
   }
  }
- const entries=[];for(let at=1;previous[at];){const edge=previous[at];if(edge.lane)entries.unshift(nodes[edge.from].id);at=edge.from;}
+ const entries=[],exits=[];
+ for(let at=1;previous[at];){
+  const edge=previous[at];
+  if(edge.lane){entries.unshift(nodes[edge.from].id);if(bothWays)exits.unshift(nodes[at].id)}
+  at=edge.from;
+ }
+ if(bothWays)return cost[1]<dist(start,end)-300?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:dist(start,end)};
  return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
 }
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}

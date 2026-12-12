@@ -28,7 +28,7 @@ function texasLaneBore(ring,axis){
  return mountToWorld(socket,ring.pos,basis,1);
 }
 function texasLaneApproach(ring,from){
- const exit=wagerConnectionExit(ring)||coupledExit(ring,V.sub(ring.pos,from));
+ const exit=plottedLaneExit(ring)||coupledExit(ring,V.sub(ring.pos,from));
  return texasLaneBore(ring,V.sub(exit.pos,ring.pos));
 }
 // An approach from above or below the frame can meet its casing before the

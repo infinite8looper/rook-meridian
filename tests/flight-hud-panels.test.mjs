@@ -111,3 +111,11 @@ test('a contact below the windscreen leaves room for its bearing arrow when the 
   1440,(_,x,y)=>result={x,y},(x,y,w,h)=>y+h<530)`);
  assert.ok(run("result.y+4<530&&(Math.abs(result.y-4-510)>=14||Math.abs(result.x-850)>67)"));
 });
+
+test('an unselected waypoint drops its caption when all four rows are occupied',()=>{
+ const {run}=game();
+ run('const fullRows=[0,1,2,3].map(i=>({x:400,y:300-15*i,half:80}));');
+ assert.equal(run('flightCaptionSlot(null,fullRows,410,300,65,-1,false)'),undefined);
+ assert.equal(run('fullRows.length'),4);
+ assert.ok(run('flightCaptionSlot(null,fullRows,410,300,65,-1,true)'));
+});

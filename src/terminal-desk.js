@@ -8,13 +8,13 @@ function postingLaneHint(job){
  if(!job.patrolFix)return '';
  const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
  if(!home||!site)return '';
- const {entries}=npcLanePlan(home,{pos:site});
+ const {entries,exits}=npcLanePlan(home,{pos:site},true);
  if(!entries.length)return '';
  let prev=contactFix(home),distance=0;
- for(const id of entries){
+ for(const [i,id] of entries.entries()){
   const entry=getE(id);
   distance+=dist(prev,entry.pos);
-  prev=getE(entry.mate).pos;
+  prev=getE(exits[i]).pos;
  }
  const km=((distance+dist(prev,site))/1000).toFixed(1);
  return '<p class="posting-course">'+entries.length+' lane '+(entries.length===1?'leg':'legs')+' · about '+km+' km outside the lanes<br>Controls → Nav → Plot intercept</p>';

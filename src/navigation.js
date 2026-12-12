@@ -54,7 +54,7 @@ function gateRunIn(gate,axis,from){
  const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
  return clamp(depth*.68,clearance,gate.scale*2.9+18);
 }
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}const convoyExit=e.kind==='lane'&&foundryEarlyLane(e);flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=convoyExit||wagerConnectionExit(e)||coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}const convoyExit=e.kind==='lane'&&foundryEarlyLane(e);flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=convoyExit||plottedLaneExit(e)||coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
  const d=e.kind==='gate'||e.chartedFold?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?(twinLaneRelay(e)?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
@@ -898,10 +898,15 @@ function plotLocalCourse(destination){
  if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[]};return advanceLocalCourse();
 }
+function plottedLaneExit(entry){
+ const course=flight.localCourse;
+ if(course?.nextLane===entry.id)return getE(course.exits?.[0])||null;
+ return wagerConnectionExit(entry);
+}
 function advanceLocalCourse(){
  const course=flight.localCourse;if(!course)return false;const destination=getE(course.destination);
  if(!destination){flight.localCourse=null;flight.auto=null;flight.autoMode=null;notify('Local course ended · destination unavailable');return false;}
- const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},{pos:navigationPoint(destination)}),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.nextLane=entry?.id||null;
+ const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},{pos:navigationPoint(destination)},true),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.exits=plan.exits;course.nextLane=entry?.id||null;
  maneuver(entry?'dock':'goto',entry||destination,true);notify('Best path · '+destination.name+(entry?' · '+plan.entries.length+' lane '+(plan.entries.length===1?'leg':'legs'):''));return true;
 }
 
@@ -932,7 +937,7 @@ function updatePlayerLane(dt){
   transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);
   if(t.e.verdantRing)rememberIronmereLaneExit(t.e,coupledExit(t.e,t.axis));
   if(exitBorderLane(t.e))return true;
-  if(f.localCourse)f.localCourse.used.push(t.e.id,t.e.mate);
+  if(f.localCourse)f.localCourse.used.push(t.e.id,f.localCourse.exits?.[0]??t.e.mate);
   save();
   if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;
   if(f.localCourse)advanceLocalCourse();
@@ -944,7 +949,7 @@ function updatePlayerLane(dt){
 function localCourseGuides(){
  const course=flight.localCourse;if(!course||!getE(course.destination))return [];
  const guides=[];let number=(course.used?.length||0)+1;
- for(const id of course.itinerary){const entry=getE(id),exit=getE(entry?.mate);if(!entry||!exit)continue;
+ for(const [i,id] of course.itinerary.entries()){const entry=getE(id),exit=getE(course.exits?.[i]??entry?.mate);if(!entry||!exit)continue;
   if(transit?.e?.id!==entry.id)guides.push({entity:entry,number,action:'Enter lane'});
   // The opposite ring is named for the return trip. Use its coordinates,
   // but retain the direction shown on the entry we actually boarded.

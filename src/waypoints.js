@@ -61,8 +61,9 @@ function restoreChartHelm(s){
   if(!Array.isArray(c.used)||!Array.isArray(c.itinerary))return;
   const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
   const used=ids(c.used),itinerary=ids(c.itinerary);
-  flight.localCourse={destination:destination.id,used,itinerary,nextLane:entry?.id??null};
-  replan=itinerary.length!==c.itinerary.length||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
+  const exits=Array.isArray(c.exits)?ids(c.exits):undefined;
+  flight.localCourse={destination:destination.id,used,itinerary,exits,nextLane:entry?.id??null};
+  replan=itinerary.length!==c.itinerary.length||!!(exits&&exits.length!==itinerary.length)||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
  }else if(destination.waypointKey==null||!['goto','use'].includes(s.mode))return;
  if(replan&&!transit)advanceLocalCourse();
  else if(s.ride){
