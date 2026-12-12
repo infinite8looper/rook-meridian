@@ -5,6 +5,48 @@ import {game} from '../scripts/game-vm.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
 import {CaptureCommandTimeout,captureStill} from '../scripts/previews/browser-retry.mjs';
 
+test('Hearth stills reach the booth through the real choices before drawing the final camera',()=>{
+ for(const name of ['hearth-window-table','hearth-bar-ward-window']){
+  const run=game(),scene=scenes[name];
+  run(readFileSync('scripts/previews/documentation.js','utf8'));
+  run(`let draws=0;renderHearthArrival=()=>{draws++};
+   const paintBooth=documentationPreview(${JSON.stringify(scene)});`);
+  assert.equal(run('draws'),0);
+  run('paintBooth()');
+  assert.equal(run('draws'),1);
+  assert.equal(run('hearthBarVisit.place'),'booth');
+  assert.equal(run('hearthBarVisit.age'),scene.watchWard?5.75:3.2);
+  assert.equal(run('p.recruitment.barMoment.clock'),3.2);
+  assert.equal(run('!!p.recruitment.watchingWard'),!!scene.watchWard);
+ }
+});
+
+test('surface sound follows both departures through the ring and into flight without rendering the movie again',async()=>{
+ for(const name of ['copperfield-surface-launch','ember-rest-surface-launch']){
+  const run=game(),{motion,port='Stuttgart'}=scenes[name];
+  const ticks=Math.ceil(motion.frames*30/motion.hz);
+  for(const file of ['setup','frostline'])run(readFileSync('scripts/previews/'+file+'.js','utf8'));
+  run(`let draws=0,mixerTicks=0,freeTicks=0;
+   const draw=()=>{draws++},advance=updateFlight;
+   renderPortVista=renderWorld=overlayFlight=updateHUD=draw;
+   ui.classList.contains=name=>name==='flight';
+   const lookup=ui.querySelector.bind(ui);
+   ui.querySelector=selector=>selector==='[data-action="launch"]'?{click:()=>launch()}:lookup(selector);
+   mountViewer=()=>{};
+   updateFlight=dt=>{freeTicks++;advance(dt)};
+   tickSoundtrack=()=>{mixerTicks++};
+   recordGameSound=async(count,step,configure)=>{
+    configure();
+    for(let i=0;i<count;i++)step(i);
+   };`);
+  await run(`surfaceTransferSound(${ticks},true,'${port}')`);
+  assert.equal(run('mixerTicks'),ticks);
+  assert.ok(run('freeTicks>0'));
+  assert.equal(run('draws'),0);
+  assert.ok(run('[renderPortVista,renderWorld,overlayFlight,updateHUD].every(fn=>fn===draw)'));
+ }
+});
+
 test('the Lantern stills advance the press and desk controls before drawing their settled view',async()=>{
  const source=readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8');
  for(const [name,controls,ticks] of [['lantern-press-gauge',['next','inspect','stroke'],24],['lantern-traffic-desk',['next','desk'],20]]){

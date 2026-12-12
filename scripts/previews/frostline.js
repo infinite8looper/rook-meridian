@@ -218,6 +218,31 @@ async function workshopVisitSound(room){
     .map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]));
  }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop;renderTobinWorkshop=drawTobin}
 }
+async function surfaceTransferSound(ticks,departure,port){
+ // The pad hands off to the orbital camera several seconds before release.
+ // Both cameras were recorded in the picture pass. Keep the flight clocks,
+ // clearance and radio running on the live mixer without a second GPU pass.
+ const pad=renderPortVista,worldView=renderWorld,overlayView=overlayFlight,hud=updateHUD;
+ try{
+  renderPortVista=renderWorld=overlayFlight=updateHUD=()=>{};
+  const wave=await recordGameSound(ticks,i=>{
+   if(i&&mode==='approach')approachFrame(1/30);
+   else if(i&&mode==='flight')updateFlight(1/30);
+   tickSoundtrack(1/30);
+  },()=>{
+   AudioDeck.setVoice(false);
+   beginCopperfieldPreview(departure,port);
+  });
+  const arrived=departure?mode==='flight'&&p.port===null:mode==='station'&&p.port===port;
+  if(flight.sequence||!arrived)throw Error('Mixer take missed the port transfer at '+port);
+  return wave;
+ }finally{
+  renderPortVista=pad;
+  renderWorld=worldView;
+  overlayFlight=overlayView;
+  updateHUD=hud;
+ }
+}
 async function barVisitSound(){
  // The live bar buttons draw the next camera before speaking. Keep those
  // controls on the mixer clock while the separate picture pass draws the room.

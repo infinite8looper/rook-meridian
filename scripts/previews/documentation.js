@@ -236,12 +236,19 @@ function documentationPreview(scene,pointShip){
   if(!scene.exchange){doAction('dock:moorWindow');if(scene.cutter)doAction('dock:cutWindow');if(scene.skid)doAction('dock:skidWindow')}return ()=>renderWalkerTransfer(rig,0);
  }
  if(scene.hearthBar){
-  p=newPilot('classic');spawnLocal();beginHearthRecruitment();
-  const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
-  for(let n=0;n<actions;n++)hearthAction('next');
-  if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
-  if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
-  renderHearthBar(scene.age||0);return ()=>renderHearthBar(0);
+  // Each interaction normally draws the entire arrivals hall. Advance the
+  // visit and its saved clock here, then draw the chosen view in preparePreview.
+  const drawHall=renderHearthArrival;
+  try{
+   renderHearthArrival=()=>{};
+   p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
+   for(let n=0;n<actions;n++)hearthAction('next');
+   if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
+   if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
+   renderHearthBar(scene.age||0);
+  }finally{renderHearthArrival=drawHall}
+  return ()=>renderHearthBar(0);
  }
  if(scene.hearthArrival!=null){
   p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();
