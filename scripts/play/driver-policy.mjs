@@ -724,10 +724,12 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
-  if(opt['low-water']&&s.mode==='station'){
+  const archive=opt['low-water']&&!s.m&&s.p?.pump?.filed;
+  if(opt['low-water']&&!archive&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Low Water');
     if(s.m&&s.m.kind!=='dock')return press('launch');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    if(!s.m&&s.p.pump?.heard)return press('recoveryhandoff:file');
     if(!s.m&&s.p.pump&&!s.p.pump.filed){
       if(s.buttons.some(b=>b.action==='recoveryhandoff:listen'))return press('recoveryhandoff:listen');
       return;
@@ -741,9 +743,9 @@ export async function dockedPolicy(ctx, s) {
     if(!s.audio?.speaking)return press('recoveryhandoff:deliver');
     return;
   }
-  if(opt['quay-log']&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
-  if(opt['quay-log']&&s.page==='notebook'){
-    const home=!!st.readReceipt,group=home?'planet':'artifact',entry=home?'Greyhaven':'Golden Anchor research panels';
+  if((opt['quay-log']||archive)&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
+  if((opt['quay-log']||archive)&&s.page==='notebook'){
+    const home=!!st.readReceipt,group=archive?'station':home?'planet':'artifact',entry=archive?'Cobalt Crossing Station':home?'Greyhaven':'Golden Anchor research panels';
     const tab=s.buttons.find(b=>b.action==='bookgroup:'+group);
     if(!tab?.cls.includes('active'))return deskControl(ctx,s,'bookgroup:'+group,'journal');
     const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.startsWith(entry));
@@ -755,6 +757,20 @@ export async function dockedPolicy(ctx, s) {
       return deskControl(ctx,s,row.action,'journal');
     }
     const note=s.journal;
+    if(archive){
+      if(!note?.text.includes('Two knocks'))throw Error('Missing shift note');
+      const play=s.buttons.find(b=>b.action==='pumpplay');
+      if(play&&!play.hit){
+        await input.move(s.panel.x+s.panel.w*.47,s.panel.y);
+        await input.wheel(play.y-s.panel.y);return;
+      }
+      if(play&&!st.replayedPump)return deskControl(ctx,s,'pumpplay','journal');
+      if(!play&&s.pumpCaption?.includes('Water comes through')&&!st.replayedPump){
+        await shot('archived-shift',s);st.replayedPump=true;
+      }
+      if(play&&st.replayedPump)st.readPump=true;
+      return;
+    }
     if(!note?.text.includes(home?'little magnet':'Mara signed for both panels'))throw Error('Missing story note for '+entry);
     if(note.y+note.h/2>s.panel.y+s.panel.h/2){
       await input.move(s.panel.x+s.panel.w*.47,s.panel.y);

@@ -206,6 +206,14 @@ function updateRecovery(dt){
 }
 function recoveryOrders(){
  const s=p.mission.recovery,st=step();
+ if(s.phase==='return'){
+  const berth=obj(),approach=berth&&dist(flight.pos,contactFix(berth))<3200;
+  const route=flight.localCourse;
+  const hint=berth&&flight.auto===berth.id&&flight.autoMode==='dock'?'Docking · sign for the freight at Dispatch':
+   approach?'Select the berth and request Dock · F3':route&&route.destination===berth?.id?
+    (route.nextLane?'Following trade lanes':'Closing on the berth')+' · request Dock on arrival':'Controls → Nav → Plot return course';
+  return [st.text,hint];
+ }
  if(s.phase==='log')return [st.text,'Controls → Nav → Plot recovery course · scan within 520 m'];
  if(s.phase==='trail')return ['Follow the freighter’s last contact report.','Plot recovery course · '+displayDistance(dist(flight.pos,s.sites[1]))+' to the second fix'];
  if(s.phase==='intercept')return [s.identified?'Recover the cargo from Pilgrim Six.':'Identify the carrier or intercept it by force.',
@@ -252,14 +260,28 @@ function atPumpDesk(){
  const r=p.pumpReceipt;
  return r&&!r.filed&&!p.mission&&r.system===p.system&&r.port===p.port&&mode==='station'&&lastPortTab==='dispatch';
 }
+function pumpReadout(label){
+ return '<div class="equiprow"><b>'+esc(label)+'</b><span id="pump-head">0 kPa</span></div>'+
+   '<progress id="pump-gauge" max="320" value="0" aria-label="Delivery pressure"></progress>'+
+   '<p id="pump-caption" role="status">Waiting for the line…</p>';
+}
+function pumpArchive(e){
+ if(!e?.pumpNote)return '';
+ return '<div id="pump-archive">'+(pumpMonitor?.entry===e?pumpReadout('Night shift · recording'):
+  button('Play pump room recording','pumpplay','act'))+'</div>';
+}
+function playPumpArchive(){
+ const entry=p.notebook?.[notebookChoice];
+ if(page!=='notebook'||!entry?.pumpNote||pumpMonitor)return;
+ pumpMonitor={entry,elapsed:0,stage:0};
+ $('#pump-archive').innerHTML=pumpReadout('Night shift · recording');
+}
 function pumpReceiptBody(){
  if(!atPumpDesk())return '';
  const r=p.pumpReceipt,listening=pumpMonitor?.receipt===r;
  return '<article class="leftcard section"><span class="eyebrow">Low Water · '+r.units+' seals signed · paid '+num(r.fee)+' cr</span>'+
   '<h2>Outer pump · night shift</h2>'+
-  (listening?'<div class="equiprow"><b>Voss · line open</b><span id="pump-head">0 kPa</span></div>'+
-   '<progress id="pump-gauge" max="320" value="0" aria-label="Delivery pressure"></progress>'+
-   '<p id="pump-caption" role="status">Waiting for the line…</p>':
+  (listening?pumpReadout('Voss · line open'):
    '<p>'+(r.heard?esc(r.note):'The fitters have the bearings in. Voss wants to hear the first turn. Receiving kept a line open to the pump room.')+'</p>'+
    '<div class="actions">'+button(r.heard?'Replay the shift recording':'Patch Voss through','recoveryhandoff:listen','act primary')+
    button(r.heard?'File the recording':'Close the line','recoveryhandoff:file')+'</div>')+'</article>';
@@ -275,7 +297,9 @@ function pumpDeskAction(action){
 function updatePumpMonitor(dt){
  const s=pumpMonitor;
  if(!s)return;
- if(s.receipt!==p?.pumpReceipt||!atPumpDesk()){pumpMonitor=null;return}
+ const active=s.entry?page==='notebook'&&p?.notebook?.[notebookChoice]===s.entry:
+  s.receipt===p?.pumpReceipt&&atPumpDesk();
+ if(!active||!$('#pump-caption')){pumpMonitor=null;return}
  if(document.hidden||!s.stage&&AudioDeck.isSpeaking())return;
  const t=s.elapsed+=dt,next=pumpStages[s.stage];
  if(next&&t>=next[0]){
@@ -286,6 +310,10 @@ function updatePumpMonitor(dt){
  $('#pump-head').textContent=pressure+' kPa';
  if(t<10)return;
  const r=s.receipt;pumpMonitor=null;
+ if(s.entry){
+  $('#pump-archive').innerHTML=button('Play pump room recording','pumpplay','act');
+  return;
+ }
  if(!r.heard){
   r.heard=true;
   r.note=(p.vossQuestion?'Voss used to fly Mara home. Before that he worked the night pump. ':'')+

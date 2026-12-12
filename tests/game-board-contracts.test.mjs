@@ -632,6 +632,7 @@ function bringBearingsHome(){
  const run=game();takeRecovery(run,2);
  run(`approach();kill(actor('carrier'));for(const e of cases())pull(e);
  const contracts=p.contracts,credits=p.credits;
+ const navLabel=contractCourseLabel(),hint=recoveryOrders()[1];
  stationPage=tab=>{mode='station';lastPortTab=tab};AudioDeck.unlock=()=>{};
  dockAt(world.find(e=>e.name===home.name));
  const cues=[];AudioDeck.cue=name=>cues.push(name);
@@ -656,10 +657,16 @@ test('Low Water pays at signature and shares the pump restart with Voss once, ev
  assert.ok(run("Object.values(p.notebook).some(e=>e.name===home.name&&notebookNote(e).includes('Two knocks'))"));
  run("hand('file');hand('listen')");
  assert.ok(run("!pumpMonitor&&!pumpReceiptBody()&&p.contracts===contracts+1"));
+ run(`page='notebook';mode='menu';notebookChoice=Object.keys(p.notebook).find(k=>p.notebook[k].pumpNote);
+ const archive=p.notebook[notebookChoice];doAction('pumpplay');tickLine(35)`);
+ assert.ok(run("pumpArchive(archive).includes('Night shift · recording')&&pumpMonitor.stage===2"));
+ run("page='log';tickLine(1);page='notebook';doAction('pumpplay');tickLine(110)");
+ assert.ok(run("!pumpMonitor&&pumpArchive(archive).includes('pumpplay')&&p.log.length===count&&p.pumpReceipt.filed"));
 });
 
 test('Low Water without the call keeps the ordinary receipt and never invents a conversation',()=>{
  const run=bringBearingsHome();
+ assert.ok(run("navLabel==='Plot return course'&&hint.includes(navLabel)"));
  run("hand('deliver');hand('listen')");
  assert.ok(run("!pumpMonitor&&!p.pumpReceipt&&p.contracts===contracts+1&&radio.line===recoveryRadio.receipt"));
 });

@@ -282,6 +282,7 @@ const READS = Object.freeze({
      if(panel)o.panel=rect(panel);
      if(page==='notebook'){
        const note=ui.querySelector('.notebook-layout .product > h3 + p');
+       o.pumpCaption=text('#pump-caption');
        if(note)o.journal={...rect(note),text:note.textContent};
        const list=ui.querySelector('.catalogList');if(list)o.bookList=rect(list);
      }
@@ -695,10 +696,13 @@ async function main() {
             checkpointed.add(name);if(name==='water-paid')await checkpoint(name);await shot(name,s);
           }
         }
-        if(s.p.pump.heard){
-          await checkpoint('night-watch');await shot('night-watch',s);
-          stopReason='Low Water · night shift · '+s.p.credits+' cr';break;
+        if(s.p.pump.heard&&!checkpointed.has('night-watch')){
+          checkpointed.add('night-watch');await checkpoint('night-watch');await shot('night-watch',s);
         }
+      }
+      if(ctx.state.readPump){
+        await checkpoint('shift-filed');await shot('shift-filed',s);
+        stopReason='Low Water · night shift recorded · '+s.p.credits+' cr';break;
       }
     }
     if(opt['quay-log']&&s.page==='notebook'&&ctx.state.readQuay){
