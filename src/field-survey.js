@@ -254,6 +254,7 @@ function surveyDeskReady(){
 }
 function surveyDeskBody(){
  const m=p.mission,s=m.fieldSurvey,clock=m.def.kind==='Survey';
+ if(m.def.berthInquiry)return berthInquiryDesk(s);
  const entries=Object.entries(s.readings).map(([key,value])=>'<div class="equiprow"><b>'+esc(surveyNames[key])+'</b><span>'+esc(value)+'</span></div>').join('');
  const question=clock?'Who signed the two clearances?':'Who is waiting for the mailboat?';
  const response=clock?surveyRadio.clockQuestion:surveyRadio.weatherQuestion;
@@ -264,6 +265,11 @@ function surveyDeskBody(){
 function surveyHandoff(action){
  if(mode!=='station'||lastPortTab!=='dispatch'||!surveyDeskReady())return;
  const m=p.mission,clock=m.def.kind==='Survey';
+ if(m.def.berthInquiry&&action!=='ask'){
+  if(action!=='deliver')return reopenTugEntry(m.fieldSurvey,action);
+  if(!m.fieldSurvey.reopened||p.fennClaim?.inquiry)return;
+  settleTugEntry(m.fieldSurvey);
+ }
  if(action==='ask'){
   m.fieldSurvey.asked=true;stationPage('dispatch');save();say(clock?surveyRadio.clockQuestion:surveyRadio.weatherQuestion,'Lane control',1);return;
  }

@@ -16,6 +16,29 @@ function fennClaimAvailable(){
 function fennAtCounter(){
  return p.system==='Colorado'&&p.port==='Pueblo Station';
 }
+function fennCanPlot(){
+ const s=p.fennClaim;
+ return p.port&&s?.sent&&fennClaimAvailable()&&!s.decision&&!fennAtCounter()&&!p.mission&&
+  p.chapter===2&&!p.willardInvited&&knownSystems().has('Colorado');
+}
+function fennMapLink(){
+ if(!fennCanPlot())return '';
+ return p.fennClaim.course?'<p>Verdant Reach marked · Launch when ready.</p>':
+  button('Show Verdant Reach on map','fenn:map','act');
+}
+function fennChartAction(){
+ if(mapChoice!=='Colorado'||!fennCanPlot())return '';
+ return '<p>Nell Fenn · Verdant Reach bar</p>'+
+  button('Plot to Verdant Reach','fenn:course','act','',!chartedPath(p.system,'Colorado').length);
+}
+function cancelFennCourse(){
+ if(!p.fennClaim?.course)return;
+ delete p.fennClaim.course;
+ if(routeEnd==='Colorado')routeEnd=null;
+}
+function fennLocalTarget(){
+ return p.fennClaim?.course&&!p.mission&&p.system==='Colorado'&&!routeEnd&&laneRoutePort('Pueblo Station');
+}
 function fennRecord(){
  const stop=p.fennStop;
  // A pilot imported from before the recorder has the signed testimony.
@@ -39,7 +62,7 @@ function fennClaimBody(){
  if(!fennClaimAvailable())return '';
  const s=p.fennClaim;
  if(s?.decision)return '<p>Signed correction received · Carbon copy in the pilot log.</p>';
- if(s?.sent)return '<aside><b>Signed correction received</b><p>“They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.” · Nell Fenn</p></aside>';
+ if(s?.sent)return '<aside><b>Signed correction received</b><p>“They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.” · Nell Fenn</p>'+fennMapLink()+'</aside>';
  if(!s)return button('Compare the release docket','fenn:open','act');
  const camera=p.fennStop?.camera;
  const proof=(key,title,selected)=>'<button type="button" class="act" aria-pressed="'+!!selected+'" data-action="fenn:'+key+'">'+(selected?'✓ ':'＋ ')+esc(title)+'</button>';
@@ -57,7 +80,7 @@ function fennCounter(tab){
  const s=p.fennClaim;
  if(p.system===homeSys&&p.port==='Battleship Platte'&&!s?.met&&tab==='concourse')
   return '<article class="leftcard section"><h2>Nell Fenn · Accounts</h2>'+
-   (s?.sent?'<p>She’s asked me to meet her at the Verdant Reach bar in Red Mesa.</p>':
+   (s?.sent?'<p>She’s asked me to meet her at the Verdant Reach bar in Red Mesa.</p>'+fennMapLink():
     '<p>The Commercial has a story about a drive repair. I know the name on the bill.</p>'+button('Read Fenn’s claim','fenn:story','act'))+'</article>';
  if(!s?.sent||!fennAtCounter())return '';
  let body;
@@ -75,8 +98,20 @@ function fennCounter(tab){
  return '<article class="leftcard section fenn-counter"><span class="eyebrow">Verdant Reach · Nell Fenn</span><h2>The missing tow</h2>'+body+'</article>';
 }
 function fennClaimAction(action){
+ if(action==='course'&&mode==='menu'&&page==='map'&&chart.level==='sector'&&mapChoice==='Colorado'&&fennCanPlot()&&chartedPath(p.system,'Colorado').length){
+  cancelMailCourses();delete p.launchTarget;
+  p.fennClaim.course=true;
+  routeEnd=p.system==='Colorado'?null:'Colorado';
+  const next=routeTarget();
+  if(next)focusId=next.id;
+  save();back();notify('Course plotted · Verdant Reach bar');return;
+ }
  if(mode!=='station'||!fennClaimAvailable())return;
  const s=p.fennClaim;
+ if(action==='map'&&fennCanPlot()){
+  mapChoice='Colorado';chart.level='sector';chart.zoom=1;chart.offset=[0,0];chart.query='';
+  openPage('map');return;
+ }
  if(action==='story'&&lastPortTab==='concourse'&&p.system===homeSys&&p.port==='Battleship Platte'){
   currentReport='fenn';stationPage('news');return;
  }
@@ -103,7 +138,7 @@ function fennClaimAction(action){
   else return;
  }else return;
  save();refreshStation();
- if(['open','send','meet','appeal','print'].includes(action)){
+ if(['open','send','meet','appeal','print','keep'].includes(action)){
   const card=lastPortTab==='news'?'.port-news article aside':'.fenn-counter';
   ui.querySelector(card)?.scrollIntoView?.({block:'center'});
  }

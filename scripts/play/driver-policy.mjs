@@ -25,6 +25,19 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['berth-inquiry']){
+    if(s.p?.fenn?.inquiry&&!s.m)return;
+    if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
+  }
+  if(ctx.opt['fenn-visit']&&s.p?.fenn?.course&&!s.m&&f.route!=null){
+    if(f.localCourse){st.fennLeg=s.p.system;return}
+    if(st.fennLeg!==s.p.system){
+      if(f.focus!==f.route){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
+      st.chartTarget=f.route;
+      if(every(st,'openLocal',1500))await input.tap('KeyM','open local chart for the address');
+      return;
+    }
+  }
 
   // A live beacon takes priority over pursuing the remaining escorts.
   // Use the selected tractor only. Other cargo can wait.
@@ -252,7 +265,7 @@ function shopChoice(s, find, tried) {
 // Replay the independent interval from Lena's delivery. A weather survey
 // pays less than the required gain, so sell the recovered cargo first.
 async function weatherDesk(ctx,s){
-  const {state:st,input,ledger,shot,say}=ctx;
+  const {state:st}=ctx;
   const button=action=>s.buttons.find(b=>b.action===action);
   let action;
   if(s.m){
@@ -269,20 +282,100 @@ async function weatherDesk(ctx,s){
     }
   }else if(s.dom.tab!=='dispatch')action='dock:dispatch';
   else action=s.buttons.find(b=>b.offer?.includes('weather archive'))?.action;
-  const target=button(action);
-  if(!target||target.disabled)throw Error('No available weather run control '+action);
+  return deskControl(ctx,s,action,ctx.opt['berth-inquiry']?'tug':'weather');
+}
+
+// Read the three frequencies shown in Orders. Never read the mission's
+// answer. The receiver can plot either repeater even when N marks the other.
+async function checkClocks(ctx,s){
+  const {input,state:st,say,shot}=ctx,f=s.f;
+  if(/recorder/i.test(s.m.text)&&s.contacts.some(c=>c.id===f.objective&&c.kind==='salvage'&&c.tractor)){
+    if(every(st,'takeRecorder',1400))await input.tap(f.focus===f.objective?'KeyE':'KeyN','secure timing recorder');
+    return true;
+  }
+  if(!/outside tolerance/.test(s.m.text))return false;
+  const readings=s.dom.objective.match(/Standard ([\d.]+) Hz.*West ([\d.]+) Hz.*East ([\d.]+) Hz/i);
+  if(!readings)return true;
+  const [,standard,west,east]=readings.map(Number);
+  const name=Math.abs(standard-west)>.05?'west':'east';
+  const site=s.contacts.find(c=>c.name.toLowerCase()===name+' repeater');
+  if(!every(st,'surveyControl',1000))return true;
+  const get=key=>s.buttons.find(b=>b.action===key&&b.hit&&!b.disabled);
+  if(site&&f.focus===site.id&&site.d<400){
+    if(get('console:close'))await input.click(get('console:close'),'return to the helm');
+    else await input.tap('KeyE','release '+name+' recorder');
+  }else if(!site||f.auto!==site.id){
+    const control=['surveyplot:'+name,'console:Receiver','console:Nav','console:Helm'].map(get).find(Boolean);
+    if(control){
+      say('compare',standard,west,east,control.action);
+      await shot('clock-'+name,s);await input.click(control,'read the field receiver');
+    }
+  }
+  return true;
+}
+
+async function tugDesk(ctx,s){
+  const tab=s.dom.tab,claim=s.p.fenn;
+  const has=action=>s.buttons.some(b=>b.action===action);
+  if(!claim?.kept)throw Error('Start after keeping the carbon at the Verdant Reach bar');
+  let action;
+  if(claim.inquiry){
+    action=tab==='bar'?'launch':'dock:bar';
+  }else if(s.m){
+    if(s.m.kind!=='dock')action='launch';
+    else if(tab!=='dispatch')action='dock:dispatch';
+    else if(has('surveyhandoff:ask'))action='surveyhandoff:ask';
+    else if(has('surveyhandoff:deliver'))action='surveyhandoff:deliver';
+    else{
+      const seal=s.dom.text.match(/Recovered ([WE]) recorder/)?.[1];
+      const tug=['Sedge','Marigold'].find(name=>s.dom.text.includes(name+'14:08:11 · '+seal)||s.dom.text.includes(name+' 14:08:11 · '+seal));
+      if(!tug)throw Error('No matching tow slip in '+s.dom.text);
+      action='surveyhandoff:'+tug;
+    }
+  }else if(s.p.cargo)return weatherDesk(ctx,s);
+  else if(tab!=='dispatch')action='dock:dispatch';
+  else action=s.buttons.find(b=>b.offer?.includes('One berth, two tugs'))?.action;
+  return deskControl(ctx,s,action,'tug');
+}
+
+async function deskControl(ctx,s,action,task){
+  const {state:st,input,ledger,shot,say}=ctx;
+  const target=s.buttons.find(b=>b.action===action);
+  if(!target||target.disabled)throw Error('No available '+task+' control '+action);
   if(!target.hit){
     const panel=s.panel;
-    await input.move(panel.x,panel.y);
+    // The item preview captures wheel events for zoom. Scroll from the
+    // lower margin beside the price and quantity controls.
+    await input.move(panel.x,panel.y+panel.h*.42);
     await input.wheel(Math.sign(target.y-panel.y)*Math.min(panel.h*.76,Math.abs(target.y-panel.y)));
     await sleep(350);return;
   }
-  if(!every(st,'weatherAction',1300))return;
-  say('weather run',action,target.label);
+  if(!every(st,'deskAction',1300))return;
+  say(task,action,target.label);
   ledger.event(s,'press',target.label+' ['+action+']');
-  await shot('weather-'+action.replace(':','-'),s);
-  if(await input.click(target,'weather run')&&action==='surveyhandoff:ask')st.weatherAsked=true;
+  await shot(task+'-'+action.replace(':','-'),s);
+  if(await input.click(target,task)){
+    if(action==='surveyhandoff:ask')st.weatherAsked=true;
+    if(action.startsWith('localcourse:'))st.fennLeg=s.p.system;
+  }
   await sleep(350);
+}
+
+async function visitNell(ctx,s){
+  const claim=s.p?.fenn;
+  if(!claim?.sent)throw Error('Load the signed Slate pilot');
+  const tab=s.dom.tab;
+  let action;
+  if(s.page==='map'){
+    const course='localcourse:'+ctx.state.chartTarget;
+    action=s.p.port?'fenn:course':s.buttons.some(b=>b.action===course)?course:'navlevel:local';
+  }else if(s.p.port==='Battleship Platte'){
+    action=claim.course?'launch':tab==='concourse'?'fenn:map':'dock:concourse';
+  }else if(s.p.port==='Pueblo Station'){
+    action=claim.kept?'dock:dispatch':tab!=='bar'?'dock:bar':
+      !claim.met?'fenn:meet':!claim.decision?'fenn:'+ctx.opt['fenn-visit']:'fenn:keep';
+  }else throw Error('Unexpected berth on the way to Nell');
+  return deskControl(ctx,s,action,'fenn');
 }
 
 /* ---------- everything that is not flight: home, menus, docked rooms ---------- */
@@ -307,6 +400,8 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
   const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
   const find = action => usable.find(b => b.action === action);
   const tried = b => st.pageTries[b.action] || 0;

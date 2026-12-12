@@ -66,3 +66,36 @@ test('the convoy identifies the scanner and protects the photograph on the signe
  for(const key of ['open','bond','drive','seal','send'])doAction('fenn:'+key)`);
  assert.ok(run("!p.fennClaim.sent&&ui.innerHTML.includes('picture belongs')"));
 });
+
+function returnToNell(){
+ const run=newsroom();
+ run(`p.visited=['New York','Colorado'];p.fennClaim={sent:true};
+ const plot=()=>{act('map');act('course')};
+ stationPage('concourse');plot()`);
+ return run;
+}
+
+test('Nell’s optional route remembers the bar after the gate and clears at its berth',()=>{
+ const run=returnToNell();
+ assert.ok(run("p.fennClaim.course&&routeEnd==='Colorado'&&routeTarget().destination==='Colorado'"));
+ run('reload()');
+ assert.ok(run("p.fennClaim.course&&routeTarget().destination==='Colorado'"));
+ run("arrive('Colorado')");
+ assert.ok(run("!routeEnd&&target()===laneRoutePort('Pueblo Station')&&target()===routeTarget()"));
+ run('reload()');
+ assert.equal(run("routeTarget().name"),'Pueblo Station');
+ run("dockAt(routeTarget())");
+ assert.ok(run('fennAtCounter()&&!p.fennClaim.course&&!routeTarget()&&p.fennClaim.sent'));
+});
+
+test('the map, paid work and the next invitation can supersede the bar without closing the claim',()=>{
+ const run=returnToNell();
+ run("openPage('map');doAction('clearroute')");
+ assert.ok(run('!p.fennClaim.course&&!routeEnd'));
+ run("back();plot();openPage('map');doAction('navlevel:local');doAction('chartgoto:'+laneRoutePort('Manhattan').id)");
+ assert.ok(run("!p.fennClaim.course&&p.launchTarget==='Manhattan'"));
+ run("plot();plotKadeMeeting()");
+ assert.ok(run('!p.fennClaim.course&&p.willardCourse&&!p.launchTarget'));
+ run("p.willardCourse=false;plot();doAction('job:0')");
+ assert.ok(run("p.mission?.source==='job'&&!p.fennClaim.course&&p.fennClaim.sent&&!fennMapLink()"));
+});

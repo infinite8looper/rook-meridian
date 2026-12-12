@@ -155,6 +155,7 @@ function kadeMeeting(){
   return ClassicStory[2].steps[p.willardBookmark?.step||0];
 }
 function plotKadeMeeting(){
+  cancelFennCourse();
   const meeting=kadeMeeting();p.willardCourse=true;
   routeEnd=p.system===meeting.system?null:meeting.system;
   if(routeEnd&&!chartedPath(p.system,routeEnd).length){

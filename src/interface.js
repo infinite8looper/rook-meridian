@@ -140,7 +140,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
  if((tab==='concourse'||tab==='bar')&&krellVisit()){const d=krellRooms[krellVisit()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krellVisit','act')+'</article>'+body}
- if(tab==='bar')body=postWindow()+body;
+ if(tab==='bar')body=tugOfficeReply()+postWindow()+body;
  if(['bar','concourse'].includes(tab))body=kestrelBody(tab)+secondCopyBody(tab)+fennCounter(tab)+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
  if(atDeparturePad()&&['concourse','dispatch'].includes(tab))body='<article class="leftcard section"><h2>Kade is waiting on the apron</h2>'+button('Return to the ship','departure:open','act primary')+'</article>'+body;
@@ -169,7 +169,7 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  const localSponsors=p.arrivalStandings&&dispatchVendorRows[p.port]?.[1]>0;
  const residents=localSponsors?dispatchEmployers():[];
  if(localSponsors&&!residents.length)return [];
- return picks.map((k,slot)=>{
+ const offers=picks.map((k,slot)=>{
  const boardKey=[p.system,p.port,boardSeed,p.contracts,k,slot].join('/'),i=hash(boardKey)%3;
  const sealed=(k===1||k===10)&&(hash(boardKey+'/sealed')>>>16)%4===0;
  const dest=(k===3||k>=8&&!(k===10&&i===0))?sys().links[Math.floor(rand()*sys().links.length)]||p.system:p.system,place=systemByName(dest);
@@ -198,7 +198,10 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  for(const stage of steps)stage.system??=dest;
  if([1,4,5].includes(k))steps.push({kind:'dock',...(k===1?{radio:'Lane control — '+recoveryRadio.return}:{}),...([4,5].includes(k)?{fieldHandoff:true}:{}),system:p.system,targetName:p.port,text:'Return to '+p.port+' for payment.'});
  return {title:sealed?criticalFreight[steps[0].criticalId][0]:[['Dead reckoning','Clear the approach','Broken formation'],['Black-box recovery','Cold cargo','Lost consignment'],['Precious freight','Short-haul escort','Convoy watch'],['Sealed manifest','Priority courier','Diplomatic pouch'],['Silent relay','Signal drift','Telemetry sweep'],['Three-point fix','Deep-field echoes','Survey chain'],['Silence the battery','Clear the siege','Gun platform'],['Courier circuit','Thread the needle','Against the clock'],['Marked commander','Flight leader warrant','Command interception'],['Live warrant','Prisoner transfer','Bring them back'],['Burn the cache','Contraband purge','Evidence disposal'],['Across the border','Relay interdiction','Foreign pursuit']][k][i],brief:['Freight crews reported an attack beyond the rings. Fly to their last fix, identify the marked raiders and clear the route. Dispatch pays on confirmation in space.',k===1?recoveryBrief(steps[0]):'',escortBriefs[i]+' Protect the run to '+steps[0].destination+(steps[0].inspection?' via the outer freight seal checkpoint':'')+'. Join formation, cover the crossing and see the freighter into its berth. Payment on arrival.',courierJobs[i].brief+' Deliver to '+place.base+' in '+dest+'. Reserve one cargo unit.','A repeater is corrupting traffic timestamps. Calibrate against the time standard, test both clocks, isolate the faulty unit and return its recorder. Reserve one cargo unit.','A missing weather buoy is still transmitting. Take bearings at three listening posts, locate the buoy and bring its weather archive back to dispatch.',strikeBriefs[i],boardTrials[i].brief,warrantCases[i].lead+' '+(k===8?'Trace '+steps[0].commander+' in '+DisplayNames.text(dest)+'. ':'')+(i===2?'Reserve one cargo unit and return the original drum here.':'Dispatch settles in space on confirmation.'),k===9?arrestBriefs[i]+' '+steps[0].pilot+' is wanted alive. Bring the escape pod aboard with your tractor. The receiving desk at '+p.port+' holds your payment.':'',k===10?disposalBrief(steps[0]):'',borderBriefs[i]+' File the inspection at '+p.port+' for payment.'][k],kind:kinds[k],rankRequired:[1,1,2,1,1,2,5,1,6,6,3,5][k],employer,targetFaction,system:dest,reward:Math.round((1400+k*90+ct*270+rand()*700+(steps[0].allowance||0))/50)*50,...(k===1?{issuer:p.port,recoverySeed:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),...(k===0?{issuer:p.port,bountySeed:[dest,p.port,boardSeed,p.contracts,i].join('/')}:{}),...(k===4||k===5?{fieldSeed:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),steps}
- }).filter(Boolean)}
+ }).filter(Boolean);
+ const extra=berthInquiry();
+ return extra?[extra,...offers]:offers;
+}
 function canCharterToMission(){
  const m=p.mission;
  return m?.source==='story'&&m.system!==p.system&&

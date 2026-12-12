@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+for(const decision of ['appeal','print'])test('the tug office reopens one arrival after '+decision+' and pays only on a signed correction',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.rank=4;p.system='Colorado';p.port='Pueblo Station';
+ p.fennTestimony=true;p.fennClaim={sent:true,met:true,decision:'${decision}'};
+ p.hullRegistry=12345;p.visited.push(p.system);spawnLocal();stationPage('dispatch');
+ const ordinary=jobs().map(j=>j.title);
+ p.fennClaim.kept=true;stationPage('dispatch');`);
+ assert.ok(run("jobs()[0].berthInquiry&&jobs().slice(1).map(j=>j.title).join()===ordinary.join()"));
+ assert.match(run('jobs()[0].brief'),decision==='print'?/Commercial/:/sealed envelope/);
+ assert.match(run('tugOfficeReply()'),/See the tug contract at Dispatch/);
+ run(`const balance=p.credits,completed=p.contracts;
+ doAction('job:0');finishApproach();
+ const sample=key=>{const site=world.find(e=>e.surveySite===key);focusId=site.id;flight.pos=site.pos.slice();scanTarget();updateFieldSurvey(5)};
+ sample('standard');sample('east');sample('west');
+ const bad=p.mission.fieldSurvey.faulty;
+ const relay=world.find(e=>e.surveySite===bad);flight.pos=relay.pos.slice();focusId=relay.id;interact(relay);
+ flight.pos=obj().pos.slice();collect(true);dockAt(obj());
+ const check=key=>doAction('surveyhandoff:'+key);
+ const right=bad==='west'?'Sedge':'Marigold',other=bad==='west'?'Marigold':'Sedge';
+ check('deliver');check(other);check('deliver');`);
+ assert.ok(run("surveyDeskReady()&&p.credits===balance&&!p.fennClaim.inquiry&&p.mission.fieldSurvey.disputed"));
+ run("save();startPilot('classic');stationPage('dispatch');check('ask');check(right);check(other)");
+ assert.ok(run('p.mission.fieldSurvey.reopened===right&&p.mission.fieldSurvey.asked'));
+ assert.ok(run('surveyDeskBody().includes(surveyRadio.clockQuestion)&&!tugOfficeReply()'));
+ run("save();startPilot('classic');stationPage('dispatch');check('deliver');check('deliver');save();startPilot('classic')");
+ assert.ok(run("!p.mission&&p.credits===balance+3900&&p.contracts===completed+1&&p.fennClaim.inquiry.tug===right&&!jobs().some(j=>j.berthInquiry)"));
+ assert.match(run('tugOfficeReply()'),decision==='print'?/tide tables/:/photograph/);
+});

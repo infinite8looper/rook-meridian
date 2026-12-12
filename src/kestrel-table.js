@@ -79,6 +79,7 @@ function cancelKestrelCourse(){
  delete s.departureTarget;
 }
 function cancelMailCourses(){
+ cancelFennCourse();
  cancelKestrelCourse();
  cancelSecondCopyCourse();
 }

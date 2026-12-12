@@ -6,7 +6,8 @@
  *   node scripts/play/campaign-driver.mjs --out <dir> [--chapters 1-3] [--from save.json]
  *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
- *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast] [--audit] [--probe-gpu]
+ *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
+ *        [--fenn-visit appeal|print] [--berth-inquiry] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -46,6 +47,8 @@ const { values: opt } = parseArgs({ options: {
   'stall-minutes': { type: 'string', default: '6' },
   'send-forecast': { type: 'boolean', default: false },
   'weather-run': { type: 'boolean', default: false },
+  'fenn-visit': { type: 'string' },
+  'berth-inquiry': { type:'boolean',default:false },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -53,6 +56,7 @@ const { values: opt } = parseArgs({ options: {
   chrome: { type: 'string', default: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
 } });
 if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-question accepts faces or windows');
+if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Error('--fenn-visit accepts appeal or print');
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
 const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
@@ -77,6 +81,8 @@ const READS = Object.freeze({
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.maxHull=maxHull();o.maxShield=maxShield();
+     if(p.fennClaim)o.p.fenn={...p.fennClaim};
+     o.p.kade=!!p.willardInvited;
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
@@ -231,7 +237,7 @@ async function openGame(gpu, url, saveJson) {
     if (result.exceptionDetails) throw Error('read(' + name + ') threw: ' + (result.exceptionDetails.exception && result.exceptionDetails.exception.description || result.exceptionDetails.text));
     return result.result.value;
   }
-  const VK = { KeyO: 79, KeyN: 78, KeyR: 82, KeyT: 84, KeyE: 69, KeyJ: 74, KeyW: 87, KeyS: 83, KeyA: 65, KeyD: 68, KeyF: 70, KeyG: 71, KeyC: 67, KeyX: 88, KeyI: 73, KeyK: 75, KeyY: 89, KeyQ: 81, KeyB: 66, Space: 32, Tab: 9, Escape: 27, Enter: 13, F2: 113, F3: 114, F4: 115, F5: 116 };
+  const VK = { KeyM: 77, KeyO: 79, KeyN: 78, KeyR: 82, KeyT: 84, KeyE: 69, KeyJ: 74, KeyW: 87, KeyS: 83, KeyA: 65, KeyD: 68, KeyF: 70, KeyG: 71, KeyC: 67, KeyX: 88, KeyI: 73, KeyK: 75, KeyY: 89, KeyQ: 81, KeyB: 66, Space: 32, Tab: 9, Escape: 27, Enter: 13, F2: 113, F3: 114, F4: 115, F5: 116 };
   const held = new Set(), pointer = { x: W / 2, y: H / 2, buttons: 0 }, actions = [];
   const note = text => { actions.push(stamp() + ' ' + text); if (actions.length > 120) actions.shift(); };
   const keyEvent = (type, code) => cdp.send('Input.dispatchKeyEvent', { type, code, key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code === 'Space' ? ' ' : code, windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code] });
@@ -364,6 +370,17 @@ async function main() {
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
     }
+    if(opt['berth-inquiry']&&s.p?.fenn?.inquiry&&!s.m){
+      if(!checkpointed.has('berth-paid')&&await checkpoint('berth-paid'))checkpointed.add('berth-paid');
+      if(s.mode==='flight'&&s.p.kade&&!s.radio){
+        await shot('kade-invitation',s);stopReason='Tow slips filed and Kade invitation received';break;
+      }
+    }
+    if(opt['fenn-visit']&&s.mode==='station'&&s.p?.fenn?.kept&&s.dom?.tab==='dispatch'){
+      if(s.p.fenn.decision!==opt['fenn-visit'])throw Error('Unexpected ledger decision');
+      say('Dispatch offers',s.buttons.filter(b=>b.offer).map(b=>b.offer));
+      await shot('after-nell',s);stopReason='Nell at Verdant Reach · '+s.p.fenn.decision;break;
+    }
     if (s.p && chapter > chapterTo && s.mode !== 'cine') { stopReason = 'chapters ' + opt.chapters + ' complete'; break; }
     if (Date.now() - started > maxMs) { stopReason = '--max-minutes ' + opt['max-minutes'] + ' reached'; break; }
     if (stopping) break;
@@ -406,7 +423,12 @@ async function main() {
         } else await dockedPolicy(ctx, s, prev);
         if (s.mode !== 'dead') ctx.state.deadSince = null;
       }
-    } catch (error) { say('policy error', error.stack || error.message); ledger.anomaly(s, 'driver-error', error.message); }
+      ctx.state.policyErrors=0;
+    } catch (error) {
+      say('policy error', error.stack || error.message); ledger.anomaly(s, 'driver-error', error.message);
+      ctx.state.policyErrors=(ctx.state.policyErrors||0)+1;
+      if(ctx.state.policyErrors>=3){stopReason='Repeated control error · '+error.message;exitCode=2;break}
+    }
     prev = s;
     await sleep(Math.max(12, (ctx.state.combat ? 60 : 120) - (Date.now() - tickStart)));
   }

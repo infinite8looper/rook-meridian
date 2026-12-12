@@ -143,6 +143,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .port-news aside{border-left:2px solid #74b9ba;padding-left:16px;margin:24px 0}
 .port-news aside b{color:#9fd6d6}
 .port-news aside p{margin-top:5px}
+.trade-lot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.trade-lot .lot{flex-wrap:wrap}
 .fenn-claim .actions,.fenn-counter .actions{flex-wrap:wrap;margin-bottom:12px}
 @media(max-width:690px){
  .port-news article:has(.fenn-claim){padding:12px}
