@@ -113,7 +113,9 @@ function stationPage(tab){
  if(lairRoom()&&['lair','bar'].includes(tab)){showLairRoom();return}
  if(presidentialRoom()&&(['president','bar'].includes(tab)||tab==='concourse'&&(presidentialRoom()==='roster'||vigilOfferPlaying()))){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}
- if(archRoom()&&['arch','bar'].includes(tab)){showArchRoom();return}
+ // Onda is at a private table. The posting that earned his invitation
+ // can also have a letter waiting at the counter.
+ if(archRoom()&&(tab==='arch'||tab==='bar'&&(p.mission||archRoom()!=='map'))){showArchRoom();return}
  if(yardRoom()&&['yard','bar'].includes(tab)){showYardRoom(previousTab?.startsWith('spireWindow-'));return}
  if(krellRoom()&&(tab==='krell'||tab==='bar'&&krellRoom()!=='farewell'||tab==='outfit'&&krellRoom()==='farewell'&&p.krellBookmark!==2)){showKrellRoom();return}
  if(bellRoom()&&['bell','bar','outfit'].includes(tab)){showBellRoom();return}
@@ -168,6 +170,10 @@ function stationPage(tab){
  if(tab==='dispatch')body=pumpReceiptBody()+dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
  if((tab==='concourse'||tab==='bar')&&krellVisit()){const d=krellRooms[krellVisit()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krellVisit','act')+'</article>'+body}
+ if(tab==='bar'&&archRoom()==='map'){
+  const d=archRooms.map;
+  body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
+ }
  if(tab==='bar')body=tugOfficeReply()+postWindow()+patrolMail()+body;
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
  if(['bar','concourse'].includes(tab))body=kestrelBody(tab)+secondCopyBody(tab)+fennCounter(tab)+body;

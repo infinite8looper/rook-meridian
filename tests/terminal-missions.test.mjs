@@ -629,3 +629,24 @@ test('the bar gives visiting pilots the names on the local chart',()=>{
  }
  assert.match(run("Voices.rumor('Chugoku',1)"),/Brass Spire/);
 });
+
+for(const slip of ['lend','copy'])test('the last crew letter and Onda’s private table share the bar · '+slip,()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:15,heronSecured:true,yardSlip:'${slip}'});
+ beginStoryInterval();p.credits+=30000;
+ recordPatrolMail({ship:'The Understudy',port:p.port,system:p.system,line:'The king forgot his first line.',early:true});
+ stationPage('bar')`);
+ assert.match(run('ui.innerHTML'),/The king forgot his first line/);
+ assert.match(run('ui.innerHTML'),/Speak to Onda in private/);
+ run("doAction('patrolmail:0')");
+ assert.ok(run("lastPortTab==='bar'&&p.lastPatrolCall.filed&&!ui.innerHTML.includes('patrolmail:')"));
+ run("doAction('dock:arch');doAction('arch:next')");
+ assert.match(run('ui.innerHTML'),slip==='lend'?/recognized the hand/:/name stayed off the wire/);
+ run(`for(let i=0;i<4;i++)doAction('arch:next');
+ doAction('arch:later');save();startPilot('classic');stationPage('bar')`);
+ assert.ok(run("p.archDeferred&&!p.mission&&lastPortTab==='bar'&&p.lastPatrolCall.filed"));
+ run("doAction('dock:arch')");
+ assert.match(run('ui.innerHTML'),/Sumi needed the table back/);
+ run("doAction('arch:next');doAction('arch:next');doAction('arch:sign');stationPage('bar')");
+ assert.ok(run("lastPortTab==='arch'&&p.mission?.index===8&&ui.innerHTML.includes('Did you tell Kade')"));
+});
