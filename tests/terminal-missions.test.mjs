@@ -459,6 +459,14 @@ for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the
  assert.ok(run("!p.mission&&p.credits===before+job.reward&&note().includes('forty cups')&&note().includes(p.noonCopy.mail.line)"));
  assert.equal(run('p.noonCopy.mail.early'),read);
  assert.equal(run("p.log.filter(x=>x.includes('forwarding list to Els')).length"),read?1:0);
+ run(`const offices=()=>Object.values(p.notebook).filter(e=>e.sortingOffice);
+ recordPilotInventory();recordPilotInventory();
+ const entry=offices()[0],belt=[];
+ const view=notebookModel(entry,{mesh:(key,build,pos,size,axes)=>belt.push({mesh:build(),pos,size,axes})});
+ view.extra();gameClock+=2;view.extra();`);
+ assert.ok(run("offices().length===1&&entry.system==='Leeds'&&notebookNote(entry).includes(p.noonCopy.mail.line)"));
+ assert.ok(run("view.mesh===Landmarks.sortingOffice()&&belt.every(q=>q.mesh===Landmarks.mailTrain()&&q.pos===view.position&&q.size===view.size)"));
+ assert.ok(run("belt[0].axes.join()!==belt[1].axes.join()"));
  run("p.port='Leeds'");
  assert.ok(run("patrolMail().includes('Dead letters')&&!terminalJobs().some(j=>j.patrolCall?.mail)"));
 });

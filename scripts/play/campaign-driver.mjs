@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'office-log': { type:'boolean',default:false },
   'voss-visit': { type:'string' },
   'dead-letters': { type:'boolean', default:false },
   'noon-copy': { type:'boolean', default:false },
@@ -109,7 +110,7 @@ if(opt['answer-lamp']&&!opt['wayfarer-rescue'])throw Error('--answer-lamp requir
 if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw Error('--lantern-refit accepts wire or carry');
 if(opt['voss-visit']&&!['later','paper','pilot'].includes(opt['voss-visit']))throw Error('--voss-visit accepts later, paper or pilot');
 if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))throw Error('--greyhaven-home accepts tell or quiet');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -457,6 +458,8 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['office-log']&&(!pilot.noonCopy?.mail||pilot.port||pilot.mission))
+      throw Error('Use the free flight checkpoint after completing Dead letters');
     if(opt['voss-visit']&&(pilot.chapter!==4||pilot.rank<9||
        (pilot.mission?!pilot.mission.universityAtTable:!pilot.quillCourse&&pilot.port!=='Cambridge')))
       throw Error('Start with Kade’s university route, at Scholar’s Reach or at the interview table');
@@ -501,6 +504,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['office-log']&&!saveJson)throw Error('Use --from with --office-log');
   if(opt['voss-visit']&&!saveJson)throw Error('Use --from with --voss-visit');
   if(opt['dead-letters']&&!saveJson)throw Error('Use --from with --dead-letters');
   if(opt['noon-copy']&&!saveJson)throw Error('Use --from with --noon-copy');
@@ -582,6 +586,11 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['office-log']&&ctx.state.readOffice&&s.page==='notebook'){
+      if(!s.dom.text.includes('Thirty-six bins'))throw Error('Missing mail depot notebook entry');
+      await shot('office-record',s);
+      stopReason='Notebook · Greyhaven sorting office';break;
     }
     if(opt['voss-visit']&&s.p?.voss){
       const v=s.p.voss,branch=opt['voss-visit'];

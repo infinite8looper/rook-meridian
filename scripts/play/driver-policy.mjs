@@ -30,6 +30,12 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['office-log']){
+    if(!every(st,'openNotebook',900))return;
+    const key=['flightcmd:notebook','console:Ship','console:Helm'].map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
+    if(key&&await input.click(key,'inspect the sorting office'))ledger.event(s,'press',key.label);
+    return;
+  }
   if(ctx.opt['dead-letters']&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
     const visible=action=>s.buttons.find(b=>b.hit&&!b.disabled&&b.action===action);
     if(f.localCourse&&!visible('console:close'))return;
@@ -625,6 +631,23 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['office-log']&&s.page==='notebook'){
+    const group=s.buttons.find(b=>b.action==='bookgroup:installation');
+    if(!group)throw Error('No installations recorded');
+    if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'notebook');
+    const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes('orbital sorting office'));
+    if(!row)throw Error('Missing Greyhaven sorting office');
+    if(!row.cls.includes('active'))return deskControl(ctx,s,row.action,'notebook');
+    if(!every(st,'inspectBelt',2300))return;
+    const orbit=s.buttons.find(b=>b.action==='orbit:right'&&b.hit);
+    if(!orbit)throw Error('Missing notebook turntable');
+    if(await input.click(orbit,'turn the sorting office')){
+      ledger.event(s,'press','rotate office');
+      if(st.turnedOffice)st.readOffice=true;
+      st.turnedOffice=true;
+    }
+    return;
+  }
   if(opt['voss-visit']){
     const visit=action=>deskControl(ctx,s,action,'university');
     if(s.page==='map')return visit(localPlotAction(ctx,s));

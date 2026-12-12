@@ -62,7 +62,12 @@ function observeCargo(name,source){
 function observeHardware(type,spec,source='Equipment locker'){
  if(spec&&spec!==emptyShield)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
 }
+function recordSortingOffice(source,system){
+ return recordObservation('installation','greyhaven-post','Greyhaven orbital sorting office',source,{sortingOffice:true},system);
+}
 function recordPilotInventory(){
+ // Earlier pilots can have the receipt without a model in the notebook.
+ if(p.noonCopy?.mail)recordSortingOffice('Dead letters',p.noonCopy.mail.system);
  observeWare('ship',p.ship,'Pilot registry');
  for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
  for(const i of new Set([p.secondary,...(p.launcherOwned||[])]))observeWare('launcher',i,'Equipment locker');
@@ -102,6 +107,7 @@ function recordScannedVessel(e,hullIndex,system){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.sortingOffice)return recordSortingOffice(source,system);
  if(e.plasmaFeed)return recordObservation('installation',[system,e.name],e.name,source,{plasmaFeed:true},system);
  if(e.cityGun!=null){
   const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
@@ -237,6 +243,10 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.sortingOffice){
+  const note='Thirty-six bins on the belt. When I was little I thought they had one for each street in Greyhaven. Tobin had me count the streets on our walk home.';
+  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line:note;
+ }
  if(e.ringGunScan)return "My last ring scan recorded four small station turrets. "+e.ringGunScan.map((v,i)=>'Turret '+(i+1)+': '+v+'%').join(' · ')+'.';
  if(e.recoveryFerry&&e.system==='Omicron Beta'){
   const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
@@ -476,6 +486,11 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.sortingOffice){
+  const position=[0,-.27,0],size=.09,texture='art/material-hull.webp';
+  return {key:'sorting-office',mesh:Landmarks.sortingOffice(),size,position,texture,
+   extra:()=>r.mesh('mail-train',Landmarks.mailTrain,position,size,V.basis(gameClock*.19),0,'#ffffff',texture)};
+ }
  if(e.builtGateId){
   const size=4.4/935,position=[0,0,124*size];
   const loadout=builtGateCharts[e.system]?.find(row=>row[1]===e.builtGateId)?.[4];
