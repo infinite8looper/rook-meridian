@@ -332,6 +332,24 @@ test('Greyhaven keeps the escort’s lane exit independent of the pilot, pays on
  assert.ok(run("delivered===7000&&p.credits===credits+7000&&home&&p.quillReturned&&p.mineWatchLost.join()==='1'"));
 });
 
+test('the Long Measure landing card keeps escort names and losses separate from the shift roll',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();`);
+ assert.ok(run("bellShip('pike1').name==='Ned Carrow · Two'&&bellShip('pike2').name==='Dinah Holt · Three'"));
+ assert.match(run('bellLandingCard()'),/Escort roll · 3\/3/);
+ run("p.mission.lostWatch=[2]");
+ assert.match(run("bellLossCaption('lostWing')"),/Dinah Holt/);
+ run("p.mission.lostWatch.push(0)");
+ assert.doesNotMatch(run("bellLossCaption('lostPike')"),/Dinah Holt/);
+ assert.match(run("bellLossCaption('losses')"),/Orla Pike · Dinah Holt/);
+ run("p.mineWatchLost=[2,0];p.quillReturned=true;p.mission=null");
+ assert.match(run('bellLandingCard()'),/Landing card · 1\/3.*Orla Pike · Lost on escort.*Ned Carrow · Reached Greyhaven.*Dinah Holt · Lost on escort/);
+ assert.doesNotMatch(run('bellLandingCard()'),/Bea North/);
+ run("p.mineWatchLost=[]");
+ assert.doesNotMatch(run('bellLandingCard()'),/Lost on escort/);
+});
+
 test('losing Quill after lane release restores the Greyhaven entry roster and loadout on retry',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,credits:3250,mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[2]}});
  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);

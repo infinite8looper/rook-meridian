@@ -30,6 +30,11 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['quill-home']){
+    const c=s.p.inbound;
+    if(c?.relay&&!c.pad)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['long-measure']){
     if(s.p.convoy?.queued)return input.hold([],f.keys);
     const threats=s.contacts.filter(c=>c.hostile&&c.mission);
@@ -843,6 +848,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['quill-home']&&s.mode==='station')return deskControl(ctx,s,s.dom.tab==='bell'?'bell:next':'dock:bell','Reunion');
   if(opt['long-measure']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Long Measure');
     if(st.serviced)return press('launch');

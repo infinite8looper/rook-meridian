@@ -6,6 +6,32 @@ const bellWatchRoster=[
  {name:'Ivo Page',job:'Night-shift dispatcher',note:'He bought the watch its spare receiver when the company stopped paying for parts.'},
  {name:'Lena Vey',job:'Pressure-door fitter',note:'She fitted the doors we fought over. Her stamp is still on the inside latch.'}
 ];
+// These three fly out with Quill. The four pilots on the shift roll above
+// stay at Bellwether. The saved escort slots are also the call numbers.
+const bellEscortRoster=[
+ {name:'Orla Pike',call:'Lead',note:'Knows which gauge on Rowan’s panel sticks. She could reach over and set it right without looking up.'},
+ {name:'Ned Carrow',call:'Two',note:'He mends the canvas sleeves on the ore chutes. Rowan’s map case has the same double row of yellow stitches.'},
+ {name:'Dinah Holt',call:'Three',note:'She made me say my ship’s name twice for the card. Said her brother at the print shop would set it wrong if she let him guess.'}
+];
+function bellLandingCard(){
+ const active=p.mission?.bellFlight;
+ const landed=p.quillReturned||bellRoom()==='home';
+ if(!landed&&!['convoy','inbound'].includes(active?.leg))return '';
+ const lost=(p.quillReturned?p.mineWatchLost:p.mission.lostWatch)||[];
+ const tally=bellEscortRoster.filter((_,i)=>!lost.includes(i)).length;
+ const note=!landed?'':!lost.length?'Tobin counted three call signs and put the pencil back behind his ear.':
+  lost.includes(2)?'Dinah had written the name of my ship in block capitals. I used the same hand for hers.':
+  lost.includes(1)?'Rowan sat picking at a yellow stitch until Tobin put a hand on his wrist.':
+  'I took Orla’s name down to the dispatch desk myself.';
+ return '<details class="mine-watch-roll"><summary>Long Measure · '+(landed?'Landing card':'Escort roll')+' · '+tally+'/3</summary><dl>'+
+  bellEscortRoster.map(({name,call,note},i)=>'<dt>'+call+' · '+name+' · '+(lost.includes(i)?'Lost on escort':landed?'Reached Greyhaven':'On escort')+'</dt><dd>'+note+'</dd>').join('')+
+  '</dl>'+(note?'<p>'+note+'</p>':'')+'</details>';
+}
+function bellLossCaption(key){
+ if(!['lostPike','lostWing','losses'].includes(key))return '';
+ const names=bellEscortRoster.filter((_,i)=>p.mission.lostWatch?.includes(i)&&(key==='losses'||(key==='lostPike')===(i===0)));
+ return names.length?'<div class="eyebrow">Lost on escort · '+names.map(e=>e.name).join(' · ')+'</div>':'';
+}
 function mineWatchNotes(entry){
  if(!Array.isArray(entry.watchRoll)||entry.watchRoll.length!==bellWatchRoster.length)return '';
  const states={lost:'Lost at Bellwether',returning:'Survived the defense',berthed:'Back aboard'};

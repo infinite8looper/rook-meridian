@@ -176,7 +176,7 @@ function showBellRoom(){
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
  if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function bellRoomAction(action){
  const room=bellRoom();if(!room||lastPortTab!=='bell')return;
@@ -466,7 +466,7 @@ function buildBell(){
  }else{
   const rally=s.surveyConvoy?bellRallyPoint():null;
   bellActor('quill','Quill · Long Measure',41,rally||V.add(base,[180,60,-200]),950,{hullIndex:U.ships.findIndex(ship=>ship.model===41),health:m.quillHull??950,r:16,scale:4.5,...(s.leg==='inbound'?m.convoyStores?.quill:null)});
-  for(const [i,name] of ['Orla Pike','Pike’s second escort','Bellwether tail guard'].entries())if(!m.lostWatch?.includes(i))
+  for(const [i,name] of bellEscortRoster.map(({name,call},i)=>i?name+' · '+call:name).entries())if(!m.lostWatch?.includes(i))
    bellActor('pike'+i,name,27,V.add(rally||base,[[-130,80,-60],[120,80,-60],[20,-40,-200]][i]),200,{gunSlots:2,turretSlots:0,fitClass:2,...(s.leg==='inbound'?m.convoyStores?.['pike'+i]:null)});
   if(s.surveyConvoy&&['start','run','ambush'].includes(s.phase)){
    const picket=V.add(bellConvoyFix(s),[0,125,0]);

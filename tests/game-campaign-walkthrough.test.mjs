@@ -182,7 +182,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<90&&!p.mission.outlaw.ice.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
   }flight.pos=objective.landingRing?navigationPoint(objective):V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.bellFlight){
-   for(let i=0;i<100&&step()===stage;i++){
+   // Even an instant victory leaves the convoy on the radio for just
+   // over 100 seconds through Quill’s final drive confirmation.
+   for(let i=0;i<130&&step()===stage;i++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
     if(goal?.oreFrame!==undefined){flight.pos=V.add(goal.pos,V.mul(goal.gateAxis,10));updateBell(1,V.sub(goal.pos,V.mul(goal.gateAxis,10)));continue}
     if(goal?.kind==='lane'){exitBellLane(goal);continue}
