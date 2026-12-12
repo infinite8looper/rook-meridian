@@ -639,6 +639,13 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['wick-glass']&&s.mode==='station'){
+    const actions=['print','window','receive','deck','next'];
+    if(!s.p?.dig?.reading)actions.unshift('compare');
+    const action=actions.find(key=>s.buttons.some(b=>b.action==='expedition:'+key&&!b.disabled));
+    if(action)return deskControl(ctx,s,'expedition:'+action,'darkroom');
+    return;
+  }
   if(opt['wick-flight']&&s.mode==='station'){
     if(s.p?.dig?.brief)return deskControl(ctx,s,'expedition:depart','evacuation');
     return;

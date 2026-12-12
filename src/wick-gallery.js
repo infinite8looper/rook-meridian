@@ -60,7 +60,26 @@ function renderWickGlass(dt){
  const eye=wickGalleryPoint(port,bench?[1.08,.26,.316]:[1.359,.26,0]),aim=wickGalleryPoint(port,bench?[1.28,.38,4.2]:[5.62,.36,-.18]);
  renderWorld(lookAt(eye,aim,1.04),true);
 }
-function showWickScene(){
+// Coordinates on the 900 × 506 light table plate. Leave the retaining clip,
+// the lower ledge and Senet's pointing hand in front of the glass.
+function wickLightTable(empty){
+ const film=empty?'<path d="M513 178 L557 175 L556 184 L579 183 L580 174 L639 170 L599 365 L468 359Z" fill="url(#wick-frost)"/>'+
+   '<path d="M520 191 L521 189 L627 183 M485 335 L485 348 L589 353" stroke="#effaf9" stroke-opacity=".55" fill="none"/>':
+   '<g transform="translate(478 354) rotate(2.2) skewX(-14)"><rect y="-10" width="115" height="13" fill="#dfd5b9"/>'+
+   '<text y="0" x="4" fill="#252725" font-size="10" font-family="Georgia,serif" font-style="italic">14 Mar · Pryce · M. Senet</text></g>';
+ return '<svg class="wick-plate" aria-hidden="true" viewBox="0 0 900 506" preserveAspectRatio="none">'+
+  '<defs><linearGradient id="wick-frost" x2=".6" y2="1"><stop stop-color="#a6bacb"/><stop offset=".42" stop-color="#e2edf5"/><stop offset="1" stop-color="#c4d4df"/></linearGradient></defs>'+
+  film+'</svg>';
+}
+function wickPrintNote(){
+ const border=p.docketCustody==='tally'?'I laid Nell’s count beside it. Eight people made it here. I’d have signed for the weight of that box and never known what I’d left behind.':
+  p.docketCustody==='rook'?'I turned my blue copy over. Two signatures under a corner burnt clean away. I know who signed for the finds. I still don’t know who opened the box.':
+  'A carrier could weigh the box at both ends and never see the switch.';
+ const witness=p.havenStone?.evidence==='ticket'?'Kez’s half-ticket is still folded in my coat.':
+  p.havenStone?.evidence==='ladder'?'I kept thinking of the girl on the ladder. She saw more of that handoff than the carrier did.':'';
+ return 'Pryce, 14 March. The nick runs through a stripe in Mara’s print. On my stone the stripe misses it. '+border+(witness?' '+witness:'');
+}
+function showWickScene(reframe=false){
  const m=p.mission,s=m.wickVisit,key=wickLines[m.quillLine||0],gallery=m.quillLine>=5,actor=quillTalk[key][0];
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const path=Art.url('art/'+(gallery?'wick-observation-gallery':'wick-darkroom')+'.webp');
@@ -68,17 +87,38 @@ function showWickScene(){
   setBackdrop('wick-room');overlay.style.display='none';
   const plate=document.createElement('img');plate.className='wick-frame'+(gallery?'':' wick-bench');plate.alt='';plate.src=path;backdrop.appendChild(plate);
  }
+ const compare=key==='map'&&s.compare;
+ if(!compare)releaseDocket();
  const alarm=s.alarm?' wick-alarm':'';
- ui.className='hearth-meeting wick-visit'+alarm;backdrop.className='wick-room'+alarm;
+ ui.className='hearth-meeting wick-visit'+alarm+(compare?' golden-inspection':'');backdrop.className='wick-room'+alarm;
  const action=wickActions[key]||['Continue','next'];
- const instrument=key==='photo'||key==='still'?'<div class="wick-instruments">'+button('◎','expedition:'+action[1],'wick-control wick-'+action[1],action[0])+'</div>':'';
+ const control=key==='photo'||key==='still'?button('◎','expedition:'+action[1],'wick-control wick-'+action[1],action[0]):'';
+ const instrument='<div class="wick-instruments">'+(gallery?'':wickLightTable(key==='photo'))+control+'</div>';
+ const note=compare?modelViewerControls('Pryce · 14 March · survey weight'):'';
+ const inspect=key==='map'?button(compare?'Put the stone away':'Compare Kez’s stone','expedition:compare','act'):'';
  ui.innerHTML=instrument+'<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>'+(gallery?'Observation gallery':'Survey darkroom')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(quillTalk[key][1])+'</p><div class="actions">'+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>';
- ensurePadFocus();renderWickGlass(0);AudioDeck.speak(quillTalk[key][1],actor);save();
+  note+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(compare?'Rook’s notebook · Kez’s stone':actor)+'</span><p>'+esc(compare?wickPrintNote():quillTalk[key][1])+'</p><div class="actions">'+inspect+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>';
+ if(compare){
+  frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},.12,1);
+  if(counter.view){counter.view.desk=true;viewerFrame(0)}
+ }
+ ensurePadFocus();renderWickGlass(0);
+ if(!reframe&&!compare)AudioDeck.speak(quillTalk[key][1],actor);
+ save();
 }
 function wickSceneAction(action){
  const m=p.mission,s=m.wickVisit,key=wickLines[m.quillLine||0];
+ if(key==='map'&&action==='compare'){
+  s.compare=!s.compare;
+  if(s.compare){
+   AudioDeck.stopVoice();
+   p.wickComparison=true;
+   recordObservation('artifact','kez-stone','Kez Marr’s stone','Compared with Senet’s field print at Wick Sound');
+  }
+  showWickScene(true);return;
+ }
  if(action!==(wickActions[key]?.[1]||'next'))return;
+ if(key==='map')delete s.compare;
  if(key==='still'){s.alarm=true;s.alertAt=s.age;sound('alert')}
  if(key==='run'){
   const ships={};
@@ -96,6 +136,7 @@ function wickSceneAction(action){
 function updateWickScene(dt){
  const s=p.mission.wickVisit,key=wickLines[p.mission.quillLine||0];
  renderWickGlass(dt);s.lineTime+=dt;
+ if(key==='map'&&s.compare)viewerFrame(dt);
  if(!wickActions[key]&&s.lineTime>=Math.max(3.5,quillTalk[key][1].length*.065)&&!AudioDeck.isSpeaking())wickSceneAction('next');
 }
 

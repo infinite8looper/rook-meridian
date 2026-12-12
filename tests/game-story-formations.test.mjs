@@ -1343,3 +1343,23 @@ test('the landing deck occludes sunlight above the Golden Anchor wash',()=>{
  })()`);
  assert.ok(probe.deck>=-.05&&probe.shed>=1.1&&probe.wash<-.3&&!probe.preview,JSON.stringify(probe));
 });
+
+for(const custody of ['rook','tally'])test('Wick Sound compares the stone to the print with the '+custody+' copy',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ p.docketCustody='${custody}';p.havenStone={evidence:'ticket'};
+ const i=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='darkroom');
+ p.mission={source:'story',index:4,step:i,n:0,system:p.system,quillRevision:1,escapeCollar:true};
+ mountViewer=()=>{};spawnLocal();showExpeditionRoom();
+ wickSceneAction('compare');const empty=!p.wickComparison&&!ui.innerHTML.includes('14 Mar · Pryce');
+ wickSceneAction('print');const exposed=ui.innerHTML.includes('14 Mar · Pryce');
+ for(const action of ['next','next','next','compare'])wickSceneAction(action);
+ startPilot('classic');const held=p.mission.wickVisit.compare&&!counter.spin&&ui.innerHTML.includes('Rook’s notebook');
+ wickSceneAction('compare');wickSceneAction('compare');wickSceneAction('window');
+ const left=!p.mission.wickVisit.compare&&p.mission.quillLine===5;
+ const entries=Object.values(p.notebook).filter(e=>e.id==='kez-stone'),note=notebookNote(entries[0]);`);
+ assert.ok(run("empty&&exposed&&held&&left&&p.wickComparison&&entries.length===1&&note.includes('half-ticket')"));
+ assert.equal(run("note.includes('Nell’s count')"),custody==='tally');
+ assert.equal(run("note.includes('Two signatures')"),custody==='rook');
+});

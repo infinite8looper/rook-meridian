@@ -391,7 +391,7 @@ function notebookNote(e){
   const witness=clue==='ticket'?'I keep the torn half of the tailor’s ticket with it. Somewhere the buyer has the other half.':
    clue==='ladder'?'A little girl remembered the bent rung on my ladder. That’s how Kez found me. I’m leaving it bent.':'Kez carried that in a coat pocket.';
   const lamp=p.beckfordOptics?' I held the stage at '+p.beckfordOptics.angle+'°. The violet rim faded with the lamp. The edge was still there.':'';
-  return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside.'+lamp+' '+witness;
+  return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside.'+lamp+' '+(p.wickComparison?wickPrintNote():witness);
  }
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}

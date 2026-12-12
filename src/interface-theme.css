@@ -501,7 +501,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .wick-control{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#061015aa 18%,transparent 69%);color:#ffe4a4;font-size:18px;cursor:pointer}
 .wick-control:focus-visible,.wick-control:hover{outline:1px solid #ffca70}
 .wick-receive{left:79.6%;top:60%}
-.wick-print{left:67%;top:51%}
+.wick-print{left:61%;top:51%}
+.wick-plate{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wick-plate g{animation:wick-register .48s ease-out}
+@keyframes wick-register{from{opacity:.2}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wick-plate g{animation:none}}
 
 #ui.tobin-inspection{display:flex;isolation:isolate}
 .tobin-inspection .modelbox{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;z-index:-1}
