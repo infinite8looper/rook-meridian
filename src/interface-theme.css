@@ -402,6 +402,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .deck-center:has(>.courier-clock:not([hidden])) .flight-console[data-open=false]:has(.console-sensor){transform:translateX(50%);margin:0}
 }
 
+.larch-reader{grid-column:1/-1;display:grid;gap:5px;font-size:15px}
+.larch-reader header{letter-spacing:.08em;text-transform:uppercase;color:#e7c98f}
+.larch-paper{display:grid;grid-template-columns:25% 1fr;gap:11px 4px;align-items:center;background:#041215;padding:7px}
+.larch-paper div{position:relative;display:grid;grid-template-columns:repeat(9,1fr);width:69.23%;margin:auto;background:#35645e;transform:translateX(calc(var(--shift,0)*100% / 9))}
+.larch-paper i{margin:3px 20%;height:8px;background:#071e1b;border:1px solid #8ebba5}
+.larch-paper div:last-child{background:#705436}
+.larch-paper div:last-child i{border-color:#f2ce87;border-radius:50%;height:12px}
+.larch-paper div:after{content:"";position:absolute;left:27%;top:100%;border:5px solid transparent;border-top-color:#ffce6b}
+.larch-paper div:last-child:after{top:auto;bottom:100%;border-color:transparent transparent #ffce6b}
+.larch-keys{display:flex;gap:5px}
+.larch-keys button{flex:1;min-height:36px}
+.larch-keys button:disabled{opacity:.46}
 .console-grid .field-receiver{grid-column:1/-1;display:grid;gap:3px;align-content:start}
 .receiver-heading,.receiver-row,.receiver-action{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
 .receiver-heading{font-size:13px;color:#d6bf90;text-transform:uppercase;padding:2px 0}

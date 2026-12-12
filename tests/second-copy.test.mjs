@@ -147,3 +147,37 @@ test('a new chart selection supersedes both local and intersystem mail targets',
  assert.equal(run('p.secondCopy.course'),undefined);
  assert.equal(run('routeEnd'),null);
 });
+
+for(const channel of ['civil','service'])test('compare the two halves of the permit in flight · '+channel,()=>{
+ const run=pilot(true,'both','read');
+ run("p.visited=['New York','California'];readMail()");
+ if(channel==='civil')run("send('civil');visit('New York','Newark Station');readMail()");
+ else run("send('call')");
+ run("send('permit');doAction('copycourse');launch();finishApproach()");
+ assert.ok(run("consoleMarkup('Nav').includes('Larch tally')"));
+ run("doAction('larch:check')");
+ assert.equal(run('p.secondCopy.missed'),undefined);
+ run("doAction('console:Larch');doAction('larch:check')");
+ assert.ok(run("p.secondCopy.missed&&!p.secondCopy.matched&&larchReader().includes('gold notches')"));
+ const move=channel==='service'?'left':'right';
+ run("arrive('California');maneuver('dock',laneRoutePort('Willard Research Station'));doAction('console:Larch');doAction('larch:"+move+"');startPilot('classic')");
+ assert.equal(run('Math.abs(larchOffset(p.secondCopy))'),1);
+ assert.ok(run("flight.autoMode==='dock'&&getE(flight.auto)===laneRoutePort('Willard Research Station')"));
+ run("doAction('console:Larch');doAction('larch:"+move+"');doAction('larch:check');doAction('larch:right')");
+ assert.ok(run("p.secondCopy.matched&&p.secondCopy.offset===0&&p.secondCopy.step==='drawer'"));
+ assert.equal(run('p.secondCopy.course'),undefined);
+ assert.match(run('secondCopyLog()'),/Twenty-seven/);
+ run("dockAt(laneRoutePort('Willard Research Station'));readMail()");
+ assert.match(run('ui.innerHTML'),/print from my cockpit/);
+ run("send('crew');save();startPilot('classic')");
+ assert.ok(run("!larchReaderAvailable()&&secondCopyLog().includes('print from my cockpit')"));
+});
+
+test('the Larch comparison is private to a completed pilot with the permit and no competing job',()=>{
+ const run=pilot(true,'both','read');
+ assert.equal(run('larchReaderAvailable()'),false);
+ run("readMail();send('call');send('permit')");
+ for(const change of ["p.slot='free'","p.mission={source:'job'}","p.secondCopy.step='yard'","delete p.orderContact"]){
+  assert.ok(run(`(()=>{const old=p;p={...p,secondCopy:{...p.secondCopy}};${change};const hidden=!larchReaderAvailable()&&!larchReader();p=old;return hidden})()`));
+ }
+});

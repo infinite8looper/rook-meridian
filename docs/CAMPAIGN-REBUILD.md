@@ -66,6 +66,19 @@ Start in Hearth’s arrivals bar with a pardoned campaign pilot who has a record
 
 Run `node --test tests/second-copy.test.mjs tests/hearth-homecoming.test.mjs` for state and choice coverage. With a fresh compiled build, run `node scripts/play/second-copy.mjs --build /path/to/build` for the desktop and phone-size browser checks. The default review sets docked locations to test reading, actions and Continue. Add `--fly` to stage only the starting pilot, equipment and berth. Plot each address, launch and give F3 orders through Chrome. Simulation time advances between orders. Judge pacing in a separate normal-speed run.
 
+### Flying the inquiry at normal speed
+
+Use the completed save from the arrivals bar before Rook answers Tes. The [real-time flight check](../scripts/play/after-watch.mjs) opens the saved watch record before starting. The civilian route visits Waystation Nine and seals the sheet at Foundry. The service route goes to Pale Reach on the permit and files a correction. Both make a bad comparison, align the case strips and check the matched print at the receiving desk. A pilot can also ignore the reader and work it out at the counter.
+
+```sh
+export WATCH_PILOT=/path/to/after-watch-keep.json
+WATCH_ROUTE=service node scripts/play-driver.mjs --scenario scripts/play/after-watch.mjs --max-seconds 1800 --output /tmp/rook-service
+WATCH_ROUTE=civil node scripts/play-driver.mjs --scenario scripts/play/after-watch.mjs --max-seconds 1800 --output /tmp/rook-civil
+WATCH_ROUTE=free node scripts/play-driver.mjs --scenario scripts/play/after-watch.mjs --max-seconds 360 --output /tmp/rook-free
+```
+
+The Free Flight check opens a fresh Waylark from the same main menu, requests docking at Juniper Reach, leaves mid-cruise and resumes the order. After landing it reopens the completed story slot and compares the port, ship, rank, cash, watch and reply. For a packaged build, copy `scripts/play-driver.mjs` into a `scripts` directory inside a fresh private build, then run that copy from the repository root with the same scenario and arguments. The driver serves the parent of its scripts directory. Keep all captures private until reviewed.
+
 ### Who knows what about the Larch
 
 Use this sheet when adding encounters. Keep a separate column for what someone could know in the room. Rehearse the two versions with the relevant save open. A performer should be able to explain why a particular word, gesture or silence belongs to that history.

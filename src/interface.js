@@ -523,6 +523,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='copydesk'){secondCopyAction(k);return}
+ if(a==='larch'){larchAction(k);return}
  if(a==='palecopy'){keepPaleCopy(k);return}
  if(a==='freightdesk'){passageDeskAction(k);return}
  if(a==='captain'){captainAction(k);return}

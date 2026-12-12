@@ -14,6 +14,43 @@ function secondCopyEligible(){
  return p.slot==='classic'&&p.chapter===13&&p.pardonGranted&&p.mission?.source!=='story'&&
   ['both','leader'].includes(p.passageArrival)&&typeof p.orderContact==='boolean';
 }
+// The pilot can compare the copies locally after collecting the permit.
+// Neither the console nor a saved setting sends the family's name anywhere.
+function larchReaderAvailable(){
+ return !p.mission&&['plates','oldplate','drawer','short','bond'].includes(p.secondCopy?.step)&&
+  ['service','civil'].includes(p.secondCopy.channel)&&secondCopyEligible();
+}
+function larchOffset(r){
+ return Number.isInteger(r.offset)&&Math.abs(r.offset)<=2?r.offset:r.channel==='service'?2:-2;
+}
+function larchReader(){
+ if(!larchReaderAvailable())return '';
+ const r=p.secondCopy,x=larchOffset(r),done=r.matched;
+ const punches='<i></i>'.repeat(9);
+ const text=done?'27 cases · Copy saved for Pale Reach':r.missed?'Torn edge. Match the gold notches.':x?'Slide the seals to match the notches.':'Edges meet. Check the tally.';
+ const keys=done?button('Return to flight','console:close'):
+  button('◀ Left','larch:left','act','Slide sealed cases left',x===-2)+button('Compare','larch:check')+
+  button('Right ▶','larch:right','act','Slide sealed cases right',x===2);
+ return '<section class="larch-reader"><header>Larch · '+(r.channel==='service'?'Duty book':'Carbon index')+'</header>'+
+  '<div class="larch-paper" role="img" aria-label="18 loose cases. 9 seals. '+(x?Math.abs(x)+' columns '+(x<0?'left':'right')+' of the notch':'Aligned notches')+'">'+
+  '<span>18 loose</span><div>'+punches+punches+'</div><span>9 sealed</span><div style="--shift:'+x+'">'+punches+'</div></div>'+
+  '<output aria-live="polite">'+text+'</output><div class="larch-keys">'+keys+'</div></section>';
+}
+function larchAction(key){
+ if(mode!=='flight'||flight.consolePage!=='Larch'||!larchReaderAvailable()||p.secondCopy.matched)return;
+ const r=p.secondCopy,x=larchOffset(r);
+ if(key==='check'){
+  if(x)r.missed=true;
+  else{
+   r.matched=true;
+   log('Larch · I lined up the torn edges. All 27 cases went through on one permit.');
+  }
+ }else if(key==='left'||key==='right'){
+  r.offset=clamp(x+(key==='left'?-1:1),-2,2);delete r.missed;
+ }else return;
+ AudioDeck.cue('lamp-switch',x*.15);
+ updateFlightConsole();save();
+}
 function secondCopyPage(){
  if(!secondCopyEligible())return null;
  const record=p.secondCopy||{},both=p.passageArrival==='both';
@@ -49,6 +86,7 @@ function secondCopyPage(){
   }
   case 'drawer':case 'short':case 'bond':return page('desk','Pale Reach · receiving archive','Find the crew’s receipt',[
    'The drawer has three green tabs under the same permit. Only the crew’s copy covers everything carried on the Larch.',
+   ...(record.matched?['I lay the print from my cockpit on the desk. The clerk folds it down the join. “That tear runs right through the permit stamp. You’ve got both halves.”']:[]),
    record.step==='short'?'The eighteen loose cases are here. No seal impressions. Look for the nine extra cases too.':
     record.step==='bond'?'Nine seals and a customs signature. The loose cases are on another sheet.':
     'One tally lists the loose cases, one the sealed cases. Which tally did both crews sign?'
@@ -99,6 +137,7 @@ function secondCopyBody(tab){
   const chart=page&&!p.mission?button('Plot next port','copycourse','act'):'';
   return '<article class="leftcard section green-copy"><div class="eyebrow">The second copy · '+(page?'Forwarding address':'Signed receipt')+'</div>'+
    (page?'<h2>'+esc(copyAddress(page.stop))+'</h2><p>'+esc(page.title)+' · Ask at the bar.</p>':'<p>'+esc(secondCopyOutcome())+'</p>')+
+   (larchReaderAvailable()&&!p.secondCopy.matched?'<p>In flight, open Controls › Nav › Larch tally to compare the two strips.</p>':'')+
    chart+button('Pilot log','log','smallBtn')+'</article>';
  }
  if(tab==='concourse')return '<article class="leftcard section"><span class="eyebrow">Personal mail · The second copy</span><h2>'+esc(page.title)+'</h2>'+button('Read at the bar','dock:bar','act')+'</article>';
@@ -181,5 +220,6 @@ function secondCopyLog(){
  const note=complete?secondCopyOutcome():page.title+' · Read the next message at the bar on '+copyAddress(page.stop)+'.';
  const history=(p.secondCopy.letters||[]).map(entry=>'<details class="card"><summary>'+esc(entry.title)+' · '+esc(entry.from)+'</summary>'+
   entry.lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'<p class="dim">'+esc(entry.reply)+'</p></details>').join('');
- return '<section class="section"><h2>The second copy</h2><p>'+esc(note)+'</p>'+history+'</section>';
+ const tally=p.secondCopy.matched?'<p>I held the two strips up to the screen. The permit stamp went right across the tear. Eighteen loose, nine sealed. Twenty-seven in the same hold.</p>':'';
+ return '<section class="section"><h2>The second copy</h2><p>'+esc(note)+'</p>'+tally+history+'</section>';
 }
