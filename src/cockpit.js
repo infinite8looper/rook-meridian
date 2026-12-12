@@ -178,8 +178,8 @@ function cockpitConsole(g,hull,fit,wing){
 }
 function cockpitLamps(){
  const band=radiationReading().band,lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
- const caution=!!(band||lowShield||lowPower),prior=flight.acknowledgedWarnings;
- if(!caution||prior&&(band>prior.band||lowShield&&!prior.lowShield||lowPower&&!prior.lowPower))flight.cautionAcknowledged=false;
+ const projectorOut=!projectorOnline(),caution=!!(band||lowShield||lowPower||projectorOut),prior=flight.acknowledgedWarnings;
+ if(!caution||prior&&(band>prior.band||lowShield&&!prior.lowShield||lowPower&&!prior.lowPower||projectorOut&&!prior.projectorOut))flight.cautionAcknowledged=false;
  return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution,simTime<(flight.signalUntil||0)];
 }
 function setCockpitThrottle(percent){
@@ -196,8 +196,9 @@ function pressCockpitLamp(id){
  if(id==='caution'){
   const caution=cockpitLamps()[2];flight.cautionAcknowledged=caution;
   const dose=radiationReading(),lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
-  flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower};
-  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':''].filter(Boolean);
+  const projectorOut=!projectorOnline();
+  flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower,projectorOut};
+  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':'',projectorOut?'Holo offline · repair at port':''].filter(Boolean);
   deckPage('ship');notify((caution?'Caution acknowledged':'Ship status')+(reasons.length?' · '+reasons.join(' / '):''));
   updateDosimeter();
  }
@@ -590,6 +591,12 @@ function installDeck(){
   deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
   deck.clockPortrait=false;
  }
+ // The radio can cover the entire center instrument during a long exchange.
+ // Keep a separate fault lamp on the port glass, beside both tab controls.
+ const fault=deck.projectorLamp=document.createElement('button');
+ fault.type='button';fault.dataset.action='decklamp:caution';fault.className='projector-fault';
+ fault.title='Hologram offline · acknowledge and repair at port';fault.hidden=true;
+ port.querySelector('nav').appendChild(fault);
  ui.deck=deck;return deck;
 }
 function leaveDeck(){
@@ -606,7 +613,7 @@ function leaveDeck(){
 function deckPage(key){
  const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key)&&!(key==='link'&&deck.linkTab))return;
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
- for(const button of deck[side].querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
+ for(const button of deck[side].querySelectorAll('nav button[data-action^="deckpage:"]'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
  deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
@@ -678,6 +685,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);
  const active=currentManeuver(),selection=target(),lights=cockpitLamps();
+ const fault=deck.projectorLamp;
+ fault.hidden=projectorOnline();
+ if(!fault.hidden){
+  const label=flight.cautionAcknowledged?'Repair holo':'Holo off';
+  if(fault.textContent!==label)fault.textContent=label;
+  fault.setAttribute('aria-pressed',String(!!flight.cautionAcknowledged));
+ }
  for(let i=0;i<deck.lamps.length;i++){
   const lamp=deck.lamps[i],command=i===1?'cruise':active==='manual'?'goto':'manual';
   lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;

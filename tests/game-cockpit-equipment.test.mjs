@@ -558,3 +558,15 @@ test('the listening post intercepts a shot at its panel and leaves the space abo
  const bolt=projectileImpact({who:'player'},[29,0,-15],[29,0,15]);applyProjectileImpact({who:'player',damage:40,ttl:1,vel:[0,0,500]},bolt);`);
  assert.ok(run('hit?.distance>0&&!clear&&stopped&&detour&&bolt.entity===cartridge&&!p.mission&&!p.contracts'));
 });
+
+test('projector failure relights the caution lamp through an acknowledged shield warning',()=>{
+ const run=game();
+ run(`p.shield=0;pressCockpitLamp('caution');p.projectorIntegrity=.15;cockpitLamps()`);
+ assert.ok(run('flight.cautionAcknowledged'));
+ run('p.projectorIntegrity=0');
+ assert.ok(run('cockpitLamps()[2]&&!flight.cautionAcknowledged'));
+ run("let warning;notify=text=>warning=text;p.shield=maxShield();flight.energy=100;pressCockpitLamp('caution')");
+ assert.ok(run("cockpitLamps()[2]&&flight.cautionAcknowledged&&warning.includes('repair at port')"));
+ run("p.projectorIntegrity=1");
+ assert.ok(run("!cockpitLamps()[2]&&!flight.cautionAcknowledged"));
+});
