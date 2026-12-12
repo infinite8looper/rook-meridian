@@ -7825,13 +7825,85 @@
       m.p.push(1.09+bench.p[i]/48,-.0325+bench.p[i+1]/48,.92+bench.p[i+2]/48);
       m.n.push(bench.n[i],bench.n[i+1],bench.n[i+2]);m.c.push(bench.c[i],bench.c[i+1],bench.c[i+2]);m.e.push(bench.e[i/3]);
     }
-    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=14;m.uv??=[];
+    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=6;m.uv??=[];
     for(let i=0;i<bench.uv.length;i++)if(bench.uv[i]!==undefined)m.uv[2*start+i]=bench.uv[i];
+  }
+  function wickReceivingWorks(m){
+    const iron='#3c4447',ochre='#b16e3b',bone='#bdb6a4',blue='#567882';
+    // Sill, return ducts and individual pressure panes across the darkroom.
+    // The interior camera sits at z .316. Keep the outer frame behind it.
+    box(m,[1.08,.258,.282],[.405,.178,.015],iron);
+    for(let i=0;i<7;i++){
+      const x=.919+i*.0535;
+      for(let j=0;j<2;j++){
+        const lit=(i===2||i===4||i===5)&&j===0;
+        box(m,[x,.224+j*.066,.294],[.048,.058,.009],lit?'#e5ae77':blue,lit?.68:.23);
+      }
+      box(m,[x,.353,.287],[.05,.026,.016],i===5?ochre:steel);
+      box(m,[x,.153,.289],[.044,.028,.025],bone);
+      for(let k=0;k<4;k++)box(m,[x,.143+k*.006,.303],[.038,.002,.004],iron);
+    }
+    for(const y of [.177,.257,.329,.376])box(m,[1.08,y,.301],[.416,.008,.021],titanium);
+    for(const x of [.858,1.302]){
+      box(m,[x,.203,.273],[.029,.421,.038],steel);
+      for(const z of [-.255,.268])tube(m,[x,.025,z],[x,.426,z],.011,.011,ochre,12);
+      for(const y of [.085,.206,.336,.402])box(m,[x,y,.285],[.044,.022,.036],bone);
+      tube(m,[x,.376,.279],[x,.376,.496],.007,.007,iron,8);
+      tube(m,[x,.334,.288],[x,.376,.48],.005,.005,titanium,8);
+    }
+    // Ribbed sunshade and ventilators on the roof.
+    box(m,[1.08,.385,.37],[.49,.016,.26],iron);
+    for(let k=0;k<13;k++){
+      const x=.846+.039*k;
+      box(m,[x,.396,.369],[.009,.014,.272],titanium);
+      box(m,[x,.378,.494],[.034,.015,.018],k%3?steel:ochre);
+    }
+    for(const x of [.948,1.16]){
+      box(m,[x,.443,.04],[.147,.081,.23],steel);
+      for(let i=0;i<8;i++)box(m,[x,.488,-.058+i*.028],[.153,.013,.012],titanium);
+      for(let j=0;j<5;j++)box(m,[x,.419+j*.012,.158],[.129,.006,.012],iron);
+    }
+    // Low guide lights and inset rail sockets across the visible edge of
+    // the apron. The horizontal feed pipes continue around both corners.
+    for(let i=0;i<16;i++){
+      const x=.51+i*.0773;
+      box(m,[x,-.068,1.649],[.073,.06,.014],i%4===0?ochre:iron);
+      box(m,[x,-.06,1.658],[.059,.033,.009],steel);
+      box(m,[x,-.06,1.664],[.047,.02,.006],dark);
+      box(m,[x,-.041,1.666],[.056,.006,.009],i%4===0?amber:bone,i%4===0?.82:0);
+      box(m,[x,-.083,1.68],[.009,.03,.036],titanium);
+    }
+    for(const y of [-.078,-.09]){
+      tube(m,[.455,y,1.677],[1.725,y,1.677],.005,.005,y<-.08?ochre:steel,12);
+      for(const x of [.455,1.725])tube(m,[x,y,.24],[x,y,1.677],.005,.005,y<-.08?ochre:steel,12);
+    }
+    // Braced tray under the pier. Tie both rows of struts to longitudinal beams.
+    for(const x of [.33,1.10]){
+      const y=x<1?-.38:-.29,z=x<1?.16:.28;
+      tube(m,[x,y,z],[x,y,z+.96],.031,.031,steel,10);
+      for(let j=0;j<4;j++){
+        const end=[x,y,z+j*.32];
+        tube(m,end,[.72,-.086,.36+j*.32],.014,.014,iron,8);
+        if(j>0)tube(m,end,[1.38,-.082,.04+j*.32],.012,.012,titanium,8);
+      }
+    }
   }
   function wickSurvey(part=null){
     const m=mesh();
     if(part===null||part===0){
-      disc(m,-.46,.12,.47,.4,steel,12);disc(m,.12,.3,.4,.32,titanium,12);
+      disc(m,-.46,.12,.47,.4,steel,48);disc(m,.12,.3,.4,.32,titanium,48);
+      for(const y of [-.41,-.28,-.15,.105,.135,.276]){
+        const radius=y<.12?.4+(.12-y)*.12:.4-(y-.12)*.44;
+        disc(m,y,y+.014,radius+.015,radius+.015,y<0?charcoal:steel,48);
+      }
+      for(let j=0;j<36;j++){
+        const a=j*TAU/36;
+        for(const y of [.17,.218]){
+          const at=radial(a,.408-(y-.12)*.44,y);
+          box(m,at,[.047,.032,.019],dark,0,Math.PI/2-a);
+          box(m,radial(a,.42-(y-.12)*.44,y),[.036,.018,.009],j%5===2?amber:ice,(j*7+Math.round(y*100))%5<2?.67:.10,Math.PI/2-a);
+        }
+      }
       for(let i=0;i<10;i++){
         const a=i*TAU/10,at=radial(a,.42,.03);
         box(m,at,[.13,.07,.035],i%3===0?amber:'#718d99',i%3===0?.8:.1,-a);
@@ -7842,7 +7914,7 @@
       tube(m,[.25,-.07,0],[1.18,-.07,0],.16,.14,steel,8);
       for(let i=0;i<6;i++)box(m,[.35+i*.14,.085,0],[.045,.035,.21],amber,.65);
       box(m,[1.08,.23,0],[.48,.35,.55],titanium);
-      box(m,[1.08,.26,.285],[.34,.12,.018],'#688b98',.35);
+      wickReceivingWorks(m);
       // Service apron, retractable umbilicals and a sheltered walkway to the hatch.
       box(m,[1.09,-.0665,.92],[1.24,.065,1.45],steel);
       wickSampleApron(m);
@@ -7873,12 +7945,21 @@
     }
     if(part===null||part===2){
       tube(m,[-.30,.03,0],[-.78,.20,0],.09,.10,titanium,8);
-      tube(m,[-.77,.12,0],[-.77,.86,0],.065,.034,steel,6);
-      for(let j=0;j<14;j++){
-        const a=TAU*j/14,b=TAU*(j+1)/14,start=[-.77+.38*Math.cos(a),.82+.18*Math.sin(a),.32*Math.sin(a)];
-        tube(m,start,[-.77+.38*Math.cos(b),.82+.18*Math.sin(b),.32*Math.sin(b)],.019,.019,titanium,5);
-        if(j%2===0)tube(m,[-.77,.65,-.04],start,.015,.01,steel,5);
+      tube(m,[-.77,.12,0],[-.77,.69,0],.065,.034,steel,16);
+      // The dish and feed stay on the antenna fragment after separation.
+      const bowl=(a,r)=>[-.77+.38*r*Math.cos(a),.69+.13*r*r+.18*r*Math.sin(a),.32*r*Math.sin(a)];
+      const feed=[-.77,1.02,-.157];
+      for(let j=0;j<48;j++){
+        const a=j*TAU/48,b=(j+1)*TAU/48,start=bowl(a,1);
+        tube(m,start,bowl(b,1),.011,.011,titanium,6);
+        if(j%3===0)tube(m,bowl(a,0),start,.012,.007,steel,6);
+        if(j%16===0)tube(m,start,feed,.006,.005,titanium,6);
+        for(let k=0;k<6;k++){
+          const r=k/6,t=(k+1)/6;
+          quad(m,bowl(a,r),bowl(a,t),bowl(b,t),bowl(b,r),j%3===0?'#77838a':'#8d999d',0,[-.77,.25,0]);
+        }
       }
+      tube(m,feed,[-.77,1.097,-.195],.046,.027,'#ac7946',14);
     }
     return m;
   }
