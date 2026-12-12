@@ -35,3 +35,20 @@ test('Both witnesses leave distinct ink on the same two-sided scale ticket',()=>
  assert.ok(run('a!==b&&a===Landmarks.heronSlip(false)&&a.p.length!==b.p.length'));
  assert.ok(run('[a,b].every(m=>m.p.every(Number.isFinite)&&m.n.every(Number.isFinite)&&m.p.length===m.c.length&&m.e.length*3===m.p.length&&m.p.some((v,i)=>i%3===2&&v<-.04)&&m.p.some((v,i)=>i%3===2&&v>.04))'));
 });
+
+test('The quay tracks Glass Heron without passing a crane post or cable across the sightline',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Chugoku',port:'Kyoto Base',brassSpireSurvey:true,chapter:7,
+ spireFreighter:{pos:[390,2,1876],phase:'outer',health:1260,shield:55,vel:[0,0,0],yaw:-2.3,pitch:0}});
+ spawnLocal();const port=yardPort(),freighter=world.find(e=>e.spireFreighter),hidden=[];
+ lastPortTab='spireWindow-quay';
+ let shot;renderWorld=cam=>{shot=cam};
+ for(let i=0;i<370;i++){
+  unloadSpireFreighter(freighter,.1);renderSpireWindow();
+  const ray=V.sub(freighter.pos,shot.eye);
+  if(V.dot(shot.basis[2],V.unit(ray))<.999||
+    orientedMeshContact(Landmarks.spireQuays(),port.pos,V.basis(port.yaw,port.pitch,port.roll),1,shot.eye,V.unit(ray),V.len(ray)-8))hidden.push(i);
+ }`);
+ assert.deepEqual(Array.from(run('hidden')),[]);
+ assert.ok(run("p.spireFreighter.phase==='unloading'&&p.spireFreighter.link===1"));
+});

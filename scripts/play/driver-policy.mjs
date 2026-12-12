@@ -955,6 +955,21 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['inspection-slip']&&s.mode==='station'){
+    const a=s.p.inspection,has=k=>s.buttons.some(b=>b.action===k);
+    let action;
+    if(s.dom.tab==='spireWindow-quay'){
+      if(a.approach&&!a.linked&&age<60000)return;
+      st.sawQuay=true;action='dock:yard';
+    }
+    else if(s.dom.tab==='yardVisit')action='yardVisit:next';
+    else if(a.secured)action='dock:yardVisit';
+    else if(s.dom.tab!=='yard')action='dock:yard';
+    else if(!st.sawQuay&&has('dock:spireWindow-quay'))action='dock:spireWindow-quay';
+    else if(has('yard:tag')&&!a.read)action='yard:tag';
+    else action=has('yard:lend')?'yard:'+opt['inspection-slip']:'yard:next';
+    return deskControl(ctx,s,action,'Brass Spire hold');
+  }
   if(opt['slate-arrival']&&s.mode==='station'){
     if(s.p.port==='Shinagawa Station')return deskControl(ctx,s,'tidemail','ferry post');
     if(s.p.slate.course)return deskControl(ctx,s,'launch','Slate Landing');

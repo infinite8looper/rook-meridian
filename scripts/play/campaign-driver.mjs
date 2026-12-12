@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --bell-visit channel|berth|hoist|chart]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -73,6 +73,7 @@ const { values: opt } = parseArgs({ options: {
   'watch-mail': { type:'string' },
   'bell-visit': { type:'string' },
   'slate-arrival': { type:'boolean' },
+  'inspection-slip': { type:'string' },
   'spire-arrival': { type:'boolean' },
   'heron-escort': { type:'boolean' },
   'quiet-landing': { type:'boolean' },
@@ -144,6 +145,7 @@ if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['wa
 if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))throw Error('--hearth-witness accepts buyer or ledger');
 if(opt['watch-mail']&&(!opt['shop-key']||!['memory','passage'].includes(opt['watch-mail'])))throw Error('Use --watch-mail memory or passage with --shop-key');
 if(opt['shop-key']&&!['call','lock'].includes(opt['shop-key']))throw Error('--shop-key accepts call or lock');
+if(opt['inspection-slip']&&!['lend','copy'].includes(opt['inspection-slip']))throw Error('--inspection-slip accepts lend or copy');
 if(opt['night-watch']&&!['warn','roll'].includes(opt['night-watch']))throw Error('--night-watch accepts warn or roll');
 if(opt.reoffer&&!opt['night-watch']&&!opt['hearth-witness']&&!opt['hollis-visit']&&!opt['shop-key'])throw Error('--reoffer requires --hearth-witness, --hollis-visit, --night-watch or --shop-key');
 if(opt['hollis-visit']&&!['watch','fare'].includes(opt['hollis-visit']))throw Error('--hollis-visit accepts watch or fare');
@@ -158,7 +160,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+const routes=['inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -247,6 +249,11 @@ const READS = Object.freeze({
        const a=dig?.azureFlight||dig?.coastGuide;
        o.p.coast={course:!!a?.course,waiting:!!a?.waiting,turning:!!a?.turning,route:dig?.route,
          outer:!!a?.outer,tides:!!a?.tides,harbour:!!a?.harbour,call:radio?.flightOrder};
+     }
+     if(p.port==='Kyoto Base'&&p.system==='Chugoku'){
+       o.p.inspection={read:p.heronTagRead,back:p.mission?.inspectionBack,slip:p.yardSlip,secured:p.heronSecured,
+         crew:p.yardRescued,visited:p.yardBenchVisited,line:p.mission?.yardLine,
+         approach:p.spireFreighter?.phase,linked:p.spireFreighter?.link===1};
      }
      if(dig?.spireArrival){
        const r=dig.spireArrival;
@@ -648,6 +655,9 @@ async function main() {
          (chart?pilot.port!=='Cali Base'||!pilot.krellShelter:pilot.port!=='Bellwether Mine'))
         throw Error('Start with filed letters at the matching station');
     }
+    if(opt['inspection-slip']&&(pilot.port!=='Kyoto Base'||pilot.system!=='Chugoku'||
+       pilot.mission?.index!==7||pilot.mission.step!==5||pilot.yardSlip&&pilot.yardSlip!==opt['inspection-slip']))
+      throw Error('Start in the hold at Brass Spire before sending the slip');
     if(opt['spire-arrival']&&(pilot.system!=='Chugoku'||pilot.mission?.index!==7||pilot.mission.step!==4||
        pilot.mission.yardRevision!==2||pilot.port))
       throw Error('Start with the incoming transport at Brass Spire');
@@ -806,7 +816,7 @@ async function main() {
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
   if(opt['bell-visit']&&(!saveJson||!['channel','berth','hoist','chart'].includes(opt['bell-visit'])))throw Error('Use --from with --bell-visit channel, berth, hoist or chart');
-  if((opt['spire-arrival']||opt['heron-escort']||opt['quiet-landing'])&&!saveJson)throw Error('Use --from for Quiet Landing');
+  if((opt['inspection-slip']||opt['spire-arrival']||opt['heron-escort']||opt['quiet-landing'])&&!saveJson)throw Error('Use --from for Quiet Landing');
   if((opt['slate-arrival']||opt['night-watch']||opt['serpent-flight'])&&!saveJson)throw Error('Use --from for Slate Landing');
   if(opt['coast-mail']&&!saveJson)throw Error('Use --from with --coast-mail');
   if(opt['coast-contract']&&!saveJson)throw Error('Use --from with --coast-contract');
@@ -927,6 +937,20 @@ async function main() {
     if(opt['bell-visit']&&s.mode==='station'&&ctx.state.personalSlot!=null&&s.p.personalCalls?.includes(ctx.state.personalSlot)){
       await checkpoint('visit-'+opt['bell-visit']);await shot('visit-'+opt['bell-visit'],s);
       stopReason='Personal call · '+opt['bell-visit'];break;
+    }
+    if(opt['inspection-slip']&&s.mode==='station'&&s.p?.inspection){
+      const a=s.p.inspection,has=k=>s.buttons.some(b=>b.action==='yard:'+k);
+      const windowKey=a.linked?'quay-linked':a.approach==='unloading'?'quay-alongside':a.approach==='quay'?'quay-inbound':'freight-quay';
+      const key=s.dom.tab==='spireWindow-quay'?windowKey:has('tag')?a.read?'inspection-back':'inspection-front':
+        has('lend')?'slip-choice':a.visited?'after-shift':s.dom.tab==='yardVisit'?'coat-pegs':a.secured?'slip-filed':null;
+      if(key&&!checkpointed.has(key)){
+        checkpointed.add(key);say(key,a.crew||[],a.slip,s.p.credits);
+        await checkpoint(key);await shot(key,s);
+      }
+      if(a.visited){
+        if(a.slip!==opt['inspection-slip']||!a.read)throw Error('Missing inspection record or wrong recipient');
+        stopReason='Brass Spire after shift · '+a.slip;break;
+      }
     }
     if(opt['spire-arrival']&&s.p){
       if(s.mode==='station'&&s.p.port==='Kyoto Base'&&s.m?.step===5){

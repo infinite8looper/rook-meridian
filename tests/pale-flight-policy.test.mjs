@@ -426,3 +426,24 @@ test('The escort flies on Heron’s wing and waits for the watch before taking t
   await flightPolicy(ctx,s);assert.deepEqual(actions,['F4','F3']);
  }
 });
+
+test('The hold pilot watches the docking link and reads the slip before deciding',async()=>{
+ const {ctx,actions}=controls('inspection-slip');
+ ctx.opt['inspection-slip']='copy';ctx.ledger={event(){}};
+ const inspection={approach:'unloading'},s={mode:'station',page:'station',dom:{text:'Hold'},p:{inspection}};
+ async function visit(tab,...choices){
+  s.dom.tab=tab;s.buttons=choices.map(action=>({action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await visit('yard','dock:spireWindow-quay','yard:next');
+ await visit('spireWindow-quay','dock:yard');
+ assert.deepEqual(actions,['dock:spireWindow-quay']);
+ inspection.linked=true;await visit('spireWindow-quay','dock:yard');
+ await visit('yard','yard:tag','yard:next');inspection.read=true;
+ await visit('yard','yard:tag','yard:next');
+ await visit('yard','yard:lend','yard:copy');inspection.secured=true;
+ await visit('concourse','dock:yardVisit');
+ await visit('yardVisit','yardVisit:next');
+ assert.deepEqual(actions,['dock:spireWindow-quay','dock:yard','yard:tag','yard:next','yard:copy','dock:yardVisit','yardVisit:next']);
+});
