@@ -130,6 +130,14 @@ test('the western rescue waits for the right transmission, real rendezvous and e
  assert.ok(run('r.meeting.groups.every(at=>Math.abs(dist(flight.pos,at)-8400)<.01)'));
  run("const k=expeditionShip('kade');flight.pos=k.pos.slice();tick();");
  assert.equal(run('s.phase'),'contact');
+ run(`const battery=archActors('directorate').find(e=>e.capital);
+ battery.pos=V.add(k.pos,[1205,0,0]);
+ moveCedarEscort(battery,s,.1);
+ const stoppedAt=battery.pos.slice(),across=V.add(stoppedAt,[0,0,180]);`);
+ assert.ok(run('dist(aimSolution(battery,600,across,false),stoppedAt)>battery.r'));
+ run('moveCedarEscort(battery,s,.1)');
+ assert.ok(run('dist(stoppedAt,battery.pos)===0&&V.len(battery.vel)===0'));
+ assert.equal(run('dist(aimSolution(battery,600,across,false),stoppedAt)'),0);
  run("flight.pos=V.add(k.pos,[2501,0,0]);hear('cedarMyLight');tick()");
  assert.equal(run('s.phase'),'rendezvous');
  run("flight.pos=V.add(k.pos,[2499,0,0]);tick();hurt(k,1e5,1e5,'laser',false);");

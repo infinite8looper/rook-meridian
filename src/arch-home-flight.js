@@ -132,6 +132,10 @@ function moveCedarEscort(e,s,dt){
   if(gap>1200&&(e.capital||gap>1750||!archVictim(e))){
    steerPatrol(e,at,e.capital?155:300,dt);
    if(!e.capital)return true;
+  }else if(e.capital){
+   // The battery holds position here. Its approach velocity would put
+   // the lead marker a ship length past the stopped hull at close range.
+   e.vel=[0,0,0];
   }
   if(!e.capital)return false;
   const victim=dist(e.pos,flight.pos)<dist(e.pos,at)?flight:kade;

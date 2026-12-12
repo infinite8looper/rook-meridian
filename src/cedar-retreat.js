@@ -299,6 +299,9 @@ function renderCedarEscapeDeck(){
  const floor=-8.14,pad=at([0,floor+Landmarks.custodyPad[1],-19]),eye=at([9,-2,-8]);
  const basis=b.basis,cam=lookAt(eye,at([0,-6.7,-19]),.94,basis[1]);
  cam.closeupDetail=true;
+ // The gallery, floor and ship overlap in depth. Draw all three into
+ // the same depth buffer on Canvas as well as on WebGL.
+ cam.opaqueDeck=true;
  renderWorld(cam,true,r=>{
   const farWall=V.add(eye,V.mul(cam.basis[2],45));
   r.mesh('cedar-service-deck',Landmarks.cedarServiceDeck,at([0,floor+.01,-19]),1,basis,37,'#ffffff','art/material-hull.webp',cedarDeckLight(shipMesh(ship().model)),null,farWall);
