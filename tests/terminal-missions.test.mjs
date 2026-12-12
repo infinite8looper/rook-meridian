@@ -551,3 +551,36 @@ test('a later posting leaves prior mail at the right bar, including pilots with 
  run("file(1)");
  assert.ok(run("!patrolMail()&&patrolMailArchive({type:'station',system:p.system,name:p.port}).includes('Students')"));
 });
+
+test('Every relief shift has a follow-up and the Tumbler fitter only retires once',()=>{
+ const {run}=terminal();
+ run(`function shift(index){
+   const job={steps:[{wing:3,terminalSupport:{count:2,arrivals:[1]}}]};
+   briefPatrolCrew(job,index);return job;
+  }
+  const visits=Array.from({length:9},(_,i)=>{
+   const first=shift(i),{name}=first.patrolCrew;
+   recordPatrolMail({ship:name,system:'Kyushu',port:'Kyushu',sent:3,lost:[],filed:i%2===0});
+   return [first,shift(i)];
+  });`);
+ assert.ok(run('visits.every(([first,next])=>first.title===next.title&&first.brief!==next.brief&&first.patrolCrew.safe!==next.patrolCrew.safe&&first.patrolCrew.missing!==next.patrolCrew.missing)'));
+ assert.match(run('visits[4][1].brief'),/apprentice/);
+ assert.match(run('visits[4][1].patrolCrew.safe'),/pencil/);
+ run("recordPatrolMail({ship:'Tumbler',system:'Chugoku',sent:0,lost:[]})");
+ assert.match(run('shift(4).brief'),/still on the rail/);
+});
+
+test('A missing relief number stays out of a returning crew’s formation, telemetry and mail after reloading',()=>{
+ const {run}=assistedFlight(9);
+ run(`recordPatrolMail({ship:'Tumbler',port:'Kyushu',system:'Kyushu',sent:3,lost:[1,3]});
+ briefPatrolCrew(p.mission.def,4);
+ updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const leadName=escortSeats()[0].name;damageEscort(escortSeats()[0],1e6);resumePilot();`);
+ assert.match(run('p.mission.def.brief'),/Tumbler 1, Tumbler 3/);
+ assert.equal(run('leadName'),'Tumbler 2');
+ assert.equal(run('escortSeats()[0].name'),'Tumbler 4');
+ assert.match(run('reliefTelemetry()'),/Lost 2/);
+ run("for(const e of enemies())destroyShip(e,false);updateRadio(5.002);resumePilot()");
+ assert.equal(run("p.lastPatrolCall.lost.join()"),'2');
+ assert.match(run('p.lastPatrolCall.line'),/Tumbler 2/);
+});

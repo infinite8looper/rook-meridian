@@ -467,6 +467,54 @@ function patrolMailArchive(e){
 }
 
 
+// Relief callsigns travel. The next shift knows the result even when Rook
+// has yet to collect the previous letter at its issuing port.
+const returningPatrolCrews={
+ Latchkey:['The eldest is on the radio course now. She’ll read us our clearance if you can spare a minute.',
+  'She brought us all the way to the door. I had to ask twice before she’d call me Dad.',
+  'Her instructor took the handset for the last count.'],
+ Sparrow:['Day shift put felt on the bell. Now we’ve slept through two changes of watch.',
+  'We brought them back a cheap clock. They’ve hung it over my bunk.',
+  'They took the felt off. The bell’s been going all afternoon.'],
+ Chalk:['One of my students has my old chair. I’ve got to sit in the back and keep quiet.',
+  'Counted every turn under my breath. She did the whole circuit in one less than I used to.',
+  'She made me sit with her while she wrote to the families.'],
+ Breadline:['Cook gave me the key to the pantry. First time in nine years. Mind how you fly.',
+  'I cut the loaf. I know now why she always kept the heel.',
+  'I handed the key back. She wrapped up what was left for the search crew.'],
+ Tumbler:['Our old fitter sent a parcel. His apprentice won’t open it until we get back.',
+  'A diamond pencil, worn nearly to the ferrule. She put her name under his on my canopy.',
+  'She left the parcel tied up. She’s in the loft with the flight recorder.'],
+ Whistle:['Somebody wrote our tune on the tower wall. The new controller wants the second verse.',
+  'We made up a verse about the controller. She made us sing it twice.',
+  'She kept the channel open all the way to the lock.'],
+ Spindle:['My sister sent a recording of a bad coil. She wants me to listen for it on the way out.',
+  'Caught it in a tug on the next frequency. You could hear the shiver in his voice when he thanked her.',
+  'I took her the whole recording. She’s going through it a second at a time.'],
+ Cinder:['The pot’s down to three coins and a shirt button. Somebody keeps betting on you.',
+  'Your backer turned out to be the woman who makes the coffee. She wants her button back.',
+  'They passed the tin again at the gate. We can cover another day of fuel.'],
+ 'Tin Roof':['The apprentice has her own paint shop now. There’s a waiting list to get a number done.',
+  'She got us in by the back door. Still does the curves without a guide.',
+  'She shut up early. We took the spare paint down to mark the search buoys.']
+};
+function returningPatrolLines(name,calls){
+ const last=calls.at(-1);
+ if(!last)return;
+ if(!last.sent)return ['We were still on the rail when you finished last time. Save us some flying.',
+  'Got the wheels off the rail this time. The launch clerk came out to check for himself.',
+  'Launch still has the last clearance on the board. Nobody wants to wipe it off.'];
+ if(last.lost?.length){
+  const missing=last.lost.map(n=>name+' '+n).join(', ');
+  return ['I’ve got the old roster here. '+missing+'. Those numbers stay on the board until the search desk calls.',
+   'Everyone on this shift signed the search book. I left a line for you.',
+   'We had to turn the page in the search book.'];
+ }
+ if(calls.length===1)return returningPatrolCrews[name];
+ return ['I’m taking the lead today. Dispatch says you’ve brought this call sign home before.',
+  'I signed the watch out myself. Kept a copy for the next lead.',
+  'First time I’ve had to leave a space on the sheet.'];
+}
 // A shift belongs to a posting. Keep its words on the signed contract
 // so editing the pool later cannot change a pilot's homecoming.
 function briefPatrolCrew(job,index){
@@ -481,9 +529,18 @@ function briefPatrolCrew(job,index){
   ['Cinder','Our yard has a sweep on the landing order. Last one in buys coffee.','The yard lost the bet. We came in abreast.','The yard put the whole pot toward the search.'],
   ['Tin Roof','Watch the paint. The apprentice did our numbers freehand this morning.','She met us with the paint still open. Touched up every nick.','She kept the stencils. Says those numbers are taken.']
  ];
- const [name,request,safe,missing]=shifts[index%shifts.length];
+ const [name,...first]=shifts[index%shifts.length];
+ const calls=[...(p.patrolPost||[]),p.lastPatrolCall].filter(n=>n?.ship===name&&Number.isInteger(n.sent));
+ const [request,safe,missing]=returningPatrolLines(name,calls)||first;
  const st=job.steps[0],spec=st.terminalSupport;
  job.patrolCrew={name,safe,missing};
+ // Slots index formation data. Keep the actual radio numbers on the
+ // contract so a search or a later letter cannot renumber a saved wing.
+ const missingNumbers=new Set(calls.flatMap(n=>n.lost||[]));
+ if(missingNumbers.size){
+  const numbers=job.patrolCrew.numbers=[];
+  for(let n=1;numbers.length<spec.arrivals.length*spec.count;n++)if(!missingNumbers.has(n))numbers.push(n);
+ }
  job.title=name+' patrol';
  job.brief=name+' lead · “'+request+'” Clear the convoy route. '+st.wing+' on the first pass'+(st.reserve?', '+st.reserve+' in reserve':'')+'.'+
   (st.terminalLateFlight?' Expect another flight if the fight drags on.':'');
@@ -495,7 +552,7 @@ function patrolRoll(m){
  const support=m.bounty?.support,spec=m.def.steps[0].terminalSupport;
  const sent=(support?.joined||[]).filter(at=>at!=null).length*spec.count;
  const lost=[];
- for(let slot=0;slot<sent;slot++)if(support.ships[slot]?.down)lost.push(slot+1);
+ for(let slot=0;slot<sent;slot++)if(support.ships[slot]?.down)lost.push(m.def.patrolCrew?.numbers?.[slot]??slot+1);
  return {sent,lost};
 }
 function filePatrolRoll(m){
