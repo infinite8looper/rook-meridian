@@ -71,8 +71,8 @@ export async function flightPolicy(ctx, s) {
     const orders=s.buttons.find(b=>b.hit&&b.action==='deckpage:orders'&&b.pressed==='false');
     if(orders)return deskControl(ctx,s,orders.action,'manifest');
   }
-  if(ctx.opt['berth-inquiry']){
-    if(s.p?.fenn?.inquiry&&!s.m)return;
+  if(ctx.opt['berth-inquiry']||ctx.opt['pale-work']){
+    if(ctx.opt['berth-inquiry']&&s.p?.fenn?.inquiry&&!s.m)return;
     if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
   }
   const address=f.objective??f.route;
@@ -84,7 +84,8 @@ export async function flightPolicy(ctx, s) {
     }
     return;
   }
-  const errand=!s.m&&(ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade);
+  if(ctx.opt['hearth-ledger']&&!s.p.apronCourse)return;
+  const errand=!s.m&&(ctx.opt['hearth-ledger']&&s.p.apronCourse||ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade);
   if((errand||crossing||ctx.opt['copper-table']&&s.m?.kind==='dock')&&address!=null){
     if(f.localCourse){st.chartLeg=s.p.system;return}
     if(st.chartLeg!==s.p.system){
@@ -362,7 +363,12 @@ async function weatherDesk(ctx,s){
 // answer. The receiver can plot either repeater even when N marks the other.
 async function checkClocks(ctx,s){
   const {input,state:st,say,shot}=ctx,f=s.f;
+  if(st.clockStep!==s.m.step){
+    st.clockStep=s.m.step;st.clockSince=Date.now();
+  }
+  const elapsed=Date.now()-st.clockSince;
   if(/recorder/i.test(s.m.text)&&s.contacts.some(c=>c.id===f.objective&&c.kind==='salvage'&&c.tractor)){
+    if(elapsed<2600)return true;
     if(every(st,'takeRecorder',1400))await input.tap(f.focus===f.objective?'KeyE':'KeyN','secure timing recorder');
     return true;
   }
@@ -370,6 +376,7 @@ async function checkClocks(ctx,s){
   const readings=s.dom.objective.match(/Standard ([\d.]+) Hz.*West ([\d.]+) Hz.*East ([\d.]+) Hz/i);
   if(!readings)return true;
   const [,standard,west,east]=readings.map(Number);
+  if(elapsed<4500)return true;
   const name=Math.abs(standard-west)>.05?'west':'east';
   const site=s.contacts.find(c=>c.name.toLowerCase()===name+' repeater');
   if(!every(st,'surveyControl',1000))return true;
@@ -477,6 +484,13 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['pale-work']&&s.mode==='station'){
+    if(s.m)return weatherDesk(ctx,s);
+    if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','clock');
+    const offer=s.buttons.find(b=>/Telemetry sweep|Silent relay|Signal drift/.test(b.offer));
+    if(!offer)throw Error('No local clock survey on this board');
+    return deskControl(ctx,s,offer.action,'clock');
+  }
   if(opt['pale-search']&&s.mode==='station'){
     if(s.m&&s.m.kind!=='dock')return deskControl(ctx,s,'launch','suit');
     if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','suit');
@@ -505,7 +519,12 @@ export async function dockedPolicy(ctx, s) {
     if(worn)return deskControl(ctx,s,worn.action,'lab');
     return;
   }
-  if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
+  if(opt['hearth-ledger']&&s.mode==='station'){
+    if(s.p.port!=='Manhattan')return deskControl(ctx,s,'launch','apron');
+    const action=['departure:review','departure:next','departure:open','dock:departure','acceptstory'].find(key=>s.buttons.some(b=>b.action===key));
+    return deskControl(ctx,s,action,'apron');
+  }
+  if((opt['hearth-return']||opt['hearth-ledger'])&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
   if(opt['until-pale-diversion']&&s.mode==='station'){
     if(s.m?.kind!=='cruiserRun')throw Error('Start after the canteen meeting');
     if(!s.buttons.some(b=>b.action==='launch'&&/cancel/i.test(b.label)))await deskControl(ctx,s,'launch','greyfin');

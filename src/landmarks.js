@@ -6561,7 +6561,17 @@
       if(listener)tube(m,[tip[0],tip[1],-.56],tip,.024,.024,amber);
       if(weather)tube(m,tip,[tip[0],tip[1]-.35,.72],.10,.08,steel,12);
     }
-    disc(m,.71,1.04,.33,.18,dark,12);disc(m,.99,1.16,.2,.22,titanium,12);
+    // The dish pivots at 1.47 above the drum. Keep its spindle seated
+    // through the sweep, including the shorter clock and weather receivers.
+    disc(m,.69,1.04,.33,.18,steel,20);
+    disc(m,.99,1.29,.2,.24,titanium,20);
+    disc(m,1.27,1.47,.18,.115,charcoal,20);
+    ring(m,.244,.026,1.24,24,amber,.25);
+    for(let i=0;i<6;i++){
+      const a=i*TAU/6;
+      tube(m,radial(a,.51,.69),radial(a,.2,1.18),.045,.036,titanium);
+      tube(m,radial(a,.51,.69),radial(a,.39,.88),.058,.049,charcoal);
+    }
     return m;
   }
   function courierRack(){
