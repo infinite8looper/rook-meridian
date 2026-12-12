@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+for(const [promise,choice] of [['warn','copy'],['roll','lend']]){
+ test('The inspection slip remembers the '+promise+' witness and the '+choice+' decision without giving away the back',()=>{
+  const {run}=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');
+  Object.assign(p,{chapter:7,system:'Chugoku',port:'Kyoto Base',yardPromise:'${promise}',brassSpireSurvey:true,credits:110000,
+   mission:{source:'story',index:7,step:5,n:0,system:'Chugoku',yardRevision:2,spireSettlement:true,balancePaid:10000,legacyReward:11600,
+    yardPatients:[{name:'Masu',state:'lost'},{name:'Iri',state:'aboard'}]}});
+  spawnLocal();stationPage('concourse');counter.heading=1.72;counter.spin=true;
+  const tag=()=>p.notebook[JSON.stringify(['artifact','heron-slip'])],go=k=>doAction('yard:'+k);
+  stationPage('yard');go('tag');`);
+  assert.ok(run('!tag()&&!p.heronTagRead'));
+  run("for(let i=0;i<5;i++)go('next')");
+  assert.ok(run("validNotebookEntry(tag())&&ui.innerHTML.includes('Read the back')&&!p.heronSignerKnown"));
+  assert.doesNotMatch(run('notebookNote(tag())'),/A47|apprentice|scaffold/);
+  run("go('tag');startPilot('classic');stationPage('yard')");
+  assert.ok(run("counter.heading>3&&ui.innerHTML.includes('05:48')&&p.heronTagRead&&!p.heronSignerKnown"));
+  assert.match(run('notebookNote(tag())'),/18.6 kilos.*A47/);
+  run("go('tag');go('next')");
+  assert.ok(run("counter.heading>3&&ui.innerHTML.includes('A47')"));
+  run("go('next');go('tag')");
+  assert.ok(run("p.heronSignerKnown&&counter.spin&&!p.mission.inspectionBack"));
+  assert.match(run('notebookNote(tag())'),promise==='roll'?/apprentice/:/scaffold/);
+  run(`go('next');go('next');go('next');go('${choice}');go('next');go('next');startPilot('classic')`);
+  assert.ok(run(`p.credits===111600&&p.chapter===8&&p.yardRescued.join()==='Iri'&&p.yardSlip==='${choice}'&&yardVisitKeys().includes('homeIri')`));
+  assert.match(run('notebookNote(tag())'),choice==='copy'?/name stayed here/:/Hasumi has the original/);
+ });
+}
+test('Both witnesses leave distinct ink on the same two-sided scale ticket',()=>{
+ const {run}=game();
+ run('const a=Landmarks.heronSlip(false),b=Landmarks.heronSlip(true)');
+ assert.ok(run('a!==b&&a===Landmarks.heronSlip(false)&&a.p.length!==b.p.length'));
+ assert.ok(run('[a,b].every(m=>m.p.every(Number.isFinite)&&m.n.every(Number.isFinite)&&m.p.length===m.c.length&&m.e.length*3===m.p.length&&m.p.some((v,i)=>i%3===2&&v<-.04)&&m.p.some((v,i)=>i%3===2&&v>.04))'));
+});

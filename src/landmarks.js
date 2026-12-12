@@ -3633,6 +3633,76 @@
   }
   // Quiet Landing. The outer edge, brass eye and its bore share one set of
   // rays so the opening stays clear on both faces, even in the Canvas view.
+  function inspectionType(m,rand,ink){
+    // Coordinates read from left to right on each side of the paper.
+    const print=(x,y,w,h,c=ink,s=1,z=.031)=>{
+      const a=-s*x,b=s*z;
+      quad(m,[a-w/2,y-h/2,b],[a+w/2,y-h/2,b],[a+w/2,y+h/2,b],[a-w/2,y+h/2,b],c,.15,[0,0,0]);
+    };
+    const glyph={
+      O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17],D:[30,17,17,17,17,17,30],
+      A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],T:[31,4,4,4,4,4,4],
+      0:[14,17,19,21,25,17,14],6:[14,16,16,30,17,17,14],1:[4,12,4,4,4,4,14],
+      4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],7:[31,1,2,4,8,8,8],
+      8:[14,17,17,14,17,17,14],G:[14,17,16,23,17,17,14],K:[17,18,20,24,20,18,17],
+      L:[16,16,16,16,16,16,31],Q:[14,17,17,17,21,18,13],'.':[0,0,0,0,0,6,6],
+      2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0]
+    };
+    const stamp=(word,x,y,k,c,face=1)=>{
+      for(const [i,ch] of [...word].entries()){
+        const drift=(rand()-.5)*k*.32;
+        for(const [r,bits] of glyph[ch].entries())for(let j=0;j<5;j++)
+          if(bits&(16>>j))print(x+(6*i+j)*k,y-r*k+drift,k*.99,k*1.02,shade(c,.87+.24*rand()),face,.041);
+      }
+    };
+    return {print,stamp};
+  }
+  function heronSlip(roll){
+    const m=mesh(),ink='#1a3344',red='#a53524',rand=grow(548);
+    const {print,stamp}=inspectionType(m,rand,ink);
+    // Three leaves still crimped along one edge. The copy was torn out
+    // against the serrated bar of a freight scale in the bridge office.
+    const leaf=(z,dx,dy,paper)=>{
+      const edge=[[-2.14,-1.06],[1.85,-1.06],[2.1,-.81],[2.1,1.04]];
+      for(let j=0;j<69;j++)edge.push([2.04-.061*j,1.04+(j%2?.043:0)+rand()*.018]);
+      edge.push([-2.14,1.045]);
+      const rim=t=>edge.map(([x,y])=>[x+dx,y+dy,z+t]);
+      const a=rim(-.008),b=rim(.008);
+      join(m,a,b,shade(paper,.6));
+      for(const face of [a,b])for(let i=0;i<face.length;i++)
+        tri(m,[0,0,face[0][2]],face[i],face[(i+1)%face.length],paper,.14,[0,0,z]);
+    };
+    leaf(-.018,.05,.027,'#b0c4bc');leaf(0,-.034,-.025,'#345475');leaf(.018,0,0,'#efd8ab');
+    for(const side of [-1,1]){
+      for(let i=0;i<21;i++)print(-side*1.81,-.97+i*.095,.015,.054,'#826c50',side);
+      for(let j=0;j<58;j++)print((rand()-.5)*3.5,(rand()-.5)*1.85,.007+rand()*.024,.009,side>0?'#bc9e71':'#92aaa0',side,.029);
+    }
+    for(const y of [-.64,.64]){
+      const staple=[[-1.97,y-.13,.046],[-1.97,y+.13,.046],[-1.97,y+.13,-.05],[-1.97,y+.025,-.05]];
+      for(let i=1;i<staple.length;i++)tube(m,staple[i-1],staple[i],.022,.022,steel,8);
+      tube(m,staple[0],[-1.97,y-.13,-.05],.022,.022,steel,8);
+      tube(m,[-1.97,y-.13,-.05],[-1.97,y-.019,-.05],.022,.022,titanium,8);
+    }
+    print(.13,.72,3.61,.42,ink);
+    stamp('QL',-1.52,.87,.047,'#e8d4a8');
+    for(let i=0;i<38;i++)print(-.67+i*.065,.72,.015+.035*rand(),.28,'#e5cc98',1,.04);
+    const triangle=[[-1.52,-.53,.047],[-.98,.33,.047],[-.44,-.53,.047]];
+    for(let i=0;i<3;i++)tube(m,triangle[i],triangle[(i+1)%3],.039,.039,red,8);
+    print(-.98,-.23,.18,.18,red);
+    for(const y of [.23,.04,-.15,-.54])print(.82,y,2.07,.013,'#937b5a');
+    for(let i=0;i<22;i++)print(-1.54+i*.148,-.81,.073,.076,ink);
+    const hand=roll?[[0,0],[.19,.59],[.31,.03],[.09,.2],[.55,.23],[.49,.06],[.78,.61],[.57,.28],[.93,.5],[.56,.27],[.88,.04],[1.02,.19]]:
+      [[0,0],[.16,.54],[.21,.23],[.48,.56],[.35,.01],[.68,.33],[.53,.09],[.75,.04],[.85,.42],[.67,.43],[1.12,.48],[.94,.43],[.84,-.03],[1.18,.21]];
+    for(let i=1;i<hand.length;i++){
+      const point=([x,y])=>[.01-x*1.47,y-.47,.05];
+      tube(m,point(hand[i-1]),point(hand[i]),.018,.014,'#213667',6);
+    }
+    for(const y of [.84,.27,-.3,-.87])print(-.11,y,3.43,.015,ink,-1);
+    for(const y of [.55,-.02,-.59])for(let j=0;j<4;j++)print(-1.63+j*.105,y,.051,.21,red,-1);
+    stamp('18.6',-.93,.73,.054,ink,-1);stamp('KG',.75,.73,.054,ink,-1);
+    stamp('05:48',-.93,.16,.054,ink,-1);stamp('A47',-.93,-.41,.054,red,-1);
+    return m;
+  }
   function nightGatePass(){
     const m=mesh(),rand=grow(612),ink='#223736',rust='#9e3926',jade='#15544e',stock='#e0c496';
     const outline=[];
@@ -3667,24 +3737,7 @@
       band(at(.16,.05),at(.117,.055),'#e7b461');
       band(at(.117,.055),at(.097,.041),'#ffdd98');
     }
-    // Coordinates read from left to right on each side of the badge.
-    const print=(x,y,w,h,c=ink,s=1,z=.031)=>{
-      const a=-s*x,b=s*z;
-      quad(m,[a-w/2,y-h/2,b],[a+w/2,y-h/2,b],[a+w/2,y+h/2,b],[a-w/2,y+h/2,b],c,.15,[0,0,0]);
-    };
-    const glyph={
-      O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17],D:[30,17,17,17,17,17,30],
-      A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],T:[31,4,4,4,4,4,4],
-      0:[14,17,19,21,25,17,14],6:[14,16,16,30,17,17,14],1:[4,12,4,4,4,4,14],
-      2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0]
-    };
-    const stamp=(word,x,y,k,c)=>{
-      for(const [i,ch] of [...word].entries()){
-        const drift=(rand()-.5)*k*.32;
-        for(const [r,bits] of glyph[ch].entries())for(let j=0;j<5;j++)
-          if(bits&(16>>j))print(x+(6*i+j)*k,y-r*k+drift,k*.99,k*1.02,shade(c,.87+.24*rand()),1,.041);
-      }
-    };
+    const {print,stamp}=inspectionType(m,rand,ink);
     print(.31,.94,3.52,.45,jade);
     for(let i=0;i<26;i++)print(-1.29+.054*i,.94,.031,.21,'#acc3a1',1,.038);
     for(const x of [.87,1.48])print(x,.94,.51,.13,'#ffce83',1,.038);
@@ -8555,6 +8608,7 @@
   globalThis.Landmarks=Object.freeze({
     payTokens:()=>cache.payTokens??=payTokens(),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
+    heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),

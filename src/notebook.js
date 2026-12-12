@@ -246,6 +246,12 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='heron-slip'){
+  const signer=!p.heronSignerKnown?'Sumi saw a triangle under the lid. I’d have missed it.':p.yardPromise==='roll'?'The apprentice from Onda’s roll left his initials.':'A woman on the scaffold signed it after she saw our lamps.';
+  const back=p.heronTagRead?' 18.6 kilos at 05:48, out of A47. A whole ship full of furniture and the one thing I needed fit under a lid.':'';
+  const sent=p.yardSlip==='copy'?' Kade rubbed the code onto a scrap. The name stayed here.':p.yardSlip==='lend'?' Hasumi has the original now. I hope he knows what that signature cost.':'';
+  return signer+back+sent;
+ }
  if(e.id==='onda-pass'){
   const marks=p.ondaMarks?' Five pencil strokes together on the back and a sixth off by itself. I keep wondering who made them wait.':'';
   const reply=p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
@@ -532,11 +538,12 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
+ if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
  const paper=e.id==='voss-docket';
  Object.assign(counter,{heading:paper?(p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
 }
@@ -559,6 +566,7 @@ function isLanternNotebookEntry(e){
 }
 function notebookModel(e,r){
  if(e.id==='onda-pass')return {key:'onda-pass',mesh:Landmarks.nightGatePass(),mode:36,desk:true,size:1,position:[0,0,0]};
+ if(e.id==='heron-slip')return {key:'heron-slip-'+p.yardPromise,mesh:Landmarks.heronSlip(p.yardPromise==='roll'),mode:36,desk:true,size:1,position:[0,0,0]};
  if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};
  if(e.id==='voss-docket'){
   const tally=p.docketCustody==='tally';

@@ -196,6 +196,11 @@ function yardLines(room){
  return [...(p.mission?.spireRecalled||[]),'academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
 }
 const nightGatePass={type:'artifact',id:'onda-pass',name:'Onda’s night gate pass'};
+const heronTag={type:'artifact',id:'heron-slip',name:'Glass Heron inspection slip'};
+function heronTagFace(back){
+ if(back)return ['18.6 kg · 05:48 · outbound A47','Check the signature'];
+ return [p.yardPromise==='roll'?'Quiet Landing · initials in blue':'Quiet Landing · countersigned','Read the back'];
+}
 const gatePassFace=back=>back?['Six pencil marks · the last one apart','Read the clock stamp']:['Quiet Landing · last exit 06:12','Turn the pass over'];
 function showYardRoom(){
  const room=yardRoom();if(!room)return;
@@ -205,6 +210,15 @@ function showYardRoom(){
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
  if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
+ if(key==='rememberRoll'||key==='rememberWarn')p.heronSignerKnown=true;
+ if(room==='hold'&&(key==='slip'||key==='record')){
+  const back=p.mission.inspectionBack??(key==='record'),[label,turn]=heronTagFace(back);
+  if(back)p.heronTagRead=true;
+  recordObservation('artifact',heronTag.id,heronTag.name,'Sumi Hara · Glass Heron cargo hold');
+  showPortDialogue('yard',d,yardTalk[key],act(turn,'tag')+actions,0,undefined,
+    {entry:heronTag,label,heading:back?Math.PI+.08:.08});
+  return;
+ }
  if(room==='hold'&&chartedBrassSpire())actions+=button('Look out over the freight quay','dock:spireWindow-quay','act');
  if(key==='fired'){
   const [label,turn]=gatePassFace(p.yardPassBack);
@@ -218,6 +232,16 @@ function showYardRoom(){
 function yardRoomAction(action){
  const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;
  const m=p.mission,keys=yardLines(room),i=m?.yardLine??p.yardBookmark??0,key=keys[i];
+ if(room==='hold'&&(key==='slip'||key==='record')){
+  if(action==='tag'){
+   m.inspectionBack=!(m.inspectionBack??(key==='record'));
+   if(m.inspectionBack)p.heronTagRead=true;
+   const [label,turn]=heronTagFace(m.inspectionBack);
+   turnFieldObject(m.inspectionBack,label,'yard:tag',turn);
+   save();return;
+  }
+  if(action==='next'){delete m.inspectionBack;if(key==='record')releaseDocket()}
+ }
  if(key==='fired'&&action==='turn'){
   p.yardPassBack=!p.yardPassBack;
   if(p.yardPassBack)p.ondaMarks=true;
