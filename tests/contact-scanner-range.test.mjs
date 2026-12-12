@@ -83,3 +83,16 @@ test('a launch target is checked at the chart and again when leaving the hangar'
   const lost=p.launchTarget==null&&focusId!==visitor.id;`);
  assert.ok(run('rejected&&lost'));
 });
+
+test('Hearth range and contact order refer to the landing ring even over a giant planet',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.port=null;spawnLocal();enterFlight();
+  const earth=laneRoutePort('Manhattan'),ring=contactFix(earth);
+  flight.pos=V.add(ring,[0,500,0]);navChoice=earth.id;focusId=earth.id;
+  const farther=add('station','Outer landing office',V.add(flight.pos,[0,850,0]),{r:40});
+  const contacts=bandContacts('Solars'),label=displayDistance(500),center=displayDistance(dist(earth.pos,flight.pos));
+  const info=contactSummary(earth);contactBand='Solars';contactsPage();const list=ui.innerHTML;
+  paintTargetStatus=()=>{};targetStatusPage();`);
+ assert.ok(run('center!==label&&contacts.includes(earth)&&contacts.indexOf(earth)<contacts.indexOf(farther)'));
+ assert.ok(run("info.includes(label)&&!info.includes(center)&&list.includes(label)&&ui.innerHTML.includes(label)"));
+});

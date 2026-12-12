@@ -69,7 +69,7 @@ function bandContacts(band){
   if(band==='Solars')return ['installation','station','planet','gate','hole','lane'].includes(contactKind(e));
   if(band==='Loot')return e.kind==='salvage'||e.kind==='wreck'&&!e.salvaged;
   return true;
- }).sort((a,b)=>Number(missionMarked(b))-Number(missionMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
+ }).sort((a,b)=>Number(missionMarked(b))-Number(missionMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(contactFix(a),flight.pos)-dist(contactFix(b),flight.pos));
 }
 function selectContact(id){
  const e=getE(+id);if(!e||!sensorVisible(e))return;
@@ -81,7 +81,7 @@ function selectContact(id){
 function contactSummary(e){
  const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
  const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+' from your ship.</p>'+affiliation+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&!e.companyPlatform&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -89,7 +89,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.ringBattery?.origin||c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(contactFix(c),flight.pos))+contactDesignation(c)+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -180,7 +180,7 @@ function targetStatusPage(){
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
  const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity==null?'Mounted':m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
- const readings=[['Range',displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))],['Contact',contactDisposition(e)]];
+ const readings=[['Range',displayDistance(dist(contactFix(e),flight.pos))],['Contact',contactDisposition(e)]];
  const affiliation=report?.faction||(e.kind==='station'||e.kind==='planet'?e.owner:null);
  if(affiliation)readings.push(['Faction',affiliation]);
  if(report&&e.maxHealth!=null)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)]);
@@ -297,7 +297,7 @@ function updateLiveReturns(host){
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
-  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e)+tow;
+  const reading=displayDistance(dist(contactFix(e),flight.pos))+contactDesignation(e)+tow;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();
