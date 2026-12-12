@@ -1214,6 +1214,7 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(action==='evac:near')st.checkedNear=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
     if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
   }
@@ -1266,6 +1267,30 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['ridge-stores']&&s.mode==='station'&&s.p.ridge?.room==='offer'){
+    const {line,deferred}=s.p.ridge,refit=opt['ridge-stores']==='refit';
+    const press=a=>deskControl(ctx,s,a,'Ridge');
+    if(s.dom.tab==='evac'&&['benchTape','benchPhoto'].includes(line)){
+      if(opt['ridge-stores']==='inspect'&&!st.checkedNear)return press('evac:near')
+      return press(line==='benchTape'?'evac:echo':'evac:lamp');
+    }
+    if(s.dom.tab==='evac')return press(line==='hull'?(refit&&!deferred?'evac:later':'evac:sign'):'evac:next');
+    if(refit&&line==='secondLook'&&deferred){
+      if(s.dom.tab==='ships'||s.dom.tab==='concourse'&&!st.ridgeServiced)return press('service');
+      if(s.dom.tab==='outfit'){
+        const active=a=>s.buttons.some(b=>b.action===a&&!b.disabled);
+        for(const k of ['repair','bats','bots'])if(active('supply:'+k))return press('supply:'+k);
+        // A basic decoy pack has no magazine-full flag. Buy two packs for the sortie.
+        if(s.p.missiles<12&&active('supply:missiles'))return press('supply:missiles');
+        if(s.p.ridge.cm<12&&active('supply:cm'))return press('supply:cm');
+        const worn=s.buttons.find(b=>!b.disabled&&/^(repairgun:|repairlauncher:|thruster:repair\/)/.test(b.action));
+        if(worn)return press(worn.action);
+        st.ridgeServiced=true;
+        return press('dock:concourse');
+      }
+    }
+    return press('dock:evac');
+  }
   if(opt['folio-bench']&&s.mode==='station'&&s.p.bench?.room){
     const key=s.p.bench.line,trace=key==='leaf'&&opt['trace-glider']&&!s.p.bench.leaf;
     const action=trace?'trace':key==='choose'?opt['folio-bench']:key==='sound'?'sound':'next';

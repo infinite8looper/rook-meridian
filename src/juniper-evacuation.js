@@ -152,6 +152,21 @@ function evacuationLines(room){
  return [...(p.mission.evacRecalled||[]),'deckSeat','board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
+// Registration marks on the 800 x 450 Folio plate. Keep the tap targets and
+// the moving traces on the same stars, even when a narrow view crops the plate.
+const folioMarks=[
+ ['near',351,234,'Round seal','First note'],
+ ['lamp',394,158,'Square corner','Reference lamp'],
+ ['echo',462,199,'Turned corner','Second note']
+];
+function folioReader(tape){
+ const pins=folioMarks.map(([id,x,y,shape,note])=>
+  `<span style="left:${x/8}%;top:${y/4.5}%">${button('','evac:'+id,'folio-pin '+id,tape?note:shape)}</span>`).join('');
+ const mode=tape?'tape':'print',still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const hint=!tape?'Touch the square corner on the glass.':still?'Touch the light with the double rim.':'Touch the light that answers the first pulse.';
+ return `<div class="folio-scope ${mode}"><div>${pins}</div></div>
+  <span class="folio-hint" role="status">${hint}</span>`+button('Ask Senet to guide me','evac:next','act');
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  const keys=evacuationLines(room),key=evacuationLine(room);
@@ -164,10 +179,12 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
- const labels={benchTape:'Follow the ward signal',benchPhoto:'Align the field print',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
+ const labels={walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
+ if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
@@ -198,6 +215,7 @@ function lightFolioNetwork(camera){
    if(plate.width!==Math.round(w*dpr)||plate.height!==Math.round(h*dpr)){plate.width=Math.round(w*dpr);plate.height=Math.round(h*dpr)}
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.translate((w-800*scale)/2,(h-450*scale)/2);ctx.scale(scale,scale);
    const locked=lastPortTab==='evac'&&['pin','bearing','walk'].includes(evacuationLine('offer'));
+   const fix=locked&&folioMarks.find(([id])=>id===p.folioFix);
    for(const [i,[a,b,c]] of arcs.entries()){
     const u=(t*.42+i*.33)%1,v=1-u,x=v*v*a[0]+2*u*v*b[0]+u*u*c[0],y=v*v*a[1]+2*u*v*b[1]+u*u*c[1];
     ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...b,...c);
@@ -206,6 +224,13 @@ function lightFolioNetwork(camera){
     ctx.fillStyle=g;ctx.fillRect(x-4.5,y-4.5,9,9);
    }
    if(locked){
+    if(fix){
+     const [,sx,sy]=fix;
+     ctx.strokeStyle='#ffd49fad';ctx.lineWidth=.9;
+     ctx.beginPath();ctx.moveTo(393,309);ctx.quadraticCurveTo(sx,sy+30,sx,sy);
+     ctx.quadraticCurveTo(sx+28,sy-42,506,118);ctx.stroke();
+     ctx.beginPath();ctx.arc(sx,sy,6,0,Math.PI*2);ctx.stroke();
+    }
     const [x,y]=arcs[3][2];ctx.strokeStyle='#ffd49f';ctx.lineWidth=.8;
     ctx.beginPath();ctx.arc(x,y,3.5+(still?0:Math.sin(t*2)*.6),0,Math.PI*2);ctx.stroke();
    }
@@ -217,6 +242,17 @@ function lightFolioNetwork(camera){
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
+ if(room==='offer'&&['benchTape','benchPhoto'].includes(key)){
+  const tape=key==='benchTape';
+  if(action!=='next'&&!folioMarks.some(([id])=>id===action))return;
+  if(action!=='next'&&action!==(tape?'echo':'lamp')){
+   const hint=ui.querySelector('.folio-hint');
+   if(hint)hint.textContent=tape?'The answering light is on the right.':'Find the four straight edges above the cell.';
+   sound('scan');return;
+  }
+  p.folioFix=action==='next'?'guided':action;
+  action='next';
+ }
  if(key==='hull'){
   if(action==='sign')startMission('story',12,{signed:true});
   if(action==='later'){

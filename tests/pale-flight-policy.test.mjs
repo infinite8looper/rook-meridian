@@ -845,3 +845,13 @@ test('the Juniper reader takes either source, then sounds the score',async()=>{
   assert.deepEqual(actions,['dock:lair','lair:'+source,'lair:sound']);
  }
 });
+
+test('the stores pilot leaves enough cash for repairs even when the decoy counter has no limit',async()=>{
+ const {ctx,actions}=controls('ridge-stores');ctx.opt['ridge-stores']='refit';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Stores',tab:'outfit'},
+  p:{ridge:{room:'offer',line:'secondLook',cm:6,deferred:true},missiles:12},
+  buttons:['supply:missiles','supply:cm','dock:concourse','dock:evac','service'].map(action=>({action,hit:true,label:action}))};
+ const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
+ await press();s.p.ridge.cm=12;await press();s.dom.tab='concourse';await press();
+ assert.deepEqual(actions,['supply:cm','dock:concourse','dock:evac']);
+});

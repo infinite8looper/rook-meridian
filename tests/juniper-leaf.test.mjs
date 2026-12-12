@@ -44,3 +44,18 @@ test('the older route without the ridge call still goes straight to unloading',(
  run("lairAction('next');lairAction('next');lairAction('next')");
  assert.ok(run("!p.juniperLeaf&&lairLine('pad')==='unload'"));
 });
+
+for(const [reading,answer] of [['tape','echo'],['print','lamp'],['print','next']]){
+ test('the '+reading+' reading holds for a correct alignment or Senet’s help · '+answer,()=>{
+  const run=game(true);
+  run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+   p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',folioAwake:true,lairReading:'${reading}',juniperSurvey:1});
+   spawnLocal();stationPage('evac');evacuationAction('next');const key=evacuationLine('offer');`);
+  assert.ok(run("ui.innerHTML.includes('evac:echo')&&ui.innerHTML.includes('evac:lamp')&&ui.innerHTML.includes('evac:near')"));
+  run("evacuationAction('near');evacuationAction('sign');save();startPilot('classic');stationPage('evac')");
+  assert.ok(run("!p.folioFix&&!p.mission&&evacuationLine('offer')===key"));
+  run(`evacuationAction('${answer}');evacuationAction('near');save();startPilot('classic');stationPage('evac')`);
+  assert.equal(run('p.folioFix'),answer==='next'?'guided':answer);
+  assert.equal(run("evacuationLine('offer')"),'pin');
+ });
+}
