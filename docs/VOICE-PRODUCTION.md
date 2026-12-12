@@ -279,3 +279,7 @@ Run the following in the offline Qwen recording environment with the Base model 
 python scripts/render-sphere-film-sound.py --record --takes voice-production/sphere-gate-film
 node --test tests/sphere-film-sound.test.mjs tests/audio.test.mjs
 ```
+
+### The pump register
+
+Two Qwen3 takes use the synthetic Voss reference in `docs/voice-auditions/supporting-cast`. Search the cast review for “first number on the pay sheet” (9.20 s) and “brass in the cash drawer” (8.16 s). The first plays when the courier tracker connects to the earlier night shift. The second belongs only to the court decision with Voss’s evidence. Both use seed offset zero. To audition a replacement for either, run the recorder with `--speaker Voss --scene board-prisoner --references docs/voice-auditions/supporting-cast`, a fresh output directory and `--line` followed by the exact caption in `arrestTalk`. Compare it with the existing clip before installing.

@@ -515,7 +515,7 @@ async function main() {
     if(opt.payroll&&(!['court','company'].includes(opt.payroll)||pilot.chapter!==5||pilot.rank!==10||
        !pilot.pumpReceipt?.filed||!pilot.pumpReceipt.heard||
        (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='boardPrisoner'||pilot.mission.def.steps[0].variant!==2||
-          pilot.mission.def.issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
+          pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
       throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
     if(opt['low-water']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||
       (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='freightRecovery'||pilot.mission.def.steps[0].variant!==2||

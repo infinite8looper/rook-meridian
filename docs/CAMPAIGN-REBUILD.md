@@ -938,6 +938,23 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who sent a crate of rations to the baker finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
 
+#### The missing pay sheet
+
+Load the pilot who filed the night shift recording. The next board offers **Bring them back**. In Equipment, use the two spare guns in the inventory. Fit a Yellowjacket, repair the hull, refill shields and stock the new magazine. The departure pilot in the measured run spent 4,845 credits across equipment, consumables and repairs. The flight used one disruptor round.
+
+Plot the custody course from Nav. In Ironmere, read the tracker, hear Voss, then follow the last fix. The courier can still escape. Hailing within 700 m during a drive interruption secures the original sheet. Breaking up the ship leaves a live capsule to rescue but destroys the evidence. Bring the passenger home. On the return, watch for two more contacts near the receiving lock.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/pump/checkpoints/shift-filed.json" --payroll court \
+  --checkpoint-every-step --max-minutes 15 --out "$REVIEW/hearing"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/hearing/checkpoints/custody-desk.json" --payroll company \
+  --max-minutes 2 --out "$REVIEW/company"
+```
+
+Compare the two signed saves. Look for a single 8,150-credit payment in each. In the court branch, look in the notebook under Artifacts for the ring and play Voss’s last recorded call. Check the Cobalt Crossing station entry for the statement in each branch. See the [prop study](SCENE-DETAIL.md#the-night-shift-exhibit) for the modeling process.
+
 #### Earning the next dispatch
 
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
