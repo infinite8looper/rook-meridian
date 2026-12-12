@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · Tumbler returns
+
+**Guide.** Follow PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the decisions below. Keep the stories original. Check the human pilot scene with Jeremy before extending its treatment. Keep private footage under dist/review. A default build can erase it, so build with an explicit separate output.
+
+**Pilot at the rank threshold.** Use chapter 8 and the normal classic pilot at `dist/review/dec12-pale235/checkpoints/coast-paid.json`. The Understudy took 177 seconds in combat against successive flights. The recorded pilot dipped to 58 hull, exhausted the missiles and survived to payment. 107,945 credits and 125,349 net worth cleared the 123,130 threshold. The company played the first act over ship radio. The alternative `coast-return.json` landed at Azure Coast to see the letter and restock. For the direct run use `--slate-arrival` from payment. Kade’s invitation initially gave a 104 km cruise to the port relay. 67f06dd1 plots from the actual position and replots on launch. The engine test covers a local course using the same relay and a station detour. Compare 237 before and 238 after. Confirm the sender on the concourse and take `slate-arrival.json` to the noodle counter with `--night-watch warn --reoffer` and separately `--night-watch roll`. Refit before the outbound flight.
+
+**How the pilot got here.** 231 flew Tumbler from 228’s coast-return. 141 seconds fighting, five kills, all three relief pilots home, 7,200 credits paid. 232 went home from that payment and filed their message. 233 sold the cargo, repaired the hull and refilled the depleted stores, cleared the 10,000 credit local platform and returned 3,207 short of dispatch. 235 flew The Understudy from 233’s return. No forced rank. Restoring the post-payment pilot can lead to a different route from returning directly to the bar.
+
+**Letters and the globe.** ba56ec37 retains the earlier patrol letters. 1d5ec285 fixes the bar quotes, notebook light and patrol resupply. 3579e36b opens the most recently filed note even if an older letter was collected last. 234 and 236 compare the same earned visit after texture loading. 520 focused tests passed on 1d5ec285. Chrome runs were muted, with Metal. Private `dist/review/dec12-lantern/review.html#frame-358` begins the patrol, frames 364 and 365 compare the light. All 367 image links resolved. These are development comparisons, separate from public captures.
+
 ## December 12 · The shallow crossing
 
 **Direction.** Keep following PLAYER-BRIEF.md and the current chapter in CAMPAIGN-REBUILD.md. Use earlier games as benchmarks for narrative depth, pacing, relationships and the range of activities. Build each situation around Rook’s own history, characters and choices. The later Galaxy on Fire 2 design exploration stays separate until the campaign flows as a whole. Keep character work confined to Senet pending visual review. Build to an isolated output directory. Preserve the local private review gallery and unrelated working tree changes.

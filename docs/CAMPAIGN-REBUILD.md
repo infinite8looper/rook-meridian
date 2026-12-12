@@ -1138,6 +1138,10 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 * At Dispatch use the corrected depths, reading west at departure and east one row later. Try each kind of grounding, then check the right sailing. Neri offers a drawing. Both decisions pay 7,200 credits once. At Slate Landing, check the sender and file the letter. Read it again under Azure Coast in the notebook.
 * On the station terminal try `--coast-contract 'relay 7'` from `ferry-filed.json`, using a distinct review directory and the same chapter option. The argument is a visible part of a local platform or combat patrol posting. Pick a current title if the board differs. The pilot uses Plot intercept and requests a berth from the local chart after payment. Continue from `coast-return.json` to choose another job. Verify that the displayed amount still needed for the next dispatch accounts for supplies spent in flight.
 
+* Use `--coast-mail` from a patrol’s `coast-paid.json` or `coast-return.json`. File a letter in the issuing bar, open Azure Coast in the notebook and compare the words. A platform fee alone does not generate a crew letter. Continue from `coast-filed.json`.
+* From a rank 14 payment use `--slate-arrival`. Follow Kade’s call from space, or start from the port after a refit. Check the first lane against the pilot’s actual location. At Slate Landing collect any school ferry mail. Preserve `slate-concourse.json` before filing.
+* Branch from `slate-arrival.json` using `--night-watch warn --reoffer` and `--night-watch roll` in separate directories. Compare what Onda knows on the return visit. Keep `night-signed.json` for departure.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |
