@@ -873,3 +873,26 @@ test('the evacuation pilot uses the physical latch before looking at the registe
  }
  assert.deepEqual(actions,['evac:secure','evac:next']);
 });
+
+test('Quill gets the bay first, then the pilot requests clearance at Night Ferry',async()=>{
+ const {ctx,actions}=controls('lighter-escort');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{lift:{phase:'start'}},m:{kind:'expedition'},f:{focus:16,objective:16},buttons:[{dmode:'wing',disabled:true}],
+  contacts:[{id:16,name:'Quill',kind:'traffic',r:19,d:590}]};
+ await flightPolicy(ctx,s);
+ s.buttons[0].disabled=false;s.contacts[0].d=285;s.p.lift.phase='run';ctx.state.lastNav=0;
+ await flightPolicy(ctx,s);
+ s.p.lift.arrival=true;ctx.state.lastNav=0;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','F4']);
+ s.p.lift.docked=true;s.p.lift.phase='berth';s.contacts=[{id:20,name:'Night Ferry',kind:'station',r:230,d:500}];
+ s.f.focus=s.f.objective=20;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','F4','F3']);
+});
+
+test('Alpha leaves the surviving patrol when the home gate opens',async()=>{
+ const {ctx,actions}=controls('home-gate');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{sortie:{phase:'guard'}},m:{kind:'expedition'},f:{focus:21,objective:21},buttons:[],
+  contacts:[{id:17,hostile:true,mission:true,d:173},{id:21,name:'Home gate',kind:'gate',r:258,d:1800}]};
+ await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+ s.p.sortie.phase='open';
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F3']);
+});

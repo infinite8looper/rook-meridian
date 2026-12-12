@@ -94,6 +94,25 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['home-gate']){
+    await replenishEscort(ctx,s);
+    const a=s.p.sortie;
+    if(!a||a.phase==='guard'&&!a.marked)return input.hold([],f.keys);
+    if(a.phase==='guard'){
+      const guards=s.contacts.filter(c=>c.hostile&&c.mission);
+      if(guards.some(c=>c.id===f.objective))return fight(ctx,s,guards);
+      return input.hold([],f.keys);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for Alpha');
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['lighter-escort']){
+    await replenishEscort(ctx,s);
+    const a=s.p.lift;
+    if(!a||a.arrival&&!a.docked)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['juniper-recovery']||ctx.opt['ridge-defense']){
     const a=ctx.opt['ridge-defense']?s.p.defense:s.p.juniper;
     await replenishEscort(ctx,s);
@@ -935,7 +954,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1042,6 +1061,7 @@ async function navigate(ctx, s) {
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  if(ctx.opt['lighter-escort']&&contact.kind==='station'&&s.p.lift.phase==='berth')desired='dock';
   if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   if(ctx.opt['cedar-west']){
     if(s.p.west.phase==='rendezvous')desired='goto';
@@ -1267,6 +1287,12 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['four-flights']&&s.mode==='station'&&s.p.flightDeck)
+    return deskControl(ctx,s,s.dom.tab==='evac'?'evac:next':'dock:evac','Four flights');
+  if(opt['home-gate']&&s.mode==='station'&&s.m?.step===5)
+    return deskControl(ctx,s,'launch','Alpha');
+  if(opt['lighter-escort']&&s.mode==='station'&&s.m?.step===3)
+    return deskControl(ctx,s,'launch','Lighter');
   if(opt['last-lighter']&&s.mode==='station'&&s.p.ridge?.room==='pad')
     return deskControl(ctx,s,s.dom.tab!=='evac'?'dock:evac':s.p.ridge.line==='confirm'?'evac:secure':'evac:next','Lighter');
   if(opt['ridge-defense']&&s.mode==='station'&&s.m?.step===1)

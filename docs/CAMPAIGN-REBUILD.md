@@ -1449,6 +1449,9 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 13 | `folio-awake.json`, `ridge-pin.json` or `ridge-hull.json` | `--ridge-stores sign` or `--ridge-stores refit` | Sign immediately or visit the dealer and service the existing ship. Check the repair receipt, ammunition and clearance. `ridge-launch.json` is still on the runway call. Use `ridge-ready.json` for the sortie. |
 | 13 | `ridge-ready.json` or `defense-capital.json` | `--ridge-defense` | Defend the runway with Amber and Kiln. Follow the launch vessel as it appears. When recalled, disengage and return with the surviving patrols still overhead. |
 | 13 | `last-lighter.json` or `apron-confirm.json` | `--last-lighter` | Secure the core and check the boarding list. Compare the mark in Quill’s case with the page from the arrival watch. Confirm custody before the escort in `lift-ready.json`. |
+| 13 | `lift-ready.json`, `lift-relief.json` or `lift-stern.json` | `--lighter-escort` | Allow at least seven minutes. Join Quill within 300 m. Check the crossing of the relief pair and the two lights on the stern. The lighter should disappear into the bay before Rook requests clearance. |
+| 13 | `four-flights.json` or `briefing-deckWait.json` | `--four-flights` | Follow Kade from the mess to the briefing. Listen for Rook’s promise to Ward and Otto’s reason for joining. Stop back on the flight line at `gate-ready.json`. |
+| 13 | `gate-ready.json` or `sortie-approach.json` | `--home-gate` | Join Orrel en route to the gate. Follow the marked objective when the patrol appears. Cross as soon as the gate opens and check for `outside-sphere.json`. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
 
