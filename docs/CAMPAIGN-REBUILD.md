@@ -796,6 +796,28 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
   --dead-letters --max-minutes 8 --out "$REVIEW/post"
 ```
 
+#### The table at Scholar’s Reach
+
+After the posting, look under **Notebook → Installations → Greyhaven orbital sorting office** for the moving belt and Els’s answer. When Kade calls, the pilot can finish the fight and select the plotted route with N. Follow it to the university public house. Declining the unpaid job leaves Kade waiting. Revisit the bar to join the interview.
+
+Ask about the paper for Voss’s account of the fire, or about flying for the story of Senet at his licence hearing. At Golden Anchor’s mention examine the blue copy. Look for GA 4716 on the face and two visitors’ stamps on the back. Turning it is optional. The **Artifacts** entry keeps the field number and the conversation. Kade picks up the chosen subject on the way out. Check the departure against `radioPaper` or `radioPilot` in `src/quill-expedition.js`.
+
+Use a pilot who received Kade’s call after Dead letters. These runs inspect the installation, defer the interview, come back for the paper question, then reload the same decision to hear the other answer. Each completed interview leaves an independent `excavation.json` at the launch pad.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/post/checkpoints/university.json" --office-log --out "$REVIEW/office"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/post/checkpoints/university.json" --checkpoint-every-step \
+  --voss-visit later --max-minutes 12 --out "$REVIEW/pub"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/pub/checkpoints/seat-held.json" --checkpoint-every-step \
+  --voss-visit paper --max-minutes 5 --out "$REVIEW/paper"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/paper/checkpoints/docket.json" --checkpoint-every-step \
+  --voss-visit pilot --max-minutes 5 --out "$REVIEW/pilot"
+```
+
 #### The expedition
 
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
