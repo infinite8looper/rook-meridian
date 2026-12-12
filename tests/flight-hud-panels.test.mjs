@@ -48,3 +48,24 @@ test('a pilot keeps its independent panel switches on cold Continue and portable
  fresh.run("startPilot('free')");
  assert.equal(fresh.run('foldedFlightPanels()'),0);
 });
+
+test('cockpit numerals keep a registered, solid edge against bright planets even on dashed pitch marks',()=>{
+ const {run}=game();
+ run(`flight.view='cockpit';flight.pitch=0;
+ const glyphs=[],styles=[];let dashed=false;
+ const ink=new Proxy({
+  save(){styles.push(dashed)},restore(){dashed=styles.pop()},
+  setLineDash(pattern){dashed=!!pattern.length},
+  strokeText(...args){glyphs.push({edge:true,dashed,args})},
+  fillText(...args){glyphs.push({edge:false,dashed,args})}
+ },{get:(obj,k)=>obj[k]??(()=>{})});
+ drawFlightInstruments(1440,900,ink);`);
+ const glyphs=JSON.parse(run('JSON.stringify(glyphs)'));
+ assert.ok(glyphs.some(g=>g.args[0].startsWith('SPD ')));
+ assert.ok(glyphs.some(g=>g.args[0]==='-10'&&!g.edge&&g.dashed));
+ for(let i=0;i<glyphs.length;i+=2){
+  const edge=glyphs[i],letter=glyphs[i+1];
+  assert.ok(edge.edge&&!edge.dashed&&!letter.edge);
+  assert.deepEqual(edge.args,letter.args);
+ }
+});

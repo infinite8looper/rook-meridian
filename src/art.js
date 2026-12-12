@@ -144,18 +144,25 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
  g.restore()
 }
 
+// Put the edge in the same optical pass as the lettering, so interference,
+// the glass reflection and the startup raster affect both together.
+function projectedText(g,text,x,y){
+ g.save();g.setLineDash([]);g.shadowBlur=0;g.lineJoin='round';g.lineWidth=2.7;g.strokeStyle='#06151edb';
+ g.strokeText(text,x,y);g.restore();g.fillText(text,x,y);
+}
+
 function drawFlightInstruments(w,h,g=pen){
  if(lookingBack()||w<720)return;
  const f=flight,cx=w/2,lean=f.view==='cockpit'?(f.consoleLean||0):0,tapeX=cx-w*.275*lean;
  const heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*.19):76,span=Math.min(w*(.22-.075*lean),260);
- g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='10px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
+ g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(tapeX-span,top);g.lineTo(tapeX+span,top);g.stroke();
- for(let delta=-40;delta<=40;delta+=10){const value=Math.round(heading/10)*10+delta,offset=normAngle((value-heading)*Math.PI/180)*180/Math.PI;if(Math.abs(offset)>45)continue;const x=tapeX+offset/45*span;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+5);g.stroke();g.fillText(String((value+360)%360).padStart(3,'0'),x,top+18);}
- g.beginPath();g.moveTo(cx-5,top-9);g.lineTo(cx,top-3);g.lineTo(cx+5,top-9);g.stroke();g.fillText((f.view==='cockpit'?'COCKPIT':'EXTERNAL')+'  '+String(Math.round(heading)%360).padStart(3,'0')+'°',tapeX,top-20);
+ for(let delta=-40;delta<=40;delta+=10){const value=Math.round(heading/10)*10+delta,offset=normAngle((value-heading)*Math.PI/180)*180/Math.PI;if(Math.abs(offset)>45)continue;const x=tapeX+offset/45*span;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+5);g.stroke();projectedText(g,String((value+360)%360).padStart(3,'0'),x,top+18);}
+ g.beginPath();g.moveTo(cx-5,top-9);g.lineTo(cx,top-3);g.lineTo(cx+5,top-9);g.stroke();projectedText(g,(f.view==='cockpit'?'COCKPIT':'EXTERNAL')+'  '+String(Math.round(heading)%360).padStart(3,'0')+'°',tapeX,top-20);
  if(f.view==='cockpit'){
   g.save();g.translate(cx,h*.46);g.rotate(f.roll-(f.controlBank||0)*.5);const pitch=f.pitch*180/Math.PI;
-  for(let degrees=-90;degrees<=90;degrees+=10){const y=(pitch-degrees)*h/95;if(Math.abs(y)>h*.2)continue;const gap=38,width=degrees===0?90:65;g.globalAlpha=.7*(1-Math.abs(y)/(h*.3));g.setLineDash(degrees<0?[5,4]:[]);g.beginPath();g.moveTo(-width,y);g.lineTo(-gap,y);g.moveTo(gap,y);g.lineTo(width,y);g.stroke();g.fillText(String(degrees),-width-17,y+3);g.fillText(String(degrees),width+17,y+3);}
-  g.restore();g.fillText('SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);g.fillText('THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  for(let degrees=-90;degrees<=90;degrees+=10){const y=(pitch-degrees)*h/95;if(Math.abs(y)>h*.2)continue;const gap=38,width=degrees===0?90:65;g.globalAlpha=.7*(1-Math.abs(y)/(h*.3));g.setLineDash(degrees<0?[5,4]:[]);g.beginPath();g.moveTo(-width,y);g.lineTo(-gap,y);g.moveTo(gap,y);g.lineTo(width,y);g.stroke();projectedText(g,String(degrees),-width-17,y+3);projectedText(g,String(degrees),width+17,y+3);}
+  g.restore();g.font='600 12px ui-monospace,monospace';projectedText(g,'SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);projectedText(g,'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
  }
  g.restore();
 }

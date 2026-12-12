@@ -601,7 +601,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.save();g.translate(x,y);
   if(canopy){const edge=clamp((x-cx)/cx,-1,1);g.transform(1-.045*edge*edge,.048*edge,0,1,0,0);}
   g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
-  g.fillStyle=col;g.fillText(DisplayNames.text(s),0,0);g.restore();
+  g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
  const edgeContacts=[],designatedLabels=[],occupiedLabels=[];
