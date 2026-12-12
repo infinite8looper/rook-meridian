@@ -453,10 +453,16 @@ test('the outbound gate inspection holds the convoy until Marta answers the uppe
  spawnLocal();enterFlight();const s=expeditionState(),papers=s.eisenmarkInspection,gate=kesselPortal(),marta=expeditionShip('marta'),flag=expeditionShip('inspector');
  flight.pos=V.add(berthFrame(laneRoutePort('New Berlin')).exit,[0,35,50]);updateKesselFlight(1.1);
  const opening=expeditionShips().filter(e=>e.eisenmarkWatch);for(let i=0;i<50;i++){updateRadio(1);updateKesselFlight(1)}
- const lane=kesselLane();boardExpeditionLane(lane);exitExpeditionLane(lane);flight.pos=V.add(gate.pos,[0,0,6999]);updateKesselFlight(1);
+ const lane=kesselLane();boardExpeditionLane(lane);
+ flight.pos=V.add(gate.pos,[0,0,1500]);flight.throttle=.6;flight.vel=[0,0,-60];
+ exitExpeditionLane(lane);
+ const released=flight.throttle===0&&flight.vel[2]===-60;
+ flight.throttle=.18;updateKesselFlight(1);
+ const handFlown=flight.throttle===.18;flight.pos=V.add(gate.pos,[0,0,6999]);
  for(let i=0;i<18;i++){updateRadio(1);updateKesselFlight(1)}
  const waited=s.phase==='inspect'&&papers.heard.includes('halt')&&!papers.heard.includes('bluff')&&holdExpedition(gate);
  marta.pos=V.add(flight.pos,[35,0,0]);for(let i=0;i<45;i++){updateRadio(1);updateKesselFlight(1)}`);
+ assert.ok(run("released&&handFlown"));
  assert.ok(run("opening.length===23&&opening.filter(e=>e.vesselClass==='Directorate cruiser').length===14&&opening.every(e=>!e.pendingLane)"));
  assert.ok(run("flag.pos[1]-gate.pos[1]===700&&expeditionShip('lowerFlag').pos[1]-gate.pos[1]===-700"));
  assert.ok(run("waited&&papers.heard.join()==='freight,bill,papersCourse,halt,bluff,papersClear,papersAside'&&expeditionCrossing(gate)"));

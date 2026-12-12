@@ -396,7 +396,13 @@ function exitKesselLane(){
   selectExpedition();save();return true;
  }
  if(s.eisenmarkApproach){clearEisenmarkApproach(s);return true}
- if(s.eisenmarkInspection){s.eisenmarkInspection.rode=true;s.phase='inspect';selectExpedition();save();return true}
+ if(s.eisenmarkInspection){
+  // Relay 46 releases inside the inspection wall. Drop the drive here
+  // and let normal deceleration carry the ship off the lane. A pilot
+  // holding formation still follows the leader through the check.
+  if(flight.autoMode!=='formation'&&(s.eisenmarkInspection.hailed||dist(flight.pos,kesselPortal().pos)<7000))flight.throttle=0;
+  s.eisenmarkInspection.rode=true;s.phase='inspect';selectExpedition();save();return true;
+ }
  s.section++;
  if(!kesselLane()){s.section=0;s.route++;if(!kesselLane()){
   if(s.leg==='kesselPapers')kesselPhase('open');

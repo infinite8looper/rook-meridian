@@ -85,6 +85,16 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['juniper-ring']){
+    const a=s.p.kettle;
+    if(!a||a.phase==='start'||a.waiting)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['tin-kettle']){
+    const a=s.p.kettle;
+    if(!a||a.phase==='start'||a.phase==='inspect'&&a.hailed)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['eisenmark-ring']){
     if(!s.p.inbound?.deployed)return input.hold([],f.keys);
     return navigate(ctx,s);
@@ -844,7 +854,7 @@ async function navigate(ctx, s) {
   }
   let desired = 'goto';
   if(ctx.opt['cedar-feeds']&&contact.kind==='station'&&s.p.channel.phase==='berth')desired='dock';
-  if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring'])&&contact.kind==='planet')desired='dock';
+  if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
@@ -1174,7 +1184,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

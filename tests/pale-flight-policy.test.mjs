@@ -611,3 +611,21 @@ test('the Veil pilot waits for the scout, then breaks off after recall even with
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3','F3']);
 });
+
+test('Marta’s pilot waits for the manifest and yields the final berth to the convoy',async()=>{
+ const {ctx,actions}=controls('tin-kettle');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const kettle={phase:'start'},fix={name:'Eisenmark · relay 40',kind:'lane',id:21,d:1440,r:16};
+ const s={f:{objective:21,focus:21},m:{kind:'expedition'},p:{kettle},contacts:[fix],buttons:[]};
+ const fly=async phase=>{ctx.state.lastNav=0;kettle.phase=phase;await flightPolicy(ctx,s)};
+ await fly('start');assert.deepEqual(actions,[]);
+ await fly('lane');assert.deepEqual(actions,['F3']);
+ kettle.hailed=true;fix.kind='gate';await fly('inspect');
+ assert.deepEqual(actions,['F3']);
+ await fly('open');assert.deepEqual(actions,['F3','F3']);
+ ctx.opt={'juniper-ring':true};fix.kind='waypoint';
+ await fly('approach');assert.deepEqual(actions,['F3','F3','F2']);
+ fix.kind='planet';kettle.waiting=true;await fly('berth');
+ assert.deepEqual(actions,['F3','F3','F2']);
+ kettle.waiting=false;await fly('berth');assert.deepEqual(actions,['F3','F3','F2','F3']);
+});
