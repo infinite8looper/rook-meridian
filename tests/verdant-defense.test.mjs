@@ -1,6 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
+import {flightPolicy} from '../scripts/play/driver-policy.mjs';
+
+test('a live beacon takes priority, and a released Slate pilot is recognized on Continue',async()=>{
+ const keys=[],warnings=[];
+ const ctx={state:{combat:{since:Date.now()}},opt:{},W:800,H:600,shot(){},say(){},
+  ledger:{event(){},anomaly(s,id){warnings.push(id)}},
+  input:{hold(){},move(){},tap(code){keys.push(code)}}};
+ const slate={name:'Slate Lead',kind:'traffic',id:4,d:70,hostile:true,mission:false};
+ const pod={name:"Ashby's pod",kind:'salvage',id:9,d:380,tractor:true};
+ const s={p:{chapter:1,system:'Colorado'},f:{focus:4,objective:9,keys:[]},contacts:[slate,pod],
+  m:{source:'story',index:1,kind:'salvage',text:"Tractor in Ashby's escape pod."}};
+ await flightPolicy(ctx,s);
+ s.f.focus=9;await flightPolicy(ctx,s);
+ s.m.kind='crossing';s.f.objective=null;s.contacts=[slate];ctx.state={};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(keys,['KeyN','KeyE']);
+ assert.deepEqual(warnings,['ally-turned-hostile']);
+});
+
+test('crossfire injures Ward and Slate without provoking them, aimed hits still count',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=1;p.port=null;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:9};spawnLocal();enterFlight();
+ setWatchPhase('relief');flight.pos=V.add(watchPort().pos,[7500,0,0]);updateCustoms(.1);
+ const ward=world.find(e=>e.caseWing&&!e.dead),foe=watchShip('raider0');
+ flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];focusId=foe.id;
+ bolts=[];firePrimary();const bolt=bolts.find(b=>b.who==='player'),before=ward.shield;
+ focusId=ward.id;applyProjectileImpact(bolt,{entity:ward,point:ward.pos});`);
+ assert.ok(run("bolt.patrolCrossfire&&ward.shield<before&&!ward.aggressed&&!isHostile(ward)"));
+ run(`fieldWing();const slate=huntShip('navy0'),prev=slate.shield;
+ const lock=aimingAtPatrolEnemy(flight.pos,null,{},foe);
+ hurt(slate,3,3,'laser',true,lock)`);
+ assert.ok(run("lock&&slate.shield<prev&&!slate.aggressed&&!isHostile(slate)"));
+ assert.ok(run("!aimingAtPatrolEnemy(flight.pos,[1,0,0],gun(),foe)&&!aimingAtPatrolEnemy(flight.pos,null,{},slate)"));
+ run("hurt(slate,3,3,'laser',true,false)");
+ assert.ok(run('slate.aggressed&&isHostile(slate)'));
+});
 
 test('ordinary escorts keep the first equally close hostile strictly inside 800 m',()=>{
  const {run}=game();

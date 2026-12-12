@@ -26,6 +26,24 @@ export async function flightPolicy(ctx, s) {
   }
   st.transitKey = null;
 
+  // A live beacon takes priority over pursuing the remaining escorts.
+  // Use the selected tractor only. Other cargo can wait.
+  const rescue=s.m?.kind==='salvage'&&/escape pod/i.test(s.m.text)&&
+    s.contacts.find(c=>c.id===f.objective&&c.kind==='salvage');
+  if(rescue){
+    await leaveCombat(ctx,s);
+    st.lootUntil=0;
+    if(!rescue.tractor)return navigate(ctx,s);
+    await input.hold([],f.keys);
+    if(f.focus!==rescue.id){
+      if(every(st,'selectPod',1000))await input.tap('KeyN','select live pod');
+    }else if(every(st,'collectPod',2500)){
+      ledger.event(s,'rescue',rescue.name+' at '+Math.round(rescue.d)+' m');
+      await input.tap('KeyE','tractor '+rescue.name);
+    }
+    return;
+  }
+
   if(ctx.opt['send-forecast']&&ctx.opt['weather-run']&&s.m?.kind==='dock'&&!st.sentPost){
     if(!every(st,'forecastButton',950))return;
     const actions=s.p.post?.early?['console:close']:s.buttons.some(b=>b.action==='post:send')?
@@ -41,7 +59,11 @@ export async function flightPolicy(ctx, s) {
   // The marked survey pilot resists the order to stop. Ward can disable
   // the ship while we follow, even when we never fire on the civilian.
   const resisting = c=>['order','disable'].includes(s.m?.customs)&&c.id===f.objective&&c.kind==='traffic';
-  const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy'&&!resisting(c));
+  // An escort's mission flag clears at handoff. Recognize the flight by
+  // its call signs even if Continue goes straight into the next leg.
+  const section = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic'&&
+    /^(?:Ellis Ward · Gamma Six|(?:Slate|Birch) (?:Lead|Two|Three|Four))$/.test(c.name);
+  const turned = s.contacts.filter(c => c.hostile && (c.mission||section(c)) && c.kind !== 'enemy'&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
@@ -150,7 +172,7 @@ async function fight(ctx, s, hostiles) {
   const direction = aimVector.map(v => v / length);
   const along = c => c.local.reduce((sum, v, i) => sum + v * direction[i], 0);
   const blocked = s.contacts.find(c => {
-    if (c.hostile || !['traffic', 'escort', 'station'].includes(c.kind)) return false;
+    if (!['traffic', 'escort', 'station'].includes(c.kind)||c.hostile&&hostiles.includes(c)) return false;
     const depth = along(c);
     if (depth <= 0 || depth - c.r > length) return false;
     return Math.hypot(...c.local.map((v, i) => v - direction[i] * depth)) < c.r + 6;

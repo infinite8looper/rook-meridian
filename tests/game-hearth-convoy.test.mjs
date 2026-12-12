@@ -986,8 +986,8 @@ test('Isar escorts accept a hit meant for the Vigil but recognize a direct attac
  const foe=world.find(e=>e.isarFoe),allies=world.filter(e=>e.isarAlly);
  foe.pos=[0,0,250];foe.vel=[0,0,0];focusId=foe.id;bolts=[];firePrimary();
  const shot=bolts.find(b=>b.who==='player');
- const miss=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun());
- const crossing=aimingAtFoundryEnemy(flight.pos,[.6,0,.8],gun());
+ const miss=aimingAtPatrolEnemy(flight.pos,[1,0,0],gun());
+ const crossing=aimingAtPatrolEnemy(flight.pos,[.6,0,.8],gun());
  const wing=allies.find(e=>e.isarKey==='ward'),before=wing.shield;
  focusId=wing.id;applyProjectileImpact(shot,{entity:wing,point:wing.pos});
  const accepted=wing.shield<before&&!wing.aggressed&&!isHostile(wing);
@@ -1015,8 +1015,8 @@ for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fi
  if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
  flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
  focusId=foe.id;bolts=[];firePrimary();const shot=bolts.find(b=>b.who==='player');
- const misses=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
- const traversing=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun(),foe,[0,0,1]);
+ const misses=aimingAtPatrolEnemy(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ const traversing=aimingAtPatrolEnemy(flight.pos,[1,0,0],gun(),foe,[0,0,1]);
  focusId=wingmate.id;applyProjectileImpact(shot,{entity:wingmate,point:wingmate.pos});
  const crossed=wingmate.shield<priorShield&&!isHostile(wingmate)&&!wingmate.aggressed;
  simTime+=1;bolts=[];firePrimary();const direct=bolts.find(b=>b.who==='player');

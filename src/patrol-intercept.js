@@ -8,15 +8,20 @@ const cinderWingOffsets=[[0,0,0],[35.85,.8,30.58],[-12.24,1.24,-45.49],[70.01,1.
 
 // A patrol pilot crossing a shot meant for a raider takes the hit. Keep
 // that intent with the projectile even if Rook changes contacts in flight.
-function aimingAtFoundryEnemy(origin,axis,spec,contact,commanded=null){
+function patrolWingmate(e){
+ return e.isarAlly||e.patrolRole||e.depotFlight!=null||e.caseWing||e.huntNavy||e.custodyAlly;
+}
+function aimingAtPatrolEnemy(origin,axis,spec,contact,commanded=null){
  const mission=p?.mission;
  const incident=mission?.isar?.phase==='combat';
- if(!incident&&!(mission?.foundryRevision>=5&&(mission.rescueEngaged||mission.assault?.rally)))return false;
+ const ashby=mission?.ashbyRevision>=5;
+ if(!ashby&&!incident&&!(mission?.foundryRevision>=5&&(mission.rescueEngaged||mission.assault?.rally)))return false;
  contact??=target();
  if(!contact||contact.dead)return false;
  const rescue=mission.rescueEngaged&&contact.rescueAttacker;
  const depot=mission.assault?.rally&&(contact.depotSlot!=null||contact.depot);
- if(!rescue&&!depot&&!(incident&&contact.isarFoe))return false;
+ const raider=ashby&&(contact.watchRaider||contact.huntFoe||contact.custodyRole&&!contact.custodyAlly);
+ if(!rescue&&!depot&&!raider&&!(incident&&contact.isarFoe))return false;
  if(!axis)return true; // A missile already has a positive lock on this contact.
  const aim=aimSolution(contact,spec.projectileSpeed||600,origin,!!spec.beam)||contact.pos;
  // A gun slews toward the reticle. Either the bore or the commanded
