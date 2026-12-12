@@ -1057,6 +1057,29 @@ The chapter uses six illustrated interiors. Timing belongs to the player during 
 
 ## Chapter Seven · Krell’s Refuge
 
+### From the landing card to Anja's counter
+
+Start with a pilot who actually brought the Long Measure home. Keep the flight’s real losses. Rook has spent the previous chapter counting people and recording what he saw. At Tobin’s bench he has to decide what to say to the people waiting at home. At the other end of the ice passage Quill can finally introduce him to the operator who once carried a letter to his own father.
+
+Use the private build and review directories described above. Give each branch a fresh output directory. For the second flight use the other invitation, `--shop-key lock --watch-mail passage` and `--cedar-flight ink`.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/reunion/checkpoints/krell-invitation.json" \
+  --shop-key call --reoffer --watch-mail memory --checkpoint-every-step \
+  --max-minutes 7 --out "$REVIEW/shop"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/shop/checkpoints/examiner-firstLane.json" \
+  --drift-gate --checkpoint-every-step --max-minutes 8 --out "$REVIEW/drift"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/drift/checkpoints/drift-inbound.json" \
+  --cedar-flight brass --checkpoint-every-step --max-minutes 12 --out "$REVIEW/ice"
+```
+
+* Return after declining the offer. Kade should remember the delay. Choose whether to ask Tobin to lock up or call the tugs. Send a memory or an account of the crossing for each missing pilot. When all survive, the shift desk gets the good news. Writing is optional and carries no payment.
+* Continue at both relay entrances and mid-ride. Kade and the two transports travel with Rook. Check the two-loss withdrawal at Cobalt and the separate attacks on the outpost and the convoy. Tobin should remember the key conversation even when he arrives after the fighting. While the flight sheet is being read, Dock can queue the gate or Silver Crossing Station. Try switching between them, cancelling and continuing after clearance.
+* At Cedar Hollow the silence on the pump frequency should matter. Follow the lights to the unfinished frame, give the science boats the coils and draw the pursuit away. Check that Tobin’s advice fits the ships still in view and that the rally reflects Rook’s contribution. Let Quill take the first berth at Juniper Hollow. Compare the photograph with Senet’s reading at the counter. File any replies, then check the private post under Bellwether Mine in the station notebook.
+
 | Playthrough sequence | Browser implementation |
 | --- | --- |
 | Two agents follow the launch. Another group attacks at Stokes. A cruiser holds the gate until Tobias arrives with his former flying mates. [Greyhaven departure and gate fight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=13360s) | Rook can defer the job, refit, and return to the shop. After launch there are separate examiner, exchange, and gate encounters. The surviving examiners cloak and withdraw. Tobin’s reply at the gate depends on what Rook said at the counter. |

@@ -30,6 +30,21 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['cedar-flight']){
+    const c=s.p.cedar;
+    if(!c||c.waiting)return input.hold([],f.keys);
+    if(c.phase==='rearguard'){
+      const threats=s.contacts.filter(q=>q.mission&&q.hostile&&q.name.startsWith('Construction lane gunboat'));
+      if(threats.length)return fight(ctx,s,threats);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release helm for the ice passage');
+    await replenishEscort(ctx,s);
+    if(s.m.step===2&&(c.phase==='start'&&!c.lane||c.phase==='approach'&&!c.outbound||
+        c.phase==='divert'&&c.inspected&&!c.construction||c.phase==='rearguard')||
+        s.m.step===3&&!c.marked)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['drift-gate']){
     const d=s.p.drift;
     if(!d||d.waiting)return input.hold([],f.keys);
@@ -678,6 +693,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
+  if(ctx.opt['cedar-flight']&&s.m?.step===3&&contact.kind==='station')desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
@@ -869,6 +885,12 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['cedar-flight']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Juniper');
+    if(s.m?.step===5)return press(s.dom.tab==='dispatch'?'bellmail:file':'dock:dispatch');
+    if(s.dom.tab!=='krell')return press('dock:krell');
+    return press(s.buttons.some(b=>b.action==='krell:ink')?'krell:'+opt['cedar-flight']:'krell:next');
+  }
   if(opt['quill-home']&&s.mode==='station')return deskControl(ctx,s,s.dom.tab==='bell'?'bell:next':'dock:bell','Reunion');
   if(opt['shop-key']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Tobin');
