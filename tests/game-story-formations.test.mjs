@@ -1538,12 +1538,17 @@ test('Kade connects a remote berth to the outbound route, preserving the return 
  const entry=wagerApproachLane();
  const correct=entry.laneRoute==='Leeds → Stokes Mining Station'&&!entry.laneForward&&getE(objectiveId)===entry;
  flight.pos=entry.pos.slice();transitStart(entry);updateTransit(.9);const at=flight.pos.slice(),age=transit.age;
- save();startPilot('classic');
+ // The checkpoint must be made by the lane itself.
+ startPilot('classic');
  const restored=transit?.e===wagerApproachLane()&&!transit.e.laneForward&&transit.age===age&&dist(flight.pos,at)<.01;
+ for(let i=0;i<81;i++)updateTransit(.1);
+ const mid=p.wagerRide.motion.age;
+ startPilot('classic');
+ const advanced=transit.age===mid&&mid>=8.75&&mid<9;
  updateTransit(transit.duration+1);
  const outbound=wagerApproachLane();
  const next=outbound.laneRoute==='Leeds → gate:New London'&&outbound.laneForward&&getE(objectiveId)===outbound&&!p.wagerRide;`);
- for(const key of ['correct','restored','next'])assert.ok(run(key),key);
+ for(const key of ['correct','restored','advanced','next'])assert.ok(run(key),key);
 });
 
 test('a patrol can join midway in the outbound direction or fly straight to the gate when already there',()=>{

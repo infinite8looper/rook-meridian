@@ -918,10 +918,14 @@ function playerLanePose(t,age){
 }
 function updatePlayerLane(dt){
  if(turnOutOfBeringLane(dt))return true;
- const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
+ const t=transit,f=flight,previous=t.age;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
+ // Lane transit returns before the normal flight autosave. Record the
+ // coupled pose after alignment and every eight seconds until release.
+ if(t===transit&&t.age<t.duration&&p.wagerCourse&&!p.mission&&
+    Math.floor((previous-.75)/8)!==Math.floor((t.age-.75)/8)&&t.e===wagerApproachLane())save();
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){

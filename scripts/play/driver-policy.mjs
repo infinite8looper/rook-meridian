@@ -30,6 +30,12 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['hollis-visit']){
+    if(s.p.wager?.playing)return;
+    await replenishEscort(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release helm for the Wager route');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['crew-patrol']){
     if(s.p.patrol&&!s.p.patrol.active&&!s.p.patrol.closing)return plotContract(ctx,s,'patrol');
     if(s.contacts.some(c=>c.kind==='salvage'&&c.tractor)&&every(st,'lastB',1500))await input.tap('KeyB','recover nearby salvage');
@@ -776,6 +782,14 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['hollis-visit']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Hollis');
+    const find=action=>s.buttons.some(b=>b.action===action);
+    if(find('wager:watch'))return press('wager:'+opt['hollis-visit']);
+    if(find('wager:sign'))return press(opt.reoffer&&!s.p.wager.returning?'wager:later':'wager:sign');
+    if(find('wager:next'))return press('wager:next');
+    return press('dock:wager');
+  }
   if(opt['crew-return']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'return');
     if(!st.crewMail)return press('dock:bar');
