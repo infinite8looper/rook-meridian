@@ -679,7 +679,19 @@ function engageFlightManeuver(kind,e,keepCourse){
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
- if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(inInteractionRange(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e),true);return true}}
+ if(kind==='dock'){
+  // checkDocking already issued or denied clearance. An authorized berth
+  // must not broadcast the system faction's refusal over a private call.
+  if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford){
+   say(Voices.line({...sys(),base:e.name},'port','approach','neutral',Math.floor(simTime/5)),e.name);
+  }
+  if(inInteractionRange(e,flight.pos)){
+   flight.auto=null;
+   if(e.destination||e.kind==='lane')transitStart(e);
+   else stationTransition('dock',e,()=>dockAt(e),true);
+   return true;
+  }
+ }
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name);
  return true;
 }

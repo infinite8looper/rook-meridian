@@ -63,3 +63,18 @@ test('a sealed ring shows the blockade and a damaged relay uses the last repair 
  run("simTime=42.3");
  assert.ok(run("!laneOffline(ring)&&!laneReadout(ring)"));
 });
+
+test('Beckford grants a dark berth without broadcasting a refusal while security ports still turn Rook away',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.havenWarrant=true;p.port=null;
+ p.mission={source:'story',index:3,step:2,n:0,system:p.system,departureRevision:2};
+ setHearthSecurityStanding(-65);spawnLocal();enterFlight();
+ const lab=laneRoutePort('Beckford Research Station'),home=laneRoutePort('Manhattan');
+ flight.pos=V.add(lab.pos,[0,0,3000]);objectiveId=lab.id;radio=null;
+ maneuver('dock',lab)`);
+ assert.ok(run("flight.auto===lab.id&&!radio"));
+ run("maneuver('dock',home)");
+ assert.ok(run("!flight.auto&&radio.line.includes('Docking denied')"));
+ run("p.havenWarrant=false;setHearthSecurityStanding(0);radio=null;simTime=10;maneuver('dock',home)");
+ assert.ok(run("flight.auto===home.id&&!radio.line.includes('hostile')"));
+});
