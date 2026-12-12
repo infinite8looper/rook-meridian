@@ -569,3 +569,15 @@ test('the roof watch pilot listens for Kade, closes the range and waits for the 
  Object.assign(west,{leg:'archReturn',phase:'berth',waiting:false});mark.kind='station';
  await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','F3']);
 });
+
+test('the supper pilot gives the chosen account, reads the reply and folds it into the chart',async()=>{
+ const {ctx,actions}=controls('cedar-supper');
+ ctx.opt['cedar-supper']='hearing';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'arch',text:'The empty chair'},m:{step:6}};
+ for(const choices of [['handle','hearing'],['wire','next'],['next']]){
+  s.buttons=choices.map(action=>({action:'arch:'+action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ assert.deepEqual(actions,['arch:hearing','arch:wire','arch:next']);
+});

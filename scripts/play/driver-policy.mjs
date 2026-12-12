@@ -1022,6 +1022,10 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['cedar-supper']&&s.mode==='station'&&s.m?.step===6){
+    const action=[opt['cedar-supper'],'wire','next'].find(k=>s.buttons.some(b=>b.action==='arch:'+k));
+    return deskControl(ctx,s,action?'arch:'+action:'dock:arch','Supper');
+  }
   if(opt['cedar-gallery']&&s.mode==='station'&&s.m?.step===3){
     const has=k=>s.buttons.some(b=>b.action==='arch:'+k);
     const action=[opt['cedar-gallery'],'galleryDoor','backLift','release','next'].find(has);
