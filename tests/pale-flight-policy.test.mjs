@@ -783,3 +783,14 @@ test('the shell run restores shields once and selects the ordered feed over the 
  await flightPolicy(ctx,s);await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyF','KeyN']);
 });
+
+test('a Night Ferry refit uses locker stock once, then walks back through the concourse',async()=>{
+ const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']='lintel';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Dealer',tab:'outfit'},
+  p:{messLine:'messRefit',fittings:{primary:[172,3,5,37]},refit:{owned:[37,172,221],turrets:[]}},
+  buttons:['armtab:guns','stock:hold','pickware:221','fit:turret','dock:concourse','dock:lair']
+    .map(action=>({action,cls:'active',hit:true,label:action}))};
+ const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
+ await press();s.p.refit.turrets.push(221);await press();s.dom.tab='concourse';await press();
+ assert.deepEqual(actions,['fit:turret','dock:concourse','dock:lair']);
+});

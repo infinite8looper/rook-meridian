@@ -326,7 +326,7 @@ function serviceBody(){
  };
  const service=k=>{
   const [name,price,reason]=offers[k],disabled=!!reason||p.credits<price||k==='repair'&&!price;
-  const label=k==='repair'&&!price?'Intact':num(price)+' cr';
+  const label=k==='repair'&&!price?'No hull work':num(price)+' cr';
   return '<div class="equiprow"><span>'+esc(name)+(reason?' · '+esc(reason):'')+'</span>'+
    button(label,'supply:'+k,'smallBtn',name+' · '+label,disabled)+'</div>';
  };
@@ -344,8 +344,10 @@ function serviceBody(){
    button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
  }).join('');
  const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
+ const worn=weakestFitting();
  return '<div class="bay-panels"><section class="bay-work"><span class="eyebrow">'+esc(hull.name)+' / Service bay</span>'+
   '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
+  (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
   service('repair')+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true)+
   '<h2>Flight reserves <small>cr</small></h2>'+stock('bats')+stock('bots')+'</section>'+
   '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
@@ -375,8 +377,8 @@ function missileSupply(){
  return [count+' rounds · '+item.spec.name+' ('+p.missiles+' aboard)',item.price*count,ammoRestriction(item.spec)||(count?'':'Magazine full'),count];
 }
 function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:missileSupply(),mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
-function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;p.credits-=q[1];if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
- else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;p.credits-=price;p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
+function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;payServiceDesk(q[1]);if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
+ else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;payServiceDesk(price);p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
 function barBody(){

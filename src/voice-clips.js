@@ -706,6 +706,7 @@ Object.assign(VoiceBank.clips,{
   "Kade\nOne recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there\u2019s something there big enough to power it. We don\u2019t know who\u2019s inside.": "assets/voices/be3d0efc056526e801d1.mp3",
   "Ward\nI hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?": "assets/voices/73f7c50cac999047500f.mp3",
   "Rook\nThe clerk got paid this time. Tell me again where you want me to put that cradle.": "assets/voices/a2324b046b05741e025d.mp3",
+  "Rook\nTell me again where you want me to put that cradle.": "assets/voices/52495320aef390a02c83.mp3",
   "Rook\nI have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.": "assets/voices/bf13e11e900bdb2bdcaa.mp3",
   "Ward\nI\u2019ll put that on the back of the order. There\u2019s room under my name.": "assets/voices/c104900ffe43adcd6606.mp3",
   "Kade\nMara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.": "assets/voices/bb18c743b37d1636b9f2.mp3",

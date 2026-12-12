@@ -12,6 +12,7 @@ const lairTalk={
  messTerms:['Kade','One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.'],
  messRefit:['Ward','I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?'],
  messReturn:['Rook','The clerk got paid this time. Tell me again where you want me to put that cradle.'],
+ messUnpaid:['Rook','Tell me again where you want me to put that cradle.'],
  messList:['Rook','I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.'],
  messReceipt:['Ward','I’ll put that on the back of the order. There’s room under my name.'],
  messBench:['Kade','Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.'],
@@ -118,7 +119,9 @@ function lairRoom(){
 function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
 function lairLines(room){
  if(room==='offer'){
-  const reunion=p.lairDeferred?['messRefit','messReturn']:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
+  // Keep an answer already on screen, including saves from before we tracked payment.
+  const reply=['messReturn','messUnpaid'].includes(p.lairBookmark)?p.lairBookmark:p.lairServicePaid?'messReturn':'messUnpaid';
+  const reunion=p.lairDeferred?['messRefit',reply]:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
   return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
  }
  if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore','unload','shift','hand'];
@@ -149,7 +152,7 @@ function lairAction(action){
  const m=p.mission,key=lairLine(room);
  if(key==='offer'){
   if(action==='sign')startMission('story',11,{signed:true});
-  if(action==='later'){p.lairDeferred=true;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
+  if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
  }
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
  else if(key==='sound'){if(action!=='sound')return}
@@ -159,7 +162,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  delete p.lairDeferred;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{

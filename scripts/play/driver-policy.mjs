@@ -954,7 +954,13 @@ async function fight(ctx, s, hostiles) {
     keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
-  if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, 650) && f.energy > 6) keys.push('KeyJ');
+  const lance=ctx.opt['shell-feeds']&&s.p.fittings?.primary[0]===172;
+  if(lance){
+    if(f.energy<28)st.chargeLance=true;
+    if(f.energy>=80)st.chargeLance=false;
+  }
+  if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, lance?1350:650) &&
+      f.energy > 6 && !(lance&&st.chargeLance)) keys.push('KeyJ');
   if (!ctx.opt['crew-patrol'] && s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
   const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
@@ -1114,6 +1120,32 @@ async function tugDesk(ctx,s){
   return deskControl(ctx,s,action,'tug');
 }
 
+// Repeat the chapter 12 refit on the same Lintel Rook bought at Brass Spire.
+// Derive each next click from the current receipt so reloads cannot rebuy gear.
+function watchRefit(s){
+  const {up,cm,owned,turrets}=s.p.refit,bank=s.p.fittings.primary;
+  const find=a=>s.buttons.find(b=>b.action===a),active=a=>find(a)?.cls.includes('active');
+  if(bank[0]===172&&bank.includes(37)&&turrets.includes(221))return null;
+  if(!find('armtab:guns'))return 'service';
+  if(!owned.includes(172)){
+    if(active('armtab:upgrades')){
+      for(const k of ['repairgun:3:0','repairgun:5:0','repairgun:37:0','repairgun:221:0','repairlauncher:1']){
+        if(find(k))return k;
+      }
+      for(const [k,level] of Object.entries({armor:3,shield:4,reactor:5}))if(up[k]<level)return 'upgrade:'+k;
+      if(s.p.bats<22)return 'supply:bats';
+      if(s.p.missiles<8)return 'supply:missiles';
+      if(cm<6)return 'supply:cm';
+    }else if(up.armor<3||up.shield<4||up.reactor<5||s.p.bats<22||s.p.missiles<8||cm<6)return 'armtab:upgrades';
+  }
+  if(!active('armtab:guns'))return 'armtab:guns';
+  const stock=owned.includes(172)?'stock:hold':'stock:dealer';
+  if(!active(stock))return stock;
+  const id=bank[0]!==172?172:!bank.includes(37)?37:221;
+  if(!active('pickware:'+id))return 'pickware:'+id;
+  return !owned.includes(id)?'transact':id===172?'fit:primary':id===37?'fit:add':'fit:turret';
+}
+
 async function deskControl(ctx,s,action,task){
   const {state:st,input,ledger,shot,say}=ctx;
   const target=s.buttons.find(b=>b.action===action&&b.hit&&!b.disabled)??s.buttons.find(b=>b.action===action);
@@ -1121,8 +1153,8 @@ async function deskControl(ctx,s,action,task){
   if(!target.hit){
     const panel=s.panel;
     if(!panel)throw Error('Covered '+task+' control '+action);
-    if(action.startsWith('readposting:')&&s.postings){
-      const list=s.postings;
+    const list=action.startsWith('readposting:')?s.postings:action.startsWith('pickware:')?s.catalog:null;
+    if(list){
       if(Math.abs(list.y-panel.y)<panel.h*.45){
         await input.move(list.x,list.y);
         await input.wheel(target.y-list.y);
@@ -1193,6 +1225,11 @@ export async function dockedPolicy(ctx, s) {
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
   if(opt['watch-mess']&&s.mode==='station'&&s.p.messLine){
+    if(opt['watch-mess']==='lintel'&&s.p.messLine==='messRefit'){
+      const action=watchRefit(s);
+      if(action)return deskControl(ctx,s,action,'Night Ferry refit');
+      if(s.dom.tab==='outfit')return deskControl(ctx,s,'dock:concourse','Leave the dealer');
+    }
     const action=s.p.messLine==='offer'?(opt['watch-mess']==='refit'?'later':'sign'):'next';
     return deskControl(ctx,s,s.dom.tab==='lair'?'lair:'+action:'dock:lair','Watch mess');
   }
@@ -1358,7 +1395,7 @@ export async function dockedPolicy(ctx, s) {
     if(!stock[0])return press('service');
     const next=stock.find(b=>b&&!b.disabled);
     if(next)return press(next.action);
-    if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Departure service incomplete');
+    if(!['Intact','No hull work'].includes(stock[0].label)||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Departure service incomplete');
     await shot(opt['spire-contract']?'spire-refit':patrolService?'coast-refit':'convoy-refit',s);st.serviced=true;return;
   }
   if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');

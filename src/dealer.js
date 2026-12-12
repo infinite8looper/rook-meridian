@@ -99,6 +99,20 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  moveGunCopy(index,used,gunCopies(bank,index,slot));
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
+// Record the receipt only after the dealer has accepted the transaction.
+function payServiceDesk(price){
+ p.credits-=price;
+ if(price>0&&p.lairDeferred&&p.port===ferryName)p.lairServicePaid=true;
+}
+function weakestFitting(){
+ const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,
+  integrity:ceilCaseReading(100*(1-gunSocketWear(m)/gunConditionScale(m.index)))}));
+ const launcher=p.launcherOwned.indexOf(p.secondary);
+ if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,integrity:Math.ceil(100*(1-launcherWear(launcher)))});
+ const engine=fittedPilotThruster();
+ if(engine)parts.push({name:thrusterModel(engine.id).name,integrity:Math.floor(100*(1-engine.wear))});
+ return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
+}
 function gunRepairCost(index,wear){
  return ceilCaseReading((U.guns[index].price||160)*.5*wear/gunConditionScale(index));
 }
@@ -126,7 +140,7 @@ function repairGun(index,copy){
  if(!U.guns[index]||!(damage>0))return false;
  const cost=gunRepairCost(index,damage);
  if(p.credits<cost)return false;
- p.credits-=cost;p.gunWear[index][copy]=0;
+ payServiceDesk(cost);p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
 function launcherRepairCost(copy){
@@ -151,7 +165,7 @@ function launcherRepairRows(){
 function repairLauncher(copy){
  if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
  const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- p.credits-=cost;p.launcherWear[copy]=0;save();sound('select');return true;
+ payServiceDesk(cost);p.launcherWear[copy]=0;save();sound('select');return true;
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
@@ -314,8 +328,8 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){beginHullExchange(idx);return true}
- else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;p.credits-=cost;stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
- else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;p.credits-=o.price;p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
+ else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
+ else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true
 }

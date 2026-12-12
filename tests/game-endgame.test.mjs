@@ -12,9 +12,38 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
  run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
  run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
+ run("lairAction('next');reopen()");
+ assert.equal(run("lairLine('offer')"),'messUnpaid');
+ assert.match(run('ui.innerHTML'),/Tell me again where you want me to put that cradle/);
+ assert.doesNotMatch(run('ui.innerHTML'),/clerk got paid/);
+ run("lairAction('next')");assert.equal(run("lairLine('offer')"),'messTerms');
  run("until('offer');lairAction('sign');until('messSize');reopen()");assert.equal(run("lairLine('offer')"),'messSize');assert.equal(run('p.mission.step'),0);
  run("until('aboard');lairAction('next');startPilot('classic')");assert.ok(run("p.system==='Omicron Beta'&&p.port===ferryName&&p.mission.step===1&&!p.lairDeferred"));
  run("p.mission=null;p.lairBookmark='source'");assert.equal(run("lairLine('offer')"),'messTerms');
+});
+test('a paid visit keeps the original reply across Continue and resets on another visit or departure',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,lairBookmark:'offer'});
+ stationFerry(p.system);spawnLocal();stationPage('bar');
+ const reopen=()=>{save();startPilot('classic');stationPage('bar')};
+ const advance=()=>lairAction('next');
+ lairAction('later');p.credits=0;p.gunWear={[p.gun]:[gunConditionScale(p.gun)*.77]};
+ const worn=serviceBody();repairGun(p.gun,0);`);
+ assert.ok(run("!p.lairServicePaid&&worn.includes('Lowest fitted integrity')&&worn.includes('23%')&&worn.includes('No hull work')"));
+ assert.ok(run("p.credits=10000;repairGun(p.gun,0)&&p.lairServicePaid&&!weakestFitting()"));
+ run('reopen();advance()');
+ assert.equal(run("lairLine('offer')"),'messReturn');
+ assert.match(run('ui.innerHTML'),/clerk got paid/);
+ // Legacy saves can carry the paid bookmark with no payment flag.
+ run('delete p.lairServicePaid;reopen();advance()');
+ assert.equal(run("lairLine('offer')"),'messTerms');
+ run("advance();p.lairServicePaid=true;lairAction('later')");
+ assert.ok(run("p.lairDeferred&&!('lairServicePaid' in p)"));
+ run(`equipAction('upgrade','armor');reopen();advance();advance();advance();lairAction('sign');
+ for(let i=0;i<15&&p.mission.step===0;i++)advance();
+ startPilot('classic');`);
+ assert.ok(run("p.mission.step===1&&!p.lairDeferred&&!('lairServicePaid' in p)"));
 });
 test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
  const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);
