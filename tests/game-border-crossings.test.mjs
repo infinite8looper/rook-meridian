@@ -566,6 +566,18 @@ test('the university summons plots public gates after the transmission and respe
  for(const expr of ['announced&&unknown',"line==='Edinburgh/Leeds/New London/Cambridge'","next==='Leeds/New London/Cambridge'","p.quillPath.join('/')==='Leeds/Cambridge'"])assert.ok(run(expr),expr);
 });
 
+test('Kade marks the university route without stealing a live combat selection',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'Leeds',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:null,knownPassages:{},storyWork:{chapter:4,earned:true}});
+ spawnLocal();enterFlight();
+ const foe=makeEnemy(V.add(flight.pos,[180,0,0]),false,0);focusId=foe.id;
+ radio=null;contactFromWayfarer();radio.time=0;contactFromWayfarer();
+ const kept=target()===foe,route=obj();
+ missionTarget();`);
+ assert.ok(run("kept&&route.destination==='New London'&&target()===route&&p.quillCourse"));
+});
+
 test('Kade holds the third chair through refusal and reload, and asks again before Voss joins the interview',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{system:'Cambridge',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:'Cambridge',storyWork:{chapter:4,earned:true}});

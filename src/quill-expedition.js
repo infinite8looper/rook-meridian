@@ -294,7 +294,14 @@ function plotQuillInvitation(){
  if(!path.length){delete p.quillPlotPending;notify('No charted route to Scholar’s Reach');save();return}
  p.quillCourse=true;p.quillPath=path;delete p.quillPlotPending;
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Cambridge'?null:'Cambridge';
- const dest=routeTarget()||laneRoutePort('Cambridge');if(dest)focusId=objectiveId=dest.id;
+ const dest=routeTarget()||laneRoutePort('Cambridge');
+ if(dest){
+  // Kade can call during the skirmish after a job. Mark the route for
+  // Select objective without switching away from a pilot's live contact.
+  const selected=target();
+  objectiveId=dest.id;
+  if(!selected||!isHostile(selected)||!sensorVisible(selected))focusId=dest.id;
+ }
  notify('Meet Kade in the university bar on Scholar’s Reach.');save();
 }
 const expeditionLanes={
