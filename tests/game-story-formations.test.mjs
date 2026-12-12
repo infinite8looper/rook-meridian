@@ -1529,3 +1529,37 @@ for(const choice of ['baker','hold','tobin'])test('Greyhaven breakfast · '+choi
  assert.equal(run('p.credits'),choice==='baker'?52:100);
  assert.equal(run("p.cargo['Food Rations']"),choice==='hold'?0:1);
 });
+
+test('Kade connects a remote berth to the outbound route, preserving the return bore on reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:'Stokes Mining Station',knownPassages:{}});
+ spawnLocal();finishLaunch();flight.pos=escortExit(laneRoutePort('Stokes Mining Station'));updateWagerCall(12.1);radio.time=0;updateWagerCall(.01);
+ const entry=wagerApproachLane();
+ const correct=entry.laneRoute==='Leeds → Stokes Mining Station'&&!entry.laneForward&&getE(objectiveId)===entry;
+ flight.pos=entry.pos.slice();transitStart(entry);updateTransit(.9);const at=flight.pos.slice(),age=transit.age;
+ save();startPilot('classic');
+ const restored=transit?.e===wagerApproachLane()&&!transit.e.laneForward&&transit.age===age&&dist(flight.pos,at)<.01;
+ updateTransit(transit.duration+1);
+ const outbound=wagerApproachLane();
+ const next=outbound.laneRoute==='Leeds → gate:New London'&&outbound.laneForward&&getE(objectiveId)===outbound&&!p.wagerRide;`);
+ for(const key of ['correct','restored','next'])assert.ok(run(key),key);
+});
+
+test('a patrol can join midway in the outbound direction or fly straight to the gate when already there',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();
+ const head=escapeLane('Leeds → gate:New London'),relay=getE(head.gridRings[2]),exit=getE(head.mate);
+ const axis=V.unit(V.sub(exit.pos,relay.pos));
+ flight.pos=V.add(relay.pos,V.mul(axis,60));plotWagerCourse();
+ const forward=wagerApproachLane()===relay&&wagerConnectionExit(relay)===exit;
+ transitStart(relay);
+ const correct=V.dot(transit.axis,axis)>.999;
+ updateTransit(transit.duration+1);
+ const border=world.find(e=>e.kind==='gate'&&e.destination==='New London');
+ const arrived=routeTarget()===border;
+ flight.pos=contactFix(border);plotWagerCourse();
+ const direct=routeTarget()===border&&!wagerApproachLane();`);
+ for(const key of ['forward','correct','arrived','direct'])assert.ok(run(key),key);
+});

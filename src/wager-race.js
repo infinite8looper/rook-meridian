@@ -116,7 +116,17 @@ function plotWagerCourse(){
   p.wagerLanes.Leeds={route:0,leg:0,fromEdinburgh:true};
  }
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
- routeEnd=p.system==='Dublin'?null:'Dublin';const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
+ routeEnd=p.system==='Dublin'?null:'Dublin';
+ // The pilot can qualify at any berth or halfway along a patrol.
+ // Plan this system from the ship. Subsequent borders keep their
+ // published lane approaches and pilots keep any charted shortcut.
+ const lanes=wagerRouteLanes();
+ const gate=lanes.length&&world.find(e=>!e.dead&&e.kind==='gate'&&e.destination===path[1]);
+ if(gate&&flight?.pos){
+  const {entries}=npcLanePlan({pos:flight.pos},gate);
+  p.wagerLanes[p.system]={route:lanes.length,leg:0,connections:entries.map(id=>escortLaneKey(getE(id)))};
+ }
+ const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
  notify(p.hollisBookmark!=null?'Return to Hollis when you are ready to race.':'Meet Hollis in the observation lounge of the Battleship Wager.');save();
 }
 function wagerRouteLanes(){
@@ -132,11 +142,23 @@ function wagerRouteLanes(){
 }
 function wagerApproachLane(){
  const lanes=wagerRouteLanes();if(!lanes.length)return null;
- const {route,leg}=(p.wagerLanes??={})[p.system]??={route:0,leg:0};return escapeLane(lanes[route],leg);
+ const {route,leg,connections}=(p.wagerLanes??={})[p.system]??={route:0,leg:0};
+ return escortRing(connections?.[0])||escapeLane(lanes[route],leg);
+}
+// An intermediate relay has two possible exits. Both the approach
+// bore and the ride must use the direction chosen by the lane planner.
+function wagerConnectionExit(entry){
+ if(!entry.throughRelay||!p?.wagerCourse||p.mission||!p.wagerLanes?.[p.system]?.connections?.length)return null;
+ return entry===wagerApproachLane()?getE(entry.mate):null;
 }
 function exitWagerApproach(e){
  if(!p.wagerCourse||!e||e!==wagerApproachLane())return false;
- const motion=p.wagerLanes[p.system];motion.leg++;if(!wagerApproachLane()){motion.route++;motion.leg=0}
+ const motion=p.wagerLanes[p.system];
+ if(escortRing(motion.connections?.[0])===e)motion.connections.shift();
+ else{
+  motion.leg++;
+  if(!wagerApproachLane()){motion.route++;motion.leg=0}
+ }
  const goal=routeTarget()||invitedPort();if(goal)focusId=objectiveId=goal.id;save();return true;
 }
 function beginWagerCall(fromPort){
@@ -426,7 +448,7 @@ function saveWagerMotion(){
  if(mode!=='flight')return;
  snapshotWagerWing();
  if(p.wagerCourse&&!p.mission&&transit?.lane&&!transit.formation&&transit.e===wagerApproachLane()){
-  const {e,gate,...motion}=transit;p.wagerRide={system:p.system,entry:escortLaneMarker(e),motion};
+  const {e,gate,...motion}=transit;p.wagerRide={system:p.system,entryKey:escortLaneKey(e),motion};
  }else delete p.wagerRide;
  const s=wagerIsRunning()&&wagerRival()?wagerState():step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial:null;
  if(!s)return;
@@ -443,7 +465,7 @@ function saveWagerMotion(){
 }
 function restoreWagerMotion(){
  if(!p.mission&&p.wagerCourse&&p.wagerRide?.system===p.system){
-  const e=resolveEscortLane(p.wagerRide.entry);
+  const e=escortRing(p.wagerRide.entryKey)||resolveEscortLane(p.wagerRide.entry);
   if(e&&e===wagerApproachLane())transit={...p.wagerRide.motion,e,gate:e.id};
  }
  if(surveyedWagerStart()&&wagerState().phase==='grid'&&wagerState().gridPilot)maneuver('goto',wagerObjective());
