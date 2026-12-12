@@ -30,6 +30,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['founders-heat']&&s.p?.heat)return flyFoundersHeat(ctx,s);
   if(ctx.opt['hollis-visit']){
     if(s.p.wager?.playing)return;
     await replenishEscort(ctx,s);
@@ -392,6 +393,32 @@ export async function flightPolicy(ctx, s) {
   if (await loot(ctx, s)) return;
   if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off'); return; }
   await navigate(ctx, s);
+}
+
+// Follow the selected hoop and compensate for lateral drift. The
+// observation contains the pilot's speed and the current sight bearing.
+async function flyFoundersHeat(ctx,s){
+  const {state:st,input,W,H}=ctx,f=s.f,r=s.p.heat;
+  const goal=s.contacts.find(e=>e.id===f.objective);
+  if(r.phase!=='lap'){
+    await input.hold([],f.keys);
+    if(f.mouseFlight)return input.tap('Space','release the racing helm');
+    if(r.phase==='grid'||r.phase==='retry'||r.phase==='won'&&r.clear)return navigate(ctx,s);
+    return;
+  }
+  if(!goal||goal.kind!=='ring')return;
+  if(!f.mouseFlight){
+    await input.move(W/2,H/2);
+    if(every(st,'raceHelm',750))await input.tap('Space','race helm');
+    return;
+  }
+  await input.hold(f.cruise?[]:['KeyW','Tab'],f.keys);
+  if(!f.cruise&&!f.charge&&every(st,'raceCruise',800))await input.tap('KeyC','engage race cruise');
+  const [x,y,z]=goal.local,[vx,vy]=f.drift;
+  const lag=Math.min(.56,goal.d/Math.max(1,f.speed)*.68);
+  const yaw=Math.atan2(x-vx*lag,Math.max(35,z)),pitch=Math.atan2(y-vy*lag,Math.max(35,z));
+  const axis=a=>Math.sign(a)*Math.min(.95,.055+.945*Math.pow(Math.abs(a)*(f.cruise?3.9:2),1/1.2));
+  await input.move(W*(.5+.5*axis(yaw)),H*(.5-.5*axis(pitch/.85)));
 }
 
 async function payrollFlight(ctx,s){
@@ -782,6 +809,8 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['founders-heat']&&s.page==='wagerStart')return deskControl(ctx,s,'wager:start','race');
+  if(opt['founders-heat']&&s.mode==='station')return deskControl(ctx,s,'launch','race');
   if(opt['hollis-visit']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Hollis');
     const find=action=>s.buttons.some(b=>b.action===action);

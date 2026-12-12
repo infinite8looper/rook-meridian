@@ -62,5 +62,13 @@ test('Hollis records the same finish at different frame rates, including frames 
   while(s.rivalFinish==null&&s.elapsed<100){s.elapsed+=${dt};flyFoundersRival(rival,s,${dt})}
   return s.rivalFinish;
  })()`));
+ assert.ok(finishes[0]>82&&finishes[0]<86);
  for(const time of finishes)assert.ok(Math.abs(time-finishes[0])<1e-8);
+});
+
+test('Hollis brakes into bends, carries speed across the gates and accelerates to the line',()=>{
+ const run=wagerDesk();
+ run('const legs=Array.from({length:wagerGateCount},(_,i)=>foundersRivalLeg(i))');
+ assert.ok(run('legs.every((path,i)=>path.exit<=300&&path.exit>=150&&(!i||legs[i-1].exit===path.entry))'));
+ assert.ok(run('legs[3].exit<legs[2].exit&&legs[17].entry===150&&legs[17].exit===150&&legs.at(-1).exit===300'));
 });

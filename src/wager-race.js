@@ -365,13 +365,16 @@ function wagerDepartureCameraActive(){
  const s=p?.mission?.wagerRace;
  return surveyedWagerStart()&&s?.phase==='grid'&&!!s.gallery&&!s.manualCamera&&!s.falseStarts;
 }
-function wagerDepartureCamera(chase){
- const s=wagerState(),h=wagerRival(),b=flight.direction,mid=V.mix(flight.pos,h.pos,.42);
- const wingView=lookAt(mountToWorld([53,14,68],mid,b,1),mid,.71);
- const ring=wagerGate(0),ringFrame=V.basis(ring.yaw,ring.pitch,ring.roll);
- const gridView=lookAt(mountToWorld([86,28,95],ring.pos,ringFrame,1),mid,.72);
- const near=1-smoothStep(clamp((dist(flight.pos,wagerGrid())-300)/800,0,1));
- return blendCamera(chase,blendCamera(wingView,gridView,near),smoothStep(clamp(s.time/2,0,1)));
+function wagerDepartureCamera(){
+ // The carrier is between the two launch points. Stay with Rook until
+ // Hollis is alongside, then pull back to frame the pair as they separate.
+ const h=wagerRival(),gap=dist(flight.pos,h.pos),grid=wagerGrid();
+ const together=1-smoothStep(clamp((gap-100)/85,0,1));
+ const target=V.mix(flight.pos,h.pos,.5*together);
+ const near=1-smoothStep(clamp((dist(flight.pos,grid)-140)/1250,0,1));
+ const radius=36+gap*together*1.15;
+ const offset=V.unit(V.mix([.52,.32,.92],[1,.32,-.24],near));
+ return lookAt(V.add(target,V.mul(offset,radius)),target,.74);
 }
 function wagerObjective(){
  const s=wagerState();
@@ -494,7 +497,7 @@ function wagerClaim(key){const s=wagerState();if(!s.heard.includes(key)){s.heard
 function stageWagerGrid(){
  const s=wagerState(),grid=wagerGrid(),dir=V.unit(V.sub(wagerPoint(0),grid)),h=wagerRival();
  const show=surveyedWagerStart(),returning=s.phase==='retry';
- flight.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera(chaseCam(0)):null;
+ flight.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera():null;
  s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;if(!show)delete s.manualCamera;delete s.rivalArc;
  if(returning){if(s.regrid)s.rematchFilm=!s.regrid.manual;delete s.falseStarts;delete s.failure;delete s.regrid}
  s.gridAway=0;
@@ -509,7 +512,7 @@ function renderWagerStart(){
 function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
- ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise and fly through each lit frame. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise at the signal. Hold boost while the drive charges, then fly through each lit frame. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }
 function acceptWagerStart(){
@@ -627,39 +630,44 @@ function foundersSpline(leg,start,end,t){
 }
 function foundersRivalLeg(leg){
  const apex=i=>{const gate=foundersGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
- const start=leg?apex(leg-1):wagerSurveyPosition([-10908,0,-11488]),end=apex(leg),lengths=[0];
+ const point=i=>i<0?wagerSurveyPosition([-10908,0,-11488]):apex(i);
+ // Carry speed across the timing line. Hollis brakes for tight bends and
+ // takes the battery straight at half speed, independent of Rook's position.
+ function speed(i){
+  if(i<0)return 110;
+  if(i===0)return Math.sqrt(110**2+2*65*dist(point(-1),point(0)));
+  if(i===16||i===17)return 150;
+  if(i===wagerGateCount-1)return 300;
+  const at=point(i),into=V.unit(V.sub(at,point(i-1))),out=V.unit(V.sub(point(i+1),at));
+  return clamp(300-160*(1-V.dot(into,out)),150,300);
+ }
+ const start=point(leg-1),end=point(leg),lengths=[0];
  let previous=start;
  for(let sample=1;sample<=20;sample++){
   const pos=foundersSpline(leg,start,end,sample/20);lengths.push(lengths[sample-1]+dist(pos,previous));previous=pos;
  }
- return {leg,start,end,lengths};
-}
-// Integrate the launch acceleration before applying each leg's cruise limit.
-function hollisDistanceAt(time,limit){
- const ramp=Math.min(time,(limit-110)/65);
- return (110+32.5*ramp)*ramp+limit*(time-ramp);
-}
-function hollisTimeAt(distance,limit){
- const ramp=(limit-110)/65,accelerating=(110+limit)*ramp/2;
- if(distance>=accelerating)return ramp+(distance-accelerating)/limit;
- return 2*distance/(110+Math.sqrt(110*110+130*distance));
+ const entry=speed(leg-1),exit=speed(leg);
+ return {leg,start,end,lengths,entry,exit,accel:(exit**2-entry**2)/(2*lengths[20])};
 }
 function flyFoundersRival(h,s,dt){
  let time=Math.max(0,(s.elapsed??s.time)-dt);
  const end=time+dt;
  while(time<end&&s.rivalPassed<wagerGateCount){
-  const leg=s.rivalPassed,limit=leg===17?150:300;
+  const leg=s.rivalPassed;
   const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg));
-  const length=path.lengths[20],arc=s.rivalArc||0,from=hollisDistanceAt(time,limit);
-  const travel=hollisDistanceAt(end,limit)-from;
-  const crossed=travel>=length-arc;
-  const distance=crossed?length:arc+travel;
-  time=crossed?hollisTimeAt(from+length-arc,limit):end;
+  // Recover velocity from the saved arc length. Integrate only up to
+  // this gate, carrying the unused part of the frame into the next leg.
+  const length=path.lengths[20],arc=s.rivalArc||0;
+  const speed=Math.sqrt(path.entry**2+2*path.accel*arc);
+  const remaining=2*(length-arc)/(speed+path.exit),crossed=remaining<=end-time;
+  const step=crossed?remaining:end-time;
+  const distance=crossed?length:arc+step*(speed+.5*path.accel*step);
+  time=crossed?time+remaining:end;
   let section=1;while(section<20&&path.lengths[section]<distance)section++;
   const begin=path.lengths[section-1],fraction=(distance-begin)/(path.lengths[section]-begin);
   const t=(section-1+fraction)/20,at=u=>foundersSpline(leg,path.start,path.end,u);
   const axis=V.unit(V.sub(at(Math.min(1,t+.0001)),at(Math.max(0,t-.0001))));
-  h.pos=at(t);h.vel=V.mul(axis,Math.min(limit,110+time*65));h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
+  h.pos=at(t);h.vel=V.mul(axis,speed+path.accel*step);h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
   s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
   s.rivalArc=crossed?0:distance;
   if(crossed&&++s.rivalPassed===wagerGateCount)s.rivalFinish=time;

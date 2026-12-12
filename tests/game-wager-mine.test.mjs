@@ -25,6 +25,16 @@ test('Hollis gives Rook a chart of the physical ore lane that survives reload an
  p.mission.wagerRevision=3;`);
  assert.ok(run("opening&&waiting&&match&&restored&&catalog&&pinned&&wagerLines('winner').length===5"));
 });
+test('the Wager gallery keeps Rook visible at launch and both racers in frame at the grid',()=>{
+ const run=loadWagerHeat();
+ run(`function inShot(pos){
+  const cam=wagerDepartureCamera(),d=V.sub(pos,cam.eye);
+  return V.dot(d,cam.basis[2])>8&&Math.acos(V.dot(V.unit(d),cam.basis[2]))<cam.fov*.47
+ }
+ const launched=inShot(flight.pos);
+ flight.pos=wagerGrid();wagerRival().pos=hollisGrid();`);
+ assert.ok(run('launched&&inShot(flight.pos)&&inShot(wagerRival().pos)'));
+});
 test('Wager formation can be flown manually, recalled and disqualified across a save',()=>{
  const run=loadWagerHeat();
  assert.ok(run("dist(flight.pos,wagerGrid())>5000&&dist(flight.pos,wagerRival().pos)<400&&getE(flight.auto)?.wagerGrid&&wagerDepartureCameraActive()"));
