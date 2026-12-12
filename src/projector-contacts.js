@@ -141,7 +141,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    if(!current||range<current.range)slips.set(slip,{anchors,color,text:'Fitting slip '+slip,rank:2,range});
    continue;
   }
-  candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range});
+  candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
+   battery:e.cityGun!=null&&!primary});
  }
  candidates.push(...slips.values());
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
@@ -151,11 +152,15 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
- for(const {anchors,color,text,range,rank} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+ let batteries=0;
+ for(const {anchors,color,text,range,rank,battery} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+  // The emplacements ring the city. Keep every return on the shell,
+  // but only print the nearest pair alongside any selected platform.
+  if(battery&&batteries>=2)continue;
   const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
   // Try both flanks of every visible contour before extending a leader.
-  // Only urgent contacts can reach across an entire instrument.
-  const rows=rank<=1?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:[-9,10,-27,27];
+  // Reserve long leaders for the selected contact and mission markers.
+  const rows=rank<=0?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:rank===1?[-9,10,-27,27,-49,49]:[-9,10,-27,27];
   search:for(const dy of rows)for(const [x,y] of anchors)for(const dx of [9,-width-9]){
    const left=x+dx,cy=y+dy;
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
@@ -166,6 +171,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    g.save();g.translate(left+width/2,cy);g.rotate(-.043*u*v);
    g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';projectedText(g,label,0,0);g.restore();
    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
+   if(battery)batteries++;
    placed.push({left,right:left+width,y:cy});break search;
   }
   if(placed.length>=8)break;

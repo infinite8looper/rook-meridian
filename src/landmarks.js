@@ -2915,6 +2915,10 @@
           const tone=.81+.16*stripe+.25*pores;
           const base=upper?[.44,.54,.47]:[.35,.46,.39];
           for(let k=0;k<3;k++)m.c[index+k]=base[k]*tone;
+          // Scattered light from the well gets through the mineral even
+          // on the night side. Keep the inclusions visible in silhouette.
+          const depth=Math.abs(y-(upper?123:80))/(upper?117:400);
+          m.e[index/3]=.046+.12*Math.exp(-4*depth)+.018*pores;
           const face=m.n.slice(index,index+3),radial=unit([x,face[1]*260,z/.7]);
           const normal=unit(add(scale(face,.44),scale(radial,.56)));
           for(let k=0;k<3;k++)m.n[index+k]=normal[k];
@@ -2922,11 +2926,27 @@
       }
       for(const j of [0,tiers]){
         const edge=Array.from({length:segments},(_,i)=>point(i,j,upper));
-        cap(m,edge,upper&&j===0||!upper&&j===tiers?'#80afae':'#4b6256',0,[0,upper?170:-100,0]);
+        const inner=upper?j===0:j===tiers;
+        cap(m,edge,inner?'#62958f':'#4b6256',inner?.23:.08,[0,upper?170:-100,0]);
       }
+      // Grow copper-green inclusions out of the equator. Follow either
+      // the upright edge or the actual diagonal of each triangle. A chord
+      // between distant points would disappear into the uneven surface.
+      const step=upper?1:-1;
+      function seam(i,j,length,radius,fork){
+        for(let k=0;k<length;k++){
+          const next=i+(rng()<(fork?.13:.54)?step:0),end=j+step;
+          const taper=radius*(1-(k+1)/length),fleck=.52+.48*rng();
+          tube(m,point(i,j,upper),point(next,end,upper),(taper+radius/length)*fleck,taper*fleck,
+            fork?'#568f78':'#69b694',5,fleck*(.11+.22*(1-k/length)));
+          i=next;j=end;
+          if(!fork&&k===6)seam(i,j,6+Math.floor(5*rng()),radius*.54,true);
+        }
+      }
+      for(let i=0;i<segments;i+=6)seam(i+segments+Math.floor(4*rng()),upper?0:tiers,18+Math.floor(12*rng()),upper?1.3:1.9,false);
     }
     tube(m,[0,75,0],[0,128,0],177,176,'#294f54',48);
-    for(const y of [84,116])tube(m,[0,y,0],[0,y+3,0],208,207,'#b5fff2',54,1.1);
+    for(const y of [84,116])tube(m,[0,y,0],[0,y+3,0],208,207,'#86e5d7',54,.64);
     for(let i=0;i<3;i++){
       const a=phase+i*TAU/3,root=radial(a,203,75),tip=radial(a+.04,205,129);
       tube(m,root,tip,6,5,'#99e8dc',12,.78);

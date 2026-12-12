@@ -1001,15 +1001,18 @@ function projectorMask(frame){
  const plate=g.getImageData(0,0,mask.width,mask.height);
  for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
  g.globalCompositeOperation='source-over';g.fillStyle='white';
+ const traceDisplays=ctx=>{
+  ctx.beginPath();
+  for(const name of ['center','port','starboard','rail']){
+   for(const [i,[x,y]] of deck[name].entries())ctx[i?'lineTo':'moveTo'](x,y);
+   ctx.closePath();
+  }
+ };
  if(!frame.aft){
   // Readouts remain behind the shell. Reserve their lettering and a small
   // gutter for captions only, without cutting holes in the wire returns.
-  g.clearRect(0,0,mask.width,mask.height);g.beginPath();
-  for(const name of ['center','port','starboard','rail']){
-   for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
-   g.closePath();
-  }
-  g.lineWidth=5;g.stroke();g.fill();
+  g.clearRect(0,0,mask.width,mask.height);traceDisplays(g);
+  g.lineWidth=14;g.stroke();g.fill();
   const pixels=g.getImageData(0,0,mask.width,mask.height).data;
   mask.displays=new Uint8Array(mask.width*mask.height);
   for(let i=0;i<mask.displays.length;i++)mask.displays[i]=pixels[4*i+3];
@@ -1028,6 +1031,13 @@ function projectorMask(frame){
  for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])core.drawImage(mask,x,y);
  mask.edge=copy();const edge=mask.edge.getContext('2d');
  edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
+ // The wire image is still in front of the readouts. Reduce its gain on
+ // the lit glass only. Do this after extracting the rim so a readout
+ // doesn't acquire a second, blurred wire image.
+ if(!frame.aft){
+  traceDisplays(core);
+  core.globalCompositeOperation='destination-out';core.globalAlpha=.39;core.fill();
+ }
  projectorMasks.set(im,mask);return mask;
 }
 function drawCockpitProjector(w,h,frame,fighterTray=false){

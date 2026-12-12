@@ -142,3 +142,37 @@ test('the cockpit projector highlights a distant supply but respects its glass m
  assert.equal(run('read(1).marks'),0);
  run("world.pop();state().opened=0");assert.equal(run('read(1).marks'),0);
 });
+
+test('crowded platforms keep all wire returns and reserve a separate caption for the selected one',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=Array.from({length:5},(_,i)=>Object.assign(expeditionShip('cityGun'+i),{pos:[0,0,900+100*i],r:35}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:(p[2]-800)/600,z:p[2]});
+  const readBattery=()=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]});
+   return [g.rects.length,names.join('|')];
+  }`);
+ assert.equal(run('readBattery()[0]'),5);
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ run('focusId=world[4].id');
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*\|Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+});
+
+test('light from the crystal well reaches both lobes and the seams stay inside the obstacle',()=>{
+ const run=city();
+ run(`const lights=Array.from({length:5},(_,i)=>{
+  const model=sphereGeometry(crystal(i)),count=model.e.length;
+  let bright=0,dim=0,extent=0;
+  for(let j=0;j<count;j++){
+   const [x,y,z]=model.p.slice(3*j,3*j+3);
+   extent=Math.max(extent,Math.hypot(x,y,z));
+   if(y<0&&model.e[j]>.12)bright++;
+   if(y>150&&model.e[j]>0&&model.e[j]<.12)dim++;
+  }
+  return {bright,dim,extent,solid:extent<crystal(i).r,valid:model.p.length===count*3&&model.e.every(Number.isFinite)};
+ });`);
+ assert.ok(run('lights.every(a=>a.solid&&a.valid&&a.bright>0&&a.dim>0)'),JSON.stringify(run('lights')));
+ assert.equal(run('new Set(lights.map(a=>a.extent)).size'),5);
+});
