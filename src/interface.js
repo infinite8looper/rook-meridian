@@ -539,7 +539,19 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}
   if(a==='bookgroup'){notebookGroup=k;notebookPage();return}
-  if(a==='bookentry'&&notebookRows[+k]){const y=$('.catalogList').scrollTop;notebookChoice=notebookRows[+k][0];notebookPage();$('.catalogList').scrollTop=y;setFocusAction(action);return}
+  if(a==='booklist'){
+   const row=$('.notebook-layout .catalogItem.active');
+   row?.focus?.({preventScroll:true});row?.scrollIntoView?.({block:'center'});return;
+  }
+  if(a==='bookentry'&&notebookRows[+k]){
+   const y=$('.catalogList').scrollTop;
+   notebookChoice=notebookRows[+k][0];notebookPage();$('.catalogList').scrollTop=y;
+   if(innerWidth<=760){
+    setFocusAction('booklist',true);
+    $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+   }else setFocusAction(action);
+   return;
+  }
   if(a==='orbit'){if(k==='spin'){setModelSpin(!counter.spin)}else if(k==='left'||k==='right'){setModelSpin(false);counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return}
  }
  if(a==='borderreceipt'){fileBorderInspection();return}

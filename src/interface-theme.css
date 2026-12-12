@@ -460,6 +460,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
 .notebook-tabs button.active{border-color:var(--signal);color:#fff1bc}
 .notebook-layout .modelbox{height:clamp(215px,42vh,540px)}
+.notebook-layout .notebook-return{display:none}
+@media(max-width:760px){
+ .notebook-layout .notebook-return{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px}
+ .notebook-layout .product{scroll-margin-top:4px}
+}
 @media(min-width:761px){
  .notebook-layout>.catalog{position:sticky;top:0;align-self:start}
  .notebook-layout .catalogList{max-height:clamp(150px,44vh,540px)}

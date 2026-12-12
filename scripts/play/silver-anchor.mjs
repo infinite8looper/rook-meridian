@@ -118,6 +118,12 @@ export default async function silverAnchor(play){
  await click('bookentry:'+entry);
  assert.ok(await read("ui.innerText.includes(breakfastNote())"));
  await play.shot('notebook');
+ if(play.width<=760){
+  assert.ok(await read("document.querySelector('#modelbox').getBoundingClientRect().top<innerHeight/2"));
+  await click('booklist');
+  assert.ok(await read("document.activeElement.matches('.catalogItem.active')"));
+  await play.shot('back-to-list');await click('bookentry:'+entry);
+ }
  play.note('Trade gain '+(await read('p.credits')-initial.cash));
  play.assertNoErrors();
 }
