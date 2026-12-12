@@ -1328,3 +1328,13 @@ test('Golden Anchor dust drifts across the cut and each jet lifts grit only near
  assert.equal(run('jets({...ground,wash:0},{...ground,pos:[13,22,850]}).length'),0);
  assert.ok(run('jets(ground).length>0&&jets(ground,{...ground,pos:[13,2,895]}).length===2*jets(ground).length'));
 });
+
+test('the landing deck occludes sunlight above the Golden Anchor wash',()=>{
+ const run=game();
+ const probe=run(`(()=>{
+  const {sunMap:map}=Landmarks.goldenCanyon(true),cx=1.3*Math.sin(895/180);
+  const height=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)]/map.density-2;
+  return {deck:height(cx,40),shed:height(cx+2.4,45.4-1.25*1.2),wash:height(cx,38),preview:!!Landmarks.goldenCanyon(false).sunMap};
+ })()`);
+ assert.ok(probe.deck>=-.05&&probe.shed>=1.1&&probe.wash<-.3&&!probe.preview,JSON.stringify(probe));
+});

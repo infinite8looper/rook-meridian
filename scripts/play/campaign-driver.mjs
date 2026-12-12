@@ -164,7 +164,7 @@ const READS = Object.freeze({
      o.p.voss={waiting:p.quillBookmark!=null,question:p.vossQuestion,atTable:!!p.mission?.universityAtTable};
      const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
      if(p.chapter===4&&p.system==='Omega-3')o.p.dig={phase:dig?.phase,call:radio?.flightOrder,room:visit?.room,brief:!!visit?.briefing,
-       marks:p.docketCustody,signed:!!p.quillSigned,rack:p.senetPanels,light:!!visit?.rakingLight};
+       travel:visit?.travel,marks:p.docketCustody,signed:!!p.quillSigned,rack:p.senetPanels,light:!!visit?.rakingLight};
      const outbound=p.mission?.expeditionState?.departure;
      if(outbound)o.p.outbound={heard:outbound.heard.slice(),crossed:!!outbound.crossed,current:radio?.flightOrder};
      o.p.quillRoute=!!p.quillCourse;
@@ -619,6 +619,9 @@ async function main() {
       }
       if(s.mode==='station'&&d.room){
         await record(d.room);
+        if(d.room==='canyon')for(const [distance,label] of [[100,'wash'],[625,'cable'],[805,'causeway'],[875,'gear'],[895,'touchdown']]){
+          if(d.travel>=distance&&!checkpointed.has(label)){checkpointed.add(label);await shot(label,s)}
+        }
         if(d.light)await record('raking');
         if(d.brief){
           if(d.rack!=='aboard'||d.marks!==(opt['golden-anchor']==='give'?'tally':'rook'))throw Error('Unexpected evacuation receipt');

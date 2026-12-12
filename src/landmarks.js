@@ -7067,6 +7067,38 @@
     }
     return m;
   }
+  // Orthographic depth from the evening sun. Store height in 1/20 terrain
+  // units (1 metre). A column of sunlight reaches the wash at x+2y, z-1.25y.
+  // The camera crosses the whole valley, so bake this once in terrain space.
+  function goldenSunMap(terrain){
+    const w=1024,h=1536,x0=-25.6,z0=-16,density=20,pixels=new Uint8Array(w*h);
+    const raster=points=>{
+      for(let i=0;i<points.length;i+=9){
+        const a=points[i+1],b=points[i+4],c=points[i+7];
+        const x=(points[i]+2*a-x0)*density-.5,z=(points[i+2]-1.25*a-z0)*density-.5;
+        const bx=(points[i+3]+2*b-x0)*density-.5,bz=(points[i+5]-1.25*b-z0)*density-.5;
+        const cx=(points[i+6]+2*c-x0)*density-.5,cz=(points[i+8]-1.25*c-z0)*density-.5;
+        const lo=Math.max(0,Math.ceil(Math.min(x,bx,cx))),hi=Math.min(w-1,Math.floor(Math.max(x,bx,cx)));
+        const top=Math.max(0,Math.ceil(Math.min(z,bz,cz))),bottom=Math.min(h-1,Math.floor(Math.max(z,bz,cz)));
+        const det=(bx-x)*(cz-z)-(bz-z)*(cx-x);
+        if(Math.abs(det)<1e-7||hi<lo||bottom<top)continue;
+        for(let row=top;row<=bottom;row++)for(let col=lo;col<=hi;col++){
+          const u=((col-x)*(cz-z)-(row-z)*(cx-x))/det,v=((row-z)*(bx-x)-(col-x)*(bz-z))/det;
+          if(u<0||v<0||u+v>1)continue;
+          const index=row*w+col,level=Math.round((a+(b-a)*u+(c-a)*v+2)*density);
+          pixels[index]=Math.min(255,Math.max(pixels[index],level));
+        }
+      }
+    };
+    raster(terrain.p);
+    // Use the deck slab and receiving shed as occluders. The lab interior
+    // and thin rigging are smaller than the terrain shadow texels.
+    const works=mesh(),cx=1.3*Math.sin(895/180);
+    box(works,[cx,-.0695,42.75],[3.9,.13,7.1],steel);
+    box(works,[cx,.6,45.4],[3.6,1.2,1.95],steel);
+    raster(works.p);
+    return {w,h,x0,z0,density,pixels,revision:1};
+  }
   function goldenCanyon(detailed){
     const count=detailed?278:81,m=mesh(),sections=Array.from({length:count},(_,i)=>-12+i*72.2/(count-1));
     const strata=['#aa8065','#a77d65','#b79374','#9d7460','#bc9377'];
@@ -7116,19 +7148,25 @@
     }
     // Jointed outcrops rise through the bank, with broad talus skirts
     // and narrow caps broken by the same vertical cracks as the layers below.
-    const courses=[[0,1.34],[.38,1],[.48,.86],[.53,.91],[.77,.77],[.81,.84],[.97,.73],[1,.59]];
+    const courses=[[0,1.68],[.18,1.29],[.41,.93],[.49,.81],[.54,.83],[.77,.7],[.89,.67],[.97,.60],[1,.46]];
     for(let i=0;i<(detailed?310:85);i++){
       const z=-6+rock()*65,side=i%2?1:-1;
       const x=axis(z)+side*(5.15+rock()*5.8),r=.45+rock()*1.6;
-      const h=1.6+rock()*3.9+.62*Math.sin(z*.72);
-      const corners=Array.from({length:detailed?11:7},(_,k)=>{
-        const a=TAU*(k+rock()*.35)/(detailed?11:7),w=r*(.75+rock()*.31);
-        return [w*Math.cos(a),rock()*.32,w*Math.sin(a)];
+      const h=.85+rock()*3.72+.62*Math.sin(z*.72);
+      const shear=rock()*.7-.35,tilt=rock()*.33-.16;
+      const strataShift=rock()*.27-.135;
+      const corners=Array.from({length:detailed?16:7},(_,k)=>{
+        const a=TAU*(k+rock()*.44)/(detailed?16:7),w=r*(.63+rock()*.48);
+        return [w*Math.cos(a),rock()*.38,w*Math.sin(a)];
       });
       let low;
       for(const [index,[height,width]] of courses.entries()){
-        const rim=corners.map(([dx,dy,dz])=>[x+dx*width-side*height*.18,-.9+h*height+dy+rock()*.055,z+dz*width]);
-        if(low)join(m,low,rim,shade(strata[(i+index)%5],index%2?.84:1.06));
+        const f=height+strataShift*Math.sin(height*Math.PI);
+        const rim=corners.map(([dx,dy,dz])=>{
+          const w=width*(.91+rock()*.18);
+          return [x+dx*w+shear*f,-1.08+h*f+dy+rock()*.06+tilt*dz,z+dz*w];
+        });
+        if(low)join(m,low,rim,shade(strata[(i+index)%5],.92+rock()*.19));
         low=rim;
       }
       cap(m,low,'#d7aa83',0,[x,0,z]);
@@ -7142,6 +7180,7 @@
       const base=ring(1),top=ring(.72),color=strata[i%5];
       join(m,base,top,color);cap(m,top,color,0,[x,y-.1,z]);
     }
+    if(detailed)m.sunMap=goldenSunMap(m);
     return m;
   }
   function goldenBluff(){

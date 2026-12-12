@@ -428,10 +428,10 @@ class SpaceRenderer{
     vec3 grain=detail(p*1.34,nn),bedding=detail(p*.32+vec3(.37,.09,.62),nn);
     vec3 stone=mix(grain,bedding,.41);
     float range=length(fromEye);
-    vec3 sun=normalize(vec3(-.79,.38,.48));
+    vec3 sun=normalize(vec3(-2.,1.,1.25));
     float high=dot(grain,vec3(.34,.49,.17));
-    float relief=dot(grain-detail(p*1.34+sun*.033,nn),vec3(.34,.49,.17))*hasTex;
-    float sky=.38+.24*nn.y+.67*max(0.,dot(nn,sun)+.62*relief);
+    float stoneSlope=dot(grain-detail(p*1.34+sun*.033,nn),vec3(.34,.49,.17))*hasTex;
+    float sky=.38+.24*nn.y+.67*max(0.,dot(nn,sun)+.62*stoneSlope);
     vec3 surface=mix(col*.72,mix(stone,col,.23),hasTex)*sky;
     // A pale seam of silt meanders along the bed, with a narrow bank of
     // damp red gravel. Only the terrain reaches these local elevations.
@@ -440,6 +440,14 @@ class SpaceRenderer{
      float silt=1.-smoothstep(.18,.25,channel);
      surface*=1.-.21*(1.-smoothstep(.27,.46,channel));
      surface+=vec3(.27,.20,.135)*silt*max(0.,nn.y);
+    }
+    if(hasRelief>.5){
+     vec2 uv=deckLightUV.xy+(loc.xz-loc.y*sun.xz/sun.y)*deckLightUV.zw;
+     if(all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)))){
+      float blocker=texture2D(relief,uv).r*12.75-2.;
+      float shadow=smoothstep(.055,.21,blocker-loc.y);
+      surface*=mix(vec3(1.),vec3(.53,.58,.74),shadow);
+     }
     }
     float haze=(1.-exp(-.0019*range))*(.72+.15*exp(-abs(loc.y)*.59));
     result=mix(surface,mix(vec3(.95,.64,.43),vec3(.80,.52,.43),smoothstep(160.,1400.,range)),haze);
@@ -1358,7 +1366,8 @@ class SpaceRenderer{
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
-  if((mode===5||mode===26||mode===27)&&deckLight){
+  if(mode===12)deckLight=obj.m.sunMap;
+  if((mode===5||mode===26||mode===27||mode===12)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
    const layer=deckLight.layer||mode;
