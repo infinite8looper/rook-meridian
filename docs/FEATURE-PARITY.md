@@ -2,11 +2,11 @@
 
 This is a working implementation audit, not a claim of complete Freelancer parity. Reference: [Digital Anvil / Microsoft pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), especially flight/combat, equipment, base services, and multiplayer. Further full-speed footage comparison and a content-by-content audit remain necessary.
 
-## Acceptance requirement: complete original plus expansion
+## Campaign depth and expansion
 
-No mission, travel leg, encounter, interaction, character arc, progression gate or task may be compressed to satisfy parity. The original campaign and systems are the baseline; added ships, weapons, missions and discoveries expand that baseline. A shortened substitute, larger enemy count or passing objective-flow test does not establish equivalence. Missing or shortened content stays unfinished until an event-by-event reference comparison and a complete playable run verify it.
+Judge each chapter by its narrative flow, cohesion, level of detail and feel. Preserve the time and work of travel, investigation, encounters, recovery, progression and the quieter scenes where relationships develop. Verify these in complete playable runs. Record any thin or missing sections, even if the objective tests pass.
 
-Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. Chapter Thirteen now includes a flyable sphere assault, city coupling, pardons and reunion. All chapters retain open event, timing and presentation checks. See [campaign rebuild](CAMPAIGN-REBUILD.md).
+The [player brief](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) defines how reference games guide Rook Meridian’s own universe. The [campaign audit](CAMPAIGN-REBUILD.md) tracks pacing, setup, decisions, consequences and performance. Chapter Thirteen includes a flyable sphere assault, city coupling, pardons and reunion. All chapters retain open timing, narrative and presentation checks.
 
 The presentation target is the welcome artwork's material, lighting and detail quality throughout live gameplay, with a coherent HUD/menu visual language. Current renderer and interface improvements are intermediate work, not proof of meeting that target.
 

@@ -1,10 +1,10 @@
 # Uncompressed campaign rebuild
 
-The acceptance target is the complete original experience with renamed identities and expanded content. The existing abridged `ClassicStory` is a prototype, not an acceptable final campaign. Content added elsewhere cannot compensate for omitted scenes or gameplay.
+Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
 ## Required evidence for each chapter
 
-Create a reference ledger covering every scene, conversation, travel leg, trigger, encounter, objective change, failure/recovery path, landing/relaunch, reward and progression gate. Record source timestamps, participating characters, locations, entry/exit conditions and the corresponding implementation. Mark unverified details explicitly. Watch entire segments in sequence; isolated frames and speedrun shortcuts cannot establish pacing.
+For each chapter record the pace of its investigation, pressure, setbacks, travel, downtime and recovery. Record the reference timestamps used to judge those qualities. For the playable Rook chapter, track each conversation, flight, trigger, failure, landing, reward and progression gate. Mark unverified details explicitly. Watch the whole sequence at normal speed.
 
 For each recurring character, track what they know at each point, their history and motives, relationships and loyalties, what they reveal or conceal, and how the player's relationship with them changes. Write original dialogue that carries those events and character functions. Stage interactions during travel, briefings, encounters and downtime; bios are supplementary. Record voices after the scenes and performances work, rather than locking a thin script into hundreds of audio files.
 
