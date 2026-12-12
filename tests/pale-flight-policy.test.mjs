@@ -134,3 +134,33 @@ test('the excavation pilot launches from the pad once and respects a queued laun
  await dockedPolicy(ctx,s);
  assert.deepEqual(actions,['launch']);
 });
+
+test('the reported range to a planetary collar already excludes the globe',async()=>{
+ const {ctx,actions}=controls('golden-anchor');
+ ctx.ledger={event(){}};
+ ctx.input.hold=()=>{};
+ const s={m:{kind:'expedition'},f:{focus:1,objective:1},contacts:[{id:1,kind:'planet',d:20586,r:34000}],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});
+
+test('the field visit honours custody and waits for raking light before tracing',async()=>{
+ for(const choice of ['give','keep']){
+  const {ctx,actions}=controls('golden-anchor');
+  ctx.opt['golden-anchor']=choice;
+  ctx.ledger={event(){}};
+  const button=key=>({action:'expedition:'+key,label:key,hit:true});
+  const s={mode:'station',page:'station',dom:{text:'Trench',tab:'expedition'},p:{dig:{room:'trench'}},m:{step:3},
+   buttons:[button('next'),button('give-docket')]};
+  await dockedPolicy(ctx,s);
+  ctx.state.pageSince=0;
+  await dockedPolicy(ctx,s);
+  s.buttons=[button('light'),{...button('trace'),disabled:true}];
+  ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+  s.buttons[1].disabled=false;
+  ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+  assert.deepEqual(actions,[choice==='give'?'expedition:give-docket':'expedition:next','expedition:light','expedition:trace']);
+ }
+});

@@ -420,7 +420,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<flightSeconds&&step()===stage;i++){
     const s=expeditionState(),goal=expeditionObjective();updateRadio(1);
     if(expeditionEntrance()){const entry=expeditionEntrance();boardExpeditionLane(entry);exitExpeditionLane(entry);continue}
-    if(goal)flight.pos=V.add(goal.pos,[0,75,0]);
+    if(goal)flight.pos=V.add(contactFix(goal),[0,75,0]);
     if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(['fight','battle'].includes(s.phase)||s.leg==='breakout')for(const e of expeditionHostiles())hurt(e,1e5);

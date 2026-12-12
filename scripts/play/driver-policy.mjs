@@ -263,7 +263,7 @@ export async function flightPolicy(ctx, s) {
   // Ashby patrol is responsible for civilian traffic as well as its own
   // section. The patrol ships lose their mission flag after handoff.
   const protectedTraffic = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic';
-  const turned = s.contacts.filter(c => c.hostile && (c.mission||protectedTraffic(c)) && !['enemy','torpedo'].includes(c.kind)&&!resisting(c));
+  const turned = s.contacts.filter(c => c.hostile && (c.mission||c.formerWing||protectedTraffic(c)) && !['enemy','torpedo'].includes(c.kind)&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ') is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
@@ -449,7 +449,7 @@ async function navigate(ctx, s) {
   if (f.dockingWait != null) return; // holding for a berth
   const active = f.maneuver === desired && f.auto === id;
   if (active) { st.arrivedAt = null; return; }
-  const arrived = desired === 'goto' && contact.d < contact.r + 160;
+  const arrived = desired === 'goto' && contact.d < (contact.kind === 'planet' ? 0 : contact.r) + 160;
   if (arrived) {
     if (!st.arrivedAt) st.arrivedAt = Date.now();
     if (s.m?.kind==='fieldSurvey' && contact.kind==='beacon') {
@@ -631,6 +631,14 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['golden-anchor']&&s.mode==='station'&&s.p?.dig?.room){
+    const has=key=>s.buttons.some(b=>b.action==='expedition:'+key&&!b.disabled);
+    const actions=['shelf','walk','show','trace','light','ramp','stow','board','next'];
+    if(opt['golden-anchor']==='give')actions.unshift('give-docket');
+    const action=actions.find(has);
+    if(action)return deskControl(ctx,s,'expedition:'+action,'excavation');
+    return;
+  }
   if(opt['rift-crossing']&&s.mode==='station'&&s.m?.step===1){
     if(!/cancel launch/i.test(s.buttons.find(b=>b.action==='launch')?.label||''))return deskControl(ctx,s,'launch','expedition');
     return;

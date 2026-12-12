@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'golden-anchor': { type:'string' },
   'rift-crossing': { type:'boolean',default:false },
   'office-log': { type:'boolean',default:false },
   'voss-visit': { type:'string' },
@@ -109,9 +110,10 @@ if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle require
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
 if(opt['answer-lamp']&&!opt['wayfarer-rescue'])throw Error('--answer-lamp requires --wayfarer-rescue');
 if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw Error('--lantern-refit accepts wire or carry');
+if(opt['golden-anchor']&&!['give','keep'].includes(opt['golden-anchor']))throw Error('--golden-anchor accepts give or keep');
 if(opt['voss-visit']&&!['later','paper','pilot'].includes(opt['voss-visit']))throw Error('--voss-visit accepts later, paper or pilot');
 if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))throw Error('--greyhaven-home accepts tell or quiet');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -160,6 +162,9 @@ const READS = Object.freeze({
      o.p.suit=p.paleWatch?.rescue;
      o.p.letters=p.noonCopy?.mail?.early;
      o.p.voss={waiting:p.quillBookmark!=null,question:p.vossQuestion,atTable:!!p.mission?.universityAtTable};
+     const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
+     if(p.chapter===4&&p.system==='Omega-3')o.p.dig={phase:dig?.phase,call:radio?.flightOrder,room:visit?.room,brief:!!visit?.briefing,
+       marks:p.docketCustody,signed:!!p.quillSigned,rack:p.senetPanels,light:!!visit?.rakingLight};
      const outbound=p.mission?.expeditionState?.departure;
      if(outbound)o.p.outbound={heard:outbound.heard.slice(),crossed:!!outbound.crossed,current:radio?.flightOrder};
      o.p.quillRoute=!!p.quillCourse;
@@ -225,7 +230,7 @@ const READS = Object.freeze({
        sequence:f.sequence?{kind:f.sequence.kind,t:f.sequence.t,duration:f.sequence.duration,port:f.sequence.port&&f.sequence.port.name}:null,
        keys:[...keys],mouse:{x:mouse.x,y:mouse.y,inside:mouse.inside,steer:mouse.steer,fire:mouse.fire},
        focus:t?t.id:null,objective:ob?ob.id:null,route:rt?rt.id:null,gunRange:g?g.range:600,gunSpeed:g?(g.projectileSpeed||600):600,lastHitAgo:simTime-f.lastHit,cruiseDisabled:p.cruiseDisabled||0};
-     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(V3(contactFix(e),f.pos)),r:e.r||0,hostile:!!isHostile(e),health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,faction:e.faction||null,
+     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(V3(contactFix(e),f.pos)),r:e.r||0,hostile:!!isHostile(e),health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,formerWing:!!e.pastExpeditionRole,faction:e.faction||null,
        local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
@@ -461,6 +466,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['golden-anchor']&&(pilot.chapter!==4||pilot.system!=='Omega-3'||pilot.mission?.source!=='story'||
+       ![2,3].includes(pilot.mission.step)||!pilot.mission.universityOffer||!Object.values(pilot.notebook||{}).some(e=>e.id==='voss-docket')))
+      throw Error('Start after the Rift crossing or at the Golden Anchor trench');
     if(opt['rift-crossing']&&(pilot.chapter!==4||pilot.system!=='Cambridge'||pilot.mission?.source!=='story'||
        pilot.mission.step!==1||!['paper','pilot'].includes(pilot.vossQuestion)))
       throw Error('Start after the interview with Voss, before the crossing to Rift Three');
@@ -510,6 +518,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['golden-anchor']&&!saveJson)throw Error('Use --from with --golden-anchor');
   if(opt['rift-crossing']&&!saveJson)throw Error('Use --from with --rift-crossing');
   if(opt['office-log']&&!saveJson)throw Error('Use --from with --office-log');
   if(opt['voss-visit']&&!saveJson)throw Error('Use --from with --voss-visit');
@@ -593,6 +602,29 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['golden-anchor']&&s.p?.dig){
+      const d=s.p.dig;
+      const record=async key=>{
+        if(!key||checkpointed.has(key))return;
+        if(await checkpoint(key)){checkpointed.add(key);await shot(key,s)}
+      };
+      if(s.mode==='flight'){
+        if(d.call&&!checkpointed.has('call-'+d.call)){
+          checkpointed.add('call-'+d.call);say('field call',d.call,s.radio?.line||'');await shot('call-'+d.call,s);
+        }
+        if(s.m?.step===2&&d.phase!=='start')await record(d.phase);
+        if(d.signed)await record('signature');
+        if(s.m?.step===3)await record('landing');
+      }
+      if(s.mode==='station'&&d.room){
+        await record(d.room);
+        if(d.light)await record('raking');
+        if(d.brief){
+          if(d.rack!=='aboard'||d.marks!==(opt['golden-anchor']==='give'?'tally':'rook'))throw Error('Unexpected evacuation receipt');
+          await record('evacuation');stopReason='Golden Anchor · crew aboard · '+d.marks;break;
+        }
+      }
     }
     if(opt['rift-crossing']&&s.p&&s.mode==='flight'){
       const orders=s.p.outbound,call=orders?.current;
