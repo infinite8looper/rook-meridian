@@ -136,6 +136,27 @@ node scripts/play/night-sort.mjs --build /tmp/rook-copy-build --from dist/review
 
 The two normal flights end at the invitation. The third command checks mouse and emulated touch on a compiled build. It reloads the buoy checkpoint, hails Ira and sends the reading, then stages the observer’s position to inspect the landing. The tender still has to fly the approach. Treat those frames as staged visual checks. Use the normal flights for travel and timing.
 
+### The missing tow
+
+An inspection should matter after the ship leaves the scope. Ward talks about his daughter's habit of saving receipts on the way out. Rook later has to decide what to do with a receipt of his own. The Fenn family has a bill for towing a ship that customs insists left under its own power. Nell’s account offers a reason to revisit Verdant Reach even if the player has gone on to other work.
+
+1. At Hearth ask Lonner about the people or the view through the ship. Launch and take the first lane as soon as it lights. Listen for Ward’s follow-up, Rook’s answer to the selected question and the story about the receipts. Reload in the middle of a sentence. The gate must wait for the final transmission. An early arrival may queue a jump.
+2. At the Red Mesa watch, read the gray fighter's bond within 700 m. In a second flight give Ward the chance to read it. Check who signed, how long Fenn was held after surrender, the cargo count and the hull on release. A failed stop must not create a record. An older pilot with only the signed testimony should see no invented measurements.
+3. Ride the lane to Verdant Reach. Compare the two marked attack runs with the four screen ships. Pick the other attacker and watch Ward switch. Check that a manual target survives the change of objective. Test loss of a wingmate and loss of station pressure separately. During the pursuit, recover the live beacon while there are still other contacts. Bring Ashby to Slate Reach Command.
+4. After the transfer, open Fenn’s claim from the concourse or Station news. Select an unrelated transfer and verify the refusal. Reload. Send the license and drive condition without the family photo. Visit the bar at Verdant Reach. In separate pilots sign a private appeal or publish the figures. Check the reaction, keep the carbon and read the log after another launch. Only the public decision should produce the extra clipping.
+
+Run from the earned invitation in [Night Sort](#night-sort). Use a new output directory for each attempt. The driver flies through normal inputs. Add `--until-ashby-watch` to shorten the comparison to the departure. Alongside numbered steps, the full run saves the first relief and defense checkpoints.
+
+```sh
+node scripts/play/campaign-driver.mjs --from dist/review/early/checkpoints/last.json --chapters 2 --ashby-question windows --checkpoint-every-step --gpu metal --out dist/review/window-run
+node scripts/play/campaign-driver.mjs --from dist/review/desk/checkpoints/last.json --chapters 2 --ashby-question faces --until-ashby-watch --gpu metal --out dist/review/people-run
+node scripts/play/fenn-claim.mjs --build /tmp/rook-copy-build --from dist/review/window-run/checkpoints/chapter-02-relief.json --out dist/review/tow-review
+```
+
+With the relief checkpoint, the last command copies only the release evidence to a staged pilot. To check a full handoff, pass `--from dist/review/window-run/checkpoints/last.json` after the driver finishes chapter two at Slate. Continue opens Dispatch. Enter the Concourse to find the story. The review saves `1366-signed.json` and `390-signed.json` immediately after signing at Slate. Either can continue in the real game with Nell still waiting for Rook.
+
+In both cases the review then stages the later docking at Verdant Reach. It exercises the printed branch by mouse at 1366 × 768 and the private branch by emulated touch at 390 × 844. Those images verify controls and layout. Reserve travel, progression and pacing claims for continuous flights.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)

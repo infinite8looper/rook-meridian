@@ -14,10 +14,10 @@ test('a live beacon takes priority, and a released Slate pilot is recognized on 
   m:{source:'story',index:1,kind:'salvage',text:"Tractor in Ashby's escape pod."}};
  await flightPolicy(ctx,s);
  s.f.focus=9;await flightPolicy(ctx,s);
- s.m.kind='crossing';s.f.objective=null;s.contacts=[slate];ctx.state={};
+ s.m.kind='crossing';s.f.objective=null;s.contacts=[slate,{...slate,name:'Freight convoy Six',id:12}];ctx.state={};
  await flightPolicy(ctx,s);
  assert.deepEqual(keys,['KeyN','KeyE']);
- assert.deepEqual(warnings,['ally-turned-hostile']);
+ assert.deepEqual(warnings,['ally-turned-hostile','ally-turned-hostile']);
 });
 
 test('after the strikers fall the driver can select the last guard beyond a red friendly',async()=>{

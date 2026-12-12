@@ -59,12 +59,11 @@ export async function flightPolicy(ctx, s) {
   // The marked survey pilot resists the order to stop. Ward can disable
   // the ship while we follow, even when we never fire on the civilian.
   const resisting = c=>['order','disable'].includes(s.m?.customs)&&c.id===f.objective&&c.kind==='traffic';
-  // An escort's mission flag clears at handoff. Recognize the flight by
-  // its call signs even if Continue goes straight into the next leg.
-  const section = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic'&&
-    /^(?:Ellis Ward · Gamma Six|Juniper Lead|(?:Slate|Birch) (?:Lead|One|Two|Three|Four))$/.test(c.name);
-  const turned = s.contacts.filter(c => c.hostile && (c.mission||section(c)) && c.kind !== 'enemy'&&!resisting(c));
-  for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
+  // Ashby patrol is responsible for civilian traffic as well as its own
+  // section. The patrol ships lose their mission flag after handoff.
+  const protectedTraffic = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic';
+  const turned = s.contacts.filter(c => c.hostile && (c.mission||protectedTraffic(c)) && c.kind !== 'enemy'&&!resisting(c));
+  for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ') is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
   const alliedContacts = st.turnedContacts ??= new Set();
