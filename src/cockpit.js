@@ -754,12 +754,18 @@ function pilotPlateFrame(w,h){
  if(f.consoleLean>.001){
   const corners=flightDecks[fit.frame].center,x=corners.map(q=>q[0]/700),y=corners.map(q=>q[1]/394);
   const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
-  const zoom=Math.min(2.8,(w<h?.95:.84)*w/(width*dx),.45*h/(height*dy));
+  const zoom=Math.max(1,Math.min(2.8,(w<h?.95:.84)*w/(width*dx),.45*h/(height*dy)));
   const t=f.consoleLean;left+=(-width*zoom*(Math.min(...x)+dx/2)-left)*t;
   const instrumentTop=(w<h?.30:.255)*h-height*zoom*(Math.min(...y)+dy/2);
   top+=(Math.max(instrumentTop,h*.5-height*zoom)-top)*t;
   width*=1+(zoom-1)*t;height*=1+(zoom-1)*t;
  }
+ // Keep the plate over the rotated viewport. On a handset the glass
+ // already fills the width, so leaning down used to expose sky above the roof.
+ const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll));
+ const spanX=(w*c+h*s)/2+1,spanY=(h*c+w*s)/2+1;
+ width=Math.max(width,2*spanX);height=Math.max(height,2*spanY);
+ left=clamp(left,spanX-width,-spanX);top=clamp(top,spanY-height,-spanY);
  return {fit,im,width,height,left,top,roll};
 }
 // Summed opacity on the painted plate lets labels find clear glass without

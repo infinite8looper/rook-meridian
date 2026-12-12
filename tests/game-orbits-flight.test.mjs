@@ -796,3 +796,22 @@ test('an active formation seat still yields a collision warning when its pilot d
  run("wingmate.slotTime-=1;wingmate.vel=[0,0,0]");
  assert.ok(run('risk()'));
 });
+
+test('the canopy covers every corner during a bank and an instrument lean',()=>{
+ const run=game();
+ run(`flight.view='cockpit';flight.consolePage='Nav';
+ for(const [i,hull] of U.ships.entries()){
+  p.ship=i;const fit=cockpitFit(hull);
+  Art.images.set(fit.path,{complete:true,naturalWidth:1672});
+  for(const [w,h] of [[390,844],[360,740],[740,360],[1024,768],[1440,900],[2560,1080]]){
+   for(const bank of [-1,0,1])for(const lean of [0,.5,1]){
+    flight.controlBank=bank;flight.consoleLean=lean;flight.consoleFrame=0;
+    const f=pilotPlateFrame(w,h),c=Math.cos(f.roll),s=Math.sin(f.roll);
+    for(const x of [-w/2,w/2])for(const y of [-h/2,h/2]){
+     const u=x*c+y*s-f.left,v=y*c-x*s-f.top;
+     if(u<.99||v<.99||u>f.width-.99||v>f.height-.99)throw Error(hull.name+' sky gap at '+w+' by '+h);
+    }
+   }
+  }
+ }`);
+});
