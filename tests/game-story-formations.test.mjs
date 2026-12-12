@@ -1513,7 +1513,8 @@ for(const choice of ['baker','hold','tobin'])test('Greyhaven breakfast · '+choi
  doAction('pantry:hold');doAction('pantry:baker');doAction('pantry:unknown');const guarded=!p.quayBreakfast;
  p.credits=100;p.cargo['Food Rations']=1;beginStoryInterval();const cost=p.storyWork.target;
  p.mission={source:'job'};answerTobinBill('tobin');p.mission=null;const reserved=!p.quayBreakfast;
- stationPage('concourse');const offered=ui.innerHTML.includes('pantry:baker')&&ui.innerHTML.includes('pantry:hold');
+ stationPage('concourse');const offered=ui.innerHTML.includes('pantry:baker')&&ui.innerHTML.includes('pantry:hold')&&
+   ui.innerHTML.includes('Independent flight')&&ui.innerHTML.includes('16,000 cr')&&!ui.innerHTML.includes('Hollis');
  doAction('pantry:${choice}');doAction('pantry:baker');doAction('pantry:hold');
  startPilot('classic');const order=p.quayBreakfast;
  const same=order.choice==='${choice}'&&cost===p.storyWork.target&&waitingForHollis()&&!ui.innerHTML.includes('pantry:hold');

@@ -115,7 +115,19 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(tab==='departure'&&atDeparturePad()){showDeparturePad();return}
  if(tab==='warning'&&atWillardMeeting()){openWarningRoom();return}
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
- if(tab==='concourse'){const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);body='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc((p.port&&laneRoutePort(p.port)?.concourseNotice)||sunwardConcourse()||sys().description)+'</p></div><div class="dockgrid"><div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div><div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(p.mission?currentDef().title:p.slot==='free'?'Local contracts':allStory()[p.chapter]?.title||'Independent contracts')+'</h2><p>'+esc(p.mission?'Read your current assignment.':'Review story briefings and local contracts.')+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>'}
+ if(tab==='concourse'){
+  const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);
+  const waiting=!p.mission&&waitingForHollis();
+  const next=p.mission?currentDef().title:p.slot==='free'?'Local contracts':waiting?'Independent flight':allStory()[p.chapter]?.title||'Independent contracts';
+  const detail=p.mission?'Read your current assignment.':waiting?progressionSummary():'Review story briefings and local contracts.';
+  const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
+  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||sys().description)+'</p></div>';
+  const post=tobinPantryCard();
+  body=post+(post&&!notice?'':welcome)+'<div class="dockgrid">'+
+   '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
+   button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
+   '<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>';
+ }
  if(['concourse','bar'].includes(tab)&&kesselVisit())body='<article class="leftcard section"><h2>The families’ desk</h2>'+button(kesselVisit()==='claim'?'Show Greta the gas-fleet counterfoil':'Collect Marta’s letter','dock:kesselVisit','act primary')+'</article>'+body;
  if(tab==='concourse'&&evacuationRoom()){const d=evacuationRooms[evacuationRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:evac','act primary')+'</article>'+body}
  if(atPaleWatch()){
@@ -139,7 +151,6 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
- if(tab==='concourse')body=tobinPantryCard()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
