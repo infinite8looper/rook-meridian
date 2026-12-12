@@ -3502,7 +3502,7 @@
 
   // Two carbon leaves crimped to a card. The edge of the burn is the
   // silhouette of the paper itself, visible on both sides of the docket.
-  function vossDocket(){
+  function vossDocket(tallied=false){
     const m=mesh(),rand=grow(4716),ink='#142d44',paper='#87c1d8',chalk='#def1ed';
     const burn=Array.from({length:33},(_,i)=>{
       const a=TAU*i/128,r=.64+.09*rand()+.045*Math.sin(8*a);
@@ -3549,6 +3549,14 @@
     tube(m,[2.06,.36,.056],[2.06,.6,.056],.022,.022,titanium,8);
     for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y===.6?.51:.45,-.057],.022,.022,titanium,8);
     for(const x of [-.4,.4])tube(m,[x,0,-.05],[x,0,-.058],.30,.30,'#963c31',32);
+    // Nell counts the trench crew first, then the last pair off the lamps.
+    if(tallied){
+      const pencil=(x,y,u,v)=>tube(m,[x,y,-.067],[u,v,-.067],.018,.016,'#264066',6);
+      for(const x of [-1.12,-.93,-.74,-.55,-.20,.62,.85]){
+        pencil(x,-.61+.05*rand(),x+.03+.07*rand(),-.96-.05*rand());
+      }
+      pencil(-1.21,-.94,-.37,-.63);
+    }
     for(const y of [-.7,-.8])print(.22,y,2.3,.024,'#5b4233',-.054);
     for(let i=0;i<9;i++)tube(m,[-.78-i*.12,-.72+.09*Math.sin(i*3),.044],[-.9-i*.12,-.72+.09*Math.sin((i+1)*3),.044],.012,.012,ink,6);
     return m;
@@ -7962,7 +7970,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
-    vossDocket:()=>cache.vossDocket??=vossDocket(),
+    vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),
     planetRingPart:(part,detailed=true)=>cache[(detailed?'planetary berth ':'distant planetary berth ')+part]??=buildPlanetRingPart(part,{mesh,box,tube,quad,join,cap},detailed),

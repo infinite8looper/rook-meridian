@@ -246,7 +246,11 @@ function notebookNote(e){
  if(e.id==='voss-docket'){
   const note=p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
     'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.';
-  return note+' Ask for GA 4716 at the western trench.'+(p.vossStamps?' Two red visitor stamps on the back. Somebody had a head start.':'');
+  const stamps=p.vossStamps?' Two red visitor stamps on the back. Somebody had a head start.':'';
+  if(p.docketCustody==='tally')return note+' GA 4716. Nell gave me the blue copy back at the ramp. Six pencil marks under the stamps. Then a gap, then two more. I keep running my thumb over that gap.';
+  if(p.docketCustody==='senet')return note+' I handed GA 4716 to Mara across the string at the trench.'+stamps;
+  if(p.docketCustody==='rook')return note+' Kade vouched for us at the trench. I kept GA 4716 in my pocket.'+stamps;
+  return note+' Ask for GA 4716 at the western trench.'+stamps;
  }
  if(e.sortingOffice){
   const note='Thirty-six bins on the belt. When I was little I thought they had one for each street in Greyhaven. Tobin had me count the streets on our walk home.';
@@ -491,7 +495,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
- if(e.id==='voss-docket')return {key:'blue-docket',mesh:Landmarks.vossDocket(),mode:33,desk:true,size:1,position:[0,0,0]};
+ if(e.id==='voss-docket'){
+  const tally=p.docketCustody==='tally';
+  return {key:tally?'blue-docket-tally':'blue-docket',mesh:Landmarks.vossDocket(tally),mode:33,desk:true,size:1,position:[0,0,0]};
+ }
  if(e.sortingOffice){
   const position=[0,-.27,0],size=.09,texture='art/material-hull.webp';
   return {key:'sorting-office',mesh:Landmarks.sortingOffice(),size,position,texture,

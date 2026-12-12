@@ -29,10 +29,13 @@ function goldenBackdrop(room,key){
  if(room==='canyon')return key==='beacon'?'golden-anchor-descent':null;
  return goldenRooms.trench.lines.indexOf(key)<goldenRooms.trench.lines.indexOf('ink')||key==='ticket'||key==='ladder'?'senet-field':'golden-anchor-lintel';
 }
+function broughtBlueCopy(){return !!p.notebook?.[JSON.stringify([blueDocket.type,blueDocket.id])]}
 function showGoldenScene(){
  const m=p.mission,s=m.goldenVisit;
  if(s.briefing){mode='station';page='station';lastPortTab='expedition';goldenEscapeBrief();return}
  const key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
+ const present=key==='dig'&&broughtBlueCopy(),tally=key==='rackRelease'&&p.docketCustody==='tally';
+ if(!present&&!tally)releaseDocket();
  const [actor,line]=quillTalk[key==='beacon'&&s.ridge?'ridge':key],action=goldenStops[key]||['Continue','next'];
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  if(art){
@@ -41,12 +44,14 @@ function showGoldenScene(){
   camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
  }else{setBackdrop('');overlay.style.display='none'}
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(inspection?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  (inspection?modelViewerControls():'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls():'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
   (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
   (inspection?shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
-  button(action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
+  (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
+  button(present?'Let Kade answer':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
+ if(present||tally)frameDocket(tally);
  if(inspection){counter.heading=.25;counter.tilt=.12;counter.zoom=1;mountViewer(senetPanelEntry);if(counter.view)counter.view.raking=!!s.rakingLight}
  if(!art)renderGoldenCanyon(s);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
@@ -65,11 +70,20 @@ function goldenAction(action){
   ui.querySelector('[data-action="expedition:trace"]').disabled=!s.rakingLight;
   viewerFrame(0);save();return;
  }
+ if(key==='dig'&&broughtBlueCopy()&&(action==='give-docket'||action==='next')){
+  p.docketCustody=action==='give-docket'?'senet':'rook';
+  action='next';
+ }
  if(action!==(stop?.[1]||'next')||key==='panelCut'&&!s.rakingLight)return;
  if(key==='panelCut')recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Read the lintel with Mara Senet');
  if(key==='rackCall'&&p.senetPanels!=='aboard'){p.senetPanels='aboard';log('Golden Anchor · two research panels secured to the service rails.');sound('dock')}
  if(key==='trenchReply'||key==='shock')sound('explosion',{size:65});
+ if(key==='rackCount'&&p.docketCustody==='senet'){
+  p.docketCustody='tally';p.vossStamps=true;
+  log('Golden Anchor · Nell returned the blue copy with the roll call pencilled below the two visitor stamps.');
+ }
  if(key==='rackRelease'){
+  releaseDocket();
   s.briefing=true;AudioDeck.stopVoice();
   log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');goldenEscapeBrief();return;
  }

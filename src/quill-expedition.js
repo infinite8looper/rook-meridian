@@ -197,6 +197,14 @@ const quillTalk={
 const blueDocket={type:'artifact',id:'voss-docket',name:'Voss’s blue docket'};
 const docketFace=back=>back?['Two red stamps · visitors','Read the field number']:['Golden Anchor · field GA 4716','Turn the docket over'];
 let tableViewer;
+function frameDocket(reverse){
+ tableViewer??={heading:counter.heading,tilt:counter.tilt,spin:counter.spin,zoom:counter.zoom};
+ counter.spin=false;counter.heading=reverse?Math.PI+.08:.08;counter.tilt=.08;counter.zoom=1;
+ mountViewer(blueDocket);
+}
+function releaseDocket(){
+ if(tableViewer){Object.assign(counter,tableViewer);tableViewer=null}
+}
 const quillRooms={
  pub:{title:'University public house',place:'Scholar’s Reach',art:'voss-docket'},
  dig:{title:'The western trench',place:'Golden Anchor',art:'senet-field'},
@@ -244,19 +252,12 @@ function showExpeditionRoom(){
  if(docket){
   recordObservation(blueDocket.type,blueDocket.id,blueDocket.name,'At the university table with Voss');
   buttons=act(docketFace(reverse)[1],'turn')+buttons;
-  tableViewer??={heading:counter.heading,tilt:counter.tilt,spin:counter.spin,zoom:counter.zoom};
-  counter.spin=false;
- }else if(tableViewer){
-  Object.assign(counter,tableViewer);tableViewer=null;
- }
+ }else releaseDocket();
  ui.className=offer?'hearth-meeting apron-offer':docket?'hearth-meeting golden-inspection':'hearth-meeting';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (docket?modelViewerControls(docketFace(reverse)[0]):'')+
   '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
- if(docket){
-  counter.heading=reverse?Math.PI+.08:.08;counter.tilt=.08;counter.zoom=1;
-  mountViewer(blueDocket);
- }
+ if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function expeditionRoomAction(action){

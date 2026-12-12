@@ -1281,3 +1281,31 @@ test('each Silver Spire patrol waits for its own 2.5 km crossing, reveals at 1 k
  run('at(archPort().pos,14749);tick()');assert.equal(run('s.phase'),'patrol');assert.equal(run('archActors("advance").length'),7);
  assert.ok(Math.abs(run('dist(flight.pos,r.ambushAt)')-2500)<.001);
 });
+
+for(const give of [false,true])test('Golden Anchor remembers the copy Rook '+(give?'gave to Senet':'kept in his pocket'),()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.riftSurvey=1;p.vossQuestion='pilot';
+ const index=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='dig'),st=ClassicStory[4].steps[index];
+ p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:index,system:p.system,n:0,quillRevision:1,universityOffer:true};
+ const notes=()=>Object.values(p.notebook).filter(e=>e.id==='voss-docket');
+ recordObservation('artifact','voss-docket','Voss’s blue docket','At the university table with Voss');
+ const original=notebookModel(notes()[0]);
+ mountViewer=()=>{};spawnLocal();showExpeditionRoom();
+ const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp',rackCall:'stow'})[goldenCue()]||'next');
+ for(let i=0;i<12&&goldenCue()!=='dig';i++)advance();
+ const offered=ui.innerHTML.includes('GA 4716')&&ui.innerHTML.includes('Let Kade answer');
+ expeditionRoomAction('${give?'give-docket':'next'}');startPilot('classic');
+ const reply=goldenCue()==='voss'&&p.docketCustody==='${give?'senet':'rook'}';
+ for(let i=0;i<40&&goldenCue()!=='rackRelease';i++){
+  if(goldenCue()==='panelCut'){expeditionRoomAction('light');expeditionRoomAction('trace')}else advance();
+ }
+ startPilot('classic');
+ const copy=notebookModel(notes()[0]),tally=ui.innerHTML.includes('Nell’s count');
+ const memo=notebookNote(notes()[0]);
+ expeditionRoomAction('board');`);
+ assert.ok(run('offered&&reply&&notes().length===1&&p.mission.goldenVisit.briefing&&counter.spin'));
+ assert.equal(run('tally&&!!p.vossStamps'),give);
+ assert.equal(run('copy.mesh.p.length>original.mesh.p.length&&copy.key!==original.key'),give);
+ assert.match(run('memo'),give?/Six pencil marks/:/pocket/);
+});
