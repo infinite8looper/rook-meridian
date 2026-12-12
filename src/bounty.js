@@ -198,7 +198,7 @@ function admitTerminalReserve(st,s){
  s.relief=true;
  s.reliefAt=s.support?.elapsed||0;
  const lead=spawnBountyWing(st,s,'reserve');
- if(lead)notify('Hostile reinforcement flight · '+st.reserve+' contacts');
+ if(lead)notify('Hostile reinforcement flight · '+st.reserve+' contacts'+(p.mission.def.patrolCall&&!s.warned?' · clearance expired':''));
  return lead;
 }
 
@@ -309,5 +309,61 @@ function bountyOrders(){
  if(!s.active)return [st.text,'Controls → Nav → Plot intercept · '+displayDistance(dist(flight.pos,s.sites[st.leg]))+' to contact sector'];
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
- return ['Clear the marked flight · '+remaining+' remaining',st.site+' · '+p.mission.def.targetFaction];
+ const call=p.mission.def.patrolCall;
+ const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
+  s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;
+ return ['Clear the marked flight · '+remaining+' remaining',hint];
+}
+
+// The dispatcher's fix and the marker in space must agree. Supplement the
+// posted job without consuming any of the vendor's formation rolls.
+function briefLocalPatrol(job,index,seed){
+ if(job.terminalType!=='ships'||job.system!==p.system)return;
+ const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
+ if(!home||!site)return;
+ const km=(dist(contactFix(home),site)/1000).toFixed(1);
+ const marks=world.filter(q=>!q.dead&&['lane','gate','station','planet'].includes(q.kind));
+ const near=marks.reduce((a,b)=>dist(site,a.pos)<=dist(site,b.pos)?a:b,home);
+ job.patrolFix={km,mark:near.name,offset:(dist(site,near.pos)/1000).toFixed(1)};
+ const st=job.steps[0];
+ if(!st.reserve||st.wing<2||st.terminalSupport)return;
+ const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
+ const routes=[
+  ['First Chair','The school ferry has a clearance for a closed lane. Twelve children are already strapped in.','The class made the crossing. Their teacher sent me a drawing of my ship with twelve pilots in it.','The ferry turned back. The class spent the night in the ticket hall.'],
+  ['Salt Glass','The cold store sent two different berths to the ice boat. Her pumps have six hours left.','The ice boat unloaded with frost on the hatches. The fish market opens at dawn.','The ice boat missed the auction. The crew spent the night salting the catch.'],
+  ['Red Pencil','The relief shift has orders to board at a relay with no platform. The night crew is still on the line.','The relief shift caught the last launch. The foreman crossed out a whole page of overtime.','The launch turned back. The night crew worked through breakfast.'],
+  ['Three Bells','A pilot boat has a false call from a stranded liner. Its real passengers are waiting on the outer buoy.','The pilot collected the waiting crew. The last passenger rang the ship’s bell all the way in.','The pilot returned empty. The crew drew lots for the two bunks on the buoy.']
+ ];
+ const [ship,brief,early,late]=ward?
+  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
+  routes[(hash(seed)+index)%routes.length];
+ job.patrolCall={ship,early,late,ward:!!ward};
+ job.title=ship+' · False clearance';
+ job.brief=brief+' Clear the marked flight. Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
+}
+
+function interceptPatrolCall(e){
+ const m=p.mission,s=m?.bounty,call=m?.def?.patrolCall,st=step();
+ if(!call||!s?.active||st?.kind!=='bounty'||e.bountyLeg!==st.leg||e.bountySlot>=st.wing)return false;
+ if(s.relief&&!s.warned)return false;
+ e.scanReport.activity='False clearance · '+call.ship;
+ if(s.warned)return false;
+ s.warned=true;
+ log(call.ship+' · Matched the forged clearance to '+e.name+'. Sent the correction to the bridge.');
+ notify(call.ship+' warned · '+st.reserve+' more drives on the channel',6000);
+ save();return true;
+}
+function settlePatrolCall(m){
+ const call=m.def?.patrolCall;
+ if(!call)return;
+ const early=!!m.bounty?.warned;
+ const receipt={ship:call.ship,line:early?call.early:call.late,early,port:m.def.issuer,system:m.def.origin};
+ p.lastPatrolCall=receipt;
+ if(call.ward&&p.paleWatch)p.paleWatch.ferry=receipt;
+ log(call.ship+' · '+receipt.line);
+}
+function patrolMail(){
+ const note=p.lastPatrolCall;
+ if(!note||p.port!==note.port||p.system!==note.system)return '';
+ return '<article class="leftcard section"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p></article>';
 }

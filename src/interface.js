@@ -144,7 +144,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
  if((tab==='concourse'||tab==='bar')&&krellVisit()){const d=krellRooms[krellVisit()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krellVisit','act')+'</article>'+body}
- if(tab==='bar')body=tugOfficeReply()+postWindow()+body;
+ if(tab==='bar')body=tugOfficeReply()+postWindow()+patrolMail()+body;
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
  if(['bar','concourse'].includes(tab))body=kestrelBody(tab)+secondCopyBody(tab)+fennCounter(tab)+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;

@@ -359,3 +359,34 @@ test('a pre-upgrade signed single-wave job closes on its original roster without
  assert.ok(run("old===stage.wing&&p.mission.terminalClosing&&!state().relief&&!state().lateArrived"));
  run("const starting=p.credits;updateRadio(5.002);");assert.ok(run("!p.mission&&p.credits===starting+picked.job.reward"));
 });
+
+for(const warn of [true,false])test('Pale Reach patrol '+(warn?'warns the ferry before relief':'misses the ferry after relief')+' and keeps its outcome after Continue',()=>{
+ const {run}=terminal('classic','California','Willard Research Station');
+ run(`p.chapter=3;p.rank=6;p.paleWatch={rescue:'the lab',hulls:{guard:61},copy:'control'};
+ const selected=findPosting(j=>j.patrolCall?.ward),fee=selected.job.reward,initial=p.credits;
+ const desk=terminalDeskBody(terminalJobs());
+ const zone=bountyLayout(selected.job)[0],berth=contactFix(laneRoutePort(p.port));
+ const expected=(dist(zone,berth)/1000).toFixed(1);
+ signPosting(selected);flight.pos=obj().pos.slice();updateBounty(.02);
+ const living=()=>world.filter(e=>!e.dead&&e.bountyLeg===0);
+ const scan=ship=>{flight.pos=V.add(ship.pos,[0,0,800]);focusId=ship.id;scanTarget()};
+ const first=living()[0];flight.pos=V.add(first.pos,[0,0,3000]);scanShip(first)`);
+ assert.ok(run("desk.includes('Morning Rounds')&&desk.includes(expected+' km')&&!p.mission.bounty.warned"));
+ if(warn){
+  run('scan(first);scan(first)');
+  assert.equal(run('first.scanReport.activity'),'False clearance · Morning Rounds');
+  run('save();doAction("slot:classic")');
+  assert.ok(run("p.mission.bounty.warned&&bountyOrders()[1].includes('warned')"));
+ }
+ run(`const initialWing=living();for(const e of initialWing.slice(1))destroyShip(e,false);
+  scan(initialWing[0]);`);
+ assert.ok(run('p.mission.bounty.relief'));
+ assert.equal(run('!!p.mission.bounty.warned'),warn);
+ run(`for(const e of living())destroyShip(e,false);updateRadio(5.01);save();doAction("slot:classic")`);
+ assert.ok(run("!p.mission&&p.credits===initial+fee&&p.paleWatch.ferry.ship==='Morning Rounds'"));
+ assert.equal(run('p.paleWatch.ferry.early'),warn);
+ assert.ok(run('paleWatchLog().includes(p.paleWatch.ferry.line)'));
+ assert.equal(run("p.log.filter(x=>x.includes('Sent the correction')).length"),warn?1:0);
+ run("p.port='Willard Research Station'");
+ assert.ok(run("patrolMail().includes('Morning Rounds')&&!terminalJobs().some(j=>j.patrolCall?.ward)"));
+});

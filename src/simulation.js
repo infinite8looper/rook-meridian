@@ -660,6 +660,7 @@ function settleMission(m,st,d){
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
+ if(d.patrolCall)settlePatrolCall(m);
  if(d.barPatron)residentMissionOutcome(d,'success');
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;

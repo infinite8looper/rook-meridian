@@ -251,6 +251,11 @@ function terminalJobs(){
    if(!plan)break;
   }
  }
+ let calls=0;
+ for(const job of jobs){
+  briefLocalPatrol(job,calls,plans[0].key);
+  if(job.patrolCall)calls++;
+ }
  return jobs;
 }
 

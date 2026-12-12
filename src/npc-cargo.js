@@ -139,6 +139,7 @@ function scanShip(e){
  if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
+ if(interceptPatrolCall(e))return true;
  if(inInspectionRange(e)){
   if(scanBorderShip(e))return true;
   if(scanWarrantShip(e))return true;

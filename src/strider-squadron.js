@@ -279,7 +279,9 @@ function keepPaleCopy(key){
 function paleInfirmaryNote(){
  if(!p.paleWatch?.rescue)return '';
  if(p.paleWatch.transfer)return '<p>Suit 16 · The local medics took the survivor off my hands. I never learned the name under the tape.</p>';
- return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Mina took the first watch.</p>';
+ const ferry=p.paleWatch.ferry;
+ return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Mina took the first watch.</p>'+
+  (ferry?'<p>'+esc(ferry.ship)+' · '+esc(ferry.line)+'</p>':'');
 }
 function paleWatchLog(){
  if(!p.paleWatch?.copy)return p.paleWatch?.rescue?'<details class="section"><summary>Pale Reach · Suit 16</summary>'+paleInfirmaryNote()+'</details>':'';

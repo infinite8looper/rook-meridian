@@ -200,6 +200,10 @@ async function fight(ctx, s, hostiles) {
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
+  if(ctx.opt['pale-patrol']&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
+    await input.tap('KeyO','read the disputed clearance on '+focus.name);
+    ledger.event(s,'scan','clearance on '+focus.name);
+  }
   const marked = hostiles.find(c => c.id === f.objective);
   const armor = 'Armored freight depot';
   const order = s.m?.kind==='assault' && ctx.opt['depot-priority'];
@@ -484,6 +488,13 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['pale-patrol']&&s.mode==='station'){
+    if(s.m)return deskControl(ctx,s,'launch','patrol');
+    if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','patrol');
+    if(!/Combat patrol/i.test(s.dom.text))throw Error('Missing patrol posting');
+    const assignment=s.buttons.find(b=>b.action?.startsWith('takeposting:'));
+    return deskControl(ctx,s,assignment?.action,'patrol');
+  }
   if(opt['pale-work']&&s.mode==='station'){
     if(s.m)return weatherDesk(ctx,s);
     if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','clock');

@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --hearth-ledger]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -63,6 +63,7 @@ const { values: opt } = parseArgs({ options: {
   'freight-desk': { type:'string' },
   'pale-relief': { type:'string' },
   'hearth-ledger': { type:'boolean',default:false },
+  'pale-patrol': { type:'boolean',default:false },
   'pale-work': { type:'boolean',default:false },
   'pale-search': { type:'boolean',default:false },
   'watch-copy': { type:'string' },
@@ -86,7 +87,7 @@ if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol 
 if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
 if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Error('--pale-relief accepts wing or ahead');
 if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','hearth-ledger'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -133,6 +134,7 @@ const READS = Object.freeze({
      o.p.rescue=p.researchRescue;
      o.p.watch=p.paleWatch?.copy;
      o.p.suit=p.paleWatch?.rescue;
+     o.p.warned=!!p.mission?.bounty?.warned;
      o.p.apronCall=!!p.departureInvited;
      o.p.apronCourse=!!p.departureCourse;
      o.p.apron=p.mission?.departure?.room;
@@ -389,6 +391,9 @@ async function main() {
     if(opt['hearth-ledger']&&(pilot.chapter!==3||pilot.rank<7||pilot.departureBookmark||
         pilot.mission&&!['ledger','offer'].includes(pilot.mission.departure?.room)))
       throw Error('Use a free rank seven pilot before the Hearth meeting, or a save at the casualty roll');
+    if(opt['pale-patrol']&&(pilot.chapter!==3||pilot.rank!==6||pilot.system!=='California'||
+        (pilot.mission?pilot.mission.def?.kind!=='Combat patrol':pilot.port!=='Willard Research Station')))
+      throw Error('Start at Pale Reach at rank six or resume the local combat patrol');
     if(opt['pale-work']&&(pilot.chapter!==3||pilot.rank!==6||pilot.system!=='California'||
         (pilot.mission?pilot.mission.def?.kind!=='Survey':pilot.port!=='Willard Research Station')))
       throw Error('Start at Pale Reach at rank six or resume the local clock survey');
@@ -399,6 +404,7 @@ async function main() {
   }
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
+  if(opt['pale-patrol']&&!saveJson)throw Error('Use --from with --pale-patrol');
   if(opt['pale-work']&&!saveJson)throw Error('Use --from with --pale-work');
   if(opt['pale-search']&&!saveJson)throw Error('Use --from with --pale-search');
   if(opt['pale-relief']&&!saveJson)throw Error('Use --from with --pale-relief');
@@ -479,6 +485,13 @@ async function main() {
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);await shot(key,s);await checkpoint(key);
       }
+    }
+    if(opt['pale-patrol']&&s.p?.warned&&!checkpointed.has('patrol-warned')){
+      checkpointed.add('patrol-warned');await shot('patrol-warned',s);await checkpoint('patrol-warned');
+    }
+    if(opt['pale-patrol']&&s.mode==='flight'&&!s.m&&s.p?.rank>=7){
+      await checkpoint('patrol-paid');await shot('patrol-paid',s);
+      stopReason='Rank '+s.p.rank+' after patrol · '+s.p.credits+' cr';break;
     }
     if(opt['pale-work']&&s.towing&&!checkpointed.has('recorder-tow')){
       checkpointed.add('recorder-tow');await shot('recorder-tow',s);

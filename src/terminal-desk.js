@@ -12,8 +12,10 @@ function terminalDeskBody(offers){
  const index=clamp(inspectedPosting,0,offers.length-1),selected=offers[index];
  const passage=selected.terminalPassage;
  const route=passage?(passage.kind==='hole'?'Jump hole':'Jump gate')+' to '+selected.system:'Local flight in '+selected.system;
+ const fix=selected.patrolFix;
+ const course=fix?fix.km+' km from berth · '+fix.offset+' km from '+fix.mark:route;
  const rows=offers.map((offer,i)=>'<button type="button" class="posting-row" data-action="readposting:'+i+'" aria-pressed="'+(i===index)+'">'+
-  '<span class="posting-issuer">'+esc(offer.employer)+'</span><span class="posting-title">'+esc(offer.title)+'<small>'+esc(offer.targetFaction)+'</small></span>'+
+  '<span class="posting-issuer">'+esc(offer.employer)+'</span><span class="posting-title">'+esc(offer.title)+'<small>'+esc(offer.targetFaction)+(offer.patrolFix?' · '+esc(offer.patrolFix.km)+' km':'')+'</small></span>'+
   '<span class="posting-level" aria-label="Difficulty '+offer.difficultyLevel+'">'+offer.difficultyLevel+'</span>'+
   '<span class="posting-pay">'+num(offer.reward)+' cr</span></button>').join('');
  return '<section class="terminal-register" aria-label="Mission terminal"><div class="terminal-list"><h2>Mission terminal</h2>'+
@@ -24,7 +26,7 @@ function terminalDeskBody(offers){
   '<div><dt>Target faction</dt><dd>'+esc(selected.targetFaction)+'</dd></div>'+
   '<div><dt>Difficulty</dt><dd>'+selected.difficultyLevel+'</dd></div>'+
   '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+num(selected.reward)+' cr</dd></div>'+
-  '<div><dt>Route</dt><dd>'+esc(route)+'</dd></div><div><dt>Support</dt><dd>'+esc(selected.backup?selected.employer+' wing':'Fly independently')+'</dd></div></dl>'+
+  '<div><dt>Route</dt><dd>'+esc(course)+'</dd></div><div><dt>Support</dt><dd>'+esc(selected.backup?selected.employer+' wing':'Fly independently')+'</dd></div></dl>'+
   button('Accept assignment','takeposting:'+index,'act primary','Accept '+selected.title)+
   '</article></section>';
 }
