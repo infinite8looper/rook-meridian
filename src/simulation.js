@@ -1389,7 +1389,10 @@ function updateFlight(dt){
   const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
  }
- const approach=dock&&(auto.lanternMine||auto.orbitalChart?.berthOrigin)?berthInterceptCourse(auto,f,intended):null;
+ // Best path ends with Go To. Capture the same axis as Dock so a
+ // pilot accepting clearance on arrival is already looking into the ring.
+ const intercept=dock&&auto.lanternMine||(stationary||dock)&&auto.orbitalChart?.berthOrigin;
+ const approach=intercept?berthInterceptCourse(auto,f,intended):null;
  const aim=approach?.point||intended;
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors

@@ -122,3 +122,16 @@ test('an airborne university save keeps the old globe until the next safe visit'
  assert.ok(run('!old.orbitalChart&&old.r===3000&&changed.r===44000&&p.scholarsHorizon'));
  assert.ok(run('dist(old.landingRing,changed.landingRing)<.01&&dist(old.pos,chartOrigin(changed))<.01'));
 });
+
+test('Go To from the Crownwell lane finishes facing into the university ring before Dock',()=>{
+ const run=game();
+ run(`p.system='Cambridge';p.port=null;spawnLocal();enterFlight();
+ const globe=laneRoutePort('Cambridge'),frame=berthFrame(globe);
+ flight.pos=[-9361,0,35368];flight.yaw=.72;flight.direction=V.basis(flight.yaw);
+ maneuver('goto',globe);
+ for(let i=0;flight.auto!=null&&i<1600;i++)updateFlight(.05);
+ const facing=-V.dot(flight.direction[2],frame.axis),up=V.dot(flight.direction[1],frame.basis[1]);
+ const distance=dist(flight.pos,frame.exit);`);
+ assert.ok(run("mode==='flight'&&flight.auto==null&&distance<25&&facing>.99&&up>.99"),
+   run('JSON.stringify({mode,distance,facing,up})'));
+});
