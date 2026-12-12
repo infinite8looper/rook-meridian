@@ -172,7 +172,7 @@ const READS = Object.freeze({
      const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
      if(p.system==='Leeds'&&p.chapter>=4)o.p.senetHome={phase:dig?.phase,call:radio?.flightOrder,marked:!!dig?.homeFlight?.marked,
        open:!!dig?.homeFlight?.open,released:!!dig?.homeFlight?.released,shop:p.mission?.shopVisit?.key,
-       panels:p.senetPanels,sheltered:!!p.senetSheltered};
+       panels:p.senetPanels,sheltered:!!p.senetSheltered,reading:!!p.mission?.shopVisit?.reading,numberUp:!!p.mission?.shopVisit?.numberUp};
      if(p.chapter===4&&dig?.wickReturn)o.p.amber={phase:dig.phase,age:dig.age,call:radio?.flightOrder,route:!!dig.wickReturn.route,
        run:dig.margravineRun?.runAt!=null,revealed:!!dig.margravineRun?.revealed,fuse:dig.margravineRun?.fuseAt,secure:!!dig.margravineRun?.secure};
      if(p.chapter===4&&dig?.wickAssault)o.p.assault={phase:dig.phase,age:dig.age,call:radio?.flightOrder,
@@ -646,7 +646,7 @@ async function main() {
       if(s.mode==='flight'&&d.call&&!checkpointed.has('call-'+d.call)){
         checkpointed.add('call-'+d.call);say('Greyhaven',d.call,s.radio?.line||'');await shot('call-'+d.call,s);
       }
-      const mark=s.mode==='station'?(d.sheltered?'home-safe':d.shop):
+      const mark=s.mode==='station'?(d.sheltered?'home-safe':d.reading?(d.numberUp?'field-number':'signatures'):d.shop):
         s.mode!=='flight'?null:s.m?.step===9?'landing':d.phase==='orbit'?'orbit':s.f?.transit?.lane?'relay-ride':
         d.open?'board':d.marked?'relay-three':d.released?'farewell':'approach';
       if(mark&&!checkpointed.has(mark)&&await checkpoint(mark)){

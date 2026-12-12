@@ -526,8 +526,8 @@ function tobinCounterShadows(pose){
  }
  return map;
 }
-function tobinReceivingShadows(rack,heading,coat){
- const map=tobinShadowMap(),state='receiving/'+[...rack,heading,...coat].map(x=>Math.round(x*100)).join('/');
+function tobinReceivingShadows(rack,heading,coat,copy){
+ const map=tobinShadowMap(),state='receiving/'+[...rack,heading,...coat,copy?.angle??-1].map(x=>Math.round(x*100)).join('/');
  if(map.state!==state){
    map.state=state;map.pixels.set(map.base);map.revision++;
    for(let i=-3;i<=3;i++){
@@ -537,6 +537,7 @@ function tobinReceivingShadows(rack,heading,coat){
    const lift=coat[1]-tobinCounterHeight;
    shadeDeckFootprint(map,map.pixels,coat[0],coat[2],.218+.18*lift,.15+.18*lift,.52/(1+8*lift));
    shadeDeckFootprint(map,map.pixels,rackDocketAt[0],rackDocketAt[2],.113,.079,.17);
+   if(copy)shadeDeckFootprint(map,map.pixels,copy.at[0],copy.at[2],.13-.06*Math.sin(copy.angle),.084,.25);
  }
  return map;
 }
@@ -818,6 +819,14 @@ function buildTobinDocket({mesh,box,quad}){
 }
 
 const rackDocketAt=[.508,tobinCounterHeight+.006,.105];
+function tobinFieldCopy(v,dt){
+ if(!broughtBlueCopy())return null;
+ v.pageTurn=clamp((v.pageTurn??(v.numberUp?1:0))+(v.numberUp?1:-1)*dt/.72,0,1);
+ const angle=Math.PI*smoothStep(v.pageTurn),s=Math.sin(angle),c=Math.cos(angle);
+ // Lift just enough for the outside edge of the 4.4-unit sheet to clear the wood.
+ const scale=.053,at=[.318,tobinCounterHeight+.005+2.2*scale*s,.305];
+ return {at,scale,angle,axes:[[-c,s,0],[0,0,-1],[-s,-c,0]]};
+}
 function senetSignature(t){
  // One continuous pencil stroke underneath the custody receipt.
  const points=[[-.042,.004],[-.033,-.006],[-.035,.003],[-.020,-.004],[-.021,.003],[-.006,-.008],[-.010,.001],
@@ -862,11 +871,24 @@ function renderTobinHome(dt){
  const doorAim=V.mix([-3.80,1.295,-.064],[-3.69,1.37,-.095],narrow);
  const eye=V.mix(V.mix([.06,1.45,1.97],doorEye,d),V.add(rackAim,[.12,Math.sin(tilt)*range,Math.cos(tilt)*range]),close);
  const aim=V.mix(V.mix([-.05,1.23,-.42],doorAim,d),rackAim,close);
+ const copy=tobinFieldCopy(v,dt),reading=copy&&paper&&v.reading;
+ v.copyFocus=clamp((v.copyFocus??(reading?1:0))+(reading?1:-1)*dt/.76,0,1);
+ const focus=smoothStep(v.copyFocus);
+ if(copy&&focus){
+   const distance=.31/Math.min(1,Math.max(.38,aspect)/1.12);
+   const point=V.add(copy.at,[0,0,.03]);
+   const above=V.add(point,[0,distance,.31*distance]);
+   for(let i=0;i<3;i++){eye[i]+=(above[i]-eye[i])*focus;aim[i]+=(point[i]-aim[i])*focus}
+ }
  const cam=lookAt(eye,aim,1.02-(.33-.19*narrow)*d*(1-close)-.14*close);
  cam.closeupDetail=true;
  const folded=V.mix([-.60,tobinCounterHeight+.008,.165],[.146,tobinCounterHeight+.008,-.215],smoothStep(v.coat));
  folded[1]+=.145*Math.sin(Math.PI*v.coat);
- drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded),true);
+ drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded,copy),true);
+ if(copy){
+   const tally=p.docketCustody==='tally';
+   r.mesh(tally?'blue-docket-tally':'blue-docket',()=>Landmarks.vossDocket(tally),copy.at,copy.scale,copy.axes,33);
+ }
  r.mesh('Greyhaven surveyed wet quay',Landmarks.tobinReceivingQuay,[0,0,0],1,up,30);
  const rainfall=clock*3.15%5.4;
  for(const y of [-5.4,0,5.4])r.mesh('Service walk rainfall',Landmarks.tobinYardRain,[0,y-rainfall,0],1,up,30);

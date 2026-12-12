@@ -685,7 +685,11 @@ export async function dockedPolicy(ctx, s) {
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['tobin-home']&&s.mode==='station'){
     if(s.dom.tab==='concourse'&&!s.p?.senetHome?.sheltered)return deskControl(ctx,s,'dock:expedition','Greyhaven');
-    const line=s.p?.senetHome?.shop;
+    const visit=s.p?.senetHome,line=visit?.shop;
+    if(line==='shopRack'&&s.buttons.some(b=>b.action==='expedition:copy')){
+      if(!visit.reading&&!visit.numberUp)return deskControl(ctx,s,'expedition:copy','Tobin shop');
+      if(visit.reading)return deskControl(ctx,s,visit.numberUp?'expedition:copy':'expedition:flip','Tobin shop');
+    }
     if(line==='shopRack'||line==='shopLast')return deskControl(ctx,s,line==='shopRack'?'expedition:receipt':'expedition:next','Tobin shop');
     return;
   }

@@ -145,9 +145,13 @@ function tobinDoorSpeechTime(visit,key){
  if(Number.isFinite(time))visit.speechLead=time-visit.age;
  return clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds);
 }
-function showTobinHome(){
+function shopCopyNote(){
+ if(p.docketCustody==='tally')return 'Six from the trench. Two from the lamps. I can hear Mara saying she watched the last one get on the tram.';
+ return 'Two signatures and a burnt corner. There’s nothing here to say how many people came home. I’m glad Mara waited for that tram.';
+}
+function showTobinHome(reframe=false){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0],[actor,line]=quillTalk[key];
- const panel=key==='shopRack',last=key==='shopLast';
+ const panel=key==='shopRack',last=key==='shopLast',copy=panel&&broughtBlueCopy(),reading=copy&&visit.reading;
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  prepareTobinRoom();setBackdrop('');overlay.style.display='none';counter.view=null;
  for(const art of ['senet-fieldwork','senet-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin','tobin-panel-docket','golden-anchor-sample'])Art.cache('art/'+art+'.webp');
@@ -155,19 +159,21 @@ function showTobinHome(){
  if(panel){counter.heading=visit.heading??-.16;counter.tilt=visit.tilt??.33;counter.zoom=visit.zoom??1;counter.spin=visit.spin??false;}
  ui.className='hearth-meeting motor-pool-visit'+(panel?' tobin-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  (panel?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  (panel&&!reading?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+(reading?'Rook’s notebook · GA 4716':esc(actor))+'</span><p>'+esc(reading?shopCopyNote():line)+'</p><div class="actions">'+
+  (copy?button(reading?'Back to the rack':'Check GA 4716','expedition:copy','act'):'')+
+  (reading?button(visit.numberUp?'Read the signatures':'Read the field number','expedition:flip','act'):'')+
   button(panel?'Sign the panels over to Senet':last?'Return to the concourse':'Continue','expedition:'+(panel?'receipt':'next'),'act primary')+'</div></section>';
- if(panel){
+ if(panel&&!reading){
    bindModelControls($('#modelbox'));
  }
  const offset=key==='shopClear'?clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds):0;
- if(key!=='shopClear'||offset<senetDoorSeconds)AudioDeck.speak(line,actor,offset);
+ if(!reframe&&!reading&&(key!=='shopClear'||offset<senetDoorSeconds))AudioDeck.speak(line,actor,offset);
  renderTobinHome(0);ensurePadFocus();save();
 }
 function updateTobinHome(dt){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0];
  visit.age+=dt;visit.clock=(visit.clock||0)+dt;
- if(key==='shopRack'){
+ if(key==='shopRack'&&!visit.reading){
    if(counter.spin)counter.heading+=dt*.22;
    Object.assign(visit,{heading:counter.heading,tilt:counter.tilt,zoom:counter.zoom,spin:counter.spin});
  }

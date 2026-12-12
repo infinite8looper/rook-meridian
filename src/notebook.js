@@ -385,7 +385,13 @@ function notebookNote(e){
  if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
- if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
+ if(e.id==='golden-anchor-panels'){
+  const field='Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
+  if(p.senetPanels!=='delivered')return field;
+  const receipt=' At Tobin’s, Mara signed for both panels in the order Nell packed them.';
+  const print=p.wickComparison?' I wish I’d held the stone up to the light like that before I saw the print at Wick.':'';
+  return field+print+receipt+(broughtBlueCopy()?' I folded her receipt inside GA 4716. '+shopCopyNote():'');
+ }
  if(e.id==='kez-stone'){
   const clue=p.havenStone?.evidence;
   const witness=clue==='ticket'?'I keep the torn half of the tailor’s ticket with it. Somewhere the buyer has the other half.':

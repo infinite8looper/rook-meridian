@@ -289,7 +289,14 @@ function expeditionRoomAction(action){
   if(action!=='join')return;
   delete p.quillBookmark;p.rep['Bretonia Police']=100;
  }else if(key==='shopRack'){
+  const v=m.shopVisit;
+  if(broughtBlueCopy()&&(action==='copy'||action==='flip'&&v.reading)){
+   if(action==='copy')v.reading=!v.reading;
+   else v.numberUp=!v.numberUp;
+   showTobinHome(true);return;
+  }
   if(action!=='receipt')return;
+  v.reading=false;
   p.senetPanels='delivered';recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Signed Nell’s panel rack over to Senet at Tobin’s shop');
   log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.');sound('dock');
  }else if(key==='beacon'){

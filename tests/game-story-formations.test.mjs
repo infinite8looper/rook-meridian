@@ -1443,3 +1443,31 @@ test('Margravine can recover an interrupted broadside once clear but respects a 
  const steered=!vollCameraActive()&&!s.pass.interruption;`);
  for(const key of ['returnedToHelm','waited','resumed','skipped','steered'])assert.ok(run(key),key);
 });
+
+for(const custody of ['tally','rook'])test('Tobin keeps the '+custody+' copy on the bench and the receipt in the notebook',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system=p.port='Leeds';p.senetPanels='aboard';p.docketCustody='${custody}';p.wickComparison=p.docketCustody==='tally';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true,quillLine:tobinHomeLines.indexOf('shopRack'),shopVisit:{age:0}};
+ recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'At the trench');
+ const field=notebookNote(senetPanelEntry);
+ showTobinHome();expeditionRoomAction('copy');const missing=!p.mission.shopVisit.reading&&!ui.innerHTML.includes('GA 4716');
+ recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university');
+ let lines=0;AudioDeck.speak=()=>lines++;showTobinHome();
+ counter.heading=.49;counter.tilt=.62;counter.zoom=1.1;counter.spin=false;updateTobinHome(.1);
+ expeditionRoomAction('copy');updateTobinHome(1);const inspected=p.mission.shopVisit.copyFocus===1&&ui.innerHTML.includes('Rook’s notebook');
+ expeditionRoomAction('flip');updateTobinHome(.32);
+ const copy=tobinFieldCopy(p.mission.shopVisit,0),height=copy.at[1]-2.2*copy.axes[0][1]*copy.scale;
+ const turning=copy.angle>0&&copy.angle<Math.PI&&height>tobinCounterHeight;
+ save();startPilot('classic');updateTobinHome(1);
+ const restored=p.mission.shopVisit.reading&&p.mission.shopVisit.pageTurn===1&&ui.innerHTML.includes('Read the signatures')&&lines===1;
+ expeditionRoomAction('copy');updateTobinHome(1);
+ const returned=counter.heading===.49&&counter.tilt===.62&&counter.zoom===1.1&&p.senetPanels==='aboard';
+ expeditionRoomAction('receipt');save();startPilot('classic');
+ const note=notebookNote(senetPanelEntry),count=Object.values(p.notebook).filter(e=>e.id===senetPanelEntry.id).length;`);
+ for(const key of ['missing','inspected','turning','restored','returned'])assert.ok(run(key),key);
+ assert.ok(run("count===1&&note.startsWith(field)&&note.includes('inside GA 4716')&&!field.includes('receipt')"));
+ assert.equal(run("note.includes('Six from the trench')"),custody==='tally');
+ assert.equal(run("note.includes('print at Wick')"),custody==='tally');
+ assert.equal(run("note.includes('Two signatures')"),custody==='rook');
+});
