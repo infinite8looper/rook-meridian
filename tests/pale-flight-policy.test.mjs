@@ -466,3 +466,24 @@ test('A returning patrol at Brass Spire files its letter under the station',asyn
  await page('menu','notebook',{action:'bookgroup:station',cls:'active'},{action:'bookentry:8',label:'Brass Spire Station'});
  assert.deepEqual(actions,['F3','dock:bar','patrolmail:2','bookgroup:station','bookentry:8']);
 });
+
+test('Onda can wait at the table while the test pilot leaves, returns and traces the passage',async()=>{
+ const {ctx,actions}=controls('onda-table');
+ ctx.opt.reoffer=true;ctx.ledger={event(){}};
+ const onda={},s={mode:'station',page:'station',dom:{text:'The folded chart'},p:{onda,rank:16}};
+ async function visit(tab,...choices){
+  s.dom.tab=tab;s.buttons=choices.map(action=>({action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await visit('concourse','dock:arch');
+ await visit('arch','arch:sign','arch:later');
+ onda.deferred=true;
+ await visit('concourse','dock:arch');
+ await visit('arch','arch:sign','arch:later');
+ s.m={step:0};
+ await visit('arch','arch:trace','arch:next');
+ await visit('arch','arch:copy','arch:next');
+ await visit('arch','arch:next');
+ assert.deepEqual(actions,['dock:arch','arch:later','dock:arch','arch:sign','arch:trace','arch:copy','arch:next']);
+});
