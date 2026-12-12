@@ -25,6 +25,9 @@ const storyPortraitPositions={
  'prison-ward':{'Chancellor Vey':91,listener:0},
  'night-ferry-letter':{Kade:45,listener:17},
  'night-ferry-mess':{Ward:11,Rook:52,Kade:96,listener:52},
+ 'hearth-afterwatch':{'Elias Rook':14,'Nami Kade':58,'Ellis Ward':97,listener:14},
+ 'hearth-last-booth':{'Elias Rook':17,Orrel:94,listener:94},
+ 'hearth-border-envoy':{'Elias Rook':15,'Nami Kade':50,'Petra Ilan':88,listener:50},
  'night-ferry-introduction':{Orrel:76,listener:24}
 };
 function frameStorySpeaker(art,speaker){
@@ -57,6 +60,7 @@ function setStoryBackdrop(art){
  const shade=art==='cedar-receiving-corridor'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
+ if(art==='hearth-private-number')camera.classList.add('booth-card');
  if(art==='folio-network')lightFolioNetwork(camera);
  if(art==='juniper-evacuation'){
   camera.classList.add('evac-camera');
