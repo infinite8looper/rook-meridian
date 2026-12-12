@@ -30,6 +30,17 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['lantern-sortie']&&s.p.raid){
+    const raid=s.p.raid;
+    const threats=s.contacts.filter(c=>c.kind==='enemy'&&c.mission&&c.hostile);
+    if(raid.battle&&!raid.split&&threats.length)return fight(ctx,s,threats);
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight&&every(st,'lastSpace',700))return input.tap('Space','centre the helm');
+    if(raid.split)return navigate(ctx,s);
+    // Kade launches after Rook. Wait clear of the doors until the two pairs close.
+    await input.hold(f.throttle>.05?['KeyS']:[],f.keys);
+    return;
+  }
   if(ctx.opt['wayfarer-rescue']&&s.p.ice){
     const u=s.p.ice;
     if(u.approach){
@@ -586,6 +597,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['lantern-sortie']&&s.mode==='station')return deskControl(ctx,s,'launch','sortie');
   if(opt['lantern-refit']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'lantern');
     if(s.m?.step===5){

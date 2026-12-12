@@ -93,3 +93,15 @@ test('a restored formation allows time for the cockpit button before falling bac
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['sensorcmd:manual']);
 });
+
+test('the Lantern sortie waits for the two fixes and separates from Kade only on her call',async()=>{
+ const {ctx,actions}=controls('lantern-sortie');
+ ctx.input.hold=keys=>actions.push(keys.join('+'));
+ ctx.ledger={event(){}};
+ const s={p:{raid:{launch:true}},f:{objective:45,focus:45,throttle:.6},contacts:[{id:45,name:'Greyhaven',kind:'hole',d:9900}]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyS']);
+ s.p.raid.split=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyS','','F3']);
+});

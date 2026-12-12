@@ -421,6 +421,7 @@ function guideToLantern(e,dt){
 
 
 function payTobinWages(){
+ relayLanternReply(true);
  if(p.tobinGift)return;
  p.credits+=25000;p.tobinGift=true;
  log('Greyhaven · Tobin had kept my pay from our first engine rebuild. Received 25,000 credits.');

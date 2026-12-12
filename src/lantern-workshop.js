@@ -586,9 +586,21 @@ function beginLanternWorkshop(line,speaker,spoken){
 function lanternInquiryReady(){
  return p.beckfordDestroyed&&p.mission.refugeLine>=2&&!p.lanternInquiry;
 }
+function relayLanternReply(atShop=false){
+ const q=p.lanternInquiry;
+ if(q?.route!=='wire'||q.relay&&!(atShop&&q.relay==='held'))return;
+ q.relay=atShop?'counter':p.lanternGalleryBurned?'held':'hoist';
+ log((atShop?'Greyhaven':'Lantern Anchor')+' · '+lanternInquiryNote());
+}
 function lanternInquiryNote(){
  const q=p.lanternInquiry;
  if(!q)return '';
+ if(q.relay==='held')return 'The gallery went dark halfway through a reply about Beckford. I can try the harbour wire at Tobin’s.';
+ if(q.relay){
+   const from=q.relay==='counter'?'Tobin found the rest on the harbour wire.':'The lookout slipped a reply down the hoist line.';
+   const reply=q.crews?'“Our tug was behind the booms. Three taps on the infirmary channel, a pause, then three more. We never got a voice.”':'“I used to bring up the mail. The doctor left a chess move for me at the lock. Does anyone know where to send it?”';
+   return from+' '+reply;
+ }
  if(q.route==='wire')return 'She sent my question out on the harbour wire. The space for my name is still blank.';
  return q.delivered?'Tobin knows the woman who took the noon weather. He’s taking my slip to her.':'I have a sealed slip for the last reader of Beckford’s weather sheet. Tobin knows everyone on the Greyhaven docks.';
 }

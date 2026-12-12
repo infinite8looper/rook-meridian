@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'lantern-sortie': { type:'boolean', default:false },
   'lantern-refit': { type:'string' },
   'wayfarer-rescue': { type:'boolean',default:false },
   'answer-lamp': { type:'boolean',default:false },
@@ -102,7 +103,7 @@ if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle require
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
 if(opt['answer-lamp']&&!opt['wayfarer-rescue'])throw Error('--answer-lamp requires --wayfarer-rescue');
 if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw Error('--lantern-refit accepts wire or carry');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -163,6 +164,11 @@ const READS = Object.freeze({
      o.p.exam=p.beckfordOptics?.angle;
      o.p.referral=!!p.beckfordReferral;
      const siege=p.mission?.outlaw;
+     if(siege?.raid){
+       const u=siege.raid;
+       o.p.raid={launch:u.launchKade,incoming:u.incoming,battle:siege.engaged,relief:u.launched,fire:p.lanternGalleryBurned,
+         clear:u.heard.includes('fieldClear'),split:siege.open,solo:siege.departed,hole:u.exitApproach};
+     }
      if(siege?.ice){
        const u=siege.ice;
        o.p.ice={hail:u.hail,battle:u.battle,joined:u.joined,departure:u.departure,waiting:u.waiting,
@@ -435,6 +441,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['lantern-sortie']&&(pilot.chapter!==3||pilot.system!=='Magellan'||pilot.mission?.source!=='story'||
+       pilot.mission.step!==6||!pilot.mission.lanternDeparture||(pilot.port?pilot.port!=='Mactan Base':!pilot.mission.outlaw?.raid)))
+      throw Error('Start with a pilot leaving the Lantern repair press or already on the sortie');
     if(opt['lantern-refit']&&(pilot.chapter!==3||pilot.system!=='Magellan'||pilot.port!=='Mactan Base'||
        pilot.mission?.source!=='story'||![5,6].includes(pilot.mission.step)||!pilot.beckfordDestroyed||
        (pilot.lanternInquiry||pilot.mission.step===6)&&pilot.lanternInquiry?.route!==opt['lantern-refit']))
@@ -464,6 +473,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['lantern-sortie']&&!saveJson)throw Error('Use --from with --lantern-sortie');
   if(opt['lantern-refit']&&!saveJson)throw Error('Use --from with --lantern-refit');
   if(opt['wayfarer-rescue']&&!saveJson)throw Error('Use --from with --wayfarer-rescue');
   if(opt['beckford-flight']&&!saveJson)throw Error('Use --from with --beckford-flight');
@@ -540,6 +550,18 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['lantern-sortie']&&s.mode==='flight'&&s.f&&!s.f.sequence&&!s.f.warp&&!s.f.transit){
+      if(s.p.system==='Leeds'){
+        await checkpoint('greyhaven');await shot('greyhaven',s);
+        stopReason='Greyhaven · through the hole after parting with Kade';break;
+      }
+      for(const [key,seen] of Object.entries(s.p.raid||{})){
+        const mark='raid-'+key;
+        if(seen&&!checkpointed.has(mark)){
+          checkpointed.add(mark);await shot(mark,s);await checkpoint(mark);
+        }
+      }
     }
     if(opt['lantern-refit']&&s.mode==='station'&&s.p){
       const mark=s.p.desk&&(s.p.inquiry?'enquiry':'lookout');

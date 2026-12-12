@@ -136,6 +136,7 @@ function updateLanternExit(s){
  if(!s.open&&u.heard.includes('split')){
   // The 1350 order tells the returning Juni_mactan to leave alone. Its repair names the retired juni.
   s.open=true;if(flight.autoMode==='formation')manualFlight();
+  relayLanternReply();
   selectOutlawObjective();save();
  }
  if(!s.open||u.exitApproach&&s.departed)return;
