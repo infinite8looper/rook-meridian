@@ -34,3 +34,20 @@ test('the painting comparison requires a matching live capture from this flight'
   writeFlightReview(dir,[],'Late arrival',study);
   assert.doesNotMatch(read(),/flight.webp|amber%20|type="range"/);
 });
+
+test('Earlier and revised game captures have independent sliders with no stale fallback',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'flight-pairs-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const frames=['bed','ram','hatch','hold'].map(label=>({label,file:path.join(dir,label+'.webp')}));
+  const pairs=[{label:'ram',referenceLabel:'bed',title:'Cradle "A"'},{label:'hold',referenceLabel:'hatch',title:'Hold'}];
+  writeFlightReview(dir,frames,'Shipyard',pairs);
+  const read=()=>fs.readFileSync(path.join(dir,'review.html'),'utf8');
+  assert.equal(read().match(/type="range"/g).length,2);
+  assert.match(read(),/id="compare-2"/);
+  assert.match(read(),/aria-label="Cradle &quot;A&quot; comparison"/);
+  assert.match(read(),/Earlier capture/);
+  assert.doesNotMatch(read(),/painting/);
+  writeFlightReview(dir,frames.slice(1),'Shipyard',pairs);
+  assert.doesNotMatch(read(),/bed.webp/);
+  assert.equal(read().match(/type="range"/g).length,1);
+});
