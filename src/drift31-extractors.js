@@ -31,8 +31,9 @@ function placeDrift31Extractors(restore,arrival){
    r:contactTree(mesh).radius,scale:1,pitch:i*Math.PI,faction:drift31Guild});
  }
 }
-function fittedProcessExcavator(serial){if(serial===171||serial===152||serial===153||serial===161||serial===162)return true;return serial>=132&&serial<=137||serial>=141&&serial<=145}
+function fittedProcessExcavator(serial){if(ashenwaldMachine.has(serial)||serial===171||serial===152||serial===153||serial===161||serial===162)return true;return serial>=132&&serial<=137||serial>=141&&serial<=145}
 function iceExcavatorCameraSeat(port){
+ if(port.ashenwaldRig)return port.ashenwaldRig%2?[1,.40,1.10]:[-1,.40,1.10];
  if(port.highfellRig)return highfellCutter.camera;
  if(port.ironRig)return ironmereExtractors.find(s=>s.slot===port.ironRig).camera;
  if(port.greyRig)return greyhavenExtractors.find(s=>s.slot===port.greyRig).camera;

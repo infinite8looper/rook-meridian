@@ -2,7 +2,7 @@
 const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,patrol:false,political:false,affiliationBand:'neutral',selected:null,query:'',listOpen:false,basesOpen:false,prepared:false,placingWaypoint:false};
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
-function contactKind(e){return e?.companyPlatform||e?.cityGun!=null||e?.veil19Miner>0?'installation':e?.kind}
+function contactKind(e){return e?.companyPlatform||e?.cityGun!=null||fieldGasRefinery(e)?'installation':e?.kind}
 function contactClass(e){return e?.vesselClass||(e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
 function chartSelectedContact(){
  return [getE(chart.selected),target()].find(chartContactVisible)||world.find(chartContactVisible);

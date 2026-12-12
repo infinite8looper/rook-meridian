@@ -92,7 +92,7 @@ function pilotControlState(id,selection,active,hold=heldDockOrder()){
   if(available&&id==='dock'&&outerLockTarget(selection)){
    const s=p.mission?.expeditionState;available=s?.phase==='cross'||s?.outerFlight?.cutAt!=null;
   }
-  else if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&(guildMoor(selection)||selection.veil19Miner!=null?dockingAllowed(selection):['station','planet','lane','gate','hole'].includes(selection.kind));
+  else if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&(guildMoor(selection)||isGasRefinery(selection)?dockingAllowed(selection):['station','planet','lane','gate','hole'].includes(selection.kind));
   if(available&&id==='wing'&&lanternSoloFlight())return {selected:false,available:false};
   if(available&&id==='wing')available=!isWalkerRig(selection)&&!selection.shelfBattery&&['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
  }

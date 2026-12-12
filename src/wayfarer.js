@@ -101,7 +101,7 @@ function outlawState(){
  if(m.outlaw?.leg!==outlawStage()){
   m.outlaw={leg:outlawStage(),age:0,cue:0,lost:[],ships:{}};
   if(m.lanternDeparture&&m.outlaw.leg==='raid')resetLanternRaid(m.outlaw);
-  if(m.collectorSurvey&&m.outlaw.leg==='siege')m.outlaw.collector={hits:0,calls:[],heard:[]};
+  if(m.collectorSurvey&&m.outlaw.leg==='siege')m.outlaw.collector={hits:0,calls:[],heard:[],fittedPatrol:true};
  }
  const s=m.outlaw;
  if(p.wayfarerSurvey&&s.leg==='hunters'&&!s.ice&&!s.age&&!s.cue&&!s.engaged)s.ice={calls:[],heard:[]};

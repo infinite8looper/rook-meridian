@@ -1,27 +1,36 @@
 import {scenes,previewFilename} from './scenes.mjs';
 
-// Elapsed capture seconds / frames on the hosted Pages runners. The interval
-// includes browser setup and encoding. Update from the timestamped "Recorded"
-// lines in https://github.com/infinite8looper/rook-meridian/actions/runs/47955311056.
+// Frame 1 through encoding on the hosted runners. For the two interrupted
+// launch takes, include the time spent waiting for their audio timeout.
+// https://github.com/infinite8looper/rook-meridian/actions/runs/48056022731
 const secondsPerFrame={
- 'hearth-east-apron':13019/2142,
- 'lantern-seat-repair':5621/576,
- 'tobin-tool-tin':4834/540,
- 'beckford-stone-examination':3768/486,
- 'hearth-first-bar-visit':3308/684,
- 'haven-seven-last-departure':2868/1233,
- 'texas-hole-crossing':1892/420,
- 'slate-receiving-walk':1397/342,
- 'slate-valve-check':495/108,
- 'foundry-depot-breakup':419/288,
- 'projector-ignition':229/108,
- 'foundry-rescue-beacon':200/108
+ 'hearth-east-apron':12119/2142,
+ 'lantern-seat-repair':5683/576,
+ 'tobin-tool-tin':6478/540,
+ 'beckford-stone-examination':3565/486,
+ 'hearth-first-bar-visit':6976/684,
+ 'haven-seven-last-departure':3891/1233,
+ 'texas-hole-crossing':1968/420,
+ 'slate-receiving-walk':3193/342,
+ 'slate-valve-check':1007/108,
+ 'foundry-depot-breakup':437/288,
+ 'projector-ignition':305/108,
+ 'foundry-rescue-beacon':366/108,
+ 'slate-noodle-counter':41/144,
+ 'ember-rest-surface-landing':591/556,
+ 'ember-rest-surface-launch':1138/568,
+ 'copperfield-surface-launch':1120/432,
+ 'copperfield-surface-landing':699/382,
+ 'copperfield-harbor-watch':741/1260,
+ 'ember-rest-harbor-watch':139/288,
+ 'copperfield-warehouse-launch':435/840,
+ 'ironmere-separator-watch':1743/144
 };
 
 export function galleryParts(names){
- const groups=Array.from({length:5},(_,i)=>({name:'gallery-'+(i+1),scenes:[],work:0}));
- // The 403 stills averaged 14.7 seconds. For a newly added film use the
- // median observed film rate (4.54 s/frame) until it has its own timing.
+ const groups=Array.from({length:6},(_,i)=>({name:'gallery-'+(i+1),scenes:[],work:0}));
+ // Allow 15 seconds for a still and a conservative 4.54 seconds per
+ // frame for a film that has no observed cost yet.
  const jobs=names.map(name=>{
   const frames=scenes[name].motion?.frames;
   return {name,seconds:frames?frames*(secondsPerFrame[name]??4.54):15};

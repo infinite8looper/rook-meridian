@@ -82,8 +82,8 @@ function updateKadeCommand(e,dt){
 function airborneCommandShip(){return world.find(e=>e.commandFit&&!e.dead&&!e.docked)}
 function savedCommandDefense(){
  const ice=p.mission?.outlaw?.ice;
- if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings&&!ice)return {};
- const fleet=new Map(world.filter(e=>(e.commandFit||patrolDefenderFit(e)&&e.escapeRole||ice&&(e.writFit||e.cutterFit))&&!e.dead&&!e.docked).map(e=>[e.id,e]));
+ if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings&&!p.mission?.escapeFlight?.academyRun?.fittedPatrol&&!p.mission?.outlaw?.collector?.fittedPatrol&&!ice)return {};
+ const fleet=new Map(world.filter(e=>(e.commandFit||patrolDefenderFit(e)&&(e.escapeRole||e.collectorWing)||ice&&(e.writFit||e.cutterFit))&&!e.dead&&!e.docked).map(e=>[e.id,e]));
  if(!fleet.size&&!bolts.some(b=>b.larchRound&&b.age<b.ttl))return {};
  const ownerName=e=>e.commandFit?'command':e.escapeRole||e.outlawRole||e.lanternGuide;
  const rounds=[];
@@ -104,7 +104,7 @@ function restoreCommandDefense(saved){
   for(const b of bolts)if(b.larchRound&&b.decoy){delete b.decoy;b.track=0}
   return;
  }
- const actor=role=>role==='command'?airborneCommandShip():world.find(e=>!e.dead&&(patrolDefenderFit(e)&&e.escapeRole===role||(e.writFit||e.cutterFit)&&(e.outlawRole===role||e.lanternGuide===role)));
+ const actor=role=>role==='command'?airborneCommandShip():world.find(e=>!e.dead&&(patrolDefenderFit(e)&&(e.escapeRole===role||e.collectorWing&&e.outlawRole===role)||(e.writFit||e.cutterFit)&&(e.outlawRole===role||e.lanternGuide===role)));
  const flares=new Map();
  for(const f of saved.flares){
   // A Directorate missile diverted by this same flare restores it in its own salvo.

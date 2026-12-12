@@ -88,8 +88,8 @@ function startNpcPortVisit(e,port){
 function queueNpcBerth(e,port,committed=false){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
- if(port.veil19Miner!=null&&!veil19MinerAdmits(port,e.mooring))return false;
- if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks)return false;assignCobaltBay(port,e)}
+ if(isGasRefinery(port)&&!veil19MinerAdmits(port,e.mooring))return false;
+ if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks&&!port.winterRig)return false;assignCobaltBay(port,e)}
  if(ironmereMoorShip(port,e))e.hudsonOrder.moor=ironmereMoorSlot(port,e);
  if(port.planetRing&&e.harborDestination!==port.id)nominatePlanetRing(port,e);
  if(port.saffronTerminal)assignSaffronBay(port,e);

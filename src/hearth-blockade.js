@@ -116,6 +116,7 @@ function escapeLane(route,leg=0){return world.find(e=>e.laneForward&&e.laneRoute
 function escapeShips(){return world.filter(e=>e.escapeRole&&!e.dead)}
 function snapshotEscape(){
  const s=p?.mission?.escapeFlight;if(!s||p.system!=='New York'||!escapeShips().length)return;
+ if(s.academyRun?.patrolLives)s.academyRun.patrolFocus=target()?.academyWing?target().escapeRole:null;
  if(s.boats){
   s.boatFocus=target()?.boatIndex;
   for(const e of world)if(e.boatIndex!==undefined&&!e.dead){
@@ -163,6 +164,7 @@ function resumeEscapeLane(){
   if(goal)maneuver(h.mode,goal);
   Object.assign(flight,{berthQueued:h.queued,vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,cruise:h.cruise,charge:h.charge});
  }
+ const patrol=escapeShip(s.academyRun?.patrolFocus);if(patrol)focusId=patrol.id;
  if(!t){
   const boat=s.boatFocus!==undefined&&world.find(e=>e.boatIndex===s.boatFocus&&!e.dead);
   if(boat)focusId=boat.id;
@@ -261,7 +263,7 @@ function buildEscape(){
   escapeActor('ward','Ellis Ward',6,s.phase==='relay'?V.add(academy.pos,[65,90,80]):reliefStart?V.add(reliefStart,[130,40,35]):at(810,-210,140),460,{vesselClass:'Ward’s escort fighter'});
   for(let i=0;i<2;i++)escapeActor('flank'+i,'Larch '+(i?'Five':'Four'),5,s.phase==='relay'?V.add(academy.pos,[180*(i?1:-1),80,150]):reliefStart?V.add(reliefStart,[220+i*50,35,-45]):at(910+i*65,-350+i*90,160),110,{passSlot:i});
  }
- if(s.academyRun?.muster&&!s.academyRun.retired)buildAcademyWings(s);
+ if(s.academyRun?.muster&&(!s.academyRun.retired||s.academyRun.patrolLives))buildAcademyWings(s);
  if(!s.academyRun&&s.phase==='relay'&&s.pursued)for(let i=0;i<4;i++)escapeActor('academy'+i,'Academy pursuit · '+(i+1),6,V.add(academy.pos,[(i-1)*120,160+i*22,-340-i*45]),120,{blockadeFoe:true,passSlot:i});
  if(s.phase==='dust'&&!s.wardAway)escapeActor('ward','Ellis Ward',6,V.add(flight.pos,[-65,90,80]),460);
  if(p.cressetSurvey&&s.phase==='dust')markBeckfordApproach(s);
@@ -377,7 +379,7 @@ function moveEscapeShip(e,dt){
   }
  }
  if(e.cordonFit&&s.phase==='academy'&&cordonCourse(e,s,dt))return true;
- if(e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
+ if(e.cordonWing&&e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.departureRing){
   const ring=escapeLane(e.departureRing.route,e.departureRing.leg);
@@ -545,7 +547,7 @@ function exitEscapeLane(entry){
    world=world.filter(e=>e.boatIndex===undefined);
   }
   if(s.academyRun){
-   s.academyRun.muster=true;world=world.filter(e=>!e.escapeRole||e.academyWing||Object.hasOwn(academySlots,e.escapeRole));
+   musterAcademyPatrol(s.academyRun);world=world.filter(e=>!e.escapeRole||e.academyWing||Object.hasOwn(academySlots,e.escapeRole));
    queueFlightOrders(s.academyRun,'contact','relay');escapePhase('relay');
   }else{releaseEscapeGroup(['kade','ward','flank0','flank1']);escapePhase('relay');escapeCall('relay')}}
  else{

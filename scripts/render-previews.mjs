@@ -241,18 +241,9 @@ async function capture(name,url,take){
    if(take==='landingSound'){
     await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
     const ticks=Math.ceil(scenes[name].motion.frames*30/scenes[name].motion.hz);
-    const data=await evaluate(`(async()=>{
-     const paint=renderPortVista;
-     try{
-      renderPortVista=()=>{};
-      const wave=await recordGameSound(${ticks},i=>{
-       if(i&&mode==='approach')approachFrame(1/30);
-       tickSoundtrack(1/30);
-      },()=>{AudioDeck.setVoice(false);beginCopperfieldPreview(${!!scenes[name].departure},${JSON.stringify(scenes[name].port||'Stuttgart')})});
-      if(${scenes[name].departure?"mode!=='flight'":"p.port!=="+JSON.stringify(scenes[name].port||'Stuttgart')})throw Error('Mixer take missed the port transfer');
-      return wave;
-     }finally{renderPortVista=paint}
-    })()`);
+    const port=scenes[name].port||'Stuttgart';
+    console.log(name+' recording game audio over '+ticks+' ticks');
+    const data=await evaluate(`surfaceTransferSound(${ticks},${!!scenes[name].departure},${JSON.stringify(port)})`);
     await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(take==='naturalSound'){
     const data=await evaluate(`(async()=>{

@@ -1,12 +1,28 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **36 of 57** such installations now have a corresponding player moor at the surveyed position. The 21 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Sable Watch in the Hearth badlands
 
 Three lost Breakwaters lie 500 metres apart in height in a 1.2 km radiation pocket. Each hull has its own chart bearing and a notebook entry with Rook’s inspection. The engines, canopy, port wing and spoiler have torn away. Two Writ Mk III guns remain on the fuselage and one on the starboard wing. Fire on the hull to free all three. Shift+B takes the selected gun and B collects the loose cases in range. An airborne pilot on the earlier chart first encounters the site after landing or returning to the system. [Current in-game cockpit view](https://infinite8looper.github.io/rook-meridian/previews/sable-watch-salvage.webp) · [Original positions and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11118-L11156)
 
 The original manifest lists four guns and a turret. The missing wing carried gun four and the spoiler carried the turret. Each hull releases its three surviving cases separately after taking ten original hull-damage units. The pilot’s survey, opened clamps, partial equipment claims and radiation exposure survive Continue. In a compiled Free Flight run a Waylark recovered all nine guns, including one selected case before a cold reload. The shield stayed at 90 and the hull fell from 100 to 80.39. A second pilot bought the bearings, flew 98.3 km from Waystation Nine to Sable Watch Two and recovered a single gun. Both wingmates stayed sealed after reopening the pilot. The hot pocket reaches 40 original damage units per second with a 30% falloff rim and 50% scanner interference at full depth. [Original manifest](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/SHIPS/loadouts.ini#L2718-L2733) · [Mounted parts in the original compound](https://github.com/HeIIoween/opensirius/blob/59ea961a/DATA/SHIPS/LIBERTY/LI_ELITE/li_elite.cmp) · [Wreck fuses](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/FX/fuse_suprise_solar.ini) · [Browser-game regression checks](../tests/sable-watch-wrecks.test.mjs)
+
+## Ashenwald diamond and metal works
+
+A Chapter 13 Anvil Expedition flew 44.28 km from the Eisenmark gate to Cinder Sieve One, moored at its upper coupling, and bought diamonds for 22 credits. A medium freighter entered from Forge Vale and flew 60.91 km to Cobalt Nine, where the counter charged 12 credits for cobalt. Both pilots restored their exact approach positions with a cold Continue. Three works handle diamonds, two handle cobalt, and two handle copper. [Mine positions, buyers, and in-game camera views](ASHENWALD-MINING.md)
+
+## Veil-13 Guild fuel pumps
+
+Take a Capstan through the Veil-19 hole into Veil-13 and select **Guild gas pump 1** on the local Ports chart. The pressure vessel sits 4.81 km from the receiving mouth. The Guild sells H-Fuel at two percent of its base price, six credits for one unit. Each hull has four medium freight couplings, marked C through F, two sealed end caps and eight individually scannable Mk III turret positions. The local chart preserves the original installation numbering, 1 through 10 and 16. Small ships can visit the inhabited ports. A large freighter can use the Shiden rigs in Winter Lotus. [Original BW05 placements](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW05/bw05.ini) · [Solar docking spheres](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Guild commodity counter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/market_commodities.ini#L2465-L2473)
+
+Three browser flights used the surveyed inbound holes. The pilot from Veil-19 bought at coupling E on pump 1. A Canvas pilot from Eisenmark reached pump 10 after 22.92 km. From Forge Vale, the flight to pump 16 covered 43.43 km, passed through the gas-war anchorage’s radiation and reached coupling D with 96.54 hull. Each pilot reloaded on approach and again after payment, then launched with the fuel aboard. The [regressions](../tests/veil13-extractors.test.mjs) also cover separate damage records for identically numbered ships across sectors and the upgrade of a previously surveyed pump in Rook’s notebook.
+
+![The Guild pump 16 H-Fuel counter after one unit entered the cargo hold](https://infinite8looper.github.io/rook-meridian/previews/veil-13-guild-fuel.webp)
+
+## Winter Lotus H-fuel transfer
+
+Three Samura extractors in the Shiden cloud accept medium freighters at the four lower transfer arms and large freighters at the tower. Each sells H-Fuel for six credits per unit. The regional survey records the original coupling geometry, the nine working turrets and the two cold restores during the 46 km flight. [Source records and flight checks](WINTER-LOTUS-RIGS.md)
 
 ## Highfell water transfer
 
@@ -211,7 +227,7 @@ A Chrome pilot crossed from Greyhaven and jettisoned a worn Kiln Edge Mk I near 
 
 ## How to read and regenerate the census
 
-Each fraction is runtime matches divided by original source placements. **Named** deduplicates multiple receiving fixtures leading to the same named base in one system. **Passages** matches direction, destination, kind and multiplicity. **Industry** matches distinct commodity-only mining installations with docking spheres against physical cargo berths by sector coordinates, including the Veil-19 chart translation. Brightness, collision detail, market stock, faction access, visit locks and room content require separate flight checks. Counting an instantiated base or passage does not verify those systems. [Original solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Resident coverage](RESIDENT-BARS.md)
+Each fraction is runtime matches divided by original source placements. **Named** deduplicates multiple receiving fixtures leading to the same named base in one system. **Passages** matches direction, destination, kind and multiplicity. **Industry** matches distinct commodity-only mining installations with docking spheres against physical cargo berths by sector coordinates, including the Veil-19 and Winter Lotus chart translations. Brightness, collision detail, market stock, faction access, visit locks and room content require separate flight checks. Counting an instantiated base or passage does not verify those systems. [Original solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Resident coverage](RESIDENT-BARS.md)
 
 The three numbers in **Encounters / fields / wrecks** count original zones declaring encounters, asteroid field references, and placed surprise-ship wrecks. They give the next reviewer specific records to compare system by system. Individual regional studies cover parts of this work. The table makes no completion claim for those three counts. [Original system files](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS)
 
@@ -232,14 +248,14 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Four Winds (KU02) | 5/5 | 5/5 | 0/0 | 108 / 11 / 2 | port services and traffic |
 | Azure Coast (KU03) | 5/5 | 6/6 | 0/0 | 66 / 3 / 2 | port services and traffic |
 | Heartwater (KU04) | 6/6 | 7/7 | 0/0 | 111 / 11 / 2 | port services and traffic |
-| Winter Lotus (KU05) | 4/4 | 4/4 | 0/3 | 66 / 10 / 4 | 3 mining installations |
+| Winter Lotus (KU05) | 4/4 | 4/4 | 3/3 | 66 / 10 / 4 | port services and traffic |
 | Westward Isles (KU06) | 1/1 | 4/4 | 0/0 | 12 / 1 / 0 | port services and traffic |
 | Silent Arch (KU07) | 2/2 | 2/2 | 0/0 | 0 / 2 / 0 | port services and traffic |
 | Eisenmark (RH01) | 8/8 | 7/7 | 0/0 | 150 / 5 / 2 | port services and traffic |
 | Tidehaven (RH02) | 6/6 | 7/7 | 0/0 | 107 / 4 / 0 | port services and traffic |
 | Copperfield (RH03) | 6/6 | 5/5 | 0/0 | 73 / 5 / 5 | port services and traffic |
 | Forge Vale (RH04) | 5/5 | 6/6 | 0/0 | 53 / 2 / 0 | port services and traffic |
-| Ashenwald (RH05) | 4/4 | 5/5 | 0/7 | 83 / 5 / 1 | 7 mining installations |
+| Ashenwald (RH05) | 4/4 | 5/5 | 7/7 | 83 / 5 / 1 | port services and traffic |
 | Far Passage (IW01) | 2/2 | 4/4 | 0/0 | 57 / 1 / 1 | port services and traffic |
 | Northwake (IW02) | 2/2 | 4/4 | 0/0 | 58 / 3 / 0 | port services and traffic |
 | Wayfarer (IW03) | 2/2 | 6/6 | 0/0 | 54 / 2 / 1 | original unmoorable excavation satellite |
@@ -250,7 +266,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Rift-5 (BW02) | 2/2 | 5/5 | 0/0 | 58 / 2 / 27 | port services and traffic |
 | Rift-7 (BW03) | 3/3 | 4/4 | 4/4 | 76 / 9 / 5 | port services and traffic |
 | Rift-11 (BW04) | 2/2 | 6/6 | 0/0 | 78 / 5 / 10 | port services and traffic |
-| Veil-13 (BW05) | 3/3 | 8/8 | 0/11 | 77 / 5 / 11 | 11 mining installations |
+| Veil-13 (BW05) | 3/3 | 8/8 | 11/11 | 77 / 5 / 11 | port services and traffic |
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
 | Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
@@ -264,7 +280,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 36/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 57/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 

@@ -25,9 +25,10 @@ const rift5StationSpec={name:'Quarry turret Mk III',kind:'laser',hitPoints:23076
  muzzle:1000,lifetime:1.2,range:1200,refire:.5,turnRate:Math.PI/2,...retailGunDamage(263.5)};
 const rift5BatteryMounts={};
 function rift5StationMounts(port,all=false){
- const type=port.veil19Miner!=null?'refinery':port.rift5Docks,seats=port.veil19Miner!=null?veil19RefinerySeats:rift5GunSeats[type];
- const mounts=rift5BatteryMounts[type]??=seats.map(([point,up,forward],slot)=>({
-  point,base:lookAt([0,0,0],forward,1,up).basis,slot,key:'t'+slot,label:'Turret '+(slot+1),spec:rift5StationSpec,turret:true
+ const type=port.winterRig?'old refinery':port.veil19Miner!=null?'refinery':port.rift5Docks;
+ const seats=port.winterRig?winterGasGunSeats:port.veil19Miner!=null?veil19RefinerySeats:rift5GunSeats[type];
+ const mounts=rift5BatteryMounts[type]??=seats.map(([point,up,forward,yawLimits],slot)=>({
+  point,yawLimits,base:lookAt([0,0,0],forward,1,up).basis,slot,key:'t'+slot,label:'Turret '+(slot+1),spec:rift5StationSpec,turret:true
  }));
  return all||!port.fittingHealth?mounts:mounts.filter(m=>port.fittingHealth[m.key]!==0);
 }
@@ -85,7 +86,7 @@ function buildRift5GunFoundations(type,{mesh,tri,tube}){
 }
 function visitRift5StationGuns(port,r,rot){
  const type=port.rift5Docks;
- if(port.veil19Miner==null)r.mesh('Rift-5 gun foundations '+type,()=>Landmarks.rift5Base(type,'gun mounts'),port.pos,1,rot,17);
+ if(!isGasRefinery(port))r.mesh('Rift-5 gun foundations '+type,()=>Landmarks.rift5Base(type,'gun mounts'),port.pos,1,rot,17);
  for(const m of rift5StationMounts(port)){
   const q=rift5StationGunPose(port,m);r.fitting?.(m);
   r.mesh('Lens gun foot',()=>Landmarks.lensStationGun('foot'),q.seat,1,q.cradle,17);
@@ -96,15 +97,15 @@ function visitRift5StationGuns(port,r,rot){
 function rift5GunClear(port,mount,from,to){
  const delta=V.sub(to,from),range=V.len(delta);if(!range)return false;
  const dir=V.mul(delta,1/range);let blocked=false,part=null;
- const visit=port.veil19Miner!=null?visitVeil19Miner:visitRift5Base;
+ const visit=isGasRefinery(port)?visitVeil19Miner:visitRift5Base;
  visit(port,{fitting:m=>{part=m},mesh(key,build,pos,size,basis){
   if(!blocked&&part!==mount&&orientedMeshContact(build(),pos,basis,size,from,dir,range))blocked=true;
  }},V.basis(port.yaw,port.pitch,port.roll));
  return !blocked;
 }
-function rift5GunBearing(type,to,base){
+function rift5GunBearing(type,to,base,limits){
  const v=localWeaponAxis(to,base),yaw=Math.atan2(v[0],v[2]),pitch=Math.atan2(v[1],Math.hypot(v[0],v[2]));
- if(pitch<0||pitch>1.57077992||type==='cadiz'&&(yaw< -1.22175002||yaw>1.22171998))return null;
+ if(pitch<0||pitch>1.57077992||limits&&(yaw<limits[0]||yaw>limits[1])||type==='cadiz'&&(yaw< -1.22175002||yaw>1.22171998))return null;
  return {yaw,pitch};
 }
 function rift5FirePoint(pose,lead,target,cone=Math.PI/90){
@@ -134,13 +135,13 @@ function updateRift5StationGuns(port,dt){
   if(scan)delete s.target;if(!contacts.length)continue;
   const q=rift5StationGunPose(port,m);
   if(scan){
-   const found=cedarTurretTarget(contacts,q.muzzle,search,e=>rift5GunBearing(port.rift5Docks,V.sub(e.pos,q.center),q.base)&&rift5GunClear(port,m,q.muzzle,e.pos));
+   const found=cedarTurretTarget(contacts,q.muzzle,search,e=>rift5GunBearing(port.rift5Docks,V.sub(e.pos,q.center),q.base,m.yawLimits)&&rift5GunClear(port,m,q.muzzle,e.pos));
    if(found)s.target=companyTargetKey(found);
   }
   const target=s.target!=null&&contacts.find(e=>companyTargetKey(e)===s.target);if(!target)continue;
-  const lead=intercept(target,1000,q.center)||target.pos,desired=rift5GunBearing(port.rift5Docks,V.sub(lead,q.center),q.base);
+  const lead=intercept(target,1000,q.center)||target.pos,desired=rift5GunBearing(port.rift5Docks,V.sub(lead,q.center),q.base,m.yawLimits);
   if(!desired)continue;
-  const limit=dt*rift5StationSpec.turnRate,delta=port.rift5Docks==='cadiz'?desired.yaw-s.yaw:normAngle(desired.yaw-s.yaw);
+  const limit=dt*rift5StationSpec.turnRate,delta=(port.rift5Docks==='cadiz'||m.yawLimits&&m.yawLimits[1]-m.yawLimits[0]<Math.PI*2)?desired.yaw-s.yaw:normAngle(desired.yaw-s.yaw);
   s.yaw+=clamp(delta,-limit,limit);s.pitch+=clamp(desired.pitch-s.pitch,-limit,limit);
   if(s.reload>1e-9||s.phase<0)continue;
   const aimed=rift5StationGunPose(port,m),course=V.unit(V.sub(lead,aimed.muzzle));
@@ -169,7 +170,7 @@ function restoreRift5Battery(port,state,resume){
 function restoreRift5Rounds(rounds){
  for(const b of rounds||[]){
   const owner=laneRoutePort(b.iceGunSource);
-  if(!owner?.rift5Docks&&owner?.veil19Miner==null)continue;
+  if(!owner?.rift5Docks&&!isGasRefinery(owner))continue;
   const victim=b.iceGunTarget==='pilot'?flight:world.find(e=>e.damageId===b.iceGunTarget||e.regionalSlot!=null&&combatAttackerId(e)===b.iceGunTarget);
   bolts.push({...b,source:owner.id,victim:victim?.id,gunSpec:rift5StationSpec});
  }

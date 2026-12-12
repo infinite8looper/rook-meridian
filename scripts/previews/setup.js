@@ -164,11 +164,21 @@ async function preparePreview(scene){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');
   const entry=escapeObjective();flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);
-  const red=escapeShip('academy-Red-0-0'),wing=escapeShip('academy-Red-0-1');
+  if(scene.reserve){
+   updateEscapeFlight(2.05);
+   for(const i of [0,1]){const ship=escapeShip('academy-Red-0-'+i);ship.shield=0;hurt(ship,10000,10000,'laser',false)}
+  }
+  const wave=scene.reserve?1:0,red=escapeShip('academy-Red-'+wave+'-0'),wing=escapeShip('academy-Red-'+wave+'-1');
+  if(red?.cordonFit?.grade!==(scene.reserve?'ace':'difficult'))throw Error('Missing the issued Academy lead');
   const station=laneRoutePort('West Point Military Academy'),axis=V.unit(V.sub(station.pos,red.pos)),side=V.unit(V.cross(axis,[0,1,0]));
   flight.pos=V.add(red.pos,V.add(V.mul(axis,-110),V.add(V.mul(side,20),[0,13,0])));
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
-  queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
+  if(scene.reserve){
+   const frame=V.basis(red.yaw,red.pitch,red.roll);
+   flight.pos=mountToWorld([17,13,-23],red.pos,frame,1);
+   pointShip(V.unit(V.sub(red.pos,flight.pos)));pointShip(V.unit(V.sub(V.sub(red.pos,V.mul(flight.direction[1],3.8)),flight.pos)));
+   scanTarget();if(red.scanReport?.weapons.length!==5||red.missileStock!==10)throw Error('Missing Academy reserve fittings');
+  }else{queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio)}
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='workshopFilm'){
   workshopVisitBegin(scene.visit);paint=()=>scene.visit==='tobin'?renderTobinWorkshop(0):scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
@@ -385,16 +395,29 @@ async function preparePreview(scene){
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='beckfordSiege'){
   mission(3,'wayfarer','siege');p.cressetSurvey=true;p.hearthSurvey=true;p.mission.collectorSurvey=true;
+  if(scene.shot==='final'){p.ship=6;p.hull=maxHull();p.shield=maxShield()}
   p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(-10157,150,77236);
   maneuver('formation',outlawShip('kade'));const s=outlawState(),u=s.collector;
-  for(let i=0;i<4200&&mode==='flight';i++){
-   updateFlight(.06);
-   if(p.shield<maxShield()*.4&&p.bats)useSupply('bat');
-   if(p.hull<maxHull()*.7&&p.bots)useSupply('bot');
-   if(scene.shot==='opening'?s.age>9:u.struck!=null&&s.age-u.struck>=15.18)break;
+  if(scene.scan){
+   const ship=outlawShip('line2'),frame=V.basis(ship.yaw,ship.pitch,ship.roll);
+   manualFlight();u.skippedOpening=true;flight.view='cockpit';focusId=ship.id;
+   flight.pos=mountToWorld([-17,13,-23],ship.pos,frame,1);
+   pointShip(V.unit(V.sub(ship.pos,flight.pos)));pointShip(V.unit(V.sub(V.sub(ship.pos,V.mul(flight.direction[1],3.8)),flight.pos)));
+   scanTarget();
+   if(ship.scanReport?.weapons.length!==4||ship.turretLoadout.length||ship.missileStock!==2)throw Error('Missing Beckford easy escort fit');
+   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+  }else{
+   if(scene.shot==='final'){manualFlight();pilotCommand('cruise');keys.add('ArrowRight')}
+   for(let i=0;i<4200&&mode==='flight';i++){
+    updateFlight(.06);
+    if(scene.shot==='final'&&u.struck!=null&&keys.delete('ArrowRight')){manualFlight();adjustPilotThrottle(0)}
+    if(p.shield<maxShield()*.4&&p.bats)useSupply('bat');
+    if(p.hull<maxHull()*.7&&p.bots)useSupply('bot');
+    if(scene.shot==='opening'?s.age>9:u.struck!=null&&s.age-u.struck>=15.18)break;
+   }
+   if(collectorCameraShot(s)!==scene.shot)throw Error('Missing Beckford '+scene.shot+' camera');
+   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
   }
-  if(collectorCameraShot(s)!==scene.shot)throw Error('Missing Beckford '+scene.shot+' camera');
-  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='beckfordApproach'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();escapePhase('dust');spawnLocal(true);enterFlight();
   const lab=laneRoutePort('Beckford Research Station'),berth=berthFrame(lab);

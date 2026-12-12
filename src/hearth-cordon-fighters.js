@@ -23,6 +23,7 @@ function cordonTarget(e,s){
  // basic_job_formation_no_flee searches fighters first and any vessel last,
  // both within 5 km. Its player clamp has a preferred minimum and a soft
  // maximum: a lone available pilot remains eligible above the upper bound.
+ if(e.academyWing)return academyFighterTarget(e,s);
  if(!s.pursuit||!isHostile(e))return null;
  const reserve=e.cordonWing.includes('reserve'),reforming=s.lost.includes('flag');
  const mayAttackKade=e.cordonFit.afterRegroup||!reforming&&!reserve&&(!s.larchAllied||e.cordonFit.afterAttack);
@@ -37,9 +38,12 @@ function cordonTarget(e,s){
   if(inRange(q))(q.capital?capitals:fighters).push(q);
  }
  const candidates=fighters.length?fighters:capitals;
+ const expanded=s.reserves?.some(name=>name.includes('reserve'));
+ return choosePatrolTarget(e,candidates,expanded?3:2,expanded?6:3);
+}
+function choosePatrolTarget(e,candidates,minimum,maximum){
  if(!candidates.length){delete e.cordonFit.target;return null}
- const expanded=s.reserves?.some(name=>name.includes('reserve')),minimum=expanded?3:2,maximum=expanded?6:3;
- const key=q=>q===flight?'pilot':q.escapeRole;
+ const key=q=>q===flight?'pilot':q.escapeRole||q.outlawRole||q.name;
  let previous=candidates.find(q=>key(q)===e.cordonFit.target),selected;
  if(candidates[0]===flight){
   const pursuing=world.reduce((n,q)=>n+Number(!q.dead&&!q.docked&&q.cordonFit?.target==='pilot'),0);
@@ -56,16 +60,25 @@ function updateCordonFighter(e,dt){
  fit.rail.delay=Math.max(0,fit.rail.delay-dt);
  collapseNpcField(e,fit.field);rechargeNpcField(e,fit.field,e.shieldRegen,dt);
  if(fit.grade!=='easy')updateNpcCountermeasures(e,dt);
+ if(e.collectorWing){
+  const s=p.mission?.outlaw;
+  if(s?.collector?.attack&&!(e.collectorWing==='reserve2'&&s.age<s.collector.attackAt+15)&&!e.cruise&&!e.npcLane&&fit.rail.delay<=0){
+   const target=collectorFighterTarget(e,s);if(target)fireDefenderRail(e,target,1000,Math.PI/8);
+  }
+  return;
+ }
  if(!e.escapeRole||!step()?.escapeFlight||e.cruise||e.npcLane||fit.rail.delay>0)return;
  const s=escapeState();
  if(!isHostile(e)||s.phase==='launch'&&!s.pursuit||e.cordonWing==='Kite'&&s.orbitAge<16)return;
  if(!e.aggressed&&(e.cordonWing==='Red'&&s.orbitAge<60||e.cordonWing==='Blue'&&s.orbitAge<90))return;
- const target=cordonTarget(e,s);if(target)fireDefenderRail(e,target,1000,Math.PI/8);
+ if(e.academyWing&&s.phase==='academy')return;
+ const target=cordonTarget(e,s);
+ if(target)fireDefenderRail(e,target,fit.grade==='ace'?2000:1000,fit.grade==='ace'?Math.PI/12:Math.PI/8);
 }
 // Active GotoShip / StayInRange orders from the cordon: the two reserve
 // sections each have a leader. A destroyed guide cannot be a waypoint.
 function cordonCourse(e,s,dt){
- if(!e.cordonFit)return false;
+ if(!e.cordonWing||!e.cordonFit)return false;
  const wing=e.cordonWing,reserve=wing.endsWith(' reserve'),slot=e.passSlot;
  if(wing==='Gold'||wing==='Gold reserve')return false;
  const formed=s.phase!=='launch'&&s.sawFlag,regroup=s.lost.includes('flag');

@@ -212,9 +212,20 @@ function documentationPreview(scene,pointShip){
   if(flight.ironDrift.filter(e=>e&&!e.dead).length!==field.slots)throw Error('Pale Harbor drift is incomplete');
   renderFlightFrame(0);return ()=>renderFlightFrame(0);
  }
- if(scene.highfellMoor||scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
-  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.highfellMoor?'Edinburgh':scene.ironmereMoor?'Manchester':scene.greyhavenMoor?'Leeds':scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
-  const rig=world.find(e=>scene.highfellMoor?e.highfellRig:scene.ironmereMoor?e.ironRig===scene.ironmereMoor:scene.greyhavenMoor?e.greyRig===scene.greyhavenMoor:scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
+ if(scene.veilFuelMoor){
+  p=newPilot('free');p.port=null;p.system='Sigma-13';p.ship=U.ships.findIndex(s=>s.name==='Capstan');spawnLocal();enterFlight();
+  const port=laneRoutePort(veil13PumpName(16)),berth=cobaltDockFrame(port,4);
+  flight.pos=berth.exit.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=port.id;keyFlight('F3',{});
+  withoutPreviewMeshes(()=>{for(let i=0;i<720&&mode==='approach';i++)approachFrame(.05)});
+  if(dockedVeil19Field()!==port||p.cobaltBay!==4)throw Error('Guild pump 16 did not couple at E');
+  const fuel=U.goods.findIndex(g=>g.name==='H-Fuel'),start=p.credits,price=quoteAt(U.goods[fuel]).buy;
+  doAction('pickware:'+fuel);doAction('transact');
+  if(p.credits!==start-price||p.cargo['H-Fuel']!==1)throw Error('Missing Guild fuel transfer');
+  return ()=>renderVeil19Transfer(port);
+ }
+ if(scene.ashenwaldMoor||scene.highfellMoor||scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
+  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.ashenwaldMoor?'Dresden':scene.highfellMoor?'Edinburgh':scene.ironmereMoor?'Manchester':scene.greyhavenMoor?'Leeds':scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
+  const rig=world.find(e=>scene.ashenwaldMoor?e.ashenwaldRig===scene.ashenwaldMoor:scene.highfellMoor?e.highfellRig:scene.ironmereMoor?e.ironRig===scene.ironmereMoor:scene.greyhavenMoor?e.greyRig===scene.greyhavenMoor:scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
   const berth=berthFrame(rig);flight.pos=berth.exit.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=rig.id;
   keyFlight('F3',{});
   withoutPreviewMeshes(()=>{for(let i=0;i<720&&mode==='approach';i++)approachFrame(.05)});
@@ -225,12 +236,19 @@ function documentationPreview(scene,pointShip){
   if(!scene.exchange){doAction('dock:moorWindow');if(scene.cutter)doAction('dock:cutWindow');if(scene.skid)doAction('dock:skidWindow')}return ()=>renderWalkerTransfer(rig,0);
  }
  if(scene.hearthBar){
-  p=newPilot('classic');spawnLocal();beginHearthRecruitment();
-  const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
-  for(let n=0;n<actions;n++)hearthAction('next');
-  if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
-  if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
-  renderHearthBar(scene.age||0);return ()=>renderHearthBar(0);
+  // Each interaction normally draws the entire arrivals hall. Advance the
+  // visit and its saved clock here, then draw the chosen view in preparePreview.
+  const drawHall=renderHearthArrival;
+  try{
+   renderHearthArrival=()=>{};
+   p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
+   for(let n=0;n<actions;n++)hearthAction('next');
+   if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
+   if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
+   renderHearthBar(scene.age||0);
+  }finally{renderHearthArrival=drawHall}
+  return ()=>renderHearthBar(0);
  }
  if(scene.hearthArrival!=null){
   p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();

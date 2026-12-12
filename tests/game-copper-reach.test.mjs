@@ -665,6 +665,8 @@ test('academy flights muster at twenty kilometres and each reserve launches once
  const held=!a.muster;flight.pos=V.add(origin,[20001,0,0]);updateEscapeFlight(.1);
  const twelve=escapeShips().filter(e=>e.academyWing).length;
  const red=escapeShip('academy-Red-0-0'),distance=dist(red.pos,slateSurveyPoint(-37274,-19,28871));
+ // west_point_init arms the four casualty counters two seconds after the first lane exit.
+ flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);updateEscapeFlight(2);
  hurt(red,1000);const first=a.reserves.length;hurt(escapeShip('academy-Red-0-1'),1000);
  save();let data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');s=escapeState();a=s.academyRun;
  hurt(escapeShip('academy-Red-0-2'),1000);`);
@@ -676,7 +678,7 @@ test('the escape can save both covering pilots and restore the interchange on a 
  const run=game(true);academyPilot(run);
  run(`boardAcademyRoute(s,entry);flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);
  let gate=escapeObjective(),kade=escapeShip('kade');const locked=laneOffline(gate);
- kade.pos=slateSurveyPoint(-34904,0,29594);updateEscapeFlight(.1);
+ kade.pos=slateSurveyPoint(-34904,0,29594);updateEscapeFlight(2);
  const open=!laneOffline(gate);
  for(const wing of ['Red','Blue']){
   for(let n=0;n<2;n++)hurt(escapeShip('academy-'+wing+'-0-'+n),1000);

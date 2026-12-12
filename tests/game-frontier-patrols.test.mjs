@@ -298,12 +298,12 @@ test('all four Saffron mobile counters require a freight coupling and stock the 
   const socket=freightSocket(h),mesh=shipMesh(h.model),start=V.add(V.mul(socket.seat,1/pilotHullScale),[0,0,.5]);
   return Math.abs(meshContact(mesh,start,[0,0,-1],1)?.distance-.5)<.0001&&socket.length>=2;
  });`);
- assert.ok(run('mines.length===4&&gaps.every(n=>Math.abs(n-40)<1e-7)&&ordinary&&rejected&&eligible&&hostile&&fits'));
+ assert.ok(run('mines.length===4&&gaps.every(n=>Math.abs(n-dist(excavatorMoorPoints.medium.mount,excavatorMoorPoints.large.mount))<1e-7)&&ordinary&&rejected&&eligible&&hostile&&fits'));
  assert.equal(run('stock.join()'),'Silver,Copper,Copper,Silver');
 });
 
-test('freight jaws release in place before a moored ship backs out and turns away from the neighbouring coupling',()=>{
- const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const rig=world.find(e=>e.walkerRig===1);
+test('legacy side-collar jaws release before a moored ship backs out and turns away from the neighbouring coupling',()=>{
+ const run=game();run(`p.saffronMiningSurvey=0;p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const rig=world.find(e=>e.walkerRig===1);
  const trials=['Sounder','Anvil Expedition'].map(registry=>{
   p.ship=U.ships.findIndex(h=>h.registry===registry);p.port=rig.name;mode='station';
   const b=walkerMoorFrame(rig),side=ship().mooring==='large'?1:-1,socket=freightSocket(ship());

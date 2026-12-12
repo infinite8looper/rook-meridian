@@ -70,7 +70,7 @@ function fireDefenderRail(e,objective,range,cone){
  if(!mount)return;
  const spec=U.secondaries[mount.index],rack=npcLauncherRack(e,key),axis=rack.basis[2];
  const delta=V.sub(objective.pos,rack.pos),distance=V.len(delta);
- const limit=e.larchFit&&!state.ward?Math.min(range,secondaryLockRange(spec)):range;
+ const limit=(e.larchFit&&!state.ward||state.grade==='ace')?Math.min(range,secondaryLockRange(spec)):range;
  if(!distance||distance>=limit||V.dot(axis,delta)<distance*Math.cos(cone))return;
  if(e.weaponBank?.company&&companyFighterMasked(e,mount,{muzzle:rack.pos,axis},objective))return;
  const motion=missileFlight(spec,axis,e.vel);

@@ -319,7 +319,7 @@ function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount
 }
 function npcShieldMount(e){
  if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)))return null;
- const tier=e.commandFit?4:e.cordonFit?.grade==='difficult'?3:2,frame=e.lanternHeavy||e.larchFit?'heavy':'light';
+ const tier=e.commandFit?4:e.cordonFit?.grade==='difficult'?3:2,frame=e.lanternHeavy||e.larchFit||e.cordonFit?.grade==='ace'?'heavy':'light';
  const spec=Hardware.shield.find(s=>s.frame===frame&&s.technology===e.shieldType&&s.tier===tier);
  if(!spec)return null;
  return {key:'shield',label:'Shield generator',spec,hitPoints:zoneShieldCases[tier]};

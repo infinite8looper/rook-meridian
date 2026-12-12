@@ -744,16 +744,19 @@ globalThis.CommodityMarkets=(()=>{
   ],
  };
  const miners={'Union Silver One':'gd_im_silver_miner','Union Silver Four':'gd_im_silver_miner','Union Copper Two':'gd_im_copper_miner','Union Copper Three':'gd_im_copper_miner'};
+ function guildGasCounter(system,port){return system==='Sigma-19'&&gasMiners.has(port)||veil13GasCounter(system,port)}
  const gasMiners=new Set(Array.from({length:16},(_,i)=>veil19RigName(i+1)));
- function external(system,port){return !!mineTransferProduct(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||system==='Sigma-19'&&gasMiners.has(port)}
+ function external(system,port){return !!mineTransferProduct(system,port)||winterGasCounter(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||guildGasCounter(system,port)}
  function counter(system,port){
   const ore=mineTransferProduct(system,port);
+  if(ore&&system==='Dresden')return counters[ashenwaldSite(port).market];
   if(ore&&system==='Edinburgh')return counters[highfellCutter.market];
   if(ore&&system==='Manchester')return counters.br_m_hydrocarbon_miner;
   if(ore==='Niobium'&&system==='Leeds')return counters.br_m_niobium_miner;
   if(ore&&system==='Tau-31')return counters[drift31Extractors.find(s=>s.name===port).market];
   if(ore)return counters[ore==='Beryllium'?'br_m_beryllium_miner':drift29Markets[ore]];
-  if(system==='Sigma-19'&&gasMiners.has(port))return counters['gd_gm_h-fuel_miner'];
+  if(winterGasCounter(system,port))return counters['co_shi_h-fuel_miner'];
+  if(guildGasCounter(system,port))return counters['gd_gm_h-fuel_miner'];
   if(system==='Omega-7'&&Object.hasOwn(miners,port))return counters[miners[port]];
   return Object.hasOwn(counters,port)?counters[port]:null;
  }

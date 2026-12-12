@@ -35,18 +35,22 @@ test('capture workers own every public movie, still and audio file exactly once'
 });
 
 test('the measured Pages cohort leaves Hearth on its own and spreads the other filmed work',()=>{
- // Rounded end-to-end minutes for the twelve movies in Pages run 47955311056.
- const minutes={'hearth-east-apron':217,'lantern-seat-repair':94,'tobin-tool-tin':81,
-  'beckford-stone-examination':63,'hearth-first-bar-visit':55,'haven-seven-last-departure':48,
-  'texas-hole-crossing':32,'slate-receiving-walk':23,'slate-valve-check':8,
-  'foundry-depot-breakup':7,'projector-ignition':4,'foundry-rescue-beacon':3};
- const stills=Object.keys(scenes).filter(name=>!scenes[name].motion).slice(0,403);
+ // Rounded minutes from Pages run 48056022731, including both failed takes.
+ const minutes={'hearth-east-apron':202,'lantern-seat-repair':95,'tobin-tool-tin':108,
+  'beckford-stone-examination':59,'hearth-first-bar-visit':116,'haven-seven-last-departure':65,
+  'texas-hole-crossing':33,'slate-receiving-walk':53,'slate-valve-check':17,
+  'foundry-depot-breakup':7,'projector-ignition':5,'foundry-rescue-beacon':6,
+  'slate-noodle-counter':1,'ember-rest-surface-landing':10,'ember-rest-surface-launch':19,
+  'copperfield-surface-launch':19,'copperfield-surface-landing':12,'copperfield-harbor-watch':12,
+  'ember-rest-harbor-watch':2,'copperfield-warehouse-launch':7,'ironmere-separator-watch':29};
+ const stills=Object.keys(scenes).filter(name=>!scenes[name].motion).slice(0,480);
  const groups=Object.values(galleryParts([...Object.keys(minutes),...stills]));
  const apron=groups.find(group=>group.scenes.includes('hearth-east-apron'));
  assert.deepEqual(apron.scenes,['hearth-east-apron']);
  const others=groups.filter(group=>group!==apron).map(group=>
   group.scenes.reduce((sum,name)=>sum+(minutes[name]??.25),0));
- // The former frame-count plan spread these four from 73 to 178 minutes.
+ // Previously one gallery took 343 minutes, close to the six-hour job limit.
+ assert.ok(Math.max(...others)<minutes['hearth-east-apron']);
  assert.ok(Math.max(...others)-Math.min(...others)<5,others.join(', '));
 });
 

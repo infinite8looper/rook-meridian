@@ -15,6 +15,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
+  if(details.saffronStacked)entry.saffronStacked=true;
   if(details.gateGunScan)entry.gateGunScan=details.gateGunScan;
   if(details.ringGunScan)entry.ringGunScan=details.ringGunScan;
   if(type==='hole'&&details.destination)entry.destination=details.destination;
@@ -26,6 +27,8 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
+ if(details.winterRig){entry.winterRig=details.winterRig;if(details.fittingHealth)entry.fittingHealth=details.fittingHealth}
+ if(details.veil13Rig){entry.veil13Rig=true;delete entry.veilPart}
  if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
@@ -131,7 +134,7 @@ function observeContact(e,source,system=p.system){
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
- if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
+ if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,saffronStacked:e.saffronStacked,ashenwaldRig:e.ashenwaldRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
@@ -180,6 +183,8 @@ function observeContact(e,source,system=p.system){
  }if(twinLaneRelay(e))details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
+ if(e.winterRig){details.winterRig=e.winterRig;if(e.scanned)details.fittingHealth={...e.fittingHealth}}
+ if(e.veil13Rig)details.veil13Rig=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
  if(e.texasSun)details.texasSun=true;
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
@@ -196,7 +201,7 @@ function observeContact(e,source,system=p.system){
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  if(e.podPaint||wreckTrainPods(e))details.detachedPods=detachedWreckPods(e);
- return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
+ return recordObservation(fieldGasRefinery(e)?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
@@ -237,6 +242,8 @@ function notebookNote(e){
   const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
   return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');
  }
+ if(e.winterRig)return 'The four sloping hoses under the forward manifold take medium freighters. The large coupling projects from the tower below the mast. All three Shiden rigs deliver H-fuel for Samura.';
+ if(e.veil13Rig)return 'The number is painted on both sides of the pressure hull. Four hoses take medium freighters. I can buy Guild fuel here without running all the way back to the gas yard.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
@@ -286,6 +293,7 @@ function notebookNote(e){
  if(e.greyRig)return e.greyRig===2?'Two red lamps over the engines let me pick out the parked transfer hull. The yard is off its bow. It carries the same ten guns as the working excavator.':'The survey clock puts this cut 260 metres high. Two arms press the rock just below the bow. I could see the ore screens from the deck camera.';
  if(e.cedarRig)return e.walkerMineral==='Oxygen'?'Across the insulated cylinders there’s a row of narrow metal plates. The Guild pays well for water at this coupling.':e.cedarRig===5?'The route markings by the water plant carry the reclamation company’s insignia. Their ships go all the way to the planet.':'The Guild runs two melt skids round the same pair of tank banks. One bank hangs upside down above the other.';
  if(e.hollowRig)return e.walkerMineral==='Water'?'The melt valves have dark edges. From the transfer camera I could see the white ice in the groove where the cutter went through the carbon.':'The two big banks sit between the excavators. From a loaded ship I could still pick out the vent hoods on the carbon separator.';
+ if(e.ashenwaldRig)return e.walkerMineral==='Diamonds'?'Two heads cut the dark lava. The bright tailings cross the open screens, and the crew seals the concentrate under the assay deck.':'The lids on the assay trays carry the same marking as the freight slip. Four and Nine load cobalt. Six and Seven take copper.';
  if(e.highfellRig)return 'The crew keeps one cutter in the seam while the other feeds the intake. The two tanks below Crimson Crossing hold the clean melt. I can bring a freighter back here for water.';
  if(e.berylRig)return 'The upper freight fix is a full ship’s length above the lower one. A painted mark on the face lets the shift see how much stone the heads have taken since morning.';
  if(e.furnaceMiner)return 'The black stones go up the inside pipe. Everything red comes out of the filters. There is a length of copper wire tied to the bridge rail, pulled into a loop the size of a finger.';
@@ -525,7 +533,7 @@ function notebookModel(e,r){
  if(isWalkerRig(e)){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(V.add(pos,[0,0,e.cutterSeats?48:0]),size),k*size,axes,...material)};
-  return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
+  return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
  }
  // Early notebook entries kept only the installation name and survey flag.
  const oldRock=e.iceBattery?'ice':e.verdantBattery&&e.name.startsWith('Verdant lookout')?'ore':null;
@@ -541,10 +549,10 @@ function notebookModel(e,r){
   return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
    extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
  }
- if(e.veil19Miner!=null){
-  const size=2.5/330,port={...e,id:-1,kind:'station',pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
+ if(isGasRefinery(e)){
+  const size=2.5/(e.winterRig?395:330),port={...e,id:-1,kind:'station',pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
-  return {mesh:Landmarks.veil19Miner(true),size,position:[0,0,0],fieldOnly:true,extra:()=>visitVeil19Miner(port,visitor,V.basis())};
+  return {mesh:e.winterRig?Landmarks.winterGasHull(true):Landmarks.veil19Miner(true),size,position:[0,0,0],fieldOnly:true,extra:()=>visitVeil19Miner(port,visitor,V.basis())};
  }
  if(e.rift5Docks){
   const spec=prepareRift5Docks(e.rift5Docks),size=2.5/spec.radius;

@@ -63,7 +63,7 @@ function scanShip(e){
  if(e.lanternHeavy)lanternHeavyScan(e);
  if(e.commandFit)commandScan(e);
  if(e.larchFit)larchScan(e);
- if(e.cordonFit){inspectPatrolStores(e,null);e.scanReport.role=e.cordonWing+' patrol · D4'}
+ if(e.cordonFit){inspectPatrolStores(e,null);e.scanReport.role=(e.academyWing?'Academy '+e.academyWing:e.collectorWing?collectorWingNames[e.collectorWing]:e.cordonWing)+' patrol · D4'}
  if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);

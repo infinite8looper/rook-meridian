@@ -66,8 +66,8 @@ for(const system of input.systems){
   JSON.stringify({alias:DisplayNames.text(p.system),
    named:world.filter(e=>!e.dead&&['station','planet'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant).map(e=>e.name),
    routes:world.filter(e=>e.destination&&['hole','gate'].includes(e.kind)).map(e=>[e.kind,e.destination]),
-   industry:world.filter(e=>guildMoor(e)||e.veil19Miner>0).map(e=>{
-    const pos=e.veil19Miner!=null?V.sub(e.pos,veil19Point([0,0,0])):e.pos;
+   industry:world.filter(e=>guildMoor(e)||fieldGasRefinery(e)).map(e=>{
+    const pos=e.ashenwaldRig?V.sub(e.pos,nativeWreckPoint('Dresden',[0,0,0])):e.winterRig?V.sub(e.pos,nativeWreckPoint('Hokkaido',[0,0,0])):p.system==='Sigma-19'&&e.veil19Miner!=null?V.sub(e.pos,veil19Point([0,0,0])):e.pos;
     return pos.map(v=>Math.round(v)).join(',')})})`)));
 }
 console.log(JSON.stringify({rows,registry}));

@@ -139,6 +139,7 @@ function spawnLocal(restore=false,arrival=null){
  if(s.name==='Frankfurt'&&!p.forgeSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.forgeSurvey=1;
  if(s.name==='New Berlin'&&!p.eisenmarkSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.eisenmarkSurvey=1;
  if(s.name==='Sigma-13'&&!p.veilSurvey&&!p.mission&&p.port!==s.planet&&(arrival||p.port||!restore&&!p.loc))p.veilSurvey=1;
+ if(s.name==='Sigma-13'&&p.veilSurvey&&independentExtractionPilot()&&(arrival||p.port||!restore&&!p.loc))p.veil13FreightSurvey=1;
  const typeFor=i=>['terran','gas','ice','volcanic','desert'][(i+hash(s.name)%5)%5];
  const ports=[...(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]),...campaignPortRecords()].filter(o=>o.name);
  const primary=ports.find(o=>o.name===s.planet||o.type==='planet'||o.kind==='planet'),hub=ports.find(o=>o.name===s.base&&(o.type||o.kind)!=='planet')||ports.find(o=>(o.type||o.kind)!=='planet');
@@ -189,6 +190,7 @@ function spawnLocal(restore=false,arrival=null){
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
  placeNaritaDepot(restore,arrival);placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeDawnWorlds(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);if(p.system==='Tau-29')placeDrift29Extractors(restore,arrival);if(p.system==='Tau-31')placeDrift31Extractors(restore,arrival);if(p.system==='Leeds')placeGreyhavenExtractors(restore,arrival);if(p.system==='Manchester')placeIronmereExtractors(restore,arrival);visitFrontier(restore,arrival);restoreSiltPatrol(restore,arrival);restoreShelfTraffic(restore,arrival);restoreWalkerPackets(restore,arrival);restoreClaimTraffic(restore,arrival);restoreSaffronPatrols(restore,arrival);spawnWrecks();
  placeHighfellWorks(restore,arrival);
+ placeAshenwaldExtractors(restore,arrival);
  if(s.name==='New York'){
   placeSternReckoning(restore,arrival);placeSableWatch(restore,arrival);
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
@@ -499,6 +501,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='job'&&surveyPilotEligible()&&(p.port||p.builtGateSurveys?.[p.system]||p.jumpHoleSurveys?.[p.system])){
   p.mission.surveyedPassages=true;p.mission.texasFieldTraffic=true;
   if(p.system!=='Kepler'||chartedAster())p.mission.asterFieldTraffic=true;
+  if(p.system!=='Dresden'||p.ashenwaldExtractionSurvey)p.mission.ashenwaldFreightChart=true;
  }
  if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed&&(!d.terminalZone||d.system===p.system))recoveryState(d.steps[0]);
  if(d.terminalPassage?.kind==='hole'){
@@ -789,6 +792,7 @@ function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;so
 function arrive(dest,arrival=null){
  // Adopt the surveyed orbit between sectors. Continue must restore the chart
  // an airborne pilot or an already signed contract was actually using.
+ if(dest==='Omega-7'&&p.system!==dest&&independentExtractionPilot())p.saffronMiningSurvey=1;
  if(dest==='Leeds'&&p.system!==dest&&p.slot==='classic'&&p.chapter>=13&&p.mission?.source!=='story')p.greyhavenSurvey=1;
  if(dest==='Omicron Gamma'&&p.system!==dest&&!p.mission){p.gammaOrbitSurvey=1;if(p.slot==='free'||p.chapter>=13)p.planetRingSurvey=1}
  if(dest!==p.system){delete p.planetRingVisit;delete p.planetRingVisits;delete p.planetRingBay}
@@ -1463,7 +1467,7 @@ function updateLocalWorld(dt,playerFrom){
    continue;
   }
   if(armedDockSolar(e)){updateBuiltGateGuns(e,dt);continue}
-  if(e.veil19Miner!=null||e.rift5Docks){updateRift5StationGuns(e,dt);continue}
+  if(isGasRefinery(e)||e.rift5Docks){updateRift5StationGuns(e,dt);continue}
   if(e.stationGuns||e.shelfBerth||e.shelfBattery&&!e.rockPlatform){
    const victim=e.stationGuns?asterStationOpponent(e):shelfOpponent(e);
    if(e.furnaceWatch)e.watchShutter=clamp((e.watchShutter||0)+(victim?dt:-dt)*.8,0,1);
@@ -1560,7 +1564,7 @@ function updateLocalWorld(dt,playerFrom){
    const protecting=escort&&(e.mission&&escort.convoy||e.depotSlot>=4&&escort.bomber!==undefined);
    const assignedArchTarget=supportTarget&&p.mission?.expeditionState?.silverFlight?.battle&&(e.expeditionRole?.startsWith('advance')||e.cedarDefense);
    const guardOrder=e.defenseFoe&&supportTarget?.defenseRole==='guard'&&p.mission?.sunwardFlight?.squadron&&paleAttackGuard(e);
-   const returningFire=inWatchRange&&!assignedArchTarget&&!guardOrder&&e.wickPicket==null&&!(e.driftGallery&&e.health>e.maxHealth*.8&&!p.mission?.expeditionState?.driftBlockade?.diverted)&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
+   const returningFire=inWatchRange&&e.cordonFit?.grade!=='ace'&&!assignedArchTarget&&!guardOrder&&e.wickPicket==null&&!(e.driftGallery&&e.health>e.maxHealth*.8&&!p.mission?.expeditionState?.driftBlockade?.diverted)&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
    const victim=e.ambushSlot!==undefined?foundryAmbushTarget(e,escort):e.depotSlot>=2&&p.mission?.assault?.rally?.wings?depotWingTarget(e):returningFire?null:e.strikeRole==='lead'&&escort?escort:e.stationStriker?watchPort():e.rescueAttacker?rescueRaiderTarget(e,escort):freightTarget||(e.escortRaider!==undefined&&escortRaiderTarget(e.escortRaider))||(protecting&&escort)||supportTarget||
      (laneVictim&&!laneOffline(laneVictim)&&laneVictim)||(escort&&dist(escort.pos,e.pos)<range*.85&&escort);
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;

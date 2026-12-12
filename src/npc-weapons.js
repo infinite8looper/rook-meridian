@@ -58,7 +58,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
   .filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(armedDockSolar(e))return builtGateGunMounts(e,includeDestroyed);
- if(e.veil19Miner!=null||e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
+ if(isGasRefinery(e)||e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
@@ -87,7 +87,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
 // racks stay on distinct sockets even when the opposite case is destroyed.
 function npcLauncherMounts(e,includeDestroyed=false){
  if(e.escortFit)return sphereEscortLaunchers(e).filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
- if(e.veil19Miner!=null||e.rift5Docks||armedDockSolar(e))return [];
+ if(isGasRefinery(e)||e.rift5Docks||armedDockSolar(e))return [];
  if(e.companyPlatform)return companyPlatformMounts(e,true,includeDestroyed);
  if(e.cedarMissileBattery)return cedarMissileMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  const mounts=[];
@@ -121,7 +121,7 @@ function npcFittingConditionScale(mount){
 }
 function hasTargetableFittings(e){
  if(e.cityGun!=null||e.recoveryCapital&&cedarGunLayout(e))return true;
- if(e.tidalPursuit||e.companyPlatform||e.veil19Miner!=null||e.rift5Docks||armedDockSolar(e))return true;
+ if(e.tidalPursuit||e.companyPlatform||isGasRefinery(e)||e.rift5Docks||armedDockSolar(e))return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!(e.npcHull||U.ships[e.model]);
@@ -197,7 +197,7 @@ function npcMountPose(e,mount,mounts,fallback){
   return {...pose,center:pose.breech,targetPoint:V.mix(pose.breech,pose.muzzle,.55),socketBasis:pose.b};
  }
  if(armedDockSolar(e))return builtGateGunPose(e,mount);
- if(e.veil19Miner!=null||e.rift5Docks)return rift5StationGunPose(e,mount);
+ if(isGasRefinery(e)||e.rift5Docks)return rift5StationGunPose(e,mount);
  if(e.companyPlatform)return companyGunPose(e,mount);
  if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
