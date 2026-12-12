@@ -39,13 +39,21 @@ function chartHelmEntity(ref){
  if(ref.ship!=null)return matches.find(e=>isFlightVessel(e)&&npcHullIdentity(e)===ref.ship);
  return matches.length===1?matches[0]:matches.find(e=>dist(e.pos,ref.pos)<.01);
 }
+// Open travel has no mission record to restore the helm. Save the
+// destination, never a docking clearance or a position in the queue.
+function directChartOrder(goal,order){
+ if(!goal)return false;
+ if(goal.waypointKey!=null||bellApproachFix(goal))return order==='goto'||order==='use';
+ if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||
+    !['planet','station'].includes(goal.kind)||goal.mission)return false;
+ return order==='goto'||order==='dock'&&!goal.gasGiant&&!goal.uninhabited&&dockingAllowed(goal);
+}
 function savedChartHelm(){
  if(p.port||!['flight','menu'].includes(mode)||warp||flight.sequence||transit&&(!transit.lane||transit.formation||transit.raidCoast))return {};
  const course=flight.localCourse,goal=getE(flight.auto),destination=course?getE(course.destination):goal;
- const direct=(goal?.waypointKey!=null||bellApproachFix(goal))&&['goto','use'].includes(flight.autoMode);
  // The automatic save at lane release precedes the planner's next instruction.
  const release=course&&!goal&&!transit&&course.used.includes(course.nextLane);
- if(!destination||(!course&&!direct)||(!goal&&!transit&&!release))return {};
+ if(!destination||(!course&&!directChartOrder(goal,flight.autoMode))||(!goal&&!transit&&!release))return {};
  const chartHelm={system:p.system,destination:chartHelmContact(destination),focus:chartHelmContact(target()),drive:pilotDriveRecord(),
   mode:flight.autoMode,course:course?surveyedCourseLegs(course):null};
  if(transit){
@@ -67,7 +75,7 @@ function restoreChartHelm(s){
   const exits=Array.isArray(c.exits)?ids(c.exits):undefined;
   flight.localCourse={destination:destination.id,used,itinerary,exits,nextLane:entry?.id??null};
   replan=itinerary.length!==c.itinerary.length||!!(exits&&exits.length!==itinerary.length)||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
- }else if((destination.waypointKey==null&&!bellApproachFix(destination))||!['goto','use'].includes(s.mode))return;
+ }else if(s.ride||s.ring||!directChartOrder(destination,s.mode))return;
  if(replan&&!transit)advanceLocalCourse();
  else if(s.ride){
   const r=s.ride;

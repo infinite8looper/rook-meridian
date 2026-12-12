@@ -73,3 +73,31 @@ test('an older airborne pilot with waypoints and no saved helm remains manual',(
  localStorage.setItem(slotKey('free'),JSON.stringify(older));startPilot('free');`);
  assert.ok(run('!flight.auto&&!flight.localCourse&&!transit&&world.some(e=>e.waypointKey===mark.waypointKey)'));
 });
+
+for(const [port,key,mode] of [['Fort Bush','F3','dock'],['Pittsburgh','F2','goto']]){
+ test('open flight restores '+key+' to '+port+' separately from the selected contact',()=>{
+  const {run}=game();
+  run(`const goal=laneRoutePort('${port}');focusId=goal.id;keyFlight('${key}',{});
+   for(let i=0;i<25;i++)updateFlight(.05);
+   focusId=laneRoutePort('Newark Station').id;
+   const before=JSON.stringify(pilotDriveRecord());save();startPilot('free')`);
+  assert.ok(run(`flight.autoMode==='${mode}'&&getE(flight.auto)===laneRoutePort('${port}')&&flight.auto!==goal.id`));
+  assert.ok(run("before===JSON.stringify(pilotDriveRecord())&&target().name==='Newark Station'"));
+  run("keyFlight('Escape',{});save();startPilot('free')");
+  assert.ok(run('!flight.auto&&!p.loc.chartHelm'));
+ });
+}
+
+test('a stale berth, revoked clearance or a new job cannot revive a personal dock order',()=>{
+ const {run}=game();
+ run(`const port=laneRoutePort('Fort Bush');maneuver('dock',port);
+ const request=savedChartHelm().chartHelm;manualFlight();
+ restoreChartHelm({...request,system:'Colorado'})`);
+ assert.ok(run('request&&!flight.auto'));
+ run("restoreChartHelm({...request,destination:{...request.destination,name:'Missing berth'}})");
+ assert.ok(run('!flight.auto'));
+ run("p.mission={source:'job'};restoreChartHelm(request);p.mission=null");
+ assert.ok(run('!flight.auto'));
+ run("p.rep[portOwner(port)]=-100;restoreChartHelm(request)");
+ assert.ok(run('!dockingAllowed(port)&&!flight.auto'));
+});
