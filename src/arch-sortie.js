@@ -395,10 +395,14 @@ const boreFixes=[
  ['Lower approach light',[-700,-735,-335]],['Service bore entrance',[0,-685,archBoreZ]],['Upper shaft light',[0,-105,archBoreZ]]
 ];
 function archRouteFix(i){const [name,offset]=boreFixes[i],port=archPort();const fix=expeditionMark(name,port.cedarRetreat?cedarLocalPoint(port,offset):V.add(port.pos,offset));fix.archRoute=true;return fix}
+function clearArchRouteFix(){
+ if(getE(flight.auto)?.archRoute)flight.auto=null;
+ world=world.filter(e=>!e.archRoute);
+}
 function steerArchApproach(){
  if(mode!=='flight'||expeditionLeg()!=='archAttack'||expeditionState().phase!=='siege')return;
  const s=expeditionState();if(s.boreLeg==null){s.boreLeg=0;const e=archRouteFix(0);maneuver('goto',e);focusId=objectiveId=e.id}
- else{delete s.boreLeg;manualFlight();selectExpedition()}
+ else{delete s.boreLeg;manualFlight();clearArchRouteFix();selectExpedition()}
  save();updateHUD();
 }
 function restoreArchRoute(){
@@ -452,7 +456,8 @@ function updateArchFlight(dt){
   if(!s.silverFlight?.battle&&phase==='ridge'&&yardNear(archObjective(),950))archPhase('siege','face','feeds',...(p.mission.archLost?.includes('relief0')?[]:['flank']));
   if(phase==='siege'){
    if(s.boreLeg!=null&&yardNear(archRouteFix(s.boreLeg),28)){
-    if(s.boreLeg===2){delete s.boreLeg;flight.auto=null;flight.throttle=0}
+    clearArchRouteFix();
+    if(s.boreLeg===2){delete s.boreLeg;flight.throttle=0}
     else{s.boreLeg++;maneuver('goto',archRouteFix(s.boreLeg))}
     selectExpedition();save();
    }
@@ -462,7 +467,7 @@ function updateArchFlight(dt){
    else if(local[1]>-65&&Math.hypot(local[0],local[2])<450&&!p.mission.archBore)queueExpedition('outside');
    if(s.silverFlight?.battle&&archPort().cedarRetreat&&remaining<4)queueFlightOrders(s.silverFlight,'retreatFirstFeed');
    if(remaining===1)queueExpedition('last');
-   if(!remaining){delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
+   if(!remaining){clearArchRouteFix();delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
   }
  }else if(leg==='archEscape'){
   if(phase==='start'){queueExpedition('slipAway');if(near(archSites().breakout,700))archPhase('contact','chase')}

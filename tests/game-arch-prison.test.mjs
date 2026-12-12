@@ -317,3 +317,18 @@ test('the gate prototypes fly the dealer hull and fire its externally mounted Ch
  run("proto.yaw=0;world=[proto];fireNpcGuns(proto,[0,0,1],null)");
  assert.ok(run("beamShots.some(beam=>beam.source===proto.id&&beam.color===emitter.color)"));
 });
+
+test('each bore light leaves the scope when passed and cancelling drops only the service route',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,system:'Tohoku',step:2,archRevision:1,n:0}});
+ spawnLocal();enterFlight();archPhase('siege');
+ const other=expeditionMark('Survey lamp',[50,60,70]);
+ const lights=()=>world.filter(e=>e.archRoute).map(e=>e.name).join(',');
+ const pass=()=>{flight.pos=getE(flight.auto).pos.slice();updateArchFlight(.1)};
+ steerArchApproach();pass()`);
+ assert.equal(run("lights()"),'Service bore entrance');
+ run("pass()");assert.equal(run("lights()"),'Upper shaft light');
+ run("pass()");assert.ok(run("!lights()&&!flight.auto&&obj().archFeed!=null"));
+ run("steerArchApproach();steerArchApproach()");
+ assert.ok(run("!lights()&&!flight.auto&&world.includes(other)&&obj().archFeed!=null"));
+});

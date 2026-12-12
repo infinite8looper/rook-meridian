@@ -544,3 +544,15 @@ test('the Cedar pilot ignores closer fighters for the marked feed and requests c
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyN','F3']);
 });
+
+test('the gallery pilot handles the valve, the museum and the deck as distinct choices',async()=>{
+ const {ctx,actions}=controls('cedar-gallery');
+ ctx.opt['cedar-gallery']='remember';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'arch',text:'Receiving deck'},m:{step:3}};
+ for(const choices of [['photograph','remember'],['galleryDoor'],['next'],['backLift'],['release']]){
+  s.buttons=choices.map(action=>({action:'arch:'+action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ assert.deepEqual(actions,['arch:remember','arch:galleryDoor','arch:next','arch:backLift','arch:release']);
+});
