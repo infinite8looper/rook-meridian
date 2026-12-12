@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp]]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,8 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'wayfarer-rescue': { type:'boolean',default:false },
+  'answer-lamp': { type:'boolean',default:false },
   'pale-patrol': { type:'boolean',default:false },
   'pale-work': { type:'boolean',default:false },
   'pale-search': { type:'boolean',default:false },
@@ -97,7 +99,8 @@ if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))th
 if(opt.reoffer&&!opt['hearth-witness'])throw Error('--reoffer requires --hearth-witness');
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight'].filter(name=>opt[name]);
+if(opt['answer-lamp']&&!opt['wayfarer-rescue'])throw Error('--answer-lamp requires --wayfarer-rescue');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -154,6 +157,11 @@ const READS = Object.freeze({
      o.p.exam=p.beckfordOptics?.angle;
      o.p.referral=!!p.beckfordReferral;
      const siege=p.mission?.outlaw;
+     if(siege?.ice){
+       const u=siege.ice;
+       o.p.ice={hail:u.hail,battle:u.battle,joined:u.joined,departure:u.departure,waiting:u.waiting,
+         approach:step()?.refugeRoom==='lantern',light:u.signalAt!=null,answered:u.replyAt!=null,cleared:u.berthOpen};
+     }
      if(siege?.collector){
        const u=siege.collector;
        o.p.collector={attack:u.attack,hits:u.hits,lost:p.beckfordDestroyed,chase:siege.pursuit,waiting:u.waiting,clear:u.cleared};
@@ -421,6 +429,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['wayfarer-rescue']&&(pilot.chapter!==3||pilot.system!=='Magellan'||pilot.port||
+       pilot.mission?.source!=='story'||!pilot.mission.outlaw?.ice))
+      throw Error('Start in Wayfarer after the survey gate or on approach to Lantern Anchor');
     if(opt['beckford-flight']&&(pilot.chapter!==3||pilot.system!=='New York'||pilot.port||
        pilot.mission?.source!=='story'||!pilot.mission.outlaw?.collector))
       throw Error('Start in flight at the Beckford lower collar or during the escape to Wayfarer');
@@ -443,6 +454,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['wayfarer-rescue']&&!saveJson)throw Error('Use --from with --wayfarer-rescue');
   if(opt['beckford-flight']&&!saveJson)throw Error('Use --from with --beckford-flight');
   if(opt['beckford-exam']&&!saveJson)throw Error('Use --from with --beckford-exam');
   if(opt['hearth-escape']&&!saveJson)throw Error('Use --from with --hearth-escape');
@@ -517,6 +529,21 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['wayfarer-rescue']&&s.p){
+      if(s.mode==='station'&&s.p.port==='Mactan Base'){
+        if(opt['answer-lamp']&&!s.p.ice?.answered)throw Error('Landed without answering the lookout');
+        await checkpoint('lantern');await shot('lantern',s);
+        stopReason='Lantern Anchor · at the repair press';break;
+      }
+      if(s.mode==='flight'&&s.p.ice&&!s.f?.sequence){
+        for(const [key,seen] of Object.entries(s.p.ice)){
+          const mark='ice-'+key;
+          if(seen&&!checkpointed.has(mark)){
+            checkpointed.add(mark);await shot(mark,s);await checkpoint(mark);
+          }
+        }
+      }
     }
     if(opt['beckford-flight']&&s.mode==='flight'&&s.p&&s.f&&!s.f.transit&&!s.f.warp&&!s.f.sequence){
       if(s.p.system==='Magellan'){

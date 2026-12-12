@@ -27,11 +27,24 @@ function lanternWatchLamp(t,u){
  const phase=elapsed%(count*.7+2.8);
  return phase<count*.7&&phase%.7<.29?1:0;
 }
+// The lookout uses the hoist lamp. The target screen repeats its pulse
+// even if the cockpit projector was lost on the way out of Hearth.
+function lanternLampInRange(port){
+ const u=p.mission?.outlaw?.ice;
+ return port?.lanternMine&&u?.signalAt!=null&&step()?.refugeRoom==='lantern'&&dist(flight.pos,port.pos)<=2000;
+}
+function lanternLampReading(port){
+ if(!lanternLampInRange(port))return '';
+ const u=p.mission.outlaw.ice;
+ const pulse=lanternWatchLamp(worldClock,u)?'●':'○';
+ if(u.replyAt==null)return '<small>'+pulse+' HOIST LAMP</small>';
+ return '<small>'+pulse+' '+(u.waiting?'QUEUED · WAIT FOR KADE':u.homeAge-u.replyAt<.6?'FLASH SENT':'LOOKOUT · '+p.lanternAcknowledged+' HOME')+'</small>';
+}
 function flashPilotSignal(){
  if(mode!=='flight'||transit||warp||simTime<(flight.signalUntil||0))return;
  flight.signalUntil=simTime+.8;
  const u=p.mission?.outlaw?.ice,port=step()?.refugeRoom==='lantern'&&laneRoutePort('Mactan Base');
- if(u?.signalAt!=null&&port&&dist(flight.pos,port.pos)<=2000&&u.replyAt==null){
+ if(lanternLampInRange(port)&&u.replyAt==null){
   u.replyAt=u.homeAge;p.lanternAcknowledged=6-(p.lanternMissing?.length||0);
   observeContact(port,'Signal lamp');log('Lantern lookout · answered the count of '+p.lanternAcknowledged+' returning ships.');save();
  }

@@ -259,10 +259,15 @@ test('Lantern flashes once per survivor, accepts a cockpit signal inside the clo
  guide.pos=V.add(port.pos,[2990,0,0]);flight.pos=V.add(port.pos,[1999,0,0]);updateLanternClearance(.1);
  let pulses=0,previous=0;for(let i=0;i<625;i++){u.homeAge=u.signalAt+i/100;const lit=lanternWatchLamp(0,u);if(lit&&!previous)pulses++;previous=lit}
  flight.pos=V.add(port.pos,[2001,0,0]);pressCockpitLamp('signal');const outside=!p.lanternAcknowledged&&cockpitLamps()[3];
- simTime+=1;flight.pos[0]-=2;keyFlight('BracketRight',{});const acknowledged=p.lanternAcknowledged===5;
+ focusId=port.id;const farReadout=sensorReadout();
+ simTime+=1;flight.pos[0]-=2;
+ const offer=sensorAction(port,1999),nearReadout=sensorReadout();
+ keyFlight('BracketRight',{});const acknowledged=p.lanternAcknowledged===5;
  const first=u.replyAt;u.homeAge+=1;const reply=lanternWatchLamp(0,u);simTime+=1;pressCockpitLamp('signal');
  const once=u.replyAt===first,entry=Object.values(p.notebook).find(e=>e.name===port.name);
  const book=notebookNote(entry),surface=hullSignalSockets({p:[-2,1,5,-1,0,9,4,3,-1]});`);
+ assert.ok(run(`!farReadout.includes('HOIST LAMP')&&nearReadout.includes('HOIST LAMP')&&
+   offer[0]==='sensorcmd:BracketRight'&&!offer[2]&&sensorAction(port,1999)?.[0]!==offer[0]&&sensorReadout().includes('5 HOME')`));
  for(const check of ['pulses===5','outside','acknowledged','reply===1','once',"book.includes('5 flashes')","surface[0].pos.join() === '-2,1,5' && surface[1].pos.join() === '4,3,-1'"])assert.ok(run(check),check);
 });
 

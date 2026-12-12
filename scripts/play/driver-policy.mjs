@@ -30,6 +30,29 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['wayfarer-rescue']&&s.p.ice){
+    const u=s.p.ice;
+    if(u.approach){
+      if(ctx.opt['answer-lamp']&&u.light&&!u.answered){
+        const lamp=s.buttons.find(b=>b.action==='sensorcmd:BracketRight'&&b.hit&&!b.disabled);
+        if(lamp&&every(st,'signalSent',1000)){
+          await shot('answer-lookout',s);
+          if(await input.click(lamp,'answer the hoist lamp'))ledger.event(s,'press',lamp.label);
+          return;
+        }
+      }
+      if(u.waiting||s.p.queued)return;
+      return navigate(ctx,s);
+    }
+    if(!u.hail)return navigate(ctx,s);
+    if(!u.battle)return;
+    const hunters=s.contacts.filter(c=>c.mission&&c.kind==='enemy'&&c.hostile);
+    if(!u.departure&&hunters.length)return fight(ctx,s,hunters);
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight&&every(st,'lastSpace',700))return input.tap('Space','return to the escort course');
+    await input.hold(f.throttle>.05?['KeyS']:[],f.keys);
+    return;
+  }
   if(ctx.opt['beckford-flight']&&s.p.collector){
     // Kade holds still to talk. Break formation when the attack starts,
     // keep moving around the collar, then lead her to the gate.
