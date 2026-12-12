@@ -695,7 +695,8 @@ function rescueObjective(){
 function buildEvacuationBoats(){
  const s=expeditionState(),source=expeditionShip('tender')||expeditionShip('strider');
  for(let i=0;i<3;i++){
-  if((s.cover||0)<i*16||(s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
+  if((s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
+  if(s.prisonEscape?i>=(s.prisonEscape.boatsAway||0)&&!s.ships['boat'+i]:(s.cover||0)<i*16)continue;
   if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
   rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});

@@ -927,7 +927,13 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  assert.equal(run("s.phase==='blockade'&&r.pursuitWaves===1&&count().length===5&&r.tenderHits===3&&r.fireAt===hitClock&&r.calls.includes('downriverHit')"),true);
  run(`hurt(tender,tender.maxHealth*.45,null,'projectile',false);updateRescueFlight(.1);const helpAt=r.clock;
  hurt(tender,1e6,null,'projectile',false);updateRescueFlight(.1);`);
- assert.equal(run("r.finalAt-r.blockedAt<1&&expeditionShip('tender').health===1&&r.calls.includes('downriverHelp')&&r.calls.includes('downriverLast')&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"),true);
+ assert.equal(run("r.finalAt-r.blockedAt<1&&expeditionShip('tender').health===1&&r.calls.includes('downriverHelp')&&r.calls.includes('downriverLast')&&!expeditionShips().some(e=>e.rescueBoat!=null)"),true);
+ run(`for(let i=0;i<1000&&!expeditionShip('boat0');i++){updateRadio(.1);updateRescueFlight(.1)}`);
+ assert.ok(run("radio.flightOrder==='downriverHelp'&&expeditionShip('boat0')&&!expeditionShip('boat1')&&!expeditionShip('boat2')"));
+ run(`save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
+ const onlyOne=!!expeditionShip('boat0')&&!expeditionShip('boat1')&&!expeditionShip('boat2');
+ for(let i=0;i<1000&&!expeditionShip('boat2');i++){updateRadio(.1);updateRescueFlight(.1)}`);
+ assert.ok(run("onlyOne&&radio.flightOrder==='downriverLast'&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"));
  run(`hurt(expeditionShip('boat1'),1e5);save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
  const seen=[];let closeDistance=null,lastGap;for(let i=0;i<4000&&s.phase!=='open';i++){
   updateRadio(.1);updateRescueFlight(.1);

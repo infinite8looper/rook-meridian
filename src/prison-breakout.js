@@ -178,11 +178,19 @@ function updatePrisonGateBattle(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),tender=expeditionShip('tender');
  const elapsed=r.clock-r.blockedAt;
  if(r.finalAt==null){
-  s.cover=elapsed;buildEvacuationBoats();
   if(elapsed>=35||tender&&tender.health<=tender.maxHealth*.6)queueFlightOrders(r,'downriverHelp');
   if(elapsed>=55||!tender||tender.health<=tender.maxHealth*.2){
-   r.finalAt=r.clock;s.cover=32;buildEvacuationBoats();queueFlightOrders(r,'downriverHelp','downriverLast');save();
+   r.finalAt=r.clock;queueFlightOrders(r,'downriverHelp','downriverLast');save();
   }
+ }
+ // A busy channel can delay Rusk's call by several seconds. Launch the first
+ // boat as she asks for light, the second when she finishes and the third
+ // on "cast off". Preserve boats already in flight across a saved transmission.
+ const speaking=radio?.orderBook===r&&radio.flightOrder;
+ const away=r.heard.includes('downriverLast')||speaking==='downriverLast'?3:
+  r.heard.includes('downriverHelp')?2:speaking==='downriverHelp'?1:0;
+ if(away>(r.boatsAway||0)){
+  r.boatsAway=away;buildEvacuationBoats();save();
  }
  if(r.heard.includes('downriverLast')&&r.lostAt==null){
   r.lostAt=r.clock;losePrisonShip(s,'tender',137);p.mission.rescueTenderLost=true;log('CNS Downriver lost at the Frostline gate.');save();
@@ -240,7 +248,7 @@ function drawGreyfinWake(renderer,s){
  const age=r.clock-r.fuseAt-3;
  if(age<0||age>90||dist(renderer.cam.eye,s.impact)>3500)return;
  const stern=greyfinSternPosition(s,age),heading=Math.atan2(r.ramAxis[0],r.ramAxis[2]);
- const basis=V.basis(heading-.14*age,.075*age,-.18*age);
+ const basis=V.basis(heading+.128*age,.03*age,-.18*age);
  renderer.mesh('greyfin-stern',()=>Models.greyfinRemnant(true),stern,32,basis);
  const heat=Math.exp(-age*.15);
  for(let i=-2;i<=2;i++){
