@@ -868,6 +868,31 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 Repeat from `comparison.json` with a fresh output directory. The dated print, notebook page and stone should return together. The driver follows the conversation through the perimeter alarm and saves `apron.json` at the launch prompt.
 
+#### From the perimeter channel to Tobin’s counter
+
+The pilot has two reasons to doubt an approaching stranger. Seven contacts have just destroyed the place that took the crew in. The voice on the stranger’s transmitter may also be the one that told a second pilot to hold fire. Give the player time to recognize her before Senet speaks. Test the recorder separately from the run through the blockade, since opening it ends that test flight.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/print/checkpoints/apron.json" --checkpoint-every-step \
+  --wick-escape --max-minutes 9 --out "$REVIEW/wick"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/wick/checkpoints/survey-crossed.json" --checkpoint-every-step \
+  --amber-crossing --compare-calls --max-minutes 6 --out "$REVIEW/recorder"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/recorder/checkpoints/guide.json" --checkpoint-every-step \
+  --amber-crossing --max-minutes 9 --out "$REVIEW/crossing"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/crossing/checkpoints/greyhaven-crossed.json" --checkpoint-every-step \
+  --tobin-home --max-minutes 9 --out "$REVIEW/shop"
+```
+
+The recorded calls are under **Pilot log → Radio recordings**. A pilot from before the intercepted order can still fly the crossing. Omit `--compare-calls` and start the crossing at `survey-crossed.json` in that case. Recheck the first shot from the launch deck, the pressure jets between flashes, the crew’s jump order, the moment the cloak comes off and the cockpit handback under fire. On the second pass skip the broadside manually. It should stay skipped even when the escorts are gone.
+
+Use `recorder/review.html#compare` to wipe between the [Amber Crossing painting](art-reference/amber-crossing.webp) and the frame from this run. The painting is a 1586 × 992 design study based on an earlier game frame. Only the live shot comes from the flight. The comparison is omitted if the pilot misses the exchange. Match the lead’s port silhouette and worn rudder at roughly 30% across and 42% down, the second pilot at 65% and 25%, and Rook’s two lit engines at 77% and 71%. Check the canopy glints, panel joints, cooling slots, aerials, scorched tail, running lights, blue edge light and oblique amber key against the dark cloud. Account for a distant ally when present. Watch the whole approach and the slow camera move before judging the still. Hull wear, reflections and the tail profile still differ from the painting.
+
+At Greyhaven follow relay three, land and enter the shop from the concourse. Keep the rack turning while Senet waits. Check GA 4716, read the back, turn it over and return to the rack. The camera should remember the viewing angle. Save on either side and sign directly while reading on the second pass. At the next safe stop, check **Golden Anchor research panels** in the notebook. Repeat with the other answer at the trench and without comparing the print. Only the slip Nell handled should carry the six and two marks. The receipt belongs to the existing record. The optional reading should never gate delivery.
+
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
 
 The descent flies through the rendered canyon. The original uses a moving cinematic for that search. The surface conversations use illustrated dialogue with player-paced replies. Shot timing, character animation, voice performances and human-played difficulty remain open comparisons. [Original field-site approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9909s)
