@@ -30,6 +30,11 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['serpent-flight']){
+    const r=s.p.serpents;
+    if(!r?.marked||r.waiting||r.pilotOut&&!r.diverted||r.met&&!r.hole)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['slate-arrival']){
     if(!s.p.slate?.course)return input.hold([],f.keys);
     if(f.mouseFlight)return input.tap('Space','release helm for Slate Landing');
@@ -764,7 +769,7 @@ async function weatherDesk(ctx,s){
   const {state:st}=ctx;
   const button=action=>s.buttons.find(b=>b.action===action);
   let action;
-  if(s.m){
+  if(s.m&&!ctx.opt['serpent-flight']){
     if(s.m.kind!=='dock')action='launch';
     else if(s.dom.tab!=='dispatch')action='dock:dispatch';
     else action=st.weatherAsked?'surveyhandoff:deliver':'surveyhandoff:ask';
@@ -778,7 +783,7 @@ async function weatherDesk(ctx,s){
     }
   }else if(s.dom.tab!=='dispatch')action='dock:dispatch';
   else action=s.buttons.find(b=>b.offer?.includes('weather archive'))?.action;
-  return deskControl(ctx,s,action,ctx.opt['crew-patrol']||ctx.opt['crew-return']?'patrol':ctx.opt['berth-inquiry']?'tug':'weather');
+  return deskControl(ctx,s,action,ctx.opt['serpent-flight']?'Slate market':ctx.opt['crew-patrol']||ctx.opt['crew-return']?'patrol':ctx.opt['berth-inquiry']?'tug':'weather');
 }
 
 // Read the three frequencies shown in Orders. Never read the mission's
@@ -986,10 +991,11 @@ export async function dockedPolicy(ctx, s) {
   }
   if(opt['azure-crossing']&&s.mode==='station'&&s.m?.step===11)
     return deskControl(ctx,s,s.dom.tab==='krell'?'krell:next':'dock:krell','Ferry');
+  if(opt['serpent-flight']&&s.mode==='station'&&s.p.cargo)return weatherDesk(ctx,s);
   if(opt['coast-contract']&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const coastService=st.needsService&&!st.serviced;
-  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||coastService)&&s.mode==='station'){
+  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||coastService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));

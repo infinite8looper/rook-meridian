@@ -366,3 +366,30 @@ test('The pilot collects ferry mail and can leave the noodle counter before agre
  await visit('yard','yard:sign','yard:later');
  assert.deepEqual(actions,['tidemail','dock:yard','yard:roll','yard:later','dock:yard','yard:sign']);
 });
+
+test('The night watch sells freight before refitting and waits for the diversion before setting course',async()=>{
+ const {ctx,actions}=controls('serpent-flight');
+ ctx.ledger={event(){}};
+ ctx.input.hold=()=>{};
+ const s={mode:'station',page:'station',dom:{text:'Slate Landing',tab:'concourse'},m:{kind:'expedition',step:1},
+  p:{cargo:20,serpents:{}},buttons:[{action:'dock:market',hit:true},{action:'service',hit:true},{action:'launch',hit:true}]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);ctx.state.deskAction=0;
+ s.p.cargo=0;
+ await dockedPolicy(ctx,s);ctx.state.deskAction=0;ctx.state.serviced=true;
+ await dockedPolicy(ctx,s);
+ s.mode='flight';s.f={objective:7,focus:7};
+ const call=async(kind,flags)=>{
+   Object.assign(s.p.serpents,flags);
+   ctx.state.lastNav=0;s.contacts=[{id:7,kind,d:1800,r:10}];
+   await flightPolicy(ctx,s);
+ };
+ await call('lane',{});
+ await call('lane',{marked:true});
+ await call('escort',{pilotOut:true});
+ await call('waypoint',{diverted:true});
+ await call('escort',{met:true});
+ await call('hole',{hole:true});
+ await call('hole',{waiting:true});
+ assert.deepEqual(actions,['dock:market','service','launch','F3','F2','F3']);
+});
