@@ -917,6 +917,9 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --from "$REVIEW/breakfast/checkpoints/breakfast.json" --quay-post \
   --max-minutes 6 --out "$REVIEW/post"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/post/checkpoints/post-filed.json" --quay-log \
+  --max-minutes 2 --out "$REVIEW/journal"
 ```
 
 Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in a separate output directory. The `hold` branch needs one unit of Food Rations. All three runs start from the same pre-decision save. The post run selects Cobalt Crossing Station in the local chart’s port directory and requests a berth after the lane ride. The driver checks that the reply can be filed. For manual review, revisit Greyhaven on the notebook’s planet page after saving and loading. Check that the reply is still there and the bill stays settled.
