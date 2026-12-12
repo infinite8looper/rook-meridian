@@ -29,11 +29,15 @@ export async function flightPolicy(ctx, s) {
     if(s.p?.fenn?.inquiry&&!s.m)return;
     if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
   }
-  if(ctx.opt['fenn-visit']&&s.p?.fenn?.course&&!s.m&&f.route!=null){
-    if(f.localCourse){st.fennLeg=s.p.system;return}
-    if(st.fennLeg!==s.p.system){
-      if(f.focus!==f.route){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
-      st.chartTarget=f.route;
+  const address=f.objective??f.route;
+  const crossing=ctx.opt['observe-witness']&&s.m?.kind==='witness';
+  if(crossing&&s.p.system==='California')return; // Follow the encounter without intervening.
+  const errand=!s.m&&(ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade);
+  if((errand||crossing)&&address!=null){
+    if(f.localCourse){st.chartLeg=s.p.system;return}
+    if(st.chartLeg!==s.p.system){
+      if(f.focus!==address){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
+      st.chartTarget=address;
       if(every(st,'openLocal',1500))await input.tap('KeyM','open local chart for the address');
       return;
     }
@@ -356,19 +360,22 @@ async function deskControl(ctx,s,action,task){
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
-    if(action.startsWith('localcourse:'))st.fennLeg=s.p.system;
+    if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
   }
   await sleep(350);
 }
 
+function localPlotAction(ctx,s){
+  const course='localcourse:'+ctx.state.chartTarget;
+  return s.buttons.some(b=>b.action===course)?course:'navlevel:local';
+}
 async function visitNell(ctx,s){
   const claim=s.p?.fenn;
   if(!claim?.sent)throw Error('Load the signed Slate pilot');
   const tab=s.dom.tab;
   let action;
   if(s.page==='map'){
-    const course='localcourse:'+ctx.state.chartTarget;
-    action=s.p.port?'fenn:course':s.buttons.some(b=>b.action===course)?course:'navlevel:local';
+    action=s.p.port?'fenn:course':localPlotAction(ctx,s);
   }else if(s.p.port==='Battleship Platte'){
     action=claim.course?'launch':tab==='concourse'?'fenn:map':'dock:concourse';
   }else if(s.p.port==='Pueblo Station'){
@@ -401,6 +408,13 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
+  if(opt['observe-witness']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'crossing');
+  if(opt['observe-witness']&&s.mode==='station'&&s.m?.kind==='witness')return deskControl(ctx,s,'launch','crossing');
+  if(opt['hearth-return']&&s.mode==='station'&&s.m?.kind==='dock'){
+    const action=['warning:next','warning:open','dock:bar'].find(key=>s.buttons.some(b=>b.action===key));
+    return deskControl(ctx,s,action,'hearth');
+  }
   if(opt['fenn-visit']&&(s.mode==='station'||s.page==='map'))return visitNell(ctx,s);
   const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
   const find = action => usable.find(b => b.action === action);

@@ -157,6 +157,27 @@ With the relief checkpoint, the last command copies only the release evidence to
 
 In both cases the review then stages the later docking at Verdant Reach. It exercises the printed branch by mouse at 1366 × 768 and the private branch by emulated touch at 390 × 844. Those images verify controls and layout. Reserve travel, progression and pacing claims for continuous flights.
 
+### One berth, two tugs
+
+The [gap before the third assignment](#from-the-battleship-to-the-third-assignment) gives a pilot time to build a livelihood, hear the consequences of a patrol and decide when to go back. The comparison recording cuts from the end of one job through independent work to a summons in 113 seconds. Treat that as evidence of the sequence. Time complete flights separately.
+
+Rook can leave Slate on any business. Signing the customs correction offers a map link to Nell. Plot the address, launch, and use the local chart’s **Plot best path** on either side of the gate. The first measured flight covered 182,583 m across three lane rides and a gate. The pilot reached the station at 179 seconds and left the bar for Dispatch at 219 seconds, measured from opening the game. A new contract, another course or Kade’s call can replace the destination without erasing the letter.
+
+At the counter, publishing the figures brings other crews to the newspaper. A private appeal sends two more slips through the adjuster. Keep the carbon and inspect the extra Dispatch offer. Calibrate the field receiver, compare both repeaters to the standard, isolate the one outside tolerance and tractor the recorder. Both crews have the same arrival time. Match the recovered seal to the slip and file a correction. A wrong match leaves the evidence and payment on the desk. The captain is cleared only once. Check back at the bar. In the public case the player can clip the correction from the Commercial. In the private case the pilot keeps a personal enclosure in the log.
+
+**Replay from earned saves.** Use different output directories for each run. Start with the signed file produced from a completed Slate flight in the preceding section. Repeat with `390-signed.json` and `--fenn-visit appeal`. The names refer to the size of the screen used to sign. The flights use desktop controls. Omit `--build` to serve the source tree. The driver uses normal time and muted audio and waits for the spoken lines.
+
+```sh
+node scripts/play/campaign-driver.mjs --build /tmp/rook-copy-build --from dist/review/tow-review/1366-signed.json --chapters 3 --fenn-visit print --checkpoint-every-step --gpu metal --out dist/review/visit-nell
+node scripts/play/campaign-driver.mjs --build /tmp/rook-copy-build --from dist/review/visit-nell/checkpoints/last.json --chapters 3 --berth-inquiry --checkpoint-every-step --gpu metal --out dist/review/settle-berth
+node scripts/play/campaign-driver.mjs --build /tmp/rook-copy-build --from dist/review/settle-berth/checkpoints/last.json --chapters 3 --hearth-return --checkpoint-every-step --gpu metal --out dist/review/back-to-hearth
+node scripts/play/campaign-driver.mjs --build /tmp/rook-copy-build --from dist/review/back-to-hearth/checkpoints/last.json --chapters 3 --observe-witness --checkpoint-every-step --gpu metal --out dist/review/observe-crossing
+```
+
+The second command assumes the recovered cargo from this patrol and sells it at Verdant Reach. Use a copy of the pilot. Both observed branches began with 10,132 cr. The 18 units sold for 3,770 cr, raising pilot worth by 1,508. Filing paid another 3,900 cr. That put the pilot 208 above the 26,760 threshold. Other inventories and routes can still require more paid work. The flight records a paid save before launch and another after the invitation.
+
+The third command returns to Hearth and goes through the arrivals bar. The desktop flight took 161 seconds to reach the apron via the local chart and express lanes. Lonner’s nine lines with Rook ran about 70 seconds, including his memory of the family on the stairs. The pilot reached the new directions at 272 seconds. The reference return took 313 seconds through a police inspection, with another 43 seconds for the warning. Check the shorter ride for missed pressure or local traffic before changing travel speeds. The fourth command leaves Hearth immediately, takes the marked lanes and observes the civilian encounter without intervening. For a rescue attempt branch from the same prelaunch save.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)

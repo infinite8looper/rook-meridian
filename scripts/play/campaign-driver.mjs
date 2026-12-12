@@ -7,7 +7,8 @@
  *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
- *        [--fenn-visit appeal|print] [--berth-inquiry] [--audit] [--probe-gpu]
+ *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
+ *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -36,6 +37,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const { values: opt } = parseArgs({ options: {
   out: { type: 'string', default: path.join(os.tmpdir(), 'rook-campaign-play') },
   port: { type: 'string', default: '8131' },
+  build: { type: 'string' },
   chapters: { type: 'string', default: '1-13' },
   from: { type: 'string' },
   'until-ashby-watch': { type:'boolean',default:false },
@@ -49,6 +51,8 @@ const { values: opt } = parseArgs({ options: {
   'weather-run': { type: 'boolean', default: false },
   'fenn-visit': { type: 'string' },
   'berth-inquiry': { type:'boolean',default:false },
+  'hearth-return': { type:'boolean',default:false },
+  'observe-witness': { type:'boolean',default:false },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -57,6 +61,8 @@ const { values: opt } = parseArgs({ options: {
 } });
 if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-question accepts faces or windows');
 if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Error('--fenn-visit accepts appeal or print');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness'].filter(name=>opt[name]);
+if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
 const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
@@ -72,6 +78,14 @@ const READS = Object.freeze({
   ready: `document.readyState==="complete"&&typeof showHome==="function"&&typeof mode==="string"`,
   // The stored pilot exactly as the game last saved it.
   slot: `localStorage.getItem(${JSON.stringify(SLOT_KEY)})`,
+  // Station captions use local place names. Match those captions to the
+  // recording catalog independently of which take actually played.
+  displayClips: `(()=>{const clips={};
+    for(const [key,path] of Object.entries(VoiceBank.clips)){
+      const caption=DisplayNames.text(key);
+      clips[caption]=Object.hasOwn(clips,caption)&&clips[caption]!==path?null:path;
+    }
+    return clips})()`,
   // WebGL renderer string, for the performance record.
   gpu: `(()=>{try{const gl=renderer&&renderer.gl;if(!gl)return 'Canvas 2D fallback';const x=gl.getExtension('WEBGL_debug_renderer_info');return x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){return 'unknown: '+e.message}})()`,
   // Everything the driver knows about the game, read in one go.
@@ -83,10 +97,11 @@ const READS = Object.freeze({
      o.maxHull=maxHull();o.maxShield=maxShield();
      if(p.fennClaim)o.p.fenn={...p.fennClaim};
      o.p.kade=!!p.willardInvited;
+     o.p.witness=p.sunwardWitness;
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
-     const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
+     const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget()||invitedPort(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
      o.f={pos:f.pos.slice(),speed:f.speed,throttle:f.throttle,energy:f.energy,thruster:f.thruster,cruise:!!f.cruise,charge:f.charge||0,auto:f.auto??null,autoMode:f.autoMode||null,
        maneuver:currentManeuver(),mouseFlight:!!f.mouseFlight,view:f.view,engineKill:!!f.engineKill,dockingWait:f.dockingWait??null,localCourse:!!f.localCourse,
        transit:transit?{lane:!!transit.lane,name:transit.e&&transit.e.name,formation:transit.formation??null}:null,warp:warp?{to:warp.to||null}:null,
@@ -155,7 +170,7 @@ function audit(print) {
   if (print) {
     console.log('Runtime.evaluate expression classes (all read-only):');
     for (const [name, expression] of Object.entries(READS)) console.log('  READS.' + name + ' · ' + expression.length + ' chars · ' + expression.replace(/\s+/g, ' ').slice(0, 110) + '…');
-    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
+    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, invitedPort, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
     console.log('Page instrumentation before load (passive): frame counter on its own rAF chain; Audio and AudioContext constructor taps' + (opt.from ? '; --from save installed into localStorage' : ''));
     console.log('State-changing channel: Input.dispatchKeyEvent, Input.dispatchMouseEvent only (the `input` object).');
     console.log(problems.length ? 'AUDIT FAILED:\n  ' + problems.join('\n  ') : 'Audit passed.');
@@ -167,7 +182,7 @@ if (opt.audit) process.exit(0);
 
 /* ---------- static server ---------- */
 function startServer(port) {
-  const server = gameServer(repo);
+  const server = gameServer(opt.build ? path.resolve(opt.build) : repo);
   return new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => resolve(server)); });
 }
 
@@ -318,6 +333,7 @@ async function main() {
   if(opt['weather-run']&&!saveJson)throw Error('Use --from with --weather-run');
   const game = await openGame(gpu, url, saveJson);
   const rendererName = await game.read('gpu');
+  const displayClips = await game.read('displayClips');
   say('1-minute load average', os.loadavg()[0].toFixed(1), 'on', os.cpus().length, 'cores');
   say('Chrome up · gpu flags', gpu, '· renderer', rendererName, '· viewport', W + 'x' + H, opt.from ? '· restored ' + opt.from : '· new pilot');
   const ledger = new Ledger({ out: opt.out, say, meta: { started: new Date(started).toISOString(), viewport: W + 'x' + H, gpuFlags: gpu, renderer: rendererName, gpuProbe: probe, from: opt.from || null, skipScenes: opt['skip-scenes'], chapters: opt.chapters, argv: process.argv.slice(2) }, problems: game.problems });
@@ -341,6 +357,9 @@ async function main() {
     const tickStart = Date.now();
     const s = await game.observe();
     s.wall = Date.now();
+    if(s.dialogue&&s.audio&&!s.audio.expectedClip){
+      s.audio.expectedClip=displayClips[s.dialogue.speaker+'\n'+s.dialogue.line]||null;
+    }
     // A cinematic belongs to the chapter it is titled with (the outro plays after the chapter counter has moved on).
     const chapter = s.mode === 'cine' && s.cine && s.cine.number ? s.cine.number : (s.m && s.m.source === 'story' ? s.m.index : s.p ? s.p.chapter : 0) + 1;
     s.chapter = chapter;
@@ -369,6 +388,12 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['hearth-return']&&chapter===3&&s.mode==='station'&&s.m?.source==='story'&&s.m.kind==='witness'){
+      await shot('bar-directions',s);stopReason='Hearth · bartender redirected Rook to Copper Reach';break;
+    }
+    if(opt['observe-witness']&&chapter===3&&s.mode==='flight'&&s.p?.witness&&s.m?.kind==='dock'){
+      await shot('witness-result',s);stopReason='Milo Rell · '+s.p.witness;break;
     }
     if(opt['berth-inquiry']&&s.p?.fenn?.inquiry&&!s.m){
       if(!checkpointed.has('berth-paid')&&await checkpoint('berth-paid'))checkpointed.add('berth-paid');
