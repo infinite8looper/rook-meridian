@@ -205,8 +205,11 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
 function setModelSpin(enabled){
  if(counter.spin===enabled)return;
  counter.spin=enabled;
- const toggle=counter.view?.el?.querySelector?.('[data-action="orbit:spin"]');
- if(toggle){toggle.textContent=enabled?'Ⅱ':'▷';toggle.setAttribute('aria-pressed',String(enabled))}
+ syncModelSpin(counter.view?.el);
+}
+function syncModelSpin(el){
+ const toggle=el?.querySelector?.('[data-action="orbit:spin"]');
+ if(toggle){toggle.textContent=counter.spin?'Ⅱ':'▷';toggle.setAttribute('aria-pressed',String(counter.spin))}
 }
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
 // One finger turns the display model. Two fingers pinch it nearer or farther, and the
@@ -230,7 +233,7 @@ function bindViewerPointers(el){
  el.onpointerup=el.onpointercancel=e=>{held.delete(e.pointerId)};
 }
 function bindModelControls(el){
- const spin=el.querySelector?.('[data-action="orbit:spin"]');spin?.setAttribute('aria-pressed',String(counter.spin));
+ syncModelSpin(el);
  bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();setModelSpin(false);if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
 }
 function attachModelCanvas(el){

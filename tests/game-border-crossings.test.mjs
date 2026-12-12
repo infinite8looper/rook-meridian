@@ -864,3 +864,13 @@ test('Kade identifies the second signature in the notebook only after her radio 
  assert.ok(run("initial===waiting&&!waiting.includes('Rowan Quill')"));
  assert.ok(run("p.quillSigned&&notebookNote(copy).includes('Rowan Quill')&&!p.vossStamps"));
 });
+
+test('an inspection opened still shows the same rotation state on its button and to a screen reader',()=>{
+ const run=game(true);
+ run(`const toggle={textContent:'Ⅱ',setAttribute(k,v){this[k]=v}};
+ const el={querySelector:()=>toggle};counter.view={el};counter.spin=false;
+ bindModelControls(el);`);
+ assert.ok(run("toggle.textContent==='▷'&&toggle['aria-pressed']==='false'"));
+ run("setModelSpin(true)");
+ assert.ok(run("toggle.textContent==='Ⅱ'&&toggle['aria-pressed']==='true'"));
+});
