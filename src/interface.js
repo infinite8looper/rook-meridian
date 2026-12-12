@@ -24,6 +24,7 @@ const storyPortraitPositions={
  'prison-rescue':{'President Ivers':19,listener:81},
  'prison-ward':{'Chancellor Vey':91,listener:0},
  'night-ferry-letter':{Kade:45,listener:17},
+ 'night-ferry-mess':{Ward:11,Rook:52,Kade:96,listener:52},
  'night-ferry-introduction':{Orrel:76,listener:24}
 };
 function frameStorySpeaker(art,speaker){
@@ -57,7 +58,7 @@ function setStoryBackdrop(art){
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='folio-network')lightFolioNetwork(camera);
  if(art==='juniper-pump')openTerraceWater(camera,shade);
- if(art==='slate-noodle-counter')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
+ if(art==='slate-noodle-counter'||art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
