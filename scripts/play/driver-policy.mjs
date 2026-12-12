@@ -203,12 +203,12 @@ export async function flightPolicy(ctx, s) {
     await replenishEscort(ctx,s);
     if(f.mouseFlight)return input.tap('Space','leave manual flight');
   }
-  if(st.coastPaid){
+  if(st.patrolPaid){
     await leaveCombat(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release helm for the harbour');
   }
-  if(ctx.opt['quay-post']||ctx.opt['crew-return']||st.coastPaid){
-    const port=s.contacts.find(e=>e.id===f.focus&&e.name===(st.coastPaid?'Kyushu':'Stokes Mining Station'));
+  if(ctx.opt['quay-post']||ctx.opt['crew-return']||st.patrolPaid){
+    const port=s.contacts.find(e=>e.id===f.focus&&e.name===(ctx.opt['spire-mail']?'Kyoto Base':st.patrolPaid?'Kyushu':'Stokes Mining Station'));
     if(f.autoMode==='dock')return;
     if(port&&(f.localCourse||port.d<3000)&&every(st,'postDock',2000))return input.tap('F3','request a berth at the home port');
     if(!f.localCourse&&every(st,'postMap',2500))return input.tap('KeyM','plot a local course');
@@ -271,8 +271,8 @@ export async function flightPolicy(ctx, s) {
     if(key&&await input.click(key,'inspect the sorting office'))ledger.event(s,'press',key.label);
     return;
   }
-  if((ctx.opt['dead-letters']||ctx.opt['coast-contract'])&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
-    return plotContract(ctx,s,ctx.opt['coast-contract']?'coast':'mail');
+  if((ctx.opt['dead-letters']||ctx.opt['spire-contract']||ctx.opt['coast-contract'])&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
+    return plotContract(ctx,s,ctx.opt['spire-contract']?'spire':ctx.opt['coast-contract']?'coast':'mail');
   }
   if(ctx.opt['greyhaven-home']&&s.p.tobin)return navigate(ctx,s);
   if(ctx.opt['lantern-sortie']&&s.p.raid){
@@ -672,7 +672,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -983,25 +983,27 @@ export async function dockedPolicy(ctx, s) {
       has('sign')?(opt.reoffer&&!s.p.slate.deferred?'yard:later':'yard:sign'):'yard:next';
     return deskControl(ctx,s,action,'night watch');
   }
-  if(opt['coast-mail']&&s.mode==='station'){
-    if(st.coastLetter)return deskControl(ctx,s,'log','crew mail');
+  const collectingMail=opt['coast-mail']||opt['spire-mail'];
+  if(collectingMail&&s.mode==='station'){
+    if(st.patrolLetter)return deskControl(ctx,s,'log','crew mail');
     if(s.dom.tab!=='bar')return deskControl(ctx,s,'dock:bar','crew mail');
     const file=s.buttons.find(b=>b.action?.startsWith('patrolmail:'));
-    if(!s.crewReceipt||!file)throw Error('Missing crew letter at the ferry bar');
+    if(!s.crewReceipt||!file)throw Error('Missing crew letter at the bar');
     if(!file.hit)return deskControl(ctx,s,file.action,'crew mail');
     if(!every(st,'deskAction',1400))return;
     await shot('crew-letter',s);
-    if(await input.click(file,'file crew mail'))st.coastLetter=s.crewReceipt;
+    if(await input.click(file,'file crew mail'))st.patrolLetter=s.crewReceipt;
     return;
   }
-  if(opt['coast-mail']&&s.page==='log')return deskControl(ctx,s,'notebook','crew mail');
-  if(opt['coast-mail']&&s.page==='notebook'){
+  if(collectingMail&&s.page==='log')return deskControl(ctx,s,'notebook','crew mail');
+  if(collectingMail&&s.page==='notebook'){
     if(s.crewNote)return;
-    const group=s.buttons.find(b=>b.action==='bookgroup:planet');
-    if(!group)throw Error('No planets in the log');
+    const place=opt['spire-mail']?'Brass Spire Station':'Azure Coast';
+    const group=s.buttons.find(b=>b.action===(opt['spire-mail']?'bookgroup:station':'bookgroup:planet'));
+    if(!group)throw Error('Missing location group in the log');
     if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'crew mail');
-    const coast=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes('Azure Coast'));
-    if(!coast)throw Error('Missing Azure Coast entry');
+    const coast=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes(place));
+    if(!coast)throw Error('Missing '+place+' entry');
     if(coast.cls.includes('active'))throw Error('Missing crew letter in the notebook');
     return deskControl(ctx,s,coast.action,'crew mail');
   }
@@ -1043,10 +1045,10 @@ export async function dockedPolicy(ctx, s) {
   if(opt['azure-crossing']&&s.mode==='station'&&s.m?.step===11)
     return deskControl(ctx,s,s.dom.tab==='krell'?'krell:next':'dock:krell','Ferry');
   if(opt['serpent-flight']&&s.mode==='station'&&s.p.cargo)return weatherDesk(ctx,s);
-  if(opt['coast-contract']&&s.mode==='station'&&!s.m&&!s.p.cargo)
+  if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
-  const coastService=st.needsService&&!st.serviced;
-  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||coastService)&&s.mode==='station'){
+  const patrolService=st.needsService&&!st.serviced;
+  if((opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
@@ -1054,7 +1056,7 @@ export async function dockedPolicy(ctx, s) {
     const next=stock.find(b=>b&&!b.disabled);
     if(next)return press(next.action);
     if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Departure service incomplete');
-    await shot(coastService?'coast-refit':'convoy-refit',s);st.serviced=true;return;
+    await shot(opt['spire-contract']?'spire-refit':patrolService?'coast-refit':'convoy-refit',s);st.serviced=true;return;
   }
   if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');
   if(opt['hollis-chart']&&s.mode==='station'){
@@ -1089,12 +1091,12 @@ export async function dockedPolicy(ctx, s) {
     if(s.p.rank<11)throw Error('This haul fell short of the next dispatch');
     return press('launch');
   }
-  if((opt['crew-patrol']||opt['coast-contract'])&&s.mode==='station'){
+  if((opt['crew-patrol']||opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'patrol');
     if(s.m)return press('launch');
     if(s.p.cargo)return weatherDesk(ctx,s);
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
-    const label=opt['coast-contract']||opt['crew-patrol']+' patrol';
+    const label=opt['spire-contract']||opt['coast-contract']||opt['crew-patrol']+' patrol';
     const job=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes(label));
     if(!job)throw Error('Missing posting for '+label);
     if(job.pressed!=='true')return press(job.action);
@@ -1211,7 +1213,7 @@ export async function dockedPolicy(ctx, s) {
     return;
   }
   if(opt['quay-post']&&s.mode==='station')return deskControl(ctx,s,s.p.port==='Leeds'?'launch':'pantry:file','private post');
-  if((opt['quay-post']||opt['crew-return']||st.coastPaid)&&s.page==='map'){
+  if((opt['quay-post']||opt['crew-return']||st.patrolPaid)&&s.page==='map'){
     const press=action=>deskControl(ctx,s,action,'local chart');
     const ports=s.buttons.find(b=>b.action==='navfilter:ports');
     if(!ports)return press('navlevel:local');
@@ -1220,7 +1222,7 @@ export async function dockedPolicy(ctx, s) {
       if(s.directory.hit)return input.click(s.directory,'open contact directory');
       await input.move(s.chartSide.x,s.chartSide.y);return input.wheel(s.directory.y-s.chartSide.y);
     }
-    const home=st.coastPaid?'Azure Coast':'Cobalt Crossing Station';
+    const home=opt['spire-mail']?'Brass Spire Station':st.patrolPaid?'Azure Coast':'Cobalt Crossing Station';
     const port=s.buttons.find(b=>b.action?.startsWith('navcontact:')&&b.label===home);
     if(!port)throw Error(home+' is missing from the surveyed ports');
     const action=port.cls.includes('selected')?'localcourse:'+port.action.split(':')[1]:port.action;

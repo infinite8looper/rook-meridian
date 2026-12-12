@@ -447,3 +447,22 @@ test('The hold pilot watches the docking link and reads the slip before deciding
  await visit('yardVisit','yardVisit:next');
  assert.deepEqual(actions,['dock:spireWindow-quay','dock:yard','yard:tag','yard:next','yard:copy','dock:yardVisit','yardVisit:next']);
 });
+
+test('A returning patrol at Brass Spire files its letter under the station',async()=>{
+ const {ctx,actions}=controls('spire-mail');
+ ctx.ledger={event(){}};ctx.input.hold=()=>{};
+ ctx.state.patrolPaid=true;
+ const s={mode:'flight',f:{focus:14,localCourse:true},p:{},contacts:[{id:14,name:'Kyoto Base',d:9500}]};
+ await flightPolicy(ctx,s);
+ async function page(mode,tab,...buttons){
+  Object.assign(s,{mode,page:mode==='station'?mode:tab,dom:{text:tab,tab},buttons:buttons.map(b=>({hit:true,cls:'',...b}))});
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await page('station','concourse',{action:'dock:bar'});
+ s.crewReceipt='Tumbler returned';
+ await page('station','bar',{action:'patrolmail:2'});
+ await page('menu','notebook',{action:'bookgroup:station'});
+ await page('menu','notebook',{action:'bookgroup:station',cls:'active'},{action:'bookentry:8',label:'Brass Spire Station'});
+ assert.deepEqual(actions,['F3','dock:bar','patrolmail:2','bookgroup:station','bookentry:8']);
+});
