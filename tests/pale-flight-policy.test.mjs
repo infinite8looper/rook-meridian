@@ -702,3 +702,50 @@ test('the pilot waits for Kade, takes the inner fold and stays with Greyfin when
  await fly('muster');s.f.autoMode='formation';fix.kind='gate';await fly('fence');
  assert.deepEqual(actions,['F3','F2','F4']);
 });
+
+test('the rescue pilot respects the watch, the berth clearance, the return crossing and the carrier reveal',async()=>{
+ const {ctx,actions}=controls('gate-watch');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const dispatchWing={phase:'start',heard:[]},fix={name:'Frostline',kind:'gate',id:91,r:50,d:1100};
+ const s={f:{objective:91,focus:91},m:{kind:'expedition'},p:{dispatchWing},contacts:[fix],buttons:[]};
+ const fly=async phase=>{
+  ctx.state.lastNav=0;dispatchWing.phase=phase;await flightPolicy(ctx,s);
+ };
+ await fly('prototypes');await fly('codes');assert.deepEqual(actions,[]);
+ await fly('open');assert.deepEqual(actions,['F3']);
+ ctx.opt={'prison-inbound':true};fix.kind='station';dispatchWing.waiting=true;
+ await fly('berth');assert.deepEqual(actions,['F3']);
+ dispatchWing.waiting=false;await fly('berth');assert.deepEqual(actions,['F3','F3']);
+ ctx.opt={'ward-outbound':true};fix.kind='gate';
+ await fly('run');dispatchWing.heard.push('wakeLights');await fly('run');
+ await fly('blockade');await fly('evacuate');await fly('sacrifice');await fly('open');
+ assert.deepEqual(actions,['F3','F3','F2','F3']);
+ ctx.opt={'carrier-return':true};fix.kind='waypoint';dispatchWing.heard=[];
+ await fly('pursuit');dispatchWing.heard.push('homePursuit');await fly('pursuit');
+ await fly('challenge');fix.kind='station';await fly('reveal');await fly('berth');
+ assert.deepEqual(actions,['F3','F3','F2','F3','F2','F3']);
+});
+
+test('the rescue pilot closes the shutter and follows the report to the envelope',async()=>{
+ const {ctx,actions}=controls('visitors-ward');ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Infirmary',tab:'president'},p:{wardLine:'alarm'},
+  buttons:['next','shutter'].map(k=>({action:'president:'+k,label:k,hit:true}))};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);assert.deepEqual(actions,['president:shutter']);
+ ctx.opt={'recovery-report':true};s.p={reportLine:'linen'};ctx.state.deskAction=0;ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);assert.deepEqual(actions,['president:shutter','president:next']);
+});
+
+test('the family errand uses the public Hearth directory and keeps both replies available on separate pilots',async()=>{
+ for(const answer of ['cap','clock']){
+  const {ctx,actions}=controls('greyfin-letter');ctx.opt['greyfin-letter']=answer;ctx.ledger={event(){}};
+  const s={mode:'menu',page:'map',dom:{text:'Ports',tab:'concourse'},p:{greyfinPost:'waiting'},
+   buttons:[{action:'navfilter:ports',cls:'active'},{action:'navcontact:2',cls:'',hit:true,label:'Hearth'}]};
+  const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
+  await press();
+  s.mode=s.page='station';s.dom.text='Hearth';s.p.port='Manhattan';
+  s.buttons=['open','cap','clock'].map(k=>({action:'greyfinPost:'+k,label:k,hit:true}));
+  await press();s.p.greyfinPost='open';s.dom.text='The second page';await press();
+  assert.deepEqual(actions,['navcontact:2','greyfinPost:open','greyfinPost:'+answer]);
+ }
+});

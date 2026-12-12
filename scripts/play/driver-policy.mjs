@@ -94,7 +94,57 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['carrier-return']){
+    const a=s.p.dispatchWing;
+    if(!a||a.waiting||!a.heard.includes('homePursuit'))return input.hold([],f.keys);
+    if(a.phase==='reveal'&&every(st,'revealCamera',1700))shot('night-ferry-reveal',s);
+    if(a.phase==='challenge'){
+      const flight=s.contacts.filter(c=>c.mission&&c.hostile&&c.d<1800&&!c.name.startsWith('CNS '));
+      if(flight.length)return fight(ctx,s,flight);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for recovery');
+    await replenishEscort(ctx,s);
+    if(a.phase==='pursuit'||a.phase==='berth')return navigate(ctx,s);
+    return input.hold([],f.keys);
+  }
+  if(ctx.opt['ward-outbound']){
+    const a=s.p.dispatchWing;
+    if(!a||a.phase==='start'||a.phase==='run'&&!a.heard.includes('wakeLights'))return input.hold([],f.keys);
+    if(a.phase==='sacrifice'){
+      await leaveCombat(ctx,s);
+      if(every(st,'gateCamera',2200))shot('greyfin-last-watch',s);
+      return input.hold([],f.keys);
+    }
+    if(a.phase==='blockade'||a.phase==='evacuate'){
+      const pursuit=s.contacts.filter(c=>c.mission&&c.hostile&&c.d<2600&&
+        /^(?:(?:West|North|High) gate watch|Ward patrol|Ward pursuit|Choir pursuit) /.test(c.name));
+      if(pursuit.length)return fight(ctx,s,pursuit);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for the passage');
+    await replenishEscort(ctx,s);
+    if(a.phase==='run'||a.phase==='open')return navigate(ctx,s);
+    return input.hold([],f.keys);
+  }
+  if(ctx.opt['gate-watch']||ctx.opt['prison-inbound']){
+    const a=s.p.dispatchWing;
+    if(!a||a.waiting||a.phase==='start')return input.hold([],f.keys);
+    if(a.phase==='prototypes'&&!a.heard.includes('fenceBreak'))return input.hold([],f.keys);
+    if(a.phase==='prototypes'||a.phase==='codes'){
+      const defenders=s.contacts.filter(c=>c.mission&&c.hostile&&
+        (/^(Frostline gate watch|Directorate trials flight) /.test(c.name)||
+          a.phase==='codes'&&/^Frostline (relief|gate platform) /.test(c.name)&&c.d<2000));
+      if(defenders.length)return fight(ctx,s,defenders);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm after the gate watch');
+    await replenishEscort(ctx,s);
+    if(['prototypes','codes'].includes(a.phase))return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['frostline-convoy']){
+    if(s.p.dispatchWing?.phase==='fence'&&every(st,'sternShot',1800))shot('greyfin-turn',s);
     await replenishEscort(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release the helm for Greyfin');
     if(s.p.dispatchWing?.phase!=='muster'||f.autoMode==='formation')return input.hold([],f.keys);
@@ -363,8 +413,8 @@ export async function flightPolicy(ctx, s) {
     await leaveCombat(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release helm for the harbour');
   }
-  if(ctx.opt['quay-post']||ctx.opt['crew-return']||st.patrolPaid){
-    const port=s.contacts.find(e=>e.id===f.focus&&e.name===(ctx.opt['spire-mail']?'Kyoto Base':st.patrolPaid?'Kyushu':'Stokes Mining Station'));
+  if(ctx.opt['quay-post']||ctx.opt['crew-return']||ctx.opt['greyfin-letter']||st.patrolPaid){
+    const port=s.contacts.find(e=>e.id===f.focus&&e.name===(ctx.opt['greyfin-letter']?'Manhattan':ctx.opt['spire-mail']?'Kyoto Base':st.patrolPaid?'Kyushu':'Stokes Mining Station'));
     if(f.autoMode==='dock')return;
     if(port&&(f.localCourse||port.d<3000)&&every(st,'postDock',2000))return input.tap('F3','request a berth at the home port');
     if(!f.localCourse&&every(st,'postMap',2500))return input.tap('KeyM','plot a local course');
@@ -830,7 +880,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -918,6 +968,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
+  if((ctx.opt['prison-inbound']||ctx.opt['carrier-return'])&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['badlands-watch']&&contact.kind==='station'&&s.p.dispatchWing.phase==='berth')desired='dock';
   if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
@@ -927,6 +978,7 @@ async function navigate(ctx, s) {
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  if(ctx.opt['ward-outbound']&&s.p.dispatchWing.phase==='run')desired='goto';
   if(ctx.opt['cedar-west']){
     if(s.p.west.phase==='rendezvous')desired='goto';
     if(contact.kind==='station')desired='dock';
@@ -1124,6 +1176,17 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['greyfin-letter']&&s.mode==='station'){
+    const action=s.p.port!=='Manhattan'?'launch':s.dom.tab!=='concourse'?'dock:concourse':
+      'greyfinPost:'+(s.p.greyfinPost==='waiting'?'open':opt['greyfin-letter']);
+    return deskControl(ctx,s,action,'Passenger enquiries');
+  }
+  if(opt['recovery-report']&&s.mode==='station'&&s.p.reportLine)
+    return deskControl(ctx,s,s.dom.tab==='president'?'president:next':'dock:president','Recovery deck');
+  if(opt['visitors-ward']&&s.mode==='station'&&s.p.wardLine){
+    const action=s.p.wardLine==='alarm'?'shutter':'next';
+    return deskControl(ctx,s,s.dom.tab==='president'?'president:'+action:'dock:president','Visitors’ ward');
+  }
   if(opt['empty-bunks']&&s.mode==='station'){
     if(s.p.bunks==='choose')return deskControl(ctx,s,'president:'+opt['empty-bunks'],'Strider’s question');
     if(s.dom.tab!=='president'&&s.p.bunks)return deskControl(ctx,s,'dock:president','Strider’s repair berth');
@@ -1268,7 +1331,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['inner-fold']||opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['ward-outbound']||opt['inner-fold']||opt['vigil-launch']||opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
@@ -1433,7 +1496,7 @@ export async function dockedPolicy(ctx, s) {
     return;
   }
   if(opt['quay-post']&&s.mode==='station')return deskControl(ctx,s,s.p.port==='Leeds'?'launch':'pantry:file','private post');
-  if((opt['quay-post']||opt['crew-return']||st.patrolPaid)&&s.page==='map'){
+  if((opt['quay-post']||opt['crew-return']||opt['greyfin-letter']||st.patrolPaid)&&s.page==='map'){
     const press=action=>deskControl(ctx,s,action,'local chart');
     const ports=s.buttons.find(b=>b.action==='navfilter:ports');
     if(!ports)return press('navlevel:local');
@@ -1442,7 +1505,7 @@ export async function dockedPolicy(ctx, s) {
       if(s.directory.hit)return input.click(s.directory,'open contact directory');
       await input.move(s.chartSide.x,s.chartSide.y);return input.wheel(s.directory.y-s.chartSide.y);
     }
-    const home=opt['spire-mail']?'Brass Spire Station':st.patrolPaid?'Azure Coast':'Cobalt Crossing Station';
+    const home=opt['greyfin-letter']?'Hearth':opt['spire-mail']?'Brass Spire Station':st.patrolPaid?'Azure Coast':'Cobalt Crossing Station';
     const port=s.buttons.find(b=>b.action?.startsWith('navcontact:')&&b.label===home);
     if(!port)throw Error(home+' is missing from the surveyed ports');
     const action=port.cls.includes('selected')?'localcourse:'+port.action.split(':')[1]:port.action;

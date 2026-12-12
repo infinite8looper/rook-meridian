@@ -1430,6 +1430,13 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 11 | `short-passage.json` | `--inner-fold` | Follow Kade’s bearing once the captain takes the long way round. Check the white stitch and the package against the earlier flight. |
 | 11 | `lower-arrival.json` or `receiver-dish.json` | `--receiver-watch` | Turn across Ward’s slot. The range should fall below 6.5 km within ten seconds of selecting Go To. Check that Ward confirms both the installation and the six interceptors are gone. |
 | 11 | `receiver-muster.json` | `--frostline-convoy` | Join Greyfin. Stay in formation through the turn even when the marker moves to the gate. Check both cruisers and the fighter screen before first contact. |
+| 11 | `convoy-prototypes.json` | `--gate-watch` | Wait for the order to break, protect the crew working on clearance, then cross on the wing's codes. |
+| 11 | `through-frostline.json` | `--prison-inbound` | Follow the approach radio. Let Kade land before asking for the second berth. |
+| 11 | `ward-arrival.json` or `ward-alarm.json` | `--visitors-ward` | Check Ivers and Kade in both aspect ratios. Close the shutter. The sill should reach the frame before the latch turns green and Rook speaks. Continue from `ward-curtain.json` to check the closed state without a second stroke. |
+| 11 | `ward-departure.json` or `outbound-blockade.json` | `--ward-outbound` | Fly toward the gate after Ward calls. Cover Downriver. Check the launch order and the count of surviving boats, hold through the last transmission and cross when Kade clears the wing. Use `outbound-sacrifice.json` to repeat the camera move. |
+| 11 | `return-crossing.json` | `--carrier-return` | Follow the white lights. Protect Kade before the carrier appears. Watch the reveal and berth frame rates separately. |
+| 11 | `recovery-deck.json` | `--recovery-report` | Compare the repair berth question with the action at the envelope. Check the recorder, credit balance and invitation at the end. |
+| 12 | `recovery-complete.json` or `letter-open.json` | `--greyfin-letter cap` or `--greyfin-letter clock` | Optional family errand. Select Hearth in the port directory, plot the flight and read the letter on the concourse. Use the earlier carrier save to continue straight to the next briefing. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
 
