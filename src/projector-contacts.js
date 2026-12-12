@@ -19,6 +19,40 @@ function hullWireSections(mesh){
  const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
  projectorHullSections.set(mesh,rings);return rings;
 }
+// The physical filament disappears behind the instrument coaming. Trace its
+// current length on the same shell as the cargo outline. The pulses travel
+// outward until capture, then toward the ship while the cargo comes aboard.
+function projectTractorLinks(g,optics){
+ if(!flight.tractorTargets?.size)return;
+ g.save();
+ drawSalvageTractor({beam(from,to,color,width,{loot}){
+  const line=renderer.clipBeam({from,to});if(!line)return;
+  const start=renderer.project(line.from),end=renderer.project(line.to);
+  const hauling=loot.tractor.haul!=null;
+  g.beginPath();
+  // Interpolate in screen space before the lens distortion. Equal distance
+  // steps in world space would skip most of the bend close to the eye.
+  let pen=false;
+  for(let i=0;i<=32;i++){
+   const t=i/32,q=optics.contact({x:end.x+(start.x-end.x)*t,y:end.y+(start.y-end.y)*t,z:1});
+   if(!q)continue;
+   g[pen?'lineTo':'moveTo'](q[0],q[1]);pen=true;
+  }
+  g.setLineDash([]);g.strokeStyle=color;g.lineWidth=6;g.globalAlpha=.21;g.stroke();
+  g.lineWidth=1.6;g.globalAlpha=.91;g.stroke();
+  g.strokeStyle='#eeffff';g.lineWidth=3.4;g.setLineDash([8,21]);
+  g.lineDashOffset=(hauling?-1:1)*(simTime*110%29);g.stroke();
+  if(hauling&&end.z>.2){
+   const center=optics.contact(end);if(!center)return;
+   g.setLineDash([]);g.lineWidth=1.8;
+   for(let i=0;i<4;i++){
+    const a=i*Math.PI/2+simTime*2;
+    g.beginPath();g.arc(center[0],center[1],12+6*loot.tractor.haul,a,a+.92);g.stroke();
+   }
+  }
+ }});
+ g.restore();
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
@@ -97,6 +131,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
+ projectTractorLinks(g,optics);
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];

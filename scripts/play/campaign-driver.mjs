@@ -346,6 +346,7 @@ const READS = Object.freeze({
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
      o.towing=!!(ob?.physicalPod||ob?.surveyRecorder)&&!!ob.tractor;
+     if(o.towing)o.haul=ob.tractor.haul;
      o.p.boatTow=seen.some(e=>e.boatIndex!==undefined&&!!e.tractor);
      const keep=new Set([o.f.focus,o.f.objective,o.f.route]);
      if(o.p.heat?.phase==='lap'&&o.p.heat.passed<21){
@@ -1496,6 +1497,9 @@ async function main() {
     }
     if((opt['pale-work']||opt['tide-board'])&&s.towing&&!checkpointed.has('recorder-tow')){
       checkpointed.add('recorder-tow');await shot('recorder-tow',s);
+    }
+    if(opt['tide-board']&&s.towing&&s.haul!=null&&s.haul<.65&&!checkpointed.has('recorder-haul')){
+      checkpointed.add('recorder-haul');await shot('recorder-haul',s);
     }
     if(opt['pale-work']&&s.mode==='station'&&!s.m&&s.p?.rank>=7){
       await checkpoint('rank-seven');await shot('rank-seven',s);
