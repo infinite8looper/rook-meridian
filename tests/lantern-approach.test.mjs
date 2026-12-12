@@ -93,3 +93,32 @@ test('Greyhaven keeps the chart fix and puts the planet in the descent path thro
  assert.ok(run("mode==='approach'&&flight.sequence.port===planet&&final>60&&worst>.99"),
    run('JSON.stringify({mode,final,worst})'));
 });
+
+test('the university has a visible limb on final and its two lanes stay outside the atmosphere',()=>{
+ const run=game();
+ run(`p.system='Cambridge';p.port=null;spawnLocal();enterFlight();
+ const globe=laneRoutePort('Cambridge'),frame=berthFrame(globe);
+ const inward=V.mul(frame.axis,-1),down=V.sub(globe.pos,frame.mouth);
+ const sky=V.add(V.mul(inward,Math.cos(.2)),V.mul(frame.basis[1],Math.sin(.2)));
+ const hits=ray=>V.dot(down,ray)>0&&V.len(V.cross(ray,down))<globe.r;
+ const rings=world.filter(e=>e.kind==='lane'&&e.gridIndex!=null);
+ flight.pos=[-9361,0,35368];flight.yaw=.72;flight.direction=V.basis(flight.yaw);
+ const hull=p.hull;
+ maneuver('dock',globe);
+ for(let i=0;mode==='flight'&&i<1600;i++)updateFlight(.05);`);
+ assert.ok(run('globe.r===44000&&dist(frame.mouth,[-9073,0,36967])<.01&&hits(inward)&&!hits(sky)'));
+ assert.ok(run('rings.length===50&&rings.every(e=>dist(e.pos,globe.pos)>globe.r+1700)'));
+ assert.ok(run("mode==='approach'&&flight.sequence.port===globe&&hull===p.hull"),
+   run('JSON.stringify({mode,hull,after:p.hull,pos:flight.pos})'));
+});
+
+test('an airborne university save keeps the old globe until the next safe visit',()=>{
+ const run=game();
+ run(`p.system='Cambridge';p.port=null;delete p.scholarsHorizon;
+ p.loc={pos:[-13000,-3100,39000]};spawnLocal(true);
+ const old=laneRoutePort('Cambridge');
+ p.port='Cambridge';spawnLocal(true);
+ const changed=laneRoutePort('Cambridge');`);
+ assert.ok(run('!old.orbitalChart&&old.r===3000&&changed.r===44000&&p.scholarsHorizon'));
+ assert.ok(run('dist(old.landingRing,changed.landingRing)<.01&&dist(old.pos,chartOrigin(changed))<.01'));
+});

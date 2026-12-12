@@ -603,7 +603,8 @@ function spawnExpeditionWing(count,center,cloak=false){
 function expeditionOrigin(){
  const s=expeditionState(),port=(kind,dest)=>expeditionPortal(kind,dest)?.pos;
  if(s.origin)return s.origin;
- const place=({yards:laneRoutePort('Cambridge')?.pos,ice:laneRoutePort('Sprague')?.pos,breakout:wickSite(),
+ const university=laneRoutePort('Cambridge');
+ const place=({yards:university&&chartOrigin(university),ice:laneRoutePort('Sprague')?.pos,breakout:wickSite(),
   field:port('gate','Cambridge'),defectors:port('hole','Omega-3'),homeward:port('hole','Cambridge')})[s.leg]||flight.pos;
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }

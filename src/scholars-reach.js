@@ -27,6 +27,16 @@ function placeScholarsReachPorts(){
  const flagship=laneRoutePort('Battleship Broadland');
  Object.assign(flagship,{carrier:true,model:36,scale:74,r:162,batteries:[]});
 }
+function placeScholarsHorizon(restore,arrival){
+ if(p.system!=='Cambridge'||!p.scholarsReachSurvey)return;
+ // An airborne legacy pilot may have saved inside the new atmosphere.
+ // Move the surface only on a clean visit or safely inside the port.
+ if(!p.scholarsHorizon&&!p.port&&!arrival&&(p.mission||restore&&p.loc))return;
+ p.scholarsHorizon=1;
+ const university=laneRoutePort('Cambridge');
+ placeChartedPlanet(university,44000,.72,-.19);
+ sightLandingHorizon(university);
+}
 function placeScholarsClouds(){
  hazardZones.push({name:'South campus ice',kind:'ice',pos:[36860,0,46980],axes:[25000,15000,30000],
   cos:Math.cos(-40*Math.PI/180),sin:Math.sin(-40*Math.PI/180),color:'#3c5082',visibility:1400,pockets:[]},

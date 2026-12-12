@@ -653,7 +653,7 @@ test('Lantern shelter, a single mentor payment, changed standings and rank-nine 
 test('the Cambridge survey places every port and all fifty relays, including the reverse-numbered lane to Rift-3',()=>{
  const run=game();run(`p=newPilot('free');p.system='Cambridge';spawnLocal();
  const flagship=laneRoutePort('Battleship Broadland'),capital=flagship.carrier&&hasFixedBerth(flagship)&&hasShutters(flagship);
- const correct=scholarsReachPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(e.pos,[x,0,z])===0});
+ const correct=scholarsReachPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(chartOrigin(e),[x,0,z])===0});
  const count=world.filter(e=>e.kind==='lane'&&e.gridIndex!=null).length,planet=laneRoutePort('Cambridge');
  const routes=expeditionLanes.yards.map(name=>gridRing([name,0])),tubes=routes.map(e=>e.gridRings.length);
  const start=routes[0],finish=getE(routes[1].mate),ring=berthFrame(planet).mouth;
