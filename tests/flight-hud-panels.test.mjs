@@ -80,3 +80,27 @@ test('a side pillar moves the caption only as far as the glass above its bracket
  assert.equal(run('glassCaptionX(pane,1200,200,45)'),1200);
  assert.equal(run('glassCaptionX(null,1260,200,45)'),1260);
 });
+
+test('the sill hands clipped names to the shell and bearing captions clear printed names',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const printed=new Set(),occupied=[],pane=(x,y,r,h)=>y+h<530;
+  const row=(id,y)=>({id,name:'Escort '+id,d:id,x:180,y,color:'#ffc481',formation:'relief'});
+  const text=[],write=(name,x,y)=>text.push([name,x,y]);
+  drawDesignatedFlightLabels([row(1,450),row(2,530)],occupied,write,pane,printed);
+  drawEdgeContactLabels([row(3,450)],800,write,pane,occupied,printed);
+  return JSON.stringify([[...printed],text])
+ })()`);
+ const [ids,labels]=JSON.parse(result);
+ assert.deepEqual(ids,[1,3]);
+ assert.ok(Math.abs(labels[0][2]-labels[1][2])>=14||Math.abs(labels[0][1]-labels[1][1])>62);
+});
+
+test('captions clear the gunsight without moving the bracket or printing through the sill',()=>{
+ const {run}=game();
+ run(`const sight=[{x:720,y:454,half:18,clearance:25}],pane=(x,y,r,h)=>y+h<530;
+  const name=flightCaptionSlot(pane,sight,719,447,75,-1);
+  const range=flightCaptionSlot(pane,sight,719,470,36,1);`);
+ assert.ok(run('name.x===719&&name.y<=429&&range.x===719&&range.y>=479'));
+ assert.equal(run('flightCaptionSlot(pane,sight,720,585,45,-1)'),undefined);
+});

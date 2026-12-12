@@ -1010,23 +1010,24 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
  const nativeScale=Math.min(factor,1180/w,760/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
- if(!projectorSample||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
+ const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
+ if(!projectorSample||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics);
+  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels);
   else if(boot.labels>0){
    projectorCaptions??=document.createElement('canvas');
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels);
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels);
    rasterProjectorInk(returns,w,h,boot.wires);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();
-  projectorSample={tick,flight,aft:frame.aft,focus:focusId,startup:!!boot};
+  projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot};
  }
  g.drawImage(projectorReturns,0,0,w,h);
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);

@@ -109,10 +109,13 @@ test('the cockpit projector highlights a distant supply but respects its glass m
  run(`updateSphereFlight(60);const testSupply=crystal(2),savedWorld=world;world=[testSupply];
   flight.pos=[0,0,0];testSupply.pos=[0,0,20000];testSupply.r=1;
   renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
-  const optics={contact:q=>[q.x*800,q.y*600]},read=allow=>{const g=controller(),names=[],edges=[];
+  const optics={contact:q=>[q.x*800,q.y*600]},read=(allow,printed)=>{const g=controller(),names=[],edges=[];
    g.measureText=t=>({width:t.length*5});g.strokeText=t=>edges.push(t);g.fillText=t=>names.push(t);
-   drawProjectorContacts(g,800,600,typeof allow==='function'?allow:()=>allow,optics);return {names,edges,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
+   drawProjectorContacts(g,800,600,typeof allow==='function'?allow:()=>allow,optics,g,printed);return {names,edges,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
  assert.equal(run('read(1).marks'),1);assert.equal(run('read(1).names.length'),1);assert.equal(run('read(0).names.length'),0);
+ run('const acrossGlass=read(1,new Set([testSupply.id]))');
+ assert.equal(run('acrossGlass.marks'),1);
+ assert.equal(run('acrossGlass.names.length'),0);
  run('const onInstrument=read((x,y,caption)=>!caption),onRim=read(1)');
  assert.deepEqual(run('onRim.edges'),run('onRim.names'));
  assert.equal(run('onInstrument.edges.length'),0);

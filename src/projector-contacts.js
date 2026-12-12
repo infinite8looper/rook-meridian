@@ -19,7 +19,7 @@ function hullWireSections(mesh){
  const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
  projectorHullSections.set(mesh,rings);return rings;
 }
-function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
+function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
@@ -85,7 +85,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
-  if(anchors.length&&e.kind!=='rock')candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range:dist(flight.pos,contactFix(e))});
+  if(anchors.length&&e.kind!=='rock'&&!printed?.has(e.id))candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range:dist(flight.pos,contactFix(e))});
  }
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);

@@ -151,10 +151,15 @@ function projectedText(g,text,x,y){
  g.strokeText(text,x,y);g.restore();g.fillText(text,x,y);
 }
 
-function drawFlightInstruments(w,h,g=pen){
+function drawFlightInstruments(w,h,g=pen,occupied){
  if(lookingBack()||w<720)return;
  const f=flight,cx=w/2,lean=f.view==='cockpit'?(f.consoleLean||0):0,tapeX=cx-w*.275*lean;
  const heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*.19):76,span=Math.min(w*(.22-.075*lean),260);
+ // Reserve the same moving sight lines for bearing and formation captions.
+ if(occupied){
+  for(const y of [top-20,top,top+18])occupied.push({x:tapeX,y,half:y===top-20?54:span+12});
+  if(f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:48});
+ }
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(tapeX-span,top);g.lineTo(tapeX+span,top);g.stroke();
  for(let delta=-40;delta<=40;delta+=10){const value=Math.round(heading/10)*10+delta,offset=normAngle((value-heading)*Math.PI/180)*180/Math.PI;if(Math.abs(offset)>45)continue;const x=tapeX+offset/45*span;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+5);g.stroke();projectedText(g,String((value+360)%360).padStart(3,'0'),x,top+18);}

@@ -597,7 +597,8 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    }
   }
  }
- drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
+ const occupiedLabels=[];
+ drawFlightInstruments(w,h,g,occupiedLabels);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
  if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
@@ -607,7 +608,12 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
- const edgeContacts=[],designatedLabels=[],occupiedLabels=[];
+ const edgeContacts=[],designatedLabels=[];
+ // The glass and the shell share one name per contact, even when the hull
+ // straddles a pillar. The shell still completes the hidden wireframe.
+ const printed=frame?(frame.glassLabels=new Set()):null;
+ const aim=aft?null:aimAt(renderer,gun(),flight.pos);
+ if(aim)occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
  const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;
  for(const e of world){
   if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;
@@ -622,21 +628,27 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
  const fix=contactFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
- if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
+ if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
  const d=dist(flight.pos,fix);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){
   if(group){
-   designatedLabels.push({name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
+   designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
   }
   const nameHalf=DisplayNames.text(e.name).length*3.7+3;
-  const nameX=glassCaptionX(visible,x,y-rad-7,nameHalf),rangeX=glassCaptionX(visible,x,y+rad+14,36);
-  occupiedLabels.push({x:nameX,y:y-rad-7,half:nameHalf},{x:rangeX,y:y+rad+14,half:36});
-  label(e.name,nameX,y-rad-7,color,12);label(displayDistance(d),rangeX,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
+  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,36,1);
+  if(name){label(e.name,name.x,name.y,color,12);printed?.add(e.id)}
+  if(range){
+   label(displayDistance(d),range.x,range.y,color,11);
+   if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
+  }
+  occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
+ }}
  else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
- drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label);
- drawEdgeContactLabels(edgeContacts,w,label,visible);
+ drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
+ drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed);
  drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
- if(!aft){const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
+ if(!aft){const ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
 }
@@ -650,6 +662,21 @@ function glassCaptionX(visible,x,y,half){
  }
  return x;
 }
+function flightCaptionSlot(visible,occupied,x,y,half,side){
+ // Start at the bracket. Move the lettering away from the sight, keeping
+ // range and condition on the same side of the selected contact.
+ let fallback;
+ for(let i=0;i<=3;i++){
+  const cy=y+side*i*15,cx=glassCaptionX(visible,x,cy,half);
+  if(visible&&!visible(cx,cy-4,half,9))continue;
+  const slot={x:cx,y:cy,half};
+  fallback??=slot;
+  if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||15)&&Math.abs(cx-o.x)<half+o.half+4))continue;
+  occupied.push(slot);return slot;
+ }
+ if(fallback)occupied.push(fallback);
+ return fallback;
+}
 // Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.
 function markedContactGroup(e){
  if(e.outlawFoe&&wayfarerMarked(e))return e.raidPilot?'Lantern attack flight':'warrant flight';
@@ -657,18 +684,22 @@ function markedContactGroup(e){
  if(!frostlineShipMarked(e))return null;
  return e.gateOriginal?(e.expeditionRole.startsWith('prototype')?'trials':'watch'):'escort';
 }
-function drawDesignatedFlightLabels(candidates,occupied,label){
+function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
  const rows=[];
  for(const row of candidates.sort((a,b)=>a.d-b.d)){
   // Reserve space for a wing count. Every visible hull keeps its own brackets.
   const half=(row.name.length+3)*3.7;
-  const overlap=occupied.find(o=>Math.abs(o.y-row.y)<15&&Math.abs(o.x-row.x)<o.half+half+4);
+  if(visible){
+   row.x=glassCaptionX(visible,row.x,row.y,half);
+   if(!visible(row.x,row.y-4,half,9))continue;
+  }
+  const overlap=occupied.find(o=>Math.abs(o.y-row.y)<(o.clearance||15)&&Math.abs(o.x-row.x)<o.half+half+4);
   if(overlap){if(overlap.formation===row.formation)overlap.others++;continue}
-  row.half=half;row.others=0;occupied.push(row);rows.push(row);
+  printed?.add(row.id);row.half=half;row.others=0;occupied.push(row);rows.push(row);
  }
  for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color);
 }
-function drawEdgeContactLabels(contacts,width,label,visible){
+function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
@@ -681,12 +712,11 @@ function drawEdgeContactLabels(contacts,width,label,visible){
    y+=15;
   }
  }
- const placed=[];
  for(const row of rows){
   const text=row.name+(row.others?' +'+row.others:''),half=text.length*3.15+3;
   let {x,y}=row;
   if(visible){
-   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&!placed.some(p=>Math.abs(cy-p.y)<14&&Math.abs(cx-p.x)<half+p.half+4);
+   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&!placed.some(p=>Math.abs(cy-p.y)<(p.clearance||14)&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
    for(let r=1;!found&&r<=12;r++){
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
@@ -695,7 +725,7 @@ function drawEdgeContactLabels(contacts,width,label,visible){
     }
    }
    if(!found)continue;
-   placed.push({x,y,half});
+   placed.push({x,y,half});printed?.add(row.id);
   }
   label(text,x,y,row.color,10);
  }
