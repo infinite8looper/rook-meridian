@@ -1011,6 +1011,26 @@ On the surveyed approach, Go To transfers from the survey fix to the pressure do
 
 Keep `mine-clear.json` for checking the returning watch before the player enters the lock. Check the watch’s actual losses and berth status in the notebook. Run a single browser without other builds or suites when measuring frame times.
 
+#### The Long Measure and the letters
+
+The escort gives Rook time to learn how Pike and the doctor know each other. Once the shooting stops, the flight back lets Quill admit something private before he faces Mara. Let each voice finish. Listen for the gauge that sticks, the lamp in the upstairs window and the letters in the map drawer. In Tobin’s shop Mara has been living with a very different account of what happened. The interruption at the door puts a deadline on their conversation and makes Quill’s offer of shelter urgent.
+
+Start at the mine after securing Quill’s agreement. The two commands below spend the pilot’s own credits and use normal game controls. Repeat from the alternate chart in a separate output directory.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/receipt/checkpoints/quill-agreed.json" --long-measure \
+  --checkpoint-every-step --max-minutes 9 --out "$REVIEW/escort"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/escort/checkpoints/greyhaven-inbound.json" --quill-home \
+  --checkpoint-every-step --max-minutes 8 --out "$REVIEW/reunion"
+```
+
+* Repair and restock before launch. Compare the route to the first rendezvous, the ambush, the transport’s drive failure and the second interception at the hole. Watch the transport’s hull on the radio panel. An order waiting for the channel should still make sense when it plays.
+* On the surveyed route, press Dock at the hole before Quill confirms the link. Reload `convoy-survey-hole-queued.json`. Dock should stay lit until both drives are ready and the jump should proceed without another press. In separate runs cancel via Dock, Manual or Go To, then reload immediately. The cancelled jump must stay cancelled.
+* Fly both arrivals with the surviving crew. The outer route retains its longer outbound course. Check who speaks, who clears the last relay and who takes the lane back. Confirm that the voices and names on the landing card agree. Pike, Ned Carrow and Dinah Holt fly the escort. The four crew on the mine’s shift roll defended the doors in the preceding sortie.
+* Docking pays 7,000 credits once. Enter Tobin’s shop, let the conversation finish and keep `krell-invitation.json` for chapter seven. Check the Bellwether Mine entry in the station notebook after the delivery. The landing card and shift roll should preserve their own losses.
+
 #### Earning the next dispatch
 
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
