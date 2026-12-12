@@ -30,6 +30,18 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['cedar-feeds']){
+    const r=s.p.channel;
+    if(!r)return input.hold([],f.keys);
+    if(r.phase==='siege'){
+      const targets=s.contacts.filter(c=>c.hostile&&c.mission&&c.name.endsWith(' shield generator'));
+      if(targets.length&&targets.some(c=>c.id===f.objective))return fight(ctx,s,targets);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release helm for the receiving gallery');
+    await replenishEscort(ctx,s);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['cedar-bore']){
     const r=s.p.channel;
     await input.hold([],f.keys);
@@ -709,7 +721,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -797,6 +809,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
+  if(ctx.opt['cedar-feeds']&&contact.kind==='station'&&s.p.channel.phase==='berth')desired='dock';
   if(ctx.opt['azure-crossing']&&contact.kind==='planet')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';

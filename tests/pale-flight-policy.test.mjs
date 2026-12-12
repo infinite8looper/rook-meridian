@@ -531,3 +531,16 @@ test('the Cedar pilot plots through Orders and lets the helm turn at each shaft 
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['deckpage:orders','archroute']);
 });
+
+test('the Cedar pilot ignores closer fighters for the marked feed and requests clearance when the curtain drops',async()=>{
+ const {ctx,actions}=controls('cedar-feeds');
+ ctx.ledger={event(){}};ctx.input.hold=ctx.input.move=()=>{};
+ const channel={phase:'siege'};
+ const target={name:'South lift shield generator',mission:true,hostile:true,id:23,d:375,kind:'enemy'};
+ const s={f:{focus:5,objective:23},p:{channel},m:{kind:'expedition'},contacts:[{name:'Scout',hostile:true,id:5,d:70},target],buttons:[]};
+ await flightPolicy(ctx,s);
+ channel.phase='berth';s.contacts=[{name:'Cedar Spire',id:2,d:600,kind:'station',r:85}];
+ s.f.focus=s.f.objective=2;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyN','F3']);
+});
