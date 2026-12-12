@@ -136,7 +136,7 @@ function stationPage(tab){
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||sys().description)+'</p></div>';
   const post=tobinPantryCard();
-  body=post+(post&&!notice?'':welcome)+'<div class="dockgrid">'+
+  body=post+(silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
    '<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>';
@@ -577,6 +577,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
  if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
+ if(a==='silverhull'){inspectSilverHull();return}
  if(a==='retryslatedock'){retrySlateApproach();return}
  if(terminalDeskAction(a,k))return;
  if(a==='commission'){showCommissionBrief(Number(k));return}

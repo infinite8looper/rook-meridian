@@ -992,6 +992,14 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['silver-refit']&&(s.mode==='station'||s.page==='shipExchange')){
+    const press=action=>deskControl(ctx,s,action,'Lintel');
+    if(s.page==='shipExchange')return press('exchangecomplete');
+    if(s.dom.tab!=='ships')return press(s.buttons.some(b=>b.action==='silverhull')?'silverhull':'dock:ships');
+    const hull=s.buttons.find(b=>b.action?.startsWith('pickware:')&&b.label.startsWith('Lintel'));
+    if(!hull)throw Error('No Lintel on the dealer’s pad');
+    return press(hull.cls.includes('active')?'transact':hull.action);
+  }
   if(opt['onda-table']&&s.mode==='station'){
     if(!s.m&&s.p.cargo)return weatherDesk(ctx,s);
     const a=s.p.onda,has=k=>s.buttons.some(b=>b.action==='arch:'+k);

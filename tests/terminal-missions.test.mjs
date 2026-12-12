@@ -672,3 +672,19 @@ for(const copy of [false,true])test('Onda’s reading survives Continue and mark
  assert.equal(run("archDepartureObjective(route)===archPortal()"),copy);
  assert.equal(run("!!p.notebook[ondaBookKey]?.ondaChart"),copy);
 });
+
+test('Aki sends a preflight note after signing and recognizes a second Lintel on the flight',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true,yardSlip:'copy',credits:100000});spawnLocal();
+ stationPage('concourse');`);
+ assert.doesNotMatch(run('ui.innerHTML'),/silver-wire/);
+ run(`stationPage('arch');for(let i=0;i<5;i++)archRoomAction('next');
+ archRoomAction('sign');while(archRoom())archRoomAction('next');`);
+ assert.match(run('ui.innerHTML'),/Aki Noda[\s\S]*Keep batteries[\s\S]*Inspect Lintel/);
+ run("p.rep[portOwner(p.port)]=40;doAction('silverhull')");
+ assert.equal(run("lastPortTab==='ships'&&U.ships[counter.selected.ship].name==='Lintel'&&p.credits===100000"),true);
+ run("doAction('transact');doAction('exchangecomplete');save();startPilot('classic')");
+ assert.match(run('ui.innerHTML'),/Two Lintels[\s\S]*spanner/);
+ assert.doesNotMatch(run('ui.innerHTML'),/Inspect Lintel/);
+ assert.equal(run("ship().name==='Lintel'&&expeditionLeg()==='archDeparture'"),true);
+});

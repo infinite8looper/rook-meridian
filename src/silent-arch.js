@@ -103,6 +103,27 @@ function streamSurveyStones(system,tag,fields,slots,excluded){
 
 const silverPatrolSites=[[-48530,1000,16815],[-51574,1000,20480],[-56217,1000,21996],[-61195,1000,21808]];
 const spireFlightCalls=['silverArrive','silverCount','silverBearing','silverLead','silverWires','silverQuiet','silverDesk','silverStaff','silverRadar','silverDeadline','silverChart','silverPlan','silverBore'];
+function silverDepartureDesk(){
+ return p.slot==='classic'&&p.port==='Kyoto Base'&&chartedBrassSpire()&&expeditionLeg()==='archDeparture';
+}
+function silverYardHull(){
+ return dealerStock('ship').find(i=>U.ships[i].name==='Lintel');
+}
+function silverDepartureNote(){
+ const hull=ship(),i=silverYardHull(),same=i===p.ship,light=hull.repairCapacity<16;
+ const personal=same?'Two Lintels on the same frequency. Check under your seat for a spanner. If you find one, I know who left it there.':
+  light?'I used to fly a light ship too. Once I came home with a piece of canopy buttoned inside my cuff.':
+  'I’ll watch for your '+esc(hull.name)+' from the lift. You’ll hear me before you see us.';
+ const stock=same||i==null?'':button('Inspect Lintel · '+num(shipCost(i))+' cr','silverhull','smallBtn');
+ return '<article class="dockbanner silver-wire"><span class="eyebrow">Silver Spire · Relief flight</span><h2>Aki Noda</h2>'+
+  '<p>'+personal+'</p><p>Keep batteries for the climb after the patrol. The cruiser can see into the top of the shaft.</p>'+
+  '<div class="actions">'+stock+button('Batteries · '+p.bats+' / '+hull.repairCapacity,'service','smallBtn')+'</div></article>';
+}
+function inspectSilverHull(){
+ if(mode!=='station'||lastPortTab!=='concourse'||!silverDepartureDesk())return;
+ const i=silverYardHull();if(i==null||i===p.ship)return;
+ counter.stock='dealer';counter.selected.ship=i;stationPage('ships');
+}
 function buildSilverPatrol(s,i){
  const patrol=s.silverFlight.patrols[i];
  if(!patrol||patrol.gone)return;
