@@ -705,7 +705,6 @@ function engageFlightManeuver(kind,e,keepCourse){
  return true;
 }
 function manualFlight(announce=true){
- const cancelBellJump=flight.gateQueued&&p?.mission?.bellFlight?.jumpQueued;
  delete flight.builtApproach;delete flight.relayApproach;
  const outer=p.mission?.expeditionState?.outerFlight;
  const cancelLock=outer?.dockRequested||outer?.lock;
@@ -719,7 +718,7 @@ function manualFlight(announce=true){
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(transit&&!transit.lane)return;
  if(hold)delete hold.record[hold.key];
  if(cancelLock){delete outer.dockRequested;delete outer.lock}
- flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold||cancelBellJump)save();if(announce)notify('Manual flight')}
+ flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){

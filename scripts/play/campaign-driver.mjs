@@ -802,7 +802,7 @@ async function main() {
         if(!checkpointed.has(key)){
           checkpointed.add(key);say(key,c.heard||'waiting',c.losses?.join(','));
           const saved=await checkpoint(key);
-          if(c.queued&&!JSON.parse(fs.readFileSync(saved,'utf8')).pilot.mission?.bellFlight?.jumpQueued)
+          if(c.queued&&JSON.parse(fs.readFileSync(saved,'utf8')).pilot.loc?.queuedDock?.key!=='gateQueued')
             throw Error('The jump is queued on the panel but missing from the pilot save');
           await shot(key,s);
         }

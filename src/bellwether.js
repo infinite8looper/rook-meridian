@@ -383,12 +383,15 @@ function snapshotBell(){
  for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
- if(s.windowEntry)s.jumpQueued=!!flight.gateQueued;
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
- if(p.mission?.bellFlight?.jumpQueued&&bellLeg()==='convoy'){
-  flight.gateQueued=true;flight.throttle=0;
+ if(p.mission?.bellFlight?.windowEntry&&bellLeg()==='convoy'){
+  // Earlier pilots kept this flag on the mission instead of the dock order.
+  if(p.mission.bellFlight.jumpQueued){
+   delete p.mission.bellFlight.jumpQueued;flight.gateQueued=true;
+  }
+  if(flight.gateQueued||p.loc?.queuedDock?.key==='gateQueued')flight.throttle=0;
  }
  // Early standoff saves omitted the held Go To order. Avoid spawning
  // those pilots at the ship's default half throttle during the call.

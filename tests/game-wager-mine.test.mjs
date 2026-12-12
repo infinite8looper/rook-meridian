@@ -428,7 +428,12 @@ test('an early Dock waits through Quill’s reply, survives reload and starts th
  assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
  run("startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));
- run("manualFlight();startPilot('classic')");
+ assert.equal(run("currentManeuver()"),'dock');
+ run("focusId=bellHole().id;keyFlight('F3',{});startPilot('classic')");
+ assert.ok(run("!flight.gateQueued&&currentManeuver()!=='dock'"));
+ run("transitStart(bellHole());maneuver('goto',bellShip('quill'));startPilot('classic')");
+ assert.ok(run("!flight.gateQueued&&currentManeuver()!=='dock'"));
+ run("transitStart(bellHole());manualFlight();startPilot('classic')");
  assert.ok(run('!flight.gateQueued&&!transit'));
  run("transitStart(bellHole());startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));

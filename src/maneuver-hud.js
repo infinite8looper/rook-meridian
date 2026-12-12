@@ -37,6 +37,8 @@ function heldDockOrder(){
  if(m.escapeFlight?.academyRun?.pendingDock)return {record:m.escapeFlight.academyRun,key:'pendingDock',target:escapeLane(escapeRoutes[1])};
  if(m.outlaw?.ice?.waiting)return {record:m.outlaw.ice,key:'waiting',target:laneRoutePort('Mactan Base')};
  if(m.outlaw?.collector?.waiting)return {record:m.outlaw.collector,key:'waiting',target:surveyGate('Magellan')};
+ if(flight.gateQueued&&m.bellFlight?.windowEntry&&step()?.bellFlight==='convoy')
+  return {record:flight,key:'gateQueued',target:bellHole()};
  if(flight.gateQueued&&step()?.kind==='crossing')return {record:flight,key:'gateQueued',target:world.find(ashbyCrossing)};
  if(!flight.berthQueued)return null;
  const st=step();let target;
