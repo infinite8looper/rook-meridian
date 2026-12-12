@@ -40,6 +40,22 @@ function playHomewardCall(h,key){
  say(line,speaker,2);
  if(radio?.line===line){h.onAir=key;radio.homeward=key}
 }
+// The pilot can arrive at Juniper mid-sentence. The inbound scheduler stops
+// there, but the channel can keep playing while the patrol assembles.
+function finishHomewardCall(){
+ const h=homeboundState(),key=radio?.homeward;
+ if(!key||radio.time>0||h?.onAir!==key)return;
+ h.spoken.push(key);delete h.onAir;
+ if(key==='aboard'){
+  h.marked=true;
+  if(step()?.custodyCrossing)markReturnTarget(laneRoutePort('gate:New York'));
+ }
+ if(key==='lane'){h.laneMarked=true;markReturnTarget(custodyLane(0,custodyState().leg)||custodyFort())}
+ // Keep the flight snapshot intact. Only the listening history advances.
+ const prior=p.mission.juniperCheckpoint?.mission?.transport?.homebound;
+ if(prior?.onAir===key){prior.spoken.push(key);delete prior.onAir}
+ save();
+}
 function updateHomewardRadio(dt){
  const h=homeboundState();h.time+=dt;
  const returning=step()?.custodyCrossing,ward=homeboundWing();
@@ -58,10 +74,7 @@ function updateHomewardRadio(dt){
   // A higher-priority emergency can take the channel. Resume its unfinished line.
   if(radio?.time>0&&radio.priority>=2)return;
   if(radio?.homeward!==h.onAir){playHomewardCall(h,h.onAir);return}
-  const completed=h.onAir;h.spoken.push(completed);delete h.onAir;
-  if(completed==='aboard'){h.marked=true;if(returning)markReturnTarget(laneRoutePort('gate:New York'))}
-  if(completed==='lane'){h.laneMarked=true;markReturnTarget(custodyLane(0,custodyState().leg)||custodyFort())}
-  save();
+  finishHomewardCall();
  }
  if(h.time<2||radio?.priority>=2&&radio.time>0)return;
  const next=sequence=>sequence.find(key=>!h.spoken.includes(key));

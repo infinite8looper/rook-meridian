@@ -31,6 +31,7 @@ function updateRadio(dt){
   // Record the last syllable before an environmental advisory can take
   // the empty channel on this same flight tick.
   if(radio.orderBook)finishFlightOrder(radio.orderBook);
+  if(radio.homeward&&radio.time<=0)finishHomewardCall();
  }
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
 }

@@ -16,6 +16,22 @@ function junction(){
  return run;
 }
 
+for(const complete of [true,false])test('Juniper carries only unfinished custody calls past a retry · '+(complete?'heard':'interrupted'),()=>{
+ const run=junction();
+ run(`const home=homeboundState();home.checkIn=true;radio=null;
+  playHomewardCall(home,'condition');engage();`);
+ assert.ok(run("s.phase==='ambush'&&radio.homeward==='condition'"));
+ if(complete)run("updateRadio(15);playJuniperChannel(s)");
+ else run("say('Medical emergency','Ship computer',3);updateRadio(15)");
+ run(`outside(999);updateCustodyEscort(.02);save();startPilot('classic');
+  doAction('retryslatedock');s=custodyState();
+  for(let i=0;i<4;i++)hurt(custodyShip('pursuer'+i),1e5);
+  updateCustodyEscort(.02)`);
+ assert.equal(run('s.phase'),'outbound');
+ assert.equal(run("s.channel.filter(key=>key==='condition').length"),complete?0:1);
+ assert.ok(run("s.channel.includes('warning')"));
+});
+
 test('the naval exit endangers Ward only while the retrieval wing is fighting, with a saved retry at Juniper',()=>{
  const run=junction();
  assert.equal(run('s.phase'),'contact');
