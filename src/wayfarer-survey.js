@@ -82,6 +82,14 @@ function configureWayfarerIce(){
   visibility:2000,color:'#4150a0',pockets:[],barrier:true});
  hazardZones.push({name:'Eastwatch ice field',kind:'ice',pos:[58768,0,-4105],axes:[45000,10000,70000],r:70000,cos:1,sin:0,clearIce:true});
 }
+// The working hoist has a swept channel through the loose ice. The field
+// outside it is still mineable, including on the return trip in free flight.
+function lanternHoistChannel(pos,r){
+ const port=laneRoutePort('Mactan Base');
+ if(!port?.lanternMine||dist(pos,port.pos)>2000+r)return false;
+ const {mouth,axis}=berthFrame(port);
+ return segmentGap(mouth,V.add(mouth,V.mul(axis,1700)),pos)<70+r;
+}
 function populateWayfarerIce(zone){
  const chunks=[[-31718,0,3567,90,40],[-26378,0,-3282,0,90],[-15944,200,-13601,50,0],[-33662,130,-10180,20,0],
   [-33912,20,-8863,0,40],[-17803,-20,-25340,45,0],[-20508,220,-31572,2,20]];

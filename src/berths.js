@@ -125,6 +125,24 @@ function navigationPoint(e){
  return e.pos;
 }
 function nearBerthEntry(port,pos){return (guildMoor(port)||port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
+// Capture the hoist centreline outside the ice, then sight a point down
+// the line. This is a steering cue only. Clearance is still measured at
+// the real berth and obstacle checks must follow the curved approach.
+function lanternDockCourse(port,craft,exit){
+ const {axis,basis,mouth}=berthFrame(port,craft),rel=V.sub(craft.pos,exit);
+ const along=V.dot(rel,axis),cross=V.len(V.sub(rel,V.mul(axis,along)));
+ const join=smoothStep(clamp((cross-550)/1350,0,1));
+ const offset=clamp(along-290,0,2750)*(1-join)+2750*join;
+ return {point:V.add(exit,V.mul(axis,offset)),up:basis[1],mouth};
+}
+function levelWithBerth(craft,up,dt){
+ const [right,top]=craft.direction;
+ const x=V.dot(up,right),y=V.dot(up,top);
+ if(Math.hypot(x,y)<.25)return;
+ const error=normAngle((craft.controlBank||0)-Math.atan2(x,y));
+ craft.roll=normAngle(craft.roll+clamp(error,-.7,.7)*dt);
+ craft.direction=V.basis(craft.yaw,craft.pitch,craft.roll);
+}
 function deckRoll(basis){
  const nose=basis[2],upright=V.basis(Math.atan2(nose[0],nose[2]),Math.asin(clamp(nose[1],-1,1)));
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));

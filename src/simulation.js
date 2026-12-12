@@ -1363,6 +1363,7 @@ function updateFlight(dt){
  if(awaitingBerth&&!portCorridorBusy(auto)){
   stationTransition('dock',auto,()=>dockAt(auto));if(mode!=='flight')return;
  }
+ let berthUp;
  if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=guildMoor(auto)||auto.kind==='station'||auto.kind==='planet';
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
  const relayDock=(dock||f.autoMode==='use')&&twinLaneRelay(auto);
@@ -1375,8 +1376,14 @@ function updateFlight(dt){
   const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
  }
- const avoid=autopilotObstacle(auto,f,flagshipSlot||heronSlot||auto.claimTrain||patrolSlot?intended:originalGoal);
- let to=V.sub(avoid||intended,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
+ const approach=dock&&auto.lanternMine?lanternDockCourse(auto,f,intended):null;
+ const aim=approach?.point||intended;
+ const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot?aim:originalGoal);
+ // A queued pilot is already stopped. Keep the nose on the doors
+ // instead of steering toward a detour around passing traffic.
+ const holding=approach&&awaitingBerth;
+ const to=V.sub(holding?approach.mouth:avoid||aim,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
+ if(approach&&(!avoid||holding)&&d<5500)berthUp=approach.up;
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
@@ -1396,6 +1403,7 @@ function updateFlight(dt){
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
   if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
+  if(approach&&d<3500)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
@@ -1419,6 +1427,7 @@ function updateFlight(dt){
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
+ if(berthUp&&f.auto!=null)levelWithBerth(f,berthUp,dt);
  const b=f.direction;
  const wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  const mass=model.flightMass;

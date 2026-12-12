@@ -66,7 +66,7 @@ const frontierMining={
  ]},
  'Magellan':{chart:()=>true,fields:[
   {field:'Eastwatch ice field',host:'Eastwatch ice field',zone:'zone_iw03_weddell_ice_field',pos:[58768,0,-4105],axes:[45000,10000,70000],good:'Water',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'ice'},
-  {field:'Lantern ice field',host:'Lantern ice field',zone:'zone_iw03_barrier_ice_asteroids',pos:[-48554,0,-5636],axes:[42000,27000,77000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
+  {field:'Lantern ice field',excluded:lanternHoistChannel,host:'Lantern ice field',zone:'zone_iw03_barrier_ice_asteroids',pos:[-48554,0,-5636],axes:[42000,27000,77000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
  ]},
  // Solstice keeps its generated port fixes. Its three fields are carried by one
  // translation that puts the surveyed ice mine on Montezuma Base.

@@ -537,7 +537,9 @@ async function main() {
         stopReason='Lantern Anchor · at the repair press';break;
       }
       if(s.mode==='flight'&&s.p.ice&&!s.f?.sequence){
-        for(const [key,seen] of Object.entries(s.p.ice)){
+        const berth=s.contacts.find(c=>c.id===s.f.objective&&c.kind==='station');
+        const final=s.p.ice.approach&&berth?.d<850;
+        for(const [key,seen] of Object.entries({...s.p.ice,final})){
           const mark='ice-'+key;
           if(seen&&!checkpointed.has(mark)){
             checkpointed.add(mark);await shot(mark,s);await checkpoint(mark);
