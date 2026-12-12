@@ -125,9 +125,23 @@ function queueNpcBerth(e,port,committed=false){
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
 }
+// Continue the launch track in an arc past the pressure gallery. Keep
+// the outgoing ship on the port ticket until it is abeam of the inbound
+// pilot. Use distance along the original track to preserve launch speed.
+function lanternDeparturePose(s,pose){
+ const {mouth,basis,axis,exit}=s.berthRoute.frame;
+ const run=V.dot(V.sub(pose.pos,mouth),axis),straight=28;
+ if(run<=straight)return pose;
+ const radius=(dist(mouth,exit)-straight)*2/Math.PI;
+ const angle=(run-straight)/radius,side=V.mul(basis[0],-1);
+ const heading=V.add(V.mul(axis,Math.cos(angle)),V.mul(side,Math.sin(angle)));
+ const offset=V.add(V.mul(axis,straight+radius*Math.sin(angle)),V.mul(side,radius*(1-Math.cos(angle))));
+ return {pos:V.add(mouth,offset),vel:V.mul(heading,V.dot(pose.vel,axis)),heading};
+}
 function npcPortPose(s,age){
  const duration=s.duration-(s.launchDelay||0),q=clamp((age-(s.launchDelay||0))/duration,0,1),q2=q*q,q3=q2*q,exit=s.phase==='launch'?V.mul(s.axis,35):[0,0,0];
- return {pos:V.add(V.mix(s.start,s.end,3*q2-2*q3),V.add(V.mul(s.velocity,duration*(q3-2*q2+q)),V.mul(exit,duration*(q3-q2)))),vel:V.add(V.mul(V.sub(s.end,s.start),6*q*(1-q)/duration),V.add(V.mul(s.velocity,3*q2-4*q+1),V.mul(exit,3*q2-2*q)))};
+ const pose={pos:V.add(V.mix(s.start,s.end,3*q2-2*q3),V.add(V.mul(s.velocity,duration*(q3-2*q2+q)),V.mul(exit,duration*(q3-q2)))),vel:V.add(V.mul(V.sub(s.end,s.start),6*q*(1-q)/duration),V.add(V.mul(s.velocity,3*q2-4*q+1),V.mul(exit,3*q2-2*q)))};
+ return s.hoistTurn?lanternDeparturePose(s,pose):pose;
 }
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;if(e.paleRepairRole==='kade'&&s.phase==='docked')return true;const port=getE(s.port);
@@ -153,7 +167,8 @@ function updateNpcPort(e,dt){
   else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
-  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)||berth?.newgateSlot==='A'){s.launchDelay=(port.newgatePrison?10/3:port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
+  if(port.lanternMine&&s.berthRoute)s.hoistTurn=true;
+  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:s.hoistTurn?4.4:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)||berth?.newgateSlot==='A'){s.launchDelay=(port.newgatePrison?10/3:port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
   if(npcUsesExternalMoor(port,e)){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }
@@ -165,7 +180,7 @@ function updateNpcPort(e,dt){
   const pose=dockingRoutePose(s.berthRoute,s.age),att=dockingAttitude(s.berthRoute,s.age,s.yaw,s.pitch,s.roll);
   Object.assign(e,pose,{yaw:att.yaw,pitch:att.pitch,roll:att.roll});
  }else{
- const pose=npcPortPose(s,s.age),heading=V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
+ const pose=npcPortPose(s,s.age),heading=pose.heading||V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.hudsonOrder?.stops||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}

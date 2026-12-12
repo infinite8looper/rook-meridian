@@ -45,3 +45,28 @@ test('the hoist clears loose chips on the axis while mining stays open on either
  assert.ok(run('limit(0)&&limit(70)&&!limit(-95)&&!limit(95)'));
  assert.ok(run('!site.excluded(V.add(mouth,V.mul(axis,2100)),1)'));
 });
+
+test('the outbound freighter turns clear of the inbound ship before releasing the collar',()=>{
+ const run=game();
+ run(`p.system='Magellan';spawnLocal();enterFlight();
+ const port=laneRoutePort('Mactan Base'),frame=berthFrame(port);
+ const freighter=world.find(e=>e.kind==='traffic');
+ for(const e of world)delete e.npcPort;
+ flight.pos=frame.exit.slice();
+ Object.assign(freighter,{pos:frame.inside.slice(),docked:true,npcPort:{port:port.id,axis:frame.axis,
+   phase:'docked',age:0,duration:0,berthRoute:{frame}}});
+ updateNpcPort(freighter,.01);
+ flight.portRequest={port:port.id,kind:'dock',ticket:++portQueueTicket};
+ let minGap=Infinity,samples=0,aligned=true,blocked=true;
+ for(let i=0;i<800&&freighter.npcPort;i++){
+   blocked&&=portCorridorBusy(port);
+   if(i===300)restoreNpcBerth(freighter,port,JSON.parse(JSON.stringify(savedNpcBerth(freighter))));
+   updateNpcPort(freighter,.01);
+   const direction=V.basis(freighter.yaw,freighter.pitch,freighter.roll)[2];
+   if(V.len(freighter.vel)>1)aligned&&=V.dot(V.unit(freighter.vel),direction)>.999;
+   minGap=Math.min(minGap,dist(freighter.pos,flight.pos));samples++;
+ }`);
+ assert.ok(run('blocked&&samples>400&&!portCorridorBusy(port)'));
+ assert.ok(run('aligned&&minGap>40'),run('JSON.stringify({minGap,aligned})'));
+ assert.ok(run('V.dot(V.unit(freighter.vel),frame.basis[0])<-.999'));
+});

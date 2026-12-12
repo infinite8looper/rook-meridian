@@ -202,7 +202,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-inspecting .actions{gap:.3rem}
 .hearth-dialogue .lantern-slip{max-width:55ch;line-height:1.38;font-size:clamp(14px,1.1vw,17px);margin:0 0 .6rem;color:#ede2ca}
 .hearth-inspecting .lantern-slip{flex:1 0 100%}
-.hearth-inspecting .actions:has(.lantern-slip){max-width:min(100%,34rem);flex-wrap:wrap}
+.hearth-inspecting .hearth-dialogue:has(.lantern-slip){width:min(100%,36rem);max-height:70vh;overflow:auto}
 .hearth-inspecting .actions button[hidden]{display:none}
 .hearth-inspecting .actions button{padding:.35rem .55rem}
 @media(pointer:coarse){.hearth-inspecting .actions button{min-height:42px}}
