@@ -59,6 +59,16 @@ test('a reload keeps the gallery angle and the most recent missed crossing',()=>
  run('stageWagerGrid()');
  assert.ok(run('s.missed==null'));
 });
+test('the blue turn lights advance into the shared finish, never past it, and the flag frames Rook',()=>{
+ const run=loadWagerHeat();
+ run(`prefs.difficulty='Ace';startWagerLap(s);s.passed=20;selectWager();
+ const lights=()=>world.filter(e=>wagerFrameSignal(e)==='next');
+ const approach=lights().length===1&&lights()[0]===wagerGate(0)&&wagerFrameSignal(wagerGate(20))==='active';
+ prefs.difficulty='Pilot';save();startPilot('classic');s=wagerState();
+ cross(wagerGate(20),.1);const last=lights().length===0&&wagerFrameSignal(wagerGate(0))==='active';
+ cross(wagerGate(21),.1);const cam=wagerFinishCamera(chaseCam(0)),delta=V.sub(flight.pos,cam.eye);`);
+ assert.ok(run("s.difficulty==='Ace'&&approach&&last&&s.phase==='won'&&V.len(delta)>8&&V.dot(cam.basis[2],V.unit(delta))>.99"));
+});
 test('Wager no-show and gate clocks use flight time and survive reload',()=>{
  const run=loadWagerHeat();
  run("leaveFlightBroadcast();updateWagerRace(45);");

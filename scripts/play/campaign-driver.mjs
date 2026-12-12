@@ -293,6 +293,10 @@ const READS = Object.freeze({
      o.towing=!!(ob?.physicalPod||ob?.surveyRecorder)&&!!ob.tractor;
      o.p.boatTow=seen.some(e=>e.boatIndex!==undefined&&!!e.tractor);
      const keep=new Set([o.f.focus,o.f.objective,o.f.route]);
+     if(o.p.heat?.phase==='lap'&&o.p.heat.passed<21){
+       const next=seen.find(e=>e.wagerSurveyGate===(o.p.heat.passed+1)%21);
+       if(next){o.f.nextRing=next.id;keep.add(next.id)}
+     }
      const marked=seen.filter(e=>!isHostile(e)&&keep.has(e.id)).map(view);
      const others=seen.filter(e=>!isHostile(e)&&!keep.has(e.id)&&(e.mission||['station','planet','gate','lane','hole','escort','traffic','wreck','beacon','salvage','waypoint'].includes(e.kind))).map(view).sort((a,b)=>a.d-b.d).slice(0,40);
      o.contacts=[...hostile.slice(0,24),...marked,...others];

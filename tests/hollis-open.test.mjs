@@ -62,8 +62,17 @@ test('Hollis records the same finish at different frame rates, including frames 
   while(s.rivalFinish==null&&s.elapsed<100){s.elapsed+=${dt};flyFoundersRival(rival,s,${dt})}
   return s.rivalFinish;
  })()`));
- assert.ok(finishes[0]>87&&finishes[0]<90);
+ assert.ok(finishes[0]>81&&finishes[0]<83);
  for(const time of finishes)assert.ok(Math.abs(time-finishes[0])<1e-8);
+});
+
+test('the three classes use the selected braking pace throughout the lap',()=>{
+ const run=wagerDesk();
+ const times=['Cadet','Pilot','Ace'].map(difficulty=>run(`(()=>{
+  const rival={pos:hollisGrid()},s={difficulty:'${difficulty}',elapsed:100,rivalPassed:0};
+  flyFoundersRival(rival,s,100);return s.rivalFinish;
+ })()`));
+ assert.ok(times[0]>87&&times[0]<90&&times[1]>81&&times[1]<83&&times[2]>75&&times[2]<79,times.join());
 });
 
 test('Hollis brakes into bends, carries speed across the gates and accelerates to the line',()=>{

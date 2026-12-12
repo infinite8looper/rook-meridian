@@ -341,6 +341,17 @@ function wagerGate(i){
  return foundersRace()?foundersGate(i):world.find(e=>e.wagerGate===i);
 }
 function foundersGate(i){return world.find(e=>e.wagerSurveyGate===i%wagerSurvey.length)}
+function wagerFrameSignal(e){
+ const race=p.mission?.wagerRace,trial=p.mission?.trial;
+ if(e.trialGate!==undefined)return e.id===objectiveId?'active':'idle';
+ const lap=flyingOpenHeat()?trial:race?.phase==='lap'&&wagerIsRunning()?race:null;
+ if(!lap)return 'idle';
+ if(e.id===objectiveId)return 'active';
+ const next=lap.passed+1;
+ if(next>=wagerGateCount)return 'idle';
+ const index=lap===trial||foundersRace()?e.wagerSurveyGate:e.wagerGate;
+ return index===(e.wagerSurveyGate!==undefined?next%wagerSurvey.length:next)?'next':'idle';
+}
 function wagerRival(){return world.find(e=>e.wagerRival)}
 function wagerIsRunning(){return step()?.kind==='wagerRace'&&p.mission.system===p.system}
 function surveyedWagerStart(){return wagerIsRunning()&&foundersRace()&&p.mission.wagerRevision>=3}
@@ -513,7 +524,7 @@ function renderWagerStart(){
 function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
- ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise at the signal. Hold boost while the drive charges, then fly through each lit frame. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise at the signal. Hold boost while the drive charges, then fly through the gold frame. Blue lights mark the next turn. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }
 function acceptWagerStart(){
@@ -521,6 +532,7 @@ function acceptWagerStart(){
  enterFlight(true,true);startWagerLap(wagerState());
 }
 function startWagerLap(s){
+ s.difficulty??=prefs.difficulty;
  s.phase='lap';s.time=0;s.gateStart=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save();
 }
 function wagerStartViolation(s,key){
@@ -629,7 +641,7 @@ function foundersSpline(leg,start,end,t){
  const u=1-t;
  return start.map((v,k)=>v*(1+2*t)*u*u+end[k]*(3-2*t)*t*t+tangent[k]*t*u*u-tangent[k+3]*u*t*t);
 }
-function foundersRivalLeg(leg){
+function foundersRivalLeg(leg,difficulty='Pilot'){
  const apex=i=>{const gate=foundersGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
  const point=i=>i<0?wagerSurveyPosition([-10908,0,-11488]):apex(i);
  // Carry speed across the timing line. Hollis brakes for tight bends and
@@ -640,9 +652,9 @@ function foundersRivalLeg(leg){
   if(i===16||i===17)return 150;
   if(i===wagerGateCount-1)return 300;
   const at=point(i),into=V.unit(V.sub(at,point(i-1))),out=V.unit(V.sub(point(i+1),at));
-  // A sixty-degree corner costs 112.5 m/s at the apex. A clean lap
-  // leaves room for one cruise interruption on the closing straight.
-  return clamp(300-225*(1-V.dot(into,out)),150,300);
+  // The limit on the straights is the same in all three classes.
+  const braking=difficulty==='Cadet'?225:difficulty==='Ace'?40:120;
+  return clamp(300-braking*(1-V.dot(into,out)),150,300);
  }
  const start=point(leg-1),end=point(leg),lengths=[0];
  let previous=start;
@@ -657,7 +669,7 @@ function flyFoundersRival(h,s,dt){
  const end=time+dt;
  while(time<end&&s.rivalPassed<wagerGateCount){
   const leg=s.rivalPassed;
-  const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg));
+  const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg,s.difficulty));
   // Recover velocity from the saved arc length. Integrate only up to
   // this gate, carrying the unused part of the frame into the next leg.
   const length=path.lengths[20],arc=s.rivalArc||0;
@@ -714,12 +726,15 @@ function wagerFinishCameraActive(){
 }
 function wagerFinishCamera(chase){
  const s=wagerState(),gate=wagerGate(0),end=s.payout.cameraRelease??Infinity;
+ // Cut on the flag. Follow the winner from ahead of the timing plane,
+ // then drift out to show the other racer crossing behind the winner.
  const rival=wagerRival(),gap=dist(flight.pos,rival.pos);
- const subject=V.mix(flight.pos,rival.pos,.35*(1-smoothStep(clamp((gap-120)/220,0,1))));
- const eye=mountToWorld([72,22,112],flight.pos,V.basis(gate.yaw,gate.pitch,gate.roll),1);
- const tracking=lookAt(eye,subject,.69);
- const shot=s.payout.interfered?tracking:blendCamera(lookAt(wagerSurveyPosition([-10627.38,104.51,-11858.63]),subject,.50),tracking,smoothStep(clamp((s.time-.55)/1.2,0,1)));
- return blendCamera(chase,shot,smoothStep(clamp(s.time/.45,0,1))*smoothStep(clamp((end-s.time)/.7,0,1)));
+ const pull=smoothStep(clamp((s.time-.35)/2.4,0,1));
+ const subject=V.mix(flight.pos,rival.pos,.22*pull*(1-smoothStep(clamp((gap-65)/90,0,1))));
+ const offset=V.mix([23,9,49],[78,26,89],pull);
+ const eye=mountToWorld(offset,flight.pos,V.basis(gate.yaw,gate.pitch,gate.roll),1);
+ const shot=lookAt(eye,subject,.73);
+ return blendCamera(chase,shot,smoothStep(clamp((end-s.time)/.7,0,1)));
 }
 function returnFromWager(s,h,dt){
  const u=s.payout,port=laneRoutePort('Battleship Wager');

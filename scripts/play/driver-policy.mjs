@@ -417,7 +417,10 @@ async function flyFoundersHeat(ctx,s){
   // Return upstream of the scoring plane before turning back into the hoop.
   if(miss&&goal.local.reduce((sum,v,i)=>sum+v*goal.axis[i],0)>215)st.resetGate=goal.id;
   const recover=miss&&st.resetGate!==goal.id;
-  const [x,y,z]=recover?goal.local.map((v,i)=>v-350*goal.axis[i]):goal.local,[vx,vy]=f.drift;
+  // Lead the bend once the current velocity carries us through the aperture.
+  const lead=!miss&&goal.d<f.speed*.58&&s.contacts.find(e=>e.id===f.nextRing);
+  const aim=lead||goal;
+  const [x,y,z]=recover?goal.local.map((v,i)=>v-350*goal.axis[i]):aim.local,[vx,vy]=f.drift;
   if(miss&&(recover||z<0)){
     await input.hold(f.cruise||f.charge||z<0?['KeyS']:['KeyW'],f.keys);
     if(z<0)return input.move(W*(x<0 ? .025 : .975),H/2);
@@ -427,7 +430,7 @@ async function flyFoundersHeat(ctx,s){
     await input.hold(f.cruise?[]:st.boostCooling?['KeyW']:['KeyW','Tab'],f.keys);
     if(!f.cruise&&!f.charge&&!f.cruiseDisabled&&every(st,'raceCruise',800))await input.tap('KeyC','engage race cruise');
   }
-  const lag=Math.min(.56,goal.d/Math.max(1,f.speed)*.68);
+  const lag=Math.min(.56,aim.d/Math.max(1,f.speed)*.68);
   const yaw=Math.atan2(x-vx*lag,Math.max(35,z)),pitch=Math.atan2(y-vy*lag,Math.max(35,z));
   const axis=a=>Math.sign(a)*Math.min(.95,.055+.945*Math.pow(Math.abs(a)*(f.cruise?3.9:2),1/1.2));
   await input.move(W*(.5+.5*axis(yaw)),H*(.5-.5*axis(pitch/.85)));
