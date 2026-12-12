@@ -32,6 +32,9 @@ function chartHelmEntity(ref){
  if(!ref||!waypointPositionValid(ref.pos))return null;
  if(ref.waypoint!=null)return world.find(e=>e.kind==='waypoint'&&e.waypointKey===ref.waypoint&&dist(e.pos,ref.pos)<.01);
  if(ref.ring)return escortRing(ref.ring);
+ // The mine can change the mission target while the helm still holds
+ // the pressure doors. Rebuild the fix from the berth in this sector.
+ if(ref.kind==='waypoint'&&ref.name==='Bellwether pressure doors'&&bellLeg()==='station'&&bellPort())return bellPressureMark();
  const matches=world.filter(e=>!e.dead&&!e.docked&&e.kind===ref.kind&&e.name===ref.name);
  if(ref.ship!=null)return matches.find(e=>isFlightVessel(e)&&npcHullIdentity(e)===ref.ship);
  return matches.length===1?matches[0]:matches.find(e=>dist(e.pos,ref.pos)<.01);
@@ -39,7 +42,7 @@ function chartHelmEntity(ref){
 function savedChartHelm(){
  if(p.port||!['flight','menu'].includes(mode)||warp||flight.sequence||transit&&(!transit.lane||transit.formation||transit.raidCoast))return {};
  const course=flight.localCourse,goal=getE(flight.auto),destination=course?getE(course.destination):goal;
- const direct=goal?.waypointKey!=null&&['goto','use'].includes(flight.autoMode);
+ const direct=(goal?.waypointKey!=null||bellApproachFix(goal))&&['goto','use'].includes(flight.autoMode);
  // The automatic save at lane release precedes the planner's next instruction.
  const release=course&&!goal&&!transit&&course.used.includes(course.nextLane);
  if(!destination||(!course&&!direct)||(!goal&&!transit&&!release))return {};
@@ -64,7 +67,7 @@ function restoreChartHelm(s){
   const exits=Array.isArray(c.exits)?ids(c.exits):undefined;
   flight.localCourse={destination:destination.id,used,itinerary,exits,nextLane:entry?.id??null};
   replan=itinerary.length!==c.itinerary.length||!!(exits&&exits.length!==itinerary.length)||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
- }else if(destination.waypointKey==null||!['goto','use'].includes(s.mode))return;
+ }else if((destination.waypointKey==null&&!bellApproachFix(destination))||!['goto','use'].includes(s.mode))return;
  if(replan&&!transit)advanceLocalCourse();
  else if(s.ride){
   const r=s.ride;

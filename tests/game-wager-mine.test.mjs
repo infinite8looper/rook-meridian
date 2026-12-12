@@ -612,7 +612,11 @@ test('a passive Bellwether pilot can hear the order through a reload before the 
  let talking=false;AudioDeck.isSpeaking=()=>talking;
  const tick=()=>{updateRadio(1);updateBell(1)};
  for(let i=0;i<100&&bellState().onAir!=='openFire';i++)tick();
- talking=true;save();radio=null;startPilot('classic');tick();
+ talking=true;const oldPilot=JSON.parse(JSON.stringify(p));
+ maneuver('goto',bellPressureMark());flight.throttle=0;selectBell();save();radio=null;startPilot('classic');tick();
+ const helm=getE(flight.auto)?.bellMark==='Bellwether pressure doors'&&target()?.gunboat&&flight.throttle===0;
+ manualFlight();flight.throttle=.29;save();startPilot('classic');tick();
+ const manual=flight.auto==null&&flight.throttle===.29;
  const gunboat=bellShip('battle-gun'),pos=gunboat.pos.slice();
  for(let i=0;i<30;i++){tick();moveBell(gunboat,1)}
  const held=bellState().standoff&&bellState().onAir==='openFire'&&dist(pos,gunboat.pos)===0&&
@@ -621,6 +625,9 @@ test('a passive Bellwether pilot can hear the order through a reload before the 
  const released=!bellState().standoff&&bellState().weaponsFree&&bellFoes().every(e=>isHostile(e));
  save();startPilot('classic');`);
  assert.ok(run("held&&released&&reliefTelemetry()==='Bellwether 100% · 5 hostiles'&&isHostile(bellShip('battle-gun'))"));
+ assert.ok(run('helm&&manual'));
+ run("delete oldPilot.loc.chartHelm;delete oldPilot.loc.manualDrive;localStorage.setItem(slotKey('classic'),JSON.stringify(oldPilot));startPilot('classic')");
+ assert.ok(run('bellState().standoff&&flight.throttle===0'));
 });
 
 test('the surviving mine watch regroups, holds for twenty seconds and takes separate berths across reloads',()=>{

@@ -383,6 +383,9 @@ function snapshotBell(){
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
+ // Early standoff saves omitted the held Go To order. Avoid spawning
+ // those pilots at the ship's default half throttle during the call.
+ if(p.mission?.bellFlight?.standoff&&!p.loc?.manualDrive&&!p.loc?.chartHelm)flight.throttle=0;
  const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
  if(bellLeg()==='station'){
   const s=bellState(),frames=world.filter(e=>e.oreFrame!==undefined),axis=V.unit(V.sub(bellTip,frames[0].pos));
@@ -401,12 +404,17 @@ function oreApproachPoint(frame){
  if(along>=0||along>-180&&side>frame.scale*1.5)return V.sub(frame.pos,V.mul(axis,240));
  return V.add(frame.pos,V.mul(axis,140));
 }
+function bellPressureMark(){return bellMark('Bellwether pressure doors',navigationPoint(bellPort()))}
+function bellApproachFix(e){
+ return e?.kind==='waypoint'&&bellLeg()==='station'&&
+  (e.oreEntry||e.oreFrame!=null||e.channelLamp||e.bellMark==='Bellwether pressure doors');
+}
 function bellObjective(){
  const s=bellState();
  if(s.leg==='station'){
   if(s.phase==='start')return innerOreCourse()?world.find(e=>e.oreEntry):bellLane();
   if(s.phase==='lamp')return world.find(e=>e.channelLamp&&!e.inshore);
-  return s.phase==='battle'?bellFoes()[0]||bellPort():bellMark('Bellwether pressure doors',navigationPoint(bellPort()));
+  return s.phase==='battle'?bellFoes()[0]||bellPort():bellPressureMark();
  }
  if(s.leg==='inbound'){
   if(s.surveyInbound&&!s.laneOrdered&&!s.section)return bellShip('quill')||bellLane();
