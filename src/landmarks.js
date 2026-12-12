@@ -2911,22 +2911,62 @@
       }
     }
     if(surveyed){
-      // Raised shell scutes hug the changing curvature between adjacent ribs.
+      // Scutes grow along the actual two facets under each plate. A chord
+      // across both facets cuts through the flutes at their widest point.
+      const random=grow(0x35250),cols=10,rows=10;
+      const tones=['#527177','#796c8a','#5d778a','#695e7c','#708987'];
       for(let i=0;i<steps;i+=2)for(let k=4;k<8;k++){
-        const at=(u,v,h)=>{
-          const point=(row,col)=>add(pos(row,col),scale(normal(row,col),h));
-          const a=point(i,k),b=point(i+2,k),c=point(i,k+1),d=point(i+2,k+1);
-          return add(add(scale(a,(1-u)*(1-v)),scale(b,u*(1-v))),add(scale(c,(1-u)*v),scale(d,u*v)));
-        };
-        const u=(i/2+k)%3===0?.14:.07,v=(i/2+k)%2===0?.10:.16;
-        // Each plate rises to a keel, with a deep root and thin overlapping lips.
-        const rim=[at(u,v,5),at(.12,.55,9),at(.31,.94,7),at(.88,.87,5),at(.98,.36,7),at(.78,.13,5)];
-        const ridge=at(.42,.46,26+(i+k)%7),base=['#53676a','#71697c','#5c7280','#685d75'][(i/2+3*k)%4];
-        for(let j=0;j<rim.length;j++)tri(m,rim[j],ridge,rim[(j+1)%rim.length],base,.025,[0,0,0]);
-        for(const t of [.26,.48,.7]){
-          const stem=at(t,.3,18),joint=at(t+.07,.51,25),end=at(t+.14,.79,14);
-          tube(m,stem,joint,4.3,3.2,'#657783',9);tube(m,joint,end,3.2,1.2,'#889797',8);
-          if((i+k)%3===0)tube(m,add(joint,[0,3,0]),add(end,[0,1.4,0]),1.5,.7,'#95d9bd',7,.53);
+        const base=tones[Math.floor(random()*tones.length)],rise=18+12*random();
+        const curl=random()*.2-.1,lean=random()*.14-.07,hue=.88+.19*random();
+        const bed=Array.from({length:3},(_,n)=>[k,k+1].map(j=>({p:pos(i+n,j),n:normal(i+n,j)})));
+        function vertex(x,y){
+          const t=x/cols,v=y/rows;
+          const width=.92-.42*Math.pow(2*v-1,4)-.16*v*v;
+          const u=2*Math.max(.015,Math.min(.985,.5+(t-.5)*width+lean*(v-.5)+curl*Math.sin(v*Math.PI)*.42));
+          const bar=Math.min(1,Math.floor(u)),f=u-bar;
+          const w=.022+.952*v,blends=[(1-f)*(1-w),f*(1-w),(1-f)*w,f*w];
+          const corners=[bed[bar][0],bed[bar+1][0],bed[bar][1],bed[bar+1][1]];
+          const mix=key=>corners.reduce((a,q,j)=>add(a,scale(q[key],blends[j])),[0,0,0]);
+          const edge=Math.sin(t*Math.PI)*Math.sin(w*Math.PI);
+          const rib=Math.exp(-120*(t-.5)**2);
+          const contour=rise*Math.pow(edge,.68)+rib*edge*6+1.7*Math.sin(v*19+t*5)*edge;
+          const axis=unit(mix('n'));
+          return {p:add(mix('p'),scale(axis,2.5+contour)),axis};
+        }
+        const grid=Array.from({length:rows+1},(_,y)=>Array.from({length:cols+1},(_,x)=>vertex(x,y)));
+        for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){
+          const tangent=sub(grid[y][Math.min(cols,x+1)].p,grid[y][Math.max(0,x-1)].p);
+          const length=sub(grid[Math.min(rows,y+1)][x].p,grid[Math.max(0,y-1)][x].p);
+          grid[y][x].n=unit(cross(length,tangent));
+        }
+        function skin(a,b,c,tone,glow){
+          for(const v of [a,b,c]){
+            m.p.push(...v.p);m.n.push(...v.n);m.c.push(...tone);m.e.push(glow);
+          }
+        }
+        function lip(a,b){
+          const under=v=>sub(v.p,scale(v.axis,7));
+          quad(m,a.p,b.p,under(b),under(a),'#373343',.012);
+        }
+        for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+          const a=grid[y][x],b=grid[y+1][x],c=grid[y+1][x+1],d=grid[y][x+1];
+          const rim=x===0||x===cols-1||y===0||y===rows-1;
+          const sheen=rim?.76:y===2||y===7?.92:1;
+          const tone=shade(base,hue*sheen*(x===4||x===5?1.16:1));
+          skin(a,b,c,tone,.024);skin(a,c,d,tone,.024);
+          if(!x)lip(a,b);if(!y)lip(d,a);
+          if(x===cols-1)lip(c,d);if(y===rows-1)lip(b,c);
+        }
+        // Short luminous channels follow the keel and split at the tip.
+        const length=6+Math.floor(random()*4);
+        for(const x of [3,5,7]){
+          const vein=x===5&&random()>.25;
+          for(let y=1;y<length;y++){
+            const a=grid[y][x],b=grid[y+1][x];
+            const edge=(v,n)=>add(v.p,add(scale(v.n,.6),scale(unit(sub(grid[n][x+1].p,v.p)),x===5?2.6:1.5)));
+            quad(m,add(a.p,scale(a.n,.6)),add(b.p,scale(b.n,.6)),edge(b,y+1),edge(a,y),
+              vein?'#91e6dc':'#afa2bf',vein?.58:.11);
+          }
         }
       }
       // Each generator has its own forked feed from the shell and a seat

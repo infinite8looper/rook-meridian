@@ -49,3 +49,20 @@ test('an old pilot inside retains the former room and a surveyed Go To can pass 
  for(let batch=0;batch<5&&run('inLairCore()');batch++)run('advanceHaul()');
  assert.ok(run('p.cellCustody==="Rook"&&!inLairCore()&&Number.isFinite(closestJaw)&&closestJaw>40'));
 });
+
+test('the surveyed shell has rounded overlapping plates, continuous normals and a clear throat',()=>{
+ const {run}=game({startFree:false});
+ run(`const plateModel=Landmarks.choirLair(true);
+ let surfaceCount=0,minRadius=Infinity,maxEdge=0,worstNormal=0;
+ for(let i=0;i<plateModel.e.length;i++){
+  if(plateModel.e[i]!==.024)continue;
+  const a=plateModel.p.slice(i*3,i*3+3),b=plateModel.p.slice((i+1)*3,(i+2)*3);
+  minRadius=Math.min(minRadius,Math.hypot(a[0],a[2]));
+  if(i%3!==2)maxEdge=Math.max(maxEdge,dist(a,b));
+  worstNormal=Math.max(worstNormal,Math.abs(1-V.len(plateModel.n.slice(i*3,i*3+3))));
+  surfaceCount++;
+ }`);
+ assert.ok(run('surfaceCount>100000&&worstNormal<1e-5&&maxEdge<85&&minRadius>140'));
+ assert.ok(run('plateModel.p.length===plateModel.n.length&&plateModel.p.length===plateModel.c.length&&plateModel.e.length*3===plateModel.p.length'));
+ assert.ok(run('plateModel.p.every(Number.isFinite)&&plateModel.n.every(Number.isFinite)&&plateModel.e.some(v=>v===.58)'));
+});

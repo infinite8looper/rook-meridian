@@ -25,11 +25,15 @@ const plasmaRockBounds={
  chip:[[-1.193,-.434,-1.390],[1.280,.361,1.480]]
 };
 const plasmaRockMeshes=new Map();
+// Slate, iron oxide, serpentine, weathered chalk and violet schist. Pigment
+// follows the strata in object space, so turning a stone turns its seams too.
+const plasmaMinerals=[[.55,.62,.69],[.77,.51,.34],[.38,.66,.56],[.76,.73,.59],[.58,.46,.63]];
 function plasmaRockSurface(size,variant,coarse=false){
  const key=size+'/'+variant+'/'+Number(coarse);
  if(plasmaRockMeshes.has(key))return plasmaRockMeshes.get(key);
  const [lo,hi]=plasmaRockBounds[size],limit=Math.hypot(...lo.map((n,i)=>Math.max(Math.abs(n),hi[i]))),
   seed=hash('plasma fossil/'+size+'/'+variant),phase=(seed%6283)*.001,columns=coarse?24:48,bands=coarse?12:24;
+ const stone=plasmaMinerals[(seed>>>8)%plasmaMinerals.length],grain=3+(seed>>>12)%7;
  // A split rim and uneven upper and lower strata give the slabs a direction.
  // Radial pleats run out from displaced nodules, with olive mineral films in the folds.
  function sample(a,b){
@@ -39,8 +43,10 @@ function plasmaRockSurface(size,variant,coarse=false){
   const ribs=(.5+.5*Math.cos(16*Math.atan2(v,u)+6*ring+phase))**3;
   const crease=Math.exp(-9*(ring-.48)**2)*ribs;
   const shift=.12*Math.sin(3*x+phase)*Math.cos(z*2-.3)+.09*z;
+  const layer=(x*Math.cos(phase)+z*Math.sin(phase)+.57*sb)*grain+.72*Math.sin(z*6+phase);
+  const band=Math.pow(.5+.5*Math.cos(layer*2),5);
   return {point:[x*edge+.10*z*z,sb*(.80+.23*crease+.12*Math.sin(2.7*x+phase))+shift,z*edge],
-   shade:.58+.27*crease+.09*Math.sin(9*x+4*z+phase)*Math.cos(6*z-2*x)};
+   shade:.65+.18*crease+.08*Math.sin(9*x+4*z+phase)*Math.cos(6*z-2*x)+.12*Math.cos(layer),band};
  }
  const rows=Array.from({length:bands+1},(_,j)=>Array.from({length:columns},(_,i)=>sample(2*Math.PI*i/columns,Math.PI*(j/bands-.5))));
  const mins=[Infinity,Infinity,Infinity],maxs=mins.map(()=>-Infinity);
@@ -55,7 +61,7 @@ function plasmaRockSurface(size,variant,coarse=false){
   v.point=v.point.map((n,k)=>lo[k]/limit+(n-mins[k])*stretch[k]);
  }
  const vertex=v=>{mesh.p.push(...v.point);mesh.n.push(...v.normal);
-  mesh.c.push(.53*v.shade,.65*v.shade,.37*v.shade);mesh.e.push(0)};
+  mesh.c.push(stone[0]*v.shade+.14*v.band,stone[1]*v.shade+.15*v.band,stone[2]*v.shade+.14*v.band);mesh.e.push(0)};
  for(let j=0;j<bands;j++)for(let i=0;i<columns;i++){
   const next=(i+1)%columns,a=rows[j][i],b=rows[j+1][i],c=rows[j+1][next],d=rows[j][next];
   if(j<bands-1){vertex(a);vertex(b);vertex(c)}
