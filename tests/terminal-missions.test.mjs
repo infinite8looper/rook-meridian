@@ -390,3 +390,46 @@ for(const warn of [true,false])test('Pale Reach patrol '+(warn?'warns the ferry 
  run("p.port='Willard Research Station'");
  assert.ok(run("patrolMail().includes('Morning Rounds')&&!terminalJobs().some(j=>j.patrolCall?.ward)"));
 });
+
+test('the Greyhaven board gives different crews their own clearances and measures from the landing ring',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ let offers;
+ for(let n=0;n<100;n++){
+  p.dispatchVisit=n;offers=terminalJobs();
+  if(offers.filter(j=>j.patrolCall).length>=5)break;
+ }
+ const calls=offers.filter(j=>j.patrolCall).map(j=>j.patrolCall.ship);
+ const berth=contactFix(laneRoutePort('Leeds'));`);
+ assert.ok(run("calls.length>=5&&new Set(calls).size===calls.length"));
+ assert.ok(run("offers.filter(j=>j.patrolFix).every(j=>j.patrolFix.km===(dist(berth,bountyLayout(j)[0])/1000).toFixed(1))"));
+});
+
+for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the forwarding list':'lose the archive')+' and settle only once',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.tobinGift=true;
+ findPosting(j=>j.terminalType==='installation'&&j.system==='Leeds');
+ const original=terminalJobs(),before=p.credits;
+ p.noonCopy={post:'deep',stamp:'12:00:21'};
+ const offers=terminalJobs(),i=offers.findIndex(j=>j.patrolCall?.mail),job=offers[i];
+ const plan=j=>[j.key,j.reward,j.terminalZone,j.steps];
+ const note=()=>reportNote({id:'beckford'});
+ const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead);
+ const resume=()=>{save();doAction('slot:classic')};`);
+ assert.ok(run("offers.filter(j=>j.patrolCall?.mail).length===1&&job.patrolFix&&job.title==='Dead letters'"));
+ assert.ok(run("JSON.stringify(original.map(plan))===JSON.stringify(offers.map(plan))"));
+ run(`signPosting({i,job});flight.pos=obj().pos.slice();updateBounty(.02);
+ const readAt=d=>{flight.pos=V.add(platform().pos,[0,0,d]);focusId=platform().id;scanTarget()};
+ readAt(2600);`);
+ assert.ok(run("!p.mission.bounty.warned&&bountyOrders()[1].includes('Scan the platform')"));
+ if(read)run('readAt(1200);readAt(1200)');
+ run("resume()");
+ assert.equal(run("!!p.mission.bounty.warned"),read);
+ assert.ok(run("!p.noonCopy.mail&&p.credits===before"));
+ run("destroyShip(platform(),false);updateRadio(5.01);resume();updateRadio(6)");
+ assert.ok(run("!p.mission&&p.credits===before+job.reward&&note().includes('forty cups')&&note().includes(p.noonCopy.mail.line)"));
+ assert.equal(run('p.noonCopy.mail.early'),read);
+ assert.equal(run("p.log.filter(x=>x.includes('forwarding list to Els')).length"),read?1:0);
+ run("p.port='Leeds'");
+ assert.ok(run("patrolMail().includes('Dead letters')&&!terminalJobs().some(j=>j.patrolCall?.mail)"));
+});

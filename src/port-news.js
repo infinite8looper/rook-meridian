@@ -59,10 +59,13 @@ function reportNote(report){
   if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
   if(report.id==='beckford-enquiry')return lanternInquiryNote()+(p.beckfordLedger&&!p.lanternInquiry.ledger?' I found the log after we sent this.':'');
   if(report.id==='beckford'&&p.tobinGift){
-    if(p.noonCopy)return 'I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
-    if(p.lanternInquiry?.delivered)return 'Tobin took my slip to Els Venn. Her answer came folded in a weather sheet. “I kept every one. If you want his handwriting, take this one.” '+(p.beckfordLedger?'Same hand as the station log.':'Van Esch signed just below the pressure reading.');
-    if(p.beckfordLedger)return 'The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
-    return p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
+    let note;
+    if(p.lanternInquiry?.delivered)note='Tobin took my slip to Els Venn. Her answer came folded in a weather sheet. “I kept every one. If you want his handwriting, take this one.” '+(p.beckfordLedger?'Same hand as the station log.':'Van Esch signed just below the pressure reading.');
+    else if(p.beckfordLedger)note='The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
+    else note=p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
+    if(p.noonCopy)note+=' I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
+    if(p.noonCopy?.mail)note+=' '+p.noonCopy.mail.line;
+    return note;
   }
   if(report.id==='hearth-warrant'&&p.havenStone)return 'His name was Kez Marr. You have the delivery he brought off the station.';
   if(report.id==='lonner'){

@@ -12,6 +12,7 @@ for(const route of ['carry','wire','skip'])test('the last noon sheet after '+rou
  if('${route}'==='carry')p.lanternInquiry={route:'carry',delivered:true};
  if('${route}'==='wire')p.lanternInquiry={route:'wire',relay:'hoist',crews:3};
  stationPage('dispatch');
+ const note=()=>reportNote(availablePortReports().find(r=>r.id==='beckford')),original=note();
  const job=jobs()[0],resume=()=>{save();startPilot('classic')};
  const sample=key=>{const e=world.find(x=>x.surveySite===key);flight.pos=e.pos.slice();focusId=e.id;scanTarget();updateFieldSurvey(5)};
  const choose=k=>doAction('surveyhandoff:'+k);`);
@@ -33,5 +34,5 @@ for(const route of ['carry','wire','skip'])test('the last noon sheet after '+rou
  assert.match(run('surveyDeskBody()'),/forty cups/);
  run("choose('deliver');choose('deliver');resume()");
  assert.ok(run("!p.mission&&p.noonCopy.post===right&&p.credits===before+4800&&p.contracts===1&&!jobs().some(j=>j.noonCopies)"));
- assert.match(run("reportNote(availablePortReports().find(r=>r.id==='beckford'))"),/forty cups/);
+ assert.ok(run("note().startsWith(original)&&note().includes('forty cups')"));
 });

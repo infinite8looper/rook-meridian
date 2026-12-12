@@ -311,6 +311,10 @@ async function fight(ctx, s, hostiles) {
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
+  if(ctx.opt['dead-letters']&&focus?.mission&&focus.d<1970&&/Scan the platform/i.test(s.dom.objective)&&every(st,'mailScan',1200)){
+    await input.tap('KeyO','transmit the forwarding list');
+    ledger.event(s,'scan','forwarding list from '+focus.name);
+  }
   if(ctx.opt['pale-patrol']&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
     await input.tap('KeyO','read the disputed clearance on '+focus.name);
     ledger.event(s,'scan','clearance on '+focus.name);
@@ -539,6 +543,14 @@ async function deskControl(ctx,s,action,task){
   if(!target||target.disabled)throw Error('No available '+task+' control '+action);
   if(!target.hit){
     const panel=s.panel;
+    if(action.startsWith('readposting:')&&s.postings){
+      const list=s.postings;
+      if(Math.abs(list.y-panel.y)<panel.h*.45){
+        await input.move(list.x,list.y);
+        await input.wheel(target.y-list.y);
+        await sleep(350);return;
+      }
+    }
     // The item preview captures wheel events for zoom. Scroll from the
     // lower margin beside the price and quantity controls.
     await input.move(panel.x,panel.y+panel.h*.42);
@@ -598,6 +610,16 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['dead-letters']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'letters');
+    if(s.m)return press('launch');
+    if(s.p.bats<5)return press(s.buttons.some(b=>b.action==='supply:bats')?'supply:bats':'service');
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    const notice=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes('Dead letters'));
+    if(!notice)throw Error('No sorting office on this visit');
+    if(notice.pressed!=='true')return press(notice.action);
+    return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
+  }
   if(opt['noon-copy']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'noon');
     if(s.m&&s.m.kind!=='dock')return press('launch');

@@ -267,7 +267,8 @@ function updateBounty(dt){
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
  const call=p.mission.def.patrolCall;
- if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
+ if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
+ else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
  else say(bountyRadio.painted,'Lane control',2);
  if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
  else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
@@ -312,6 +313,7 @@ function bountyOrders(){
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
  const call=p.mission.def.patrolCall;
+ if(call?.mail)return [st.text,s.warned?'Els has the forwarding list':'Scan the platform for Els before it goes down'];
  const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
   s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;
  return ['Clear the marked flight · '+remaining+' remaining',hint];
@@ -320,21 +322,32 @@ function bountyOrders(){
 // The dispatcher's fix and the marker in space must agree. Supplement the
 // posted job without consuming any of the vendor's formation rolls.
 function briefLocalPatrol(job,index,seed){
- if(job.terminalType!=='ships'||job.system!==p.system)return;
+ if(!['ships','installation'].includes(job.terminalType)||job.system!==p.system)return;
  const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
  if(!home||!site)return;
  const km=(dist(contactFix(home),site)/1000).toFixed(1);
  const marks=world.filter(q=>!q.dead&&['lane','gate','station','planet'].includes(q.kind));
- const near=marks.reduce((a,b)=>dist(site,a.pos)<=dist(site,b.pos)?a:b,home);
- job.patrolFix={km,mark:near.name,offset:(dist(site,near.pos)/1000).toFixed(1)};
+ const rangeTo=q=>dist(site,contactFix(q));
+ const near=marks.reduce((a,b)=>rangeTo(a)<=rangeTo(b)?a:b,home);
+ job.patrolFix={km,mark:near.name,offset:(rangeTo(near)/1000).toFixed(1)};
  const st=job.steps[0];
+ if(job.terminalType==='installation'){
+  job.title='Platform near '+near.name;
+  job.brief+=' '+(st.terminalSupport?'A relief wing will join you.':'You’ll be flying alone.');
+  return;
+ }
  if(!st.reserve||st.wing<2||st.terminalSupport)return;
  const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
  const routes=[
   ['First Chair','The school ferry has a clearance for a closed lane. Twelve children are already strapped in.','The class made the crossing. Their teacher sent me a drawing of my ship with twelve pilots in it.','The ferry turned back. The class spent the night in the ticket hall.'],
   ['Salt Glass','The cold store sent two different berths to the ice boat. Her pumps have six hours left.','The ice boat unloaded with frost on the hatches. The fish market opens at dawn.','The ice boat missed the auction. The crew spent the night salting the catch.'],
   ['Red Pencil','The relief shift has orders to board at a relay with no platform. The night crew is still on the line.','The relief shift caught the last launch. The foreman crossed out a whole page of overtime.','The launch turned back. The night crew worked through breakfast.'],
-  ['Three Bells','A pilot boat has a false call from a stranded liner. Its real passengers are waiting on the outer buoy.','The pilot collected the waiting crew. The last passenger rang the ship’s bell all the way in.','The pilot returned empty. The crew drew lots for the two bunks on the buoy.']
+  ['Three Bells','A pilot boat has a false call from a stranded liner. Its real passengers are waiting on the outer buoy.','The pilot collected the waiting crew. The last passenger rang the ship’s bell all the way in.','The pilot returned empty. The crew drew lots for the two bunks on the buoy.'],
+  ['The Understudy','Someone booked the theatre barge into a breakers’ yard. Her matinee starts in two hours.','They got the stage up in time. The carpenter played the king in his work boots.','The barge had to turn back. The company played the first act over the ship radio.'],
+  ['Night Jar','A dairy tender has been sent to the wrong lock. The nursery kitchen has one bottle left.','Cook heard the tender coming in. She had the water hot before they tied up.','The tender went home. Cook borrowed three tins from the long-haul crews.'],
+  ['Loft Six','A racing club has clearance to open its bird loft in a freight lane. The release is meant to be inside the dome.','The club found the dome. All but one pigeon beat the ferry home.','The loft stayed shut. The skipper says he won’t carry birds again.'],
+  ['Linotype','A stop order has reached the newspaper boat. A hundred bundles are still warm from the press.','The morning edition made the first shift. Our correction ran above the fold.','The first shift got yesterday’s paper. The editor took the lot back for pulp.'],
+  ['Thin Blue','A glassworks tug has a tow order for an occupied cabin. The demolition crew is already waiting.','The tug pulled the empty cabin. The family next door watched from their kitchen.','The tow was called off. The crew spent the night chalking numbers on the doors.']
  ];
  const [ship,brief,early,late]=ward?
   ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
@@ -344,9 +357,32 @@ function briefLocalPatrol(job,index,seed){
  job.brief=brief+' Clear the marked flight. Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
 }
 
+// One old sorting office per board. Keep the vendor's draw, support and
+// price intact. Signing snapshots the errand even after the board refreshes.
+function briefDeadLetters(jobs){
+ if(p.system!=='Leeds'||p.port!=='Leeds'||!p.noonCopy||p.noonCopy.mail)return;
+ const local=jobs.filter(j=>j.terminalType==='installation'&&j.patrolFix);
+ const job=local.sort((a,b)=>b.reward-a.reward)[0];
+ if(!job)return;
+ job.title='Dead letters';
+ job.brief='Els Linn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
+ job.patrolCall={ship:'Dead letters',mail:true,
+  early:'Els called. “I found a forwarding address for the boy who swept the lab. His mum’s been sending him a birthday card every year. There are four here.”',
+  late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
+}
+
 function interceptPatrolCall(e){
  const m=p.mission,s=m?.bounty,call=m?.def?.patrolCall,st=step();
  if(!call||!s?.active||st?.kind!=='bounty'||e.bountyLeg!==st.leg||e.bountySlot>=st.wing)return false;
+ if(call.mail){
+  if(!e.structure||e.bountySlot!==0)return false;
+  e.scanReport.activity='Beckford · Forwarding list';
+  if(s.warned)return false;
+  s.warned=true;
+  log('Dead letters · Sent the sorting office’s forwarding list to Els.');
+  notify('Forwarding list sent · Els Linn acknowledged',5000);
+  save();return true;
+ }
  if(s.relief&&!s.warned)return false;
  e.scanReport.activity='False clearance · '+call.ship;
  if(s.warned)return false;
@@ -362,6 +398,7 @@ function settlePatrolCall(m){
  const receipt={ship:call.ship,line:early?call.early:call.late,early,port:m.def.issuer,system:m.def.origin};
  p.lastPatrolCall=receipt;
  if(call.ward&&p.paleWatch)p.paleWatch.ferry=receipt;
+ if(call.mail&&p.noonCopy)p.noonCopy.mail=receipt;
  log(call.ship+' · '+receipt.line);
 }
 function patrolMail(){

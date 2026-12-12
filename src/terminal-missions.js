@@ -256,6 +256,7 @@ function terminalJobs(){
   briefLocalPatrol(job,calls,plans[0].key);
   if(job.patrolCall)calls++;
  }
+ briefDeadLetters(jobs);
  return jobs;
 }
 
