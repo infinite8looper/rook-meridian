@@ -1336,6 +1336,10 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['after-watch']&&s.mode==='station'&&s.p.reunion?.line){
+    const action=s.dom.tab!=='evac'?'dock:evac':s.p.reunion.line==='terms'?'evac:'+opt['after-watch']:'evac:next';
+    return deskControl(ctx,s,action,'After the watch');
+  }
   if(opt['four-flights']&&s.mode==='station'&&s.p.flightDeck){
     if(s.dom.tab==='evac'&&s.p.flightDeck.line==='alpha'&&(st.boardTurns||0)<2){
       const label=st.boardTurns?'Launch order':'Deck count';

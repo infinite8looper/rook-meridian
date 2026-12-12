@@ -918,3 +918,12 @@ test('the city pilot keeps moving while Kade reads the perimeter and releases th
  s.p.city.opened=true;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['Escape','KeyS+KeyD+KeyI','KeyS+KeyA+KeyK','']);
 });
+
+for(const reply of ['keep','later'])test('Hearth pilot answers Orrel only at the offer · '+reply,async()=>{
+ const {ctx,actions}=controls('after-watch');ctx.opt['after-watch']=reply;ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Arrivals',tab:'concourse'},p:{reunion:{line:'terms'}},
+  buttons:['dock:evac','evac:next','evac:keep','evac:later'].map(action=>({action,hit:true,label:action}))};
+ const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
+ await press();s.dom.tab='evac';await press();s.p.reunion.line=reply;await press();
+ assert.deepEqual(actions,['dock:evac','evac:'+reply,'evac:next']);
+});

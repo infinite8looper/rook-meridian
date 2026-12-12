@@ -1454,6 +1454,7 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 13 | `gate-ready.json` or `sortie-approach.json` | `--home-gate` | Join Orrel en route to the gate. Follow the marked objective when the patrol appears. Cross as soon as the gate opens and check for `outside-sphere.json`. |
 | 13 | `outside-sphere.json`, `wall-moon.json` or `wall-feed-2.json` | `--outer-wall` | Allow ten minutes. Fly by hand after Orrel’s course call. Check the reserve pair at the moon, listen for the lost ships and watch the wing form up after the last feed. Request the airlock as the field drains. |
 | 13 | `inside-sphere.json`, `city-near.json` or `city-supply-0.json` | `--choir-city` | Allow twelve minutes. Follow the bearing, stay mobile as the flight splits and wait for Kade to mark the supplies. Use the two nearest marked crystals and let the transfer film finish. Inspect the saved bulletin on Hearth. |
+| 13 | `hearth-return.json` or `bar-terms.json` | `--after-watch keep` or `--after-watch later` | Listen to the bulletin and Ward’s count. Take Orrel’s number or leave it with the barman. Reload `after-watch-keep.json` or `after-watch-later.json` to check the watch record, choice, pardon and payment in the completed campaign slot. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
 
