@@ -825,7 +825,13 @@ function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
   const half=Math.min(135,text.length*3.7+3);
   return flightCaptionSlot(visible,occupied,clamp(x,half+6,w-half-6),cy,half,side);
  };
- const name=place(caption,y-26,-1),distance=place(range,y+32,1);
+ let name=place(caption,y-26,-1),distance=place(range,y+32,1);
+ if(w<h&&visible&&!distance){
+  // Stack the exit and its distance on clear glass above the dials.
+  // Keep the numbered diamond on the actual bearing.
+  name??=place(caption,y-86,-1);
+  if(name)distance=place(range,name.y-18,-1);
+ }
  if(name){g.fillText(caption,name.x,name.y,270);printed?.add(guide.entity.id)}
  if(distance)g.fillText(range,distance.x,distance.y,270);
  g.restore();

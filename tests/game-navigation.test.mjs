@@ -173,6 +173,26 @@ test('the cockpit marks the exit with the boarded direction and avoids an occupi
  assert.ok(run("projected===b.pos&&guide.entry===a&&printed.has(b.id)"));
  assert.ok(run("text.length===3&&text[1].name===a.name&&text[1].y<=259&&text[2].name.startsWith('Lane exit')"));
 });
+test('portrait lane captions clear the live fighter dials without moving the exit diamond',()=>{
+ const run=game();
+ run(localCourseFixture+`a.name='Meridian jump gate → Copper Junction · 1';plotLocalCourse(port);transitStart(a);
+ const guide=localCourseGuides()[0],text=[];
+ const drawing={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},
+  fillText:(name,x,y)=>text.push({name,x,y})};
+ renderer={cam:{eye:flight.pos},project:()=>({x:.5,y:.5,z:700})};
+ const fit=cockpitFit(U.ships.find(s=>s.name==='Breakwater'));
+ const im={};windshieldMasks.set(im,new Uint16Array(161*91));
+ for(const roll of [-.023,0,.023]){
+  const frame={im,fit,roll,width:1100,height:848,left:-550,top:-424};
+  const clear=windshieldBox(390,844,frame);
+  if(clear(195,396,135,9))throw Error('Caption falls across a dial');
+  drawCourseGuide(390,844,drawing,guide,[],clear,new Set());
+ }`);
+ assert.equal(run('text.length'),9);
+ for(let i=0;i<9;i+=3){
+  assert.ok(run(`text[${i}].y===422&&text[${i+1}].y<375&&text[${i+2}].y<text[${i+1}].y`));
+ }
+});
 test('course guides discard a missing final destination and contain no stale replan nodes',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);damageLane(a,999);updateFlight(.01)`);assert.equal(run('localCourseGuides().some(g=>g.entity.id===a.id||g.entity.id===b.id)'),false);run('port.dead=true');assert.equal(run('localCourseGuides().length'),0);
 });

@@ -288,9 +288,13 @@ function paintSillFrame(g,fit,width,height){
 }
 // Recess the edge of each photographic insert in the casting. Leave the
 // switches themselves clear, including the topmost position of each handle.
-function finishSill(g,fit,width,height){
+function sillInserts(fit,width,height){
  const seats=sillSeats(fit.frame,width,height);
  if(fit.frame==='fighter')for(let i=0;i<2;i++)seats.push(fighterRotorBox(i,'portrait',width,height));
+ return seats;
+}
+function finishSill(g,fit,width,height){
+ const seats=sillInserts(fit,width,height);
  const sx=700/width,sy=394/height;
  g.save();g.scale(1/700,1/394);
  for(const [x,y,w,h] of seats){
@@ -789,11 +793,17 @@ function windshieldBox(w,h,frame){
   windshieldMasks.set(im,mask);
  }
  const cos=Math.cos(roll),sin=Math.sin(roll);
+ // The four portrait brackets are painted after the canopy texture. Test
+ // their castings in the same coordinates as the rotated glass mask.
+ const sill=w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height).map(([x,y,span])=>[
+  x*cols/700-6*cols/width,(x+span)*cols/700+6*cols/width,y*rows/394-7*rows/height
+ ]):null;
  return (x,y,half,tall)=>{
   if(x-half<2||x+half>w-2||y-tall<2||y+tall>h-2)return false;
   const u=((x-w/2)*cos+(y-h/2)*sin-left)*cols/width;
   const v=(-(x-w/2)*sin+(y-h/2)*cos-top)*rows/height;
   const dx=(Math.abs(cos)*half+Math.abs(sin)*tall)*cols/width,dy=(Math.abs(sin)*half+Math.abs(cos)*tall)*rows/height;
+  if(sill)for(const [lo,hi,lip] of sill)if(v+dy>=lip&&u+dx>=lo&&u-dx<=hi)return false;
   const x0=clamp(Math.floor(u-dx),0,cols),x1=clamp(Math.ceil(u+dx),0,cols);
   const y0=clamp(Math.floor(v-dy),0,rows)*stride,y1=clamp(Math.ceil(v+dy),0,rows)*stride;
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
