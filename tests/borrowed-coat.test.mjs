@@ -43,6 +43,46 @@ for(const source of ['San Orel','Bar broker']){
   assert.equal(next("introductionReceipt(runners).source"),source);
  });
 }
+test('the badge is discovered on acceptance and the notebook preserves its original berth and measured dose',()=>{
+ const storage=new Map(),r=room(storage);
+ const lookup=`const badgeKey=JSON.stringify(['artifact','veil-badge']),entry=()=>p.notebook[badgeKey];`;
+ r(lookup+"find('san');notebookReconcile()");
+ assert.equal(r("entry()"),undefined);
+ r("coat('outside');const clean=notebookModel(entry());");
+ assert.equal(r("clean.key"),'veil-badge-true-0');
+ r("act('log');coat('inspect')");
+ assert.ok(r("page==='notebook'&&notebookChoice===badgeKey&&ui.innerHTML.includes('Two bites')"));
+ r("act('back')");
+ assert.ok(r("page==='log'&&ui.innerHTML.includes('coat:inspect')"));
+ r("act('back')");
+ assert.ok(r("notebookNote(entry()).includes('Two bites')&&notebookNote(entry()).includes('ten seconds')"));
+ r("begin();sample(vein(),90);stop('cedar');find('jen');coat('check-outside');delete p.notebook[badgeKey];save()");
+ const next=room(storage,true);
+ next(lookup+"notebookReconcile();const filed=notebookModel(entry());notebookReconcile()");
+ assert.equal(next("filed.key"),'veil-badge-true-7');
+ assert.ok(next("entry().system==='Galileo'&&notebookNote(entry()).includes('cleared')&&coatStrip(coatState()).includes('Outer gauge')"));
+ assert.ok(next("Object.values(p.notebook).filter(e=>e.id==='veil-badge').length===1&&coatState().loss===coatState().rail"));
+});
+
+test('the single cabin pin and two rail pins leave actual clear bores through both faces of the badge',()=>{
+ const r=room();
+ r(`function clearTab(m,x,y){
+  for(let i=0;i<m.p.length;i+=9){
+   const [a,b,,c,d,,e,f]=m.p.slice(i,i+9);
+   const edge=(u,v,s,t)=>(s-u)*(y-v)-(t-v)*(x-u);
+   if(Math.abs((c-a)*(f-b)-(d-b)*(e-a))<1e-9)continue;
+   const signs=[edge(a,b,c,d),edge(c,d,e,f),edge(e,f,a,b)];
+   if(Math.min(...signs)>=0||Math.max(...signs)<=0)return false;
+  }
+  return true;
+ }
+ const inside=Landmarks.passageBadge(false,0),outside=Landmarks.passageBadge(true,7);`);
+ assert.ok(r("inside.p.every(Number.isFinite)&&outside.n.every(Number.isFinite)&&outside.e.length*3===outside.p.length"));
+ assert.ok(r("clearTab(inside,-1.85,0)&&!clearTab(outside,-1.85,0)"));
+ assert.ok(r("[-.31,.31].every(y=>clearTab(outside,-1.85,y)&&!clearTab(inside,-1.85,y))"));
+ assert.ok(r("Landmarks.passageBadge(true,7)===outside&&Landmarks.passageBadge(true,0).c.some((v,i)=>outside.c[i]!==v)"));
+});
+
 test('only the visible exchange replays after a payment or a resumed strip comparison',()=>{
  const storage=new Map(),r=room(storage);
  const monitor=`const voices=[];

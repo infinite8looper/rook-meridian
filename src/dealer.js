@@ -270,7 +270,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   const finish=type==='ship'&&i===p.ship&&mesh.wearFaces?pilotHullFinish():null;
   counter.view={mesh,key:'catalog-'+type+'-'+i,el,mode:finish?{mode:0,hullFinish:finish}:0};
  }
- if(counter.view.inspectionParts||['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
+ if(counter.view.fitOrbit||counter.view.inspectionParts||['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
   // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();

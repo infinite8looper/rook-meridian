@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The badge in the notebook
+
+**Start here.** Continue the original Rook campaign and flight work across compactions. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Benchmark narrative flow, cohesion, detail and feel. Keep the later Galaxy on Fire ideas for issue #1. Senet at the service door remains the only human study pending visual sign-off. Keep private pilots out of public builds.
+
+**Notebook.** On this Mac choose the highlighted pilot at http://127.0.0.1:8942/review-starts.html?start=reader and click Inspect badge. Turn it over, read San’s spring, press Back and compare the strip with Jen. Repeat with ?start=inside or ?start=rail. Rook keeps the actual measurements after the reading. The punched tab carries one hole for the inside clip and two for the outer rail. The tint is quantized to nine cached models per clip. Older saves reconcile on load. See /review/dec12-after-watch/review.html#compare-84 through 88. Watch585–589 ran in the dosimeter build using both crossings, phone, desktop and Canvas. The badge initially clipped on portrait, corrected with the fitted orbit. Watch595 opened all 17 starts in isolation. 226 focused tests passed and the nine badge tests passed again with an added Log → Inspect → Back check.
+
+**Next.** Sable’s cockpit stayed in one view but the sky darkened sharply on leaving the clear pocket. Verify the new sightline treatment against the same run, including portrait and Canvas. For the other signed-slip history 576 reached the warning, lost The Understudy after six kills and drew no pay. 590 also lost on retry. 599 is testing a change only to how the browser pilot flies. Resume from the unmodified patrol-warned export if needed. Keep the copy and original routes separate as below.
+
 ## December 12 · A float on the line
 
 **Start here.** Read the three entries below, PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Continue the original Rook Meridian campaign and living world across compactions. Use the reference games as benchmarks for the experience. Keep the later expansion in issue #1. Senet remains the sole human animation study pending Jeremy’s approval. Keep unrelated edits separate as noted below. Build outside dist and keep the local review server running.

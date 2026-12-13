@@ -243,6 +243,7 @@ function recordMarketReport(id,port){
 }
 function notebookReconcile(){
  recordPilotInventory();
+ fileCoatBadge();
  // Previous editions filed every purchased directory under Stations. Keep
  // the pilot's own surface survey, including its texture and landing record.
  for(const [key,e] of Object.entries(p.notebook)){
@@ -270,6 +271,7 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
  if(e.id==='heron-slip'){
   const signer=!p.heronSignerKnown?'Sumi saw a triangle under the lid. I’d have missed it.':p.yardPromise==='roll'?'The apprentice from Onda’s roll left his initials.':'A woman on the scaffold signed it after she saw our lamps.';
   const back=p.heronTagRead?' 18.6 kilos at 05:48, out of A47. A whole ship full of furniture and the one thing I needed fit under a lid.':'';
@@ -566,9 +568,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='veil-badge'){Object.assign(counter,{heading:.23,tilt:.14,spin:false,zoom:1});return}
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
  if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
@@ -587,6 +590,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
  pumpArchive(e)+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
 }
@@ -594,6 +598,12 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='veil-badge'){
+  const badge=coatState(),outside=badge?.side==='outside';
+  // Bound the mesh cache. The log retains the full, unrounded dose.
+  const tint=Math.round(8*Math.min(1,(badge?.loss||0)/60));
+  return {key:'veil-badge-'+outside+'-'+tint,mesh:Landmarks.passageBadge(outside,tint),mode:35,desk:true,fitOrbit:true};
+ }
  if(e.id==='onda-pass')return {key:'onda-pass',mesh:Landmarks.nightGatePass(),mode:36,desk:true,size:1,position:[0,0,0]};
  if(e.id==='heron-slip')return {key:'heron-slip-'+p.yardPromise,mesh:Landmarks.heronSlip(p.yardPromise==='roll'),mode:36,desk:true,size:1,position:[0,0,0]};
  if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};

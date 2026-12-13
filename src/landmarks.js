@@ -3915,16 +3915,111 @@
       4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],7:[31,1,2,4,8,8,8],
       8:[14,17,17,14,17,17,14],G:[14,17,16,23,17,17,14],K:[17,18,20,24,20,18,17],
       L:[16,16,16,16,16,16,31],Q:[14,17,17,17,21,18,13],'.':[0,0,0,0,0,6,6],
-      2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0]
+      2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0],
+      V:[17,17,17,17,17,10,4],E:[31,16,16,30,16,16,31],I:[31,4,4,4,4,4,31],
+      S:[15,16,16,14,1,1,30],R:[30,17,17,30,20,18,17]
     };
-    const stamp=(word,x,y,k,c,face=1)=>{
+    const stamp=(word,x,y,k,c,face=1,z=.041)=>{
       for(const [i,ch] of [...word].entries()){
         const drift=(rand()-.5)*k*.32;
         for(const [r,bits] of glyph[ch].entries())for(let j=0;j<5;j++)
-          if(bits&(16>>j))print(x+(6*i+j)*k,y-r*k+drift,k*.99,k*1.02,shade(c,.87+.24*rand()),face,.041);
+          if(bits&(16>>j))print(x+(6*i+j)*k,y-r*k+drift,k*.99,k*1.02,shade(c,.87+.24*rand()),face,z);
       }
     };
     return {print,stamp};
+  }
+  function passageBadge(outside,tint){
+    const m=mesh(),gold='#d69a54',rim='#796042',paint='#204857',cream='#fbe1ac';
+    const rand=grow(4719),{print,stamp}=inspectionType(m,rand,cream);
+    // Stamped case, rubber gasket, two enameled face plates. Face +Z
+    // points toward the notebook camera. The sprung clip folds to -Z.
+    function shell(x,y,w,h,z0,z1,r,bevel,c){
+      const outline=(z,inset)=>{
+        const loop=[];
+        for(let i=0;i<4;i++)for(let j=0;j<=8;j++){
+          const a=(i+j/8)*Math.PI/2;
+          loop.push([x+(i===0||i===3?1:-1)*(w/2-r)+(r-inset)*Math.cos(a),
+            y+(i<2?1:-1)*(h/2-r)+(r-inset)*Math.sin(a),z]);
+        }
+        return loop;
+      };
+      const a=outline(z0,bevel),b=outline(z0+bevel,0),d=outline(z1-bevel,0),e=outline(z1,bevel);
+      join(m,a,b,shade(c,.74));join(m,b,d,c);join(m,d,e,shade(c,1.23));
+      for(const loop of [a,e])cap(m,loop,c,0,[x,y,(z0+z1)/2]);
+    }
+    shell(.27,0,3.58,2.24,-.155,.155,.26,.042,rim);
+    shell(.27,0,3.61,2.26,-.048,.05,.26,.018,dark);
+    for(const side of [-1,1]){
+      shell(.27,0,3.44,2.10,side>0?.15:-.201,side>0?.201:-.15,.22,.018,paint);
+      for(const x of [-1.23,1.77])for(const y of [-.81,.81]){
+        const pin=(a,b,r,c)=>tube(m,[x,y,side*a],[x,y,side*b],r,r,c,20);
+        pin(.2,.214,.107,dark);pin(.214,.236,.08,gold);
+        const dy=rand()*.09-.045;
+        tube(m,[x-.058,y-dy,.236*side],[x+.058,y+dy,.236*side],.012,.012,dark,6);
+      }
+      for(let i=0;i<80;i++){
+        const x=(rand()-.5)*3.03-.27*side,y=(rand()-.5)*1.93;
+        print(x,y,.01+rand()*.046,.009,rand()>.4?'#9e8962':'#0c2532',side,.203);
+      }
+    }
+    // Inspection number and machine-readable strip along the front edge.
+    const face=(x,y,w,h,c)=>print(x,y,w,h,c,1,.207);
+    face(-.27,.76,2.53,.39,dark);
+    for(let i=0;i<37;i++)face(-.39+.028*i,.76,.009+.016*rand(),.27,cream);
+    for(let i=0;i<12;i++)face(-1.48+.22*i,-.81,.132,.085,i<8?'#eed78a':'#d86039');
+    for(let i=0;i<41;i++)face(-1.47+.06*i,-.62,.013,i%5?.10:.18,cream);
+    stamp('VEIL',-1.47,.89,.038,cream,1,.213);
+    stamp('47',-1.47,.24,.071,cream,1,.214);
+    // A sample darkens in discrete bands while the pilot crosses the Veil.
+    shell(-.31,.014,1.91,.89,.2,.268,.125,.021,gold);
+    shell(-.31,.014,1.8,.79,.267,.299,.09,.012,dark);
+    const stock=shade('#f7e4ad',1-.114*tint);
+    for(let i=0;i<44;i++)print(-.522+.0387*i,.012,.039,.646,shade(stock,.89+rand()*.18),1,.302);
+    for(let i=0;i<85;i++)print(-.49+rand()*1.62,rand()*.57-.28,.006+rand()*.035,.007,shade(stock,rand()*.86),1,.304);
+    print(.316,.294,1.65,.029,'#b5ad8e',1,.306);
+    // A reference ladder survives even when the film is fully exposed.
+    print(-.29,.02,1.24,.77,dark,-1,.211);
+    for(let i=0;i<8;i++)print(-.78+i*.14,.21,.119,.23,shade('#f7e4ad',1-i*.12),-1,.218);
+    stamp('S.OREL',-.82,-.036,.031,cream,-1,.218);
+    for(let i=0;i<23;i++)print(-.92+i*.106,-.83,.027,.106,shade(gold,.66+rand()*.32),-1,.213);
+    // Closed wire spring and a fluted thumb rest on the rear face.
+    for(const y of [-.51,.51]){
+      const path=[[1.58,y,-.20],[1.58,y,-.35],[1.43,y,-.47],[-.34,y,-.36],[-.8,y,-.25],[-1.04,y,-.35]];
+      for(let i=1;i<path.length;i++)tube(m,path[i-1],path[i],.061,.061,titanium,12);
+    }
+    for(const x of [-1.04,1.58])tube(m,[x,-.51,-.35],[x,.51,-.35],.067,.067,steel,14);
+    shell(.92,0,.84,1.18,-.51,-.391,.095,.029,rim);
+    for(let i=0;i<7;i++)tube(m,[.62+i*.1,-.49,-.52],[.62+i*.1,.49,-.52],.034,.034,gold,9);
+    for(const sign of [-1,1]){
+      const hinge=sign*.51;
+      tube(m,[1.56,hinge-.1,-.35],[1.56,hinge+.1,-.35],.115,.115,gold,16);
+      box(m,[1.56,hinge,-.25],[.22,.18,.16],rim);
+      const coil=i=>[1.58+.093*Math.cos(i*TAU/10),sign*(.39-.008*i),-.35+.093*Math.sin(i*TAU/10)];
+      for(let j=0;j<28;j++)tube(m,coil(j),coil(j+1),.033,.033,shade(titanium,.86+.14*Math.cos(j)),7);
+    }
+    // Actual punched holes through the projecting ear. Partition the tab
+    // at the centre when two rail pins were used so both bores stay open.
+    const count=outside?2:1;
+    for(let k=0;k<count;k++){
+      const cy=outside?(k-.5)*.62:0,half=.62/count;
+      const loop=(z,r)=>Array.from({length:48},(_,j)=>{
+        const a=TAU*j/48,u=Math.cos(a),v=Math.sin(a);
+        const span=r||Math.min(.37/Math.abs(u),half/Math.abs(v));
+        return [-1.85+u*span,cy+v*span,z];
+      });
+      const near=loop(.056,0),far=loop(-.056,0);
+      join(m,near,far,rim);
+      for(const side of [-1,1]){
+        const lip=loop(.056*side,.213),bore=loop(.081*side,.137),edge=side>0?near:far;
+        for(let j=0;j<48;j++){
+          const n=(j+1)%48,inside=[-1.85,cy,0];
+          quad(m,lip[j],lip[n],edge[n],edge[j],gold,0,inside);
+          quad(m,bore[j],bore[n],lip[n],lip[j],cream,0,inside);
+        }
+      }
+      recess(m,loop(.081,.137),loop(-.081,.137),rim);
+    }
+    return m;
   }
   function heronSlip(roll){
     const m=mesh(),ink='#1a3344',red='#a53524',rand=grow(548);
@@ -8960,6 +9055,7 @@
   }
   globalThis.Landmarks=Object.freeze({
     payTokens:()=>cache.payTokens??=payTokens(),
+    passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),

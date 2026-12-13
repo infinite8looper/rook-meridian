@@ -20,6 +20,17 @@ function recordCoatExposure(dt,reading){
  }
 }
 function coatRate(badge,value){return (60*value/badge.seconds).toFixed(1)}
+function fileCoatBadge(){
+ if(coatState())recordObservation('artifact','veil-badge','Courier Veil passage badge','San Orel · Sable Anchor',{},'Galileo');
+}
+function coatNotes(badge){
+ const mark=badge.side==='outside'?'Two bites in the tab. I fastened it to the outer rail.':
+  'One hole in the tab. I kept it inside the shield, clear of the seal.';
+ const report=badge.done?' Jen cleared San’s relief for the early run. I kept a scan of the strip.':
+  badge.seconds<10?' I need ten seconds in the red. Nothing changes while the berth is shielding us.':
+  ' Enough for a reading. Jen Mota has the reader at Cedar Anchor in Aster.';
+ return mark+report;
+}
 function coatComparator(badge){
  const strip=(label,value)=>{
   const percent=clamp(value/badge.seconds/.6*100,0,100);
@@ -41,7 +52,8 @@ function coatLog(){
  if(!badge||badge.done)return '';
  const note=badge.seconds<10?'Record ten seconds outside berth shielding in the Courier Veil, Lens Reach.':
   'Take San’s badge to Jen Mota in the bar at Cedar Anchor, Aster. Try another shift if she’s out surveying.';
- return '<article class="card"><h3>The borrowed coat</h3>'+coatStrip(badge)+'<p>'+note+'</p></article>';
+ return '<article class="card"><h3>The borrowed coat</h3>'+coatStrip(badge)+'<p>'+note+'</p>'+
+  button('Inspect badge','coat:inspect','smallBtn')+'</article>';
 }
 const coatLines={
  san:{
@@ -91,13 +103,19 @@ function coatBody(person,spoken=[]){
  return '<h3>The borrowed coat</h3><p>'+greeting+' Jen threads your strip into the reader. '+say(coatLines.jen.reader)+'</p>'+
   coatComparator(badge)+
   (badge.missed?'<p>Jen checks the pinholes. '+say(coatLines.jen.retry)+'</p>':'')+
-  '<div class="actions">'+act('check-inside','Inner strip')+act('check-outside','Outer strip')+'</div>';
+  '<div class="actions">'+act('check-inside','Inner strip')+act('check-outside','Outer strip')+act('inspect','Inspect badge')+'</div>';
 }
 function coatAction(key){
+ if(key==='inspect'&&coatState()&&(mode==='menu'&&page==='log'||mode==='station'&&lastPortTab==='bar')){
+  notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact','veil-badge']);openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  return;
+ }
  if(mode!=='station'||lastPortTab!=='bar')return;
  const room=residentRoom(),id=residentVisit()?.selected,badge=coatState();
  if(room===tankRoom&&id==='san'&&chartedLens()&&!badge&&quietCanTalk(room.byId.get(id))&&['inside','outside'].includes(key)){
   p.coatBadge={side:key,seconds:0,loss:0,rail:0,cabin:0};
+  fileCoatBadge();
   log('The borrowed coat · Record ten seconds in the Courier Veil on the way to Jen Mota at Cedar Anchor.');
  }else if(room===spindleRoom&&id==='jen'&&quietCanTalk(room.byId.get(id))&&badge&&!badge.done&&badge.seconds>=10&&['check-inside','check-outside'].includes(key)){
   if(key==='check-'+badge.side){
