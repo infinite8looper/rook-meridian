@@ -5,7 +5,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 function arrive(){
  const {run}=game();
  run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('classic');
- Object.assign(p,{chapter:2,rank:5,credits:31500,port:'Pueblo Station',system:'Colorado',brasswaterSurvey:1,redMesaSurvey:1,
+ Object.assign(p,{chapter:2,hullRegistry:845,rank:5,credits:31500,port:'Pueblo Station',system:'Colorado',brasswaterSurvey:1,redMesaSurvey:1,
   fennClaim:{kept:true,sent:true,met:true,decision:'appeal',inquiry:{tug:'Sedge',recorder:'west'}}});
  spawnLocal();stationPage('concourse');
  const act=doAction,bar=()=>act('dock:bar'),talk=id=>act('talkresident:'+id),meal=id=>act('supper:'+id),
@@ -63,12 +63,12 @@ test('every personal line for the kitchen has an installed take, including both 
   ...Object.values(supperLines[person.id]||{})].filter(line=>VoiceBank.clips[VoiceBank.key(line,person.name)])).length`),55);
 });
 
-function offer(kind){
+function offer(kind,issuer=''){
  const run=arrive();
  run(`talk('kit');meal('start');slip('eben');
  for(const person of verdantRoom.people)p.rep[person.faction]=0;
  let seat;
- for(let i=0;i<100&&!seat;i++){turn();seat=crew().find(q=>q.offer?.kind==='${kind}')}
+ for(let i=0;i<100&&!seat;i++){turn();seat=crew().find(q=>q.offer?.kind==='${kind}'&&(!'${issuer}'||q.id==='${issuer}'))}
  const {id,offer}=seat,guest=verdantRoom.byId.get(id),cash=p.credits;
  const accept=()=>act('residentaccept:'+id);talk(id);accept()`);
  return run;
@@ -79,9 +79,9 @@ test('a paid report survives Continue beside an unfinished supper booking',()=>{
  assert.ok(run('p.residentHeard[offer.id]&&p.credits===cash-offer.price&&book().eben&&!book().talla'));
  assert.ok(run("quietAssignOffer(guest,()=>0,'repeat')?.kind!=='knowledge'"));
 });
-test('Iven remembers an assignment even when Rook is helping Kit',()=>{
- const run=offer('mission');
- assert.ok(run("id==='iven'&&p.mission.def.key===offer.job.key&&p.mission.def.barPatron.base===p.port"));
+for(const issuer of ['iven','eben'])test(issuer+' remembers an assignment even when Rook is helping Kit',()=>{
+ const run=offer('mission',issuer);
+ assert.ok(run("p.mission.def.key===offer.job.key&&p.mission.def.barPatron.base===p.port"));
  run("finishApproach();dockAt(laneRoutePort('Pueblo Station'));bar();for(let i=0;i<60&&!crew().some(q=>q.id===id);i++)turn();talk(id)");
  assert.ok(run("residentVisit().reply===guest.missionReplies.active&&book().eben"));
  run("residentMissionOutcome(offer.job,'success');talk(id)");

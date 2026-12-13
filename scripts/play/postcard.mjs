@@ -40,8 +40,17 @@ export default async function postcard(play){
   const pilot=await read("JSON.parse(localStorage.getItem(slotKey('classic')))");
   await writeFile(join(play.output,name+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
  };
- const fly=async (port,stamp=false)=>{
-  await act('plot');
+ const fly=async (port,stamp=false,revisit=false)=>{
+  if(revisit){
+   // A completed letter has no route button. Plot an ordinary departure.
+   await click('map');await click('navlevel:local');
+   const id=await read('laneRoutePort('+JSON.stringify(port)+').id');
+   const directory=()=>read("document.querySelector('#chartDirectory').open");
+   if(!await directory())await play.clickSelector('#chartDirectory summary');
+   await click('navcontact:'+id);
+   if(await directory())await play.clickSelector('#chartDirectory summary');
+   await click('chartgoto:'+id);
+  }else await act('plot');
   assert.equal(await read('p.launchTarget'),port);
   await click('launch');
   await play.waitFor("mode==='flight'&&!flight.sequence",34000);
@@ -82,6 +91,18 @@ export default async function postcard(play){
  };
  await play.loadSave(process.env.AMBER_PILOT);
  const from=await read('p.port'),credits=await read('p.credits');
+ if(await read('!!p.hearthPost?.card?.done')){
+  const print=await read('p.hearthPost.card.ships||[]');
+  if(from!=='Pittsburgh')await fly('Pittsburgh',false,true);
+  else await click('dock:bar');
+  assert.ok(await read('!postcardPage()'));
+  await click('talkresident:'+await read('haroSeat'));
+  await act('drawings');await play.shot('drawings');
+  assert.ok(await read('p.hearthPost.card.drawings&&postcardPage().line===haroLines.back'));
+  assert.deepEqual(await read('p.hearthPost.card.ships||[]'),print);
+  assert.equal(await read('p.credits'),credits);
+  await store('revisited');play.assertNoErrors();return;
+ }
  await click('dock:bar');
  if(from==='Manhattan'&&!await read('p.hearthPost?.card?.reply')){
   if(!await read('p.hearthPost?.card'))await act('meet');
