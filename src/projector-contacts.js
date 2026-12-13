@@ -63,7 +63,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  // Space contacts use orbital coordinates and cannot be resolved from the pad.
  if(flight.sequence?.surfaceAge!=null)return;
  const eye=renderer.cam.eye,selected=target(),candidates=[];
- const slips=new Map(),focusedSlip=projectorSlip(selected);
+ const slips=new Map(),patrols=[],focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
   return optics.contact(renderer.project(pos));
@@ -99,7 +99,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
   const band=contactDisposition(e);
   const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;
   const preview=timing&&wagerFrameSignal(e)==='next';
-  const color=preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
+  const masked=primary&&maskedByPlate(e);
+  const color=masked?'#ffbd68':preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
   g.strokeStyle=color;g.globalAlpha=(primary||preview) ? .77 : .56;
   anchors=[];
   if(planet){
@@ -150,8 +151,22 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    if(!current||range<current.range)slips.set(slip,{anchors,color,text:'Fitting slip '+slip,rank:2,range});
    continue;
   }
-  candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
-   battery:e.cityGun!=null&&!primary});
+  // The distant city fills a whole quadrant. Leave the returns intact,
+  // but wait for a close pass, a lock or Kade's marks to name equipment.
+  if(!primary&&(e.cityGun!=null||e.innerCrystal!=null)&&range>6000)continue;
+  const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
+   masked,battery:e.cityGun!=null&&!primary};
+  if(!primary&&(e.innerRaid!=null||e.outerRaid!=null)){
+   const group=e.innerRaid??e.outerRaid,axis=V.unit(V.sub(e.pos,eye));
+   // A split flight on opposite sides of the cockpit needs two bearings.
+   const wing=patrols.find(p=>p.group===group&&V.dot(p.axis,axis)>.94);
+   if(!wing)patrols.push({group,axis,nearest:row,count:1});
+   else{wing.count++;if(row.range<wing.nearest.range)wing.nearest=row}
+  }else candidates.push(row);
+ }
+ for(const {group,nearest,count} of patrols){
+  if(count>1)nearest.text='Choir patrol '+(group+1)+' ×'+count;
+  candidates.push(nearest);
  }
  candidates.push(...slips.values());
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
@@ -162,12 +177,12 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
  let batteries=0,rockSlots=w<720?1:2;
- for(const {anchors,color,text,range,rank,battery,rock} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+ for(const {anchors,color,text,range,rank,battery,rock,masked} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
   // The emplacements ring the city. Keep every return on the shell,
   // but only print the nearest pair alongside any selected platform.
   if(battery&&batteries>=2)continue;
   if(rock&&!rockSlots)continue;
-  const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
+  const label=text+(masked?'  MASKED  ':'  ')+displayDistance(range),width=g.measureText(label).width;
   // Try both flanks of every visible contour before extending a leader.
   // Reserve long leaders for the selected contact and mission markers.
   const rows=rank<=0?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:rank===1||rock?[-9,10,-27,27,-49,49]:[-9,10,-27,27];

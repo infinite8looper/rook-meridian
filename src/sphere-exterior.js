@@ -374,6 +374,7 @@ function updateOuterSphere(s,dt){
  if(outerGeneratorCount(s)>(r.disabled||0)){recordOuterGeneratorLoss(s);save()}
  if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
+ if(r.disabled&&!r.lock)recordSphereProgress(s,r.disabled);
  queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
  updateOuterDoor(s,dt);
  if(updateOuterDockReminder(r))return;

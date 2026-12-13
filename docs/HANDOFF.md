@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Two positions on the recorder
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ serves flightLogs. See 419–428, including two staged losses and the real campaign return. Start at /review-starts.html?start=city, hypergate, bulletin or afterwatch. The recorder keeps the last generator or city milestone separately from the original crossing, shows both positions and supplies on loss, preserves the original ledger and avoids nesting saves. The shell groups patrol captions, retains every return and gives priority to the selected contact.
+
+**Evidence.** Pale915 flew from Pale914 through the city and the entire 86.5 s transfer to Hearth in 489 s, with some slow frames during concurrent tests. Pale920 and 921 both reached the end at rank 20 and 80,839 credits, with the pardon and watch history intact. Only keep retained the line to Orrel. Watch917 tested both choices after staged losses. Watch918 tested portrait, Watch919 desktop at 31 fps without warnings. 78 HUD and 132 recorder checks passed in overlapping suites. The city in 423–425 still needs structural detail and lighting. Check the launch visibility and both endgame saves next.
+
 ## December 13 · A return behind the plating
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

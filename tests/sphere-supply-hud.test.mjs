@@ -163,6 +163,24 @@ test('obscured rocks retain nearby ranges without covering the instruments or re
  assert.equal(run('rockTags(800,new Set(),true)'),'');
 });
 
+test('a tight patrol shares its nearest range while split and selected contacts keep their names',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=[1000,800,1200,900].map((z,i)=>({id:7000+i,kind:'enemy',r:15,mission:true,
+   pos:[i===3?-600:0,0,z],innerRaid:0,name:'Interceptor '+i,faction:'Nomads'}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5+p[0]/2400,y:.5,z:p[2]});
+  const patrolLabels=()=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]});
+   return [g.rects.length,names.join('|')];
+  }`);
+ assert.equal(run('patrolLabels()[0]'),4);
+ assert.match(run('patrolLabels()[1]'),/Choir patrol 1 ×3 +800 m.*Interceptor 3/);
+ run('focusId=world[1].id');
+ assert.match(run('patrolLabels()[1]'),/^Interceptor 1 +800 m.*Choir patrol 1 ×2 +1.0 km/);
+});
+
 test('crowded platforms keep all wire returns and reserve a separate caption for the selected one',()=>{
  const run=city();
  run(`flight.pos=[0,0,0];focusId=objectiveId=null;
@@ -178,6 +196,9 @@ test('crowded platforms keep all wire returns and reserve a separate caption for
  assert.match(run('readBattery()[1]'),/^Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
  run('focusId=world[4].id');
  assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*\|Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ run('for(const e of world){e.pos[2]+=9000;e.r=470}renderer.project=p=>({x:.5,y:.5,z:p[2]});');
+ assert.equal(run('readBattery()[0]'),5);
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*$/);
 });
 
 test('light from the crystal well reaches both lobes and the seams stay inside the obstacle',()=>{

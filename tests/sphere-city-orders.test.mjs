@@ -18,6 +18,23 @@ function enterCity(){
  return run;
 }
 
+test('the flight recorder offers the earned city position and the original airlock on successive losses',()=>{
+ const run=enterCity();
+ run(`const record=()=>expeditionState().sphereRecord;
+  const first=expeditionState().innerCheckpoint;
+  until(()=>r().bearing);cross();until(()=>expeditionState().phase==='feeds');`);
+ assert.equal(run('record().count'),0);
+ run('p.bots=3;p.bats=2;p.hull=71;p.projectorIntegrity=0;fire(4);tick(.02);reload()');
+ assert.equal(run('record().count'),1);
+ assert.deepEqual(Array.from(run("Object.keys(record().pilot.mission.expeditionState).filter(k=>k.endsWith('Checkpoint')||k==='sphereRecord')")),[]);
+ run("p.bots=1;p.hull=0;mode='dead';deathPage()");
+ assert.match(run('ui.innerHTML'),/After the first crystal.*Projector offline.*Retry from the receiving airlock/);
+ run('retrySphereProgress()');
+ assert.ok(run("mode==='flight'&&!crystal(4)&&crystal(1)&&p.hull===71&&p.bots===3&&p.bats===2&&!projectorOnline()"));
+ run("p.hull=0;mode='dead';respawn()");
+ assert.ok(run("mode==='flight'&&p.hull===first.hull&&crystal(4)&&!record()&&dist(flight.pos,first.loc.pos)<1"));
+});
+
 test('crossing the city perimeter arms a one-minute timer, then Kade gives five marks before the attack objective',()=>{
  const run=enterCity();
  run(`until(()=>r().bearing);flight.pos=V.add(innerCity,[0,9000,0]);tick(.02);const boundaryHeld=r().near==null;

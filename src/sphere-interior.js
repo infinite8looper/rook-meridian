@@ -227,6 +227,7 @@ function updateInnerSphere(s,dt){
  // The five contacts are visible during the transmission. The attack order
  // enters the nav computer only when Kade finishes speaking.
  if(s.phase==='start'&&r.heard.includes('innerFive'))expeditionPhase('feeds',true);
+ if(r.opened==null&&(s.phase==='feeds'||destroyed===1))recordSphereProgress(s,destroyed);
  if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
  if(s.phase==='commit'&&r.heard.includes('innerSecond')){
   beginSphereFilm(s);return;

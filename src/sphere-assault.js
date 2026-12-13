@@ -370,6 +370,67 @@ function moveSphereShip(e,dt){
  if(rescueVictim(e)&&s.phase!=='stream'&&s.phase!=='watch')return false;
  followWingSlot(e,dt,e.expeditionRole==='kade'?[90,34,35]:e.expeditionRole==='ward'?[-94,32,55]:[-190,60,-140]);return true;
 }
+// Keep only the entrance and one earned position. Replacing a position
+// must never nest previous pilot files in the new recording.
+function recordSphereProgress(s,count){
+ if(mode!=='flight'||p.hull<=0||s.sphereRecord?.count===count)return;
+ const start=s.innerCheckpoint||s.outerCheckpoint;
+ if(!start)return;
+ save();
+ const pilot=JSON.parse(JSON.stringify(p,(key,value)=>
+  key==='innerCheckpoint'||key==='outerCheckpoint'||key==='sphereRecord'?undefined:value));
+ s.sphereRecord={count,pilot};
+ save();
+}
+function sphereRecordPlot(pilot,inner){
+ const center=inner?innerCity:outerLockFix,sites=inner?innerCrystals:outerFeeds;
+ const state=pilot.mission.expeditionState;
+ const scale=inner?.008:.038;
+ const map=v=>[170+(v[0]-center[0])*scale,88-(v[2]-center[2])*scale];
+ const [x,y]=map(pilot.loc.pos);
+ // Keep a distant gate or lock on the edge with a bearing line. The
+ // distance underneath is the actual slant range, including altitude.
+ const t=Math.max(1,Math.abs(x-170)/155,Math.abs(y-88)/74);
+ const px=170+(x-170)/t,py=88+(y-88)/t;
+ const sitesInk=sites.map((pos,i)=>{
+  const [u,v]=map(pos),lost=state.lost.includes((inner?'crystal':'feed')+i);
+  return '<g transform="translate('+u+' '+v+')" stroke="'+(lost?'#7c9d9c':'#ffc575')+'">'+
+   (lost?'<path d="M-4 -4L4 4M4 -4L-4 4"/>':'<path d="M0 -5L5 0L0 5L-5 0Z" fill="#583f23"/>')+'</g>';
+ }).join('');
+ return '<svg aria-hidden="true" viewBox="0 0 340 176" fill="none"><g stroke="#31555d">'+
+  [18,45,72].map(r=>'<circle cx="170" cy="88" r="'+r+'"/>').join('')+
+  '<path d="M170 3V173M4 88H336M110 28L230 148M110 148L230 28" stroke-dasharray="3 4"/></g>'+
+  '<circle cx="170" cy="88" r="7" stroke="#a6c6c6"/>'+sitesInk+
+  '<path stroke="#77f2cd" stroke-dasharray="5 3" d="M170 88L'+px+' '+py+'"/>'+
+  '<g transform="translate('+px+' '+py+') rotate('+(pilot.loc.yaw*180/Math.PI)+')">'+
+  '<circle r="12" stroke="#6ee9d9" opacity=".55"/><path fill="#7af6d0" stroke="#061821" d="M0 -10L7 8L0 5L-7 8Z"/></g></svg>';
+}
+function sphereRetryOptions(s){
+ $('#toast').classList.remove('show');
+ delete flight.deckNotice;
+ const inner=!!s.innerCheckpoint,entry=inner?s.innerCheckpoint:s.outerCheckpoint;
+ const first=inner?'Retry from the receiving airlock':'Retry from the sphere gate';
+ const record=s.sphereRecord;
+ if(!record)return button(first,'respawn','act primary');
+ const title=inner?(record.count?'After the first crystal':'Kade’s five marks'):
+  (record.count===4?'Outer wall clear':record.count+' of 4 generators down');
+ const row=(pilot,label,action,primary)=>{
+  const range=dist(pilot.loc.pos,inner?innerCity:outerLockFix);
+  return '<article><div class="eyebrow">'+(primary?'Last milestone':'Flight start')+'</div>'+
+   sphereRecordPlot(pilot,inner)+button(label,action,primary?'act primary':'act')+
+   '<p>'+displayDistance(range)+(inner?' from Choir city':' from the outer airlock')+'</p>'+
+   conditionMeter('Hull',pilot.hull,maxHull())+conditionMeter('Shield',pilot.shield,maxShield())+
+   '<div class="recorder-reserves">Bots '+pilot.bots+' · Batteries '+pilot.bats+' · '+
+   (pilot.projectorIntegrity===0?'<strong>Projector offline</strong>':'Holo '+Math.round(100*(pilot.projectorIntegrity??1))+'%')+'</div></article>';
+ };
+ return '<div class="sphere-recorder">'+row(record.pilot,'Resume · '+title,'retrysphere',true)+row(entry,first,'respawn',false)+
+  '<small>▲ Your ship　◇ '+(inner?'Power crystal':'Generator')+'　× Disabled</small></div>';
+}
+function retrySphereProgress(){
+ const s=p?.mission?.expeditionState;
+ if(mode!=='dead'||!s?.sphereRecord||!(s.innerCheckpoint||s.outerCheckpoint))return;
+ retryExpeditionFlight(s.innerCheckpoint?'innerCheckpoint':'outerCheckpoint',s.sphereRecord);
+}
 function updateSphereFlight(dt){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;if(s.outerFlight){updateOuterSphere(s,dt);return}if(s.receivingMist>0)s.receivingMist=Math.max(0,s.receivingMist-dt);if(s.innerFlight){updateInnerSphere(s,dt);return}speakExpedition();
  if(s.phase==='start'){

@@ -999,6 +999,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .bay-meter{position:relative;padding:4px 0 11px;font-size:14px;color:#dbeaf0}
 .bay-meter i{position:absolute;inset:auto 0 1px;height:5px;background:linear-gradient(90deg,#7fe4d7 var(--fill),#314650 var(--fill));mask-image:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
 .bay-meter.caution i{background:linear-gradient(90deg,#ffc277 var(--fill),#514033 var(--fill))}
+.sphere-recorder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1000px;margin:3vh auto}
+.sphere-recorder article{padding:clamp(15px,2vw,28px);border:1px solid #53747e88;background:linear-gradient(165deg,#143037bb,#091720da);box-shadow:0 12px 34px #0004}
+.sphere-recorder article:first-child{border-top:2px solid var(--navigation)}
+.sphere-recorder svg{display:block;width:100%;height:clamp(135px,27vh,260px);margin:12px auto;background:radial-gradient(ellipse,#153e483b,transparent 78%),repeating-linear-gradient(0deg,#04122066 0 2px,#04122099 2px 4px)}
+.sphere-recorder button{width:100%;white-space:normal;min-height:46px}
+.sphere-recorder p,.recorder-reserves,.sphere-recorder small{color:#c1dadd;text-align:center;font:14px/1.5 var(--mono)}
+.sphere-recorder p{margin:8px 0 16px}
+.recorder-reserves{margin-top:17px}
+.recorder-reserves strong{color:#ffc277}
+.sphere-recorder small{grid-column:1/-1;color:#9dbabd}
+@media(max-width:720px){
+ .sphere-recorder{grid-template-columns:1fr;margin:0 auto;gap:10px}
+ .sphere-recorder svg{float:right;width:42%;height:78px;margin:0 -10px 4px 0}
+ .sphere-recorder article .eyebrow{float:left;margin:32px 0 0}
+ .sphere-recorder p,.recorder-reserves{font-size:12px;margin:6px 0}
+}
 .bay-stock{padding:8px 0 4px;border-top:1px solid #91bfca24}
 .bay-stock span,.bay-meter b{font:14px var(--mono);color:#9cebe2}
 .bay-trade{padding-top:6px}
