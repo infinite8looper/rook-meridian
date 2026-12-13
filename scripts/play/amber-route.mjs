@@ -24,7 +24,8 @@ export default async function amberRoute(play){
   if(await read("mode==='station'"))await click('launch');
   await ready();
   const system=await read('p.system');
-  const id=await read('world.find(e=>'+(gate?"e.kind==='gate'&&e.destination":"e.name")+'==='+JSON.stringify(name)+')?.id');
+  const contact=gate?(gate==='hole'?"e.kind==='hole'&&e.destination":"e.kind==='gate'&&e.destination"):"e.name";
+  const id=await read('world.find(e=>'+contact+'==='+JSON.stringify(name)+')?.id');
   assert.ok(id,'No contact for '+name);
   await play.tap('KeyM');await play.waitFor("page==='map'");
   await click('navlevel:local');
@@ -77,6 +78,65 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ // AMBER_RETURN=aster starts at Sable Anchor or resumes any return receipt.
+ // The night lesson can change how many engine components the pilot can buy.
+ if(process.env.AMBER_RETURN==='aster'){
+  const started=Date.now(),path=['Kepler','Colorado','New York','Magellan'];
+  const at=port=>read('p.port==='+JSON.stringify(port));
+  const count=()=>read("p.cargo['Engine Components']||0");
+  assert.ok(!pilot.swimSchool||pilot.swimSchool.crossed,'Finish the pool lesson before reporting back');
+  if(pilot.system==='Galileo'){
+   assert.ok(await at('Padua Base'));
+   if(!pilot.charted?.Kepler&&!pilot.visited.includes('Kepler')){
+    const before=await read('p.credits');
+    await click('dock:bar');
+    await read(`document.querySelector('[data-action="buychart:Kepler"]').scrollIntoView({block:'center'})`);
+    await play.wait(250);await play.shot('aster-quote');
+    await click('buychart:Kepler');
+    assert.equal(await read('p.credits'),before-700);
+    assert.ok(await read("p.charted.Kepler&&locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='Kepler'))"));
+    await checkpoint('aster-survey');
+   }
+   await go('Kepler','hole');
+  }
+  if(await read("p.system==='Kepler'")&&!await count()){
+   if(!await at('Ames Research Station'))await go('Ames Research Station');
+   const units=await read("Math.min(holdSize()-load(),Math.floor(p.credits/525))");
+   assert.ok(units>0);
+   await trade('Engine Components',false,525,'components',units);
+  }
+  const index=path.indexOf(await read('p.system'));
+  assert.ok(index>=0,'Off the return route through Aster');
+  for(const system of path.slice(index+1)){
+   assert.ok(await count());
+   await go(system,true);
+   // For a timed run, reserve eleven minutes for Red Mesa, Meridian and
+   // Wayfarer. The crossing save is itself a valid AMBER_PILOT.
+   if(system==='Colorado'&&process.env.AMBER_TIMED==='1'&&Date.now()-started>540000){
+    play.note('Resume from Kepler-to-Colorado-crossed.json');
+    play.assertNoErrors();return;
+   }
+  }
+  if(!await at('Freeport 4'))await go('Freeport 4');
+  const units=await count();
+  if(units)await trade('Engine Components',true,1350,'returned',units);
+  const balance=await read('p.credits');
+  if(pilot.swimSchool&&!pilot.swimSchool.told){
+   await click('dock:bar');await play.shot('ora-question');await click('swim:tell');
+   assert.ok(await read('p.swimSchool.told'));
+   await checkpoint('ora-reply');
+  }
+  await click('pause');await click('home');await click('campaigns');await click('slot:classic');
+  assert.ok(await at('Freeport 4'));
+  assert.equal(await read('p.credits'),balance);
+  assert.equal(await count(),0);
+  if(pilot.swimSchool){
+   await click('dock:bar');
+   const response=pilot.swimSchool.class==='night'?'second lesson':'very small letters';
+   assert.ok(await read('p.swimSchool.told&&ui.innerText.includes('+JSON.stringify(response)+')'));
+  }
+  await checkpoint('slate-return');play.assertNoErrors();return;
+ }
  // Each passage checkpoint keeps its actual freight. The cargo distinguishes
  // the two directions at Meridian and Cinder Reach after a Continue.
  if(process.env.AMBER_ONWARD==='1'){
