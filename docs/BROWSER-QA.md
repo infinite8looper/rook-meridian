@@ -77,6 +77,10 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## Lantern Reach
+
+Use Chapter 11 `badlands-berth.json` and `--badlands-watch`. Press F3 to take the lower lock. Strider's line about the washing refers to three illuminated bays above the opening. The clothes move at their hems. Check the reading on the starboard instrument against the projected range while moving, and confirm that the overhead crane rails and side galleries leave room to dock. Continue from `repair-berth.json` with each of `--empty-bunks ticket` and `--empty-bunks aunt`. From `short-passage.json` launch with `--inner-fold` to check the outward view through the same doors.
+
 ## The freight lift
 
 Run [amber-berth.mjs](../scripts/play/amber-berth.mjs) with `AMBER_PILOT` pointing to a Chapter 10 `amber-berth.json` from a flight that saved all five interceptors. Press F3 once. While the traffic ahead clears, the central instrument should name each interceptor, count down its own transit and show how many ships remain ahead. The ship should settle facing the door. Check the ironstone and the gallery windows from this position. Leave the controls alone through clearance and verify that the ship docks itself.

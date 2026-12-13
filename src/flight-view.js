@@ -743,7 +743,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(p.mission?.wagerRace?.phase==='lap'||mine?.leg==='station'&&['challenge','battle'].includes(mine.phase)&&dist(flight.pos,e.pos)>1300)continue;
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
- const fix=pilotSightFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
+ const fix=pilotSightFix(e);
+ if(primary)syncSightRange(e,fix);
+ const pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
  if(!onscreen){
   if(!primary&&!important&&!hostile)continue;
   const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);

@@ -750,7 +750,13 @@ test('the repair quay uses an open lower tunnel and the moving crane is pickable
  const opening=berthBodyContact(base,(m,at,axes,scale)=>orientedMeshContact(m,at,axes,scale,b.exit,V.mul(b.axis,-1),dist(b.mouth,b.exit)+15));
  let jib=parts.find(a=>a[0]==='badlands-crane'),first=jib[4][2].slice(),second;
  const ray=mountToWorld([-34,-13.6,-10],jib[2],jib[4],1),hit=berthSurface(base,ray,jib[4][2],20);
- visitBadlandsQuay(base,{mesh:(k,build,pos,scale,basis)=>{if(k==='badlands-crane')second=basis[2]}},V.basis(base.yaw,base.pitch,base.roll),9);`);
+ const lines=parts.filter(a=>a[0].startsWith('badlands-washing-')),later=[];
+ visitBadlandsQuay(base,{mesh:(k,build,pos,scale,basis)=>{
+  if(k==='badlands-crane')second=basis[2];
+  if(k.startsWith('badlands-washing-'))later.push({pos,basis});
+ }},V.basis(base.yaw,base.pitch,base.roll),9);`);
+ assert.ok(run(`lines.length===3&&lines.every((a,i)=>a[1]().p.length>0&&
+  dist(a[2],later[i].pos)<1e-8&&dist(a[4][0],later[i].basis[0])<1e-8&&dist(a[4][1],later[i].basis[1])>.001)`));
  assert.equal(run("base.badlandsQuay&&hasShutters(base)&&!opening&&hit?.distance>5&&hit.distance<12&&dist(first,second)>.05&&portVistaPlan(sys(),base).structure==='asteroid'"),true);
 });
 test('both surveying modes keep the two Badlands mouths distinct and cross them in both directions',()=>{

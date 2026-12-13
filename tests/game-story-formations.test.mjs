@@ -1203,6 +1203,24 @@ test('Glass Heron clears the last siding, holds for four pursuers and crosses th
  `);for(const k of ['leaves','outside','turned','hullCall','four','stopped','resumed','rejoin','waiting','canceled','grouped','intact'])assert.ok(run(k),k);
 });
 
+test('the three excavated ports retain an open receiving cut and distinct mineral beds',()=>{
+ const run=game();
+ const reports=run(`[Landmarks.spireRock(),Landmarks.amberRock(),Landmarks.badlandsRock()].map(rock=>{
+  const ray=(x,y)=>orientedMeshContact(rock,[0,0,0],V.basis(0,0,0),1,[x,y,-171],[0,0,1])?.distance;
+  const wall=new Set();
+  for(let i=0;i<rock.p.length;i+=3){
+   const [x,y,z]=rock.p.slice(i,i+3);
+   if(z>-145&&z<-95&&Math.hypot(x,y)<55)wall.add(rock.c.slice(i,i+3).map(v=>Math.round(v*255)).join(','));
+  }
+  return {clear:[-18,0,18].every(x=>[-10,0,10].every(y=>ray(x,y)>80&&ray(x,y)<88)),
+   finite:[rock.p,rock.c,rock.n].every(a=>a.every(Number.isFinite)),wall:[...wall]};
+ })`);
+ for(const r of reports){
+  assert.ok(r.clear&&r.finite);
+  assert.ok(r.wall.length>50,'Carry the stone colour through the bore');
+ }
+ assert.equal(new Set(reports.map(r=>r.wall.join('/'))).size,3);
+});
 test('Brass Spire has four charted holes, six batteries and a navigable receiving cut in the basalt',()=>{
  const run=game();const result=run(`(()=>{p.system='Chugoku';spawnLocal();enterFlight();
   const port=yardPort(),berth=berthFrame(port);

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The drying room
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** The line build is live on this Mac at http://127.0.0.1:8942/review/ with 31 isolated starts verified in watch817. Use /review-starts.html?start=launch at Sable, ?start=ferry for a carrier launch and ?start=line to dock at Lantern Reach with F3. Both Sable clips recaptured from browser build 48c226c4a149d7b4. Frames 343–346 show Strider's drying room, launch and two replies. When flying at 23 m/s the glass and starboard instrument both showed 114 m at 815 frame 006. Frame updates touch only the live range. All three quarry meshes now have distinct stone through the bore. Tests passed in overlapping groups of 174 and 294, including the three open cuts and hanging clothes pivoting on fixed lines.
+
+**Chapter 11.** From 802 repair-berth, 810 asked about the ticket and 812 asked about the nameplates. 814 followed 810 short-passage down the inner fold. 816 continued --receiver-watch from dist/review/dec12-pale814/checkpoints/lower-arrival.json. Kade's line about the top dish at 816 frame 007 currently accompanies a constant rotation. Tie it to her transmission and make the movement legible from the cockpit. Continue this pilot on --frostline-convoy from receiver-muster. Keep the carry-key history distinct.
+
 ## December 12 · Sights on the assigned doors
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

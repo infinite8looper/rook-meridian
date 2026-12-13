@@ -117,6 +117,12 @@ function updateBadlandsWatch(s,dt){
 function visitBadlandsQuay(port,r,basis,t=worldClock){
  r.mesh('badlands-repair-rock',Landmarks.badlandsRock,port.pos,1,basis,19);
  r.mesh('badlands-machine-shop',Landmarks.badlandsRepairQuay,port.pos,1,basis,17);
+ // Small, out-of-phase movements from the three fans in the drying room.
+ for(let i=0;i<3;i++){
+  const pitch=.12*Math.sin(1.68*t+i*2.1)+.046*Math.sin(3.13*t+i);
+  const cloth=V.basis(0,pitch).map(axis=>worldWeaponAxis(axis,basis));
+  r.mesh('badlands-washing-'+i,()=>Landmarks.badlandsWashing(i),mountToWorld([(i-1)*9.2,16.18,-176],port.pos,basis,1),1,cloth);
+ }
  if(r.glow)for(const side of [-1,1])for(let i=0;i<7;i++){
   const at=mountToWorld([side*33,-8,-146-i*12],port.pos,basis,1);
   r.glow(at,'#ff4633',1.3+.55*Math.max(0,Math.cos(t*2+i*.7)));
