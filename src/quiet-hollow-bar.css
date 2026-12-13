@@ -151,3 +151,19 @@
  border:1px solid #efd09c;box-shadow:1px 3px 10px #02080b88,inset 0 0 7px #704c2838}
 .postcard svg{width:100%;display:block;font-family:ui-monospace,monospace}
 .postcard figcaption{border-top:1px dashed #705737a8;padding-top:6px;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+
+/* A punched counter slip. Keep the figures aligned at narrow phone widths. */
+.supper-ticket{
+ color:#302b22;background:repeating-linear-gradient(0deg,#0000 0 3px,#72431609 3px 4px),linear-gradient(105deg,#e4cf9d,#fff0c2 62%,#dfc998);
+ max-width:24rem;padding:.85rem 1rem;margin:.8rem 0;font:500 .85rem/1.5 ui-monospace,monospace;
+ box-shadow:0 4px 12px #030c1199,inset 0 0 12px #6f4c2630;border-inline:3px dotted #8a6f46;
+}
+.supper-ticket div{display:flex;justify-content:space-between;gap:.3rem;flex-wrap:wrap;border-top:1px dashed #896b49;padding-top:.25rem;margin-top:.25rem}
+.supper-ticket div b{font-weight:600;color:#235361}
+.supper-ticket small{width:100%;color:#584724;font:inherit}
+.supper .act{font-variant-numeric:tabular-nums}
+@media(max-width:540px){
+ .supper h3,.supper p{margin:.5rem 0}
+ .supper-ticket{margin:.55rem 0;padding:.55rem .65rem;line-height:1.35}
+ .anchor-bar .supper .act[data-action^="supper:slot-"]{width:calc(33.33% - 6px);min-width:0;padding-inline:0}
+}

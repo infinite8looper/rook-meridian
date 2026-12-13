@@ -268,6 +268,15 @@ for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
 }
+const supper=vm.runInNewContext(fs.readFileSync('src/verdant-counter.js','utf8')+`
+ verdantRoom.people.map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>verdantRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{})),
+  ...Object.values(supperLines[person.id]||{})])`);
+for(const [speaker,...dialogue] of supper)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
+}
 const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
 for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
  for(const [id,line] of Object.entries(linesById)){

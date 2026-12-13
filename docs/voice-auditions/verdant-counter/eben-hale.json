@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 531586844,
+  "record": {
+    "key": "Eben Hale\nThat black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "line": "That black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "speaker": "Eben Hale",
+    "text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 531586844
+  }
+}

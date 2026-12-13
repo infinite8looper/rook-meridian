@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3536541874,
+  "record": {
+    "key": "Miri Oakes\nWould you hold this end of the string? I need to know if a piano will go through that door.",
+    "line": "Would you hold this end of the string? I need to know if a piano will go through that door.",
+    "speaker": "Miri Oakes",
+    "text": "Would you hold this end of the string? I need to know if a piano will go through that door.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 3536541874
+  }
+}

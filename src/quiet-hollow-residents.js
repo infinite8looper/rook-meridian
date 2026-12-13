@@ -77,6 +77,7 @@ function residentRoomAt(system,port){
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;
+ if(system==='Colorado'&&port==='Pueblo Station')return verdantRoom;
  if(system!=='New York')return null;
  if(port==='Manhattan')return hearthResidentRoom;
  return meridianResidentRoomFor(port);
@@ -152,6 +153,7 @@ function quietEnterRoom(tab){
  if(!visit){
   const counters=room.port?(p.regionalBarArrivals??={}):p,arrivalKey=room.port||room.arrivals;
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
+  if(room===verdantRoom)advanceSupper(arrival);
   if(room===anchorRoom&&p.harborWatch?.claim==='book'){
    p.harborWatch.claim='settled';
    log('The early boat · Six pay envelopes came in for the night crews. Nel and Dev will want to see me.');
@@ -178,7 +180,10 @@ function quietEnterRoom(tab){
     const group=quietDraw(pools,g=>g.weight,roll),person=group.people.splice(Math.floor(roll()*group.people.length),1)[0];
     const seat=seats.splice(Math.floor(roll()*seats.length),1)[0];
     visit.regulars.push({id:person.id,seat,offer:quietAssignOffer(person,roll,key+'/'+person.id)});
-    if(!group.people.length)pools=pools.filter(q=>q!==group);
+    if(room.shareShift){
+     for(const pool of pools)pool.people=pool.people.filter(other=>room.shareShift(person,other));
+    }
+    pools=pools.filter(q=>q.people.length);
    }
    changed=true;
   }
@@ -188,7 +193,7 @@ function quietEnterRoom(tab){
 }
 function quietOccupants(){
  const v=residentVisit();
- if(v.paged&&residentRoom()===anchorRoom)return [v.counter,...v.regulars,v.paged];
+ if(v.paged&&(residentRoom()===anchorRoom||residentRoom()===verdantRoom))return [v.counter,...v.regulars,v.paged];
  return p.recruitment?.bar===0?[...v.regulars]:[v.counter,...v.regulars];
 }
 function quietReveal(id){
@@ -244,6 +249,7 @@ function quietTalk(resident){
   const offers=memory.introductions??=[];
   if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
+ if(residentRoom()===verdantRoom)supperVisit(person);
  visit.reply=reply;save();
  AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }

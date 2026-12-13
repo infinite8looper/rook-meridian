@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3666003445,
+  "record": {
+    "key": "Kit Avra\nMind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "line": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "speaker": "Kit Avra",
+    "text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 3666003445
+  }
+}

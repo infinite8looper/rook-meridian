@@ -28,6 +28,12 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Kit Avra':'A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech.',
+'Eben Hale':'English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts.',
+'Talla Saye':'Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice.',
+'Runa Shaw':'Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused.',
+'Iven Kett':'Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table.',
+'Miri Oakes':'Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy.',
 'Ira Noll':'A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio.',
 'Bess Lask':'A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful.',
 'Haro Lask':'An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar.',

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3433715539,
+  "record": {
+    "key": "Talla Saye\nDo you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "line": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "speaker": "Talla Saye",
+    "text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 3433715539
+  }
+}
