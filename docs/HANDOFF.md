@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · A clear lock on wide screens
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ on /private/tmp/rook-dec12-tank-replot-site now has the relay build, frames 305–314 and new starts ?start=relief and ?start=fifty under /review-starts.html. Use ?start=launch or /review/sable-departure.mp4 for the Kestrel and /review/projector-ignition.mp4 for the scan. Both clips came from fresh browser build a9b1a17ffc45ec4c. In Watch761 at 2560 × 1440 each letter had about five raster rows against the metal. 763 verified all four bracket corners over the console, two on the post and sill and zero duplicated on the window. 765 shows the fleet. Keep the pointer, glass, wire captions and bracket masks at the same scale. 221 cockpit and related tests, then 98 overlapping tests including final picking and relay changes passed.
+
+**Campaign.** 760 cleared the screen in 79 s, broke away at the reserves and heard Kaoru’s old drive field and farewell calls. Entered Eisenmark alone at 231 s with 99% hull. 764 showed the wrong outbound arrow at relay 50. 766 shows To Eisenmark on glass and console, couples at 24 s, reaches the market at 50 s. Continue dist/review/dec12-pale766/checkpoints/eisenmark-market.json with --vahls ask (768), --vahls stop from emil-read.json. Check the turn in Emil’s handwriting before inspecting the convoy. See CAMPAIGN-REBUILD.md. For the next cockpit check follow a selected waypoint below the edge of the glass.
+
 ## December 12 · A reply from the lift desk
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

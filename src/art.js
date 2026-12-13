@@ -158,8 +158,8 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
 
 // Put the edge in the same optical pass as the lettering, so interference,
 // the glass reflection and the startup raster affect both together.
-function projectedText(g,text,x,y){
- g.save();g.setLineDash([]);g.shadowBlur=0;g.lineJoin='round';g.lineWidth=2.7;g.strokeStyle='#06151edb';
+function projectedText(g,text,x,y,outline=2.7){
+ g.save();g.setLineDash([]);g.shadowBlur=0;g.lineJoin='round';g.lineWidth=outline;g.strokeStyle='#06151edb';
  g.strokeText(text,x,y);g.restore();g.fillText(text,x,y);
 }
 

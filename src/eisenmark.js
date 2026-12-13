@@ -62,10 +62,16 @@ function numberEisenmarkLine(chart,entry){
   if(line===chart)break;
   first+=line.rings.length;
  }
+ // An intermediate relay normally accepts both directions. The border
+ // crossing reserves one for inbound traffic, even on a reverse approach.
+ const inbound=expeditionLeg()==='kesselCapital'&&eisenmarkInboundRelay();
  for(const id of entry.gridRings){
   const relay=getE(id);
   relay.eisenmarkRing=first+relay.gridIndex;
-  relay.name=relay.name.split(' · ')[0]+' · relay '+relay.eisenmarkRing;
+  let line=relay.name.split(' · ')[0];
+  if(relay===inbound)line='To '+laneRoutePort(chart.from).name;
+  else if(relay.throughRelay)line=line.replace(' → ',' ↔ ');
+  relay.name=line+' · relay '+relay.eisenmarkRing;
  }
 }
 function eisenmarkInboundRelay(){return gridRing(['New Berlin → Brandenburg Border Station',3])}

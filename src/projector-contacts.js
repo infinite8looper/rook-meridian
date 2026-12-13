@@ -171,7 +171,9 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    // The character row follows the local tangent of the coated shell.
    const u=2*(left+width/2)/w-1,v=2*cy/h-1;
    g.save();g.translate(left+width/2,cy);g.rotate(-.043*u*v);
-   g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';projectedText(g,label,0,0);g.restore();
+   // Rivets and running lights behind the type need a wider dark edge
+   // than clear glass. Leave the space between words transparent.
+   g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';projectedText(g,label,0,0,4.2);g.restore();
    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
    if(battery)batteries++;
    placed.push({left,right:left+width,y:cy});break search;

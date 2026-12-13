@@ -17,12 +17,13 @@ export default async function sableLock(play){
   await play.wait(1100);
   const row=await play.evaluate(`(()=>{
    const e=target(),q=renderer.project(contactFix(e)),w=overlay.clientWidth,h=overlay.clientHeight;
-   const r=clamp(e.r*h/(2*renderer.lens[1]*q.z)+7,10,47),ctx=projectorLayer.getContext('2d');
+   const scale=projectorScale(w,h);
+   const r=clamp(e.r*h*scale/(2*renderer.lens[1]*q.z)+7,10,47),ctx=projectorLayer.getContext('2d');
    // Count real mint phosphor along each L, excluding the amber wire mesh.
    // Clear glass receives no second copy of the bracket on the shell.
    const counts=[];
    for(const dx of [-1,1])for(const dy of [-1,1]){
-    const u=(q.x+dx*(r-6)/w)*projectorLayer.width,v=(q.y+dy*(r-6)/h)*projectorLayer.height;
+    const u=(q.x+dx*(r-6)/(w*scale))*projectorLayer.width,v=(q.y+dy*(r-6)/(h*scale))*projectorLayer.height;
     const pixels=ctx.getImageData(u-10,v-10,21,21).data;
     let ink=0;
     for(let i=0;i<pixels.length;i+=4){

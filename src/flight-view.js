@@ -589,6 +589,16 @@ function renderFlightFrame(dt){
  renderWorld(flightCamera(dt),broadcast);
  if(broadcast||exteriorPassage)resizeOverlay();else overlayFlight();
 }
+// Size the ink in the pilot's field of view. On a large desktop the shell
+// has fewer phosphor samples than the canvas has pixels. Keep the glass and
+// metal in the same coordinates, including sights that straddle their seam.
+function projectorScale(w,h){return Math.min(1,Math.max(1440/w,900/h),1920/w)}
+function projectorLayout(w,h,frame){
+ const scale=projectorScale(w,h);
+ if(scale===1)return null;
+ const {left,top,width,height}=frame;
+ return {w:w*scale,h:h*scale,scale,frame:{...frame,left:left*scale,top:top*scale,width:width*scale,height:height*scale}};
+}
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
@@ -596,7 +606,15 @@ function overlayFlight(){
  screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
  const labelProgress=canopy?(projectorOnline()?(projectorIgnition()?.labels??1):0):1;
- if(labelProgress>0)drawFlightSymbology(w,h,frame,canopy,labelProgress);
+ const layout=frame&&projectorLayout(w,h,frame);
+ if(layout)frame.ink=layout;
+ if(labelProgress>0){
+  if(layout){
+   pen.save();pen.scale(1/layout.scale,1/layout.scale);
+   drawFlightSymbology(layout.w,layout.h,layout.frame,true,labelProgress);
+   pen.restore();
+  }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
+ }
  paintPilot(w,h,frame);drawFlightFlash(w,h);
 }
 // The centre console belongs to the speaker during a call. Put the two

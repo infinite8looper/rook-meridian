@@ -406,7 +406,8 @@ test('Eisenmark has eight surveyed lines, a separate landing ring and a safe ent
  assert.equal(run("new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size"),8);
  assert.equal(run("ring.pos.join()"),'31815,0,22613');
  assert.ok(run(`world.filter(e=>e.kind==='lane').map(e=>e.eisenmarkRing).sort((a,b)=>a-b).every((n,i)=>n===i+1)`));
- assert.match(run("ring.name"),/ · relay 50$/);
+ assert.equal(run("ring.name"),'New Berlin ↔ Brandenburg Border Station · relay 50');
+ assert.ok(run("coupledExit(ring,[1,0,0]).gridIndex===0&&coupledExit(ring,[-1,0,0]).gridIndex===ring.gridRings.length-1"));
  assert.match(run("gridRing(['New Berlin → gate:Frankfurt',0]).name"),/ · relay 40$/);
  assert.match(run("gridRing(['New Berlin → gate:Frankfurt',6]).name"),/ · relay 46$/);
  assert.equal(run("berthFrame(capital).mouth.join()"),'51956,0,9796');
@@ -424,10 +425,12 @@ test('Eisenmark gives a solo inbound pilot a timed receiving window and a repeat
  run("updateKesselFlight(.2);const watch=expeditionShips().filter(e=>e.eisenmarkWatch);");
  assert.ok(run("watch.length===9&&watch.filter(e=>e.gunboat).length===6&&watch.every(e=>!isHostile(e)&&!isFriendly(e))"));
  assert.ok(run("kesselObjective()===relay&&coupledExit(relay,[0,0,1]).gridIndex===0"));
+ assert.equal(run("DisplayNames.text(relay.name)"),'To Eisenmark · relay 50');
  assert.ok(run("eisenmarkOrders(expeditionState())[0].includes('relay '+relay.eisenmarkRing+' ')"));
  run("boardExpeditionLane(relay)");assert.ok(run("watch.every(e=>!e.pendingLane&&!e.npcLane)"));
  run("updateKesselFlight(40);const elapsed=expeditionState().eisenmarkApproach.elapsed;save();spawnLocal(true);enterFlight()");
  assert.ok(run("expeditionState().eisenmarkApproach.elapsed===elapsed&&expeditionState().heard.includes('house')&&expeditionShips().length===9"));
+ assert.equal(run("DisplayNames.text(eisenmarkInboundRelay().name)"),'To Eisenmark · relay 50');
  run("updateKesselFlight(140);const failed=mode==='dead'&&expeditionState().eisenmarkApproach.failed;respawn();");
  assert.ok(run("failed&&mode==='flight'&&!expeditionState().eisenmarkApproach.failed&&dist(flight.pos,hole.pos)<300"));
  run("flight.pos=V.add(relay.pos,[8200,0,0]);updateKesselFlight(9);const worldPort=laneRoutePort('New Berlin');");

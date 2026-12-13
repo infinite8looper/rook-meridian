@@ -1062,6 +1062,8 @@ function projectorMask(frame){
 }
 function drawCockpitProjector(w,h,frame,fighterTray=false){
  if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
+ const plate=frame;
+ if(plate.ink)({w,h,frame}=plate.ink);
  if(!projectorLayer){
   projectorLayer=document.createElement('canvas');projectorLayer.className='cockpit-projector';
   projectorLayer.setAttribute('aria-hidden','true');
@@ -1090,7 +1092,7 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
- const nativeScale=Math.min(factor,1180/w,760/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
+ const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
  const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
  if(!projectorSample||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
@@ -1225,7 +1227,7 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  if(fighterTray){
   g.save();g.scale(width/w,height/h);g.translate(w/2,h/2);g.rotate(frame.roll);
   g.translate(frame.left,frame.top);g.scale(frame.width/700,frame.height/394);
-  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,fighterTray,frame.width,frame.height));
+  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,fighterTray,plate.width,plate.height));
   g.restore();
  }
 }
