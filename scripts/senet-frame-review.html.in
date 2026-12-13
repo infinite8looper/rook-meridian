@@ -13,6 +13,10 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #pair.wipe[hidden],#pair[hidden]{display:none}
 #traces{max-width:var(--detail-width);margin:auto}
 #traces figcaption{margin:.6rem 0}
+#detail{margin:1rem auto;max-width:42rem;font-size:.94rem}
+#detail summary{color:#eed19d;cursor:pointer}
+#detail table{width:100%;font-variant-numeric:tabular-nums;text-align:right}
+#detail th:first-child{text-align:left}
 #traces .live{color:#6fdeff}#traces .art{color:#ffb364}
 #pair.wipe{display:block;position:relative;max-width:var(--detail-width);margin-inline:auto}
 #pair.wipe figure{font-size:0}
@@ -47,6 +51,15 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 Check where contours separate at rest. Movement, different lighting and compression also shift edges. Toggle outlines off to judge texture and colour.</figcaption>
 </figure>
 <p id="guide"></p>
+<details id="detail">
+<summary>Compare light and texture in this crop</summary>
+<p id="region"></p>
+<table hidden>
+<thead><tr><th>Source</th><th>Light</th><th>Contrast</th><th>Fine detail</th></tr></thead>
+<tbody></tbody>
+</table>
+<p>Light is average brightness from 0 to 255. Contrast measures the spread around that average. Fine detail measures the average brightness change between adjacent pixels. These readings use source pixels before display scaling. They can help locate lost texture. Motion, outlines, grain and video compression also affect them. Check the picture before adjusting a material.</p>
+</details>
 <h2>Check the stills</h2>
 <figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
 <div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
@@ -63,7 +76,10 @@ const areas={
  jacket:['Collar and harness',443,327,614,491,'Check the neck seam, strap depth, fasteners and the folds pulling from the shoulder.'],
  bench:['Workbench',0,0,498,689,'Compare the lamp cage, gauge, drawer pulls and cast shadows.'],
  yard:['Yard',953,27,704,745,'Check the rain, depth of the gantry, landing gear, railing and reflections.'],
- shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.']
+ shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.'],
+ sleeve:['Wet cloth',701,555,142,151,'At frame 67, compare the long diagonal ridges, dark folds and small glints of rain on the same section of sleeve.'],
+ cuff:['Rolled cuff',562,739,358,202,'Check how the turned hem sits over the folds and against the arm. Follow it through the turn.'],
+ buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.']
 };
 const params=new URLSearchParams(location.search);
 let tracing=params.get('trace')==='1';
@@ -161,6 +177,41 @@ function overlay(w,h){
  }
  ctx.putImageData(result,0,0);
 }
+// Read the two uncomposited canvases only on demand and at rest.
+// A clipped divider and the overlaid edge map must not change the sample.
+const detail=document.querySelector('#detail');
+function sample(c){
+ const w=c.width,h=c.height;
+ const rgba=c.getContext('2d').getImageData(0,0,w,h).data;
+ const row=new Float32Array(w);
+ let sum=0,squares=0,edges=0;
+ for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+  const level=.2126*rgba[k]+.7152*rgba[k+1]+.0722*rgba[k+2];
+  sum+=level;squares+=level*level;
+  if(x)edges+=Math.abs(level-row[x-1]);
+  if(y)edges+=Math.abs(level-row[x]);
+  row[x]=level;
+ }
+ const mean=sum/(w*h);
+ return [mean,Math.sqrt(Math.max(0,squares/(w*h)-mean*mean)),edges/((w-1)*h+w*(h-1))];
+}
+function measure(){
+ if(!detail.open)return;
+ const table=detail.querySelector('table'),region=document.querySelector('#region');
+ table.hidden=!clip.paused||clip.seeking||clip.readyState<2||!painting.naturalWidth;
+ if(table.hidden){region.textContent='Pause on a frame to measure this area.';return}
+ const [name,x,y,w,h]=areas[area];
+ region.textContent=name+' · Frame '+(frame()+1)+' · '+w+' × '+h+' pixels at ('+x+', '+y+')';
+ const body=table.tBodies[0];
+ body.replaceChildren();
+ for(const [i,c] of panels.entries()){
+  const row=body.insertRow(),label=document.createElement('th');
+  label.scope='row';label.textContent=i?'Painting':'Film';row.append(label);
+  for(const value of sample(c))row.insertCell().textContent=value.toFixed(1);
+ }
+}
+detail.ontoggle=measure;
+clip.onseeking=measure;
 function draw(){
  const [,x,y,w,h,hint]=areas[area];
  const n=frame()+1;
@@ -174,6 +225,7 @@ function draw(){
   c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
  }
  if(tracing&&clip.paused)overlay(w,h);
+ if(clip.paused)measure();
 }
 function seek(n){
  clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,n))+.5)/24;
@@ -194,7 +246,7 @@ toggle.onclick=()=>clip.paused?clip.play():clip.pause();
 function playFrame(){
  draw();if(!clip.paused)requestAnimationFrame(playFrame);
 }
-clip.onplay=()=>{tracing=false;divider();toggle.textContent='Pause';playFrame()};
+clip.onplay=()=>{tracing=false;divider();measure();toggle.textContent='Pause';playFrame()};
 clip.onpause=()=>{toggle.textContent='Play';draw()};
 clip.onseeked=clip.onloadeddata=painting.onload=draw;
 function start(){

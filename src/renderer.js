@@ -611,7 +611,12 @@ class SpaceRenderer{
        bool twill=em< -10.5;
        if(twill){
         float wrap=max(0.,dot(nn,normalize(delta)+.28*view));
-        result=result*vec3(1.06,.98,.89)+garment*vec3(.89,.69,.50)*wrap*workLamps[i].w;
+        // Recover short threads from the next coarser weave samples.
+        // Both samples recede with distance. Unmapped beads keep
+        // their own material and catch the lamp separately.
+        vec3 relief=garment-texture2D(tex,atlas,2.).rgb;
+        if(surfaceUV.x>=0.)result+=relief*.59;
+        result=result*vec3(1.24,1.17,1.09)+garment*vec3(1.08,.83,.63)*wrap*workLamps[i].w;
        }
        float gloss=cornea?1.6:twill?.19:em< -9.5?.62:em< -8.5?.21:.19;
        float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;

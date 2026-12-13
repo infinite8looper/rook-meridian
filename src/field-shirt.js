@@ -355,8 +355,8 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
    const outer=.5+.5*c,back=.5-.5*s,inner=1-outer;
    const crease=(line,width)=>ridge(line,width)-.65*ridge(line+.012,width*.72);
    wrinkles+=.009*(.3+.7*inner)*crease(-.091+.043*c+.017*s,.014);
-   wrinkles+=.006*outer*crease(-.141+.067*s-.032*c,.012);
-   wrinkles+=.006*outer*crease(-.198+.036*s+.018*c,.013);
+   wrinkles+=.009*outer*crease(-.129+.098*s-.020*c,.016);
+   wrinkles+=.009*outer*crease(-.194+.085*s+.025*c,.015);
    wrinkles+=.009*back*crease(-.155+.053*s-.018*c,.011);
    wrinkles+=.012*(.25+.75*outer)*crease(-.243+.028*c+.029*s,.013);
    wrinkles+=.010*(.27+.73*back)*crease(-.278-.022*c+.013*s,.010);
@@ -411,8 +411,8 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
   // the beads to the same cloth samples used for the elbow creases.
   let seed=side>0?8327:6501;
   const drop=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  for(let i=0;i<172;i++){
-   const a=drop()*4.6-2.3,h=-.268+.268*drop(),r=.00062+.00081*drop()**2;
+  for(let i=0;i<245;i++){
+   const a=drop()*4.6-2.3,h=-.268+.268*drop(),r=.00076+.00091*drop()**2;
    const at=surface(a,h),n=V.unit(V.sub(surface(a,h,.001),at));
    tube(m,V.sub(at,V.mul(n,.00029)),V.add(at,V.mul(n,.00045)),r,r*.71,'#674227',6,-11);
    tube(m,V.add(at,V.mul(n,.00045)),V.add(at,V.mul(n,r*.82)),r*.71,r*.18,'#ce9c67',6,-10);

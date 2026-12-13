@@ -67,8 +67,25 @@ export default async function review(play){
  await play.shot('straps');
  await play.clickSelector('#edges');
  assert.ok(await read("traces.hidden&&split&&slide.value==='37'&&!pair.hidden"));
+ await play.clickSelector('#areas button:nth-child(7)');
+ await play.clickSelector('#detail summary');
+ await play.waitFor("detail.open&&detail.querySelectorAll('tbody td').length===6");
+ const values="[...detail.querySelectorAll('tbody td')].map(c=>Number(c.textContent))";
+ const cloth=await read(values);
+ play.note('Frame 67 · wet cloth · light, contrast, adjacent change · film and painting '+JSON.stringify(cloth));
+ assert.ok(cloth.every(n=>n>0&&n<255)&&await read("area==='sleeve'&&document.documentElement.scrollWidth<=innerWidth"));
+ await play.clickSelector('#flip');
+ assert.deepEqual(await read(values),cloth);
+ await play.clickSelector('#restore');
+ await play.shot('cloth');
+ await play.clickSelector('#areas button:nth-child(8)');
+ assert.ok(await read("area==='cuff'&&document.querySelector('#region').textContent.includes('358 × 202')"));
+ assert.notDeepEqual(await read(values),cloth);
+ await play.clickSelector('#areas button:nth-child(9)');
+ assert.ok(await read("document.querySelector('#mark').href.endsWith('?frame=67&area=buckle&split=37#match')"));
  await play.clickSelector('#edges');
  await play.clickSelector('#toggle');await play.waitFor('frame()>75');await play.clickSelector('#toggle');await play.waitFor('clip.paused');
  assert.ok(await read('!tracing&&!pair.hidden&&traces.hidden'));
+ await play.waitFor("!detail.querySelector('table').hidden&&document.querySelector('#region').textContent.includes('Frame '+(frame()+1)+' ·')");
  await go(home);play.assertNoErrors();
 }

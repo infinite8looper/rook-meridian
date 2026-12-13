@@ -4,6 +4,20 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 13 · Look for lost detail in motion
+
+[Latest fit](http://127.0.0.1:8942/review/dec13-door30/?frame=67&area=shot&split=50#match) · [Wet cloth](http://127.0.0.1:8942/review/dec13-door30/?frame=67&area=sleeve#match) · [Cuff](http://127.0.0.1:8942/review/dec13-door30/?frame=67&area=cuff#match) · [Buckle](http://127.0.0.1:8942/review/dec13-door30/?frame=67&area=buckle#match). Pause and expand **Compare light and texture in this crop**. The three readings use the underlying decoded pixels, so moving the split or tracing an outline cannot affect them. The measurements stop while the clip plays. Record the Frame link, browser, region and observations together. For the next material pass, start with a subject that occupies the same area on both sides. A misplaced silhouette makes even an excellent texture look numerically different.
+
+| Wet cloth at frame 67 | Mean light | Contrast | Mean adjacent change |
+| --- | ---: | ---: | ---: |
+| Painting | 77.2 | 21.3 | 7.6 |
+| [First fit](http://127.0.0.1:8942/review/dec13-door29/?frame=67&area=sleeve#match) | 66.6 | 13.2 | 3.5 |
+| Revised weave | 78.5 | 17.3 | 7.4 |
+
+The sample covers 142 × 151 pixels beginning at (701, 555). Both desktop and portrait Chrome reported these values from the paired films. Contrast is the population standard deviation of luma. The last column averages absolute differences between horizontal and vertical neighbors. All three use 8-bit display values. They describe this patch only. Encoding can remove fine threads and noise can inflate the last column.
+
+Keep the same camera and lighting. Use fold shape for long shadows and compare the difference between two mip levels to recover the finer threads without magnifying distant noise. The first trial overemphasized grain. I reduced it and adjusted the folds, lamp response and bead density, then captured both angles again. Compare frames 24, 42, 52, 67, 96, 156 and 187. The cloth is still short of the long dark creases in the painting. Check for highlights popping during the turn. The face, collar, handoff and listener issues below remain open. No other cast scene has been substituted.
+
 ### December 13 · The turned cuff and the two buckles
 
 [Frame 67 at the door](http://127.0.0.1:8942/review/dec13-door28/?frame=67&area=shot&split=50#match) · [Compare the new harness](http://127.0.0.1:8942/review/dec13-door28/?frame=67&area=jacket&split=50#match) · [Previous harness](http://127.0.0.1:8942/review/dec13-door26/?frame=67&area=jacket&split=50#match). Use B in Split view. Both shots came from the working game. The painting is intact as a comparison and as a source for the workshop surfaces. The development build draws the animated actor in the shop. This remains the only cast study awaiting Jeremy’s approval.
