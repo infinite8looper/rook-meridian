@@ -318,7 +318,11 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
   g.fillStyle=metal;g.fillRect(271,y-13,146,26);g.strokeStyle='#171d1b';g.lineWidth=1.3;g.strokeRect(271,y-13,146,26);
   for(const x of [275,413])for(const dy of [-9,9]){g.fillStyle='#919088';g.beginPath();g.arc(x,y+dy,1.2,0,Math.PI*2);g.fill();g.fillStyle='#262b2a';g.fillRect(x-.8,y+dy-.3,1.6,.6)}
   g.font='4px ui-monospace, monospace';g.textAlign='center';g.fillStyle='#e2ddc6';
-  controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
+  controls.lamps.forEach(([x],i)=>{
+   const outage=i===2&&!projectorOnline();
+   g.fillStyle=outage?'#ffcb85':'#e2ddc6';
+   g.fillText(outage?'HUD OFF':['NAV','CRS','CHK','SIG'][i],x,y+10);
+  });
   g.restore();
  }
  if(fit.frame==='courier'&&im){

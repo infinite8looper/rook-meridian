@@ -675,7 +675,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(selected){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
   g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
  }
- const edgeContacts=[],designatedLabels=[],tracks=[];
+ const edgeContacts=[],designatedLabels=[],tracks=[],passingShips=[];
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
  const printed=frame?(frame.glassLabels=new Set()):null;
@@ -774,16 +774,24 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
  }}
  else if(canopy&&e.name&&(e.kind==='station'||e.kind==='planet'||d<2400&&['traffic','escort','salvage'].includes(e.kind))){
-  if(!visible||visible(x,y,6,6))tracks.push({e,x,y,d,color});
+  // A passing hauler can extend past a pillar even with its centre
+  // hidden. Shield its bow and stern only when placing edge captions.
+  let clearance=0;
+  if(visible&&(e.kind==='traffic'||e.kind==='escort')){
+   const span=clamp(e.r*h/(2*renderer.lens[1]*pp.z),12,90);
+   clearance=Math.max(10,span*.65);
+   passingShips.push({x,y,half:span*1.7,clearance});
+  }
+  if(!visible||visible(x,y,6,6))tracks.push({e,x,y,d,color,clearance});
  }else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
  drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
- drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h,g);
+ if(edgeContacts.length)drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h,g,passingShips);
  drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
  // Give nearby neutral tracks whatever room remains after mission and lock cues.
  let spare=w<720?1:3,rocks=w<720?1:2;
  tracks.sort((a,b)=>Number(!!a.radius)-Number(!!b.radius)||a.d-b.d);
- for(const {e,x,y,d,color,radius} of tracks){
+ for(const {e,x,y,d,color,radius,clearance} of tracks){
   if(radius){
    if(!spare||!rocks||printed?.has(e.id))continue;
    const tag='Rock  '+displayDistance(d),half=tag.length*3.5+4;
@@ -797,7 +805,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
   if(spare&&!printed?.has(e.id)){
    const name=DisplayNames.text(e.name),half=name.length*3.5+4;
-   const slot=flightCaptionSlot(visible,occupiedLabels,x,y-12,half,-1,false);
+   // Keep the neutral name underneath close traffic so a bearing displaced
+   // above it cannot be mistaken for a second line of its own label.
+   const slot=(clearance&&flightCaptionSlot(visible,occupiedLabels,x,y+clearance+18,half,1,false))||
+    flightCaptionSlot(visible,occupiedLabels,x,y-clearance-12,half,-1,false);
    if(slot){
     corners(x,y,7,color);label(name,slot.x,slot.y,color,11);
     printed?.add(e.id);spare--;continue;
@@ -879,7 +890,7 @@ function edgeBearing(w,h,dx,dy,visible,primary){
  }
  return last;
 }
-function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g){
+function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g,passingShips=[]){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
@@ -898,6 +909,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
   if(visible){
    const extra=row.detail?8:0;
    const fits=(cx,cy)=>visible(cx,cy-4+extra,half,9+extra)&&
+    !passingShips.some(p=>Math.abs(cy-4+extra-p.y)<p.clearance+9+extra&&Math.abs(cx-p.x)<half+p.half)&&
     !contacts.some(c=>Math.abs(cy-4+extra-c.arrowY)<14+extra&&Math.abs(cx-c.x)<half+11)&&
     !placed.some(p=>Math.abs(cy+extra-p.y)<(p.clearance||14)+extra&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
@@ -908,9 +920,20 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
     }
    }
    if(!found&&row.priority===3&&height){
-    // A separated side window may have no room for its own caption.
-    for(let cy=height*.25;!found&&cy<height*.75;cy+=12)for(let cx=half+4;cx<width-half;cx+=16){
-     if(fits(cx,cy)){x=cx;y=cy;found=true;break}
+    // The side glass may admit the arrow but not its caption. Start
+    // at the arrow and keep the nearest open spot across all panes.
+    let best=Infinity;
+    for(let cy=height*.25;cy<height*.75;cy+=12){
+     const dy=cy-row.y;
+     if(dy*dy>=best)continue;
+     for(let step=0;step<width;step+=16){
+      const score=step*step+dy*dy;
+      if(score>=best)break;
+      for(const cx of [row.x-step,row.x+step]){
+       if(cx<half+3||cx>width-half-3||!fits(cx,cy))continue;
+       x=cx;y=cy;found=true;best=score;break;
+      }
+     }
     }
    }
    if(!found)continue;
@@ -919,7 +942,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
   label(text,x,y,row.color,row.detail?12:10);
   if(row.detail){
    let detail=row.detail;
-   if(row.onPanel){
+   if(row.onPanel||Math.abs(row.x-x)>half+60){
     // Long labels can shift sideways on small panes. Point from the
     // final caption position to the real lock, including diagonal bearings.
     const direction=Math.round(4*Math.atan2(row.arrowY-y-11,row.x-x)/Math.PI);

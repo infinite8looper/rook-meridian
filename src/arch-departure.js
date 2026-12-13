@@ -4,6 +4,17 @@ const silverApproachCalls=['archWhere','archPatrolChannel','archAnswerBack','arc
 function archDepartureObjective(s){
  return s.archDeparture.marked?archPortal():expeditionShip('onda');
 }
+// The pencil mark on the compass is the fixed course from Onda's sheet.
+// The contact bracket still tracks the actual aperture from the ship.
+function copiedChannelCourse(){
+ const m=p?.mission;
+ if(!m?.ondaCopied||!m.expeditionState?.archDeparture||!chartedBrassSpire())return null;
+ const fixes=p.notebook?.[ondaBookKey]?.ondaChart;
+ if(!Array.isArray(fixes)||fixes.length!==2||!fixes.every(waypointPositionValid))return null;
+ const [a,b]=fixes;
+ if(a[0]===b[0]&&a[2]===b[2])return null;
+ return Math.atan2(b[0]-a[0],b[2]-a[2]);
+}
 function archDepartureOrders(s){
  const r=s.archDeparture,hole=archPortal();
  if(s.phase==='open')return ['Take the passage to Silent Arch with Onda.',r.waiting?'Holding the aperture for Onda.':'Silver Spire flight is on the far side.'];

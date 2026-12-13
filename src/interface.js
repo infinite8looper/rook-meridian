@@ -126,7 +126,8 @@ function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
  const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
- const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
+ const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · cockpit projector offline'):
+  repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull, projector or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab){
@@ -225,7 +226,9 @@ function stationPage(tab){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
- shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
+ shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
+  (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
+  '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
@@ -366,6 +369,7 @@ function serviceBody(){
   '<strong role="status" class="'+(needsService?'due':'clear')+'">'+(needsService?'Repairs due':'No repairs due')+'</strong></div>'+
   '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
   (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
+  (!projectorOnline()?'<p class="holo-warning">Projector offline. Repair to restore the launch scan, sights and contact labels.</p>':'')+
   service('repair')+parts+'</div></section>'+
   '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
   '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+

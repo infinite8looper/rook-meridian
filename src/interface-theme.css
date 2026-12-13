@@ -978,6 +978,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .bay-work button{min-height:36px;white-space:nowrap;padding:7px 10px}
 .bay-work button:not(:disabled){border-color:#84cddd78;color:#def6fa}
 .bay-work button[data-action^="supply:"]:not(:disabled){border-color:#e4ad64a1;color:#ffcd87}
+#ui .holo-repair,.holo-warning{color:#ffcb85}
+#ui .holo-repair{border-color:#e4ad64a1;background:#422c1b}
+.panelFoot .holo-warning{display:block;margin-top:3px}
+.bay-work .holo-warning{font-size:14px;line-height:1.35;margin:8px 0 0}
 .bay-readings{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .bay-meter{position:relative;padding:4px 0 11px;font-size:14px;color:#dbeaf0}
 .bay-meter i{position:absolute;inset:auto 0 1px;height:5px;background:linear-gradient(90deg,#7fe4d7 var(--fill),#314650 var(--fill));mask-image:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}

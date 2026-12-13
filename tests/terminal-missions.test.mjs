@@ -671,6 +671,11 @@ for(const copy of [false,true])test('Onda’s reading survives Continue and mark
  assert.ok(run("!p.mission.ondaSheet&&route.archDeparture.heard.length===0&&!archDepartureReady()"));
  assert.equal(run("archDepartureObjective(route)===archPortal()"),copy);
  assert.equal(run("!!p.notebook[ondaBookKey]?.ondaChart"),copy);
+ assert.equal(run("copiedChannelCourse()==null?null:Math.round(copiedChannelCourse()*180/Math.PI)"),copy?91:null);
+ run("flight.pos=archPortal().pos.slice()");
+ assert.equal(run("copiedChannelCourse()!=null"),copy);
+ run("delete route.archDeparture");
+ assert.equal(run("copiedChannelCourse()"),null);
 });
 
 test('Aki sends a preflight note after signing and recognizes a second Lintel on the flight',()=>{

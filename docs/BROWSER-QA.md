@@ -53,6 +53,12 @@ For the two small craft berths, keep the same export and use [sable-gallery.mjs]
 
 Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
 
+## A dark windshield at Brass Spire
+
+Use an earned chapter nine `arch-signed.json` from Onda’s table with the copied chart. Run [onda-bearing.mjs](../scripts/play/onda-bearing.mjs) with `AMBER_PILOT` pointing to that export. For a pilot with a failed projector, the script checks the cost, opens **Repair HUD** and pays for the hull and projector before departure. Keep separate captures for each pilot. Repeat at `--width 390 --height 844` and with `--canvas`.
+
+On launch the grid must start before any names. Check the amber **ONDA 091°** against the moving compass. The fixed heading comes from the two recorded chart positions. The target arrow points at the actual passage from the ship’s current position. Its name and range should stay together on the nearest clear pane even when a freighter passes the post. F3 turns the ship. The course mark should slide toward the centre without losing the target. Also launch an unserviced copy by hand. A failed projector leaves the glass dark, with the warning on the instrument panel. Reopen the original export before testing service again.
+
 ## Interrupted lane in Red Mesa
 
 On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.

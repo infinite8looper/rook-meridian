@@ -559,6 +559,17 @@ test('the listening post intercepts a shot at its panel and leaves the space abo
  assert.ok(run('hit?.distance>0&&!clear&&stopped&&detour&&bolt.entity===cartridge&&!p.mission&&!p.contracts'));
 });
 
+test('a failed projector has its own visible repair path even with an intact hull',()=>{
+ const run=game();
+ run(`AudioDeck.unlock=()=>{};mountViewer=()=>{};p.hull=maxHull();p.projectorIntegrity=0;p.credits=300;
+  mode='station';p.port=sys().base;stationPage('concourse');`);
+ assert.ok(run("ui.innerHTML.includes('Repair HUD')&&ui.innerHTML.includes('No sights or contact labels')"));
+ run("doAction('service')");
+ assert.ok(run("ui.innerHTML.includes('Projector offline')&&supplies().repair[1]===120"));
+ run("doAction('supply:repair')");
+ assert.ok(run("projectorOnline()&&p.credits===180&&!ui.innerHTML.includes('holo-warning')&&!stationTabs().includes('Repair HUD')"));
+});
+
 test('projector failure relights the caution lamp through an acknowledged shield warning',()=>{
  const run=game();
  run(`p.shield=0;pressCockpitLamp('caution');p.projectorIntegrity=.15;cockpitLamps()`);

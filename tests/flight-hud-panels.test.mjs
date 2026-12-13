@@ -112,6 +112,43 @@ test('a contact below the windscreen leaves room for its bearing arrow when the 
  assert.ok(run("result.y+4<530&&(Math.abs(result.y-4-510)>=14||Math.abs(result.x-850)>67)"));
 });
 
+test('a narrow side pane keeps the displaced passage caption on the side of the bearing',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,w,h)=>y-h>100&&y+h<500&&(
+  x-w>305&&x+w<1135||x-w>1250&&x+w<1350||x-w>90&&x+w<190);
+ function bearing(side){
+  const rows=[];
+  drawEdgeContactLabels([{id:7,x:720+side*580,arrowY:450,y:470,name:'Silent Arch jump hole',
+   priority:3,detail:'AFT  15.5 km'}],1440,(s,x,y)=>rows.push([s,x,y]),pane,[],new Set(),900);
+  return rows;
+ }`);
+ for(const side of [-1,1]){
+  const rows=JSON.parse(run('JSON.stringify(bearing('+side+'))'));
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(([,x,y])=>(x-720)*side>300&&Math.abs(450-y)<45));
+  assert.equal(rows[1][0],(side<0?'←':'→')+'  AFT  15.5 km');
+ }
+});
+
+test('a passing hull can extend onto the pane from behind a post without losing the selected bearing',()=>{
+ const {run}=game();
+ run(`const rows=[],printed=new Set(),freighter={x:1190,y:413,half:100,clearance:32};
+ drawEdgeContactLabels([{id:7,x:1290,arrowY:450,y:470,name:'Silent Arch jump hole',
+  priority:3,detail:'AFT  15.5 km'}],1440,(s,x,y)=>rows.push([s,x,y]),
+  (x,y,w,h)=>y-h>108&&y+h<500&&x-w>270&&x+w<1190,[],printed,900,null,[freighter]);`);
+ assert.ok(run('printed.has(7)&&rows.length===2'));
+ assert.ok(run('rows.every(([,x,y])=>x>720&&(Math.abs(y-freighter.y)>freighter.clearance||Math.abs(x-freighter.x)>180))'));
+});
+
+test('portrait heading and the copied bearing fit above the forward sight',()=>{
+ const {run}=game();
+ run(`flight.view='cockpit';flight.yaw=0;copiedChannelCourse=()=>91*Math.PI/180;
+ const words=[],ink=new Proxy({fillText(...args){words.push(args)}},{get:(obj,k)=>obj[k]??(()=>{})});
+ drawFlightInstruments(390,844,ink);`);
+ assert.ok(run("words.some(([s,x])=>s==='000°'&&x===195)&&words.some(([s,x])=>s==='ONDA 091°'&&x>260&&x<350)"));
+ assert.ok(run('words.every(([,x,y])=>x>18&&x<372&&y<210)'));
+});
+
 test('a lock over the console keeps its name and bearing together on glass',()=>{
  const {run}=game();
  run(`const pane=(x,y,w,h)=>x-w>190&&x+w<610&&y-h>90&&y+h<320;
