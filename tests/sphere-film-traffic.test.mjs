@@ -63,7 +63,7 @@ test('the mantle cluster keeps distinct fault profiles inside the same shot boun
  assert.ok(run('new Set(fits.map(f=>f.build().p[0])).size===fits.length'));
  assert.ok(run(`fits.every(({build,scale,offset},i)=>{
   const [kind]=filmTrafficDebris[i],bounds=filmTrafficBounds[kind],mesh=build();
-  const {plane,depth}=mesh.bedding;
+  const {plane,depth}=mesh.rockStrata;
   return mesh===sphereTrafficMeshFit(kind,i).build()&&mesh.n.length===mesh.p.length&&
    mesh.p.every((value,j)=>{
     const k=j%3,v=value*scale[k]+offset[k];
@@ -72,6 +72,14 @@ test('the mantle cluster keeps distinct fault profiles inside the same shot boun
     return v>=bounds[k][0]-.00001&&v<=bounds[k][1]+.00001;
    });
  })`));
+});
+
+test('the Hearth trolley carries a separate blanket mesh without enabling the fault shader',()=>{
+ const {run}=game({startFree:false});
+ assert.ok(run(`(()=>{
+  const cart=Landmarks.hearthStretcher();
+  return cart.bedding.p.length>0&&!cart.rockStrata&&!cart.bedding.rockStrata;
+ })()`));
 });
 
 test('model fits preserve the original rotation pivots and the camera admits only intersecting traffic volumes',()=>{
