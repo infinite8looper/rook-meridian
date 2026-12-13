@@ -136,7 +136,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
   if(!anchors.length||e.kind==='rock'&&!primary||printed?.has(e.id))continue;
-  const slip=projectorSlip(e),range=dist(flight.pos,contactFix(e));
+  const slip=projectorSlip(e),range=dist(flight.pos,pilotSightFix(e));
   if(slip&&!primary){
    if(slip===focusedSlip||range>1200)continue;
    const current=slips.get(slip);

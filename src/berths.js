@@ -96,6 +96,20 @@ function berthFrame(port,craft=flight){
 }
 // A planet broadcasts the range and bearing to its orbital landing ring.
 function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
+// Keep the survey, discovery and traffic coordinates fixed. Only the pilot's
+// sight follows a docking assignment, including a bay allocated by traffic.
+function pilotSightFix(e){
+ if(e.kind!=='station')return contactFix(e);
+ const s=flight.sequence;
+ if(s?.kind==='dock'&&s.port.id===e.id&&s.berthRoute){
+  // Lead the sight smoothly down the lock before the mouth passes the eye.
+  const {mouth,inside}=s.berthRoute.frame;
+  const t=smoothStep(clamp(1-dist(flight.pos,inside)/Math.max(1,3*dist(mouth,inside)),0,1));
+  return V.add(mouth,V.mul(V.sub(inside,mouth),t));
+ }
+ if(!s&&flight.auto===e.id&&flight.autoMode==='dock'&&hasFixedBerth(e))return berthFrame(e).mouth;
+ return contactFix(e);
+}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){

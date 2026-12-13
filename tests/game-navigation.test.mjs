@@ -315,6 +315,20 @@ test('departing merchants remain hidden until an occupied corridor clears',()=>{
  const run=game();run(npcPortFixture+`updateNpcPort(trader,trader.npcPort.duration);let otherShip=add('traffic','Arrival',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(otherShip,port);updateNpcPort(trader,6)`);
  assert.equal(run('trader.npcPort.phase'),'launchqueue');assert.equal(run('trader.docked'),true);run('updateNpcPort(otherShip,otherShip.npcPort.duration);updateNpcPort(trader,.1)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);
 });
+test('only the assigned berth moves the pilot sight from the station to the doors and down the lock',()=>{
+ const run=game();run(npcPortFixture+`
+ flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;
+ const center=contactFix(port).slice(),frame=berthFrame(port);
+ const before=pilotSightFix(port);maneuver('dock',port);
+ `);
+ assert.ok(run('dist(before,center)===0&&dist(frame.mouth,center)>1'));
+ assert.ok(run('dist(pilotSightFix(port),frame.mouth)===0&&dist(pilotSightFix(other),other.pos)===0'));
+ run('updateNpcPort(trader,trader.npcPort.duration);updateFlight(.05)');
+ assert.ok(run("flight.sequence?.kind==='dock'&&dist(pilotSightFix(port),frame.mouth)<.01"));
+ assert.ok(run('flight.pos=frame.mouth;dist(pilotSightFix(port),frame.inside)<dist(frame.mouth,frame.inside)/2'));
+ assert.ok(run('flight.pos=frame.inside;dist(pilotSightFix(port),frame.inside)<.01&&dist(contactFix(port),center)===0'));
+ assert.ok(run("flight.sequence.kind='launch';dist(pilotSightFix(port),center)===0"));
+});
 test('player docking waits for civilian clearance then starts automatically',()=>{
  const run=game();run(npcPortFixture+`flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;maneuver('dock',port)`);
  assert.equal(run('mode'),'flight');assert.equal(run('flight.dockingWait'),run('port.id'));run(`for(let i=0;i<120*12&&mode==='flight';i++)updateFlight(1/120)`);assert.equal(run('mode'),'approach');assert.equal(run('flight.dockingWait'),null);

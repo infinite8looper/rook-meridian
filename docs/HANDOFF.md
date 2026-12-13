@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · Sights on the assigned doors
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local review.** http://127.0.0.1:8942/review/ uses the sill build. On /review-starts.html?start=amber press F3 and wait for the five ships. In /review/dec12-after-watch/review.html#frame-334 compare the lower corners of the amber sight with the window lip. The glass and instrument read 91 m to the doors. Frames 337–342 show staged Sable checks, Ivers’s ticket and the Night Ferry departure. The local movies were recorded from the range build before the gasket correction. Generate them again from current code with generate-previews.mjs on the next refresh.
+
+**Verified.** Watch803 docked at 61 s. Watch809 counted 30 amber pixels on each foot at 82 m. Watch805 (2560 × 1440 WebGL) and 808 (Canvas) staged the same Sable lock over panel, glass, sill and post. No duplicate corners on open glass. Canvas issued a 22.1 fps warning. 231 overlapping tests passed. The instrument and glass follow the allocated doors during docking. Survey coordinates stay fixed. The sight uses its own mask, preserving the recessed wireframe border.
+
+**Campaign.** 795 deferred and 796 signed. From 796 rescue-signed, 800 crossed with Kade and Ward. From 800 badlands-entry, 802 fought the picket for 48 s and docked at 120 s. 810 started --empty-bunks ticket from dist/review/dec12-pale802/checkpoints/repair-berth.json. Also check aunt. 802 frame 018 shows the old purple spokes around the repair lock. Extend the excavation treatment to the other rock berths. Continue the carry-key history. See the earlier entry for 791.
+
 ## December 12 · Facing the freight lift
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

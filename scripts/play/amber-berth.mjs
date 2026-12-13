@@ -14,11 +14,26 @@ export default async function amberBerth(play){
  assert.notEqual(first.ship,second.ship);
  await play.waitFor("pilotBerthQueue()?.ahead<=2",45000);
  const lock=await read(`(()=>{
+  const range=displayDistance(dist(flight.pos,pilotSightFix(target())));
+  if(!sensorReadout().includes(range))throw new Error("Target instrument should read "+range);
   const mouth=berthFrame(getE(flight.dockingWait)).mouth;
-  return {alignment:V.dot(V.unit(V.sub(mouth,flight.pos)),flight.direction[2]),speed:V.len(flight.vel)};
+  const q=renderer.project(mouth),corners=[];
+  // At this recording size the two horizontal feet lie on the metal lip,
+  // within the narrow unlit gap left around the wireframe image.
+  if(overlay.clientWidth===1440&&overlay.clientHeight===900&&projectorLayer.width===1440){
+   const ctx=projectorLayer.getContext('2d');
+   for(const sign of [-1,1]){
+    const data=ctx.getImageData(Math.round(q.x*1440+sign*41)-7,Math.round(q.y*900+47)-2,15,5).data;
+    let amber=0;
+    for(let i=0;i<data.length;i+=4)if(data[i+3]>60&&data[i]>data[i+2]+60)amber++;
+    corners.push(amber);
+   }
+  }
+  return {range,corners,alignment:V.dot(V.unit(V.sub(mouth,flight.pos)),flight.direction[2]),speed:V.len(flight.vel)};
  })()`);
  play.note(JSON.stringify(lock));await play.shot('doors');
  assert.ok(lock.alignment>.99&&lock.speed<1,'Hold position facing the doors');
+ assert.ok(lock.corners.every(n=>n>=10),'Both amber feet should cross the window gasket');
  await play.waitFor("mode==='approach'&&flight.sequence?.kind==='dock'",90000);
  await play.shot('released');
  await play.waitFor("mode==='station'&&p.port==='Bruchsal Base'",30000);

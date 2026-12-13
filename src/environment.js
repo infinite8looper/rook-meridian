@@ -294,7 +294,7 @@ function drawPassageIce(r,camera,t){
 const shipContactRange=2500;
 function scannerContact(e){return isFlightVessel(e)||['salvage','mine','torpedo'].includes(e.kind)}
 function radarPosition(e){
- const delta=V.sub(contactFix(e),flight.pos),scale=1/Math.max(shipContactRange,V.len(delta));
+ const delta=V.sub(pilotSightFix(e),flight.pos),scale=1/Math.max(shipContactRange,V.len(delta));
  return [V.dot(delta,flight.direction[0])*scale,-V.dot(delta,flight.direction[2])*scale];
 }
 function sensorVisible(e){

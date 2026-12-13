@@ -180,7 +180,7 @@ function targetStatusPage(){
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
  const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity==null?'Mounted':m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
- const readings=[['Range',displayDistance(dist(contactFix(e),flight.pos))],['Contact',contactDisposition(e)]];
+ const readings=[['Range',displayDistance(dist(pilotSightFix(e),flight.pos))],['Contact',contactDisposition(e)]];
  const affiliation=report?.faction||(e.kind==='station'||e.kind==='planet'?e.owner:null);
  if(affiliation)readings.push(['Faction',affiliation]);
  if(report&&e.maxHealth!=null)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)]);
@@ -297,7 +297,7 @@ function updateLiveReturns(host){
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
-  const reading=displayDistance(dist(contactFix(e),flight.pos))+contactDesignation(e)+tow;
+  const reading=displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

@@ -170,7 +170,7 @@ function cockpitConsole(g,hull,fit,wing){
   const worn=mounts.find(m=>gunSocketWear(m)>0);
   detail=worn?worn.label.toUpperCase()+' · '+ceilCaseReading(100*(1-gunSocketWear(worn)/gunConditionScale(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
-  const contact=target();value=contact?displayDistance(dist(contactFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
+  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
   value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
@@ -1046,6 +1046,12 @@ function projectorMask(frame){
  }
  g.putImageData(plate,0,0);
  if(!frame.aft)g.fill();
+ // Sights must meet the glass exactly. The wireframe's inset gasket would
+ // otherwise cut off a bracket lying just below the lip of the window.
+ mask.sight=document.createElement('canvas');mask.sight.width=mask.width;mask.sight.height=mask.height;
+ const sight=mask.sight.getContext('2d');
+ sight.drawImage(im,0,0,700,394);
+ if(!frame.aft){traceDisplays(sight);sight.fill()}
  mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
  const field=mask.field.getContext('2d');
  field.fillStyle='rgba(255,255,255,.22)';field.fillRect(0,0,mask.width,mask.height);field.drawImage(mask,0,0);
@@ -1120,15 +1126,6 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
   projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot};
  }
  g.drawImage(projectorReturns,0,0,w,h);
- // These small pieces of windshield ink already carry the current scan,
- // hit interference and pixel gaps. Draw them at frame rate, outside the
- // slower wireframe cache. The same metal stencil clips them below.
- if(frame.sights?.length){
-  const {layer}=canopyProjection;
-  g.save();g.beginPath();
-  for(const [x,y,r] of frame.sights)g.rect(x-r,y-r,2*r,2*r);
-  g.clip();g.drawImage(layer,0,0,w,h);g.restore();
- }
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
  const windings=projectorGraticule();
@@ -1218,6 +1215,19 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
+ // Bridge only the parts occluded by solid cockpit art. Windshield ink
+ // already carries this frame's raster, interference and pixel gaps.
+ if(frame.sights?.length){
+  const sights=new Path2D();
+  for(const [x,y,r] of frame.sights)sights.rect(x-r,y-r,2*r,2*r);
+  fringe.save();fringe.scale(width/w,height/h);fringe.clip(sights);fringe.clearRect(0,0,w,h);
+  fringe.drawImage(canopyProjection.layer,0,0,w,h);
+  fringe.globalCompositeOperation='destination-in';
+  fringe.translate(w/2,h/2);fringe.rotate(frame.roll);
+  fringe.drawImage(mask.sight,frame.left,frame.top,frame.width,frame.height);
+  fringe.restore();
+  g.save();g.scale(width/w,height/h);g.clip(sights);g.drawImage(projectorFringe,0,0,w,h);g.restore();
+ }
  // Run the grid at test brightness across the glass during warmup.
  // Once locked, leave only the faint steady windings over open space.
  const testLight=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
@@ -1246,7 +1256,7 @@ const aftSeatLayouts={
 function aftSeatWarning(){
  const nose=flight.direction[2];
  const selected=target();
- const selectedAft=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
+ const selectedAft=selected&&sensorVisible(selected)&&V.dot(V.sub(pilotSightFix(selected),flight.pos),nose)<0?selected:null;
  let threat=null,closest=2700;
  for(const e of world){
   if(!isHostile(e))continue;
@@ -1270,7 +1280,7 @@ function acknowledgeAftWarning(){
  if(!active)return;
  flight.aftAcknowledgement={threat:threat?.id,hit};
  const reasons=[];
- if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,contactFix(threat))));
+ if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,pilotSightFix(threat))));
  if(hit!==null)reasons.push('Impact · shield '+Math.round(100*p.shield/Math.max(1,maxShield()))+'%, hull '+Math.round(100*p.hull/maxHull())+'%');
  notify('Warning acknowledged · '+reasons.join(' / '));
 }
@@ -1385,7 +1395,7 @@ function paintAftSeat(w,h,frame){
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
  deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
  let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
- if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact)));
+ if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,pilotSightFix(contact)));
  if(sternMonitor()&&!warning.active){
   const pad=flight.sequence.berthRoute.frame.inside;
   state='PAD  '+Math.round(dist(flight.pos,pad))+' m  ·  '+Math.round(V.len(flight.vel))+' m/s';
