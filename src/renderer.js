@@ -1805,6 +1805,9 @@ class SpaceRenderer{
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
    const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
+   // A conservative world cull also admits rocks just outside the pane.
+   // Keep the filter footprint and all partly visible silhouettes.
+   if(px+extent+3<0||px-extent-3>w||py+extent+3<0||py-extent-3>h)return false;
    const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
    views=this.canvasMeshViews.get(owner);
    if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
@@ -1820,7 +1823,10 @@ class SpaceRenderer{
     return false;
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
-   tile=orbitalTile(side,side);picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
+   // A single rotating rock can repaint its own tile. Joined parts may
+   // still have a pending draw, so they always get a fresh surface.
+   tile=!body&&o.mode===3&&cached?.tile?.width===side?cached.tile:orbitalTile(side,side);
+   picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
   }
   // A mesh that shares its body with others is painted with them: the first
   // pass only settles the cached pictures, the second adds its triangles.
@@ -1957,10 +1963,18 @@ class SpaceRenderer{
   }
   if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
-  if(tile)paint.translate(-left,-top);
-  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv,haze,pointFog:chamber&&fog}],null);
+  const order=sortCanvasFaces(total,positive);
+  let patch=tile&&o.mode===3&&!material&&total>=32&&typeof ImageData!=='undefined';
+  if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0){patch=false;break}
+  if(patch){
+   (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
+   if(!body)picture.tile=tile;
+  }else{
+   if(tile){paint.setTransform(1,0,0,1,-left,-top);paint.clearRect(left,top,side,side)}
+   this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
+  }
   if(tile){
-   picture.image=tile.transferToImageBitmap?.()||tile;
+   picture.image=picture.tile||tile.transferToImageBitmap?.()||tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
    // replaced picture may still be waiting in the body's list to be drawn.
    const old=views.get(obj);if(body&&old)body.stale.push(old.image);else old?.image.close?.();views.set(obj,picture);
@@ -1970,9 +1984,14 @@ class SpaceRenderer{
  }
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
+  const dense=pictures&&total>3500&&typeof ImageData!=='undefined';
   // Consecutive triangles often share a colour: the style is only set when it changes.
   let inked=-1;
   for(let k=0;k<total;k++){
+   if(dense&&(!k||size[order[k-1]]===0)){
+    const end=(this.patches??=new CanvasPatches()).batch(paint,order,k,total);
+    if(end>k){k=end-1;continue}
+   }
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
    if(to===from){
     const picture=pictures[from];
