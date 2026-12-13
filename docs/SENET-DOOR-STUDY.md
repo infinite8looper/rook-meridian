@@ -6,9 +6,19 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ### Compare the live take with the painting
 
-[Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.
+[Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.
 
 Regenerate with the `--angles` command below from the intended branch. The first 24 frames approach the surveyed camera. Match the doorposts and railing after it settles. Sweep across the bottom of the jaw and the harness as she turns. Look for a continuous silhouette, attached hardware and consistent directions of light. Check both ends of the sleeve and the changing shadows. Do not infer acceptance from stable background pixels.
+
+### December 13 · Comparing the same pixels
+
+Start at [the full shot](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match). Pause and use **Show game** and **Show painting** or press **B** repeatedly in Split view. Watch one point at a time. **Restore** brings back the previous divider in this session. Frame link records the visible percentage, including 0% or 100%. For feedback, send that link and identify what moved or lost definition. To flag motion, include the first and last bad frames and the word being spoken.
+
+These comparisons use another live capture of the same experimental build. The gallery controls changed. Senet and the set have not been replaced in the main game.
+
+* [Face at 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=face&split=51#match). The game has softer skin detail and darker, more regular curls with bright repeated streaks. Inspect the gaze and upper lid against the painting. Compare mouth movement against the actual line, since the painting captures only one expression.
+* [Coat at 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match). Follow the strap around the shoulder. The leather needs thickness, the hardware needs stronger contact shadows, and the broad highlight on the sleeve loses the smaller folds in the painting. Check the cuff again through the turn.
+* [Yard at 67](http://127.0.0.1:8942/review/dec13-door23/?frame=67&area=yard&split=51#match). The close match at the surveyed viewpoint depends partly on projected textures. Check the opening move for stretched edges, occlusion at the railing, light on wet ground and newly revealed surfaces. Watch the room camera for reactions to the line. Matching a fixed background alone cannot establish that these interactions work.
 
 ### December 13 · Wet canvas and the forward strap
 

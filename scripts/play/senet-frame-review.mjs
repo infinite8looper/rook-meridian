@@ -33,6 +33,19 @@ export default async function review(play){
  await play.waitFor("clip.readyState>=2&&!clip.seeking&&frame()===66");
  assert.ok(await read("split&&slide.value==='37'&&area==='shot'&&panels[0].clientHeight===panels[1].clientHeight"));
  await play.shot('split');
+ const bounds="JSON.stringify([...panels].map(c=>c.getBoundingClientRect().toJSON()))";
+ const box=await read(bounds);
+ for(const percent of [100,0]){
+  if(await read('innerWidth<580'))await play.clickSelector('#flip');
+  else await play.tap('KeyB');
+  await play.waitFor("slide.value==='"+percent+"'&&pair.classList.contains('full')");
+  assert.equal(await read(bounds),box,'Flipping changed the framing');
+  assert.ok(await read("clip.paused&&frame()===66&&document.querySelector('#mark').href.endsWith('&split="+percent+"#match')"));
+  await play.shot(percent?'game':'painting');
+ }
+ await play.clickSelector('#restore');
+ assert.equal(await read("document.querySelector('#mark').href"),marked);
+ assert.ok(await read("document.documentElement.scrollWidth<=innerWidth"));
  await play.clickSelector('#toggle');await play.waitFor('frame()>75');await play.clickSelector('#toggle');await play.waitFor('clip.paused');
  await go(home);play.assertNoErrors();
 }
