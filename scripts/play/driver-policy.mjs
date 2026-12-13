@@ -126,6 +126,19 @@ export async function flightPolicy(ctx, s) {
     }
     const mark=s.contacts.find(c=>c.id===f.objective);
     if(!mark)return input.hold([],f.keys);
+    // Leave the recessed well before crossing to the next generator.
+    // The fighter can be nearly inverted at the end of a pass.
+    if(a.marked&&a.up&&mark.hostile&&mark.d>=1300&&f.pos[1]<240){
+      await leaveCombat(ctx,s);
+      if(f.mouseFlight)return input.tap('Space','release the helm over the well');
+      const [right,up,forward]=a.up,keys=[];
+      if(Math.abs(right)>.35)keys.push(right>0?'KeyD':'KeyA');
+      if(Math.abs(up)>.35)keys.push(up>0?'KeyI':'KeyK');
+      if(forward<-.35)keys.push('KeyX');
+      keys.push(forward>.35?'KeyW':'KeyS');
+      if(every(st,'wellLift',8000))say('climbing out of the well',f.pos.map(Math.round));
+      return input.hold(keys,f.keys);
+    }
     if(a.marked&&mark.hostile&&mark.d<1300)return fight(ctx,s,[mark]);
     await leaveCombat(ctx,s);
     // Go To is unavailable above the wall. Steer by the bearing and

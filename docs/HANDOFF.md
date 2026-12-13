@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · A return behind the plating
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ serves trenchFloor with 418 frames. Open /review-starts.html?start=curve for the gate, launch for Sable Anchor. Pale904 timed out at 660 s. The saved Lintel was at [-943.58,-299.04,-565.76], 4 m under the channel floor. The mesh blocked the sightline 5.67 m from the pilot, and the view through the back faces looked like open sky. Check the centre after a fitted sweep in the outer wells only. On restore, sweep the fitted ship down from clear space. Avoid moving a valid pilot in the lower well or an open throat. The selected contact says MASKED in amber behind the shell and the receiver says Behind plating. The test pilot also climbs between wells using the rolled local axes.
+
+**Evidence.** Pale914 loaded the actual trapped pilot from Pale904/checkpoints/last.json, cleared both remaining wells and crossed the lock in 171 s. See 415–418. Pale912 flew from the prior wall-feed-2 save, reaching the city with full hull, 22 bots and no batteries. 235 focused tests passed. Pale900 lost the ship twice from a much worse save. Pale913 is the healthier retry, also lost once. Check the moving patrol and defences before changing difficulty. In 418 the projector prints too many labels on the lower right panel. Keep individual signals and prioritise marked objectives. Close the Hearth and after-watch loop. Kept dist/review and the live server, removed 76 completed temporary test builds.
+
 ## December 13 · A bearing with the glass dark
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

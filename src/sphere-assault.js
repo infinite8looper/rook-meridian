@@ -292,6 +292,7 @@ function sweepSphereFlight(from){
    if(hit&&(!closest||hit.distance<closest.distance))closest=hit;
   }
   if(closest)resolveHullImpact(from,V.unit(V.sub(flight.pos,from)),closest);
+  if(outerSphereActive())clearTrenchFloor(from);
  }else for(const e of world)if(e.spherePart&&!e.dead&&dist(from,e.pos)<=e.r+travel+8)
   sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>sphereContact(e,pt,axis,limit));
  if(expeditionLeg()!=='sphereBarrier'||expeditionState().phase!=='cross')return;

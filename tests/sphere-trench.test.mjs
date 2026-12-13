@@ -41,6 +41,39 @@ test('looking over the rim clears gradually above the deck without changing the 
  assert.ok(run('air.density===hazeBefore&&layer(6800).sensorRange===air.sensorRange'));
 });
 
+test('a saved Lintel beneath the channel lip reloads clear of the actual plating',()=>{
+ const run=surfaceFlight();
+ run(`const fourth=world.find(e=>e.feedIndex===3);
+  const buried=[-943.58,-299.04,-565.76];
+  const lintel=U.ships.findIndex(s=>s.name==='Lintel');
+  p.ship=lintel;
+  Object.assign(flight,{pos:buried.slice(),direction:V.basis(-3.008,.373),vel:[2,-5,3]})`);
+ assert.ok(run('lintel>=0&&maskedByPlate(fourth)'));
+ assert.ok(run('Math.abs(buriedInPlate(trenchShell,buried)+295)<.001'));
+ run('clearTrenchFloor()');
+ assert.ok(run('flight.pos[1]>-295&&flight.pos[1]<-270&&!maskedByPlate(fourth)'));
+ assert.ok(run('flight.pos[0]===buried[0]&&flight.pos[2]===buried[2]&&flight.vel[1]===0'));
+ // The fitted sweep expects the live ship at the end of the segment.
+ assert.ok(run("!hullContacts(V.add(flight.pos,[0,.4,0]),flight.pos).length"));
+});
+
+test('a second impact cannot push the cockpit under a wall or snap it up to the roof',()=>{
+ const run=surfaceFlight();
+ run(`const insideWell=[-1000,-370,-600];
+  flight.pos=[-1000,-370,-550];flight.vel=[0,0,70];clearTrenchFloor(insideWell)`);
+ assert.ok(run('dist(insideWell,flight.pos)<.001'));
+ assert.ok(run('Math.abs(V.dot(flight.vel,sphereContact(trenchShell,insideWell,[0,0,1],50).normal))<.001'));
+ assert.ok(run('[[1000,-400,1000],[0,-420,0],[1000,-495,1000],[0,-212,1000]].every(v=>buriedInPlate(trenchShell,v)==null)'));
+});
+
+test('the HUD distinguishes a contact screened by the channel wall from a clear return',()=>{
+ const run=surfaceFlight();
+ run(`const fourth=world.find(e=>e.feedIndex===3);focusId=fourth.id;flight.pos=[-767,-406,976]`);
+ assert.ok(run('maskedByPlate(fourth)'));
+ assert.match(run('sensorReadout()'),/Behind plating/);
+ assert.ok(run('!maskedByPlate(fourth,[-1000,-291,-560])&&!maskedByPlate(fourth,[-1000,510,-270])'));
+});
+
 test('four generator wells connect through recessed channels on all four sides of the entrance',()=>{
  const run=surfaceFlight();
  assert.equal(run('height(0,0)'),null);

@@ -699,13 +699,13 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
  }
  const edgeContacts=[],designatedLabels=[],tracks=[],passingShips=[];
- function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null){
+ function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null,detail=displayDistance(d)){
   // Leave the marker at its real bearing. Move its whole caption when
   // either the name or the range falls onto the cockpit structure.
   occupiedLabels.length=reserved;
   occupiedLabels.push({x,y,half:rad,clearance:rad+8});
   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
-   arrowY:y,color,priority:3,detail:displayDistance(d),onPanel:true,health});
+   arrowY:y,color,priority:3,detail,onPanel:true,health});
  }
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
@@ -736,7 +736,8 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
     tracks.push({e,x,y,d:dist(flight.pos,e.pos),radius:clamp(radius+4,10,40),color:'#c3e4ea'});
    continue;
   }
-  const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important,marked);
+  const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine';
+  const masked=(primary||e===mission)&&maskedByPlate(e),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
   if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
@@ -765,7 +766,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    g.lineWidth=2;g.beginPath();g.moveTo(-9,-7);g.lineTo(-3,0);g.lineTo(-9,7);g.stroke();
   }
   g.restore();
-  const detail=primary?((pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
+  const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+20,arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
   continue;
  }
@@ -799,14 +800,15 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const nameHalf=DisplayNames.text(e.name).length*3.7+3;
   const reserved=occupiedLabels.length;
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
-  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,36,1);
+  const reading=(masked?'MASKED  ':'')+displayDistance(d);
+  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,masked?reading.length*3.6+4:36,1);
   if(primary&&visible&&(!name||!range)){
-   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null);
+   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading);
    continue;
   }
   if(name){label(e.name,name.x,name.y,color,12);printed?.add(e.id)}
   if(range){
-   label(displayDistance(d),range.x,range.y,color,11);
+   label(reading,range.x,range.y,color,11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
   }
   occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});

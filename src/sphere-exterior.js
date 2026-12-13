@@ -179,6 +179,52 @@ function buildOuterSphere(s){
  for(const group of r.raids||[])buildCityPatrol(s,group);
  return outerObjective(s);
 }
+// The four channel floors and the well bottoms form a single height field
+// between the open collar and the outer roof. Ray-test that field directly
+// below roof level, excluding spires, suspended equipment and the airlock.
+function buriedInPlate(shell,[x,y,z]){
+ if(y>=-104||y<=-490||Math.max(Math.abs(x),Math.abs(z))>2000||Math.hypot(x,z)<465)return null;
+ const roof=sphereContact(shell,[x,-103,z],[0,-1,0],309);
+ return roof&&y < -103-roof.distance-.001?-103-roof.distance:null;
+}
+function clearTrenchFloor(from=null){
+ const pos=flight.pos;
+ if(pos[1]>=-104||pos[1]<=-490)return;
+ const shell=world.find(e=>e.spherePart==='sphereShell');
+ if(!shell)return;
+ const height=buriedInPlate(shell,pos);
+ if(height==null)return;
+ // A roll or a second impact can press an already touching fitting into
+ // the lip. Stay on the last open side rather than hopping onto the roof.
+ if(from&&buriedInPlate(shell,from)==null){
+  const delta=V.sub(pos,from),axis=V.unit(delta);
+  const hit=sphereContact(shell,from,axis,V.len(delta)+.01);
+  flight.pos=from;
+  if(hit){
+   const inward=V.dot(flight.vel,hit.normal);
+   if(inward<0)flight.vel=V.sub(flight.vel,V.mul(hit.normal,inward));
+  }
+  return;
+ }
+ // An old checkpoint can already be inside solid plating. Approach from
+ // free space with the actual hull, including its mounted equipment.
+ const radius=fittedPilotSweep(pos,pos).radius;
+ const start=[pos[0],height+radius+1,pos[2]];
+ const hit=visitSphereHardware(shell,fittedPilotSweep(start,pos).mesh);
+ flight.pos=[pos[0],start[1]-Math.max(0,(hit?.distance||0)-.3),pos[2]];
+ flight.vel[1]=Math.max(0,flight.vel[1]);
+}
+// Sensor returns survive an intervening wall. Use the actual recessed
+// shell so an open trench or a sightline over the lip stays clear.
+function maskedByPlate(e,from=flight.pos){
+ if(e?.feedIndex==null||!outerSphereActive())return false;
+ const shell=world.find(q=>q.spherePart==='sphereShell');
+ if(!shell)return false;
+ const delta=V.sub(e.pos,from),range=V.len(delta);
+ if(range<1)return false;
+ const axis=V.mul(delta,1/range),wall=sphereContact(shell,from,axis,range);
+ return !!wall&&!sphereContact(e,from,axis,wall.distance);
+}
 function outerObjective(s){
  const r=s.outerFlight;
  if(r.cutAt!=null||s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);

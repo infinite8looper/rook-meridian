@@ -540,6 +540,7 @@ const READS = Object.freeze({
        axis:o.p.heat&&e.gateAxis?b.map(axis=>dot(e.gateAxis,axis)):undefined,
        local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
      if(o.p.heat)o.f.drift=b.map(axis=>dot(f.vel,axis));
+     if(o.p.wall)o.p.wall.up=b.map(axis=>axis[1]);
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
      o.towing=!!(ob?.physicalPod||ob?.surveyRecorder||ob?.lairCell)&&!!ob.tractor;
