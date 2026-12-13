@@ -82,6 +82,29 @@ Continuing from the two hotel berth saves took 651 seconds with Min covering and
 To compare the ice crossings, pass the same `oxygen.json` to `node scripts/play/ice-navigation.mjs` in each build. On the seeded 30 Hz simulation from Silver Anchor to the Sunward gate (41,122 m), the old flight took 270.23 s with 79 cruise cancellations and one contact. The revised flight took 185.2 s with six cancellations and no contacts. The browser trip from the chart command through the gate went from roughly 273 to 200 seconds. The drive now holds some charge during a long diversion around mining debris. Moving fragments are checked against the projected path.
 
 
+## First water · a route beyond the pardon
+
+Ora Pell was twenty-six before she ever saw open water. She sat on the beach with her boots on. The miners have a clean ore tank and a swimming instructor. What would it take to get someone like Ora into the water?
+
+Look under Mining Machinery at Juniper Reach Station. Follow the freight lead to Slate Anchor Station in Wayfarer. Ora is in the bar. Take the school address and check **Water** at the commodity counter. The chart shows the receiving operator and current eligibility. Broken Oath may turn you away even after the pardon. The public broker at Slate Anchor can introduce you. Check the effect on rivals and leave enough to trade.
+
+On an uninterrupted stretch of cruise with water aboard, watch for Tavi’s message under **Controls › Nav › Freight mail**. If the Silver Anchor story happened, who offered to take the lift bell? That person is a link to a night crew. If Rook took the bell, ask Paz. A pilot who never met anyone at the hotel can ask the freight office. Keeping the request local is also a valid answer. The message waits. It never takes the helm or stops the ship.
+
+Sell at least one unit of water at Indigo Rest in Northwake. Tavi will hold a public lesson or rent the tank after shift. Rook can pay for privacy or split the cost with a crew who answered in flight. Check Diamonds here for the trip to Hearth and Consumer Goods there for the floats. Sable Anchor in Lens Reach cannot take a large ship. After the sale there, open the bar relay. Match the swimmer’s pulls and try a wrong answer. Return to the menu halfway through, then resume. Look for the yellow boots or the borrowed cap. Go back to Ora after the length and check her chair and the duty board.
+
+### Replaying the trades
+
+These [browser flights](../scripts/play/amber-route.mjs) use actual inventory, ships, markets, reputation and cash. They assume the specific pilot balance and visit history from Ten minutes off. Each output folder contains a pilot export alongside each arrival and purchase. Keep the scenarios separate.
+
+```sh
+AMBER_PILOT=/path/to/sold.json node scripts/play-driver.mjs --scenario scripts/play/amber-route.mjs --max-seconds 1200 --output /tmp/amber-introduction
+AMBER_PILOT=/tmp/amber-introduction/friendly.json AMBER_ONWARD=1 AMBER_LESSON=night node scripts/play-driver.mjs --scenario scripts/play/amber-route.mjs --max-seconds 3600 --output /tmp/amber-class
+```
+
+Omit AMBER_LESSON for the independent trading route or use `open` for the public class. Add `AMBER_MAIL=crew` or `AMBER_MAIL=quiet` for the reply in Meridian. To isolate that interaction start from the class flight’s `Magellan-to-New-York-crossed.json` and also set `AMBER_MAIL_ONLY=1`. For the inbound chart, run [port-control.mjs](../scripts/play/port-control.mjs) with AMBER_PILOT pointing to `Texas-to-Hudson-crossed.json`. Type a displayed port name, select the result and clear the search. All contacts should return.
+
+The first browser flight exchanged the Lintel for a medium Kestrel Expedition at Hearth without changing the balance. It flew 219 water to Juniper Reach at 15 → 21, then 219 mining machines to Slate Anchor at 300 → 650. Rook went from 72,707 to 150,671 credits. Buying the introduction cost 125,000. Continue preserved +60 standing, 25,671 credits and the Kestrel after 336 seconds. In an independent trading run, Slate Anchor to Indigo Rest took 586 seconds. The water sale at 18 → 120 left 48,009 credits. Buying 68 diamonds at 704 left 137. The lesson choices and returns to Ora have separate [staged tests](../tests/first-water.test.mjs).
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.
