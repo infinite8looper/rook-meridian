@@ -867,6 +867,8 @@ The switchboard is available until the alarm. Put the phone down at any point to
 
 At Lantern Anchor, decide whether to ask after the tug. If the hoist gallery burns, check for the reply at Tobin’s counter. The private route keeps the question off the harbour wire. Only a written message from the mate confirms the patients crossed. The details in it depend on which boats the pilot recovered. The answer says nothing about Van Esch’s fate.
 
+In the paired December 13 playthroughs, the pilot with all three connections answered the lookout with a damaged projector, paid for a repair and sent an unsigned enquiry. The gallery burned. The transmission stayed on hold through the jump. Tobin found the reply at the counter and Rook told him about the stone. The other pilot brought no patients, never flashed back, carried a sealed enquiry and stayed quiet at the shop. Each received the promised 25,000 credits once. The lifts, tray and reply persisted in the homecoming saves. Use [the lookout](http://127.0.0.1:8942/review/#hoist) to try the two approaches.
+
 ### Beckford to Greyhaven
 
 | Original playthrough | Playable route in Rook Meridian |

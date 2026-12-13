@@ -3,6 +3,12 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Beckford to Greyhaven
+
+- [x] Give the three rescued crews an optional ward call. Carry the result through the wire, the hoist lamp and Tobin's counter. Follow two earned pilots through Greyhaven, including a damaged projector, a held transmission and a silent approach.
+- [x] Keep the backup bearing, lamp status and Flash back key on the right instrument without scrolling. Verify with a mouse and emulated portrait and landscape touch.
+- [ ] Review [Ada’s call](http://127.0.0.1:8942/review/#night-launch) and [the lookout](http://127.0.0.1:8942/review/#hoist) on a physical phone. Listen for the difference between the sick room and the harbour wire. Try a partial rescue in regular flight.
+
 ## Sunward · Who came home
 
 - [x] Let Rook examine the freight carbon or certified watch copy, identify the damaged cruiser from the relief flight, protect the fitter or pass on the signature, then inspect the hook in the notebook. Recall the signature and reverse stamp at Selvedge.

@@ -24,7 +24,7 @@ function sightPixels(){
 // A camera cut during the shutter stroke can fit between two screenshots.
 // Observe the painted view throughout each departure, including the handoff.
 export function traceLaunch(){
- const data=window.__sableTrace={frames:0,first:null,last:0,issue:null,done:false};
+ const data=window.__sableTrace={frames:0,first:null,last:0,issue:null,done:false,stages:[]};
  let axis,origin,previous=0;
  function sample(){
   const s=flight?.sequence,leaving=s?.kind==='launch';
@@ -43,6 +43,17 @@ export function traceLaunch(){
   }
   data.frames++;previous=along;
   if(!leaving){data.done=true;return}
+  // Read the live clock on every display frame. Saving a screenshot can take
+  // longer than a phase on a busy machine, especially during a screencast.
+  const boot=projectorIgnition();
+  if(boot){
+   const values=[boot.focus,boot.minor,boot.labels,boot.wires];
+   const phase=values.findIndex(v=>v>0&&v<1);
+   if(values.some((v,i)=>i&&v>0&&values[i-1]!==1)){
+    data.issue={t:s.t,overlappingScans:values};return;
+   }
+   if(phase>=0&&data.stages.at(-1)?.phase!==phase)data.stages.push({phase,t:s.t});
+  }
   data.last=s.t;requestAnimationFrame(sample);
  }
  requestAnimationFrame(sample);
@@ -52,6 +63,7 @@ export async function checkTrace(play){
  play.note(JSON.stringify({launchTrace:trace}));
  assert.equal(trace.issue,null,'interrupted launch '+JSON.stringify(trace.issue));
  assert.ok(trace.done&&trace.frames>30&&trace.first<.55&&trace.last>trace.duration-.55,'incomplete cockpit observation');
+ assert.deepEqual(trace.stages.map(s=>s.phase),[0,1,2,3],'missing, reversed or repeated ignition stage');
 }
 
 export default async function sableLaunch(play,{lookBack=true}={}){
@@ -89,7 +101,8 @@ export default async function sableLaunch(play,{lookBack=true}={}){
    assert.ok(row.tag,'missing bearing tag at '+t);
    assert.ok(row.pixels.bearing>90&&row.pixels.reticle>25,'missing visible bearing or sight at '+t);
   }
-  if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0);
+  if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0,
+   'Major grid still missed its capture window at '+row.t+'s. Retake without concurrent recordings.');
   if(i===2)assert.ok(row.boot.minor>0&&row.boot.minor<1);
   if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0&&row.pixels.bearing>0&&row.pixels.reticle>0);
   if(i===4)assert.ok(row.boot.wires>0&&row.boot.wires<1);
