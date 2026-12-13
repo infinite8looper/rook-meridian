@@ -736,15 +736,15 @@ test('the rescue pilot closes the shutter and follows the report to the envelope
  await dockedPolicy(ctx,s);assert.deepEqual(actions,['president:shutter','president:next']);
 });
 
-test('the family errand uses the public Hearth directory and keeps both replies available on separate pilots',async()=>{
- for(const answer of ['cap','clock']){
+test('the family errand uses the public Hearth directory and keeps the three replies available on separate pilots',async()=>{
+ for(const answer of ['cap','clock','eyelet']){
   const {ctx,actions}=controls('greyfin-letter');ctx.opt['greyfin-letter']=answer;ctx.ledger={event(){}};
   const s={mode:'menu',page:'map',dom:{text:'Ports',tab:'concourse'},p:{greyfinPost:'waiting'},
    buttons:[{action:'navfilter:ports',cls:'active'},{action:'navcontact:2',cls:'',hit:true,label:'Hearth'}]};
   const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
   await press();
   s.mode=s.page='station';s.dom.text='Hearth';s.p.port='Manhattan';
-  s.buttons=['open','cap','clock'].map(k=>({action:'greyfinPost:'+k,label:k,hit:true}));
+  s.buttons=['open','cap','clock','eyelet'].map(k=>({action:'greyfinPost:'+k,label:k,hit:true}));
   await press();s.p.greyfinPost='open';s.dom.text='The second page';await press();
   assert.deepEqual(actions,['navcontact:2','greyfinPost:open','greyfinPost:'+answer]);
  }

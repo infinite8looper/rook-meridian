@@ -38686,6 +38686,207 @@
     }
   },
   {
+    "key": "Elias Rook\nThat pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "line": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "speaker": "Elias Rook",
+    "text": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nYou should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "line": "You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "speaker": "Strider",
+    "text": "You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nHis right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "line": "His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "speaker": "Elias Rook",
+    "text": "His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nI can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "line": "I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "speaker": "Strider",
+    "text": "I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nThere’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "line": "There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "speaker": "Elias Rook",
+    "text": "There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nPut the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "line": "Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "speaker": "Elias Rook",
+    "text": "Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nI’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "line": "I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "speaker": "Elias Rook",
+    "text": "I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nI’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "line": "I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "speaker": "Strider",
+    "text": "I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nAll right. Here, take the pencil too. You might run into him before I do.",
+    "line": "All right. Here, take the pencil too. You might run into him before I do.",
+    "speaker": "Strider",
+    "text": "All right. Here, take the pencil too. You might run into him before I do.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nHe came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "line": "He came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "speaker": "Elias Rook",
+    "text": "He came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nShe kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "line": "She kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "speaker": "Elias Rook",
+    "text": "She kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
     "key": "Alder\nThere she is. I can make out the collars on the rock.",
     "line": "There she is. I can make out the collars on the rock.",
     "speaker": "Alder",
