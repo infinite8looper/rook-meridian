@@ -5,6 +5,13 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sunward · Who came home
 
+- [x] Let Rook examine the freight carbon or certified watch copy, identify the damaged cruiser from the relief flight, protect the fitter or pass on the signature, then inspect the hook in the notebook. Recall the signature and reverse stamp at Selvedge.
+- [ ] Review [the pilot’s copy](http://127.0.0.1:8942/review/#brass-hooks). Follow both copies through the cordon to Selvedge in regular play. Check the rail on an earned pilot who turned the hook over and one who left it alone. Keep the family questions independent.
+
+- [x] Give Strider’s sister and daughter a shared history at passenger enquiries. Let the player help identify an unclaimed pair of shoes, decide who gets the drawing and recall the encounter in the later letter.
+- [x] Fly all three paths to Hearth. The pilot who paid and sent the drawing saw the green cord after opening the stub. The unpaid drawing came back with the umbrella. Keeping the drawing left passenger enquiries silent.
+- [ ] Review [the canteen](http://127.0.0.1:8942/review/#third-eyelet) and [the eleven performances](voice-review.html?scene=third-eyelet). Follow an earned pilot through the Chapter Eleven family letter. Test the touch targets on hardware.
+
 - [x] Follow the lighter’s invitation from the pilot log, compare the ward and galley counts with Ista or Milo and inspect the dented cup. Preserve Kade’s appointment across the detour. Keep the relief fare, disclosure at the canteen, gate statement and employment separate on reload and refusal.
 - [ ] Compare the [two market visits](http://127.0.0.1:8942/review/#weigh-house) and [voice performances](voice-review.html?scene=willow-scales). Carry both accounts through the convoy, then check the punched ticket at Hearth on the paid path and the absence of a ticket on the private desk path. Check the cup on physical mobile hardware.
 

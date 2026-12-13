@@ -32066,5 +32066,125 @@
     "text": "She kept the drawing. At the bottom there\u2019s a little blue umbrella. I think I know who put it there.",
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "309a0430b04f342199b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 815399984,
+    "speaker": "Resolute bridge",
+    "text": "You heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "5e0e9afde46f4ace8070.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1578015485,
+    "speaker": "Resolute bridge",
+    "text": "There\u2019s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "db64cb50d9af14cd4198.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3680815963,
+    "speaker": "Resolute bridge",
+    "text": "Boat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "086d45f0671e4f48c07a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 141379056,
+    "speaker": "Resolute bridge",
+    "text": "Boat two. The man who held the door for us came out on a canvas cot. We can\u2019t get him up a ladder.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "d1b7e7978fb3b2dd70d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3518490519,
+    "speaker": "Resolute bridge",
+    "text": "Boat three. The twins gave their coats to the little ones. I\u2019ve got them wrapped up together and they\u2019re still shaking.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "a27753cbbcc085cc78ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2725729238,
+    "speaker": "Resolute bridge",
+    "text": "Good. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "7251838920aff05a0add.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1917944713,
+    "speaker": "Resolute bridge",
+    "text": "Straight across from the lock. Thank you. He wants to know who\u2019s got his boots. I\u2019m wearing them.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "713dc339cee9e4922a58.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1899873081,
+    "speaker": "Resolute bridge",
+    "text": "I\u2019ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "d3083d9a9f7acc70c097.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3540532634,
+    "speaker": "Resolute bridge",
+    "text": "Wait. Listen to what they need before you put that call through.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "d11495c4e411c953f7d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3507787204,
+    "speaker": "Resolute bridge",
+    "text": "I\u2019ll go last. If you hear three taps on the wire, that\u2019s me telling you we made it across.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "3f699721f370365826b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1063884577,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ve got a light for every crew I brought in. Tell the mate she can close up as soon as you\u2019re aboard.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "71d4d8a77c208bdc59c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1909774503,
+    "speaker": "Elias Rook",
+    "text": "Three taps. I\u2019ll be listening.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

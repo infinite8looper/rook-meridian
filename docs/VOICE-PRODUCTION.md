@@ -1,5 +1,9 @@
 # Voice production
 
+## The third eyelet
+
+[Listen to the eleven lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.
+
 ## A cup for the crossing
 
 [Review the 23 recordings](voice-review.html?scene=willow-scales) for the Willow Reach market, Copper Reach meeting and Hearth ticket. Ista Dorn has a [new synthetic reference](voice-auditions/willow-scales/ista-dorn.json). Compare her younger brother’s account with her own. Check the sound of “Ista”, “never won a thing”, “hospital counted” and “fare” in context. The local transcription pass also rendered two numbers as digits. The final takes include the replacement reading of the ticket under the third weight. Playback clocks and transcription do not establish acting quality or continuity. Listen to these in both play orders before approval.

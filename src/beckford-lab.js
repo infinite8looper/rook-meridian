@@ -378,6 +378,22 @@ function advanceBeckfordBench(dt){
  if(m.labBench)view.approach=blend;
  return {turn,stop,lit,travel:smoothStep(blend)};
 }
+function wardMeter(call,dt){
+ const time=AudioDeck.recordedTime?.(call.key);
+ const volume=time>0?recordedJaw(hearthSpeech[call.key],time):0;
+ // A fast attack and slow fall, driven by playback including pauses and replay.
+ call.level+=(volume-call.level)*(1-Math.exp(-dt*(volume>call.level?21:6)));
+ if(!call.reduced){
+  call.needle?.setAttribute('transform','rotate('+(-55+110*call.level)+' 64 48)');
+  if(call.paths.length&&call.age<1){
+   call.age+=dt;
+   const sag=call.age>=1?72:72-59*Math.exp(-5.8*call.age)*Math.cos(15*call.age);
+   const d=wardCord(wardRooms[call.room].boat,call.room,sag);
+   for(const path of call.paths)path.setAttribute('d',d);
+  }
+ }
+ return volume;
+}
 function renderBeckfordLab(dt){
  if(!beckfordVisit||!atBeckford())return;
  const v=beckfordVisit,stone=beckfordBench.stone;
@@ -403,8 +419,8 @@ function renderBeckfordLab(dt){
  if(alarm&&v.clock%1.8<.72)r.glow([2.20,1.07,-1.68],'#f49960',.08);
  const visible=v.i>=beckfordTalk.door.length;
  if(visible)r.mesh('Kez stone '+stop+' '+lit,()=>Landmarks.beckfordStone(stop,lit),stone,1,up,27);
- const look=visible?stone:[-.70,1.44,-.44],speaker=v.speaker;
- const mouth=recordedJaw(hearthSpeech[VoiceBank.key(v.line,speaker)],v.age);
+ const look=visible?stone:[-.70,1.44,-.44],speaker=v.call?wardCalls[p.wardLaunch.line][0]:v.speaker;
+ const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,speaker)],v.age);
  const scientist=[.49,0,-.62],rook=[-1.16,0,-.40],kade=[-.51,0,-.425];
  const waist=s=>s<0?V.mix([.318,1.087,-.249],[.419,.846,-.087],visible?travel:1):[.66,.846,-.035];
  const people=[

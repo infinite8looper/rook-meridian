@@ -94,6 +94,11 @@ const rescueFlight=vm.runInNewContext(fs.readFileSync('src/pale-reach-defense.js
 for(const [speaker,line] of rescueFlight)add(line,speaker);
 const returningFlight=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\n[...Object.values(returnCalls),...Object.values(captainLines)]');
 for(const [speaker,line] of returningFlight)add(line,speaker);
+const ward=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(wardCalls)');
+for(const [speaker,line] of ward){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-launch';
+}
 const eyelets=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\nObject.values(eyeletLines)');
 for(const [speaker,line] of eyelets){
  add(line,speaker);

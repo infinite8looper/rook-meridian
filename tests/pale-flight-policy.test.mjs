@@ -74,6 +74,31 @@ for(const bad of ['east','west']){
  });
 }
 
+test('the Pale Reach replay frees one cargo unit for the recorder and declines buy and bulk quotes',async()=>{
+ const {ctx,actions}=controls('pale-work');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',p:{freeHold:0},dom:{text:'Clock survey'}};
+ const offer={action:'job:0',offer:'Telemetry sweep'},hold={action:'stock:hold',cls:'active'};
+ const press=async(tab,...buttons)=>{
+  s.dom.tab=tab;s.buttons=buttons.map(b=>({hit:true,...b}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ };
+ await press('dispatch',offer,{action:'dock:market'});
+ await assert.rejects(press('market',hold,{action:'transact',label:'Buy 1 · 25 cr'}),/No commodity/);
+ await press('market',hold,{action:'transact',label:'Sell 2 · 48 cr'},{action:'lot:-1'});
+ await press('market',hold,{action:'transact',label:'Sell 1 · 24 cr'});
+ s.p.freeHold=1;
+ await press('market',hold,{action:'transact',label:'Sell 1 · 24 cr'},{action:'dock:dispatch'});
+ await press('dispatch',offer);
+ assert.deepEqual(actions,['dock:market','lot:-1','transact','dock:dispatch','job:0']);
+ ctx.state={};s.p.freeHold=0;s.m={kind:'fieldSurvey'};
+ await press('concourse',{action:'dock:market'},{action:'launch'});
+ s.m.kind='dock';
+ await press('concourse',{action:'dock:market'},{action:'dock:dispatch'});
+ assert.deepEqual(actions.slice(-2),['dock:market','dock:dispatch']);
+});
+
 test('Beckford escort follows Kade, takes the gate and waits through a queued crossing',async()=>{
  const {ctx,actions}=controls('beckford-flight');
  ctx.ledger={event(){}};

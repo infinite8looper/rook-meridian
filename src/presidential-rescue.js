@@ -374,6 +374,10 @@ function showPresidentialRoom(closing=false){
  let offset=0;
  if(room==='roster'){
   const m=p.mission;
+  if(key==='crew'&&p.bunkRail?.copy&&!p.bunkRail.found){
+   p.bunkRail.found=true;
+   log('Selvedge · '+bunkHookNote());
+  }
   recordBuffaloCheckpoint();
   if(m.striderDeckCue?.key!==key)m.striderDeckCue={key,age:0};
   offset=m.striderDeckCue.age;
@@ -386,6 +390,7 @@ function showPresidentialRoom(closing=false){
  if(key==='letters')actions=act('Slip the plate into the envelope','next',true);
  if(key==='linen')actions=act('Address the reply to the laundry','next',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
+ if(key==='choose'&&p.bunkRail?.found)actions='<aside class="timing-strip">'+bunkHookNote()+'</aside>'+actions;
  let scene=presidentialRooms[room];
  if(room==='brief'&&['proof','live'].includes(key)){
   scene={...scene,paper:infirmaryTicket(key==='live')};

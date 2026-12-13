@@ -350,6 +350,7 @@ function showOutlawRoom(){
  mode='station';page='station';lastPortTab='refuge';
  if(room==='tobin'&&keys[line]==='box'&&p.lanternInquiry?.route==='carry'&&!p.lanternInquiry.delivered){
   p.lanternInquiry.delivered=true;
+  answerWardLaunch();
   log('Greyhaven · '+lanternInquiryNote());
  }
  if(lantern)beginLanternWorkshop(line,speaker,spoken);
@@ -362,7 +363,8 @@ function showOutlawRoomControls(){
  const room=outlawRoom(),line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
  const lantern=room==='lantern',choosing=!lantern&&line===3;
  const paper=p.lanternInquiry?.delivered?
-  'I slide the sealed enquiry across the counter. Tobin tucks it into his apron and writes on the dusty lid of the tin. “Els Venn. My first landlady.”':
+  'I slide the sealed enquiry across the counter. Tobin tucks it into his apron and writes on the dusty lid of the tin. “Els Venn. My first landlady.”'+
+    (p.wardLaunch?.answered?' He takes a message from Els out of the tin. '+wardLaunchReply():''):
   p.lanternInquiry?.relay==='counter'?lanternInquiryNote():'';
  const slip=paper&&keys[line]==='box'&&!p.mission.tobinBench?.inside?'<aside class="lantern-slip">'+esc(paper)+'</aside>':'';
  const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):

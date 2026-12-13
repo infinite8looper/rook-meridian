@@ -15,7 +15,11 @@ test('registered fixed guns and turrets have a physical footprint on the rendere
    const ray=(point)=>meshContact(mesh,V.add(point,V.mul(normal,.20/scale)),V.mul(normal,-1),3/scale);
    for(const x of [-1,0,1])for(const z of [-1,0,1]){
     const sample=mountToWorld([x*.225/scale,0,z*.189/scale],seat.surface,[right,normal,forward],1),hit=ray(sample);
-    if(!hit)out.overhang++;else out.largestBare=Math.max(out.largestBare,hit.distance*scale-.20);
+    if(!hit)out.overhang++;
+    else if(hit.distance*scale-.20>out.largestBare){
+     out.largestBare=hit.distance*scale-.20;
+     out.worstSeat={name:h.name,model:h.model,turret,slot,x,z};
+    }
    }
    let feet=[];
    if(frame.shoe){
@@ -39,8 +43,21 @@ test('registered fixed guns and turrets have a physical footprint on the rendere
   return out;
  })()`,120000);
  assert.equal(stats.count,325);assert.ok(stats.castings>0);
- assert.equal(stats.overhang,0);assert.ok(stats.largestBare<.1);
+ assert.equal(stats.overhang,0);assert.ok(stats.largestBare<.1,JSON.stringify(stats));
  assert.equal(stats.unsupported,0);assert.ok(stats.largestGap<.002,JSON.stringify(stats));
+});
+
+test('Kestrel tank conversions keep both starboard bases on the same supporting rib',()=>{
+ const {run}=game();
+ const pads=run(`(()=>{
+  const model=U.ships.find(s=>s.registry==='Kestrel Expedition').model,mesh=shipMesh(model);
+  return [4,5].map(i=>{
+   const s=turretSocket(model,i);
+   return {point:s.surface,error:gunShoeError(mesh,s,pilotHullScale)};
+  });
+ })()`);
+ assert.ok(pads.every(s=>s.point[0]>0&&s.error<.01),JSON.stringify(pads));
+ for(const axis of [0,2])assert.ok(Math.abs(pads[0].point[axis]-pads[1].point[axis])<.01);
 });
 
 test('an imported narrow hull carries a tapered gun shoe at player and NPC scales',()=>{

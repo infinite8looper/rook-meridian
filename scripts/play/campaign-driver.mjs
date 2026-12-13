@@ -263,6 +263,7 @@ const READS = Object.freeze({
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.p.contracts=p.contracts;
+     o.p.freeHold=holdSize()-load();
      o.p.hullName=ship().name;
      const heat=p.mission?.wagerRace;
      if(heat)o.p.heat={time:heat.time,phase:heat.phase,attempt:heat.attempt,passed:heat.passed,rival:heat.rivalPassed,missed:heat.missed,finish:heat.finish,clear:!!heat.payout?.clear};
@@ -655,7 +656,7 @@ function audit(print) {
   if (print) {
     console.log('Runtime.evaluate expression classes (all read-only):');
     for (const [name, expression] of Object.entries(READS)) console.log('  READS.' + name + ' · ' + expression.length + ' chars · ' + expression.replace(/\s+/g, ' ').slice(0, 110) + '…');
-    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, invitedPort, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, berthBodyContact, orientedMeshContact, AudioDeck.isSpeaking, VoiceBank.key');
+    console.log('Pure game getters called by READS.observe: maxHull, maxShield, holdSize, load, step, currentDef, target, obj, routeTarget, invitedPort, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, contactFix, aimSolution, berthBodyContact, orientedMeshContact, AudioDeck.isSpeaking, VoiceBank.key');
     console.log('Page instrumentation before load (passive): frame counter on its own rAF chain; Audio and AudioContext constructor taps' + (opt.from ? '; --from save installed into localStorage' : ''));
     console.log('State-changing channel: Input.dispatchKeyEvent, Input.dispatchMouseEvent only (the `input` object).');
     console.log(problems.length ? 'AUDIT FAILED:\n  ' + problems.join('\n  ') : 'Audit passed.');

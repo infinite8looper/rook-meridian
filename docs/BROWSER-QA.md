@@ -2,9 +2,15 @@
 
 ## Sable Anchor repair and departure review
 
-On the review Mac, [watch the continuous launch and compare eight frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/cradle-8cf6/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
+On game 8a49935b3b46, [watch the 38.69 second take](http://127.0.0.1:8942/review/dec13-watch1461/launch.mp4) or [launch from the medium berth](http://127.0.0.1:8942/brass-8a49/review-starts.html?start=launch). The clip uses 1,003 fresh compositor frames with the HUD. Use F3 to dock again. Leave the view controls alone and launch a second time. The AFT tag marks the station behind the pilot.
 
-Watch1421 and Watch1422 ran the Kestrel twice with `RELAUNCH=1` on game 8cf6e225e4d1. [The silent take](http://127.0.0.1:8942/review/dec13-watch1421/launch.mp4) runs 38.32 seconds from 982 composited frames. Use `scripts/play/record-launch.mjs` at 1600 × 900 and `scripts/play/sable-launch.mjs` at 390 × 844. Release showed 1,122 and 892 visible bearing pixels respectively and 134 sight pixels each. Both runs held a forward camera with no transition cover, docked at the clamp and lit a fresh grid on departure. Check that the sight and bearing appear after the major and minor grid and before the wireframes. The port dose should match the center reading at the screen boundary. Watch1426 followed the local link and used Skip launch while labels were resolving. Check depth and motion by eye.
+The browser scenario samples every animation frame from first movement of the launch clock through release. It checks the camera against the berth axis, eye distance, progress along the corridor, lateral displacement, fade cover and canopy opacity. The separate pixel readback checks visible markers. Watch1461 at 1600 × 900 observed 480 and 487 frames. Watch1460 at 390 × 844 observed 481 and 487. Watch1462 on Canvas at 1280 × 720 observed 455 and 486. All six passed. The first handoffs showed 1,148, 888 and 1,154 bearing pixels respectively and 134 sight pixels each. Watch1463 played the review video and used Skip launch after the labels appeared.
+
+Watch1467 and 1468 staged a Waylark at each fighter gate and followed 424 frames apiece. The doors should open while the fighter is stationary. Compare the shutter, guide lights, lip and release at [the cockpit review](http://127.0.0.1:8942/review/#departure). For each gate run `scripts/play/sable-gallery.mjs` with `SABLE_SLOT=0` or `SABLE_SLOT=1` and the same Kestrel export as below. The test deliberately looks back with V after release. The silent Kestrel recording keeps looking forward throughout.
+
+On the review Mac, [watch the continuous launch and compare eight frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/eyelet-80ab/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
+
+Watch1437 and Watch1438 ran the Kestrel twice with `RELAUNCH=1` on game 80ab06c19edc. [The silent take](http://127.0.0.1:8942/review/dec13-watch1437/launch.mp4) runs 38.26 seconds from 968 composited frames. Use `scripts/play/record-launch.mjs` at 1600 × 900 and `scripts/play/sable-launch.mjs` at 390 × 844. Release showed 1,123 and 901 visible bearing pixels respectively and 134 sight pixels each. Both runs held a forward camera with no transition cover, docked at the clamp and lit a fresh grid on departure. Check that the sight and bearing appear after the major and minor grid and before the wireframes. The port dose should match the center reading at the screen boundary. Watch1439 followed the local link and used Skip launch while labels were resolving. Check depth and motion by eye.
 
 [Compare the Kestrel before and after](http://127.0.0.1:8942/review/#cradle). Watch1412 shows the earlier model and framing. Watch1423 WebGL and Watch1424 Canvas show the medium Kestrel on the pad, in Repairs and after service. The left and right banks each have three insulated tanks. Check numbered bays, pipes, saddle mounts, bridge glazing, tail lights and concentric seals. The label should track a fitting as the ship spins. Rotate, zoom and pay for work. The camera should stay in place. Try this on a physical phone as well. The renderer supersamples small low-density WebGL panels on the highest quality setting.
 
@@ -57,6 +63,34 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## Departure previews and camera selection
+
+Start a flight at Sable with the projector online. Expect major lines at 0.2 s, minor lines at 1.4 s, labels and the aiming sight at 2.4 s and contact wireframes at 3.75 s. The scan completes at 5.2 s. Watch1440 repeated this with Canvas at 1280 × 720. The sight and bearing survived both launches. Concurrent flights triggered an 18.3 fps warning. Watch1441 repeated the full route alone with no warnings. The three 2.2 s samples in free flight measured 58.9, 58.6 and 56.6 fps.
+
+The Greyhaven, Wager, Riveter and Night Ferry stills require an optional camera. Each preview waits for the correct relay and selects it with the flight console command. Keep the Sable movie in the default cockpit. To exercise the five external views on a clean build, run
+
+```sh
+node scripts/generate-previews.mjs --only greyhaven-examiners,wager-formation,riveter-departure,night-ferry-flight-deck,night-ferry-cloak --output "$output"
+```
+
+## The brass hooks
+
+At [the Hearth investigation](http://127.0.0.1:8942/review/#brass-hooks) choose the highlighted pilot. Begin with either watch copy and select **Examine the watch sheet**. Leave after one line. Reopen the plan and check that the same mark remains. Try another surviving cruiser before matching the order. Give Kade the whole order or tear off the name. Open the hook and rotate it with the arrow keys, buttons or a drag. Read the note on the reverse and return to the flight plan.
+
+For a repeatable check use a Chapter Four private-plan.json from `--hearth-ledger` with a surviving Greyfin and relief register. Set `AMBER_PILOT` to the file and run `scripts/play/brass-hooks.mjs` through the play driver. Set `RAIL_TOUCH=1` for taps. Keep the outputs separate. Watch1455, 1456, 1457 and 1458 cover desktop drag, portrait and landscape touch emulation, and Canvas. All four ran on 8a49935b3b46. In one pilot Greyfin came back at 68 percent and the signature was torn off. In the other she returned at 66 percent and Rook passed on the name. The reverse stamp survived the subsequent ticket and ladder interviews, including the first pilot’s refusal and return. The Selvedge callback has automated dialogue coverage. It still needs review on an earned flight.
+
+## The third eyelet
+
+[Start at Strider’s table](http://127.0.0.1:8942/review/#third-eyelet) on game 80ab06c19edc. Choose **Ask about the shoes**. Try the left shoe and the first hole on the right. Leave for the concourse and return. Check the last mark and the spoken clue. Choose the third ring on the right. The sketch should circle it without showing the colour of the cord. Check both answers, the pilot log and the offer of a berth.
+
+For a fresh run, use an exported canteen checkpoint from a pilot who listened to the three clocks. Repeat with a pilot who challenged the patrol and has no trace. The script sends the drawing on the first path and keeps the pencil on the second. It checks the audio clocks, hit tests the choices and exports the question, the missed mark and the departure. For touch, set EYELET_TOUCH=1 and give the driver 390 × 844 and 844 × 390 in separate output directories.
+
+```sh
+AMBER_PILOT="$canteen" node "$build/scripts/play-driver.mjs" --scenario scripts/play/third-eyelet.mjs --max-seconds 130 --output "$output"
+```
+
+Watch1433 through Watch1435 passed all three layouts in Chrome. Watch1436 used the five links in the studio to check their saved decisions. The later answers and family letter are covered in tests/third-eyelet.test.mjs. Check the full return to Hearth and the performances in person.
 
 ## Willow Reach and Copper Reach
 

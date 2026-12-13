@@ -590,7 +590,20 @@ function relayLanternReply(atShop=false){
  const q=p.lanternInquiry;
  if(q?.route!=='wire'||q.relay&&!(atShop&&q.relay==='held'))return;
  q.relay=atShop?'counter':p.lanternGalleryBurned?'held':'hoist';
+ if(q.relay!=='held')answerWardLaunch();
  log((atShop?'Greyhaven':'Lantern Anchor')+' · '+lanternInquiryNote());
+}
+function answerWardLaunch(){
+ if(p.wardLaunch?.sent&&p.lanternInquiry?.crews)p.wardLaunch.answered=true;
+}
+function wardLaunchReply(){
+ const w=p.wardLaunch;
+ if(!w?.answered)return '';
+ const details=[];
+ if(w.patched&1)details.push('The cook has started asking for his pans.');
+ if(w.patched&2)details.push('The doorman wants his boots back.');
+ if(w.patched&4)details.push('I can hear the twins whistling again.');
+ return 'Three taps. Then, in the mate’s hand, “Ada came across last. '+details.join(' ')+'”';
 }
 function lanternInquiryNote(){
  const q=p.lanternInquiry;
@@ -598,11 +611,12 @@ function lanternInquiryNote(){
  if(q.relay==='held')return 'The gallery went dark halfway through a reply about Beckford. I can try the harbour wire at Tobin’s.';
  if(q.relay){
    const from=q.relay==='counter'?'Tobin found the rest on the harbour wire.':'The lookout slipped a reply down the hoist line.';
+   if(p.wardLaunch?.answered)return from+' '+wardLaunchReply();
    const reply=q.crews?'“Our tug was behind the booms. Three taps on the infirmary channel, a pause, then three more. We never got a voice.”':'“I used to bring up the mail. The doctor left a chess move for me at the lock. Does anyone know where to send it?”';
    return from+' '+reply;
  }
  if(q.route==='wire')return 'She sent my question out on the harbour wire. The space for my name is still blank.';
- return q.delivered?'Tobin knows the woman who took the noon weather. He’s taking my slip to her.':'I have a sealed slip for the last reader of Beckford’s weather sheet. Tobin knows everyone on the Greyhaven docks.';
+ return q.delivered?'Tobin knows the woman who took the noon weather. He’s taking my slip to her.'+(p.wardLaunch?.answered?' She already had a message for me. '+wardLaunchReply():''):'I have a sealed slip for the last reader of Beckford’s weather sheet. Tobin knows everyone on the Greyhaven docks.';
 }
 function lanternDeskSlip(lost){
  const signal=p.lanternAcknowledged?'“Saw your flash. Thank you.”':'“I counted you in by your running lights.”';
@@ -610,7 +624,8 @@ function lanternDeskSlip(lost){
  let note=lanternInquiryNote(),controls='';
  if(lanternInquiryReady()){
    const n=p.resoluteBoatCrews;
-   const witness=n?'I write down where I left the '+(n===1?'lifeboat crew':n+' lifeboat crews')+' from the Resolute.':'I draw the pressure door where I last saw Van Esch.';
+   const witness=p.wardLaunch?.sent?'I ask if anybody heard three taps from the tug behind Beckford’s booms. Ada was going to be the last one across.':
+    n?'I write down where I left the '+(n===1?'lifeboat crew':n+' lifeboat crews')+' from the Resolute.':'I draw the pressure door where I last saw Van Esch.';
    note=witness+' She turns the sheet over. “I still ask after Dad. Shall I put this on the wire without names? Or take it to the woman in Greyhaven who used to get their noon weather.”';
    controls=button('Send an unsigned enquiry','refuge:wire','smallBtn')+button('Carry it sealed to Greyhaven','refuge:carry','smallBtn');
  }else if(!note)note='Two pencil marks for us. No names.';

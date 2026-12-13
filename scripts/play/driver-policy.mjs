@@ -1203,6 +1203,7 @@ async function checkClocks(ctx,s){
   }
   const elapsed=Date.now()-st.clockSince;
   if(/recorder/i.test(s.m.text)&&s.contacts.some(c=>c.id===f.objective&&c.kind==='salvage'&&c.tractor)){
+    if(s.p.freeHold<=0)throw Error('Recorder needs one free cargo unit. Open Ship → Cargo or resume at the market.');
     if(elapsed<2600)return true;
     if(every(st,'takeRecorder',1400))await input.tap(f.focus===f.objective?'KeyE':'KeyN','secure timing recorder');
     return true;
@@ -1913,10 +1914,25 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,assignment?.action,'patrol');
   }
   if(opt['pale-work']&&s.mode==='station'){
+    // Reserve exactly one unit on the disposable replay pilot. Keep all
+    // other freight aboard and never accept a buy quote or a bulk sale.
+    const reserve=s.m?s.m.kind==='fieldSurvey':st.reserveRecorder;
+    if(reserve&&s.p.freeHold===0){
+      if(s.dom.tab!=='market')return deskControl(ctx,s,'dock:market','clock');
+      if(!s.buttons.some(b=>b.action==='stock:hold'&&b.cls.includes('active')))
+        return deskControl(ctx,s,'stock:hold','clock');
+      const units=Number(s.buttons.find(b=>b.action==='transact')?.label.match(/^Sell (\d+)\b/)?.[1]);
+      if(!units)throw Error('No commodity available to make room for the timing recorder');
+      return deskControl(ctx,s,units===1?'transact':'lot:-1','clock');
+    }
     if(s.m)return weatherDesk(ctx,s);
     if(s.dom.tab!=='dispatch')return deskControl(ctx,s,'dock:dispatch','clock');
     const offer=s.buttons.find(b=>/Telemetry sweep|Silent relay|Signal drift/.test(b.offer));
     if(!offer)throw Error('No local clock survey on this board');
+    if(s.p.freeHold===0&&!offer.disabled){
+      st.reserveRecorder=true;
+      return deskControl(ctx,s,'dock:market','clock');
+    }
     return deskControl(ctx,s,offer.action,'clock');
   }
   if(opt['pale-search']&&s.mode==='station'){

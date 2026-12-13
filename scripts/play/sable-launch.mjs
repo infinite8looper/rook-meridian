@@ -21,10 +21,44 @@ function sightPixels(){
  return totals;
 }
 
+// A camera cut during the shutter stroke can fit between two screenshots.
+// Observe the painted view throughout each departure, including the handoff.
+export function traceLaunch(){
+ const data=window.__sableTrace={frames:0,first:null,last:0,issue:null,done:false};
+ let axis,origin,previous=0;
+ function sample(){
+  const s=flight?.sequence,leaving=s?.kind==='launch';
+  if(!axis){
+   if(!leaving||!s.t){requestAnimationFrame(sample);return}
+   axis=V.unit(V.sub(s.end,s.start));origin=s.start.slice();data.first=s.t;data.duration=s.duration;
+  }
+  const cam=renderer.cam,offset=V.sub(flight.pos,origin),along=V.dot(offset,axis);
+  const clear=document.querySelector('#transitionCover');
+  const blocked=leaving&&s.port&&s.t<s.launchDelay&&along>.01;
+  if(blocked||flight.view!=='cockpit'||lookingBack()||V.dot(cam.basis[2],axis)<.999||
+     dist(cam.eye,flight.pos)>12||along<previous-.01||V.len(V.sub(offset,V.mul(axis,along)))>.1||
+     clear&&Number(getComputedStyle(clear).opacity)>.01||Number(getComputedStyle(overlay).opacity)<.99){
+   data.issue={t:s?.t,along,previous,view:flight.view,facing:V.dot(cam.basis[2],axis),eye:dist(cam.eye,flight.pos)};
+   return;
+  }
+  data.frames++;previous=along;
+  if(!leaving){data.done=true;return}
+  data.last=s.t;requestAnimationFrame(sample);
+ }
+ requestAnimationFrame(sample);
+}
+export async function checkTrace(play){
+ const trace=await play.evaluate('window.__sableTrace');
+ play.note(JSON.stringify({launchTrace:trace}));
+ assert.equal(trace.issue,null,'interrupted launch '+JSON.stringify(trace.issue));
+ assert.ok(trace.done&&trace.frames>30&&trace.first<.55&&trace.last>trace.duration-.55,'incomplete cockpit observation');
+}
+
 export default async function sableLaunch(play,{lookBack=true}={}){
  const read=play.evaluate;
  await play.loadSave(process.env.AMBER_PILOT);
  assert.ok(await read("p.port==='Padua Base'&&ship().mooring==='medium'&&projectorIntegrity()===1"));
+ await read('('+traceLaunch+')()');
  await play.clickSelector('[data-action="launch"]');
  await play.waitFor("mode==='approach'&&flight.sequence?.kind==='launch'",10000);
  assert.equal(await read("ui.querySelector('.skip-approach').textContent"),'Skip launch');
@@ -62,6 +96,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   await play.shot('launch-'+i);
  }
  await play.waitFor("mode==='flight'");
+ await checkTrace(play);
  const pixels=await read(`(${sightPixels})()`);
  play.note(JSON.stringify({released:pixels}));
  assert.ok(pixels.bearing>90&&pixels.reticle>25,'sights lost at manual handoff');
@@ -108,6 +143,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  if(process.env.RELAUNCH==='1'){
   // The dock controller handed off an aft-facing seat. A fresh departure
   // must neither inherit that view nor advance the previous scan clock.
+  await read('('+traceLaunch+')()');
   await play.clickSelector('[data-action="launch"]');
   await play.waitFor("flight.sequence?.kind==='launch'&&flight.sequence.t>.7",15000);
   assert.ok(await read(`flight.view==='cockpit'&&!lookingBack()&&projectorIgnition()?.labels===0&&
@@ -119,6 +155,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   assert.ok(second.bearing>90&&second.reticle>25,'missing bearing on second launch');
   await play.shot('second-lock');
   await play.waitFor("mode==='flight'");
+  await checkTrace(play);
   assert.ok(await read("flight.view==='cockpit'&&!lookingBack()&&V.dot(flight.vel,flight.direction[2])>0"));
  }
  play.assertNoErrors();
