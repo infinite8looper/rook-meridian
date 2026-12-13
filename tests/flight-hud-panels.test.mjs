@@ -199,6 +199,18 @@ test('bearing arrows clear the moving heading tape without changing direction',(
  assert.ok(run('clearTape(390,844,0,50)'));
 });
 
+test('the selected bearing reserves its outlined chevron and larger two-line caption on wide glass',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,w,h)=>x-w>240&&x+w<1200&&y-h>100&&y+h<506;
+ const marker=edgeBearing(1440,900,.9,.44,pane,true);
+ const rows=[];drawEdgeContactLabels([{id:7,x:marker.x,arrowY:marker.y,y:marker.y+20,
+  name:'Sable Anchor Station',detail:'AFT  432 m',priority:3}],1440,
+  (s,x,y,color,size)=>rows.push([s,x,y,size]),pane,[],new Set(),900);`);
+ assert.ok(run('pane(marker.x,marker.y,16,16)'));
+ assert.ok(run('rows.length===2&&rows[0][3]===14&&rows[1][3]===13'));
+ assert.ok(run('rows.every(([s,x,y,size])=>pane(x,y-4,s.length*size*.30,8))'));
+});
+
 test('the selected rear contact gets a range and a bearing clear of the aiming reticle even with a narrow side window',()=>{
  const {run}=game();
  run(`const pane=(x,y,w,h)=>x-w>258&&x+w<970&&y-h>110&&y+h<390;

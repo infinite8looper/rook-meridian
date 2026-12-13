@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · The first sweep across the glass
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Launch review.** Open http://127.0.0.1:8942/review/#ignition or /review-starts.html?start=launch and choose Launch. The first video now uses the current Sable departure with game audio. The second shows Waylark contacts against a bright planet. The launch remains forward through release. The selected station falls aft, so its marker points back. The emitter spends more time crossing the forward pane, with brighter winding tips, then returns to normal intensity. The selected bearing gets a dark rim, more space and larger type on wide glass. Labels start at 2.4 s, wireframes at 3.75 s and both are fully lit at 5.2 s. A burned projector still requires repair. The staged preview pilot has a healthy unit.
+
+**Checks.** 153 launch, cockpit, label, station and capture tests passed. The two live recordings from browser build bc2053d2108a4f74 have 240 and 108 frames with all four stages present. Watch922 and Watch923 loaded both Chapter 13 endings, opened the watch log, switched to Free Flight, saved and resumed the journey, docked and restored the correct campaign pilot without page errors or warnings. ArcLight is local. Continue with the visible city geometry and the remaining reviews.
+
 ## December 13 · Two positions on the recorder
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

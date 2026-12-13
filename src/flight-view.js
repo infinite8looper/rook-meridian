@@ -761,10 +761,14 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments);
   x=cue.x;y=cue.y;
   g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
-  g.beginPath();g.moveTo(8,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();
+  g.beginPath();g.moveTo(primary?10:8,0);g.lineTo(-4,primary?-7:-5);g.lineTo(-4,primary?7:5);g.closePath();
   if(primary){
-   g.lineWidth=2;g.beginPath();g.moveTo(-9,-7);g.lineTo(-3,0);g.lineTo(-9,7);g.stroke();
+   // Outline the selected bearing against lit rings and bright cloud.
+   g.lineJoin='round';g.strokeStyle='#03121bf2';g.lineWidth=3;g.stroke();g.fill();
+   g.beginPath();g.moveTo(-11,-8);g.lineTo(-6,0);g.lineTo(-11,8);
+   g.lineWidth=5;g.stroke();g.strokeStyle=color;g.lineWidth=2.5;g.stroke();
   }
+  else g.fill();
   g.restore();
   const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+20,arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
@@ -797,18 +801,19 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    const half=lockStroke(rad)/2;
    for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rad-half),y+dy*(rad-half),half+3]);
   }
-  const nameHalf=DisplayNames.text(e.name).length*3.7+3;
+  const large=primary&&canopy&&w>=960;
+  const nameHalf=DisplayNames.text(e.name).length*(large?4.3:3.7)+3;
   const reserved=occupiedLabels.length;
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
   const reading=(masked?'MASKED  ':'')+displayDistance(d);
-  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,masked?reading.length*3.6+4:36,1);
+  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,large?reading.length*4+4:masked?reading.length*3.6+4:36,1);
   if(primary&&visible&&(!name||!range)){
    moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading);
    continue;
   }
-  if(name){label(e.name,name.x,name.y,color,12);printed?.add(e.id)}
+  if(name){label(e.name,name.x,name.y,color,large?14:12);printed?.add(e.id)}
   if(range){
-   label(reading,range.x,range.y,color,11);
+   label(reading,range.x,range.y,color,large?13:11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
   }
   occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
@@ -911,8 +916,9 @@ function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
 function edgeBearing(w,h,dx,dy,visible,primary,instruments=[]){
  const cx=w/2,cy=h/2,reach=Math.min(.40*w/Math.max(.001,Math.abs(dx)),.34*h/Math.max(.001,Math.abs(dy)));
  const end={x:cx+reach*dx,y:cy+reach*dy};
- const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+11&&Math.abs(y-p.y)<(p.clearance||14)+9);
- const glass=(x,y)=>!visible||visible(x,y,11,11);
+ const margin=primary?16:11;
+ const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+margin&&Math.abs(y-p.y)<(p.clearance||14)+margin-2);
+ const glass=(x,y)=>!visible||visible(x,y,margin,margin);
  let fallback=null;
  if(glass(end.x,end.y)){
   if(clear(end.x,end.y))return end;
@@ -959,7 +965,8 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
   }
  }
  for(const row of rows){
-  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length,row.detail.length)*3.8+4:text.length*3.15+3;
+  const large=visible&&row.detail&&width>=960;
+  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length*(large?4.3:3.8),(row.detail.length+3)*(large?4:3.4))+4:text.length*3.15+3;
   let {x,y}=row;
   if(visible){
    const extra=row.detail?8:0;
@@ -994,7 +1001,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
    if(!found)continue;
    placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
   }
-  label(text,x,y,row.color,row.detail?12:10);
+  label(text,x,y,row.color,large?14:row.detail?12:10);
   if(row.detail){
    let detail=row.detail;
    if(row.onPanel||Math.abs(row.arrowX-x)>half+60){
@@ -1007,7 +1014,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
      g.fillStyle=row.color;g.fillRect(x-21,y+19,42*row.health,3);
     }
    }
-   label(detail,x,y+15,row.color,11);
+   label(detail,x,y+15,row.color,large?13:11);
   }
  }
 }

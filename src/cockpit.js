@@ -954,7 +954,10 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  if(elapsed>=projectorStartupSeconds)return null;
  const stage=(start,duration)=>clamp((elapsed-start)/duration,0,1);
  const major=stage(.2,1.2),minor=stage(1.4,1),labels=stage(2.4,1.35),wires=stage(3.75,1.45);
- return {age:elapsed-.2,front:Math.PI*smoothStep(major),focus:major,minor,labels,wires};
+ // Spend most of the first pass in the forward hemisphere. A symmetric
+ // sweep races past the glass while the pilot is still clearing the berth.
+ const travel=major*major*(2-major);
+ return {age:elapsed-.2,front:Math.PI*smoothStep(travel),focus:major,minor,labels,wires};
 }
 // Rows from four interlaced fields lock in succession. Each field scans top to
 // bottom so small tags acquire recognisable strokes before the last pass.
@@ -1003,7 +1006,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
  }
  mask.getContext('2d').putImageData(coverage,0,0);rim.getContext('2d').putImageData(light,0,0);
  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.085;ctx.drawImage(rim,0,0,w,h);ctx.restore();
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.16;ctx.drawImage(rim,0,0,w,h);ctx.restore();
  if(front<=0||front>=Math.PI)return;
  // The highest current follows the windings. Between them a thin double
  // trace marks the advancing charge front without filling the windshield.
@@ -1011,7 +1014,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
  trace.drawImage(projectorField,0,0);trace.globalCompositeOperation='source-in';trace.drawImage(rim,0,0,w,h);trace.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(projectorFringe,0,0);
  ctx.scale(w/overlay.clientWidth,h/overlay.clientHeight);
- for(const [lag,power] of [[0,.63],[.032,.27]]){
+ for(const [lag,power] of [[0,.96],[.032,.52]]){
   const theta=Math.max(0,front-lag),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
   ctx.beginPath();let drawing=false;
   for(let j=0;j<=144;j++){
@@ -1019,7 +1022,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
    const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
    if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
   }
-  ctx.strokeStyle='rgba(183,227,200,'+power*(1-focus)+')';ctx.lineWidth=lag?.9:1.55;
+  ctx.strokeStyle='rgba(204,244,214,'+power*(1-focus**3)+')';ctx.lineWidth=lag?1.2:2;
   ctx.setLineDash(lag?[2,5]:[15,2,3,2]);ctx.stroke();
  }
  ctx.restore();
@@ -1188,16 +1191,16 @@ function drawCockpitProjector(w,h,frame,layout=false){
   if(threading){
    // A short warm tip travels along each winding as its phosphor energizes.
    // The filled portion keeps its low operating intensity.
-   const length=Math.min(4,32*fine);
+   const length=Math.min(6,32*fine);
    field.lineDashOffset=length-32*fine;field.setLineDash([length,32-length]);
    field.strokeStyle='rgba(239,224,174,'+(.83*Math.sin(Math.PI*fine))+')';
-   field.lineWidth=1.35/factor;field.stroke(projectorField.minorPath);
+   field.lineWidth=1.65/factor;field.stroke(projectorField.minorPath);
   }
   field.restore();
  }
  const striking=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.1+.40*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.43*striking)+')';
+ field.lineWidth=(1.1+.92*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.57*striking)+')';
  for(const arc of windings)strokeProjectorArc(field,arc,optics);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
  for(const arc of windings)strokeProjectorArc(field,arc,optics);

@@ -195,6 +195,11 @@ test('the port emitter wakes once on launch, reaches the pilot first and the aft
  const aft=cockpitOptics(1200,750,{aft:true}).emitterAngle(0,0);`);
  assert.equal(run('powerAt'),7);assert.equal(run('projectorIgnition().front'),0);
  assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
+ // At 0.8 s the wave must still be crossing the glass, not already
+ // behind the pilot. Check actual sight lines through the seat optics.
+ run(`simTime=powerAt+.8;const pane=frontView(),wave=projectorIgnition().front`);
+ assert.ok(run('pane.emitterAngle(0,0)<wave&&wave<pane.emitterAngle(.6,.5)'));
+ run('simTime=powerAt');
  run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
  assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
  assert.ok(run('early.minor===0&&early.labels===0&&early.wires===0'));
