@@ -22,6 +22,17 @@ export default async function repairs(play){
   })()`);
   play.note(JSON.stringify({room,...bounds}));
   assert.ok(bounds.top<=bounds.bottom&&bounds.top>=bounds.deck,'shadow must remain on the deck');
+  // Isolate the cast shadow from the rock lining and the moving sky.
+  // Keep the actual model in place so its silhouette cannot confound the pair.
+  if(process.env.SHADOW_PAIR==='1'){
+   try{
+    await read("dockVista.shadows.style.visibility='hidden'");
+    await play.wait(80);
+    await play.shot(room+'-unshadowed');
+   }finally{
+    await read("dockVista.shadows.style.removeProperty('visibility')");
+   }
+  }
  };
  await click('dock:concourse');await play.wait(650);await play.shot('concourse');
  await checkShadow('concourse');

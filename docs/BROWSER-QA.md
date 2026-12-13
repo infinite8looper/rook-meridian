@@ -2,7 +2,7 @@
 
 ## Sable Anchor repair and departure review
 
-The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 build fcd9300346109590 passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
+The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 builds fcd9300346109590 and 54b81d481b71e188 each passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. Use `SHADOW_PAIR=1` to capture a second view of each room with only the shadow layer hidden. The parked ship stays put. The dealer model and sky continue to move. Compare [the room pairs](http://127.0.0.1:8942/review/#hangar). The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
 
 On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.
 
@@ -25,6 +25,17 @@ AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --sc
 The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
 
 Run `scripts/play/cedar-homecoming.mjs` with `AMBER_PILOT` set to each resulting `school.json` and `solid.json`. The check returns to the bar, finds Orla and Ren on their shifts, checks their recorded responses and verifies that the ring, previous story, credits and standing are intact. This Kestrel has −61.25 standing with Ren’s yard. Her refusal is appropriate. For the alternative, use a friendly pilot or set only the yard standing to zero in a disposable fixture. Keep staged saves out of the earned flight gallery.
+
+## Keeping a recording and a playable build together
+
+Use a fresh output directory for each private review. This command compiles the game once, opens it in the capture browser and retains that same copy with the recordings. It takes a comma-separated list of registered gallery names. Use the full publication workflow for GitHub Pages.
+
+```sh
+node scripts/generate-previews.mjs --playable --only copperfield-surface-launch,ember-rest-surface-launch,sable-departure --output /tmp/rook-departures
+node scripts/play/review-starts.mjs /tmp/rook-departures /tmp/starts.json
+```
+
+The second command adds the local chooser from the manifest described below. Run it only on the private copy. It checks the SHA-256 hashes in `previews/captures.json` against the game, its assets and each recorded file before adding pilots. Serve the directory locally and use its own `previews/` URLs for movies. Rebuild into a new directory when any inputs change. The recorder also checks the rendered harbor at three seconds and 5.5 seconds. Both samples must differ from the flat waterfront and the second camera must be higher.
 
 ## Reviewing an earned pilot without changing regular saves
 
@@ -94,6 +105,8 @@ Repeat the lock check with `--width 2560 --height 1440`. Check the tag, range, f
 For a waypoint, point `AMBER_PILOT` at `veil-approach.json` and use [waypoint-glass.mjs](../scripts/play/waypoint-glass.mjs). The pilot pitches up until the same violet diamond falls over the radio. The diamond should stay on the bearing and the label and range should move to the nearest clear pane. The check samples actual pixels on both sides of the cockpit mask. Repeat in portrait and Canvas.
 
 ## Two harbor departures
+
+[late-skyline.mjs](../scripts/play/late-skyline.mjs) withholds the decoded distant image at each harbor and restores it 2.4 seconds into the climb. The first flight should stay on the original projection through the 5.35 second sample, even after the image becomes available. The next launch should use the layered skyline again. This simulates late image availability independently of connection speed. Watch1044 completed all four launches on 54b81d481b71e188.
 
 Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.
 

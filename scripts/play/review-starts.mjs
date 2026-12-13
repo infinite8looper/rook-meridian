@@ -4,6 +4,27 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {builtGameFingerprint} from '../previews/build-fingerprint.mjs';
+import {captureParts} from '../previews/parts.mjs';
+
+// A private build without recordings is also useful. When recordings
+// accompany the game, check the media and every input the player loads.
+async function verifyCaptures(directory,digest){
+ const file=join(directory,'previews/captures.json');
+ const text=await readFile(file,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
+ if(text===undefined)return;
+ const receipt=JSON.parse(text);
+ if(receipt.bundleSha256!==digest||receipt.gameSha256!==await builtGameFingerprint(directory))
+  throw Error('This game or its assets changed after recording. Generate a fresh playable capture.');
+ const allowed=new Set(Object.values(captureParts).flatMap(part=>part.files));
+ const files=Object.entries(receipt.files);
+ if(!files.length)throw Error('Empty capture receipt.');
+ for(const [name,expected] of files){
+  if(!allowed.has(name))throw Error('Unknown recording in capture receipt: '+name);
+  const hash=createHash('sha256').update(await readFile(join(directory,name))).digest('hex');
+  if(hash!==expected)throw Error('Capture hash mismatch: '+name);
+ }
+}
 
 export async function reviewStarts(directory,examples){
  const template=await readFile(join(directory,'index.html'),'utf8');
@@ -12,6 +33,7 @@ export async function reviewStarts(directory,examples){
  const version=script[1];
  const digest=createHash('sha256').update(await readFile(join(directory,'src/rook-meridian.js'))).digest();
  if(!digest.toString('hex').startsWith(version))throw Error('Rebuild the game. The review index and game script are from different builds.');
+ await verifyCaptures(directory,digest.toString('hex'));
  // A local server can be refreshed while a pilot chooser is still in cache.
  // Load precisely the code named by the review, or ask for a reload.
  const pinned=template.replace(script[0],script[0]+' integrity="sha256-'+digest.toString('base64')+'"');

@@ -6,6 +6,7 @@ import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
 import {reviewStarts} from '../scripts/play/review-starts.mjs';
+import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
 
 test('private starts identify the tested bundle and reject an older script under a fresh index',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-start-'));
@@ -24,6 +25,27 @@ test('private starts identify the tested bundle and reject an older script under
  assert.ok(html.includes('BUILD '+id)&&html.includes('integrity="sha256-'+hash.toString('base64')+'"'));
  fs.writeFileSync(script,'old');
  await assert.rejects(reviewStarts(dir,starts),/different builds/);
+});
+
+test('private starts catch media and artwork drift even when the bundle did not change',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-launch-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const put=(file,data)=>fs.writeFileSync(path.join(dir,file),data);
+ const hash=value=>createHash('sha256').update(value).digest('hex');
+ for(const folder of ['src','assets','previews'])fs.mkdirSync(path.join(dir,folder));
+ put('src/rook-meridian.js','current');
+ put('index.html','<head><script src="src/rook-meridian.js?v='+hash('current').slice(0,16)+'" defer></script></head><body></body>');
+ put('assets/works.webp','works');put('previews/sable-departure.mp4','flight');
+ const receipt={gameSha256:await builtGameFingerprint(dir),bundleSha256:hash('current'),
+  files:{'previews/sable-departure.mp4':hash('flight')}};
+ put('previews/captures.json',JSON.stringify(receipt));
+ put('pilot.json',JSON.stringify({pilot:{slot:'free'}}));
+ const start=()=>reviewStarts(dir,[{file:path.join(dir,'pilot.json'),id:'launch',title:'Launch',note:'Depart.'}]);
+ await start();
+ put('assets/works.webp','older');
+ await assert.rejects(start(),/assets changed/);
+ put('assets/works.webp','works');put('previews/sable-departure.mp4','old');
+ await assert.rejects(start(),/Capture hash mismatch/);
 });
 
 test('the local flight review includes only this run’s frames in capture order',t=>{
