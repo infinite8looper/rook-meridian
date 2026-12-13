@@ -67,6 +67,7 @@ globalThis.SIRIUS_ART={
   "art/apron-grower.webp": "assets/art/apron-grower.webp",
   "art/apron-race.webp": "assets/art/apron-race.webp",
   "art/copperfield-warehouse-quay.webp": "assets/art/copperfield-warehouse-quay.webp",
+  "art/copperfield-works.webp": "assets/art/copperfield-works.webp",
   "art/horizon-industrial.webp": "assets/art/horizon-industrial.webp",
   "art/apron-lab.webp": "assets/art/apron-lab.webp",
   "art/apron-naval.webp": "assets/art/apron-naval.webp",

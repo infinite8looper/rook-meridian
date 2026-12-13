@@ -1,6 +1,8 @@
 // Set up a fresh pilot in each surface berth. Use the actual slot and Launch
 // buttons, then observe the unskipped lift through return of manual control.
 import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 export default async function surfaceLaunch(play){
  const read=play.evaluate;
  for(const [port,key] of [['Stuttgart','quay'],['Baden-Baden','resort']]){
@@ -25,7 +27,7 @@ export default async function surfaceLaunch(play){
      const a=dockVista.camera.atmosphere,air=a.surfaceFlight;
      let s=air?.returnSignal;
      if(a.skyline&&(!s||!harborSignalBounds(s,overlay.clientWidth,overlay.clientHeight)))
-      s=emberLanternSignal(a.skyline,renderer.surfacePlateRect);
+      s=harborLandmarkSignal(a.skyline,renderer.surfacePlateRect);
      const w=overlay.clientWidth,h=overlay.clientHeight,bounds=s&&harborSignalBounds(s,w,h);
      let corners=0,caption=0;
      if(bounds&&canopyProjection&&!projectorIgnition()){
@@ -52,7 +54,7 @@ export default async function surfaceLaunch(play){
      }
      return {geometry:a.pierViews.map(p=>p.model.site.kind),eye:a.water.lift.eye,
       shared:a.boat.lift===a.water.lift,signal:s&&[s.name,s.range,s.rings.length],
-      skyline:a.skyline&&!!a.bayLayers, bounds,corners,caption};
+      skyline:a.skyline&&!!(a.bayLayers||a.worksLayers), bounds,corners,caption};
     })()`);
     play.note(JSON.stringify(harbor));
     assert.ok(harbor.shared);
@@ -69,6 +71,7 @@ export default async function surfaceLaunch(play){
       if(await read('innerWidth>innerHeight||innerWidth===390'))assert.ok(harbor.bounds);
      }
      if(key==='quay'){
+      assert.ok(harbor.skyline,'missing industrial skyline during lift');
       assert.ok(harbor.signal?.[0]&&harbor.signal[1]>40&&harbor.signal[2]>=3);
       if(await read('innerWidth>innerHeight'))assert.ok(harbor.bounds);
       if(harbor.bounds){
@@ -79,6 +82,13 @@ export default async function surfaceLaunch(play){
     }
    }
    await play.shot(key+'-'+tag);
+   if(process.env.SURFACE_SURVEY==='1'&&['power','lift','raster','climb','cloud'].includes(tag)){
+    const view=await read(`(()=>{
+     const life=dockVista.camera.atmosphere,layer=life.worksLayers||life.bayLayers;
+     return layer?.output.toDataURL('image/png').split(',')[1];
+    })()`);
+    if(view)await writeFile(join(play.output,key+'-survey-'+tag+'.png'),Buffer.from(view,'base64'));
+   }
   };
   for(const [time,tag] of [[.08,'seat'],[.75,'power'],[1.34,'lift'],[3.1,'raster'],[5.35,'climb'],[duration-1.84,'cloud']]){
    await play.waitFor('flight.sequence.surfaceAge>='+time,15000);

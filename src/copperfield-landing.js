@@ -55,6 +55,7 @@ function openSurfaceClimb(s){
  if(here?.camera.atmosphere)camera.atmosphere=here.camera.atmosphere;
  const elapsed=here?.elapsed??p.quayClock??0;
  Art.cache(plan.horizon);
+ Art.cache(port.name==='Stuttgart'?'art/copperfield-works.webp':'art/ember-open-bay.webp');
  updateSurfaceDrive(s);
  startLaunchSeat(s.surfaceAge);showHUD();ui.classList.add('approaching');
  dockVista={port,plan,camera,elapsed,surfaceLights:here?.surfaceLights||(port.name==='Baden-Baden'?emberRestApronLights:null)};
@@ -136,7 +137,7 @@ function drawSurfaceClimb(v,s,climb){
   const harbor=v.camera.atmosphere;
   let signal=harbor?.surfaceFlight?.returnSignal;
   if(harbor?.skyline&&cloud===0&&(!signal||!harborSignalBounds(signal,w,h))){
-   signal=emberLanternSignal(harbor.skyline,renderer.surfacePlateRect);
+   signal=harborLandmarkSignal(harbor.skyline,renderer.surfacePlateRect);
   }
   if(frame&&signal&&cloud<.5){
    frame.harborSignal=signal;

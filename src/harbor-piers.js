@@ -15,6 +15,20 @@ function harborLiftOffset(port,pose){
  const [x,y,z]=pose.offset,d=port.name==='Baden-Baden'?-1:1;
  return [d*x,y,d*z];
 }
+// Keep the projection stable for the whole ascent. If the distant
+// backdrop misses ignition, finish this flight using the original
+// panorama. An image arriving high above the roof would jump the ship
+// and the transponder hundreds of pixels in a single frame.
+function harborLiftSkyline(camera,lift){
+ if(!lift){delete camera.singlePlate;return null}
+ if(camera.singlePlate)return null;
+ const industrial=lift.route.profile==='industrial';
+ if(industrial?camera.atmosphere.works:camera.atmosphere.bay){
+  return industrial?copperfieldSkyline(lift):emberSkyline(lift);
+ }
+ if(lift.eye[1]>.75)camera.singlePlate=true;
+ return null;
+}
 // The tracked camera already pans and zooms the distant buildings. Find
 // the translation still to apply to a point at depth z. Projecting from
 // this eye leaves the far quay fixed on the painting and converges on the

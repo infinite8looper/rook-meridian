@@ -1,6 +1,6 @@
 // Public capture entry point. A previous build, movie or screenshot is never an input.
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,mkdir,rm,readFile,copyFile,writeFile,cp} from 'node:fs/promises';
+import {mkdtemp,mkdir,rm,readFile,copyFile,writeFile,cp,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -10,16 +10,21 @@ import {audioPreviews,captureParts} from './previews/parts.mjs';
 import {builtGameFingerprint,captureRecipeFingerprint,captureRevision} from './previews/build-fingerprint.mjs';
 import {publishFullPreviewSite} from './previews/publish-full-site.mjs';
 
-const {values}=parseArgs({options:{part:{type:'string'},parts:{type:'boolean'},only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
+const {values}=parseArgs({options:{part:{type:'string'},parts:{type:'boolean'},only:{type:'string'},playable:{type:'boolean'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
 if(values.parts){console.log(JSON.stringify(Object.keys(captureParts)));process.exit(0)}
 if(values.list){console.log(Object.keys(scenes).join('\n'));process.exit(0)}
 const part=Object.hasOwn(captureParts,values.part)?captureParts[values.part]:null;
 if(values.part&&(!part||!values.output))throw Error('A capture part requires a registered name and --output.');
 const modes=[values.only,values.video,values.audio,values.part].filter(Boolean);
 if(modes.length>1||values.stills&&!values.video)throw Error('Choose one capture mode. --stills is used with --video.');
-const full=!modes.length,layout=full||Boolean(part);
-const tmp=await mkdtemp(path.join(tmpdir(),'rook-current-game-'));
+const full=!modes.length,playable=values.playable,layout=full||Boolean(part)||playable;
+if(playable){
+ if(!values.only||!values.output)throw Error('Use --playable with --only and a new --output directory.');
+ const exists=await lstat(values.output).catch(e=>{if(e.code!=='ENOENT')throw e});
+ if(exists)throw Error('Choose a new directory for the playable capture. Existing reviews are preserved.');
+}
 const revision=layout?captureRevision():undefined;
+const tmp=await mkdtemp(path.join(tmpdir(),'rook-current-game-'));
 const renderer=path.join(tmp,'render-previews.mjs');
 const build=path.join(tmp,'game'),media=path.join(tmp,'media'),gallery=path.join(media,'previews');
 const movie=path.join(media,'assets/previews'),audio=path.join(media,'assets/audio/previews');
@@ -54,14 +59,20 @@ try{
  for(const file of files)captures[file]=hash(await readFile(path.join(media,file)));
  const bundle=hash(await readFile(path.join(build,'src/rook-meridian.js')));
  for(const [i,file] of files.entries()){
-  const output=publishSite?path.join(build,file):outputs[i];
+  const output=publishSite||playable?path.join(build,file):outputs[i];
   await mkdir(path.dirname(output),{recursive:true});await copyFile(path.join(media,file),output);
  }
  if(layout){
   const [gameSha256,recipeSha256]=await Promise.all([builtGameFingerprint(build),captureRecipeFingerprint(tmp)]);
   const receipt={revision,bundleSha256:bundle,gameSha256,recipeSha256,files:captures};
-  const file=part?path.join(base,'part.json'):path.join(publishSite?build:base,'previews/captures.json');
+  const file=part?path.join(base,'part.json'):path.join(publishSite||playable?build:base,'previews/captures.json');
   await writeFile(file,JSON.stringify(part?{part:values.part,...receipt}:receipt,null,2)+'\n');
+ }
+ if(playable){
+  // Preserve the exact game loaded by Chrome, including textures and audio.
+  // Rebuilding after capture could silently mix two versions of the game.
+  await mkdir(path.dirname(base),{recursive:true});await mkdir(base);
+  await cp(build,base,{recursive:true,force:false,errorOnExist:true});
  }
  if(publishSite)await publishFullPreviewSite(build,base);
  console.log('Captured '+files.length+' files from browser build '+bundle.slice(0,16));

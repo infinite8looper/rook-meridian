@@ -1253,7 +1253,7 @@ class SpaceRenderer{
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
   this.surfacePlateRect=plate;
   if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
-  if(life?.skyline)image=paintEmberSkyline(life,surfaceTime);
+  if(life?.skyline)image=life.skyline.works?paintCopperfieldSkyline(life,surfaceTime):paintEmberSkyline(life,surfaceTime);
   let tex;
   if(gl&&life){
    this.horizonTexture??=gl.createTexture();tex=this.horizonTexture;
