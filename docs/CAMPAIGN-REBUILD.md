@@ -1012,6 +1012,24 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
   --dead-letters --max-minutes 8 --out "$REVIEW/post"
 ```
 
+#### Four birthdays
+
+Saving the forwarding list in **Dead letters** gives the names in Els’s drawer a destination. A pilot who missed the scan keeps the original payment and can still reach the university by trading or taking another contract. There is no story requirement to carry the post.
+
+Look in **Notebook → Installations → Greyhaven orbital sorting office** after payment. The office can route Rook to a berth. Take the registered post job at Greyhaven under **Dispatch → Local contracts**. Four cards fit in the pilot’s pocket even with a full hold. At Juniper Crossing the clerk knows Pip’s first room. Follow the crossed-out addresses from there to find his boat. Try the wrong card or leave the desk halfway through. The ink and the seals should survive Continue.
+
+Pip can call his mother from the office, or send a reply with Rook. Both pay 2,100 credits once. If carrying the reply, fly back on your own time using the same notebook route and speak to Els at the Greyhaven bar. File the note and read it in the port notebook. It should be possible to take Kade’s call even with a letter still in your pocket.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/post/checkpoints/mail-paid.json" --checkpoint-every-step \
+  --four-birthdays reply --max-minutes 9 --out "$REVIEW/cards"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/cards/checkpoints/counter.json" --four-birthdays phone --out "$REVIEW/phone"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/cards/checkpoints/signed.json" --four-birthdays return --out "$REVIEW/reply"
+```
+
 #### The table at Scholar’s Reach
 
 After the posting, look under **Notebook → Installations → Greyhaven orbital sorting office** for the moving belt and Els’s answer. When Kade calls, the pilot can finish the fight and select the plotted route with N. Follow it to the university public house. Declining the unpaid job leaves Kade waiting. Revisit the bar to join the interview.

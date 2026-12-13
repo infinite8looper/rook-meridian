@@ -1516,3 +1516,28 @@ button.ward-row i{right:auto;left:-11px}
 .ward-meter{width:24%;max-width:128px;background:radial-gradient(ellipse at bottom,#fff0b7,#dbb06b 80%);border:3px solid #171d1c;border-radius:6px;box-shadow:0 1px #dac08490,inset 0 2px 6px #391d0c9c;fill:#443824;font:800 10px var(--mono);text-shadow:none}
 @media(max-width:430px){.ward-label{margin-inline:4px;letter-spacing:0}}
 @media(max-height:540px) and (min-width:640px){.ward-meter{width:20%}}
+
+/* Juniper Crossing · forwarding cards */
+.post-route{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;list-style:none}
+.post-route li{padding:6px 2px;color:#839a9d;border:1px dashed #69818780;text-align:center;font:12px var(--mono)}
+.post-route li.inked{border:1px solid #789b91;background:#142f31;color:#b9f6d5}
+.post-tray{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))}
+.birthday-desk .post-card{
+ position:relative;display:grid;align-content:start;gap:4px;padding:13px 14px;color:#28282c;
+ text-align:left;border-radius:2px;overflow:hidden;box-shadow:0 3px 9px #0007,inset 1px 1px #fff8;
+ border:1px solid #ab9a7b;border-left:5px double #89604a;
+ background:linear-gradient(102deg,transparent 51%,#80552526 52%,#fffbdf4d 53%,transparent 54%),
+  repeating-linear-gradient(0deg,#836f4a0a 0 1px,transparent 1px 3px),linear-gradient(130deg,#faf1d6,#d3ba92);
+}
+.post-card .post-seal{
+ position:absolute;top:9px;right:11px;pointer-events:none;width:49px;aspect-ratio:1;
+ border:3px double currentColor;border-radius:50%;color:#884235ad;transform:rotate(-17deg);mix-blend-mode:multiply
+}
+.birthday-desk .post-card[data-action$=soap] .post-seal{color:#2e5c76b0;transform:rotate(21deg)}
+.birthday-desk .post-card[data-action$=bell]{border-left-color:#9f3137}
+.birthday-desk .post-card[data-action$=boat] .post-seal{border-radius:2px;height:39px;transform:rotate(7deg)}
+.post-card .post-name{color:#564738;font:italic 17px var(--sans)}
+.post-card s{font:14px var(--mono);text-decoration:line-through #8c342b 2px}
+.birthday-desk .post-card b{font:600 18px var(--sans);color:#273f4a}
+.birthday-desk .post-card small{color:#57473b;font:14px/1.3 var(--sans)}
+.birthday-desk .post-card:is(:hover,:focus-visible){outline:2px solid #fbbc75;outline-offset:1px;filter:brightness(1.06)}

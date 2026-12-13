@@ -995,3 +995,19 @@ for(const reply of ['keep','later'])test('Hearth pilot answers Orrel only at the
  await press();s.dom.tab='evac';await press();s.p.reunion.line=reply;await press();
  assert.deepEqual(actions,['dock:evac','evac:'+reply,'evac:next']);
 });
+
+test('the post pilot leaves the notebook closed during the handoff from Best Path to docking',async()=>{
+ const {ctx,actions}=controls('four-birthdays');
+ ctx.ledger={event(){}};
+ const s={p:{birthday:{}},f:{auto:4,autoMode:'dock',localCourse:false},contacts:[],
+  buttons:[{action:'flightcmd:notebook',hit:true}]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ s.f.auto=null;
+ ctx.state.awaitingBerth=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ ctx.state.awaitingBerth=false;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['flightcmd:notebook']);
+});

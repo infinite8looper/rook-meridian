@@ -1,5 +1,19 @@
 # Local browser verification
 
+## Sable Anchor and Four birthdays · game e507207f569f
+
+[Play the Sable launch](http://127.0.0.1:8942/post-e507/review-starts.html?start=launch) · [Watch the two departures](http://127.0.0.1:8942/review/dec13-watch1527/launch.mp4) · [Inspect the Kestrel in Repairs](http://127.0.0.1:8942/post-e507/review-starts.html?start=repairs)
+
+Select the highlighted pilot, then **Launch**. Let the 8.1 second departure play through. The exit stays ahead. The first lines spread at 0.2 seconds, the fine lines fill in at 1.4, the tags scan in at 2.4 and the wireframes follow at 3.75. The AFT arrow points back to Sable as the range increases. Press F3 to return. Launch again and watch for a fresh grid and sight before the end of the rail.
+
+Watch1527 recorded 1,015 live frames in 38.13 seconds at 1600 × 900. The camera traces sampled 482 and 487 frames. Watch1528 ran both departures at 390 × 844 with 480 and 487 samples. The first release had 1,093 visible bearing pixels on desktop and 888 in portrait, with 134 sight pixels in each. Watch1530 separated the sky, lining, ship and shadow in Repairs and Concourse at 1280 × 720. The shadow occupied rows 449–493 in both, with the deck starting at 449 of 506. No polygon on the wall was reproduced in that check. Keep the report open for different craft, views or devices.
+
+[Play Four birthdays](http://127.0.0.1:8942/review/#four-birthdays) · [Start at the counter](http://127.0.0.1:8942/post-e507/review-starts.html?start=post-tray)
+
+Choose **Dispatch**. Check the stamp on each envelope and try Clock loft first. Match two old addresses, reload and finish. Compare the phone call with carrying a reply. Both should pay once. To deliver the reply without the flight, choose **After her shift** and open the bar.
+
+Use the [earned counter save](CAMPAIGN-REBUILD.md#four-birthdays) as AMBER_PILOT with scripts/play/four-birthdays.mjs. Set POST_TOUCH=1 for touch and POST_REPLY=1 to carry a reply. Watch1524–1526 used 1600 × 900, 390 × 844 and 844 × 390. All reloaded halfway through and again after payment. In portrait scroll within the desk for the lower envelopes and the second decision. Watch1529 opened all seven starts from the gallery and checked their pilot states. These runs use Chrome with simulated touch. Physical phone review is open.
+
 ## Three seconds to noon
 
 Use [the clock review](http://127.0.0.1:8942/review/#three-seconds) on this Mac. Game 03f314f3e026. Choose **The three clocks**, then Dispatch. Each clock starts on the arrival second. Reset one clock and check that the other two stay put. The letter with the early send time can be read directly. Try a printed copy first. The original stays with Els on either path. Compare **The bus ticket** in News with **A private letter** at Dispatch. Check that filing the time never puts her message in the paper.

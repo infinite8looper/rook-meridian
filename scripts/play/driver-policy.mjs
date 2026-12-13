@@ -610,7 +610,8 @@ export async function flightPolicy(ctx, s) {
     await input.hold([],f.keys);
     return;
   }
-  if(ctx.opt['office-log']){
+  if(ctx.opt['four-birthdays']&&!s.p.birthday.active&&(f.localCourse||f.auto!=null||st.awaitingBerth))return;
+  if(ctx.opt['office-log']||ctx.opt['four-birthdays']&&!s.p.birthday.active){
     if(!every(st,'openNotebook',900))return;
     const key=['flightcmd:notebook','console:Ship','console:Helm'].map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
     if(key&&await input.click(key,'inspect the sorting office'))ledger.event(s,'press',key.label);
@@ -786,7 +787,7 @@ export async function flightPolicy(ctx, s) {
   }
   if(ctx.opt['hearth-ledger']&&!s.p.apronCourse)return;
   const errand=!s.m&&(ctx.opt['hearth-ledger']&&s.p.apronCourse||ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade||ctx.opt['voss-visit']&&s.p?.quillRoute);
-  if((errand||crossing||ctx.opt['copper-table']&&s.m?.kind==='dock')&&address!=null){
+  if((errand||crossing||(ctx.opt['four-birthdays']||ctx.opt['copper-table'])&&s.m?.kind==='dock')&&address!=null){
     if(f.localCourse){st.chartLeg=s.p.system;return}
     if(st.chartLeg!==s.p.system){
       if(f.focus!==address){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
@@ -1313,6 +1314,7 @@ async function deskControl(ctx,s,action,task){
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
     if(task==='letters')st.mailScrolls=0;
+    if(action==='birthday:home')st.awaitingBerth=true;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
     if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
@@ -1806,13 +1808,14 @@ export async function dockedPolicy(ctx, s) {
     if(!/cancel launch/i.test(s.buttons.find(b=>b.action==='launch')?.label||''))return deskControl(ctx,s,'launch','expedition');
     return;
   }
-  if(opt['office-log']&&s.page==='notebook'){
+  if((opt['office-log']||opt['four-birthdays'])&&s.page==='notebook'){
     const group=s.buttons.find(b=>b.action==='bookgroup:installation');
     if(!group)throw Error('No installations recorded');
     if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'notebook');
     const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes('orbital sorting office'));
     if(!row)throw Error('Missing Greyhaven sorting office');
     if(!row.cls.includes('active'))return deskControl(ctx,s,row.action,'notebook');
+    if(opt['four-birthdays'])return deskControl(ctx,s,'birthday:home','post');
     if(!every(st,'inspectBelt',2300))return;
     const orbit=s.buttons.find(b=>b.action==='orbit:right'&&b.hit);
     if(!orbit)throw Error('Missing notebook turntable');
@@ -1822,6 +1825,22 @@ export async function dockedPolicy(ctx, s) {
       st.turnedOffice=true;
     }
     return;
+  }
+  if(opt['four-birthdays']){
+    const press=action=>deskControl(ctx,s,action,'post');
+    if(s.page==='map')return press(localPlotAction(ctx,s));
+    if(s.mode==='station'){
+      if(opt['four-birthdays']==='return'){
+        if(s.p.port!=='Leeds')return press('launch');
+        return press(s.dom.tab==='bar'?'postreply':'dock:bar');
+      }
+      if(s.p.birthday.active&&s.p.port==='Leeds')return press('launch');
+      if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+      if(!s.p.birthday.active)return press(s.buttons.find(b=>b.offer?.includes('Four birthdays'))?.action);
+      const address=['Broom store','Wash house','Clock loft','Pilot steps'][s.p.birthday.count];
+      return press(address?s.buttons.find(b=>b.action?.startsWith('birthday:')&&b.label.includes(address))?.action:
+        'birthday:'+opt['four-birthdays']);
+    }
   }
   if(opt['voss-visit']){
     const visit=action=>deskControl(ctx,s,action,'university');

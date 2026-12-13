@@ -300,7 +300,7 @@ function observationNote(e){
  }
  if(e.sortingOffice){
   const note='Thirty-six bins on the belt. When I was little I thought they had one for each street in Greyhaven. Tobin had me count the streets on our walk home.';
-  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line:note;
+  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line+birthdayNote():note;
  }
  if(e.ringGunScan)return "My last ring scan recorded four small station turrets. "+e.ringGunScan.map((v,i)=>'Turret '+(i+1)+': '+v+'%').join(' · ')+'.';
  if(e.recoveryFerry&&e.system==='Omicron Beta'){
@@ -611,7 +611,7 @@ function notebookPage(){
  (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p'+(e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
  (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
- pumpArchive(e)+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ pumpArchive(e)+(e.sortingOffice?birthdayOffice():'')+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
 }
 function isLanternNotebookEntry(e){

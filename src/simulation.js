@@ -912,7 +912,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
   save();return;
  }
  if(ashbyAtHearth()){stationPage('concourse');save();return}
- if(p.mission?.system===p.system&&step()?.kind==='dock'&&(step().targetName?e.name===step().targetName:e.id===objectiveId)){if(step().ashbyHandoff){beginCustodyHandoff();return}if(borderDeskReady()||arrestDeskReady()||warrantReceiptReady()||trialDeskReady()||strikeReceiptReady()||courierDeskReady()||step().fieldHandoff||atFreightDesk()){stationPage('dispatch');save();return}progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
+ if(p.mission?.system===p.system&&step()?.kind==='dock'&&(step().targetName?e.name===step().targetName:e.id===objectiveId)){if(step().ashbyHandoff){beginCustodyHandoff();return}if(borderDeskReady()||arrestDeskReady()||warrantReceiptReady()||trialDeskReady()||strikeReceiptReady()||courierDeskReady()||step().fieldHandoff||birthdayAtCounter()||atFreightDesk()){stationPage('dispatch');save();return}progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
 function launch(borderCleared=false){
  if(finishGreyhavenShop())return;
  if(borderBriefingAvailable()&&borderCleared!==true){stationPage('borderBrief');return}
