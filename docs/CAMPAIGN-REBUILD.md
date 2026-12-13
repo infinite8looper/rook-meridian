@@ -1030,6 +1030,21 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
   --from "$REVIEW/cards/checkpoints/signed.json" --four-birthdays return --out "$REVIEW/reply"
 ```
 
+#### One light less
+
+The university pub has a life outside Kade’s interview. After Wick Sound, Ruth Denby remembers making the cushion for Mara’s chair. The box under her stool holds two photographs taken a winter apart. The observatory used to pay Ruth to clean the building. One evening a teacher called in sick and she had the only key. Her students now have a question about a missing star.
+
+Choose **Bar → Ruth Denby → Take the two plates** on Scholar’s Reach after the evacuation or in Free Flight. Move the blue guide stars onto the gold ones. Switch winters and look for a round light that disappears. A scratch on the glass changes too. A mistake gets a response and another look.
+
+Rook chooses what the class will do next. One question leads to an old picture of a comet in the archive on Slate Crossing Station. The other leads to six nights of dust observations on Lantern Crossing Station. Use **Pilot log → One light less** to locate the desk after launch. Read the date and shape or the pointing direction and shutter state on the concourse. Bring the result back to Ruth. The notebook keeps the plates, the address book remembers her and her final observation waits for the conversation. The two outcomes are exclusive on a given pilot. The trip leaves the contract slot available.
+
+To replay both paths use independent Free Flight exports at the university with a fresh class. Replace the paths and output directories on each run. The driver imports the pilot, uses the controls, chooses a misleading window and a wrong desk sample, reloads and flies both legs in real time.
+
+```sh
+AMBER_PILOT=/path/to/first.json CLASS_FLIGHT=1 CLASS_QUESTION=before node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 1440 --height 900 --max-seconds 820 --output dist/review/class-before
+AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 390 --height 844 --max-seconds 820 --output dist/review/class-after
+```
+
 #### The table at Scholar’s Reach
 
 After the posting, look under **Notebook → Installations → Greyhaven orbital sorting office** for the moving belt and Els’s answer. When Kade calls, the pilot can finish the fight and select the plotted route with N. Follow it to the university public house. Declining the unpaid job leaves Kade waiting. Revisit the bar to join the interview.

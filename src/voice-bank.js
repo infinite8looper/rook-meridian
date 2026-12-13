@@ -28,6 +28,13 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Arlo Sey':'A search pilot in his fifties with a soft Scots burr. A little gravel in a low relaxed voice. Friendly, calm, intimate speech.',
+'Asta Greve':'Woman in her late forties, clear warm low voice with a light Australian accent. A dispatcher telling an amusing story over coffee.',
+'Lo Finn':'A man in his late twenties from Dublin. Clear quick tenor with a playful lift. Quiet conversation, no background noise.',
+'Mai Adar':'A brisk woman in her thirties with a light London accent and a husky middle register. Dry wit and precise consonants.',
+'Solly Toll':'Man in his early thirties, gentle slow American Midwest delivery. A soft bass voice with a sleepy smile.',
+'Neri Row':'Woman in her early twenties with a lyrical Welsh English accent. Bright, conversational, with an easy laugh and a soft voice.',
+'Ruth Denby':'A woman in her early sixties. Gentle low Leeds English voice, warm, clear, close and quietly amused. A retired lecturer talking to one friend across a table.',
 'Kit Avra':'A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech.',
 'Eben Hale':'English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts.',
 'Talla Saye':'Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice.',

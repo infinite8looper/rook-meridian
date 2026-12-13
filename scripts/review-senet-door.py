@@ -134,30 +134,10 @@ def paired_performance(work,frames,receipt):
         "-c:v","libx264","-crf","14","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(pair)],check=True)
     check_take(pair,(1672,1884),frames)
     shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
-    page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Senet · Two views of the workshop</title>
-<style>body{margin:auto;padding:1em;max-width:74rem;background:#141818;color:#ece3d7;font:1rem/1.5 system-ui}a{color:#b2d8da}
-h1{font-size:1.5rem}video{display:block;margin:auto;max-height:78vh;max-width:100%}
-button{padding:.65rem;background:#263030;color:inherit;border:1px solid #546661;font:inherit}
-div{text-align:center;margin:.8rem auto}img{display:block;width:100%}figure{margin:0;position:relative}
-#game{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{width:min(80vw,40rem)}</style>
-<h1>Senet at the service door · Two cameras</h1>
-<p>Experimental study. The top view follows the game camera. Below it, watch Rook, Kade and Tobin from left to right. Check their hands and shoulders as they listen, then look at Senet’s stance. Both views share a frame clock. Sound starts muted.</p>
-<video src="workshop.mp4" muted controls playsinline preload="metadata" aria-label="Synchronized game and workshop views"></video>
-<div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
-<p>Open at full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
-<figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
-<div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
-<p>RECEIPT</p>
-<script>
-const clip=document.querySelector('video'),slider=document.querySelector('input');
-slider.oninput=()=>document.querySelector('#game').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
-const frame=()=>Math.min(FRAMES-1,Math.floor(clip.currentTime*24+.00001));
-clip.ontimeupdate=()=>document.querySelector('output').textContent='Frame '+(frame()+1)+' / FRAMES';
-for(const button of document.querySelectorAll('button'))button.onclick=()=>{
- clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,frame()+Number(button.dataset.step)))+.5)/24;
-};
-</script></html>"""
+    with Image.open(work/"reference.webp") as painting:
+        if painting.size != (1672,941):
+            raise ValueError("Survey the comparison regions again for this painting size")
+    page=(root/"scripts/senet-frame-review.html.in").read_text(encoding="utf-8")
     (work/"index.html").write_text(page.replace("FRAMES",str(frames)).replace("RECEIPT",html.escape(receipt)),encoding="utf-8")
 
 

@@ -104,11 +104,17 @@ Tobin Linn, the freight captain, will sell Stern Reckoning’s position for 4,00
 
 A pilot docked by F3, reopened Tobin’s quote, paid and launched. The chart’s Go To took the pilot from 73.1 km out to 317 m from the wreck. Rook opened it with cockpit gunfire and used the targeted tractor to bring in one Long Draw Mk I. A cold Continue retained the gun and all six remaining loose lots. The paid bearing alone leaves both the notebook inspection and the cargo for the flight.
 
+## Scholar’s Reach university public house
+
+Ruth Denby keeps the counter. Four of six guests occupy the map table, observatory window, back stairs and long bench. Asta and Arlo remember jobs. Lo, Mai, Solly and Neri arrange private introductions. The public directory, round and broker remain available. Kade keeps her table when the story requires it. See [One light less](CAMPAIGN-REBUILD.md#one-light-less) for Ruth’s class.
+
+The cast has 15 tutor recordings and 56 guest recordings. Run `node scripts/voice-catalog.cjs` after dialogue edits and check the night-class and university-bar filters on the voice review page. The voice references are in `docs/voice-auditions`. Test a fresh arrival, a refusal, a different regular, a restored conversation and a return after a job. For visual review, compare the painting with the connected room before changing the seated figures. They still belong to the background art.
+
 ## Coverage and remaining work
 
-Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Nine of the 170 have individually implemented room populations. The other 161 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
+Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. The table records the earlier survey of nine individually checked rooms. Subsequent original rooms include Sable, Cedar and Silver Anchor and Scholar’s Reach. Census rows remain open until their seating, standing and offer coverage have been checked. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
 
-The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. The nine implemented bars have interactive floor plans and saved conversations. Quiet Hollow has prerecorded resident voices. Waystation Nine has voiced introductions, two spoken chart sales and a fully voiced bartender. The regulars’ remaining rumors, contracts and sales still need performances, as do the Slate, Cobalt, Juniper, Cedar and Silver Reach crews. Physical sitter models and animations still await the shared visual review. The authored Hearth meetings remain available for reviewing that work.
+The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. The nine surveyed rooms have interactive floor plans and saved conversations. Quiet Hollow has prerecorded resident voices. Waystation Nine has voiced introductions, two spoken chart sales and a fully voiced bartender. The regulars’ remaining rumors, contracts and sales still need performances, as do the Slate, Cobalt, Juniper, Cedar and Silver Reach crews. Physical sitter models and animations still await the shared visual review. The authored Hearth meetings remain available for reviewing that work.
 
 | Source base | Room population | Density | Regulars | Fixtures | Jobs | Introductions | Paid information | Rumors |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -154,7 +160,7 @@ The table counts people with each offer type. Density is the declared maximum. A
 | `br02_03_base` | Pending | 5 | 8 | 1 | 5 | 6 | 3 | 9 |
 | `br02_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br02_05_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
-| `br03_01_base` | Pending | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
+| `br03_01_base` | Scholar’s Reach · five seats, offer audit open | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
 | `br03_02_base` | Pending | 3 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br03_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 2 | 6 |
 | `br03_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |

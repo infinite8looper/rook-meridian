@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 134646929,
+  "record": {
+    "key": "Ruth Denby\nMind that box under your stool. The university put a price on the glass. I had to sit down when I saw it.",
+    "line": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it.",
+    "speaker": "Ruth Denby",
+    "text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ruth Denby",
+      "slot": 3437642683,
+      "direction": "A woman in her early sixties. Gentle low Leeds English voice, warm, clear, close and quietly amused. A retired lecturer talking to one friend across a table."
+    },
+    "scene": "night-class",
+    "audition_seed": 134646929
+  }
+}

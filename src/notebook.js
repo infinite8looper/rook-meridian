@@ -271,6 +271,7 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
  if(e.id==='bunk-hook')return bunkHookNote();
@@ -572,9 +573,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='night-plates'){Object.assign(counter,{heading:.21,tilt:.20,spin:false,zoom:1});return}
  if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
  if(e.id==='bunk-hook'){Object.assign(counter,{heading:.81,tilt:.15,spin:false,zoom:1});return}
@@ -618,6 +620,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='night-plates'&&nightClassState()){
+  const mark=nightClassState().window;
+  return {key:'night-plates-'+mark,mesh:Landmarks.nightPlates(mark),mode:35,desk:true,depthTest:true,fitOrbit:true};
+ }
  if(e.id==='bunk-hook')return {key:'bunk-hook',mesh:Landmarks.bunkHook(),mode:35,desk:true,depthTest:true,fitOrbit:true,extra:readHookStamp};
  if(e.id==='haven-cup')return {key:'haven-cup',mesh:Landmarks.havenCup(),mode:38,depthTest:true,desk:true,fitOrbit:true};
  if(e.id==='night-cylinder'&&cylinderState()){

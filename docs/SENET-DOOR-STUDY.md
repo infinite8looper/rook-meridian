@@ -4,6 +4,16 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### Check a moving frame against the original
+
+[Start at frame 66](http://127.0.0.1:8942/review/dec13-door11/?frame=66&area=face#match) in the local review. Choose a detail, step in either direction, then copy **Frame link**. The link holds the area and the one-based frame number. The first 24 frames move into position. Use the same coordinates after that, including during the turn. The canvas copies the selected part of the actual top camera frame beside the unmodified painting. The last video row is encoder padding. No face tracking, relighting or warping is applied. At phone widths the painting sits below the game crop.
+
+At frame 66 on build `ae21aabfeddee4e5`, the visible iris looks pale and the hair has a thin bright edge. The lower cheek lacks reflected light. Compare the [collar and harness](http://127.0.0.1:8942/review/dec13-door11/?frame=66&area=jacket#match). The game strap is too flat, the front buckle and collar folds are weak and the shoulder silhouette sits inside the painted one. The wide angle still shows stiff listeners and an abrupt join between room and yard. Recheck those failures under motion. An unchanged background or a low numeric error on the wall provides no evidence of a successful character match.
+
+For future comparisons capture both views again with `--angles`. The template in `scripts/senet-frame-review.html.in` is populated only after decoding the new film and checking the take. Record the build identifier, camera, frame, affected region, expected physical cause and next correction. Keep the painting in production until the whole shot has been approved.
+
+To check bookmarking, crop rendering, frame stepping, playback and phone layout, set `SENET_REVIEW` to the locally served paired review URL. Run `node scripts/play-driver.mjs --scenario scripts/play/senet-frame-review.mjs --width 390 --height 844 --output dist/review/paired-phone` and repeat at 1440 × 900 with a new output directory.
+
 ### December 13 · check the entire conversation
 
 Keep character experiments on `study/senet-door-dec13` for Jeremy’s review. The development branch includes the review tools. Compare the production model and proposal against the same unmodified painting, separately. In the film, check the end of “tram”, the pause and the closing consonant of “them”. Dragging the split pauses the take. **Link to this frame** includes the current divider and frame. **Play full view** clears the painting so no portion of the moving performance is hidden.

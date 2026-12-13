@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 97957420,
+  "record": {
+    "key": "Arlo Sey\nCan you whistle? I need somebody to test this new hearing aid before I take it up.",
+    "line": "Can you whistle? I need somebody to test this new hearing aid before I take it up.",
+    "speaker": "Arlo Sey",
+    "text": "Can you whistle? I need somebody to test this new hearing aid before I take it up.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Arlo Sey",
+      "slot": 2905222075,
+      "direction": "A search pilot in his fifties with a soft Scots burr. A little gravel in a low relaxed voice. Friendly, calm, intimate speech."
+    },
+    "scene": "university-bar",
+    "audition_seed": 97957420
+  }
+}

@@ -99,6 +99,20 @@ for(const [speaker,line] of ward){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-launch';
 }
+const nightClass=vm.runInNewContext(fs.readFileSync('src/night-class.js','utf8')+'\nObject.values(nightClassLines)');
+for(const line of nightClass){
+ add(line,'Ruth Denby');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ruth Denby')).scene='night-class';
+}
+const scholars=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
+ scholarRoom.people.slice(1).map(q=>[q.name,q.intro,q.returning,...q.refusal,
+  ...q.rumors.map(([key])=>scholarRoom.lines[key]),
+  ...[q.missionReplies,q.bribeLines,q.receipts,q.reportReceipts,q.reportLines].flatMap(rows=>Object.values(rows||{}))])
+`,{nightClassLines:{},anchorBarBody:null});
+for(const [speaker,...dialogue] of scholars)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='university-bar';
+}
 const eyelets=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\nObject.values(eyeletLines)');
 for(const [speaker,line] of eyelets){
  add(line,speaker);

@@ -305,7 +305,8 @@ export async function runPlay(scenario,options={}){
   async shot(name){
    const began=Date.now(),file=path.join(output,safeName(name)+'.png'),{data}=await send('Page.captureScreenshot',{format:'png',optimizeForSpeed:true});
    const captureMs=Date.now()-began;await writeFile(file,Buffer.from(data,'base64'));
-   const state=await evaluate("({simTime,mode,view:flight?.view??null})");
+   // Linked review pages have a media clock instead of a running simulation.
+   const state=await evaluate("typeof simTime==='undefined'?{page:location.pathname,mediaTime:document.querySelector('video')?.currentTime??null}:({simTime,mode,view:flight?.view??null})");
    log.screenshots.push({t:wall(),name,file,captureMs,...state});say('shot '+file+(captureMs>1500?' (capture took '+captureMs+' ms; the game kept running meanwhile)':''));return file;
   },
   async sequence(name,count=8,intervalMs=250){

@@ -4285,6 +4285,54 @@
     };
     return {print,stamp};
   }
+  // A pair of contact prints in a brass cassette. The rotating notebook
+  // model uses the same guide stars and lost star as Ruth's comparator.
+  function nightPlates(windowIndex){
+    const m=mesh(),brass='#ab7644',trim='#ecc791',ebony='#202736',rand=grow(413);
+    const disc=(x,y,z,r,color,e=0,n=16)=>{
+      tube(m,[x,y,z],[x,y,z+.004],r,r,color,n,e);
+    };
+    box(m,[0,0,0],[2.35,2.48,.12],'#553526');
+    for(let i=0;i<49;i++){
+      const w=.2+1.75*rand();
+      box(m,[(rand()-.5)*(2.24-w),rand()*2.38-1.19,-.061],[w,.006,.003],shade('#71452c',.6+rand()*.56));
+    }
+    box(m,[0,0,.072],[2.32,2.44,.03],brass);
+    box(m,[0,0,.091],[2.25,2.37,.018],ebony);
+    for(const side of [-1,1]){
+      box(m,[0,1.17*side,.104],[2.26,.012,.009],trim);
+      box(m,[1.115*side,0,.104],[.011,2.33,.009],trim);
+      for(let j=-16;j<=16;j++)box(m,[j*.059,side*1.136,.107],[.005,j%4?.021:.046,.01],trim);
+      for(const y of [-1.13,1.13]){
+        disc(side*1.071,y,.102,.038,'#61442f');
+        disc(side*1.071,y,.107,.03,trim);
+        box(m,[side*1.071,y,.113],[.042,.006,.004],ebony);
+      }
+    }
+    const stars=nightPlateStars();
+    for(const side of [-1,1]){
+      const y=side*.55,tint=side>0?'#ffd68e':'#9addff';
+      box(m,[0,y,.11],[2.082,1.076,.028],brass);
+      box(m,[0,y,.126],[2.05,1.04,.019],side>0?'#201921':'#0f2034');
+      for(const [x,v,r] of stars)disc((210-x)/209,y+(108-v)/209,.136,.002+r*.004,tint,.6,7);
+      for(let i=0;i<3;i++){
+        const x=(1-i)*130/209;
+        disc(x+17/209,y-9/209,.137,.009,tint,.72);
+        disc(x-12/209,y+25/209,.137,.008,tint,.72);
+        if(side>0||i!==windowIndex)disc(x-10/209,y-3/209,.137,.018,tint,1);
+        if(side<0&&i===(windowIndex+1)%3)tube(m,[x+.086,y+.028,.14],[x-.043,y+.081,.14],.003,.002,tint,6,.5);
+      }
+      for(const edge of [-1,1]){
+        box(m,[edge*1.044,y,.128],[.079,.19,.049],brass);
+        for(let j=-2;j<=2;j++)box(m,[edge*1.044,y+j*.026,.155],[.06,.007,.008],trim);
+      }
+    }
+    const {stamp}=inspectionType(m,rand,trim);
+    box(m,[0,.05,-.065],[1.5,.45,.01],'#1a2b34');
+    stamp('DEN.01',-.562,.15,.032,trim,-1,.072);
+    return m;
+  }
+
   // Brass offcut on a horizontal axle. The winding arbor, toothed
   // wheels and six pins are a separate rigid body from the sounding box.
   function nightCylinder(pins,seam){
@@ -9705,6 +9753,7 @@
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
     bunkHook:()=>cache.bunkHook??=bunkHook(),
     havenCup:()=>cache.havenCup??=havenCup(),
+    nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
