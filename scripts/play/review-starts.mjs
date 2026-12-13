@@ -8,10 +8,15 @@ export async function reviewStarts(directory,examples){
  const template=await readFile(join(directory,'index.html'),'utf8');
  if(!template.includes('src/rook-meridian.js?')||!examples.length)throw Error('Use a compiled private build and a list of review flights.');
  const starts=[];
- for(const {title,note,file,action} of examples){
+ const ids=new Set();
+ for(const {title,note,file,action,id} of examples){
   const {pilot}=JSON.parse(await readFile(file,'utf8'));
   if(typeof title!=='string'||typeof note!=='string'||!['classic','free','register'].includes(pilot?.slot))throw Error('Expected an exported review pilot for '+title);
-  starts.push({title,note,pilot,action});
+  if(id!==undefined){
+   if(typeof id!=='string'||!/^[a-z][a-z0-9-]*$/.test(id)||ids.has(id))throw Error('Expected a unique review link for '+title);
+   ids.add(id);
+  }
+  starts.push({title,note,pilot,action,id});
  }
  const data=JSON.stringify(starts).replaceAll('<','\\u003c');
  const init=`<script>
@@ -22,10 +27,12 @@ export async function reviewStarts(directory,examples){
    getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,String(value)),removeItem:key=>memory.delete(key)
   }});
   document.addEventListener('DOMContentLoaded',()=>{
-   const menu=document.querySelector('#rehearse');
-   for(const {title,note,pilot,action} of ${data}){
+   const menu=document.querySelector('#rehearse'),focus=new URLSearchParams(location.search).get('start');
+   let selected;
+   for(const {title,note,pilot,action,id} of ${data}){
     const b=document.createElement('button'),line=document.createElement('span');
     b.textContent=title;line.textContent=note;b.append(line);menu.querySelector('nav').append(b);
+    if(id&&focus===id)selected=b;
     b.onclick=()=>{
      if(!validPilotRecord(pilot))throw Error('Incompatible review pilot');
      localStorage.setItem(slotKey(pilot.slot),JSON.stringify(pilot));
@@ -35,6 +42,11 @@ export async function reviewStarts(directory,examples){
     };
    }
    menu.showModal();
+   if(selected){
+    selected.focus();
+    selected.scrollIntoView({block:'center'});
+    selected.setAttribute('aria-current','true');
+   }
   });
  })();
  </script>`;
@@ -44,7 +56,8 @@ export async function reviewStarts(directory,examples){
  #rehearse h1{font-size:clamp(24px,5vw,38px);margin:.25em 0}
  #rehearse nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(228px,100%),1fr));gap:10px;margin:18px 0}
  #rehearse button{text-align:left;display:block;padding:15px;font:600 17px system-ui;color:#ffdb9b;background:#18323b;border:1px solid #3d6772;white-space:normal}
- #rehearse button:hover,#rehearse button:focus-visible{border-color:#edc17e;background:#254450}
+ #rehearse button:hover,#rehearse button:focus-visible,#rehearse button[aria-current]{border-color:#edc17e;background:#254450}
+ #rehearse button[aria-current]{box-shadow:inset 4px 0 #edc17e}
  #rehearse span,#rehearse p{display:block;color:#c9dadd;font:14px/1.45 system-ui;margin:6px 0 0}
  #rehearse small{font:12px monospace;color:#efa}
  </style><dialog id="rehearse"><small>ROOK MERIDIAN &nbsp; / &nbsp; PRIVATE REVIEW</small><h1>Choose a starting point</h1>

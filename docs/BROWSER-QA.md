@@ -4,10 +4,10 @@ The measurements below belong to the test runs described. Their illustrations sh
 
 ## Reviewing an earned pilot without changing regular saves
 
-Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. For example,
+Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. To link to a particular button, supply a unique lowercase ID and open `/review-starts.html?start=pool` with that ID. The page scrolls to the button and waits for the reviewer to choose.
 
 ```json
-[{"title":"The first length","note":"Read the lamps and try a wrong answer.","file":"/tmp/amber-class/sable.json","action":"dock:bar"}]
+[{"id":"pool","title":"The first length","note":"Read the lamps and try a wrong answer.","file":"/tmp/amber-class/sable.json","action":"dock:bar"}]
 ```
 
 ```sh
@@ -18,6 +18,14 @@ server="$PWD/scripts/previews/static-server.mjs"
 ```
 
 Run the server from the private build directory, passing the absolute path to the server script in the checkout. Open /review-starts.html. The chooser supplies an in-memory store to this page and calls the regular slot loader. Refresh to discard the temporary flight. **Never deploy this output.** It embeds the selected private pilots. The ordinary build and preview generators do not call this tool.
+
+Check all links with the same manifest. The driver launches a fresh profile, opens each pilot, checks the chosen station and ship identity, captures the game and verifies the ordinary slots remain unchanged on return.
+
+```sh
+mkdir -p /tmp/rook-private/scripts
+cp scripts/play-driver.mjs /tmp/rook-private/scripts/
+REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs --scenario scripts/play/check-review-starts.mjs --output /tmp/rook-start-check
+```
 
 ## Interrupted lane in Red Mesa
 
