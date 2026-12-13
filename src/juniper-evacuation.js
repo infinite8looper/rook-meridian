@@ -258,7 +258,7 @@ function showEvacuationRoom(){
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
  if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
   return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
- if(key==='map'&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
+ if((key==='map'||key==='socket')&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
 }
 // Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the
@@ -377,12 +377,17 @@ function evacuationAction(action){
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
  if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
- if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
+ if(key==='confirm'){
+  p.cellCustody='Rook';p.folioMounted=true;
+  sound('folio-latch',{pan:.31,travel:apronJawTime,lock:apronLockTime});
+ }
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
  if(next){
   if(m)m.evacLine=next;else p.evacBookmark=next;
   showEvacuationRoom();
   if(next==='benchTape')playFolioIntervals(true);
+  if(room==='pad'&&next==='tape'&&portMotion?.drawRoom===drawJuniperApron)
+   portMotion.listenAt=portMotion.t;
   return;
  }
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;

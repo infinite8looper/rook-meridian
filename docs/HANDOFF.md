@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · The sound through the hull
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ has 406 frames. From /review-starts.html?start=socket mount the Folio on the evacuation apron, or use launchorder to depart. After the decision to take the tape the cell plays through the deck. Watch the lamp and the moving jaw, then listen for each catch. The browser checks were muted, so listen for balance before signing off. 137 tests passed across audio, endgame and runway. Watch894 and 896 ran the latch at desktop and portrait sizes. Watch897 opened all 43 local pilots in isolated storage without browser warnings or errors.
+
+**Flight.** Pale891 flipped the watch and reached gate-ready. Pale893 flew the home gate and saved outside-sphere after 116 seconds. That actual exit pitched the ship above the horizon while Ward was describing a wall below. Check the incoming gate normal, the view after reload and the rest of the approach. Keep pilots who have already steered on their own heading.
+
 ## December 13 · Occupied decks in the Veil
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

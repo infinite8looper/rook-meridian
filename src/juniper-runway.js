@@ -184,9 +184,25 @@ function drawJuniperRunway(s,dt){
 
 // A second plate at dusk. The core sits at (805,453), below Rook's hands.
 // The jaws slide along the copper rails, then the central cam turns over.
+const apronJawTime=.74,apronLockTime=1.08;
 function apronLatch(elapsed){
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
- return {travel:ease(elapsed/.74),cam:ease((elapsed-.65)/.43),sealed:elapsed>=1.08};
+ return {travel:ease(elapsed/apronJawTime),cam:ease((elapsed-.65)/(apronLockTime-.65)),sealed:elapsed>=apronLockTime};
+}
+// Step the two pairs on the apron clock so leaving the scene or closing
+// the jaws also stops the next strike. A redraw never arms the cell.
+function apronIntervals(s){
+ if(s.listenAt==null||s.closedAt!=null)return 0;
+ const elapsed=s.t-s.listenAt;
+ const beat=Math.floor(elapsed/folioInterval);
+ if(beat>4){delete s.listenAt;return 0}
+ if(beat===2||beat<0)return 0;
+ const age=elapsed-beat*folioInterval;
+ if(s.lastStrike!==beat){
+  s.lastStrike=beat;
+  sound('folio-hull',{pan:.31,answer:beat===1||beat===4});
+ }
+ return Math.max(0,1-age/.72)**2;
 }
 function apronGlow(g,x,y,r,color,alpha){
  const gradient=g.createRadialGradient(x,y,0,x,y,r);
@@ -194,11 +210,15 @@ function apronGlow(g,x,y,r,color,alpha){
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=alpha;
  g.fillStyle=gradient;g.fillRect(x-r,y-r,2*r,2*r);g.restore();
 }
-function drawCoreLatch(g,t,elapsed){
+function drawCoreLatch(g,t,elapsed,pulse=0){
  const {travel,cam,sealed}=apronLatch(elapsed),{line,oval,metal}=runwayInk(g);
  const brass=metal(447,16,['#442a20','#eaaf64','#74432a','#351f1a','#945c33','#e7b367','#412821']);
  const steel=metal(450,9,['#d7cab7','#805e49','#231e22','#897569']);
  apronGlow(g,805,454,42,sealed?'#53dbda':'#bc6afd',(.31+.12*Math.sin(t*4))*(1-.3*cam));
+ if(pulse>0){
+  apronGlow(g,805,447,41,'#cf94ff',pulse*.94);
+  apronGlow(g,808,481,18,'#ffa169',pulse*.56);
+ }
  for(const side of [-1,1]){
   g.save();g.translate(805,0);g.scale(side,1);
   const x=30-27*travel;
@@ -251,7 +271,7 @@ function drawJuniperApron(s,dt){
    s.patches.push(t=>{g.clearRect(x,y,width,height);paint(g,t)});
   };
   s.closedAt=p.folioMounted?-2:null;
-  patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt));
+  patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt,s.pulse));
   patch(656,104,110,108,(g,t)=>{
    for(let i=0;i<35;i++){
     const {x,y,radius,opacity}=apronPlume(i,t);
@@ -280,6 +300,9 @@ function drawJuniperApron(s,dt){
  }
  s.t+=dt;
  if(p.folioMounted&&s.closedAt==null){s.closedAt=still?-2:s.t;s.frame=-1}
+ const pulse=apronIntervals(s);
+ if(still&&s.pulse!==pulse)s.frame=-1;
+ s.pulse=pulse;
  const frame=still?0:Math.floor(s.t*30);
  if(frame===s.frame)return;
  s.frame=frame;for(const paint of s.patches)paint(still?0:s.t);

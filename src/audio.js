@@ -762,6 +762,27 @@
         }
         break;
       }
+      case 'folio-hull': {
+        // The same pair, conducted through the copper mount. Keep the
+        // short attack near the hatch and let the lower octave spread.
+        const key=detail.answer?69:62,f=hz(key);
+        if(!samples?.note('marimba',effects,at,key,.58,.106*volume,p,.008))
+          t(0,'sine',f*1.01,f,.55,.073);
+        t(.018,'sine',f*.5,f*.498,.73,.097,.043,p*.45);
+        t(.013,'sine',f*1.51,f*1.503,.38,.032,.024,p*.7);
+        break;
+      }
+      case 'folio-latch': {
+        const {travel,lock}=detail;
+        samples?.play('chain',effects,at,.65,.17*volume,travel,p,.018,1800);
+        n(0,'bandpass',390,770,travel,.13,1.6,.06);
+        for(const [offset,rate] of [[travel,1.34],[lock,.79]]){
+          samples?.play('rack',effects,at+offset,rate,.19*volume,.17,p,.003,2450);
+          t(offset,'sine',175*rate,61*rate,.22,.19,.003);
+          n(offset,'highpass',1900*rate,850,.076,.09);
+        }
+        break;
+      }
       case 'ward-shutter':
         n(0,'highpass',2500,1200,.09,.11);
         n(.04,'bandpass',780,250,.77,.12,1.5);

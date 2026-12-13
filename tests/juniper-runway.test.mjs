@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the tape makes two pairs of notes in the socket and the clamp silences them',()=>{
+ const {run}=game();
+ run(`const hits=[],apron={listenAt:1,closedAt:null};
+  sound=(key,d)=>hits.push([key,d.answer]);
+  const energy=time=>{apron.t=time;return apronIntervals(apron)}`);
+ assert.ok(run('energy(.97)===0&&energy(1)===1&&energy(1.2)<1&&energy(1.86)>.9'));
+ assert.equal(run('energy(2.77)'),0);
+ assert.ok(run('energy(3.56)>.9&&energy(4.41)>.9&&energy(5.4)===0'));
+ assert.equal(run('JSON.stringify(hits)'),JSON.stringify([false,true,false,true].map(answer=>['folio-hull',answer])));
+ assert.equal(run('apron.listenAt=6;apron.closedAt=6;energy(6)'),0);
+ assert.equal(run('hits.length'),4);
+});
+
 test('the apron jaws close before the lamp changes and the smoke clears the roof and crew',()=>{
  const {run}=game();
  assert.ok(run(`apronLatch(0).travel===0&&apronLatch(.5).travel>0&&apronLatch(.5).cam===0&&

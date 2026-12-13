@@ -344,7 +344,9 @@ test('the second capital ship can remain alive while the pilot breaks off and fi
  assert.ok(run("!!expeditionShip('secondHeavy')&&port.name==='Toledo'"));
  run(`mountViewer=()=>{};p.lairReading='tape';dockAt(port);showEvacuationRoom();for(let i=0;i<48&&evacuationLine('pad')!=='confirm';i++)evacuationAction('next');evacuationAction('next');`);
  assert.equal(run("evacuationLine('pad')"),'confirm');assert.equal(run('!!p.folioMounted'),false);
- run("evacuationAction('secure')");assert.ok(run("p.cellCustody==='Rook'&&p.folioMounted&&evacuationLine('pad')==='fasten'"));
+ run("const catches=[];sound=name=>catches.push(name);evacuationAction('secure');evacuationAction('secure')");
+ assert.ok(run("p.cellCustody==='Rook'&&p.folioMounted&&evacuationLine('pad')==='fasten'"));
+ assert.equal(run("catches.filter(n=>n==='folio-latch').length"),1);
 });
 test('an evacuation retry restores the scientists and they must physically dock before the pilot',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+startEvacuationLeg(3)+`const start=expeditionShip('lighter').pos.slice();flight.pos=V.add(start,[0,40,0]);updateEvacuationFlight(.1);moveEvacuationShip(expeditionShip('lighter'),15);hurt(expeditionShip('lighter'),1e6);`);
