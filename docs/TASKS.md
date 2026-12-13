@@ -4,6 +4,11 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Matching motion to the reference
 
+- [x] Refit Senet’s front and rear straps, bend the near arm and roll the wet sleeve. Capture the spoken turn and room angle. [Review both fits](http://127.0.0.1:8942/review/#fitting).
+- [ ] See SENET-DOOR-STUDY.md for the remaining actor and clothing gaps. Check the crouch and how the cuff and upper arm move through the reach to the cart. Keep other cast scenes unchanged until Jeremy signs off.
+- [x] Fly both orders of [The third lamp](http://127.0.0.1:8942/review/#lamp), check the five switches, both choices, the single fee and both inspectable castings.
+- [ ] The Willow Landing Station bar still uses the same painted background as the Azure Coast ferry bar. Give the station a distinct interior looking into space. Compare the seating, light direction, people and exterior to the original at native resolution before adopting the new scene. Inspect both on a physical phone.
+
 - [x] Compare the moving service door study and its painting at the same pixel scale. Give reviewers a way to share the exact frame, crop, split and contour overlay.
 - [ ] Jeremy’s review of Senet remains open. Compare the collar height, neck seam, harness width, jacket folds, hair silhouette, eyes and teeth with the painting. Check both sides of the conversation and the rain, lamps, railing and reflections through the full take. Keep every other painted cast in place pending this review.
 - [x] Give Neri a working school ferry model and make room for the recorder at Dispatch. Test both unsafe departures, the successful landing and both recipients on earned saves.

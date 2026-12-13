@@ -606,8 +606,15 @@ class SpaceRenderer{
       if(i==2&&em< -7.9){
        bool cornea=fittedSpeech>.5&&surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
        float halfCos=max(0.,dot(nn,normalize(view+normalize(delta))));
-       float gloss=cornea?1.6:em< -9.5?.62:em< -8.5?.21:.19;
-       float hardness=cornea?128.:em< -9.5?56.:em< -8.5?40.:24.;
+       // Wet canvas scatters the amber light along ridges of the
+       // sleeve. Keep the falloff in world space as the arm bends.
+       bool twill=em< -10.5;
+       if(twill){
+        float wrap=max(0.,dot(nn,normalize(delta)+.28*view));
+        result=result*vec3(1.06,.98,.89)+garment*vec3(.89,.69,.50)*wrap*workLamps[i].w;
+       }
+       float gloss=cornea?1.6:twill?.19:em< -9.5?.62:em< -8.5?.21:.19;
+       float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;
        result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
       }
      }

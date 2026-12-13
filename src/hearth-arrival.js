@@ -170,6 +170,7 @@ function arrivalActor(actor,t){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
+     if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
@@ -188,7 +189,7 @@ function arrivalActor(actor,t){
    if(actor.armFollow){
     // The hanging wrist follows the clavicle during the shoulder check.
     // Weight shifts to the grip solver as she brings both hands to the cart.
-    const hanging=mountToWorld([side*.014,-.532,side>0?.161:.068],shoulder,body,1);
+    const hanging=mountToWorld([side*.014,side>0?-.462:-.532,side>0?.269:.068],shoulder,body,1);
     hand=V.mix(hand,hanging,actor.armFollow);
    }
    // The wrist and the palm have distinct orientations when a hand rests

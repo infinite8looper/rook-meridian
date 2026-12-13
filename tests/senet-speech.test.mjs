@@ -78,3 +78,16 @@ test('the speaking actor uses the playing take clock, restores the audio offset 
  assert.equal(run("Object.values(actors).filter(actor=>actor.performance).length"),0);
  assert.equal(run('before'),'shopClear');assert.equal(run('after'),'intro');
 });
+
+test('Senet’s rolled sleeves keep skin separate from the rain-darkened twill on both arms',()=>{
+ const {run}=game();
+ run(`const sleeves=[-1,1].map(side=>Landmarks.hearthSleeve('sleeve','senet',side));
+ const valid=m=>m.p.length===m.n.length&&m.p.length===m.c.length&&m.p.length===m.e.length*3&&
+  m.uv.length===m.e.length*2&&[m.p,m.n,m.c,m.e,m.uv].every(a=>a.every(Number.isFinite))`);
+ assert.ok(run("sleeves.every(m=>valid(m)&&valid(m.elbow)&&m.e.includes(-11)&&m.e.includes(-10))"));
+ assert.ok(run(`sleeves.every(m=>{
+   const ys=q=>q.p.filter((_,i)=>i%3===1);
+   const hem=Math.min(...ys(m)),arm=ys(m.elbow);
+   return Math.min(...arm)<-.295&&Math.max(...arm)>hem&&hem>-.25;
+ })`));
+});
