@@ -417,6 +417,36 @@ function sensorAction(e,d){
   return ['sensorcmd:seal','Transmit witness seal',!courierSealReady(e,s)];
  }
 }
+// The starboard receiver has its own power. Measure from the ship's nose
+// even when the pilot glances aft. The rear half of the sky stays on the
+// rim so a contact dead astern cannot look like one straight ahead.
+function standbyBearing(delta,basis){
+ const [x,y,z]=basis.map(axis=>V.dot(delta,axis)),across=Math.hypot(x,y);
+ const angle=Math.atan2(across,z),deg=180/Math.PI;
+ const horizontal=Math.hypot(x,z);
+ const yaw=horizontal<=across*1e-7?0:Math.atan2(x,z)*deg;
+ const pitch=Math.atan2(y,horizontal)*deg;
+ const radius=19*Math.min(1,Math.sqrt(angle/(Math.PI/2)));
+ if(across<Math.abs(z)*1e-7&&z<0)return {dx:19,dy:0,yaw:180,pitch:0,aft:true};
+ return {dx:across?radius*x/across:0,dy:across?-radius*y/across:0,yaw,pitch,aft:z<0};
+}
+function paintStandbyBearing(cv,e){
+ const {dx,dy,yaw,pitch,aft}=standbyBearing(V.sub(pilotSightFix(e),flight.pos),flight.direction);
+ const g=cv.getContext('2d'),signal=aft?'#ffaf70':'#80ffdb';
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#06151b';g.fillRect(0,0,184,56);
+ g.save();g.translate(28,28);g.strokeStyle='#467677';g.lineWidth=1;
+ for(const r of [10,22]){g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.stroke()}
+ g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.moveTo(0,-24);g.lineTo(0,24);g.stroke();
+ g.strokeStyle=signal;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(dx,dy);g.stroke();
+ g.translate(dx,dy);g.rotate(Math.PI/4);g.fillStyle='#06151b';g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore();
+ const turn=(v,minus,plus)=>Math.abs(v)<.05?'0°':(v<0?minus:plus)+' '+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+'°';
+ const az=turn(yaw,'LEFT','RIGHT'),el=turn(pitch,'DOWN','UP');
+ deckText(g,aft?'STANDBY · AFT':'STANDBY · FWD',60,13,12,signal);
+ deckText(g,az,60,32,17,'#e5ffff');
+ deckText(g,el,60,51,17,'#e5ffff');
+ const label='Backup bearing from the nose · '+(aft?'aft':'forward')+' · '+az+' · '+el;
+ if(cv.title!==label){cv.title=label;cv.setAttribute('aria-label',label)}
+}
 // The radio, action list and schematic run at instrument cadence. Only
 // advance the range with each frame of the projected sight.
 function syncSightRange(e,fix){
@@ -430,19 +460,24 @@ function updateTargetPanel(){
  const panel=$('#sensortarget'),e=target(),reading=sensorReadout();
  if(!reading){if(panel.innerHTML)panel.innerHTML='';panel.contactKey=panel.rangeNode=panel.dishScope=null;return}
  const scope=!!e.rescueDish&&flight.view==='cockpit'&&!flight.showSchematic&&p.mission?.expeditionState?.phase==='challenge'&&collectorDishPose(e).age!=null;
- const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic+'/'+scope;
+ const standby=!scope&&flight.view==='cockpit'&&!projectorOnline()&&!flight.showSchematic&&flight.sequence?.surfaceAge==null;
+ const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic+'/'+scope+'/'+standby;
  if(panel.contactKey!==key){
   panel.contactKey=key;panel.contactId=e.id;
   panel.innerHTML=(flight.showSchematic?statusFrame(true)+targetFittingControls(true):'')+'<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn sensor-primary'):'')+button(flight.showSchematic?'Readout':'Schematic','hudschematic','smallBtn')+(flight.showSchematic?button('Target status','status:'+e.id,'smallBtn'):'');
  }
  const data=panel.querySelector('.sensor-reading');
- if(scope){
-  if(!panel.dishScope||panel.dishScope.parentNode!==panel){
-   const cv=document.createElement('canvas');cv.width=368;cv.height=112;
-   cv.className='collector-scope';cv.setAttribute('aria-label','Upper dish · live profile');
-   panel.insertBefore(cv,data);panel.dishScope=cv;
+ if(scope||standby){
+  let cv=panel.querySelector('canvas.target-scope');
+  if(!cv){
+   cv=document.createElement('canvas');cv.width=368;cv.height=112;
+   cv.className='target-scope '+(scope?'collector-scope':'bearing-repeater');
+   if(scope)cv.setAttribute('aria-label','Upper dish · live profile');
+   panel.insertBefore(cv,data);
   }
-  paintCollectorScope(panel.dishScope,e);
+  panel.dishScope=scope?cv:null;
+  if(scope)paintCollectorScope(cv,e);
+  else paintStandbyBearing(cv,e);
  }else panel.dishScope=null;
  if(data._reading!==reading){
   data._reading=reading;data.innerHTML=reading;

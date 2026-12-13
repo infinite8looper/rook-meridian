@@ -144,6 +144,18 @@ test('a merchant cruises around the far hemisphere and requests a slot only at t
  }`);
  assert.ok(run("merchant.docked&&tookCruise&&clearance>25&&slotRange<22&&dist(merchant.pos,b.inside)<.001"));
 });
+test('the standby dial uses the rolled ship axes and separates a rear return from a centred contact',()=>{
+ const run=game(true);
+ run(`const axes=V.basis(.7,-.33,.89),bearing=delta=>standbyBearing(delta,axes);
+  const ahead=bearing(axes[2]),behind=bearing(V.mul(axes[2],-1)),above=bearing(axes[1]);
+  const side=bearing(V.add(axes[2],axes[0])),lower=bearing(V.sub(axes[2],axes[1]));`);
+ assert.ok(run('!ahead.aft&&Math.hypot(ahead.dx,ahead.dy)<.001'));
+ assert.ok(run('behind.aft&&behind.dx===19&&behind.yaw===180'));
+ assert.ok(run('above.dy<0&&above.yaw===0&&Math.abs(above.pitch-90)<.001'));
+ assert.ok(run('side.dx>0&&Math.abs(side.yaw-45)<.001&&lower.dy>0&&Math.abs(lower.pitch+45)<.001'));
+ assert.ok(run('Object.values(bearing([0,0,0])).every(v=>v===false||Number.isFinite(v))'));
+});
+
 test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{
  const run=game(true,{sphereProjector:false});
  run(`mountViewer=()=>{};updateFlightConsole=()=>{};const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);

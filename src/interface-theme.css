@@ -324,8 +324,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-glass nav button.projector-fault{flex:none;color:#ffcd92;background:#49251b;box-shadow:inset 0 -2px #ff9c57;padding-inline:6px}
 .deck-glass nav button.projector-fault[aria-pressed=true]{background:#2a201b;color:#ebb780;box-shadow:none}
 .deck-scroll{flex:1;min-height:0;padding:4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48666a #071315}
-.collector-scope{display:block;width:168px;max-width:100%;height:auto}
-.collector-scope+.sensor-reading .minilabel{display:none}
+.target-scope{display:block;width:168px;max-width:100%;height:auto}
+.target-scope+.sensor-reading .minilabel{display:none}
 #ui.flight .deck-terminal :is(.hudtop,.obj,.tele,.targetpanel,.gear),#ui.flight .deck-center .comms,#ui.flight .deck-keys .maneuvers{position:static;inset:auto;transform:none;margin:0;width:auto;max-width:none;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;max-height:none;text-align:left}
 #ui.flight .deck-terminal .hudtop{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:2px}
 .deck-stage .hudlocation .minilabel,.deck-stage .tele .shipname{display:none}
@@ -340,7 +340,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-stage .starboard:has(#sensortarget:not(:empty)) .deck-no-target,.deck-stage [data-page=target] .gear,.deck-stage [data-page=weapons] :is(.targetpanel,.deck-no-target),.deck-stage [data-page=ship] .obj,.deck-stage [data-page=orders] .tele{display:none}
 .deck-center{width:480px;height:200px;border-radius:4px;background:#0a191b;pointer-events:auto}
 .deck-center canvas{display:block;width:100%;height:100%}
-.deck-center:has(.comms:not(.hidden)) canvas{visibility:hidden}
+.deck-center:has(.comms:not(.hidden))>canvas{visibility:hidden}
 .deck-radio{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;pointer-events:none}
 #ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
 .deck-radio[data-wing]:has(.comms:not(.hidden))::after{content:attr(data-wing);display:block;margin:0 13px 6px;padding:6px 0;border-top:1px solid #416164;color:var(--deck-ink);font:600 16px/1.2 var(--mono);letter-spacing:.3px}
@@ -407,6 +407,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .deck-center .flight-console[data-open=false]{right:50%;transform:translateX(50%)}
  .deck-center .flight-console[data-open=false]:has(.console-sensor){display:flex;align-items:stretch;gap:5px;width:88%;justify-content:center}
  .deck-center .flight-console .console-sensor{color:#bfebda;font-size:19px;min-height:44px;flex:1;max-width:238px;padding:3px 5px}
+ .deck-center .flight-console .console-bearing{padding:0;flex:0 0 184px;background:#06151b}
+ .deck-center .console-bearing canvas{height:auto}
+ .deck-center:has(.console-bearing) .deck-radio{bottom:max(60px,var(--deck-touch,44px))}
  .deck-center .flight-console:has(.console-sensor) .console-open{padding:4px 8px;font-size:18px}
  .deck-center:has(.console-sensor)>.deck-notice:not(:empty){bottom:calc(max(44px,var(--deck-touch,44px)) + 8px)}
  .deck-center:has(.console-sensor)>.courier-clock:not([hidden]){bottom:calc(max(44px,var(--deck-touch,44px)) + 14px)}

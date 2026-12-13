@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · A bearing with the glass dark
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ serves nose with 414 frames. See 411–414 for the independent Target instrument. Watch906 opened all 44 pilots on horizon. Watch911 and 910 used Pale900’s city-supply-0 pilot with 153 hull, no bots and the projector actually burned out. The large display tracked the city ahead, then the airlock behind. Switch to chase and back to check the screen. On portrait the side screens are off the stage. Use the little bearing dial beside Controls to open the target schematic. The radio used to hide every canvas there. Check a long caption and the dial together. 142 focused tests passed, then 62 including portrait actions after the phone change. No rewrite of save state or change to the price of restoring the projection.
+
+**In flight.** Pale900 lost the ship at the second supply and retried. Pale904 got stuck near the fourth generator on the way from wall-feed-2. Check the final flight positions against the channel and well geometry. Test the pilot’s choices separately from collision and HUD faults. Obtain fresh inside-sphere and Hearth pilots, check the bulletin and both after-watch choices.
+
 ## December 13 · The curve beyond the gate
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

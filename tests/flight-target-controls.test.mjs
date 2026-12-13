@@ -42,6 +42,9 @@ test('a portrait pilot gets the target action beside Controls with the same scan
   focusId=fragment.id;`);
  assert.match(run("consoleMarkup('',centerSensorCommand())"),/Relay bow fix.*console:Helm/);
  assert.doesNotMatch(run("centerSensorCommand()"),/disabled/);
+ assert.doesNotMatch(run("centerSensorCommand()"),/console-bearing/);
+ run('p.projectorIntegrity=0');
+ assert.match(run("consoleMarkup('',centerSensorCommand())"),/console-bearing.*Relay bow fix.*console:Helm/);
  run("fragment.pos[2]=730");
  assert.match(run("centerSensorCommand()"),/disabled/);
  run("flight.pickingContact=true");

@@ -82,7 +82,8 @@ function centerSensorCommand(){
  const e=target();
  if(!sensorVisible(e))return '';
  const action=sensorAction(e,dist(e.pos,flight.pos));
- return action?button(action[1],action[0],'console-sensor',e.name,action[2]):'';
+ const dial=projectorOnline()||flight.sequence?'':'<button type="button" class="console-sensor console-bearing" data-action="console:Target" aria-label="Backup bearing · open target schematic"><canvas width="368" height="112"></canvas></button>';
+ return dial+(action?button(action[1],action[0],'console-sensor',e.name,action[2]):'');
 }
 function consoleMarkup(page,command=''){
  if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');
@@ -206,7 +207,13 @@ function updateFlightConsole(){
  if(host._page!==signature){
   host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page,command);if(page==='Helm')updateTouchControls();
  }
- if(!page)return;
+ if(!page){
+  if(command&&!projectorOnline()){
+   const dial=host.querySelector('.console-bearing canvas');
+   if(dial)paintStandbyBearing(dial,target());
+  }
+  return;
+ }
  if(page==='Returns'){updateLiveReturns(host);return}
  if(page==='Target'){
   const e=target();if(sensorVisible(e)){
