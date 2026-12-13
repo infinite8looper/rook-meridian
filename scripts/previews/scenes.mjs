@@ -14,6 +14,7 @@ export const scenes={
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
  'aft-hauler':{kind:'twinWorld',port:'Primus',rear:'hauler'},
  'projector-ignition':{kind:'projectorLaunch',motion:{frames:108,hz:18},viewport:{width:1080,height:676}},
+ 'sable-departure':{kind:'projectorLaunch',sable:true,departure:true,port:'Padua Base',nativePixels:true,motion:{frames:240,hz:24},viewport:{width:1440,height:900}},
  'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',sunlit:true},
  'juniper-rest-waterworks':{kind:'portApron',system:'Frankfurt',port:'Holstein'},
  'amber-rest-print-quay':{kind:'portApron',system:'Frankfurt',port:'Bruchsal Base'},

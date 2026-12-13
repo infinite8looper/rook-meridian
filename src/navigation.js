@@ -517,6 +517,13 @@ function approachPose(s,q){
  }
  if(s.mooring&&dock)q=Math.min(1,q*s.duration/s.berthRoute.duration);
  if(s.launchDelay)q=clamp((q*s.duration-s.launchDelay)/movingTime,0,1);
+ if(s.ringEntrySpeed){
+  const axis=V.unit(V.sub(s.end,s.start));
+  f.speed=s.ringEntrySpeed+(s.exitSpeed-s.ringEntrySpeed)*q;
+  f.pos=V.add(s.start,V.mul(axis,(s.ringEntrySpeed+f.speed)*.5*q*movingTime));
+  f.vel=V.mul(axis,f.speed);f.throttle=clamp(f.speed/ship().speed,0,1);
+  return;
+ }
  const t=smoothStep(q);
  if(s.berthRoute){
   const age=q*s.berthRoute.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);

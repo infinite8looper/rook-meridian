@@ -29,6 +29,8 @@ REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs 
 
 ## Sable Anchor at ignition
 
+For the README clip run `node scripts/generate-previews.mjs --only sable-departure --output /tmp/rook-sable-preview`. The recipe starts a fresh Free Flight Kestrel with visiting clearance at the freight collar and presses Launch. It checks the camera, forward velocity and transition cover on every frame, samples visible ink during each projector phase and checks the station tag after control returns. The audio comes from a second pass through the same launch with the game mixer. The Pages capture regenerates this footage on each release.
+
 Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
 
 For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in a fresh output directory. This runs the same checks and records the real browser compositor, including the DOM, WebGL scene, glass and inner projector. The driver uses compositor timestamps to preserve elapsed time and requires FFmpeg with libx264 on PATH. It writes `launch.mp4` on success and discards temporary frames. Use the current driver beside the build. For example, from the project root with `AMBER_PILOT` exported, run
@@ -52,6 +54,14 @@ The Veil should remain visible even from the clear berth. Check that the sky kee
 For the two small craft berths, keep the same export and use [sable-gallery.mjs](../scripts/play/sable-gallery.mjs) once with `SABLE_SLOT=0` and once with `SABLE_SLOT=1`. This stages a Waylark and its berth. Launch, the shutter motion, travel and the look back use game controls and the flight clock. Look for an open path between guide lights and a lined opening under the freight collar. Keep these staged inspections separate from campaign evidence.
 
 Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
+
+## Two harbor departures
+
+Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.
+
+Watch the short lights along the lip and the revolving lens out on the breakwater. During lift, the nearer lamps should drop faster than the beacon. The open trusses belong to Copperfield and the tapered pylons to Ember Rest. Portrait crops out the outer posts. The distant harbor still uses a moving panorama, so inspect the shoreline, boats and cloud transition separately. The same cockpit should stay visible throughout.
+
+At orbital lock the selected shutters should already be open on an uninterrupted ascent. The ship carries its climb speed into the corridor and slows to 35 m/s by the time the pilot takes control. Skip the lift early in a separate pass. The ship should wait if the selected bay has yet to open. The [departure tests](../tests/copperfield-landing.test.mjs) cover both paths, including Continue.
 
 ## A dark windshield at Brass Spire
 

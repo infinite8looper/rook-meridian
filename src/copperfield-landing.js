@@ -47,14 +47,27 @@ function surfacePadPose(s){
 // and the orbital lock. The harbor camera samples the live quay beneath it.
 function openSurfaceClimb(s){
  const port=s.port,here=dockVista?.port===port?dockVista:null;
+ // Open the selected orbital corridor while ground control has the ship.
+ // Resuming the climb extends that reservation from the current opening.
+ reserveShutters(port,surfacePadDuration(s)-s.surfaceAge+3.8);
  const plan=here?.plan||portVistaPlan(sys(),port);
  const camera=portApronCamera(port,plan);
  if(here?.camera.atmosphere)camera.atmosphere=here.camera.atmosphere;
  const elapsed=here?.elapsed??p.quayClock??0;
  Art.cache(plan.horizon);
+ updateSurfaceDrive(s);
  startLaunchSeat(s.surfaceAge);showHUD();ui.classList.add('approaching');
  dockVista={port,plan,camera,elapsed,surfaceLights:here?.surfaceLights||(port.name==='Baden-Baden'?emberRestApronLights:null)};
  renderPortVista();
+}
+// The soundtrack is recorded in a separate game run without drawing the
+// harbor. Advance the drive on the simulation clock in both runs.
+function updateSurfaceDrive(s){
+ const pose=surfacePadPose(s);
+ const previous=surfacePadPose({port:s.port,kind:'launch',surfaceAge:Math.max(0,s.surfaceAge-.05)});
+ flight.speed=dist(pose.offset,previous.offset)/.05;
+ flight.vel=V.mul(flight.direction[2],flight.speed);
+ flight.throttle=pose.drive;
 }
 function surfaceClimbCamera(v,s){
  const t=s.surfaceAge,pose=surfacePadPose(s),duration=surfacePadDuration(s);
@@ -65,9 +78,6 @@ function surfaceClimbCamera(v,s){
  camera.surfacePan=clamp(v.plan.pan+.11*forward*v.plan.handed,0,1);
  camera.surfaceTilt=.82-.48*lift-.34*climb;
  camera.surfaceZoom=.70-.13*forward-.08*climb;
- const previous=surfacePadPose({port:s.port,kind:'launch',surfaceAge:Math.max(0,t-.05)});
- flight.speed=dist(pose.offset,previous.offset)/.05;flight.vel=V.mul(flight.direction[2],flight.speed);
- flight.throttle=pose.drive;
  return {altitude,pose,cloud:smoothStep(clamp((t-duration+3.2)/2.65,0,1))};
 }
 // Integrate a short stack of turbulent layers along the departing sight
@@ -139,10 +149,18 @@ function leaveCopperfieldSurface(s){
  advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
  s.climbElapsed=s.surfaceAge;
  delete s.surfaceAge;dockVista=null;
- flight.vel=[0,0,0];flight.speed=flight.throttle=0;
- // Traffic can clear the shutters during the climb.
  s.launchDelay=planetRingTravel*(1-shutterOpening(s.port));
- s.duration=Math.max(3.8+s.launchDelay,projectorStartupSeconds);
+ if(!s.launchDelay&&remaining<1e-7&&flight.speed>0){
+  // Match the last surface speed, then brake uniformly over the actual
+  // distance to the handoff. The projection is already fully powered.
+  s.ringEntrySpeed=flight.speed;
+  s.duration=2*dist(s.start,s.end)/(s.ringEntrySpeed+s.exitSpeed);
+ }else{
+  // A skipped climb can still have a moving shutter ahead.
+  s.duration=Math.max(3.8+s.launchDelay,projectorStartupSeconds-s.climbElapsed);
+  flight.throttle=0;
+ }
+ approachPose(s,0);
  reserveShutters(s.port,s.duration);
  transitionCover(0);
 }
@@ -151,6 +169,7 @@ function tickCopperfieldLanding(s,dt){
  const step=Math.min(dt,Math.max(0,duration-s.surfaceAge));
  advanceCourierClock(step);worldClock+=step;simTime+=step;updateRadio(step);
  s.surfaceAge+=step;
+ if(launch)updateSurfaceDrive(s);
  if(!dockVista)openCopperfieldLanding(s);
  if(dockVista){dockVista.elapsed+=step;p.quayClock=dockVista.elapsed;renderPortVista()}
  transitionCover(copperfieldSurfaceCover(s));
@@ -239,4 +258,117 @@ function drawCopperfieldLanding(v,stage){
   drawHangarShadow(v.shadows,r,layout,sockets,light,{body,heading,stairPos});
  }else if(v.shadows.width!==1)v.shadows.width=1;
  r.finish();
+}
+
+// Local metres from the pilot's eye at brake release. The short lights
+// mark the lip of the platform. The outer pair stand on the breakwater.
+const berthLightRows=[[14,10,25],[9,1,49],[28,23,68]];
+function berthLightStations(resort,pose){
+ // Ember's departure spline points down the negative Z axis of the room.
+ // Rotate the dock coordinates into the forward-looking seat for the lift.
+ const [x,y,z]=pose.offset,dir=resort?-1:1,stations=[];
+ for(const [row,[span,height,depth]] of berthLightRows.entries()){
+  const range=depth-dir*z,top=height-y;
+  // All metal sits below the lantern. At this angle the whole tower
+  // is below the camera, even at the nearest end of the lamp housing.
+  if(range<=2||top+2<-(range+2)*.58)continue;
+  for(const side of [-1,1]){
+   // One revolving range light marks the end of the breakwater.
+   if(row===2&&side!==(resort?1:-1))continue;
+   stations.push({side,row,pos:[side*span-dir*x,top,range]});
+  }
+ }
+ return stations;
+}
+function drawBerthLights(r,v,{pose}){
+ const resort=v.port.name==='Baden-Baden';
+ for(const {row,side,pos} of berthLightStations(resort,pose)){
+  const p=mountToWorld(pos,v.camera.eye,v.camera.basis,1);
+  const show=(part,basis=v.camera.basis)=>r.mesh('berth-light-'+resort+part,()=>Landmarks.berthLight(resort,part),p,1,basis,
+   part==='flash'?0:7,'#ffffff',part==='flash'?null:'art/material-hull.webp');
+  show(['mast','sill','beacon'][row]);
+  if(row===2){
+   const turn=V.basis(v.elapsed*1.25).map(axis=>mountToWorld(axis,[0,0,0],v.camera.basis,1));
+   show('rotor',turn);
+   continue;
+  }
+  // Alternating pairs sequence away from the pad on the local harbor
+  // clock. The recessed marker stays on between flashes.
+  if((v.elapsed+1.5-row*.32+side*.06)%1.5<.32)show('flash');
+ }
+}
+function buildBerthLight(resort,part,{mesh,tube,box}){
+ const m=mesh(),trim=resort?'#b17e50':'#aa632e',skin=resort?'#90877c':'#464646';
+ const dark='#20282d',steel='#727477',lens=resort?'#88f8e7':'#ffd68a';
+ const sleeve=(a,b,r,s,col,em=0)=>tube(m,[0,a,0],[0,b,0],r,s,col,20,em);
+ const rail=(a,b,r,col)=>tube(m,a,b,r,r,col,8);
+ if(part==='flash'){
+  sleeve(-.48,.08,.395,.395,lens,1.75);
+  return m;
+ }
+ if(part==='rotor'){
+  sleeve(-.24,.65,.5,.5,dark);
+  for(const side of [-1,1]){
+   box(m,[side*.84,.19,0],[1.35,.79,.64],trim);
+   box(m,[side*.84,.19,side*.34],[1.13,.59,.05],dark);
+   for(let j=-1;j<=1;j++)box(m,[side*.84,.19+j*.18,side*.38],[1.04,.12,.05],lens,1.7);
+  }
+  return m;
+ }
+ if(part==='beacon'){
+  sleeve(-40,-6,2.3,1.09,skin);
+  sleeve(-6,-2.2,1.09,1.08,trim);
+  for(let i=0;i<3;i++)sleeve(-5.8+i*1.25,-5.2+i*1.25,1.11,1.11,skin);
+  sleeve(-2.2,-1,1.1,2.05,skin);
+  sleeve(-1,-.86,2.12,2.12,dark);
+  sleeve(-.86,-.46,.69,.69,trim);
+  sleeve(-.46,.04,.59,.59,dark);
+  for(let i=0;i<12;i++){
+   const point=(k,y)=>[2*Math.cos(k*Math.PI/6),y,2*Math.sin(k*Math.PI/6)];
+   rail(point(i,-.9),point(i,-.04),.047,trim);
+   rail(point(i,-.04),point(i+1,-.04),.059,steel);
+  }
+  return m;
+ }
+ if(part==='sill'){
+  sleeve(-12,-3.5,1.32,.78,skin);
+  sleeve(-3.5,-1.06,.78,.58,dark);
+  for(let i=0;i<4;i++)sleeve(-3.4+i*.58,-3.14+i*.58,.8,.8,trim);
+ }else if(resort){
+  sleeve(-38,-4,.85,.34,skin);
+  sleeve(-4,-2,.34,.26,skin);
+  sleeve(-2,-1.05,.26,.69,skin);
+  for(const y of [-3.82,-3.63,-3.44])sleeve(y,y+.09,.36,.36,trim);
+  for(let j=0;j<6;j++){
+   const a=j*Math.PI/3,x=Math.cos(a),z=Math.sin(a);
+   rail([x*.35,-4,z*.35],[x*.73,-1.04,z*.73],.04,trim);
+  }
+ }else{
+  // Open lattice with a protected service riser and bolted access bands.
+  sleeve(-38,-1,.29,.29,dark);
+  for(const x of [-.53,.53])for(const z of [-.49,.49])rail([x,-38,z],[x,-1,z],.088,skin);
+  for(let i=0;i<18;i++){
+   const y=-1-i*2;
+   box(m,[0,y,0],[1.31,.11,1.22],i%3?skin:trim);
+   const a=i%2?.53:-.53;
+   rail([a,y,-.49],[-a,y-2,-.49],.057,steel);
+   for(const x of [-.53,.53])rail([x,y,a],[x,y-2,-a],.052,skin);
+  }
+  for(const x of [-.16,.16])rail([x,-37,-.29],[x,-1,-.29],.065,x>0?trim:steel);
+  box(m,[0,-1.55,-.6],[.85,.86,.2],dark);
+  for(let i=0;i<4;i++)box(m,[0,-1.83+i*.18,-.715],[.7,.09,.055],i===3?lens:trim,i===3?.7:0);
+ }
+ sleeve(-1.08,-.95,.84,.84,dark);
+ sleeve(-.95,-.81,.84,.64,trim);
+ sleeve(-.81,-.68,.63,.63,lens,.95);
+ sleeve(-.68,-.49,.64,.52,dark);
+ sleeve(-.49,.09,.375,.375,resort?'#358281':'#d68c47',.25);
+ for(let j=0;j<8;j++){
+  const x=.46*Math.cos(j*Math.PI/4),z=.46*Math.sin(j*Math.PI/4);
+  rail([x,-.5,z],[x,.1,z],.026,steel);
+ }
+ sleeve(.08,.18,.58,.58,dark);
+ sleeve(.18,.39,.55,.18,trim);
+ sleeve(.39,.88,.048,.023,steel);
+ return m;
 }

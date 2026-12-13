@@ -20,12 +20,13 @@ export default async function surfaceLaunch(play){
    assert.deepEqual(sample.slice(6),[true,false,'0','block']);
    await play.shot(key+'-'+tag);
   };
-  for(const [time,tag] of [[.75,'power'],[3.1,'raster'],[5.35,'climb'],[duration-1.84,'cloud']]){
+  for(const [time,tag] of [[.08,'seat'],[.75,'power'],[1.34,'lift'],[3.1,'raster'],[5.35,'climb'],[duration-1.84,'cloud']]){
    await play.waitFor('flight.sequence.surfaceAge>='+time,15000);
    await check(tag);
   }
   await play.waitFor("flight.sequence?.surfaceAge==null&&flight.sequence?.t>.4",10000);
   assert.ok(await read('projectorIgnition()===null'));
+  assert.ok(await read('flight.sequence.launchDelay===0&&shutterOpening(flight.sequence.port)===1&&flight.speed>35&&V.dot(flight.vel,flight.direction[2])>35'));
   await check('ring');
   await play.waitFor("mode==='flight'",15000);await play.wait(450);
   await check('flight');

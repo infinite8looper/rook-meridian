@@ -9109,6 +9109,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box}),
     payTokens:()=>cache.payTokens??=payTokens(),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

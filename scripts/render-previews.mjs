@@ -102,12 +102,17 @@ function slateBrothFilm(evaluate){
   return 'Reheated broth at the Slate Landing counter';
  }};
 }
-async function projectorFilm(evaluate){
+async function projectorFilm(evaluate,sable){
  await evaluate('globalThis.launchInk=launchInkProbe();true');
  const stages=[new Set(),new Set(),new Set(),new Set()];
  let coarseFrames=0,fineFrames=0,labelFrames=0,wireFrames=0;
  return {async frame(i){
-  const phases=await evaluate('(()=>{const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]})()');
+  const phases=await evaluate(`(()=>{
+   if(flight.view!=='cockpit'||lookingBack()||V.dot(renderer.cam.basis[2],flight.direction[2])<.999||
+    V.dot(flight.vel,flight.direction[2])<-.001||Number(document.querySelector('#transitionCover')?.style.opacity)>0)
+     throw Error('Launch left the forward seat on frame ${i}');
+   const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]
+  })()`);
   for(const [index,value] of phases.entries())if(value>0&&value<1)stages[index].add(Math.floor(value*16));
   if(phases.length&&i%3===0){
    const [glass,wires,shell,fine]=await evaluate('launchInk('+ (phases[0]>0&&phases[1]<1) +')');
@@ -122,6 +127,8 @@ async function projectorFilm(evaluate){
   }
  },async finish(){
   const samples=[coarseFrames,fineFrames,labelFrames,wireFrames];
+  if(sable&&!await evaluate("mode==='flight'&&!flight.sequence&&projectorSample?.glass.split(',').includes(String(focusId))"))
+   throw Error('Sable did not hand back control with the station tagged');
   if(stages.some(stage=>stage.size<8)||samples.some(n=>n<3)||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
    throw Error('Launch capture missed a visible phase (coarse, fine, labels, wires): '+samples.join(', '));
   return 'visible coarse, fine, label and wire samples '+samples.join(', ');
@@ -330,7 +337,7 @@ async function capture(name,url,take){
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
-   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate,scenes[name].sable);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
@@ -348,10 +355,11 @@ async function capture(name,url,take){
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
-   if(landing)await capture(name,url,'landingSound');
+   const transfer=landing||scenes[name].sable;
+   if(transfer)await capture(name,url,'landingSound');
    if(natural)await capture(name,url,'naturalSound');
    const soundtrack=dialogue?path.join(root,film.radio[0].path):path.join(drafts,name+'.wav');
-   const audio=landing||opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   const audio=transfer||opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(harbor){
     const file=path.join(drafts,previewFilename(name));

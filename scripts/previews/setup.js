@@ -4,6 +4,22 @@ function withoutPreviewMeshes(stage){
  renderer.mesh=()=>{};
  try{stage()}finally{renderer.mesh=submit}
 }
+function beginProjectorPreview(sable){
+ p=newPilot('free');
+ if(sable){
+  Object.assign(p,{system:'Galileo',port:'Padua Base',veilSurvey:1,cobaltBay:2,ship:U.ships.findIndex(s=>s.name==='Kestrel Expedition')});
+  if(p.ship<0)throw Error('Missing Kestrel at Sable Anchor');
+  // The campaign visitor has clearance with the local crew.
+  p.rep['Liberty Rogues']=60;
+  p.hull=maxHull();p.shield=maxShield();
+ }else Object.assign(p,{system:'New York',port:'Pittsburgh',hearthSurvey:1});
+ spawnLocal();flight.view='cockpit';stationPage('concourse');
+ const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at '+p.port);
+ launchButton.click();
+ for(let i=0;i<1500&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.04);
+ if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
+ if(sable&&(!flight.sequence.mooring||p.cobaltBay!==2||isHostile(flight.sequence.port)))throw Error('Sable departure missed its freight collar');
+}
 function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
  if(departure){
   p=newPilot('free');p.system='Stuttgart';p.port=portName;spawnLocal();stationPage('concourse');
@@ -106,12 +122,8 @@ async function preparePreview(scene){
    paint=()=>{renderPortVista();viewerFrame(0)};
   }else paint=renderPortVista;
  }else if(scene.kind==='projectorLaunch'){
-  p=newPilot('free');p.system='New York';p.port='Pittsburgh';p.hearthSurvey=1;
-  spawnLocal();flight.view='cockpit';stationPage('concourse');
-  const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at Foundry');
-  launchButton.click();
-  if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
-  paint=()=>{renderFlightFrame(0);updateHUD()};
+  beginProjectorPreview(scene.sable);
+  paint=()=>{approachFrame(0);updateHUD()};
  }else if(scene.kind==='orbitalApproach'){
   p.system='New York';p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort(scene.port),b=berthFrame(port);

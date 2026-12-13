@@ -647,6 +647,7 @@ function renderPortVista(){
   }
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
+  if(climb)drawBerthLights(renderer,v,climb);
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
   if(climbing)return drawSurfaceClimb(v,flight.sequence,climb);
