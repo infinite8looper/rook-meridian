@@ -893,7 +893,7 @@ function projectorRasterRow(address){
 function strokeProjectorArc(ctx,arc,optics){
  ctx.beginPath();let drawing=false;
  for(const point of arc){
-  const q=optics.field(point);if(!q){drawing=false;continue}
+  const q=optics?optics.field(point):point;if(!q){drawing=false;continue}
   ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
  }
  ctx.stroke();
@@ -910,17 +910,33 @@ function projectorInterference(){
 function disturbProjectorInk(ctx,source,w,h,optics,factor,{hit,strength,start,shift}){
  ctx.save();ctx.globalCompositeOperation='destination-out';
  if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-  ctx.strokeStyle='rgba(0,0,0,'+(.28+.67*strength)+')';ctx.lineWidth=(1.5+5*strength)/factor;
-  for(let i=0;i<3;i++)strokeProjectorArc(ctx,projectorRasterRow(start+i*3),optics);
-  const lower=projectorRasterRow(start),upper=projectorRasterRow(start+1);
-  ctx.save();ctx.beginPath();
-  for(let i=1;i<lower.length;i++){
-   const q=[lower[i-1],lower[i],upper[i],upper[i-1]].map(optics.field);
-   if(q.some(v=>!v))continue;
-   ctx.moveTo(...q[0]);for(let j=1;j<4;j++)ctx.lineTo(...q[j]);ctx.closePath();
+  const width=(1.5+5*strength)/factor;
+  // A self-copy can snapshot the entire canopy even with an empty clip.
+  // Test all three strokes as well as the displaced band. The upper
+  // strokes can still cross the bottom of the glass after the band leaves.
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  const rows=[0,1,3,6].map(n=>projectorRasterRow(start+n).map(point=>{
+   const q=optics.field(point);
+   if(q){
+    left=Math.min(left,q[0]);right=Math.max(right,q[0]);
+    top=Math.min(top,q[1]);bottom=Math.max(bottom,q[1]);
+   }
+   return q;
+  }));
+  const pad=width*5+2;
+  if(right>=-pad&&bottom>=-pad&&left<=w+pad&&top<=h+pad){
+   ctx.strokeStyle='rgba(0,0,0,'+(.28+.67*strength)+')';ctx.lineWidth=width;
+   const [lower,upper,middle,last]=rows;
+   for(const row of [lower,middle,last])strokeProjectorArc(ctx,row);
+   ctx.save();ctx.beginPath();
+   for(let i=1;i<lower.length;i++){
+    const q=[lower[i-1],lower[i],upper[i],upper[i-1]];
+    if(q.some(v=>!v))continue;
+    ctx.moveTo(...q[0]);for(let j=1;j<4;j++)ctx.lineTo(...q[j]);ctx.closePath();
+   }
+   ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34+.31*strength;
+   ctx.drawImage(source,shift,0,w,h);ctx.restore();
   }
-  ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34+.31*strength;
-  ctx.drawImage(source,shift,0,w,h);ctx.restore();
  }
  if(hit>0){ctx.fillStyle='rgba(0,0,0,'+(.30*hit)+')';ctx.fillRect(0,0,w,h)}
  ctx.restore();

@@ -1577,7 +1577,12 @@ function updateLocalWorld(dt,playerFrom){
  if(p.foundryWrecks)for(const record of Object.values(p.foundryWrecks))if(record.system===p.system)record.age+=dt;
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.patrolRole&&!e.dead&&!e.docked);
  const reliefShips=p.mission?.def?.patrolCrew?world.filter(e=>e.terminalSupportSlot!=null):null;
- for(let e of [...world]){if(e.dead||mode!=='flight')continue;advanceNpcWeapons(e,dt);let delta=V.sub(f.pos,e.pos),range=V.len(delta);
+ for(let e of [...world]){
+  if(e.dead||mode!=='flight')continue;
+  // Fixed basalt and ore cells are streamed by the environment. Their
+  // surfaces stay in world for collision, mining, rendering and navigation.
+  if(e.kind==='rock'&&(e.spireCell||e.silverCell))continue;
+  advanceNpcWeapons(e,dt);let delta=V.sub(f.pos,e.pos),range=V.len(delta);
   if(e.cruiserFragment){traffic.push([e,e.pos.slice()]);continue}
   if(isFlightVessel(e)){
    traffic.push([e,e.pos.slice()]);

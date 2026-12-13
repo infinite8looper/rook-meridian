@@ -261,6 +261,22 @@ test('successive projector fields expose alternating pixel rows in scan order',(
  assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
  assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
 });
+test('projector copies include straddling bands, trailing strokes and the join margin',()=>{
+ const run=game();
+ run(`globalThis.matchMedia=()=>({matches:false});
+  let shifts=0,fades=0,strokes=0;
+  const ctx={save(){},restore(){},fillRect(){fades++},drawImage(){shifts++},
+    beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},stroke(){strokes++}};
+  const scan=field=>disturbProjectorInk(ctx,{},800,500,{field},1,{hit:1,strength:1,start:55,shift:2});
+  scan(()=>null);scan(()=>[-60,251]);scan(()=>[320,610]);`);
+ assert.equal(run('shifts'),0);
+ run(`scan(point=>[point[0]<0?-40:900,211]);scan(()=>[60,72]);scan(()=>[-30,251]);
+  const trailing=new Set(projectorRasterRow(61));
+  scan(point=>trailing.has(point)?[100,499]:[100,580]);`);
+ assert.equal(run('shifts'),4);
+ assert.equal(run('strokes'),12);
+ assert.equal(run('fades'),7);
+});
 test('a shield hit interrupts the glass ink and shell on the same raster clock',()=>{
  const run=game();run(`simTime=3;const idle=projectorInterference();takeHit(3,'laser');
   const hit=projectorInterference();simTime+=.16;const half=projectorInterference();

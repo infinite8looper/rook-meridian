@@ -14,6 +14,10 @@ Options: `--canvas` (Canvas 2D fallback), `--software` (SwiftShader instead of h
 `--width 1440 --height 900`, `--max-seconds 300` (aborts a hung run), `--output <dir>`.
 `CHROME_BIN` overrides the browser. Node 22 or later, no npm dependencies.
 
+### Check cockpit interference
+
+Run `node scripts/play-driver.mjs --scenario scripts/play/projector-bands.mjs --width 1440 --height 900 --output dist/review/check-bands`. Repeat with 390 × 844 in a separate output directory. The scenario takes the live windshield ink in both seats, adds stripes to expose any gaps, and compares all 128 scan addresses against the unculled effect at that viewport size. Use normal motion settings so interference is enabled.
+
 ### Compare the service door and fly a patrol search
 
 Use a freshly generated [two-camera study](../../docs/SENET-DOOR-STUDY.md) served on localhost. The comparison driver opens the recorded game, checks the frame links and writes the crop measurements and listener checks to `stance.json`. Repeat at 390 × 844 with a fresh output directory to exercise touch controls.

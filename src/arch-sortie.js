@@ -500,19 +500,25 @@ function moveArchShip(e,dt){
  followWingSlot(e,dt,offset);return true;
 }
 function archVictim(e){
- const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser&&(!q.cedarDefense||isHostile(q))&&(q.silverPatrol==null||silverContactHostile(q)));
- if(e.expeditionRole.startsWith('advance')&&p.mission?.expeditionState?.silverFlight?.battle){
+ const advance=e.expeditionRole.startsWith('advance')&&p.mission?.expeditionState?.silverFlight?.battle;
+ if(advance){
   const order=archActors('advance').sort((a,b)=>a.passSlot%3-b.passSlot%3||a.passSlot-b.passSlot);
   if(order.indexOf(e)<3)return null;
-  const allies=expeditionShips().filter(q=>!q.expeditionFoe);
-  return allies.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ }else if(e.cedarDefense)return cedarFleetVictim(e);
+ else if(e.expeditionFoe&&(e.archFeed!==undefined||e.archCruiser||e.silverPatrol!=null&&!silverContactHostile(e)||(e.passSlot||0)%3===0))return null;
+ // Formation and steering both ask this question during each physics
+ // step. Keep world order on ties without allocating and sorting a fresh
+ // fleet for each pilot. Distant actors need no disposition lookup.
+ const ally=advance||e.expeditionFoe;
+ let closest,best=advance?Infinity:ally?950*950:800*800;
+ for(const q of world){
+  if(!q.expeditionRole||q.dead||!!q.expeditionFoe===!!ally)continue;
+  const x=q.pos[0]-e.pos[0],y=q.pos[1]-e.pos[1],z=q.pos[2]-e.pos[2],d=x*x+y*y+z*z;
+  if(d>=best)continue;
+  if(!ally&&(q.archFeed!==undefined||q.archCruiser||q.cedarDefense&&!isHostile(q)||q.silverPatrol!=null&&!silverContactHostile(q)))continue;
+  closest=q;best=d;
  }
- if(e.cedarDefense)return cedarFleetVictim(e);
- if(!e.expeditionFoe)return hostile.filter(q=>dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
- if(e.archFeed!==undefined||e.archCruiser||e.silverPatrol!=null&&!silverContactHostile(e))return null;
- const n=e.passSlot||0;if(n%3===0)return null;
- const allies=expeditionShips().filter(q=>!q.expeditionFoe&&dist(q.pos,e.pos)<950);
- return allies.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ return closest;
 }
 function archCasualty(e){
  const m=p.mission,s=expeditionState(),role=e.expeditionRole;

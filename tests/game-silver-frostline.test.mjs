@@ -15,6 +15,22 @@ function silverInterceptTest(){
  const restored=()=>{s=expeditionState();r=s.silverFlight};`);
  return run;
 }
+test('Silver Spire wing selection preserves range, world order and live formation changes',()=>{
+ const run=silverInterceptTest();
+ run(`const lead=expeditionShip('onda'),line=archActors('advance');
+ for(const q of expeditionHostiles())q.pos=V.add(lead.pos,[2000,0,0]);
+ const move=(q,d)=>q.pos=V.add(lead.pos,[d,0,0]);
+ move(line[0],800);`);
+ assert.equal(run('archVictim(lead)'),undefined);
+ run('move(line[0],799);move(line[1],-799)');
+ assert.ok(run('archVictim(lead)===line[0]'));
+ run('line[0].dead=true');
+ assert.ok(run('archVictim(lead)===line[1]'));
+ run('move(line[2],300);line[2].archCruiser=true;move(line[3],100);line[3].archFeed=0');
+ assert.ok(run('archVictim(lead)===line[1]'));
+ assert.equal(run("archActors('advance').filter(e=>!archVictim(e)).length"),3);
+});
+
 test('Onda recalls an absent pilot, cancels on rejoining, and restores the ore lift after the last call',()=>{
  const run=silverInterceptTest();
  assert.equal(run("archActors('advance').filter(e=>!archVictim(e)).length"),3);

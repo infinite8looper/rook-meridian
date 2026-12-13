@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Silver Spire and the cockpit projector
+
+[Six private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance, the ore lift, the incoming flight, both sides of the service shaft and the gallery. Watch1849 loaded every pilot in Chrome, checked the restored state and took the current screenshots from game `684d47341c06`. Select the highlighted pilot. These copies run in memory.
+
+Ink189 flew from the ore lift to Cedar Spire in 122 seconds, including 66 seconds of combat and 49 seconds of autopilot. The pilot stayed in range without a recall. Five other ships were lost. From that run’s `silver-intercept.json`, Ink191 and Ink192 used `--silver-patrol --cpu-profile` with 1440 × 900 Metal Chrome. Before and after simplifying the formation updates and excluding stationary field rocks from the ship loop, the driver measured mean flight rates of 34.8 and 51.0 fps and minima of 7.3 and 12.4 fps. Both pilots arrived with full hull, five wing losses and no retries. Compare the same starting file when profiling again. This is one pair of real-time runs under load. The encounters took different lengths of time, so the means alone cannot isolate the effect of each change.
+
+Watch1842–44 caught differences when the displaced band was out of view but two trailing strokes remained on the glass. The final code checks the full extent of all three strokes including joins. Watch1846 compared all 128 addresses directly against the previous renderer. Watch1847–48 repeated the comparison with `scripts/play/projector-bands.mjs` at 1440 × 900 and 390 × 844. Both orientations used 52 copies instead of 128 with zero differing pixels in either viewport. This covers the hit effect on test canvases using live windshield ink, with extra stripes to reveal faults. It cannot establish the quality of the complete scene or physical phone performance.
+
 ## Senet and the search desk
 
 [Compare the painting and the performance](http://127.0.0.1:8942/review/#stance) or [fly a search](http://127.0.0.1:8942/review/#roster) on the review Mac. These links use game `4414c0ffd381` and JavaScript `fee17bf0f7cae3c9`. Earlier entries in the private gallery are dated comparison material. They do not establish the quality of the latest build.
