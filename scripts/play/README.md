@@ -34,6 +34,8 @@ AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" EXACT_SEARCH_FIX=1 \
  --max-seconds 780 --output dist/review/check-search
 ```
 
+For the dense basalt crossing at Brass Spire, add `TRACE_SEARCH_LEGS=1` to the command. Start before the first reading. The driver samples the flight once per animation frame on both suggested legs. It reports the smallest gap between the ship's bounding sphere and nearby planets, stations or rocks, including newly loaded basalt. Only use the trace for local, uninterrupted flights. The check does not model every hull fitting or test other pilots’ routes. The controlled layout in `tests/relief-search.test.mjs` uses registry 85, a first Cinder letter and recorded coordinates [3900, -400, 460].
+
 Each run starts its own static server on an ephemeral port and its own Chrome with
 `--remote-debugging-port=0` and a temporary profile, so several runs can share a machine. Chrome, the
 server and the profile are removed on success, error, timeout, SIGINT and SIGTERM.

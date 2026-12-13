@@ -10,6 +10,12 @@ Watch1837 deliberately ran the comparison against the previous door50 recording.
 
 Watch1813 recovered a Breadline practice capsule. Watch1814 returned Cinder 1, then Watch1815 loaded that result and returned Cinder 3. These were full cockpit runs on development builds, before the final workshop edits. The suggested crossing worked in each run. The Cinder receipt predates saved last positions. Watch1830 flew both bearings, recovered Sparrow 1 by beam and signed the pilot in at Brass Spire in 343 seconds. The first marker was 0.0 m from the recorded loss. Sparrow 4 remained on the desk. Check obstructed approaches separately. See [the search procedure](CAMPAIGN-REBUILD.md#two-empty-seats-at-brass-spire).
 
+### Checking the search route
+
+Watch1840 returned Sparrow 4 on the same pilot as Watch1830. Both real departures used the archived build before the route change. Watch1841 used a controlled pilot copy on the new build to exercise a specific obstruction. At Brass Spire set the hull registry to 85 with the first receipt from Cinder and a loss at [3900, -400, 460]. The previous route ran 177 m inside the station bound despite having clear endpoints. Reproduce the layout in `tests/relief-search.test.mjs`. For the full flight use `EXACT_SEARCH_FIX=1 TRACE_SEARCH_LEGS=1` with the [search driver](../scripts/play/README.md).
+
+The new layout kept the first bearing, moved the crossing and recovered the capsule in 130 seconds including the trip back and handover. The nearest measured sphere clearance was 31.6 m on the crossing over 1,786 frames and 62.5 m on the approach over 2,141 frames. Both limiting objects were pieces of basalt. These are rendered-frame observations of a single course. The driver does not measure the gaps between physics substeps. The runtime tests also check other seeds, mined basalt and a crossing through an offset stellar envelope.
+
 ## The last car
 
 [Four playable starts on the review Mac](http://127.0.0.1:8942/review/#lastcar) use game `3b0cf0145cd32ad2`. Choose the highlighted pilot. The first two start at Cobalt Crossing after filing Tobin’s letter. Find **The last car** below Night shift. The other two begin after landing on Greyhaven and reveal the outcomes.

@@ -39,7 +39,6 @@ const spireAccess=[
  [[-1128,600,647],-85,-30,900],[[862,-120,1372],35,0,700],[[-261,-250,-649],15,0,900]
 ].map(([pos,yaw,pitch,length])=>({pos,basis:V.basis(yaw*Math.PI/180,pitch*Math.PI/180),length}));
 function spireRockClear(pos,r){
- if(p?.reliefSearch?.system===p.system&&['origin','cross','pod'].some(k=>dist(pos,p.reliefSearch[k])<r+140))return false;
  if(spireClearings.some(c=>dist(pos,c.pos)<c.r+r))return false;
  for(const {pos:center,basis,length} of spireAccess){
   const v=V.sub(pos,center);
@@ -52,18 +51,14 @@ function placeSpireCloud(){
  hazardZones=[{name:'Brass Spire rock field',pos:[-1299,0,-680],r:100000,kind:'nebula',cloudScatter:true,
   color:'#1e325a',visibility:1300,shelter:spireClearings[0],pockets:[{pos:[79,0,510],r:6000,edge:.3,visibility:10000}]}];
 }
-function updateSpireRocks(){
- const cell=400,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
- if(flight.spireCell===key)return;
- flight.spireCell=key;
- const active=new Set(),known=flight.spireCells||new Set();
- for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)for(let dz=-4;dz<=4;dz++){
-  if(dx*dx+dy*dy+dz*dz>20)continue;
-  const cellPos=[grid[0]+dx,grid[1]+dy,grid[2]+dz],id=cellPos.join(',');
-  active.add(id);if(known.has(id))continue;
+// Chart a flight through the same basalt that will stream in as the
+// ship moves. Surveying a cell must not spawn objects or advance the pilot.
+const spireCellSize=400;
+function visitSpireStones(cellPos,id,visit){
+  const cell=spireCellSize;
   const center=cellPos.map(v=>(v+.5)*cell);
-  if(dist(center,hazardZones[0].pos)>100000)continue;
-  const rand=seeded('Brass Spire basalt '+id);if(rand()<.60)continue;
+  if(dist(center,hazardZones[0].pos)>100000)return;
+  const rand=seeded('Brass Spire basalt '+id);if(rand()<.60)return;
   const occupied=[];
   for(let i=0;i<3;i++){
    const offset=[rand()-.5,rand()-.5,rand()-.5];
@@ -71,8 +66,44 @@ function updateSpireRocks(){
    const pos=V.add(center,V.mul(offset,cell-2*(r+8))),stone=id+'/'+i;
    if(occupied.some(other=>dist(other.pos,pos)<r+other.r+12)||!spireRockClear(pos,r))continue;
    occupied.push({pos,r});if(p.spireMined?.[stone])continue;
-   add('rock','Brass Spire basalt',pos,{spireCell:id,spireStone:stone,r,scale:r,model,yaw,spin,fieldRock:true,ore:2,good:'Copper'});
+   // A reserved marker can hide a stone but must never free its slot
+   // for another rock which the route survey did not see.
+   if(p.reliefSearch?.system===p.system&&['origin','cross','pod'].some(k=>dist(pos,p.reliefSearch[k])<r+140))continue;
+   if(visit(pos,r,stone,model,yaw,spin))return true;
   }
+}
+function spireLegBlocked(a,b,margin){
+ // Every basalt sphere stays inside its cell. Visit the cells touched by
+ // each padded subsegment, testing stones against the whole leg once.
+ const cell=spireCellSize,count=Math.max(1,Math.ceil(dist(a,b)/cell)),seen=new Set();
+ const blocks=(pos,r)=>segmentGap(a,b,pos)<r+margin;
+ let start=a;
+ for(let i=1;i<=count;i++){
+  const end=V.mix(a,b,i/count);
+  const low=start.map((v,k)=>Math.floor((Math.min(v,end[k])-margin)/cell));
+  const high=start.map((v,k)=>Math.floor((Math.max(v,end[k])+margin)/cell));
+  for(let x=low[0];x<=high[0];x++)for(let y=low[1];y<=high[1];y++)for(let z=low[2];z<=high[2];z++){
+   const index=[x,y,z],id=index.join(',');
+   if(seen.has(id))continue;
+   seen.add(id);
+   if(visitSpireStones(index,id,blocks))return true;
+  }
+  start=end;
+ }
+ return false;
+}
+function updateSpireRocks(){
+ const cell=spireCellSize,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
+ if(flight.spireCell===key)return;
+ flight.spireCell=key;
+ const active=new Set(),known=flight.spireCells||new Set();
+ for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)for(let dz=-4;dz<=4;dz++){
+  if(dx*dx+dy*dy+dz*dz>20)continue;
+  const cellPos=[grid[0]+dx,grid[1]+dy,grid[2]+dz],id=cellPos.join(',');
+  active.add(id);if(known.has(id))continue;
+  visitSpireStones(cellPos,id,(pos,r,stone,model,yaw,spin)=>{
+   add('rock','Brass Spire basalt',pos,{spireCell:id,spireStone:stone,r,scale:r,model,yaw,spin,fieldRock:true,ore:2,good:'Copper'});
+  });
  }
  world=world.filter(e=>!e.spireCell||active.has(e.spireCell));flight.spireCells=active;
 }

@@ -35,6 +35,26 @@ export default async function reliefSearch(play){
  // Some sites must move away from solid terrain. Only require an exact
  // recorder match when replaying a known unobstructed pilot.
  if(process.env.EXACT_SEARCH_FIX==='1')assert.deepEqual(prior[0].origin,recorded);
+ if(process.env.TRACE_SEARCH_LEGS==='1')await read(`(()=>{
+  // Observe the actual turns and braking, independent of the planner's
+  // straight segments. Include rocks streamed in after departure.
+  const hull=pilotModelRadius(),legs=window.searchLegTrace={};
+  function trace(){
+   const phase=p.reliefSearch?.phase;
+   if(!phase||phase==='home')return;
+   if(mode==='flight'&&!flight.sequence&&!warp&&!transit&&(phase==='cross'||phase==='pod')){
+    const leg=legs[phase]??={frames:0,gap:Infinity};
+    leg.frames++;
+    for(const e of world){
+     if(e.dead||!['station','planet','rock'].includes(e.kind))continue;
+     const gap=dist(flight.pos,e.pos)-e.r-hull;
+     if(gap<leg.gap)Object.assign(leg,{gap,closest:e.spireStone||e.name});
+    }
+   }
+   requestAnimationFrame(trace);
+  }
+  trace();return true;
+ })()`);
  if(await read("mode==='station'&&p.reliefSearch.phase!=='home'"))await press('launch');
  for(const phase of ['origin','cross','pod','home']){
   if(!await read("p.reliefSearch.phase==='"+phase+"'&&mode!=='station'"))continue;
@@ -58,6 +78,11 @@ export default async function reliefSearch(play){
   }
   assert.ok(await read(phase==='home'?"mode==='station'&&searchAtHome(p.reliefSearch)":"p.reliefSearch.phase!=='"+phase+"'"),phase);
   await snapshot(phase+'-done');
+ }
+ if(process.env.TRACE_SEARCH_LEGS==='1'){
+  const legs=await read('window.searchLegTrace');
+  play.note('Search legs · hull clearance in metres '+JSON.stringify(legs));
+  for(const phase of ['cross','pod'])assert.ok(legs[phase]?.frames>1&&legs[phase].gap>0,phase+' clearance');
  }
  await desk();await play.shot('handover');await press('reliefsearch:handover');
  assert.deepEqual(await read('[!!p.reliefSearch,p.contracts,p.credits]'),[false,prior[1],prior[2]]);

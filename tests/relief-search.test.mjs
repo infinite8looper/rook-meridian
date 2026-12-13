@@ -40,7 +40,7 @@ test('a safe shift offers one drill outside the planet and the next crew remembe
  assert.match(run('searchDesk()'),/Recovery drill/);
  run(`action('take');const site=laneRoutePort(home.name);
  const sweep=[s().origin,s().cross,s().pod];`);
- assert.ok(run('s().number===0&&sweep.every(v=>dist(v,site.pos)>site.r+800&&searchClearance(v))'));
+ assert.ok(run('s().number===0&&sweep.every(v=>dist(v,site.pos)>site.r+800)&&searchSweepClear(...sweep)'));
  run("action('leave');reload();stationPage('bar')");
  assert.ok(run('!s()&&searchOffer().number===0&&!p.lastPatrolCall.drill'));
  run("action('take');recover();bar();action('handover');reload()");
@@ -114,6 +114,53 @@ test('another safe flight cannot hide a missing pilot or offer a drill for the s
  assert.match(run('shift().brief'),/Cinder 3/);
  run("action('take');recover();bar();action('handover')");
  assert.match(run('shift().brief'),/Cinder 1, Cinder 3 cleared/);
+});
+
+test('both plotted legs clear Brass Spire and basalt beyond the launch bubble',()=>{
+ const {run}=watch();
+ run(`const loss=[3900,-400,460],note=p.lastPatrolCall;
+ note.fixes[1]=loss;
+ const sweep=seed=>{
+  p.hullRegistry=seed;
+  const count=world.length;
+  const layout=searchLayout(note,1);
+  if(world.length!==count)return 'survey spawned rocks';
+  if(!layout||dist(layout.origin,loss)!==0)return 'lost the recorded position';
+  p.reliefSearch={...layout,system:p.system};
+  const legs=[[layout.origin,layout.cross],[layout.cross,layout.pod]];
+  let obstruction='';
+  for(const [a,b] of legs){
+   for(let i=0;i<=12;i++){
+    flight.pos=V.mix(a,b,i/12);updateSpireRocks();
+    for(const e of world)if(['rock','station'].includes(e.kind)&&segmentGap(a,b,e.pos)<e.r+20)
+     obstruction=e.name+' '+(e.spireStone||'');
+   }
+  }
+  delete p.reliefSearch;
+  if(JSON.stringify(searchLayout(note,1))!==JSON.stringify(layout))return 'depends on loaded cells';
+  return obstruction;
+ };`);
+ for(const seed of [85,30,71,103])assert.equal(run('sweep('+seed+')'),'',String(seed));
+});
+
+test('a mined boulder no longer blocks the same leg after the pilot leaves its cell',()=>{
+ const {run}=watch();
+ run(`const stone=world.find(e=>e.spireStone);
+ const cut=[V.add(stone.pos,[-5,0,0]),V.add(stone.pos,[5,0,0])];
+ flight.pos=[12000,0,0];updateSpireRocks();`);
+ assert.ok(run('!world.includes(stone)&&spireLegBlocked(...cut,1)'));
+ run('p.spireMined={[stone.spireStone]:true}');
+ assert.equal(run('spireLegBlocked(...cut,1)'),false);
+});
+
+test('a stellar exclusion zone can obstruct a crossing with three clear endpoints',()=>{
+ const {run}=watch();
+ run(`const leg=[[2000,20000,0],[7000,20000,0],[2000,20000,4800]];
+ const sun={star:{lethalCenter:[4500,20000,0],lethalRadius:500},pos:[0,0,0],r:300};
+ hazardZones.push(sun)`);
+ assert.equal(run('searchSweepClear(...leg)'),false);
+ run('sun.star.lethalCenter[1]+=1600');
+ assert.ok(run('searchSweepClear(...leg)'));
 });
 
 test('the Laniakea sweep clears both Sigma-19 stars including the offset lethal envelopes',()=>{

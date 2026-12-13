@@ -50,12 +50,21 @@ function searchDesk(){
  return panel(title,'<p>'+esc(message)+'</p><p>Launch, open Controls → Nav and choose Search. Take two bearings at low speed, tractor the capsule and return here. No cargo space needed.</p>'+
   button(number?'Take the search':'Fly the drill','reliefsearch:take','act'));
 }
-function searchClearance(v){
- // Keep the cross fix off permanent structures, planetary exclusion
- // zones and the jump corridor. The ship can approach from either side.
- if(hazardZones.some(z=>z.star&&dist(v,z.star.lethalCenter||z.pos)<Math.max(z.r,z.star.lethalRadius||0)+800))return false;
- return !world.some(e=>!e.dead&&['planet','star','sun','gate','hole','station','installation','rock','lane'].includes(e.kind)&&
-  dist(v,e.pos)<(e.r||0)+800);
+function searchSweepClear(origin,cross,pod){
+ // Leave a listening area around each fix and a narrower path between
+ // them. The outbound and homeward journeys still use normal navigation.
+ const margin=Math.max(30,pilotModelRadius()+12);
+ const blocks=(pos,r)=>dist(origin,pos)<r+800||dist(cross,pos)<r+800||dist(pod,pos)<r+800||
+  segmentGap(origin,cross,pos)<r+margin||segmentGap(cross,pod,pos)<r+margin;
+ for(const z of hazardZones)if(z.star&&blocks(z.star.lethalCenter||z.pos,Math.max(z.r,z.star.lethalRadius||0)))return false;
+ for(const e of world){
+  // The live basalt cache covers only the pilot's current neighbourhood.
+  // Survey those cells below so the result is independent of the cache.
+  if(e.dead||e.spireCell||!['planet','star','sun','gate','hole','station','installation','rock','lane'].includes(e.kind))continue;
+  const body=e.kind==='station'&&hasFixedBerth(e)?berthBodyRadius(e):0;
+  if(blocks(e.pos,Math.max(e.r||0,e.avoidRadius||0,body||0)))return false;
+ }
+ return !chartedBrassSpire()||!spireLegBlocked(origin,cross,margin)&&!spireLegBlocked(cross,pod,margin);
 }
 function searchLayout(note,number){
  const home=laneRoutePort(note.port),loss=note.fixes?.[number];
@@ -66,15 +75,18 @@ function searchLayout(note,number){
  const outward=V.sub(base,home.pos);
  // An older letter may predate flight recorder positions. Use the
  // rescue service's sweep area for those cases and practice flights.
- for(let i=0;i<48;i++){
+ // A basalt field often rules out most headings. Try more bearings
+ // before moving a known signal, then try a nearby offset and a sweep.
+ const fixed=loss?64:0,nearby=loss?fixed+32:0;
+ for(let i=0;i<nearby+64;i++){
   const a=heading+i*2.4,ray=[Math.sin(a),0,Math.cos(a)],right=[ray[2],0,-ray[0]];
-  const recorded=loss&&i<24;
+  const recorded=i<nearby;
   if(!recorded&&V.dot(ray,outward)<0)continue;
-  const origin=recorded?V.add(loss,V.mul(right,i<12?0:1200)):V.add(base,V.mul(ray,6800+rand()*5100));
+  const origin=recorded?V.add(loss,V.mul(right,i<fixed?0:1200)):V.add(base,V.mul(ray,6800+rand()*5100));
   const distance=3500+2000*rand(),height=rand()*1400-700;
   const pod=V.add(V.add(origin,V.mul(ray,distance)),[0,height,0]);
   const cross=V.add(V.add(origin,V.mul(right,distance*1.33)),[0,height*.5+600,0]);
-  if([origin,cross,pod].every(searchClearance))return {origin,cross,pod};
+  if(searchSweepClear(origin,cross,pod))return {origin,cross,pod};
  }
 }
 function searchAction(key){

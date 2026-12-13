@@ -1576,6 +1576,10 @@ To reproduce, use an earned pilot with a local crew receipt. New departures reco
 
 The next live posting was Sparrow patrol. Four pilots departed. The watch kept separate positions for Sparrow 1 and 4. On the unfiled letter branch, Watch1830 flew the first bearing to the recorded position of Sparrow 1, 24.6 km from Brass Spire. The crossing, tow and handover took just under six minutes including the flight home. The original loss letter stayed intact and the return list gained only 1. The pilot still had 147,864 credits and rank 16. The [Sparrow start](http://127.0.0.1:8942/rescue-fee1/review-starts.html?start=sparrow) comes from the separate filed letter branch, with both pilots still out.
 
+Watch1840 loaded the first handover and recovered Sparrow 4 from the second recorded position in 322 seconds. Both numbers were back in service. The pilot still had the same rank and credits. The underlying letter continues to record the two original losses.
+
+The desk now surveys both proposed legs, including the parts of the basalt field that will appear as Rook flies. It can change the crossing without moving the recorded signal. A pilot may still choose a different crossing. Fly the first and last legs using normal obstacle avoidance and watch for traffic throughout the search. A course that has already been accepted stays on its original coordinates after a reload.
+
 ```sh
 AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" \
  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/relief-search.mjs \
