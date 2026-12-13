@@ -133,6 +133,25 @@ function outsideDeckView(box,planes){
  }
  return false;
 }
+// Many hair and clothing triangles cross the pixel grid without covering a
+// sample. Match triangle()'s half-open spans before shading three vertices.
+function deckSpanVisible(r,a,b,c){
+ if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
+ if(b[1]/b[2]<c[1]/c[2])[b,c]=[c,b];
+ if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
+ const {width:w,height:h,sx,sy,depth}=r;
+ const za=1/a[2],zb=1/b[2],zc=1/c[2],nearest=Math.max(za,zb,zc);
+ const ax=w*.5+sx*a[0]*za,bx=w*.5+sx*b[0]*zb,cx=w*.5+sx*c[0]*zc;
+ const ay=h*.5-sy*a[1]*za,by=h*.5-sy*b[1]*zb,cy=h*.5-sy*c[1]*zc;
+ const slope=(cx-ax)/(cy-ay),upper=by!==ay?(bx-ax)/(by-ay):0,lower=cy!==by?(cx-bx)/(cy-by):0;
+ const last=Math.min(h,Math.ceil(cy-.5));
+ for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){
+  const row=y+.5-ay,edge=ax+row*slope,other=y+.5<by?ax+row*upper:bx+(y+.5-by)*lower;
+  const left=Math.max(0,Math.ceil(Math.min(edge,other)-.5)),right=Math.min(w,Math.ceil(Math.max(edge,other)-.5));
+  for(let x=left;x<right;x++)if(depth[y*w+x]<=nearest+1e-6)return true;
+ }
+ return false;
+}
 class DeckRaster {
  constructor(width,height){
   this.width=width;this.height=height;
@@ -158,14 +177,42 @@ class DeckRaster {
   }
   this.materials.set(image,levels);return levels;
  }
+ // Reuse a single opaque room at a fixed viewpoint. Compare the live mesh and
+ // decoded atlas references too, so a late texture or revised shadow redraws it.
+ fixedRoom(renderer){
+  const cam=renderer.cam,count=cam.fixedRoomCount;
+  if(!count)return null;
+  const faces=renderer.faces.slice(0,count);
+  const key=[this.sx,this.sy,...cam.eye,...cam.basis.flat(),...(cam.workLamps||[]).flat()];
+  for(const f of faces){
+   if(!f.obj||f.rotation||!(f.mode===17||f.mode===27))return null;
+   const m=f.obj.m;
+   key.push(m,f.mode,...f.pos,...f.scale,...f.basis.flat(),f.deckLight,f.deckLight?.revision,
+     m.uv?Art.image(m.surfaceAtlas||f.texture):null);
+  }
+  const last=this.roomFrame;
+  if(last&&key.length===last.key.length&&key.every((v,i)=>v===last.key[i])){
+   this.depth.set(last.depth);this.frame.data.set(last.pixels);
+  }else{
+   this.depth.fill(0);this.frame.data.fill(0);
+   faces.sort((a,b)=>a.proj.z-b.proj.z);
+   for(const face of faces)this.mesh(face,cam);
+   const depth=last?.depth||new Float32Array(this.depth.length),pixels=last?.pixels||new Uint8ClampedArray(this.frame.data.length);
+   depth.set(this.depth);pixels.set(this.frame.data);
+   this.roomFrame={key,depth,pixels};
+  }
+  return new Set(faces);
+ }
  draw(renderer){
-  this.depth.fill(0);this.frame.data.fill(0);this.workLights=!!renderer.cam.workLamps;
+  this.workLights=!!renderer.cam.workLamps;
   this.closeupDetail=renderer.cam.closeupDetail;
   this.sx=this.width/(2*renderer.lens[0]);this.sy=this.height/(2*renderer.lens[1]);
+  const fixed=this.fixedRoom(renderer);
+  if(!fixed){this.roomFrame=null;this.depth.fill(0);this.frame.data.fill(0)}
   // Draw nearby opaque surfaces first. The existing depth test can skip
   // hidden wall and deck pixels before their lighting and texture lookups.
   renderer.faces.sort((a,b)=>a.proj.z-b.proj.z);
-  for(const obj of renderer.faces)if(obj.obj&&obj.mode!==25)this.mesh(obj,renderer.cam);
+  for(const obj of renderer.faces)if(obj.obj&&obj.mode!==25&&!fixed?.has(obj))this.mesh(obj,renderer.cam);
   // A pressure dome contributes a single outward reflection over its rooms.
   // Composite distant shells first and retain opaque depth for their fittings.
   for(let i=renderer.faces.length-1;i>=0;i--){
@@ -230,6 +277,7 @@ class DeckRaster {
     const offsetX=this.width*.5-.5;
     const ax=Math.ceil(offsetX+this.sx*a[0]*za),bx=Math.ceil(offsetX+this.sx*b[0]*zb),cx=Math.ceil(offsetX+this.sx*c[0]*zc);
     if(Math.max(ax,bx,cx)<=Math.max(0,Math.min(ax,bx,cx))||Math.min(ax,bx,cx)>=this.width)continue;
+    if(actor&&!deckSpanVisible(this,a,b,c))continue;
    }
    const mapped=uv?.[2*i/3]>=0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;

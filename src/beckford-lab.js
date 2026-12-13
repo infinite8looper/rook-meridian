@@ -419,6 +419,9 @@ function renderBeckfordLab(dt){
  if(alarm&&v.clock%1.8<.72)r.glow([2.20,1.07,-1.68],'#f49960',.08);
  const visible=v.i>=beckfordTalk.door.length;
  if(visible)r.mesh('Kez stone '+stop+' '+lit,()=>Landmarks.beckfordStone(stop,lit),stone,1,up,27);
+ // Only the locked views have a stationary room. The people, alarm glow and
+ // switchboard keep drawing over it even while a recorded call is playing.
+ if(!r.gl&&r.faces&&(travel===0||travel===1)&&Number.isInteger(turn))camera.fixedRoomCount=r.faces.length;
  const look=visible?stone:[-.70,1.44,-.44],speaker=v.call?wardCalls[p.wardLaunch.line][0]:v.speaker;
  const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,speaker)],v.age);
  const scientist=[.49,0,-.62],rook=[-1.16,0,-.40],kade=[-.51,0,-.425];
