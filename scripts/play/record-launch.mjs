@@ -4,12 +4,14 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,rmSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import launch from './sable-launch.mjs';
+import bank from './sable-bank.mjs';
 
 export default async function recordLaunch(play){
+ const banking=process.env.BANK_TURN==='1',flight=banking?bank:launch;
  const dir=mkdtempSync(join(play.output,'take-')),times=[];
  let last=-Infinity;
  try{
-  await launch({...play,async loadSave(file){
+  await flight({...play,async loadSave(file){
    await play.loadSave(file);
    await play.screencast((data,seconds)=>{
     if(!Number.isFinite(seconds))throw Error('Missing compositor timestamp');
@@ -21,6 +23,7 @@ export default async function recordLaunch(play){
    });
    await play.wait(650);
   }},{lookBack:process.env.LOOK_BACK==='1'});
+  if(banking)await play.wait(1200);
   await play.screencast(null);
   const duration=times.at(-1)-times[0];
   if(!(duration>10&&times.length/duration>12))throw Error('Insufficient live frames for a review take');
@@ -29,7 +32,7 @@ export default async function recordLaunch(play){
   execFileSync('ffmpeg',['-v','error','-f','concat','-safe','0','-i','flight.txt','-an',
    '-vf','fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',
    '-crf','16','-preset','veryfast','-movflags','+faststart','launch.mp4'],{cwd:dir});
-  renameSync(join(dir,'launch.mp4'),join(play.output,'launch.mp4'));
+  renameSync(join(dir,'launch.mp4'),join(play.output,banking?'bank.mp4':'launch.mp4'));
   play.note(times.length+' live frames over '+duration.toFixed(2)+' seconds');
  }finally{
   try{await play.screencast(null)}finally{rmSync(dir,{recursive:true,force:true})}

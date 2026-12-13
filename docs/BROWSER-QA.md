@@ -24,6 +24,22 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 
 The scenario holds V and sends separate touch events to Nav map, Contacts and Pause. Watch1196, 1197 and 1198 passed in portrait, desktop and portrait Canvas. Browser touch emulation covers hit targets. Physical devices, safe areas, tilt and performance still need hands-on checks.
 
+### Compact rear glass
+
+[Compare the smaller screens](http://127.0.0.1:8942/review/#compact). The 320 × 568 layout used to cover the lower half of the station and lose its caption after closing the map. At 844 × 390 the status and target panels overlapped. The small layout uses shorter, scrollable readouts and leaves room for the radio, the six flight modes and the return switch. After Backspace the folded panel needs extra width for the five target actions. Check the station label again while the radio is speaking.
+
+Repeat the aft check above at 320 × 568, 375 × 667, 390 × 844, 844 × 390 and 1440 × 900. The driver measures clearance on both axes and checks the target panel against the radio and the temporary hazard notice. The development game fingerprint begins with b889f32f. The Pages candidate begins with ed1d67af. They share a JavaScript version because the layout lives in the stylesheet. Check the full game hash before attaching a recording.
+
+### Bank across a live target
+
+Use the same pilot and [compare the frames](http://127.0.0.1:8942/review/#bank). Hold the left mouse button over a fragment after launch. Drag diagonally up and right, press the right button, release just the right button, then steer back with the pointer below the windshield. The lock should travel down across the switches and back up through the pane. Watch that the range follows the same fragment even when the label has moved to clear the hardware.
+
+```sh
+AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/sable-bank.mjs --output /tmp/rook-bank
+```
+
+The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
 ## Cedar Anchor survey
 
 Use [Orla’s shift](http://127.0.0.1:8942/review/#winter) for the full trip or review the last relay and the two endings separately. For a repeatable run start at the first Cedar arrival after Edda’s invitation. Keep the normal save slots separate from the temporary pilot.
@@ -135,6 +151,8 @@ node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.
 ```
 
 The default recording stays in the forward seat. Set `LOOK_BACK=1` for a second take that presses V after release. Observe the amber lights between the freight jaws as the ship returns. They turn green at lock. Watch the last two seconds at quarter speed and confirm the controls stay sharp until the concourse appears. A previous camera blend passed through the asteroid after the midpoint screenshot. The latch check now samples the final stroke too.
+
+For the bank and return through the lower switch panel use the same docked pilot. Set `BANK_TURN=1` for a fresh bank.mp4, or `LOOK_BACK=1 RELAUNCH=1` for a full round trip in launch.mp4. Always use a new output path. The bank stays on the same contact for a moment to show the wireframe. It finishes when the label returns to the clear pane. Check the phone layout separately with `--width 390 --height 844`.
 
 Keep pilot exports and private review takes local. For publication regenerate registered media with the preview workflow.
 
