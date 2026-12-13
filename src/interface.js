@@ -174,7 +174,8 @@ function stationPage(tab,receipt){
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
-  const post=tobinPantryCard()+(showShift?nightShiftCard():'');
+  const shift=showShift?nightShiftCard():'',car=lastCarPost();
+  const post=tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
   const watch=p.port===ferryName&&inLairPocket()&&p.mission.lairChart;
   body=post+(watch?plasmaDeckNote():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
@@ -587,6 +588,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
  }
  if(a==='ticket'){ticketAction(k);return}
+ if(a==='lastcar'){lastCarAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}

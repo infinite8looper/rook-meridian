@@ -1,5 +1,14 @@
 # Local browser verification
 
+## The last car
+
+[Four playable starts on the review Mac](http://127.0.0.1:8942/review/#lastcar) use game `3b0cf0145cd32ad2`. Choose the highlighted pilot. The first two start at Cobalt Crossing after filing Tobin’s letter. Find **The last car** below Night shift. The other two begin after landing on Greyhaven and reveal the outcomes.
+
+* Compare [the ticket](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=ticket) with [the shuttle witness](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=ladder). Try one wrong entry and check the explanation. Can you tell who travelled in the car and why the date matters?
+* Compare [the crews’ copy](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=crews) with [the family’s copy](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=sister). Reply and compare News with the private letter. Reopen the Haven brake log in Rook’s notebook.
+
+Watch1655 and 1658 flew the two deliveries. Watch1661–65 checked the final notebook, correspondence and clipping controls in desktop WebGL, portrait emulation and Canvas. Watch1666–67 check the four gallery starts. See the [flight recipe](CAMPAIGN-REBUILD.md#the-last-car) for recapture.
+
 ## Amber Crossing · art and flight
 
 [Compare the captured hail with the painting](http://127.0.0.1:8942/review/dec13-ink135/review.html#compare) on the review Mac. Click the forward glass, intake or the lit engines to enlarge the same part of both images. Press B with a control focused or use the buttons. Give the frame number, detail and which image you prefer. [Play from the hail](http://127.0.0.1:8942/amber-083d/review-starts.html?start=hail) to judge the approach, bank and changing reflection. Choose the highlighted pilot and let the camera run through Senet’s reply.

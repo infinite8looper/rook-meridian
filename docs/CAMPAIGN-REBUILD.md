@@ -1203,6 +1203,25 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in a separate output directory. The `hold` branch needs one unit of Food Rations. All three runs start from the same pre-decision save. The post run selects Cobalt Crossing Station in the local chart’s port directory and requests a berth after the lane ride. The driver checks that the reply can be filed. For manual review, revisit Greyhaven on the notebook’s planet page after saving and loading. Check that the reply is still there and the bill stays settled.
 
+#### The last car
+
+After filing **Eight breakfasts**, scroll down the concourse to Tobin’s request. One of Senet’s students found three waybills with the same number. Use the evidence Kez gave Rook at Hearth to identify his last passengers. With the ticket, turn the paper over and compare both the lift and the date. With the ladder account, compare the passengers and the damaged sleeve. A wrong choice stays crossed off with an explanation. You can leave the papers in the notebook and come back under Artifacts.
+
+Check both sides of the brake log. Send the original to Kez’s sister or the lift crews. Keep the scan. Put in at a different port to receive Tobin’s reply. Try answering straight away, or file the letter and answer from the Haven brake log later. Look in News for the Hearth Evening Register. Check what the public can read and what stays in Rook’s own records. Filing a clipping twice should leave a single copy.
+
+These checks use a real pilot at Cobalt Crossing and the exact save written by each preceding run. Use `FAMILY=1` on the first command to send the original to the family. Run both Hearth choices in separate output directories. The flight uses the local chart and **Best path + dock**.
+
+```sh
+AMBER_PILOT="$REVIEW/post/checkpoints/post-filed.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --output "$REVIEW/logbook"
+AMBER_PILOT="$REVIEW/logbook/sent.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --max-seconds 335 --output "$REVIEW/letter"
+AMBER_PILOT="$REVIEW/letter/received.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --output "$REVIEW/clipping"
+```
+
+To stay with Voss instead, use `logbook/sent.json` to begin Low Water. Returning to the same berth leaves the reply in transit. The next landing elsewhere delivers it. Completing this correspondence leaves Quill’s proof decision, rank, cargo and mission slot alone.
+
 #### Low Water
 
 Answer the breakfast bill and read **Night shift** below it. Voss used to work at the outer pump and remembers how long six hours on the crank can be. **Show Cobalt Crossing on chart** selects the station and leaves the pilot in charge of plotting the trip. The lead is also in the pilot log and at Dispatch. There is no obligation to take the job. The next call still depends on earnings.

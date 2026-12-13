@@ -5,6 +5,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Kez’s half-ticket
 
+- [x] Follow both Hearth witnesses into the lost waybills after Eight breakfasts. Give the pilot an inspectable copy of the brake log and a choice over the original. Fly both outcomes to a different port and check the news, private reply and notebook.
+- [ ] Review [The last car](http://127.0.0.1:8942/review/#lastcar) on a physical phone. Check the line breaks on the flyleaf, legibility of the register and whether the difference between a scan and the original is clear before choosing.
+
 - [x] Connect the tailor’s ticket in Kez’s hand to the lift receipt Rook mentions to Quill. Let the pilot turn it over at Wick Sound, in the notebook and during the mine conversation. Keep the two routes distinct across reloads.
 - [x] Verify the new paper and older pilots in Chrome. Check front, reverse, interrupted decision and return to the stone. Check both proof choices in the [playable review](http://127.0.0.1:8942/review/#ticket).
 - [ ] Follow the pilot from Golden Anchor all the way to Bellwether on the ticket route. Compare this pilot with the earlier mine arrival. Check that the discrepancy in the date is clear to a first-time reader and the recorded line still feels natural.

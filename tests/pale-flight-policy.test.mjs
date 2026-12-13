@@ -357,6 +357,18 @@ test('the recovery route stays on its lane until the station approach',async()=>
  assert.deepEqual(actions,['F3']);
 });
 
+test('the payroll pilot checks the current locker even after a different number of jobs',async()=>{
+ for(const [contracts,spares,action] of [[7,[4,5],'pickware:5'],[8,[4],'pickware:4'],[9,[],'armtab:secondary']]){
+  const {ctx,actions}=controls('payroll');
+  ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{tab:'outfit',text:'Your inventory'},
+   p:{contracts,fittings:{primary:[0,3],spares,launcher:0}},
+   buttons:['armtab:guns','stock:hold','armtab:secondary',...spares.map(i=>'pickware:'+i)].map((action,i)=>({action,hit:true,cls:i<2?'active':''}))};
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+  assert.deepEqual(actions,[action]);
+ }
+});
+
 test('payroll pursuit accepts terms on a disabled drive and picks up the capsule before the escort',async()=>{
  const {ctx,actions}=controls('payroll');
  ctx.input.hold=()=>{};

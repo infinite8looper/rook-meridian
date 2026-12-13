@@ -29,6 +29,22 @@ const portReports=[
 let currentReport=null;
 function availablePortReports(){
   const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(lastCarEvidence()&&p.lastCar?.reply){
+    const crew=p.lastCar.sent==='crew';
+    reports.push({
+      id:'fourth-lift',desk:'Hearth Evening Register',place:'Arrivals hall',
+      title:crew?'Correction · Haven Seven lift roster':'Did you ride the last car down?',
+      body:crew?[
+        'An earlier edition listed lift attendant Kez Marr among those who left their posts before the evacuation of Haven Seven. We withdraw that account and apologise to his family.',
+        'A sheet from the brake log, accepted by the inquiry on Monday, records a final descent under hand control. There were two passengers. The electric counter had stopped at the previous trip.',
+        'At the request of the lift crews, the two unsigned lines on the rescue roll will stay empty until both passengers have had a chance to come forward.'
+      ]:[
+        'The Haven lift crews would like to hear from a father and daughter who reached the apron in car four after the power went out. The father tore a sleeve on the way aboard a rescue shuttle.',
+        'A copy of the brake log has surfaced. The inquiry will hear the passengers in person if they come forward. Without their account the finding against the attendant stands.',
+        'Please leave a message at the arrivals desk. The claims office has no part in collecting names.'
+      ]
+    });
+  }
   if(p.slot==='classic'&&p.chapter>=10&&(p.amberKey==='delivered'||p.amberKey==='mail'))reports.push({
     id:'amber-shift',desk:'Amber Rest · Late edition',place:'Press hall, Forge Vale',title:'Thursday at last',
     body:[p.amberKey==='delivered'?
@@ -70,6 +86,7 @@ function availablePortReports(){
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
+  if(report.id==='fourth-lift')return lastCarRecord();
   if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
   if(report.id==='beckford-enquiry')return lanternInquiryNote()+(p.beckfordLedger&&!p.lanternInquiry.ledger?' I found the log after we sent this.':'');
   if(report.id==='beckford'&&p.tobinGift){

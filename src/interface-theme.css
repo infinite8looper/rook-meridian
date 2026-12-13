@@ -1582,3 +1582,14 @@ button.ward-row i{right:auto;left:-11px}
  .tobin-visit .hearth-top h1{font-size:clamp(15px,4.3vw,22px);margin:0}
  .tobin-visit .hearth-top .smallBtn{white-space:nowrap}
 }
+
+/* Numbered carbon copies in Kez’s notebook entry. */
+#last-car{margin:1rem 0;padding:.9rem;border:1px solid #587477;border-left:.25rem double #d7ac68;background:#081a23e0}
+#last-car h3{margin:.3rem 0}
+#last-car blockquote{margin:.8rem 0;padding:.8rem 1rem;border-left:2px solid #c89b58;background:#132935;color:#f2deb6;line-height:1.5}
+.waybill-copies{display:grid;gap:.55rem}
+.waybill-copies button{display:grid;gap:.3rem;padding:.75rem 1rem;text-align:left;white-space:normal;line-height:1.4;text-transform:none;letter-spacing:normal;font:inherit;color:#241e1a;background:repeating-linear-gradient(0deg,#47362209 0 1px,transparent 1px 4px),linear-gradient(96deg,#d9be8e,#f3e4bf 16%,#ead3a5);border:1px solid #be9863;border-left:4px double #745840}
+.waybill-copies button:is(:focus-visible,:hover):enabled{outline:2px solid #9ae2e9;outline-offset:2px}
+.waybill-copies button:disabled{opacity:.72}
+.waybill-copies b,.waybill-copies em{color:#77341f;font:700 .95rem/1.35 monospace}
+.waybill-copies em{text-transform:uppercase}

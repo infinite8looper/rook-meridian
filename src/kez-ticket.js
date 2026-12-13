@@ -7,17 +7,20 @@ function carriesKezTicket(){return p.havenStone?.evidence==='ticket'}
 function recordKezTicket(){
  if(carriesKezTicket())recordObservation(kezTicket.type,kezTicket.id,kezTicket.name,'Hearth · Landing apron',{},'New York');
 }
-function buildKezTicket({mesh,quad,grow}){
+function buildKezTicket(parts){
+ return havenPaperMesh(parts,'paper/kez-ticket',true);
+}
+function havenPaperMesh({mesh,quad,grow},atlas,torn){
  const m=mesh(),roll=grow(617);
- m.surfaceAtlas='paper/kez-ticket';
+ m.surfaceAtlas=atlas;
  const rows=96,tear=Array.from({length:rows+1},(_,i)=>
   2.02+.058*Math.sin(.24*i)+.082*(roll()-.5)-.26*Math.max(0,1-Math.abs(i-34)/6));
  const xs=[-2.2,-2.09,-1.85,-1.4,-.8,-.3,-.095,-.035,0,.032,.085,.28,.79,1.25,1.6,1.82];
  function corner(i,j,side){
-  const x=xs[j]??tear[i],y=1.29-2.58*i/rows;
+  const x=xs[j]??(torn?tear[i]:2.19-.028*(i%4===0)),y=1.29-2.58*i/rows;
   const fold=.093*Math.abs(x)+.016*Math.exp(-Math.abs(x)*36);
   const curl=.072*Math.pow(Math.max(0,-x-y-2.44),2)+.024*Math.sin(4*y)*Math.pow(Math.abs(x)/2.2,4);
-  return [-x,y,fold+curl+.015*x*y+side*.009];
+  return [-x,y,(torn?fold+curl:.38*fold+.03*Math.sin(2*x-y))+.015*x*y+side*.009];
  }
  for(const side of [1,-1]){
   const from=m.p.length;
@@ -99,6 +102,7 @@ function kezTicketPaper(){
 
 function kezTicketNote(){
  if(p.quillProof==='receipt')return 'Rowan held the lift receipt up to the lamp. His thumbnail went straight to 31 April. He folded the ticket along Kez’s crease before he gave it back.';
+ if(p.lastCar?.matched)return 'The transfer stamp on the back matches the waybill Tobin found. Lift 04, 31 April. Kez got two more people down after the motor failed.';
  if(p.havenStone?.readStamp)return 'The tailor wrote “left lining”. On the back, Haven’s lift clerk stamped 31 April. April has thirty days. I’d like to put this beside the original waybill.';
  return 'Kez gave me the tailor’s half. The buyer was to match the tear. There’s ink showing through from the other side.';
 }
@@ -123,6 +127,7 @@ function readTicketStamp(){
   p.havenStone.readStamp=true;
   const note=$('#ticket-note');
   if(note)note.textContent=kezTicketNote();
+  if(page==='notebook'&&lastCarEvidence())updateLastCar();
   changed=true;
  }
  if(changed)save();
@@ -145,4 +150,216 @@ function ticketAction(action){
  else if(action==='close'&&m.ticketSide)delete m.ticketSide;
  else return;
  if(wick)showWickScene(true);else showBellRoom(true);
+}
+
+// The search starts with Tobin's first letter. Keep it with the evidence
+// Rook actually took off the apron, even when the story moves on.
+function lastCarEvidence(){
+ if(!p?.quayBreakfast?.read||p.senetPanels!=='delivered'||p.slot!=='classic')return '';
+ if(carriesKezTicket())return kezTicket.id;
+ return p.havenStone?.evidence==='ladder'?'kez-stone':'';
+}
+const havenCarSlips=[
+ {lift:'04',serial:'0617',date:'30 APR',summary:'Fitters',load:'Two apron fitters. Electric drive. One torn cuff caught in the car door.',
+  ticket:'The clerk stamped a day that doesn’t exist.',ladder:'That sleeve caught on a door. Kez said it caught on my ladder.'},
+ {lift:'04',serial:'0617',date:'31 APR',summary:'Two down',load:'Hand brake. Father and girl. Sleeve caught on bent rung boarding rescue shuttle.',matched:true},
+ {lift:'09',serial:'0617',date:'31 APR',summary:'Infirmary',load:'Hand brake. Girl travelling alone. Met by her father at the infirmary.',
+  ticket:'The date matches, but check the lift number.',ladder:'She travelled with her father. He was on the shuttle too.'}
+];
+function lastCarPost(){
+ const id=lastCarEvidence(),file=p.lastCar;
+ if(!id||p.mission||(file?.sent?(!file.reply||file.read):file?.later))return '';
+ const title=file?.reply?'Private post · Tobin Vale':'Optional · Haven Seven';
+ const line=file?.reply||'One of Mara’s students used to sort freight claims. She found three waybills in the salvage register under the same number. Help me pick out the last car Kez brought down. — Tobin';
+ return '<article class="leftcard section"><span class="eyebrow">'+title+'</span><h3>The last car</h3><p>'+esc(line)+'</p>'+
+   (file?.reply?lastCarReplyControls()+button('Keep with the waybill','lastcar:file','smallBtn'):
+    button(file?.matched?'Return to the brake log':id===kezTicket.id?'Compare Kez’s ticket':'Compare the shuttle account','lastcar:open','smallBtn')+
+    button('Leave in notebook','lastcar:later','smallBtn'))+'</article>';
+}
+function lastCarReplyControls(){
+ const file=p.lastCar;
+ if(!file?.reply||file.answered)return '';
+ return '<p>The Hearth Evening Register has a notice under News.</p>'+
+  button(file.sent==='family'?'Give the lift crews my account':'Write to Kez’s sister about the bench','lastcar:answer','smallBtn');
+}
+function lastCarStatement(){
+ if(p.lastCar.sent==='crew')return 'I wrote to his sister. “He stood the whole way in. We’d saved a place for a man with a bad leg. Kez kept it free even after the others had gone to sleep.”';
+ const detail=carriesKezTicket()?'I enclosed a rubbing of the lift stamp. I kept the tailor’s side out of it.':
+  'I drew the bent rung and marked the spot where the girl saw her father catch his sleeve.';
+ return 'I signed a statement for the crews. I saw the burn on his hand at Hearth. I only have his word for what happened in the lift. '+detail;
+}
+function lastCarRecord(){
+ const file=p.lastCar;
+ if(!file?.sent)return '';
+ return (file.sent==='family'?'I sent Kez’s sister the sheet with his thumbprint. The lift crews got a scan.':
+  'I gave the lift crews the original brake log. I wrote to Kez’s sister and enclosed a scan.')+
+  (file.reply?' Tobin wrote back. “'+file.reply+'”':' Tobin will write when I put in somewhere else.')+
+  (file.answered?' '+lastCarStatement():'');
+}
+const lastCarLog={type:'artifact',id:'haven-brake-log',name:'Haven brake log'};
+function recordLastCar(){
+ if(p.lastCar?.matched)recordObservation('artifact',lastCarLog.id,lastCarLog.name,'Tobin’s copy · Lift 04',{},'New York');
+}
+function lastCarContents(){
+ const ticket=carriesKezTicket(),file=p.lastCar;
+ const head='<span class="eyebrow">Tobin Vale · Salvage register</span><h3>The last car</h3>';
+ if(file?.matched){
+  if(notebookChoice!==JSON.stringify(['artifact',lastCarLog.id]))return head+
+   '<p>I matched the last waybill. Tobin sent a copy of the brake log with it.</p>'+button('Read the brake log','lastcar:copy','smallBtn');
+  const text='Under the flyleaf, in pencil. “Motor gone. Brought the last two down on the brake. Can somebody take the wheel? I can’t open my hand.” There’s a black thumbprint where Kez tried to sign.';
+  return head+'<blockquote>'+esc(text)+'</blockquote>'+(file.sent?'<p>'+esc(lastCarRecord())+'</p>'+lastCarReplyControls():
+   '<p>His sister asked for the last thing he wrote. The lift crews need the original to contest the finding that he left his post. I can give the other a scan. Who gets the paper? — Tobin</p>'+
+   '<div class="actions">'+button('Send it to his sister','lastcar:family','smallBtn')+button('File it with the lift crews','lastcar:crew','smallBtn')+'</div>');
+ }
+ const prompt=ticket?'Find the waybill that matches the number, lift and date on both sides of Kez’s ticket.':
+  'Kez found me because a little girl remembered the bent rung. Her father caught his sleeve there. Which car did they come down in?';
+ const ready=!ticket||p.havenStone.readStamp;
+ const wrong=file?.rejected||[];
+ const slip=havenCarSlips[wrong.at(-1)];
+ const feedback=(ticket?slip?.ticket:slip?.ladder)||'';
+ return head+'<p>'+prompt+'</p>'+(ready?'':'<p>Turn the ticket over above to read the transfer stamp.</p>')+
+  '<div class="waybill-copies">'+havenCarSlips.map((s,i)=>
+   '<button type="button" data-action="lastcar:'+i+'"'+(!ready||wrong.includes(i)?' disabled':'')+'>'+
+   '<b>'+s.serial+' · LIFT '+s.lift+' · '+s.date+'</b><span>'+s.load+'</span>'+
+   (wrong.includes(i)?'<em>Ruled out</em>':'')+'</button>').join('')+'</div>'+
+  '<p role="status">'+feedback+'</p>';
+}
+function updateLastCar(){
+ const el=$('#last-car');
+ if(el)el.innerHTML=lastCarContents();
+}
+function lastCarAction(key){
+ const id=lastCarEvidence();if(!id)return;
+ const book=JSON.stringify(['artifact',id]),copy=JSON.stringify(['artifact',lastCarLog.id]);
+ const atDesk=mode==='station'&&lastPortTab==='concourse'&&!p.mission;
+ const openCopy=()=>{
+  recordLastCar();
+  notebookChoice=copy;notebookGroup='artifact';
+  if(page==='notebook')notebookPage();else openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+ };
+ if(key==='answer'){
+  const file=p.lastCar;
+  if(!file?.reply||file.answered)return;
+  if(atDesk?file.read:page!=='notebook'||notebookChoice!==copy)return;
+  file.read=true;file.answered=true;
+  log('The last car · '+lastCarStatement());save();
+  if(atDesk)openCopy();else updateLastCar();
+  $('#last-car')?.scrollIntoView?.({block:'end'});
+  return;
+ }
+ if(atDesk){
+  if(key==='file'&&p.lastCar?.reply){p.lastCar.read=true;save();stationPage('concourse');return}
+  if(p.lastCar?.sent||p.lastCar?.later)return;
+  if(key==='later'){
+   (p.lastCar??={}).later=true;
+   log('The last car · I tucked Tobin’s waybills beside '+(carriesKezTicket()?'Kez’s half-ticket.':'Kez Marr’s stone.'));
+   save();stationPage('concourse');return;
+  }
+  if(key!=='open')return;
+  if(p.lastCar?.matched)return openCopy();
+  notebookGroup='artifact';notebookChoice=book;openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  return;
+ }
+ if(page!=='notebook')return;
+ if(key==='copy'&&p.lastCar?.matched&&notebookChoice===book)return openCopy();
+ if(key==='turn'&&p.lastCar?.matched&&notebookChoice===copy&&counter.view?.key===lastCarLog.id){
+  const back=counter.view.turn?!counter.view.turn.back:Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
+  turnFieldObject(back,'Haven  ·  Lift 04','lastcar:turn','Turn the log over');
+  counter.view.turn.back=back;return;
+ }
+ if(p.lastCar?.sent||notebookChoice!==(p.lastCar?.matched?copy:book))return;
+ if(!p.lastCar?.matched){
+  const slip=havenCarSlips.find((_,i)=>String(i)===key);
+  if(!slip||carriesKezTicket()&&!p.havenStone.readStamp)return;
+  const file=p.lastCar??={};
+  if(slip.matched){
+   file.matched=true;recordLastCar();
+   log('The last car · Kez brought a father and daughter down on the hand brake. His thumbprint is still on the log.');
+   save();return openCopy();
+  }else{
+   const rejected=file.rejected??=[];
+   if(rejected.includes(+key))return;
+   rejected.push(+key);
+  }
+ }else{
+  if(key!=='crew'&&key!=='family')return;
+  Object.assign(p.lastCar,{sent:key,from:p.port,system:p.system});
+  log('The last car · '+lastCarRecord());
+ }
+ save();updateLastCar();
+ $('#last-car')?.scrollIntoView?.({block:'nearest'});
+}
+function deliverLastCar(port){
+ const file=p.lastCar;
+ if(!file?.sent||file.reply||file.system===p.system&&file.from===port)return;
+ file.reply=file.sent==='family'?
+  'His sister unfolded the sheet and held her thumb against his. “He used to do that on my school reports,” she said. The crews are looking for the two passengers to back up the scan.':
+  'They struck “abandoned post” from the register this morning. His sister pinned the copy beside the kettle. I gave her your address. She wants to know who sat with him on the shuttle.';
+ log('The last car · Tobin Vale · '+file.reply);
+}
+
+// An oil-marked flyleaf from the lift ledger. Render at reading resolution
+// once per browser session. Both impressions turn with the folded sheet.
+function havenLogPaper(){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=2048;
+ const g=canvas.getContext('2d'),rand=seeded('Last car · Lift 04');
+ const ink='#193c43',rust='#863a2c';
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const type=(t,x,y,font,c=ink)=>{g.fillStyle=c;g.font=font;g.fillText(t,x,y)};
+ for(const reverse of [false,true]){
+  g.save();g.translate(0,reverse?1024:0);g.scale(1,1024/600);
+  const paper=g.createLinearGradient(0,0,1024,36);
+  for(const [x,col] of [[0,'#937150'],[.08,'#d6c4a1'],[.44,'#ede5cd'],[.5,'#cab996'],[.54,'#e2d7b3'],[.9,'#d7d0af'],[1,'#ae936a']])paper.addColorStop(x,col);
+  rect(0,0,1024,600,paper);
+  for(let i=0;i<11;i++){
+   const x=reverse?49:975,y=39+52*i;
+   g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fillStyle='#765a43';g.fill();
+   g.beginPath();g.arc(x-2,y-2,8,0,Math.PI*2);g.fillStyle='#342f2a';g.fill();
+  }
+  if(reverse){
+   type('HAVEN SEVEN',101,115,'bold 65px Georgia,serif');
+   type('C A R   M O V E M E N T S',106,159,'bold 28px monospace');
+   type('0617',723,122,'bold 76px monospace',rust);
+   for(const y of [190,254,344,433,522])rect(93,y,855,y===190?6:2,ink);
+   for(const x of [93,265,536,946])rect(x,190,2,334,ink);
+   for(const [label,x] of [['CAR',121],['DATE',295],['LOAD',563]])type(label,x,237,'bold 35px monospace');
+   for(const [n,slip] of havenCarSlips.entries()){
+    const row=[slip.lift,slip.date,slip.summary];
+    for(const [j,x] of [125,296,567].entries())type(row[j],x,318+n*89,'italic 52px Georgia,serif',slip.matched?rust:ink);
+   }
+  }else{
+   type('LIFT 04',76,103,'bold 73px Georgia,serif');
+   type('BRAKE LOG',644,96,'bold 48px monospace',rust);
+   rect(75,126,853,5,ink);
+   for(let y=216;y<529;y+=78)rect(69,y,857,2,'#64797a');
+   rect(119,133,2,393,'#b66e50');
+   g.save();g.translate(139,207);g.rotate(-.019);
+   for(const [i,line] of ['Motor gone. Brought the last','two down on the brake.','Can somebody take the wheel?','I can’t open my hand.'].entries())
+    type(line,rand()*12,i*78,'italic 51px Georgia,serif','#263947');
+   g.restore();
+   type('K. M',149,511,'italic 63px Georgia,serif','#2a3844');
+   // Broken ridges, missing ink and a short drag at the edge of the mark.
+   g.save();g.translate(809,460);g.rotate(.41);
+   for(let i=1;i<=22;i++){
+    const r=i*3.47;
+    g.beginPath();
+    for(let j=0;j<=127;j++){
+     const t=j*Math.PI/63.5,a=r+1.6*Math.sin(4*t+.22*i)+rand();
+     const x=a*Math.cos(t)+.085*r*Math.sin(2*t),y=1.26*a*Math.sin(t)+.003*x*x;
+     if(j===0||rand()<.065)g.moveTo(x,y);else g.lineTo(x,y);
+    }
+    g.lineWidth=1.9+rand();g.strokeStyle='rgba(35,29,24,'+(.96-i*.023)+')';g.stroke();
+   }
+   for(let i=0;i<450;i++)rect((rand()-.5)*103,(rand()-.5)*100,rand()*3,rand()*43,'#312c2320');
+   g.restore();
+  }
+  for(let i=0;i<14500;i++){
+   g.globalAlpha=.03+.21*rand();
+   rect(rand()*1024,rand()*600,rand()*4,rand()*2,i%3?'#fff7dc':'#4c3524');
+  }
+  g.restore();
+ }
+ return canvas;
 }

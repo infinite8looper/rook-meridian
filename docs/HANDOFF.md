@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 13 · The last car
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** [The last car](http://127.0.0.1:8942/review/#lastcar) has four starts on game 3b0cf0145cd32ad2. [Senet](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match) remains the one human proposal awaiting review. [Amber](http://127.0.0.1:8942/review/dec13-ink135/review.html#compare) remains open. Preserve the quality of the paintings. See BACKGROUND-MOTION.md for checking every occupant and moving element. The gallery is served from /private/tmp/rook-dec12-tank-replot-site at port 8942. Current generator dist/review/studio/library.py.
+
+**Story.** Filing the breakfast letter opens an optional lead on the concourse and in the notebook. Match the date and lift on Kez’s ticket or use the little girl’s account of her father’s sleeve. The brake log has its own two-sided model. Choose who gets the original. The letter arrives at a different berth. Answer then or from the log later. Compare the private answer with the Hearth Evening Register. Never put the ticket into a ladder pilot’s inventory. Preserve the proof choice for Quill.
+
+**Verified.** 644 checks in 21 files on a clean staging tree excluding the unrelated npc-cargo edit. Watch1655 and 1658 delivered both replies by actual flight. Watch1661–67 covered WebGL, Canvas, phone layout and four starts. Desktop Chrome emulation does not settle the physical phone review. See BROWSER-QA.md and CAMPAIGN-REBUILD.md for the capture procedure.
+
+**Continuing the pilot.** Ink136 paid the baker. Ink137 filed Tobin’s letter at Cobalt. Watch1651 sent the original to the crews. That pilot completed Low Water in ink138, heard the night shift, got paid and returned to Cobalt with 54 hull. Ink139 and 140 exposed a fixed contract count and assumed locker contents in the browser driver. The revised driver measures the patrol payment relative to the starting count and inspects the pilot’s real inventory. Ink141 continued from ink138/checkpoints/shift-filed with --payroll court, recovered the capsule and took it back through the passage. Check the STOP line in /private/tmp/rook-dec13-ink141.log before using dist/review/dec13-ink141/checkpoints/signed-court.json. Continue with --crew-patrol nearest, then --crew-return as needed and Kade’s call. Keep ink121/124 at Krell. Numbers from ink142, port 8672, watch1668.
+
+**Race art.** Compare assets/art/hovis.webp and dist/review/dec13-ink111/shots/ch06/018-s01-wagerRace-heat-1-clearance.webp. The sky is almost black and gate lighting is a broad yellow stripe. Rework the Greenwater light and structure using actual 3D timing sectors, trusses and lamps. Keep the gate aperture and scoring fixed. Verify the opening grid and the race in motion, idle, active and next signals, day and damaged projector. Keep clear of other systems that share sky-greenwater.webp.
+
 ## December 13 · Amber Crossing in flight
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

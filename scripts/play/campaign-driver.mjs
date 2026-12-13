@@ -293,6 +293,13 @@ const READS = Object.freeze({
        }
      }
      o.p.fittings={primary:p.mounts||[p.gun],launcher:p.secondary};
+     if(p.chapter===5&&p.port==='Stokes Mining Station'){
+       const bank=o.p.fittings.primary;
+       o.p.fittings.spares=nextGunSocket(bank)>=ship().mounts?[]:(p.gunOwned||[]).filter(i=>{
+         const g=U.guns[i];
+         return g&&!g.turret&&g.tier<=ship().weaponClass&&!bank.includes(i);
+       });
+     }
      if(p.chapter===11&&p.port==='Battleship Night Ferry'){
        o.p.refit={up:p.up,cm:p.cm,owned:p.gunOwned,turrets:p.turretMounts||[]};
      }
@@ -1034,7 +1041,7 @@ async function main() {
        pilot.hollisQuestion&&pilot.hollisQuestion!==opt['hollis-visit']||
        (pilot.port?pilot.port!=='Battleship Wager'||pilot.mission&&pilot.mission.index!==5:!pilot.wagerCourse||pilot.mission)))
       throw Error('Start on the plotted course or at Hollis’s table with the matching question');
-    if(opt['crew-return']&&(pilot.chapter!==5||pilot.mission||pilot.system!=='Leeds'||pilot.contracts!==9||
+    if(opt['crew-return']&&(pilot.chapter!==5||pilot.mission||pilot.system!=='Leeds'||
        pilot.lastPatrolCall?.port!=='Stokes Mining Station'||pilot.lastPatrolCall.sent==null||
        pilot.port&&pilot.port!=='Stokes Mining Station'))
       throw Error('Start at the paid Cobalt Crossing patrol or its home port');
@@ -1042,13 +1049,13 @@ async function main() {
     // would now offer a different roster.
     if(opt['crew-patrol']==='nearest'&&pilot.mission?.def?.patrolCrew?.name)
       opt['crew-patrol']=pilot.mission.def.patrolCrew.name;
-    if(opt['crew-patrol']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||pilot.contracts!==8||
+    if(opt['crew-patrol']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||
        (pilot.mission?pilot.mission.def?.patrolCrew?.name!==opt['crew-patrol']:pilot.port!=='Stokes Mining Station')))
       throw Error('Start with the signed payroll pilot at Cobalt Crossing or their active relief patrol');
     if(opt.payroll&&(!['court','company'].includes(opt.payroll)||pilot.chapter!==5||pilot.rank!==10||
        !pilot.pumpReceipt?.filed||!pilot.pumpReceipt.heard||
        (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='boardPrisoner'||pilot.mission.def.steps[0].variant!==2||
-          pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
+          pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.shiftSettled)))
       throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
     if(opt['silver-contract']&&(!pilot.pardonGranted||pilot.port||pilot.system!=='Cortez'||
        pilot.mission?.def?.barPatron?.base!=='Curacao'||
@@ -2185,11 +2192,11 @@ async function main() {
       const a=s.p.patrol,w=s.p.wager;
       if(a&&s.mode==='flight'){
         if(a.crew!==(ctx.state.selectedCrew??opt['crew-patrol']))throw Error('Wrong patrol crew');
-        ctx.state.patrolSigned=true;
+        ctx.state.startContracts??=s.p.contracts;
         const mark=a.closing?'stand-down':a.relief?'reserve':a.joined?'wing':a.active?'first-contact':'patrol';
         if(!checkpointed.has(mark)&&await checkpoint(mark)){checkpointed.add(mark);await shot(mark,s)}
-      }else if(ctx.state.patrolSigned&&!s.m&&s.mode==='flight'){
-        if(s.p.contracts!==9)throw Error('Patrol recalled');
+      }else if(ctx.state.startContracts!=null&&!s.m&&s.mode==='flight'){
+        if(s.p.contracts!==ctx.state.startContracts+1)throw Error('Patrol recalled');
         if(!ctx.state.paid){
           ctx.state.paid=s.wall;await checkpoint('patrol-paid');await shot('patrol-paid',s);
         }

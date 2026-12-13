@@ -1666,9 +1666,11 @@ export async function dockedPolicy(ctx, s) {
       return press(opt.payroll==='court'?'arrestreceipt:court':'arrestreceipt');
     }
     if(s.m)return press('launch');
-    // Use the two spares already in this pilot’s locker.
-    const {primary,launcher}=s.p.fittings;
-    const spare=[3,5].find(i=>!primary.includes(i));
+    // The returns from Wick have different salvage. Use the signed pilot's
+    // actual locker and stop when the ship has no more open positions.
+    const {primary,launcher,spares=[]}=s.p.fittings;
+    const spare=primary.filter(Number.isInteger).length<3?
+      [3,5,...spares].find(i=>spares.includes(i)):undefined;
     if(spare!=null){
       if(!find('armtab:guns'))return press('dock:outfit');
       if(!active('armtab:guns'))return press('armtab:guns');

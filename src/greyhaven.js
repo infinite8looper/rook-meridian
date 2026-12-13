@@ -134,6 +134,7 @@ function answerTobinBill(choice){
  p.quayBreakfast={choice,note};log('Greyhaven · '+note);save();stationPage('concourse');
 }
 function receiveTobinPost(port){
+ deliverLastCar(port);
  const order=p.quayBreakfast;
  if(!order||order.reply||p.system==='Leeds'&&port==='Leeds')return;
  const first=order.choice==='hold'?'Your crate’s on the shelf. Someone’s written “emergency pies” across the lid.':
