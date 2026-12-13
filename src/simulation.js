@@ -1444,7 +1444,8 @@ function updateFlight(dt){
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||liftSlot?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
- const holding=awaitingBerth&&(approach||(hasFixedBerth(auto)&&berthFrame(auto)));
+ const arriving=stationary&&auto.prisonWard&&!avoid&&dist(intended,f.pos)<24;
+ const holding=(awaitingBerth||arriving)&&(approach||(hasFixedBerth(auto)&&berthFrame(auto)));
  const to=V.sub(holding?holding.mouth:avoid||aim,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;
@@ -1466,7 +1467,9 @@ function updateFlight(dt){
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
-  if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
+  if(arriving&&holding&&V.dot(frame[2],to)<.999995*aimD){
+   desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
+  }else if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
   if(approach&&d<3500)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);

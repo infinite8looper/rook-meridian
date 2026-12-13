@@ -89,6 +89,19 @@ function deckText(g,text,x,y,size,color,align='left',width=200){
 // shield fails. Leave the voice caption alone and keep the roll visible.
 function reliefTelemetry(){
  const m=p?.mission,crew=m?.def?.patrolCrew;
+ const leg=m?.expeditionState;
+ if(leg?.vigilArray?.gateWatch&&leg.phase==='codes'){
+  const r=leg.vigilArray;
+  if(r.unlockedAt!=null)return 'Codes accepted · hold';
+  if(r.hackAt!=null&&r.heard.includes('codes')){
+   const pct=Math.floor(clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1)*100);
+   return 'Cover Kade · codes '+pct+'%';
+  }
+ }
+ if(leg?.prisonArrival&&mode==='flight'){
+  if(leg.phase==='landing')return leg.prisonArrival.waiting?'Kade first · dock queued':'Kade first · Dock to queue';
+  if(leg.phase==='berth')return 'Door clear · Dock now';
+ }
  const watch=m?.bellFlight;
  if(watch?.leg==='station'&&step()?.bellFlight==='station'&&['challenge','battle'].includes(watch.phase)){
   const mine=bellPort(),hull=mine?Math.ceil(100*mine.health/mine.maxHealth):0;

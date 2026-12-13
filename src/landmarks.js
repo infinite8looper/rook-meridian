@@ -3607,7 +3607,7 @@
   }
   // A cylindrical receiving lock sits between the prison's two armored rails.
   function prisonLock(depth=44){
-    const m=mesh(),n=32;
+    const m=mesh(),n=64;
     const circle=(r,z)=>Array.from({length:n},(_,i)=>[r*Math.cos(TAU*i/n),r*Math.sin(TAU*i/n),z]);
     function sleeve(front,back,color){for(let i=0;i<n;i++){const j=(i+1)%n;quad(m,front[i],front[j],back[j],back[i],color);}}
     const bore=circle(16.8,0),lip=circle(20.4,.8);
@@ -3618,7 +3618,21 @@
       // Project each radial plate out to the rectangular pressure bulkhead.
       const rim=t=>{const x=Math.cos(t),y=Math.sin(t),k=Math.min(30/Math.abs(x),22/Math.abs(y));return [x*k,y*k,-1.4];};
       quad(m,lip[i],rim(a),rim(b),lip[(i+1)%n],i%4===0?'#667372':'#4f5e60');
-      if(i%2===0)tube(m,[18.75*Math.cos(a),18.75*Math.sin(a),.55],[18.75*Math.cos(a),18.75*Math.sin(a),1.1],.47,.42,charcoal,6);
+      const at=(angle,r,z)=>[r*Math.cos(angle),r*Math.sin(angle),z];
+      if(i%4===0)tube(m,at(a,18.75,.55),at(a,18.75,1.1),.47,.42,charcoal,8);
+      // Two segmented seals. The outer sockets follow the moving lock lights.
+      for(const r of [17.45,19.62]){
+        const z=(r-16.8)*.8/3.6+.05;
+        quad(m,at(a,r,z),at(a,r+.34,z+.08),at(b,r+.34,z+.08),at(b,r,z),dark);
+      }
+      if(i%8===0){
+        tube(m,at(a,18.75,.97),at(a,18.75,1.37),.36,.27,ice,8,.45);
+        for(const side of [-1,1]){
+          const t=a+side*.055;
+          tube(m,at(t,17.3,.17),at(t,20.33,.91),.15,.21,charcoal,6);
+        }
+      }
+      if(i%8===4)tube(m,at(a,16.67,-3.8),at(a,16.67,3-depth),.16,.16,'#977359',6);
     }
     for(const y of [-1,1]){
       box(m,[0,y*24,-13],[61,6,30],steel);
@@ -3628,7 +3642,22 @@
         box(m,[side*13.4,y*30,1.15],[4,9,.55],steel);
         tube(m,[side*17.7,y*25.2,1.3],[side*14,y*34,1.3],.36,.36,titanium,6);
       }
-      for(let i=0;i<9;i++)box(m,[-26+i*6.5,y*24.1,2.2],[5.7,3.6,.7],i%3===0?'#6a7572':'#525f62');
+      box(m,[0,y*24.1,2.05],[60,4.1,.35],dark);
+      for(let i=0;i<9;i++){
+        const x=-26+i*6.5;
+        box(m,[x,y*24.1,2.28],[5.7,3.6,.7],i%3===0?'#6a7572':'#525f62');
+        if(i===0||i===8){
+          for(let j=-1;j<=1;j++)box(m,[x+j*1.3,y*24,2.78],[.72,1.63,.35],amber,.5);
+        }else for(let j=-1;j<=1;j++)box(m,[x,y*24+j*.78,2.72],[4.4,.36,.32],dark);
+      }
+      for(const side of [-1,1]){
+        const x=side*25.8;
+        box(m,[x,y*11,-.5],[6.5,17,2.1],charcoal);
+        for(const dx of [-1.75,0,1.75]){
+          tube(m,[x+dx,y*3,.64],[x+dx,y*21,.64],.51,.51,dx===0?'#ae744d':steel,8);
+        }
+        for(const h of [4,10,17])box(m,[x,y*h,.78],[6,.81,1.2],dark);
+      }
     }
     for(let z=-5;z>=7-depth;z-=7){
       sleeve(circle(16.7,z),circle(16.7,z-.95),'#72807d');

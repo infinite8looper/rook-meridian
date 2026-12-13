@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The visitors’ entrance
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ now uses harbor, watch831 checked 35 isolated starts. Try /review-starts.html?start=visitors (immediately press F3), ?start=glass (close the infirmary shutter) or ?start=departure (launch). Frames 351–356. The queue used to put Kade almost inside the player. At 829 prison-landing, headings were 89.93° and 90° with 54.00 m between ships. 830 verified early F3, automatic second berth and no page errors. Reworked the pressure frame, guide lamps and approach. The console also reports Kade’s gate progress. 222 targeted tests passed. An earlier run including game-campaign-walkthrough is still running in /private/tmp/rook-dec12-inward.tap.
+
+**Earned route.** 825 reached ward-departure and 828 crossed back to Meridian after 267 seconds. 832 began --carrier-return from dist/review/dec12-pale828/checkpoints/return-crossing.json. Continue --recovery-report followed by Chapter 12. Greyfin's last channel needs better camera work. Replay 828 outbound-sacrifice with --ward-outbound. The current opening is empty, the next 12 shots nearly identical. Preserve timing, real ships and the choice to return to flight.
+
 ## December 12 · Kade opens her transmitter
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -77,6 +77,10 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## The visitors’ entrance
+
+Fly from `prison-arrival.json` with `--prison-inbound`. At the end of Go To, both ships should point into the entrance, with Kade about 54 m ahead of Rook. Check the sockets around the pressure seal and the direction of the guidance lights. Run [visitors-lock.mjs](../scripts/play/visitors-lock.mjs) with `AMBER_PILOT` set to the resulting `prison-landing.json`. One F3 request while Kade is entering should queue Rook and admit the ship after Kade docks.
+
 ## Kade’s transmission
 
 Run [collector-scope.mjs](../scripts/play/collector-scope.mjs) with `AMBER_PILOT` set to a fresh `receiver-challenge.json` from Chapter 11. Watch the upper dish in the starboard target display during Kade’s call. It should hold, turn and settle. The range should stay visible and match the selected marker. After the call the normal instrument should have all its space back. Reload during the turn to verify that the same pose returns.

@@ -108,6 +108,7 @@ function pilotSightFix(e){
   return V.add(mouth,V.mul(V.sub(inside,mouth),t));
  }
  if(!s&&flight.auto===e.id&&flight.autoMode==='dock'&&hasFixedBerth(e))return berthFrame(e).mouth;
+ if(!s&&e.prisonWard&&p.mission?.expeditionState?.prisonArrival&&nearBerthEntry(e,flight.pos))return berthFrame(e).mouth;
  return contactFix(e);
 }
 // Authored encounters use the published sector coordinates for the port.
@@ -242,6 +243,14 @@ function renderBerth(port,r,t){
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(port.prisonWard&&V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0){
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   const light=mountToWorld([18.75*Math.cos(a),18.75*Math.sin(a),1.38],b.mouth,b.basis,b.scale);
+   const pulse=reserved?.8*Math.max(0,Math.cos(t*5-i*Math.PI/2))**4:0;
+   if(!cut||V.dot(V.sub(light,cut.origin),cut.axis)>=0)r.glow(light,activeColor,(1.28+pulse)*b.scale);
+  }
+ }
  if(isFerryBerth(port)&&b.key==='carrier-hangar'){
   if(dist(r.cam.eye,b.mouth)<480)
    r.mesh('night-ferry-stern',Landmarks.sternFittings,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
@@ -276,7 +285,8 @@ function renderBerth(port,r,t){
    if(port.recoveryFerry)local=[sign*16.05,14,-3.1-i*7.1];
    else if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(usesInsetShutter(port))local=V.mul(port.bellStation?[sign*.31,-.168,-.06-i*.126]:[sign*.32,-.12,-.07-i*.12],b.scale);
-   const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
+   // Higher lamp indices are deeper inside the tunnel.
+   const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?i:-i)/5;
    if(cut&&V.dot(V.sub(light,cut.origin),cut.axis)<0)continue;
    r.glow(light,activeColor,(usesInsetShutter(port)?.46:1)*((reserved?1.35:1)+1.4*Math.max(0,Math.cos(phase*Math.PI*2))**6));
   }
