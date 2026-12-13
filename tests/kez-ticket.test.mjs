@@ -45,6 +45,37 @@ for(const evidence of ['ticket','ladder'])test('the Bellwether choice waits for 
  }
 });
 
+for(const dest of ['crew','family','copy'])test('Quill handles the brake log without moving the original · '+dest,()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,havenStone:{evidence:'ticket',readStamp:true},
+  lastCar:{matched:true},mission:{source:'story',index:5,step:4,n:0,wagerRevision:4,system:'Dublin'}});
+  if('${dest}'!=='copy')Object.assign(p.lastCar,{sent:'${dest}',from:'Cobalt Crossing Station',system:'Leeds',reply:'Delivered.'});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  mountViewer=e=>{counter.view=e?notebookModel(e):null};viewerFrame=()=>{};
+  spawnLocal();enterFlight();dockAt(bellPort());
+  for(let i=0;i<6;i++)updateBellMeeting(15);
+  const original=JSON.stringify(p.lastCar),cue=()=>bellLines('mine')[p.mission.bellLine];
+  bellRoomAction('both');ticketAction('open');bellRoomAction('both')`);
+ assert.ok(run("cue()==='stop'&&!p.quillProof&&ui.innerHTML.includes('April has thirty days')"));
+ run("bellRoomAction('compare');ticketAction('close');bellRoomAction('receipt');bellRoomAction('next');startPilot('classic');updateBellMeeting(75)");
+ assert.ok(run("cue()==='stop'&&p.mission.brakeSide==='back'&&counter.view.key===lastCarLog.id&&Math.cos(counter.heading)<-.95"));
+ run("bellRoomAction('turn');startPilot('classic');updateBellMeeting(60)");
+ assert.ok(run("p.mission.brakeSide==='front'&&Math.cos(counter.heading)>.95&&!p.quillLog"));
+ run("bellRoomAction('ticket');ticketAction('close')");
+ assert.ok(run("!p.mission.brakeSide&&!p.mission.ticketSide&&!p.quillProof&&cue()==='stop'"));
+ run("ticketAction('open');bellRoomAction('compare');bellRoomAction('both')");
+ assert.ok(run("cue()==='receipt'&&p.quillProof==='receipt'&&!p.mission.ticketSide&&!p.mission.brakeSide"));
+ run("updateBellMeeting(20);startPilot('classic');updateBellMeeting(60)");
+ assert.ok(run("cue()==='thumbprint'&&counter.view.key===lastCarLog.id&&ui.innerHTML.includes('Return to Quill')"));
+ assert.equal(run('p.quillLog'),dest);
+ const words={crew:'one finger',family:'her thumb',copy:'sign his name'}[dest];
+ assert.ok(run('quillLogMemory()').includes(words));
+ run("bellRoomAction('turn');bellRoomAction('next')");
+ assert.ok(run("cue()==='ask'&&!p.mission.brakeSide"));
+ run("for(let i=0;i<4;i++)updateBellMeeting(20);save();startPilot('classic')");
+ assert.ok(run("p.quillAgreed&&JSON.stringify(p.lastCar)===original&&notebookNote({bellStation:true,oreChart:[1]}).includes(quillLogMemory())"));
+});
+
 function lastCarPilot(evidence){
  const run=game(true);
  run(`const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);

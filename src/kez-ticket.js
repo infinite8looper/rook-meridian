@@ -101,16 +101,18 @@ function kezTicketPaper(){
 }
 
 function kezTicketNote(){
- if(p.quillProof==='receipt')return 'Rowan held the lift receipt up to the lamp. His thumbnail went straight to 31 April. He folded the ticket along Kez’s crease before he gave it back.';
- if(p.lastCar?.matched)return 'The transfer stamp on the back matches the waybill Tobin found. Lift 04, 31 April. Kez got two more people down after the motor failed.';
+ if(p.quillProof==='receipt')return 'Rowan held the lift receipt up to the lamp. His thumbnail went straight to 31 April. April has thirty days. He folded the ticket along Kez’s crease before he gave it back.';
+ if(p.lastCar?.matched)return 'Lift 04, 31 April. April has thirty days. The same mistake is on the waybill Tobin found. Kez got two more people down after the motor failed.';
  if(p.havenStone?.readStamp)return 'The tailor wrote “left lining”. On the back, Haven’s lift clerk stamped 31 April. April has thirty days. I’d like to put this beside the original waybill.';
  return 'Kez gave me the tailor’s half. The buyer was to match the tear. There’s ink showing through from the other side.';
 }
-function ticketViewer(){
+function ticketViewer(mine=false){
  return modelViewerControls('Haven  ·  0617')+
   '<section class="hearth-dialogue"><span class="eyebrow">Rook’s notebook · Kez’s half-ticket</span>'+
   '<p id="ticket-note" aria-live="polite">'+esc(kezTicketNote())+'</p><div class="actions">'+
-  button('Turn the ticket over','ticket:turn','act primary')+button('Put the ticket away','ticket:close','act')+'</div></section>';
+  button('Turn the ticket over','ticket:turn','act primary')+
+  (mine&&p.lastCar?.matched?button('Compare the brake log','bell:compare','act'):'')+
+  button('Put the ticket away','ticket:close','act')+'</div></section>';
 }
 function mountKezTicket(){
  recordKezTicket();AudioDeck.stopVoice();
@@ -137,6 +139,7 @@ function ticketAction(action){
  const m=p.mission,inBook=page==='notebook'&&notebookChoice===JSON.stringify(['artifact',kezTicket.id]);
  const wick=page==='station'&&lastPortTab==='expedition'&&m?.wickVisit&&wickLines[m.quillLine]==='map';
  const mine=page==='station'&&lastPortTab==='bell'&&bellRoom()==='mine'&&bellLines('mine')[m.bellLine]==='stop';
+ if(mine&&m.brakeSide)return;
  if(action==='turn'){
   if(!(inBook||((mine||wick)&&m.ticketSide))||counter.view?.key!==kezTicket.id)return;
   const back=counter.view.turn?!counter.view.turn.back:Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;

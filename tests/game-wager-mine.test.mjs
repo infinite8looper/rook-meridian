@@ -654,6 +654,24 @@ test('the Bellwether weighhouse tracks a real ore skip with moving collision geo
  assert.ok(run("matches&&solid&&solid.distance<24&&!away&&p.mission.bellLine===4&&lastPortTab==='bell'"));
 });
 
+test('Bellwether leaves its central docking channel and a full hoist cycle clear of stationary hardware',()=>{
+ const run=game();
+ run(`const frame=Landmarks.bellOreWorks(),oreShell=Landmarks.bellOreShell(),mine={pos:[0,0,0],scale:1};
+ const obstruction=(start,axis,range)=>meshContact(frame,start,axis,range)||meshContact(oreShell,start,axis,range);
+ const eye=[.815,.455,1.19],blocked=[];
+ for(let j=0;j<200;j++){
+  const pose=bellHoistPose(mine,V.basis(),1,j/200*Math.PI*2/.21);
+  const wall=V.add(pose.skip,[0,-.056,0]),axis=V.unit(V.sub(wall,eye));
+  if(obstruction(eye,axis,dist(eye,wall)))blocked.push(j);
+ }
+ // Sample the clear 51.3 m by 25.2 m rectangle at 45 cm intervals.
+ for(let i=-57;i<=57;i++)for(let j=-28;j<=28;j++){
+  if(obstruction([i*.005,j*.005,2],[0,0,-1],1.41))blocked.push([i,j]);
+ }`);
+ assert.equal(run('JSON.stringify(blocked.slice(0,4))'),'[]');
+ assert.ok(run("oreShell!==Landmarks.researchLab(true)&&[frame,oreShell,Landmarks.bellOreSkip(),Landmarks.bellTrolley()].every(m=>m.p.every(Number.isFinite)&&m.p.length===m.n.length&&m.p.length===m.c.length)"));
+});
+
 test('a travelling ore skip pushes a stationary fitted hull and clears a ship beneath it',()=>{
  for(const height of [-.05,-.72]){
   const run=game();const result=run(`(()=>{

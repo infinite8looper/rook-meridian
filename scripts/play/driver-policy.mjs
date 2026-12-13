@@ -1721,11 +1721,16 @@ export async function dockedPolicy(ctx, s) {
   // apron before choosing the receipt. A loaded reverse may still be turning.
   if(s.mode==='station'&&(opt['wick-glass']||proof)&&s.p?.ticket){
     const t=s.p.ticket;
+    if(proof==='both'&&s.buttons.some(b=>b.action==='bell:turn')){
+      if(!t.side)return deskControl(ctx,s,'bell:next','Quill');
+      return deskControl(ctx,s,t.brake==='back'?'bell:turn':'bell:both','Quill');
+    }
     if(t.side){
       if(t.side==='back'&&!t.read)return;
+      if(t.side==='back'&&proof==='both')return deskControl(ctx,s,'bell:compare','Quill');
       return deskControl(ctx,s,t.side==='front'?'ticket:turn':'ticket:close','ticket');
     }
-    if(!st.checkedTicket&&(proof==='receipt'||s.p.dig?.reading)&&s.buttons.some(b=>b.action==='ticket:open'))
+    if(!st.checkedTicket&&(proof==='receipt'||proof==='both'||s.p.dig?.reading)&&s.buttons.some(b=>b.action==='ticket:open'))
       return deskControl(ctx,s,'ticket:open','ticket');
   }
   if(proof&&s.mode==='station'&&!s.p.quill.agreed){
@@ -1747,7 +1752,7 @@ export async function dockedPolicy(ctx, s) {
     }
     const note=s.journal;
     if(proof){
-      if(!note?.text.includes(proof==='receipt'?'lift receipt':'third line'))throw Error('Missing notebook memory');
+      if(!note?.text.includes(proof==='both'?'brake log':proof==='receipt'?'lift receipt':'third line'))throw Error('Missing notebook memory');
       await shot('bell-proof-'+proof,s);st.readProof=true;return;
     }
     if(exhibit){

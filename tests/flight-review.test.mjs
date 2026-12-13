@@ -110,3 +110,17 @@ test('Earlier and revised game captures have independent sliders with no stale f
   assert.doesNotMatch(read(),/bed.webp/);
   assert.equal(read().match(/type="range"/g).length,1);
 });
+
+test('comparison registers a cropped portrait camera before magnifying the reference',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'apron-view-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const frames=[{label:'Apron',file:path.join(dir,'live.png')}];
+  const camera={x:-1.05,y:-1.54,width:103.5,height:103.5,focusX:30,focusY:50};
+  const view={label:'Apron',title:'Crew',reference:path.join(dir,'crew.webp'),camera};
+  writeFlightReview(dir,frames,'Port',[view,{...view,camera:null}]);
+  const html=fs.readFileSync(path.join(dir,'review.html'),'utf8');
+  assert.ok(html.includes('left:-1.05%;top:-1.54%;width:103.5%;height:103.5%;object-position:30% 50%'));
+  assert.equal(html.match(/object-position:/g).length,1);
+  camera.focusX=NaN;
+  assert.throws(()=>writeFlightReview(dir,frames,'Port',view),/Invalid reference camera/);
+});

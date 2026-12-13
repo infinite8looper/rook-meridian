@@ -20,6 +20,18 @@ These comparisons use another live capture of the same experimental build. The g
 * [Coat at 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match). Follow the strap around the shoulder. The leather needs thickness, the hardware needs stronger contact shadows, and the broad highlight on the sleeve loses the smaller folds in the painting. Check the cuff again through the turn.
 * [Yard at 67](http://127.0.0.1:8942/review/dec13-door23/?frame=67&area=yard&split=51#match). The close match at the surveyed viewpoint depends partly on projected textures. Check the opening move for stretched edges, occlusion at the railing, light on wet ground and newly revealed surfaces. Watch the room camera for reactions to the line. Matching a fixed background alone cannot establish that these interactions work.
 
+### December 13 · What still moves across the divider
+
+I checked [frame 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match) at native size. This is the existing experimental take, with no new actor pass. Inspect a 564 × 770 crop starting at (470, 50) in the original and movie frame index 65. The movie has a padding row. Keep the top left fixed. These are approximate readings by eye in full-frame pixels, useful for diagnosing direction and scale.
+
+| Landmark | Painting | Game | Next check |
+| --- | --- | --- | --- |
+| Center of the nearer dark iris | (754, 257) | (782, 256) | Check head yaw and the listener’s location together. The nose has shifted right too. Moving the pupil alone would pull the gaze away from the other eye. |
+| Right edge of nose near the tip | (869, 298) | (885, 298) | Recheck both cheek silhouettes as she turns. The chin is close in height. Keep the door and window fixed. |
+| Back silhouette at y ≈ 650 | x ≈ 535 | x ≈ 575 | Recover the outer layer of jacket and the hanging strap before tightening the webbing. The missing width changes her posture. |
+
+Toggle B on the shoulder. A second rectangular buckle on the front of the painted harness at about (940, 675) is missing from that position in the game. The rendered strap disappears around the side. Track its lower anchor through the turn. The collar closes the gap under the jaw and the bright curls form repeated loops. The near eye loses the wet catchlight. Check all three under the same lamp before changing exposure. The mouth is at a different point in speech, so compare closure and timing with the audio separately.
+
 ### December 13 · Wet canvas and the forward strap
 
 [Play the proposed change](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) or [open the previous fit](http://127.0.0.1:8942/review/dec13-door18/?frame=66&area=jacket&split=51#match). These are private review links. Build `0e4281ad6f64ff31` supplied both new angles, the stills and the playable study. The release cast is unchanged.

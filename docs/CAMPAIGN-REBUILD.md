@@ -1342,6 +1342,22 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 For the alternate outcome use `--quill-proof print` from the same berth and change the output folder. Only pilots who kept the lift ticket at Hearth can show it here. Listen to Quill before presenting the evidence. Check that Rook’s notes give the selected route and the detail that caught Quill’s attention. The new memory appears after he agrees to come along. The matching save is `quill-agreed.json`.
 
+A pilot who kept the ticket and matched the waybill in The Last Car can show both papers. The original brake log stays where the pilot sent it. Rook has Tobin’s copy. Use the same pilot for all three choices.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/mine/checkpoints/mine-berth.json" --quill-proof both \
+  --checkpoint-every-step --max-minutes 4 --out "$REVIEW/both"
+AMBER_PILOT="$REVIEW/both/checkpoints/quill-choice.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/bell-papers.mjs --width 412 --height 886 --output "$REVIEW/papers"
+AMBER_PILOT="$REVIEW/mine/checkpoints/mine-clear.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/bell-apron.mjs --width 1440 --height 900 --output "$REVIEW/apron"
+```
+
+The touch example uses the lift crews’ reply. Repeat at 844 × 390. Reload `quill-log-front.json` and return to the ticket. Its stamp should still face you. Compare the date on the ledger and turn it to Kez’s writing. The button to show both papers commits the choice. Let the full recording play. Rook’s silent note waits for the reader before Quill speaks again. Check the other recipient separately. On the ladder route only the field print is available.
+
+Open `$REVIEW/apron/review.html#compare`. Repeat with the portrait dimensions and with `--canvas` in fresh folders. The first comparison registers the untouched painting to the live camera at the rail. Magnify the glove, wrench and crate edge. Check the dialogue, gradient and crop. This conversation still uses the painting. The second and third comparisons show the 3D lock and crane from other angles. Judge those by the light, wear, structural depth and material detail. From the weighhouse follow one complete trip out and back. Watch for supports hiding the skip, cables detaching and view changes inconsistent with the exterior. Preserve each live run and record any failed match by frame number.
+
 On the surveyed approach, Go To transfers from the survey fix to the pressure doors. On the outer approach it follows five unpowered frames before turning back at the light. The watch can also challenge a ship that skips the lane and comes within six kilometres of the mine. Let the line in progress finish when Pike interrupts the chatter. When she refuses to put Quill in a launch, Rook gets the initiative. If Rook holds fire, the formation must stay quiet through the examiner’s last word. If Rook hits a hostile ship first, the fight begins immediately. The cockpit shows this choice and the mine’s hull even during a call. Check both paths across a reload. Older saves already in combat continue fighting.
 
 Keep `mine-clear.json` for checking the returning watch before the player enters the lock. Check the watch’s actual losses and berth status in the notebook. Run a single browser without other builds or suites when measuring frame times.

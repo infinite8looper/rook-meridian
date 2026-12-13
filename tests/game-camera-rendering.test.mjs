@@ -216,10 +216,12 @@ test('Canvas draws the Bellwether receiving shaft lining through its portal and 
  // Look across the shaft at its floor and roof, then straight at the receiving wall.
  view(works,[0,.9,4],[0,0,.8]);seen.push(shows([.12,-.19*.985,.62],wall(0)));
  view(works,[0,-.9,4],[0,0,.8]);seen.push(shows([.12,.19*.985,.8],wall(2)));
- view(works,[0,0,4],[0,0,.8]);seen.push(shows([.12,.15,.485],end));
+ // Test the exposed strip above the new seven steel panels, then a panel face.
+ view(works,[0,0,4],[0,0,.8]);seen.push(shows([.12,.166,.485],end));
+ seen.push(shows([.09,.11,.515],[[.05,.085,.515],[.13,.085,.515],[.13,.139,.515],[.05,.139,.515]]));
  // The notebook turns this mesh without its rock: the sheath still closes it.
  view(works,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(works,[0,4,.8],[0,0,.8]);seen.push(shows([0,.19,.82],[mouth[2],mouth[3],endWall[3],endWall[2]]));`);
- assert.equal(run('seen.join()'),'true,true,true,true,true');
+ assert.equal(run('seen.join()'),'true,true,true,true,true,true');
 });
 test('Canvas draws the torn side plates of a Veil hull fragment from outside and from within',()=>{
  const run=game();run(canvasPlateProbe+`

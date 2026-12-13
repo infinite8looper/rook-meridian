@@ -3,18 +3,7 @@
 import assert from 'node:assert/strict';
 export default async function review(play){
  const read=play.evaluate;
- async function press(action){
-  const css='[data-action="'+action+'"]';
-  const el='document.querySelector('+JSON.stringify(css)+')';
-  await play.waitFor('!!'+el+'?.offsetWidth',4000);
-  await read(el+'.scrollIntoView({block:"nearest",behavior:"instant"});true');
-  await play.wait(110);
-  const [x,y,hit]=await read(`(()=>{const b=${el},r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-   return [x,y,b.contains(document.elementFromPoint(x,y))]})()`);
-  assert.ok(hit,'Obstructed '+action+' '+[x,y]);
-  if(process.env.TAP)await play.touch(x,y);else await play.click(x,y);
-  await play.wait(210);
- }
+ const press=paperControl(play);
  await play.loadSave(process.env.AMBER_PILOT);
  function fitted(){
   return read(`(()=>{
@@ -68,4 +57,20 @@ export default async function review(play){
   assert.ok(await read("!p.mission.wickVisit.compare&&p.mission.quillLine===5"));
  }
  await play.shot('after');play.assertNoErrors();
+}
+
+export function paperControl(play){
+ const read=play.evaluate;
+ return async function press(action){
+  const css='[data-action="'+action+'"]';
+  const el='document.querySelector('+JSON.stringify(css)+')';
+  await play.waitFor('!!'+el+'?.offsetWidth',4000);
+  await read(el+'.scrollIntoView({block:"nearest",behavior:"instant"});true');
+  await play.wait(110);
+  const [x,y,hit]=await read(`(()=>{const b=${el},r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+   return [x,y,b.contains(document.elementFromPoint(x,y))]})()`);
+  assert.ok(hit,'Obstructed '+action+' '+[x,y]);
+  if(process.env.TAP)await play.touch(x,y);else await play.click(x,y);
+  await play.wait(210);
+ }
 }

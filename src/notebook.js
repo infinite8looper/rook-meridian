@@ -405,7 +405,9 @@ function observationNote(e){
   const lane=e.oreApproach==='survey'?'Three broken coils on the inside route. The second one marks the bend.':'Five cold rings to the ore tip. Double back at the channel light.';
   const map='Denny drew this on a corner of the shift map. '+lane;
   if(!p.quillAgreed)return map+' A Directorate gunboat came through with its lights down.';
-  if(p.quillProof==='receipt')return map+' I handed Rowan the lift receipt. He ran a thumbnail under the date twice. When he gave it back, he folded it along the same crease.';
+  if(p.quillProof==='receipt')return map+(p.quillLog?
+   ' I handed Rowan the lift receipt and Tobin’s copy of the brake log. Both said 31 April. '+quillLogMemory():
+   ' I handed Rowan the lift receipt. He ran a thumbnail under the date twice. When he gave it back, he folded it along the same crease.');
   if(p.quillProof==='print')return map+' I got as far as the third line of Mara’s print. Rowan drew the correction in the dust on his sleeve before I could describe it.';
   return map;
  }

@@ -111,7 +111,7 @@ function resumeBellRecording(s){
 }
 function bellRoom(){const st=step();return st?.bellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.bellRoom:null}
 function bellLines(room){
- return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
+ return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print',...(p.quillLog?['thumbprint']:[]),'ask','safe','agree','sure']:
  ['hello','boast','shrug',...(p.mission.lostWatch?.includes(0)?['lostPike']:p.mission.lostWatch?.length===1?['lostWing']:[]),...(p.mission.lostWatch?.length>1?['losses']:[]),'anger','missing','silence','forgive','marks','ink','mine','knock','inquire','refuse','warn','leave','next'];
 }
 const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight berth'};
@@ -151,17 +151,33 @@ function renderBellWindow(){
 // the same reading time and may advance a line or stop to inspect the apron.
 const bellDeckSeconds={greet:6.80,question:7.04,answer:5.04,challenge:10.88,stayed:7.68,
  stop:6.48,receipt:6.72,print:7.04,ask:6.80,safe:5.76,agree:12.40,sure:7.20};
+// A pilot can share Tobin's copy without taking the original back from
+// the family or the lift crews. Keep who held it at the time of this visit.
+function quillLogMemory(){
+ if(p.quillLog==='crew')return 'I told Rowan the crews had cleared Kez’s name. He read the last line again. Then he tried to open his own hand, one finger at a time.';
+ if(p.quillLog==='family')return 'I told him how Kez’s sister fitted her thumb to the print. Rowan held the copy out to the light. For a moment he did the same.';
+ return 'Rowan asked if the hand on the brake was the one Kez wrote with. I hadn’t thought about how long it must have taken him to sign his name.';
+}
+function bellBrakeViewer(review){
+ const note=review?quillLogMemory():'Lift 04 is marked 31 April on both papers. April ends on the 30th. Kez wrote on the other side after the last trip.';
+ return modelViewerControls('Haven  ·  Lift 04')+
+  '<section class="hearth-dialogue"><span class="eyebrow">Rook’s notebook · Tobin’s copy</span>'+
+  '<p>'+esc(note)+'</p><div class="actions">'+button('Turn the log over','bell:turn','act')+
+  (review?button('Return to Quill','bell:next','act primary'):
+   button('Back to the ticket','bell:ticket','act')+button('Show Quill both papers','bell:both','act primary'))+'</div></section>';
+}
 function updateBellMeeting(dt){
  if(lastPortTab!=='bell'||bellRoom()!=='mine')return;
  const key=bellLines('mine')[p.mission.bellLine||0];
- if(key==='stop'){if(p.mission.ticketSide)viewerFrame(dt);return}
+ if(key==='stop'||key==='thumbprint'){if(p.mission.ticketSide||key==='thumbprint')viewerFrame(dt);return}
  if(key==='receipt')viewerFrame(dt);
  flight.bellLineAge+=dt;
  if(flight.bellLineAge>=bellDeckSeconds[key]+.55&&!AudioDeck.isSpeaking())bellRoomAction('next');
 }
 function showBellRoom(reframe=false){
  const room=bellRoom();if(!room)return;
- const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],[actor,line]=bellTalk[key];
+ const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],review=key==='thumbprint';
+ const [actor,line]=review?['Rowan Quill','']:bellTalk[key];
  mode='station';page='station';lastPortTab='bell';
  const atDoor=['knock','inquire','refuse','warn'].includes(key),art=room==='mine'?'bellwether-mine':atDoor?'tobin-inquiry':'quill-reunion';
  setStoryBackdrop(art);
@@ -176,15 +192,20 @@ function showBellRoom(reframe=false){
  const act=(label,k,primary=false)=>button(label,'bell:'+k,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
  const ticket=key==='stop'&&carriesKezTicket()&&m.ticketSide;
+ const brake=review||ticket&&p.lastCar?.matched&&m.brakeSide;
  const proof=key==='receipt'&&carriesKezTicket();
- if(!ticket&&!proof)releaseDocket();
+ if(!ticket&&!proof&&!brake)releaseDocket();
  if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting'+(ticket||proof?' golden-inspection':'');
+ ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (proof?modelViewerControls('Haven  ·  Lift 04'):'')+
-  (ticket?ticketViewer():'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>');
- if(ticket)mountKezTicket();
+  (brake?bellBrakeViewer(review):ticket?ticketViewer(true):'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+
+   (proof?'<small>Lift 04 · Stamped 31 April. April has thirty days.</small>':'')+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>');
+ if(brake){
+  AudioDeck.stopVoice();
+  frameFieldObject(lastCarLog,m.brakeSide==='back'?Math.PI+.08:.08,1);
+ }else if(ticket)mountKezTicket();
  else{
   if(proof)frameFieldObject(kezTicket,Math.PI+.08,1);
   if(!reframe)AudioDeck.speak(line,actor);
@@ -194,12 +215,26 @@ function showBellRoom(reframe=false){
 function bellRoomAction(action){
  const room=bellRoom();if(!room||lastPortTab!=='bell')return;
  const m=p.mission,i=m.bellLine||0,lines=bellLines(room);
+ const review=lines[i]==='thumbprint',comparing=lines[i]==='stop'&&m.ticketSide&&carriesKezTicket()&&p.lastCar?.matched;
+ if((review||comparing&&m.brakeSide)&&action==='turn'){
+  if(counter.view?.key!==lastCarLog.id||counter.view.turn)return;
+  const back=Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
+  turnFieldObject(back,'Haven  ·  Lift 04','bell:turn','Turn the log over');
+  m.brakeSide=back?'back':'front';save();return;
+ }
  if(lines[i]==='stop'){
+  if(comparing&&action==='compare'&&!m.brakeSide){m.brakeSide='back';showBellRoom(true);return}
+  if(comparing&&action==='ticket'&&m.brakeSide){delete m.brakeSide;showBellRoom(true);return}
+  if(comparing&&action==='both'&&m.brakeSide){
+   p.quillLog=p.lastCar.reply?p.lastCar.sent:'copy';
+   delete m.ticketSide;delete m.brakeSide;action='receipt';
+  }
   if(m.ticketSide&&carriesKezTicket())return;
   if(action!=='print'&&!(action==='receipt'&&carriesKezTicket()))return;
   p.quillProof=action;
   if(action==='receipt')recordKezTicket();
  }else if(action!=='next')return;
+ if(review)delete m.brakeSide;
  if(i<lines.length-1){m.bellLine=i+1;showBellRoom();return}
  delete m.bellLine;AudioDeck.stopVoice();
  if(room==='mine'){p.quillAgreed=true;log('Bellwether · Quill is bringing his instruments and the mine crew’s escort to Greyhaven.')}
@@ -218,7 +253,7 @@ function bellHoistPose(port,rot,side,time=worldClock){
  return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale)};
 }
 function visitBellHardware(port,r,rot,includeHoists=true){
- r.mesh('bell-ore-shell',()=>Landmarks.researchLab(true),port.pos,port.scale,rot,3);
+ r.mesh('bell-ore-shell',Landmarks.bellOreShell,port.pos,port.scale,rot,3);
  r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot);
  if(!includeHoists)return;
  for(const side of [-1,1]){
@@ -236,6 +271,19 @@ function bellApronLights(port,r,rot,t){
   const pulse=movement ? 0.65 + 0.35*Math.cos(t*5+side*.8) : 0.32;
   const at=mountToWorld([side*.55,.15,1.74],port.pos,rot,port.scale);
   r.glow(at,color,port.scale*.045*pulse);
+  const hoist=bellHoistPose(port,rot,side);
+  for(const end of [-1,1]){
+   const lamp=mountToWorld([end*.073,-.044,0],hoist.trolley,rot,port.scale);
+   r.glow(lamp,'#ff9c38',port.scale*(.024+.028*Math.max(0,Math.sin(5*t+side))**6));
+  }
+  for(let k=0;k<5;k++){
+   const lamp=mountToWorld([side*.306,.132,1.1-.126*k],port.pos,rot,port.scale);
+   r.glow(lamp,[.20,.091,.029],port.scale*.122);
+  }
+  for(const offset of [.5,1.5,2.5]){
+   const lamp=mountToWorld([side*.09*offset,.19,1.204],port.pos,rot,port.scale);
+   r.glow(lamp,[.43,.16,.037],port.scale*.115);
+  }
  }
 }
 function bellHoistContact(port,from,to,dt,pilotBound){

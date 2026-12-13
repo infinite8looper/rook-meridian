@@ -1066,6 +1066,23 @@ test('an unavailable named patrol lists the new roster and never signs a differe
  assert.deepEqual(actions,[]);
 });
 
+test('the Bellwether pilot reads both sides of the brake log before sharing it',async()=>{
+ const {ctx,actions}=controls('quill-proof');
+ ctx.opt['quill-proof']='both';ctx.ledger={event(){}};
+ const ticket={side:'back',read:true};
+ const s={mode:'station',page:'station',dom:{text:'Inspection',tab:'bell'},p:{ticket,quill:{}},m:{step:4}};
+ async function view(...buttons){
+  s.buttons=buttons.map(action=>({action,hit:true,label:action}));
+  ctx.state.pageSince=0;ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+ }
+ for(let pass=0;pass<2;pass++)await view('bell:compare','ticket:close');
+ ticket.brake='back';await view('bell:turn','bell:both');
+ ticket.brake='front';await view('bell:turn','bell:both');
+ delete ticket.side;delete ticket.brake;await view('bell:turn','bell:next');
+ assert.deepEqual(actions,['bell:compare','bell:turn','bell:both','bell:next']);
+});
+
 test('the half-ticket inspection waits for ink, then returns to the chosen proof',async()=>{
  for(const route of ['wick-glass','quill-proof']){
   const {ctx,actions}=controls(route);
