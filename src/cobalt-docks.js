@@ -102,7 +102,10 @@ function visitCobaltDocks(port,r){
  }
  const c=cobaltDockFrame(port,2,null),root=V.sub(c.mount,V.mul(c.axis,40));
  r.mesh('Cobalt mooring boom',()=>Landmarks.freightCoupler(10),root,4,c.basis,17);
- visitFreightJaws(r,'Cobalt medium jaw',c.mount,c.basis,3.8,cobaltJawClosure(port));
+ const closure=cobaltJawClosure(port),locked=closure>.92;
+ r.mesh('Cobalt pressure face',()=>Landmarks.freightFace(),c.mount,1,c.basis,23,'#ffffff','art/material-hull.webp');
+ r.mesh('Cobalt indicator '+locked,()=>Landmarks.freightFace(locked),c.mount,1,c.basis,17);
+ visitFreightJaws(r,'Cobalt medium jaw',c.mount,c.basis,3.8,closure);
 }
 function cobaltMoorCamera(port){
  const b=cobaltDockFrame(port,cobaltBaySlot(flight,port));

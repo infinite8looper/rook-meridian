@@ -29,11 +29,27 @@ REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs 
 
 ## Sable Anchor at ignition
 
+Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
+
+For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in a fresh output directory. This runs the same checks and records the real browser compositor, including the DOM, WebGL scene, glass and inner projector. The driver uses compositor timestamps to preserve elapsed time and requires FFmpeg with libx264 on PATH. It writes `launch.mp4` on success and discards temporary frames. Use the current driver beside the build. For example, from the project root with `AMBER_PILOT` exported, run
+
+```sh
+take=$(mktemp -d)
+node scripts/build.mjs --output "$take/game"
+mkdir -p "$take/game/scripts"
+cp scripts/play-driver.mjs "$take/game/scripts/"
+node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output "$take/review"
+```
+
+The default recording stays in the forward seat. Set `LOOK_BACK=1` for a second take that presses V after release. Observe the amber lights between the freight jaws as the ship returns. They turn green at lock. Watch the last two seconds at quarter speed and confirm the controls stay sharp until the concourse appears. A previous camera blend passed through the asteroid after the midpoint screenshot. The latch check now samples the final stroke too.
+
+Keep pilot exports and private review takes local. For publication regenerate registered media with the preview workflow.
+
+Run [lens-decks.mjs](../scripts/play/lens-decks.mjs) with the same Sable export to inspect the occupied terraces at Sable and Ivory Anchor. After a real launch, the script stages a rear view off each terrace and lets the flight clock run. Compare A-west to A-shift. One or more ground-floor rooms should change occupancy independently. Look across both tiers of blue glass and the panes beneath. Neither the service pipes nor a connecting walkway should cross the windows.
+
 The Veil should remain visible even from the clear berth. Check that the sky keeps its blue filaments as radiation begins. The scripted run samples transmission through release, then returns to the same collar. Repeat with `--canvas` for the fallback renderer.
 
 For the two small craft berths, keep the same export and use [sable-gallery.mjs](../scripts/play/sable-gallery.mjs) once with `SABLE_SLOT=0` and once with `SABLE_SLOT=1`. This stages a Waylark and its berth. Launch, the shutter motion, travel and the look back use game controls and the flight clock. Look for an open path between guide lights and a lined opening under the freight collar. Keep these staged inspections separate from campaign evidence.
-
-Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
 
 Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
 

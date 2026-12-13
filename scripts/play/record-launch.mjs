@@ -1,0 +1,37 @@
+// Silent local review. Capture the composited browser page, including HTML
+// labels and the separately composited projector. Never reuse an old take.
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,rmSync,renameSync} from 'node:fs';
+import {join} from 'node:path';
+import launch from './sable-launch.mjs';
+
+export default async function recordLaunch(play){
+ const dir=mkdtempSync(join(play.output,'take-')),times=[];
+ let last=-Infinity;
+ try{
+  await launch({...play,async loadSave(file){
+   await play.loadSave(file);
+   await play.screencast((data,seconds)=>{
+    if(!Number.isFinite(seconds))throw Error('Missing compositor timestamp');
+    // Preserve the wall clock if the GPU drops a frame during takeoff.
+    if(seconds-last<.026)return;
+    last=seconds;
+    writeFileSync(join(dir,times.length+'.jpg'),data);
+    times.push(seconds);
+   });
+   await play.wait(650);
+  }},{lookBack:process.env.LOOK_BACK==='1'});
+  await play.screencast(null);
+  const duration=times.at(-1)-times[0];
+  if(!(duration>10&&times.length/duration>12))throw Error('Insufficient live frames for a review take');
+  const rows=times.map((t,i)=>'file '+i+'.jpg\noption framerate 1000\nduration '+((times[i+1]??t+.04)-t).toFixed(6));
+  writeFileSync(join(dir,'flight.txt'),'ffconcat version 1.0\n'+rows.join('\n')+'\n');
+  execFileSync('ffmpeg',['-v','error','-f','concat','-safe','0','-i','flight.txt','-an',
+   '-vf','fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p',
+   '-crf','16','-preset','veryfast','-movflags','+faststart','launch.mp4'],{cwd:dir});
+  renameSync(join(dir,'launch.mp4'),join(play.output,'launch.mp4'));
+  play.note(times.length+' live frames over '+duration.toFixed(2)+' seconds');
+ }finally{
+  try{await play.screencast(null)}finally{rmSync(dir,{recursive:true,force:true})}
+ }
+}

@@ -123,6 +123,27 @@ test('the Sable Anchor apron looks out past the rock and launch stays in the pil
  assert.ok(run('flight.miningCells?.size>0&&projectorIgnition()===null'));
 });
 
+test('a returning pilot sees the freight latch from the seat and the radiation warning clears inside the shelter',()=>{
+ const run=enter();
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');
+ const base=port('Padua Base');flight.view='cockpit';place(base,2);
+ const end=flight.sequence.berthRoute.duration;
+ function indicator(){
+  let light;
+  visitCobaltDocks(base,{mesh:(name,make)=>{if(name.startsWith('Cobalt indicator '))light=make()}});
+  return light;
+ }
+ let camera,cinematic;renderWorld=(cam,shot)=>{camera=cam;cinematic=shot};
+ overlayFlight=()=>{};updateHUD=()=>{};environment.radiation=.6;`);
+ for(const offset of [-1.4,-.4,.2,.85]){
+  run('approachFrame(end+('+offset+')-flight.sequence.t)');
+  assert.ok(run(`!cinematic&&Number(ui.style.opacity||1)===1&&Number(overlay.style.opacity||1)===1&&
+   V.dot(camera.basis[2],flight.direction[2])>.999&&dist(camera.eye,flight.pos)<12`),'latch offset '+offset);
+  assert.ok(run('indicator()===Landmarks.freightFace('+(offset>.8)+')'));
+ }
+ assert.ok(run('environment.radiation<.01'));
+});
+
 test('each fighter liner follows the excavation with a clear 40 by 26 metre passage',()=>{
  const run=enter();
  for(const type of ['A','B'])for(const i of [0,1]){
@@ -138,6 +159,33 @@ test('each fighter liner follows the excavation with a clear 40 by 26 metre pass
    return true;
   })()`);
   assert.ok(fits,type+' bay '+i);
+ }
+});
+
+test('the two inhabited faces follow their own stone and keep independent room lights off the approach axis',()=>{
+ const run=enter();
+ for(const type of ['A','B']){
+  const rows=JSON.parse(run(`JSON.stringify((()=>{
+   const type='${type}',stone=Landmarks.lensFragment(type),quarter=Landmarks.lensQuarter(type);
+   const seat=lensDockSeat(2),patterns=new Set();
+   for(let t=0;t<180;t++)patterns.add(quarter.rooms.map(r=>Number(lensRoomLit(r,t))).join(''));
+   const ok=quarter.rooms.every(({light},i)=>{
+    const d=stone.decks[i],v=V.sub(light.p.slice(0,3),seat.local);
+    // A sightline through either lit pane must first touch the glazing.
+    // Catch pipes and walkways crossing windows on a steep setback.
+    for(const u of [-3.8,3.8]){
+     const from=mountToWorld([d.x+u,d.y-d.height/2+1.9,d.z+16],seat.local,seat.basis,1);
+     const hit=meshContact(quarter,from,V.mul(seat.basis[2],-1),17);
+     if(!hit||Math.abs(hit.distance-14.57)>1e-5)return false;
+    }
+    return light.p.length===36&&Math.abs(V.dot(v,seat.basis[0]))>32&&
+     Math.abs(V.dot(v,seat.basis[2])-d.z-1.46)<1e-6&&d.z>=d.base+9-.001;
+   });
+   return [ok,quarter.rooms.length,patterns.size,stone.c.every(n=>n>=0&&Number.isFinite(n))];
+  })())`));
+  assert.ok(rows[0]&&rows[3]);
+  assert.equal(rows[1],type==='A'?11:6);
+  assert.ok(rows[2]>10);
  }
 });
 

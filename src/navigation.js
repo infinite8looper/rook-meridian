@@ -646,8 +646,10 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   // Stream the same nearby geometry and instrument readings as free flight.
   // The protected departure still defers damage and mission events.
   if(liveMining.length)updateMiningCells();
-  environment=environmentAt(flight.pos);
  }
+ // A return through the shelter must clear the radiation warning as well.
+ // Sample the instruments without applying another damage tick.
+ environment=environmentAt(flight.pos);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
@@ -657,7 +659,9 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/.45)));
  }
  let transfer=0;
- if(s.mooring&&s.kind==='dock'){
+ // The exterior transfer camera can sit inside the rock at a recessed
+ // freight socket. Stay at the controls through the final latch stroke.
+ if(s.mooring&&s.kind==='dock'&&f.view!=='cockpit'&&!s.port.lensDocks){
   transfer=smoothStep(clamp((s.t-s.berthRoute.duration+1.8)/1.8,0,1));
   camera=blendCamera(camera,s.port.newgatePrison?newgateMoorCamera(s.port):isFragmentDock(s.port)?cobaltMoorCamera(s.port):walkerTransferCamera(s.port),transfer);
   overlay.style.opacity=ui.style.opacity=String(1-transfer);

@@ -467,6 +467,61 @@
     tube(m,[0,0,length],[0,0,length+.04],.73,.73,dark,16);
     return m;
   }
+  // A pilot on a medium socket stops just over three metres from the
+  // sealing face. Work in metres here, independently of the boom scale.
+  function freightFace(latched){
+    const m=mesh(),point=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];
+    const graphite='#141c23',bronze='#aa713b',rim='#758085',rubber='#101318';
+    const arc=(a,b,r,z,R,Z,c,e=0)=>quad(m,point(r,a,z),point(R,a,Z),point(R,b,Z),point(r,b,z),c,e);
+    if(latched!=null){
+      // The indicators share the real latch travel, including when
+      // another ship is using the berth. The gaps lie under the jaws.
+      for(let i=0;i<8;i++){
+        const a=TAU*(i+.5)/8;
+        for(let j=-2;j<=2;j++){
+          const angle=a+j*.07;
+          arc(angle-.028,angle+.028,1.91,.255,2.04,.255,latched?'#5be5af':'#ffab41',1.35);
+        }
+      }
+      return m;
+    }
+    // A two-metre tile on the close face instead of the boom's 15 m plate.
+    m.materialScale=7.5;
+    tube(m,[0,0,.10],[0,0,.181],3.05,2.97,graphite,64);
+    tube(m,[0,0,.18],[0,0,.228],.89,.86,rubber,64);
+    for(let i=0;i<64;i++){
+      const a=i*TAU/64,b=(i+1)*TAU/64;
+      arc(a,b,.89,.19,.97,.244,rim);
+      arc(a,b,.97,.244,1.1,.244,bronze);
+      arc(a,b,1.1,.244,1.16,.187,steel);
+      arc(a,b,1.16,.187,1.73,.211,i%8===0?graphite:'#424b53');
+      arc(a,b,1.73,.211,1.8,.25,rim);
+      arc(a,b,1.8,.25,2.15,.25,rubber);
+      arc(a,b,2.15,.25,2.22,.214,bronze);
+      arc(a,b,2.22,.214,2.78,.214,i%8===0?graphite:'#515b63');
+      arc(a,b,2.78,.214,2.84,.246,steel);
+      arc(a,b,2.84,.246,2.9,.246,graphite);
+      arc(a,b,2.9,.246,2.96,.19,rim);
+      if(i%2===0){
+        const t=(a+b)/2;
+        tube(m,point(2.54,t,.209),point(2.54,t,.257),.119,.108,graphite,12);
+        tube(m,point(2.54,t,.251),point(2.54,t,.293),.077,.065,rim,6);
+      }
+    }
+    for(let i=0;i<8;i++){
+      const a=(i+.5)*TAU/8;
+      for(let j=-2;j<=2;j++){
+        const t=a+.068*j;
+        arc(t-.019,t+.019,1.28,.219,1.6,.219,rubber);
+      }
+      // Index chevrons face the seal.
+      for(const d of [-1,1]){
+        const t=a+d*.127;
+        quad(m,point(1.22,a,.225),point(1.31,a,.225),point(1.54,t,.225),point(1.45,t,.225),amber,0,[0,0,0]);
+      }
+    }
+    return m;
+  }
   // The stern pump feeds a fixed lower hose and the guide cassette for an
   // upper carriage. Origins are the centre of the lower and upper seals.
   function oreManifold(lowPump){
@@ -9112,6 +9167,7 @@
     lanternGaugeFeeler:()=>{if(!cache.lanternGaugeFeeler){const m=mesh();tube(m,[0,0,0],[0,1,0],.0038,.0025,steel,10);cache.lanternGaugeFeeler=m}return cache.lanternGaugeFeeler},
     lanternGauge:()=>{if(!cache.lanternGauge){const m=mesh();tube(m,[0,-.007,0],[0,.047,0],.0024,.0011,'#8c3934',7);tube(m,[0,0,-.001],[0,0,.004],.005,.004,steel,16);cache.lanternGauge=m}return cache.lanternGauge},
     lanternLamp:(state='home')=>{const k='crew lamp '+state;if(!cache[k]){const m=mesh(),tone=state==='home'?'#a8d6ab':state==='missing'?'#eba55f':'#45474a';tube(m,[0,0,0],[0,0,.007],.024,.022,tone,20,state==='off'?0:.55);tube(m,[0,0,.007],[0,0,.012],.022,.012,tone,20,state==='off'?0:.72);cache[k]=m}return cache[k]},
+    freightFace:state=>cache['pressure face '+state]??=freightFace(state),
     tidalFoundation:(width,heights)=>buildTidalFoundation(width,heights,{mesh,tri}),
     tidalGun:(type,part,spec)=>cache['tidal gun '+(spec?.meshId||type)+part]??=buildTidalGun(type,part,{mesh,tube,box,quad,cap},spec),
     winterGasHull:fine=>cache['Winter Lotus pressure works '+fine]??=buildWinterGasHull(fine,{mesh,box,tube,join,cap}),
