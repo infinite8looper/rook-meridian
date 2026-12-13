@@ -674,7 +674,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    }
   }
  }
- drawFlightInstruments(w,h,g,occupiedLabels);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
+ drawFlightInstruments(w,h,g,occupiedLabels);g.save();
+ // The last second of mist is outside the windshield. Once the helm
+ // releases, the pilot needs a full-strength sight on the receiving side.
+ g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):1;
  drawBridgeAir(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);

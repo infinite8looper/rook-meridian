@@ -563,7 +563,7 @@ function holdBell(e){
  }
  if((['gate','hole'].includes(e.kind)&&!bellCrossing(e))||e.kind==='station'||e.kind==='planet'){flight.auto=null;flight.cruise=false;flight.throttle=0;notify(bellOrders()[0]);return true}return false;
 }
-function finishBellLeg(){
+function finishBellLeg(arriving){
  const m=p.mission,q=bellShip('quill');if(q)m.quillHull=Math.max(1,q.health);
  if(bellLeg()==='convoy'){
   if(m.bellFlight?.windowEntry||p.bellSurvey&&p.greyhavenSurvey&&p.oreApproach==='outer')m.bellCalls=[];
@@ -575,7 +575,7 @@ function finishBellLeg(){
   e.mission=false;e.pastBell=true;delete e.bellRole;const port=bellLeg()==='station'?bellPort():bellLeg()==='inbound'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}
  }
- progressStage();save();
+ progressStage(arriving);save();
 }
 function bellOpponent(e){
  const nearestAt=(a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos);

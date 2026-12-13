@@ -609,7 +609,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  const depart=()=>{if(port){stationTransition('launch',port,()=>finishLaunch(true))}else{enterFlight();buildStage(true);save()}};
  if(source==='story')playScene(d.scenes,d,depart);else depart();
 }
-function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.terminalClosing||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;
+function progressStage(arriving){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.terminalClosing||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;
  if(st.prison&&st.count===8&&m.intercept&&m.n===2){
   const craft=world.find(e=>e.rescue&&!e.dead);if(craft)callCinderReserve(st,craft);
  }
@@ -655,7 +655,12 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   spawnLocal();showEvacuationRoom();return;
  }
- if(m.step<d.steps.length){flight.auto=null;buildStage(!m.landingBrief&&!st.briefing&&!['hunt','bounty'].includes(st.kind));save();return}
+ if(m.step<d.steps.length){
+  // A crossing advances the mission in the old system. The receiving
+  // side gives the local orders once its contacts have been restored.
+  const entering=arriving&&arriving===(step().system||d.system||m.system);
+  flight.auto=null;buildStage(!entering&&!m.landingBrief&&!st.briefing&&!['hunt','bounty'].includes(st.kind));save();return;
+ }
  if(d.terminal&&d.terminalType){beginTerminalClosing(m);return}
  settleMission(m,st,d);
 }

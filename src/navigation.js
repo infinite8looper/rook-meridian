@@ -112,7 +112,9 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
   }
  }
  if(hole)holdHoleTerminal(e,flight.pos);
+ const previousCall=radio;
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
+ if(!lane&&radio&&radio!==previousCall)radio.portalClearance=e.id;
  if(!transit.passagePhase)sound('jump',{transit:lane?'lane':hole?'hole':'gate'});
  notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
@@ -306,6 +308,11 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.passagePhase)
  return true}
 function finishPortalTransit(t){
   transit=null;flight.boost=false;const previous=p.system;
+  // A short jump can finish while the entry clearance is still displayed.
+  // Leave any later or higher-priority transmission alone.
+  if(radio?.portalClearance!=null&&radio.portalClearance===t.e.id){
+   radio=null;AudioDeck.stopVoice();
+  }
   if(t.e.destination==='Leeds'&&(p.slot==='free'||outlawStage()==='raid'&&p.mission.outlaw?.raid&&outlawCrossing(t.e))){
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
@@ -321,7 +328,11 @@ function finishPortalTransit(t){
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
-  if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
+  const destination=t.e.destination;
+  if(bellCrossing(t.e))finishBellLeg(destination);
+  else if(expeditionCrossing(t.e))finishExpeditionLeg(destination);
+  else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage(destination);
+  arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);

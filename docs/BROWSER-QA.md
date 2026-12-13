@@ -77,6 +77,10 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## Forge Vale gate release
+
+With `AMBER_PILOT` set to the Chapter 10 inspector’s `kettle-clear.json`, run [forge-arrival.mjs](../scripts/play/forge-arrival.mjs). The pilot uses F3 to cross. Check that the first frame under manual control carries Marta’s green sight in the remaining mist. The old clearance and the instruction to travel to Forge Vale should both be gone. Marta calls in and the next target becomes the first lane toward Juniper Rest.
+
 ## Interrupted lane in Red Mesa
 
 On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.

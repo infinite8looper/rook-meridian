@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · Marta across the gate
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**The current build** is receiving at http://127.0.0.1:8942/review/ on /private/tmp/rook-dec12-tank-replot-site. The 26 disposable starts and Sable ignition links in the previous entries still apply. Local frames 319–326 cover the inspection through the terrace. 773 showed a stale instruction to travel to the system just entered. 775 revealed the old gate clearance underneath. 779 cleared both. Watch781 flew from 773/checkpoints/kettle-clear.json and counted 517 bright green pixels around Marta at 106 ms into the receiving mist. The first lane and her call followed. 346 targeted tests passed. Preserve live speech with higher priority, including calls that preempt a gate clearance.
+
+**The press hall.** Pale774 flew both lanes, waited for Marta and reached the Juniper terrace at 108 s. 776 discussed consent with Otto. 780 defeated ten ships and reached Amber Rest at 156 s. A long stationary hold was real traffic. Frames 026 and 027 show the queue dropping from five to two on a small side instrument. Make that clearer at the helm. 782 continues --print-room from dist/review/dec12-pale780/checkpoints/print-works.json. Verify the manifest against the flight, then --forge-lights from yard-plans. Emil’s slate is still a candidate for a hand-lettered prop. Keep the original text accessible and silent.
+
 ## December 12 · A waypoint below the glass
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

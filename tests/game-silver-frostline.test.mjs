@@ -473,6 +473,36 @@ test('the outbound gate inspection holds the convoy until Marta answers the uppe
  assert.ok(run("challenge&&remembered&&lost&&mode==='flight'&&expeditionShip('marta')&&!expeditionState().eisenmarkInspection.challenged"));
 });
 
+test('crossing with Marta leaves the radio clear for the receiving lane instructions',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
+ spawnLocal();enterFlight();kesselPhase('open');radio=null;
+ const lines=[],transmit=say;say=(line,...rest)=>{lines.push(line);transmit(line,...rest)};
+ const gate=kesselPortal();flight.pos=V.add(gate.pos,[0,0,-150]);transitStart(gate);
+ const clearance=radio?.portalClearance===gate.id;
+ finishPortalTransit(transit)`);
+ assert.ok(run("clearance&&!radio?.portalClearance"));
+ assert.ok(run("p.system==='Frankfurt'&&expeditionLeg()==='kesselWater'&&expeditionShip('marta')"));
+ assert.doesNotMatch(run("lines.join(' ')"),/Assignment route set/);
+ run('updateKesselFlight(2.1)');
+ assert.ok(run("kesselLane().gridIndex===0&&radio.speaker==='Marta Seifert'"));
+});
+
+test('the gate never clears a crew transmission that supersedes or prevents its entry call',()=>{
+ for(const before of [true,false]){
+  const run=game(true);
+  run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';p.port=null;
+  p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
+  spawnLocal();enterFlight();kesselPhase('open');radio=null;
+  const gate=kesselPortal();flight.pos=V.add(gate.pos,[0,0,-150]);
+  const call=()=>say('Stay with me.','Marta Seifert',2);
+  if(${before})call();transitStart(gate);if(!${before})call();
+  const incoming=radio;finishPortalTransit(transit)`);
+  assert.ok(run("radio===incoming&&radio.speaker==='Marta Seifert'&&!radio.portalClearance"));
+ }
+});
+
 test('Forge Vale water convoy uses both surveyed freight lines, the final free flight and Marta’s landing call',()=>{
  const run=game();run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
  p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(s=>s.expedition==='kesselWater'),n:0,system:p.system};

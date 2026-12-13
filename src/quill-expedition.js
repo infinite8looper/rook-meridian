@@ -726,7 +726,7 @@ function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
-function finishExpeditionLeg(){
+function finishExpeditionLeg(arriving){
  fileFerryWatch(p.mission?.expeditionState);
  const departure=p.mission?.expeditionState?.vigilDeparture;
  if(departure)for(const key of departure.calls){
@@ -779,7 +779,7 @@ function finishExpeditionLeg(){
   const port=step().expedition==='ice'?laneRoutePort('Wick Sound Survey Station'):step().expedition==='field'?laneRoutePort('Sprague'):step().expedition==='homeward'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}
  }
- progressStage();
+ progressStage(arriving);
 }
 function expeditionCrossing(e){
  const leg=expeditionLeg();if(!leg||!e||p.mission.system!==p.system)return false;
