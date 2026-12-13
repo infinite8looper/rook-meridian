@@ -279,7 +279,17 @@ function buildRecoveryFerryBay({mesh,box,tube}){
    box(m,[s*16.28,0,z],[.66,37.5,.82],rib);
    box(m,[s*16.05,14,z],[.77,2.9,1.4],j%3?'#9ab8af':'#c7a36c',.55);
    box(m,[0,s*18.55,z],[33.6,.78,.74],rib);
-   box(m,[s*16,4,z-2],[.8,2,2.7],green);
+   const x=s*16,station=z-2;
+   box(m,[x,4,station],[.8,2,2.7],green);
+   box(m,[s*15.58,4,station],[.09,1.63,2.38],'#1a282f');
+   for(let k=-2;k<=2;k++)box(m,[s*15.49,4+k*.28,station],[.16,.09,2.1],rib);
+   box(m,[s*15.53,2.93,station],[.22,.19,2.48],'#f8c27a',.85);
+   for(const y of [-3,-2.65])tube(m,[s*16.08,y,z+3.55],[s*16.08,y,z-3.55],.13,.13,y===-3?'#98735c':rib,8);
+   box(m,[s*15.88,-2.82,z],[.28,.85,.35],steel);
+   for(const y of [-7,1,8]){
+    box(m,[s*15.88,y,z],[.24,2.6,.46],'#263037');
+    box(m,[s*15.73,y,z],[.12,2.12,.21],'#8bdde2',.83);
+   }
   }
   for(const y of [-11,-9.5])tube(m,[s*16.05,y,-.8],[s*16.05,y,-44],.33,.33,'#b09579',12);
  }
@@ -288,13 +298,49 @@ function buildRecoveryFerryBay({mesh,box,tube}){
  return m;
 }
 
-function buildRecoveryFerryDoor({mesh,box}){
- const m=mesh();box(m,[0,0,0],[2.91,39.2,.42],'#626e6b');
- for(let i=-2;i<=2;i++){
-  box(m,[0,i*7.3,.25],[2.8,.7,.22],'#414c4e');
-  box(m,[0,i*7.3,-.25],[2.8,.5,.16],'#65736c');
+function buildRecoveryFerryDoor({mesh,box,quad},leaf){
+ // Six telescoping leaves each side. Stay inside ±.33 m on the .68 m
+ // track pitch, including the gaskets, repeater lamps and roller plates.
+ const m=mesh(),seal='#17232b',rail='#47565b',brass='#d69a52';
+ m.doorKey='recovery-ferry-door-'+leaf;
+ m.materialScale=3.8+leaf*.29;
+ box(m,[0,0,0],[2.91,39.2,.39],seal);
+ for(const face of [-1,1]){
+  const part=(x,y,z,w,h,d,color,lit=0)=>box(m,[x,y,face*z],[w,h,d],color,lit);
+  part(-1.29,0,.23,.19,39.1,.068,leaf?rail:brass);
+  part(1.32,0,.23,.14,39.1,.068,'#869594');
+  for(let i=-3;i<=3;i++){
+   const y=i*5.56,key=(i+3+leaf*3)%5;
+   part(.04,y,.217,2.35,5.32,.044,['#506269','#67777b','#43585b','#52696b','#667674'][key]);
+   part(.04,y+2.54,.249,2.24,.12,.03,'#8b9793');
+   part(0,y-2.66,.246,2.52,.19,.081,rail);
+   part(-.83,y,.25,.14,4.91,.032,'#283b41');
+   if(leaf===0)continue; // Leave the light trough and safety stripes clear.
+   if(key===1||key===3){
+    part(.42,y+.82,.25,1.06,1.44,.022,seal);
+    for(let l=0;l<5;l++)part(.42,y+.32+l*.23,.283,.89,.09,.045,rail);
+   }else{
+    part(.53,y-1.17,.254,.88,.56,.03,rail);
+    part(.53,y-1.17,.275,.61,.11,.021,brass);
+   }
+   if(i%2===0){
+    part(-1.04,y-2.62,.287,.63,.58,.06,'#738288');
+    part(-1.04,y-2.62,.32,.38,.16,.014,seal);
+   }
+  }
+  if(leaf===0){
+   part(-.91,0,.28,.95,39.12,.04,seal);
+   for(let j=-12;j<=12;j++){
+    const y=j*1.5,z=face*.305;
+    quad(m,[-1.35,y-.6,z],[-.48,y+.02,z],[-.48,y+.65,z],[-1.35,y+.03,z],brass,.08,[0,y,0]);
+   }
+   for(let j=-2;j<=2;j++){
+    part(.41,j*7,.277,.76,3.53,.046,seal);
+    part(.41,j*7,.31,.34,3.04,.02,'#ffb968',.95);
+   }
+  }
  }
- box(m,[.92,0,.24],[.30,31,.14],'#b39a6e');return m;
+ return m;
 }
 
 function recoveryFerryFrame(port){
@@ -306,9 +352,13 @@ function recoveryFerryFrame(port){
 }
 function recoveryFerryShutters(port,frame,visit){
  const open=shutterOpening(port);
- for(const side of [-1,1])for(let i=0;i<6;i++){
-  const x=(i+.5)*2.9*(1-open)+18.8*open;
-  visit(Models.recoveryFerryDoor(),mountToWorld([side*x,0,-.48-i*.68],frame.mouth,frame.basis,1),frame.basis,1);
+ const [right,up,axis]=frame.basis;
+ for(const side of [-1,1]){
+  const axes=side>0?frame.basis:[V.mul(right,-1),V.mul(up,-1),axis];
+  for(let i=0;i<6;i++){
+   const x=(i+.5)*2.9*(1-open)+18.8*open;
+   visit(Models.recoveryFerryDoor(i),mountToWorld([side*x,0,-.48-i*.68],frame.mouth,frame.basis,1),axes,1);
+  }
  }
 }
 

@@ -1120,6 +1120,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .juniper-leaf strong{margin:.1em 0}
  .juniper-leaf svg{width:50%;margin:.1em 0}
 }
+.hearth-letter{
+ position:relative;margin:14px 3px 17px;padding:clamp(14px,2.1vw,27px);
+ color:#3e3629;background:
+ linear-gradient(179deg,transparent 46%,#7d5a3124 49.7%,#fff7dd94 50.3%,transparent 54%),
+ repeating-linear-gradient(4deg,#5e391007 0 1px,transparent 1px 3px),#e6d9ba;
+ border-radius:2px 5px 2px 1px;box-shadow:inset 0 0 34px #72492433,1px 4px 10px #02090c9c;
+ transform:rotate(-.4deg)
+}
+.hearth-letter.carbon{color:#203c52;background-color:#c4d4d5;transform:rotate(.5deg)}
+.section .hearth-letter p{color:inherit;line-height:1.45;margin:0 0 .8em}
+.section .hearth-letter p:last-child{margin:0}
+.hearth-letter.carbon p:last-child{font-style:italic}
+@media(prefers-reduced-motion:no-preference){
+ .hearth-letter{animation:hearth-page-in .35s ease-out}
+ @keyframes hearth-page-in{from{opacity:.15;translate:0 -9px}}
+}
 .linen-ticket{
  position:relative;align-self:center;width:min(94%,35em);aspect-ratio:2.12;flex:none;margin:1em auto;
  font:600 clamp(10px,min(1.4vw,2vh),17px)/1.35 var(--mono);

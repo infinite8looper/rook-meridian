@@ -77,9 +77,15 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## The ventral hatch and the family letter
+
+Use the pilot from Chapter 11’s `--recovery-report`. Set `AMBER_PILOT` to `recovery-complete.json` and run [night-ferry-launch.mjs](../scripts/play/night-ferry-launch.mjs). Watch the two striped seals part and six leaves stack on each side. Both rows of lights should slide out of sight. The first two frames should have zero speed. The pilot should see the grid come up against the stars, then the carrier bearing and the wire scan. There should be no exterior camera or backwards movement.
+
+Fly to Hearth with `--chapters 12 --greyfin-letter cap`. Set `AMBER_PILOT` to the resulting `letter-open.json`. Run [greyfin-copy.mjs](../scripts/play/greyfin-copy.mjs) with `GREYFIN_REPLY=cap` at desktop width, then with `GREYFIN_REPLY=clock` and `--width 390 --height 844`. The letter stays folded across the middle of the paper. After choosing a memory, check the blue copy and select **Read in pilot log**. The entry should open at the correct page. Escape should return to the station without asking for a second reply.
+
 ## Greyfin’s last call
 
-Resume the earned Chapter 11 `outbound-sacrifice.json` with `--ward-outbound`. Repeat with `--viewport 390x844`. Kade should be able to see the ship as soon as the transmission opens. Watch for the slow move toward the bridge during the roll call. Greyfin’s bow should point right before and after the cut to the wide shot. Keep both ships visible as the gap closes, then follow the stern as it drifts clear. Check that the pilot regains control without a camera flight across the battlefield. On another run, choose **Return to flight** early and listen for the rest of the call.
+Resume the earned Chapter 11 `outbound-sacrifice.json` with `--ward-outbound`. Repeat with `--viewport 390x844`. Greyfin should be visible from Kade’s first words. Watch for the slow move toward the bridge during the roll call. Greyfin’s bow should point right before and after the cut to the wide shot. Keep both ships visible as the gap closes, then follow the stern as it drifts clear. Check that the pilot regains control without a camera flight across the battlefield. On another run, choose **Return to flight** early and listen for the rest of the call.
 
 ## The visitors’ entrance
 

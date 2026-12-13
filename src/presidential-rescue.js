@@ -255,22 +255,27 @@ function greyfinMemory(){
 function greyfinDesk(){
  const opening=p.greyfinPost==='waiting';
  return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>The second page</h2>'+
-  (opening?'<p>The woman behind the glass takes a folded sheet from under the telephone. It has my name on it in the same square hand as the labels on the unclaimed shoes.</p>':greyfinLetter())+
+  (opening?'<p>The woman behind the glass takes a folded sheet from under the telephone. It has my name on it in the same square hand as the labels on the unclaimed shoes.</p>':'<div class="hearth-letter">'+greyfinLetter()+'</div>')+
   '<div class="actions">'+(opening?button('Read the letter from Strider’s sister','greyfinPost:open','act primary'):
     button('Write about his cap','greyfinPost:cap','act primary')+button('Write about the slow clock','greyfinPost:clock','act'))+'</div></article>';
+}
+function greyfinReceipt(tab){
+ return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>For Strider’s daughter</h2>'+
+  '<div class="hearth-letter carbon"><p>'+greyfinMemory()+'</p><p>Elias Rook</p></div>'+
+  '<p>She slips the top sheet into a brown envelope and slides the blue copy back under the glass. “Keep this one.”</p>'+
+  '<div class="actions">'+button('Take the copy','dock:'+tab,'act primary')+button('Read in pilot log','greyfinCopy','act')+'</div></article>';
 }
 function answerGreyfinPost(action){
  if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!atGreyfinDesk())return;
  if(p.greyfinPost==='waiting'?action!=='open':!['cap','clock'].includes(action))return;
  p.greyfinPost=action;
  if(action!=='open')log('Hearth · I left a page for Strider’s daughter. '+greyfinMemory());
- stationPage(lastPortTab);save();
- if(action!=='open')notify('A copy is in your flight log · The second page');
+ stationPage(lastPortTab,action==='open'?null:'greyfin');save();
 }
 function greyfinPostLog(){
  if(!p.greyfinPost||p.chapter<11)return '';
  const reply=greyfinMemory();
- return '<details class="section"><summary>Hearth · The second page</summary>'+
+ return '<details class="section" id="greyfin-letter"><summary>Hearth · The second page</summary>'+
   (p.greyfinPost==='waiting'?'':greyfinLetter())+
   (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
    '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>'+

@@ -238,7 +238,7 @@ function renderBerth(port,r,t){
  const collar=b.mesh===Landmarks.landingRing;
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?'recovery-ferry-door':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';

@@ -783,7 +783,7 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,basis,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,scale)),k*scale,basis,...mat)};
   view.extra=()=>{
    visitor.mesh(b.key,b.mesh,b.mouth,1,b.basis,9);
-   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh('recovery-ferry-door',()=>mesh,pos,k,basis,9));
+   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh(mesh.doorKey,()=>mesh,pos,k,basis,9));
    visitTidalGuns(port,visitor);
   };
  }

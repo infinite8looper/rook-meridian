@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Night Ferry and the blue copy
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** The same Mac serves the secondpage build at http://127.0.0.1:8942/review/. Watch847 verified all 38 isolated starts. Frames 361–368 show departure from the ventral hatch and both family answers. Use /review-starts.html?start=tracks or ?start=secondpage. The six shutter profiles share physical and notebook geometry. Watch846 sampled the forward view, lamps and HUD sequence through release. 840 flew the other direction from 832 return-berth. 844 and 845 checked both answers including Read in pilot log and Escape on desktop and portrait. 137 targeted tests passed. See BROWSER-QA.md for replay instructions. The most recent pre-launch recordings in review are still from the Sable pilot, not from the carrier.
+
+**Flight.** 838 exercised the other family answer and 839 repeated the full 179 s lane trip from 834 to Hearth. The separate carrier pilot went 834 recovery-complete → 841 --watch-mess refit → 842 --watch-mess lintel. dist/review/dec12-pale842/checkpoints/plasma-deck.json holds the Lintel after service and signing. Replay --plasma-survey from it. 848 shows a second issue at handoff, frames 30–32 correct, then at 34 the Night Ferry relay forcibly takes the screen. Preserve the film as an optional feed, keep the cockpit by default. Continue with --shell-feeds when surveyed.
+
 ## December 13 · Greyfin on the channel
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -111,7 +111,13 @@ for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','c
   run("doAction('greyfinPost:open');reopen();doAction('dock:bar')");
   assert.match(run('ui.innerHTML'),choice==='ticket'?/nurse’s father/:/dent under the S/);
   assert.match(run('ui.innerHTML'),/speech she wrote/);
-  run(`doAction('greyfinPost:${answer}');doAction('greyfinPost:${answer==='clock'?'cap':'clock'}');reopen();`);
+  run(`doAction('greyfinPost:${answer}');doAction('greyfinPost:${answer==='clock'?'cap':'clock'}');`);
+  assert.ok(run('ui.innerHTML').includes(memory));
+  assert.match(run('ui.innerHTML'),/Take the copy/);
+  run("doAction('greyfinCopy')");
+  assert.equal(run('page'),'log');
+  assert.ok(run('ui.innerHTML').includes(memory));
+  run("reopen()");
   assert.equal(run('p.greyfinPost'),answer);
   assert.ok(run('vigilRescueLog()').includes(memory));
   assert.equal(run('p.log.filter(s=>s.includes("page for Strider")).length'),1);

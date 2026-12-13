@@ -130,7 +130,7 @@ function stationTabs(){
   repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull, projector or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
-function stationPage(tab){
+function stationPage(tab,receipt){
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
@@ -213,7 +213,10 @@ function stationPage(tab){
   const d=archRooms.map;
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
- if(['concourse','bar'].includes(tab)&&atGreyfinDesk())body=greyfinDesk()+body;
+ if(['concourse','bar'].includes(tab)){
+  if(atGreyfinDesk())body=greyfinDesk()+body;
+  else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
+ }
  if(['concourse','bar'].includes(tab)&&amberKeyReturn())body='<article class="leftcard section"><span class="eyebrow">Morning shift</span><h2>The print room</h2><p>A woman in a blue apron is trying to slip the latch with a printer’s rule. She has Anja’s hands.</p>'+button('Give Niko’s key to Anja’s sister','returnAmberKey','act primary')+'</article>'+body;
  if(tab==='bar')body=tugOfficeReply()+postWindow()+patrolMail()+body;
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
@@ -614,6 +617,12 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='evac'){evacuationAction(k);return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
+ if(a==='greyfinCopy'&&mode==='station'&&greyfinMemory()){
+  openPage('log');
+  const copy=$('#greyfin-letter');
+  if(copy){copy.open=true;copy.querySelector?.('summary')?.focus?.({preventScroll:true});copy.scrollIntoView?.({block:'start'})}
+  return;
+ }
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}
