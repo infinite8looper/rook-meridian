@@ -16,7 +16,10 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #pair.wipe:after{content:"";position:absolute;top:0;bottom:0;left:var(--split);width:1px;background:#ffdfa6;z-index:2;pointer-events:none}
 #pair.wipe.full:after{display:none}
 #pair.wipe{cursor:ew-resize;touch-action:pan-y;user-select:none}
-#slide{width:min(58vw,35rem)}#match{scroll-margin:1rem}
+#slide{width:min(48vw,35rem)}#match{scroll-margin:1rem}
+#flip{min-width:9.5em}#restore{min-width:7em}
+#share{display:inline-block;width:3em;text-align:right;font-variant-numeric:tabular-nums}
+#mix:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}
 @media(max-width:580px){#pair{grid-template-columns:1fr}body{padding:.6rem}button{font-size:.93rem}}
 </style>
 <h1>Senet at the service door · Two cameras</h1>
@@ -25,11 +28,12 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 <div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
 <p>Full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
 <h2 id="match">Check the moving shot against the painting</h2>
-<p>Choose a detail and step through the performance. Use Split view to slide between the game and the painting at matching coordinates. Copy the frame link to point out a mismatch.</p>
+<p>Choose a detail and step through the performance. In Split view, drag the divider or press B to flip between the game and the painting. Restore returns the divider to its last position. Share the frame link to point out a mismatch.</p>
 <nav id="areas" aria-label="Detail"></nav>
 <nav><button data-step="-1">−1</button><button data-step="1">+1</button>
 <button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button><output></output> <a id="mark" href="#match">Frame link</a></nav>
-<div id="mix" hidden><label>Game <input type="range" min="0" max="100" id="slide" aria-label="Percent of frame showing the game"> Painting</label></div>
+<div id="mix" hidden><label>Game <span id="share"></span> <input type="range" min="0" max="100" id="slide" aria-label="Percent of frame showing the game"></label>
+<button id="flip" aria-keyshortcuts="B">Show game</button><button id="restore">Restore</button></div>
 <div id="pair"><figure>Game film<canvas></canvas></figure><figure>Original painting<canvas></canvas></figure></div>
 <p id="guide"></p>
 <h2>Check the stills</h2>
@@ -53,6 +57,8 @@ const params=new URLSearchParams(location.search);
 let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
 const pair=document.querySelector('#pair'),wipe=document.querySelector('#wipe');
 const mix=document.querySelector('#mix'),slide=document.querySelector('#slide');
+const flip=document.querySelector('#flip'),restore=document.querySelector('#restore');
+let lastSplit=50;
 const initial=Number(params.get('split'));
 let split=params.has('split')&&Number.isInteger(initial)&&initial>=0&&initial<=100;
 if(split)slide.value=initial;
@@ -65,12 +71,22 @@ function divider(){
  wipe.setAttribute('aria-pressed',String(split));
  pair.classList.toggle('wipe',split);
  pair.classList.toggle('full',percent===0||percent===100);
+ if(percent>0&&percent<100)lastSplit=percent;
+ flip.textContent=percent===100?'Show painting':'Show game';
+ restore.textContent='Restore '+lastSplit+'%';
  pair.style.setProperty('--split',percent+'%');
  pair.style.setProperty('--detail-width',Math.max(areas[area][3],710)+'px');
  slide.setAttribute('aria-valuetext',percent+'% game, '+(100-percent)+'% painting');
+ document.querySelector('#share').textContent=percent+'%';
  link();
 }
 wipe.onclick=()=>{split=!split;divider()};
+flip.onclick=()=>{slide.value=slide.value==='100'?0:100;divider()};
+restore.onclick=()=>{slide.value=lastSplit;divider()};
+window.addEventListener('keydown',e=>{
+ if(!split||e.key.toLowerCase()!=='b'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ flip.click();
+});
 slide.oninput=divider;
 function move(e){
  const box=pair.getBoundingClientRect();
