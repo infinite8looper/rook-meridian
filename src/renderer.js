@@ -381,7 +381,29 @@ class SpaceRenderer{
    return diffuse;
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==35){
+   if(mode==38){
+     // Galley enamel. The inspection lamp and tall window stay beside
+     // the viewer. The flecks and the dark interior turn with the cup.
+     vec3 up=vec3(0.,1.,0.);
+     vec3 right=normalize(cross(up,view));
+     vec3 high=cross(view,right);
+     vec3 key=normalize(.58*view+.89*high-.76*right);
+     vec3 ray=reflect(-view,nn);
+     float edge=pow(1.-clamp(dot(view,nn),0.,1.),4.);
+     float wall=dot(nn,vec3(loc.x,0.,loc.z));
+     float inside=1.-smoothstep(-.7,-.1,wall);
+     float shade=mix(1.,.34+.66*smoothstep(-.86,.92,loc.y),inside);
+     if(loc.y<-.8&&nn.y>.5&&length(loc.xz)<.75)shade*=.53;
+     float window=pow(max(0.,dot(normalize(vec3(-.87,.28,.48)),
+       vec3(dot(ray,right),.36*dot(ray,high),dot(ray,view)))),16.);
+     float glint=pow(max(0.,dot(ray,key)),68.);
+     float fleck=fract(52.982*fract(dot(floor(loc*124.),vec3(.06711,.00584,.01343))))-.5;
+     float bare=step(.78,loc.y)+step(loc.y,-.865)+step(1.,abs(loc.x));
+     float gloss=em>0.?.17:bare>.5?1.:.54;
+     vec3 paint=col*(.64+.43*max(0.,dot(nn,key))+.10*dot(nn,high)+.036*fleck);
+     vec3 highlight=vec3(.65,.86,1.)*(window*.58+edge*.36)+vec3(1.,.87,.65)*glint;
+     result=shade*(paint+gloss*highlight);
+   }else if(mode==35){
      // The grooves turn with the lathe axis of each pay token. The two
      // soft boxes stay still as the reader turns the ring under them.
      vec3 cell=floor(loc*232.);

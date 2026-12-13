@@ -50888,6 +50888,409 @@
     "scene": "silver-anchor"
   },
   {
+    "key": "Elias Rook\nMilo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "line": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "speaker": "Elias Rook",
+    "text": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nHold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "line": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "speaker": "Milo Rell",
+    "text": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nHe left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "line": "He left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "speaker": "Ista Dorn",
+    "text": "He left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nRemember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "line": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "speaker": "Milo Rell",
+    "text": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "line": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "speaker": "Elias Rook",
+    "text": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nIsta runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "line": "Ista runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "speaker": "Milo Rell",
+    "text": "Ista runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nHe was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "line": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "speaker": "Ista Dorn",
+    "text": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nI heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "line": "I heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "speaker": "Milo Rell",
+    "text": "I heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nI slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "line": "I slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "speaker": "Milo Rell",
+    "text": "I slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nYou kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "line": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "speaker": "Ista Dorn",
+    "text": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nI know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "line": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "speaker": "Ista Dorn",
+    "text": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThey called me to ask how much his ship weighed empty. I made them say his name first.",
+    "line": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "speaker": "Ista Dorn",
+    "text": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThe ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "line": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "speaker": "Ista Dorn",
+    "text": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThe galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "line": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "speaker": "Ista Dorn",
+    "text": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nSix people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "line": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "speaker": "Elias Rook",
+    "text": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nA ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "line": "A ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "speaker": "Ista Dorn",
+    "text": "A ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nI’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "line": "I’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "speaker": "Ista Dorn",
+    "text": "I’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nWe said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "line": "We said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "speaker": "Milo Rell",
+    "text": "We said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nMy brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "line": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "speaker": "Ista Dorn",
+    "text": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "line": "I took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "speaker": "Elias Rook",
+    "text": "I took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "line": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "speaker": "Elias Rook",
+    "text": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Kade\nThen they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "line": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "speaker": "Kade",
+    "text": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Kade\nYou left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "line": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "speaker": "Kade",
+    "text": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "willow-scales"
+  },
+  {
     "key": "Nell Fenn\nWe paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
     "line": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
     "speaker": "Nell Fenn",

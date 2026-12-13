@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2530934372,
+  "record": {
+    "key": "Ista Dorn\nHe left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it.",
+    "line": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it.",
+    "speaker": "Ista Dorn",
+    "text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales",
+    "audition_seed": 2530934372
+  }
+}

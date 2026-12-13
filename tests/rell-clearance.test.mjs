@@ -84,3 +84,74 @@ for(const [outcome,decision] of [['saved','fare'],['silence','desk']])test('Will
  assert.equal(run("p.log.filter(x=>x.includes('sixth fare was used')).length"),decision==='fare'?1:0);
  assert.match(run('rellStatementLog()'),decision==='fare'?/sixth fare was used/:/six marks in chalk/);
 });
+
+function ledger(outcome){
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,copperSurvey:1,system:'California',rank:5,
+  sunwardWitness:'${outcome}',willardInvited:true,port:null});
+ p.mission={source:'story',index:2,step:2,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();buildStage(false);
+ const weigh=k=>doAction('weigh:'+k),warn=k=>doAction('warning:'+k);
+ const visit=()=>{p.port='Los Angeles';stationPage('bar')};
+ const reloadBar=()=>{save();startPilot('classic');stationPage('bar')};
+ const meet=()=>{p.port='California Minor';stationPage('bar');warn('open');warn('next')}`);
+ return run;
+}
+test('the log shows the berth on the local chart without changing the appointment',()=>{
+ const r=ledger('saved');
+ r("const meeting=obj().id;weigh('chart');openPage('log')");
+ assert.ok(r("page==='log'&&ui.innerHTML.includes('weigh:chart')"));
+ r("weigh('chart')");
+ assert.ok(r("page==='map'&&chart.level==='local'&&chartSelectedContact().name==='Los Angeles'&&obj().id===meeting"));
+ r("p.system='New York';openPage('log');weigh('chart')");
+ assert.ok(r("page==='log'&&!ui.innerHTML.includes('weigh:chart')"));
+});
+for(const outcome of ['saved','silence'])test('the ledger keeps the correct witness, permit and both tickets · '+outcome,()=>{
+ const r=ledger(outcome);
+ r("visit();weigh('open');weigh('number');weigh('stamp');weigh('held')");
+ assert.ok(r("!p.weighHouse.reply"));
+ r(outcome==='saved'?"p.rellReceipt={seal:'SR–620'};weigh('stamp')":"p.rellCopy='SR–620';weigh('held')");
+ assert.equal(r('p.weighHouse.reply'),outcome==='saved'?'stamp':'held');
+ r("weigh('number');weigh('ward');weigh('cups');reloadBar()");
+ assert.equal(!!r('p.weighHouse.number'),outcome==='silence');
+ assert.ok(r("p.weighHouse.ward&&p.weighHouse.cups&&ui.innerHTML.includes('replacement')"));
+ r("weigh('sister');weigh('brother')");
+ assert.equal(r('p.weighHouse.reply'),outcome==='saved'?'sister':'brother');
+ r("weigh('6');weigh('desk');meet();warn('private');warn('count')");
+ assert.ok(r("!p.weighHouse.disclosure&&!ui.innerHTML.includes('Tell Kade the count')"));
+});
+for(const report of ['count','private'])for(const sign of [true,false])test('gate signature is independent of the tally · '+report+' / '+sign,()=>{
+ const r=ledger(sign?'saved':'silence');
+ r("visit();weigh('open');weigh('6');weigh('fare');meet();warn('next')");
+ assert.ok(r("!p.rellStatement&&!p.weighHouse.disclosure&&ui.innerHTML.includes('Tell Kade the count')"));
+ r("warn('"+report+"');warn('count');warn('private');warn('later');reloadBar();doAction('acceptstory')");
+ assert.equal(r("p.weighHouse.disclosure"),report);
+ assert.match(r("ui.innerHTML"),report==='count'?/galley roll/:/space there/);
+ if(report==='count')r("warn('next')");
+ r("warn('next')");
+ assert.match(r("ui.innerHTML"),/Sign the account/);
+ r("warn('"+(sign?'next':'withhold')+"');warn('private');save();startPilot('classic')");
+ assert.equal(r("p.rellStatement.signed"),sign);
+ assert.match(r("rellStatementLog()"),report==='count'?/Kade heard the count/:/left the bench/);
+});
+test('landing clears the completed detour so a direct chart reopen follows the appointment',()=>{
+ const r=ledger('saved');
+ r("openPage('log');weigh('chart');const market=chartSelectedContact();stack.length=0;enterFlight();dockAt(market)");
+ assert.ok(r("weighHouseHere()&&step().willardMeeting==='moon'&&!chart.selected"));
+ r("finishLaunch();openPage('map')");
+ assert.ok(r("chart.level==='local'&&chartSelectedContact()===obj()&&obj().name==='California Minor'"));
+});
+test('inspect the exchange stamp at the market and return to the same count',()=>{
+ const r=ledger('saved');
+ r("visit();weigh('inspect');notebookReconcile();const cupKey=JSON.stringify(['artifact','haven-cup'])");
+ assert.ok(r("mode==='station'&&!p.notebook[cupKey]"));
+ r("weigh('open');weigh('ward');weigh('inspect');const cup=p.notebook[cupKey],preview=notebookModel(cup)");
+ assert.ok(r("page==='notebook'&&notebookChoice===cupKey&&preview.depthTest&&preview.mesh.p.length>30000"));
+ assert.ok(r("preview.mesh.p.every(Number.isFinite)&&preview.mesh.n.every(Number.isFinite)&&preview.mesh.n.length===preview.mesh.p.length"));
+ assert.match(r('notebookNote(cup)'),/VOID/);
+ r("back()");
+ assert.ok(r("lastPortTab==='bar'&&p.weighHouse.ward&&!p.weighHouse.counted"));
+ r("weigh('6');weigh('fare');meet()");
+ assert.match(r("ui.innerHTML"),/met at the fish market/);
+ assert.doesNotMatch(r("ui.innerHTML"),/when he lands/);
+});

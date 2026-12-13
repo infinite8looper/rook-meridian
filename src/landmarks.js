@@ -4378,6 +4378,80 @@
     }
     return m;
   }
+  // Spun enamelware. The impact bends both walls and the rolled lip together.
+  function havenCup(){
+    const m=mesh(),rand=grow(11402);
+    const blue='#264e62',rim='#b8ab91',cream='#e9dbbc',rust='#8b4227',ochre='#d68e36';
+    const profile=[
+      [.009,-.91,steel],[.68,-.91,steel],[.716,-.925,dark],[.73,-.95,rim],[.771,-.95,steel],[.8,-.93,rim],
+      [.81,-.875,blue],[.806,-.85,cream],[.81,-.8,blue],[.813,-.77,cream],[.827,-.55,cream],
+      [.85,-.2,cream],[.87,.1,cream],[.89,.4,cream],[.895,.48,blue],[.9,.55,ochre],[.903,.59,blue],
+      [.91,.68,cream],[.918,.76,cream],[.921,.826,steel],[.953,.83,rim],[.962,.853,titanium],
+      [.956,.888,rim],[.94,.902,cream],[.901,.902,steel],[.878,.884,rim],[.874,.85,cream],
+      [.87,.76,cream],[.866,.68,cream],[.85,.45,cream],[.833,.2,cream],[.819,-.1,cream],
+      [.798,-.43,cream],[.78,-.72,cream],[.769,-.799,cream],[.738,-.85,cream],[.64,-.86,cream],[.009,-.86,cream]
+    ];
+    const surface=(r,y,a)=>{
+      const depth=Math.pow(Math.max(0,(y+.15)/1.05),2),crease=1-Math.cos(a+.58);
+      const hit=depth*Math.exp(-crease*25);
+      r+=.031*depth*Math.exp(-crease*6)-.247*hit;
+      return [-Math.sin(a)*r,y-.111*hit,Math.cos(a)*r];
+    };
+    const n=96,rings=profile.map(([r,y])=>Array.from({length:n},(_,i)=>surface(r,y,TAU*i/n)));
+    // Smooth the curved walls without smoothing across the folded edges.
+    for(let j=0;j<rings.length-1;j++){
+      const [,y,paint]=profile[j];
+      const normals=rings[j].map((p,i)=>unit(cross(sub(rings[j+1][i],p),
+        sub(rings[j][(i+1)%n],rings[j][(i+n-1)%n]))));
+      for(let i=0;i<n;i++){
+        const k=(i+1)%n,face=shade(paint,(j>=26?.7+.26*y:1)*(.97+.04*rand()));
+        for(const [l,q] of [[j,i],[j+1,i],[j+1,k],[j,i],[j+1,k],[j,k]]){
+          m.p.push(...rings[l][q]);m.n.push(...normals[q]);m.c.push(...face);m.e.push(0);
+        }
+      }
+    }
+    cap(m,rings[0],steel,0,[0,0,0]);cap(m,rings.at(-1),cream,0,[0,-1,0]);
+    // The inventory stamp and the return mark are printed on opposite sides.
+    const print=(a,y,w,h,col,offset=.005)=>{
+      const at=(x,t)=>surface(.8633+t/15+offset,t,x);
+      quad(m,at(a,y),at(a,y+h),at(a+w,y+h),at(a+w,y),col,.06);
+    };
+    const stamp=(side,rows,top,k,col)=>{
+      for(let row=0;row<rows.length;row++){
+        const pixels=rows[row];
+        for(let x=0;x<pixels.length;x++)if(pixels[x]==='#')
+          print(side+(x-pixels.length/2)*k,top-row*k,k,k,shade(col,.9+.1*rand()),.011);
+      }
+    };
+    stamp(0,['#   # #####','#   #     #','#   #    # ','#####   #  ','#   #   #  ','#   #  #   ','#   #  #   '],.245,.065,blue);
+    for(let i=-8;i<=8;i++)print(i*.058,-.32,.032,.057,blue);
+    stamp(Math.PI,['#   #  ###  ### ###  ','#   # #   #  #  #  # ','#   # #   #  #  #   #','#   # #   #  #  #   #',' # #  #   #  #  #   #',' # #  #   #  #  #  # ','  #    ###  ### ###  '],.125,.044,rust);
+    for(const y of [-.24,.215])for(let i=-10;i<=10;i++)print(Math.PI+i*.05,y,.05,.026,rust);
+    for(let i=0;i<230;i++){
+      const a=rand()*TAU,y=-.72+rand()*1.44;
+      print(a,y,.004+rand()*.032,.003+rand()*.013,rand()<.2?rust:rand()<.5?'#b4a18c':'#f2ebdc',.014);
+    }
+    for(let i=0;i<42;i++){
+      const a=-.58+(rand()-.5)*.48;
+      print(a,.674+rand()*.11,rand()*.045,.01+rand()*.05,rand()<.3?rust:steel,.013);
+    }
+    // A pressed strap with rolled edges, secured by two pairs of rivets.
+    const rail=(t,z,offset=0)=>[-.794-.56*Math.sin(t)-offset*Math.sin(t)-.032*Math.cos(t),
+      -.063+(.536+offset)*Math.cos(t),z];
+    for(let i=0;i<40;i++){
+      const a=Math.PI*i/40,b=Math.PI*(i+1)/40;
+      for(const d of [-.023,.023]){
+        quad(m,rail(a,-.119,d),rail(a,.119,d),rail(b,.119,d),rail(b,-.119,d),d>0?blue:steel,0,rail((a+b)/2,0));
+        tube(m,rail(a,d*5),rail(b,d*5),.026,.026,rim,8);
+      }
+    }
+    for(const sign of [-1,1]){
+      const x=-.87-.033*sign,y=-.063+.536*sign;
+      box(m,[x,y,0],[.09,.22,.32],blue);
+      for(const z of [-.082,.082])tube(m,[x-.044,y+.056*sign,z],[x-.062,y+.056*sign,z],.033,.022,rim,12);
+    }
+    return m;
+  }
   function passageBadge(outside,tint){
     const m=mesh(),gold='#d69a54',rim='#796042',paint='#204857',cream='#fbe1ac';
     const rand=grow(4719),{print,stamp}=inspectionType(m,rand,cream);
@@ -9529,6 +9603,7 @@
     payTokens:()=>cache.payTokens??=payTokens(),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
+    havenCup:()=>cache.havenCup??=havenCup(),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),

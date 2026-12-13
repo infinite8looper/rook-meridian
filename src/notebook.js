@@ -243,7 +243,7 @@ function recordMarketReport(id,port){
 }
 function notebookReconcile(){
  recordPilotInventory();
- fileCoatBadge();
+ fileCoatBadge();fileHavenCup();
  // Previous editions filed every purchased directory under Stations. Keep
  // the pilot's own surface survey, including its texture and landing record.
  for(const [key,e] of Object.entries(p.notebook)){
@@ -273,6 +273,7 @@ function notebookNote(e){
 function observationNote(e){
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
+ if(e.id==='haven-cup')return havenCupNote();
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
  if(e.id==='heron-slip'){
   const signer=!p.heronSignerKnown?'Sumi saw a triangle under the lid. I’d have missed it.':p.yardPromise==='roll'?'The apprentice from Onda’s roll left his initials.':'A woman on the scaffold signed it after she saw our lamps.';
@@ -570,11 +571,12 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','winter-ring','night-cylinder'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','winter-ring','night-cylinder'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
+ if(e.id==='haven-cup'){Object.assign(counter,{heading:.2,tilt:.44,spin:false,zoom:.95});return}
  if(e.id==='veil-badge'){Object.assign(counter,{heading:.23,tilt:.14,spin:false,zoom:1});return}
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
@@ -603,6 +605,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='haven-cup')return {key:'haven-cup',mesh:Landmarks.havenCup(),mode:38,depthTest:true,desk:true,fitOrbit:true};
  if(e.id==='night-cylinder'&&cylinderState()){
   const call=knockState().call,seam=winterOrder().use==='school';
   const {frame,drum,hammers}=Landmarks.nightCylinder(cylinderScore(),seam);

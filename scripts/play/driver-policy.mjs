@@ -1992,6 +1992,8 @@ export async function dockedPolicy(ctx, s) {
       if(!s.p.witness||s.p.port!=='California Minor')throw Error('Start after Milo’s crossing');
       const action=s.dom.tab==='bar'?s.m?'warning:open':'acceptstory':
         s.dom.tab!=='warning'?'dock:bar':
+        s.buttons.some(b=>b.action==='warning:count')?'warning:'+(opt['bench-record']||'private'):
+        s.buttons.some(b=>b.action==='warning:withhold')&&opt['gate-statement']==='withhold'?'warning:withhold':
         s.buttons.some(b=>b.action==='warning:accept')?'warning:'+opt['copper-table']:'warning:next';
       return deskControl(ctx,s,action,'copper');
     }

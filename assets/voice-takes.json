@@ -31726,5 +31726,235 @@
     "text": "I kept the motor cold for you. We can go round again if you like.",
     "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
     "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "06d032aee2eeae85b515.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 114307758,
+    "speaker": "Ista Dorn",
+    "text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "7a5952019271f57d7736.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2052674049,
+    "speaker": "Ista Dorn",
+    "text": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d385ec6d841cbf964d89.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3548769389,
+    "speaker": "Ista Dorn",
+    "text": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "91a5e7b2df846f1b8908.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2443569074,
+    "speaker": "Ista Dorn",
+    "text": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "f586eeec5e1d17b92c52.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4119260908,
+    "speaker": "Ista Dorn",
+    "text": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "fded7d7316b8b0816ac7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4260199795,
+    "speaker": "Ista Dorn",
+    "text": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "b8e530e2587b1c8eceec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3102028002,
+    "speaker": "Ista Dorn",
+    "text": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "e76899b407b28af6e267.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3882391989,
+    "speaker": "Ista Dorn",
+    "text": "A ticket for the early boat. I\u2019ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "3ceb199628ac080f9c07.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1022040470,
+    "speaker": "Ista Dorn",
+    "text": "I\u2019ll keep it under the pan. There\u2019s a boy from the ward who comes in on Fridays. I\u2019ll show him the tally.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d5615413097b3728674d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3579925523,
+    "speaker": "Ista Dorn",
+    "text": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d63b51b62eee89c68e33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3594211766,
+    "speaker": "Milo Rell",
+    "text": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "ef19ae6593662bb9fef7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4011437669,
+    "speaker": "Milo Rell",
+    "text": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "1a270ef181484d1e5fc4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 438767345,
+    "speaker": "Milo Rell",
+    "text": "Ista runs the scales. When I was little she\u2019d weigh me every Friday. If I\u2019d put on anything at all, we\u2019d have cake.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "5dbaea735795f59d2a48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1572530803,
+    "speaker": "Milo Rell",
+    "text": "I heard the girl in traffic read my number back. She had no idea what she\u2019d done. I sent her a box of oranges.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "e4ff642ef732b1474760.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3841942574,
+    "speaker": "Milo Rell",
+    "text": "I slept in the engine room all the way in. There\u2019s a corner down there where you can\u2019t see out.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "38b8eb0157131f7996bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 951642881,
+    "speaker": "Milo Rell",
+    "text": "We said if we got separated, we\u2019d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "e7609b57b33a760762dc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3881868119,
+    "speaker": "Elias Rook",
+    "text": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4d26a3e252eb50506bac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1294377954,
+    "speaker": "Elias Rook",
+    "text": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9f4d25450f397f5a3ba3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2672633157,
+    "speaker": "Elias Rook",
+    "text": "I took the early boat. The clerk let me through without asking where I\u2019d been. I\u2019m home.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "bc8ac244fda1022543cd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3163210308,
+    "speaker": "Elias Rook",
+    "text": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e1b59692e3d0c24143d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3786774162,
+    "speaker": "Nami Kade",
+    "text": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4fe5fdf5a2660d8105de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1340472821,
+    "speaker": "Nami Kade",
+    "text": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "85a66a744521f18504df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2242275956,
+    "speaker": "Elias Rook",
+    "text": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

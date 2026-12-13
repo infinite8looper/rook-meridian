@@ -38,10 +38,20 @@ const canteenTalk={
 function atWillardMeeting(){
   const st=step();return !!st?.willardMeeting&&p.system===st.system&&p.port===st.targetName;
 }
+function crossingAccount(){
+  return p.sunwardWitness==='saved'&&p.weighHouse?willowVoices.landed:witnessReport[p.sunwardWitness];
+}
 function warningDialogue(room){
   if(room==='moon'){
-    const lines=currentDef().scenes.map(frame=>[frame.speaker,frame.line,frame.bulletin,frame.escortOffer]),account=witnessReport[p.sunwardWitness];
-    if(account)lines.splice(1,0,account,witnessReport.answer);
+    const lines=currentDef().scenes.map(frame=>[frame.speaker,frame.line,frame.bulletin,frame.escortOffer]),account=crossingAccount();
+    if(account){
+      // Only a choice at the table inserts lines. Visiting Willow with
+      // a bookmark partway through this meeting cannot shift the bookmark.
+      const disclosure=p.weighHouse?.disclosure;
+      const reply=disclosure==='count'?[willowVoices.tally,willowVoices.protect]:
+        disclosure==='private'?[willowVoices.kept]:[];
+      lines.splice(1,0,account,...reply,witnessReport.answer);
+    }
     if(p.mission.willardRevision>=5){
       const phase=p.mission.canteenPhase,news=lines.findIndex(row=>row[2]);
       if(phase==='decline'||phase==='reoffer')return [canteenTalk[phase]];
@@ -67,7 +77,13 @@ function rellStatementLog(){
     'Kade has my signed account on her personal receiver. I kept the passenger names off it.':
     'I kept the only copy aboard. Kade listened and put her receiver away.';
   const copy=p.rellCopy?'<p>Permit '+esc(p.rellCopy)+' stayed on my ship.</p>':'';
-  return '<details class="section"><summary>Sunward · The night lighter</summary><p>'+esc(rellAccount())+'</p>'+copy+'<p>'+note+'</p><p>'+esc(weighHouseNote())+'</p></details>';
+  const told=p.weighHouse?.disclosure;
+  const bench=told?'<p>'+(told==='count'?'Kade heard the count. No names, no galley roll.':'I left the bench out of our conversation.')+'</p>':'';
+  return '<details class="section night-lighter"><summary>Sunward · The night lighter</summary><p>'+esc(rellAccount())+'</p>'+copy+'<p>'+note+'</p><p>'+esc(weighHouseNote())+'</p>'+bench+weighHouseLink()+'</details>';
+}
+function canDiscussBench(row){
+  return p.weighHouse?.sent==='fare'&&!p.weighHouse.disclosure&&!p.rellStatement&&
+    row===crossingAccount();
 }
 function warningInvitation(tab){
   if(!p.mission&&p.willardBookmark&&p.system==='California'&&p.port==='California Minor'&&tab==='bar')
@@ -107,6 +123,7 @@ function openWarningRoom(){
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   ui.className='hearth-meeting';
   const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
+  const bench=moon&&canDiscussBench(lines[i]);
   const report=moon&&lines[i]===witnessReport.answer&&!p.rellStatement;
   const next=decision&&i===lines.length-1?(m.canteenPhase==='accepted'?'Meet Kade in orbit':m.canteenPhase==='decline'?'Return to the canteen':'Review the escort contract'):i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
@@ -115,7 +132,8 @@ function openWarningRoom(){
     (offer?'<section class="hearth-dialogue"><span class="eyebrow">Concord Security · Escort contract</span><h2>Research convoy</h2><p>Escort two transports carrying the recovered artifacts from the border gate to Pale Reach Research Station.</p><p><b>High risk</b> · Intelligence expects an attack on the convoy.</p><p><b>3,000 credits</b> payable on delivery at Pale Reach.</p><div class="actions">'+button('Accept','warning:accept','act primary')+button('Decline','warning:decline','act')+'</div></section>':
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
     (report?'<aside class="rell-record"><b>PERSONAL RECEIVER · N. KADE</b> '+esc(rellAccount())+'</aside>':'')+
-    '<div class="actions">'+button(report?'Sign the account':next,'warning:next','act primary')+
+    '<div class="actions">'+button(report?'Sign the account':bench?'Tell Kade the count only':next,bench?'warning:count':'warning:next','act primary')+
+    (bench?button('Leave the bench out of it','warning:private','act'):'')+
     (report?button('Keep my copy aboard','warning:withhold','act'):'')+
     (boardWork?button('Check the job board first','warning:work','act'):'')+
     (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
@@ -127,6 +145,11 @@ function warningAction(key){
   if(key==='open'){openWarningRoom();return}
   if(lastPortTab!=='warning')return;
   const m=p.mission,moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron',last=warningDialogue(room).length-1;
+  if(moon&&canDiscussBench(warningDialogue(room)[m.warningLine||0])&&key!=='later'){
+    if(key!=='count'&&key!=='private')return;
+    p.weighHouse.disclosure=key;
+    key='next';
+  }else if(key==='count'||key==='private')return;
   if(moon&&!p.rellStatement&&warningDialogue(room)[m.warningLine||0]===witnessReport.answer&&['next','withhold'].includes(key)){
     p.rellStatement={signed:key==='next'};
     log(p.rellStatement.signed?'Copper Reach · Signed an account for Kade’s private receiver.':'Copper Reach · Kept the Sunward account aboard.');
