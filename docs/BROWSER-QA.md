@@ -14,6 +14,16 @@ For the second cockpit use [Launch at Cedar](http://127.0.0.1:8942/review-starts
 
 Measurements below belong to the specified builds. Check the build id on the private chooser before comparing it with the public game.
 
+### Aft controls and lock
+
+Open [the comparison](http://127.0.0.1:8942/review/#aft). Hold V after the Kestrel clears the collar. On a 390 × 844 viewport the old Nav map and Pause buttons crossed the panel from y=79 to 113. The new row ends at 54. The environment notice sits opposite the target and the meter stack starts 75 pixels below the sight, previously 14. Check the four corners around the rear door, the station name and the range. When the pilot turns, the projection should avoid the floating instruments. Try selecting the forward fragment before looking back too.
+
+```sh
+AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/sable-aft.mjs --width 390 --height 844 --output /tmp/rook-aft-phone
+```
+
+The scenario holds V and sends separate touch events to Nav map, Contacts and Pause. Watch1196, 1197 and 1198 passed in portrait, desktop and portrait Canvas. Browser touch emulation covers hit targets. Physical devices, safe areas, tilt and performance still need hands-on checks.
+
 ## Cedar Anchor survey
 
 Use [Orla’s shift](http://127.0.0.1:8942/review/#winter) for the full trip or review the last relay and the two endings separately. For a repeatable run start at the first Cedar arrival after Edda’s invitation. Keep the normal save slots separate from the temporary pilot.
@@ -39,6 +49,28 @@ Watch1123 and Watch1124 caught the earlier shortage story returning on both endi
 The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
 
 Run `scripts/play/cedar-homecoming.mjs` with `AMBER_PILOT` set to each resulting `school.json` and `solid.json`. The check returns to the bar, finds Orla and Ren on their shifts, checks their recorded responses and verifies that the ring, previous story, credits and standing are intact. This Kestrel has −61.25 standing with Ren’s yard. Her refusal is appropriate. For the alternative, use a friendly pilot or set only the yard standing to zero in a disposable fixture. Keep staged saves out of the earned flight gallery.
+
+## The night cylinder
+
+Open [the private review](http://127.0.0.1:8942/review/#cylinder) and choose the highlighted pilot. Start at **Two lengths of pipe** for the puzzle or **Wind the spring** for the model. Ask Uli about the clockwork, match the two rows to Rook’s notes and let him hear it. Continue after changing three pins. Try Stop during the exchange. No verdict should arrive after Stop. For the final choice, start at **Back at Sable** and talk to Edda. The class adds spoons to the recording. Only **Play cylinder** drives the actual mechanism.
+
+Use a real Cedar pilot after both the wedding and the reply to Edda. The route below uses the Aster hole and flies the last leg in real time. Each output directory must be new.
+
+```sh
+export AMBER_RETURN=cylinder
+AMBER_PILOT=/path/to/school.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/amber-route.mjs --output /tmp/rook-pins
+AMBER_PILOT=/tmp/rook-pins/carry.json CYLINDER_FLY=1 node "$build/scripts/play-driver.mjs" --scenario scripts/play/amber-route.mjs --max-seconds 1000 --output /tmp/rook-pipes
+AMBER_PILOT=/tmp/rook-pipes/decision.json CYLINDER_END=kept node "$build/scripts/play-driver.mjs" --scenario scripts/play/amber-route.mjs --width 390 --height 844 --output /tmp/rook-private
+unset AMBER_RETURN
+```
+
+Watch1151 took the invitation pilot through the full Cedar survey and heard the extra line at 441 seconds. Watch1154 flew back to Edda with the fitted player. Watch1156–1158 and 1160 exercised the bench, including Canvas and portrait. Watch1161 and 1162 replayed the same earned arrival through both endings on bf7da1c2831cecc3. Check that Continue restores the question, credits and mission stay fixed, and the notebook offers the class only after sharing.
+
+For an independent campaign history, use `AMBER_RETURN=cedar` with the same amber-route scenario and a pardoned pilot at Hearth. Watch1155 brought the signed slip pilot from Hearth to Cedar in 396 seconds, passing both gates. Use its cedar-survey.json for the survey driver. Watch1163 finished all three readings and the apprentice choice in 399 seconds. The Lintel returned with 401 hull and 80,839 credits. This pilot had never exchanged knocks with Edda, so Uli had no spoon line.
+
+## Heartwater pursuit capture
+
+The capture pilot used to fly directly between the platforms and lodge in the gantry. The second timer expired and restored the earlier watch before the pursuit. Run `node scripts/generate-previews.mjs --playable --only heron-pursuit,heron-wheelhouse,heron-escort,yard-watch --output /tmp/rook-heron-check` into a new directory. Verify boarding, departure and convoy. In the final pursuit look for four pursuers, the marked contact and a live bolt. The climb over the frame changes the capture pilot’s route only. Keep the checkpoint and time limit active. This reproduced twice before the change and passed on both the development and release games afterward.
 
 ## Keeping a recording and a playable build together
 

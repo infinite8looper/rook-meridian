@@ -10,6 +10,17 @@ Run `AMBER_PILOT=/path/to/Cortez-to-Curacao-berth.json node scripts/play-driver.
 
 ## Sable and Cedar shifts
 
+**The night cylinder.** [Listen to 15 recordings](voice-review.html?scene=night-cylinder) alongside [the siblings’ first exchange](voice-review.html?scene=through-the-floor). Uli has eleven lines and Edda has four. The first closing-time take had audible hiss. The installed version uses seed offset 42. All lines received a listening pass. Check the pace of Uli’s request to take the cylinder to Edda, the dry delivery of “collect” and the brightness of Edda’s question about the class in the actual bar mix. Final performance review remains open.
+
+Rebuild the script with `node scripts/voice-catalog.cjs`. Use the local Qwen3 TTS 1.7B Base recorder in the voice environment. Run once per sibling with a fresh candidate directory and the original synthetic references.
+
+```sh
+python scripts/record-qwen.py --scene night-cylinder --speaker 'Uli Sorn' --limit 18 --references docs/voice-auditions/through-the-floor --output /tmp/rook-uli-candidates
+python scripts/record-qwen.py --scene night-cylinder --speaker 'Edda Sorn' --limit 18 --references docs/voice-auditions/through-the-floor --output /tmp/rook-edda-candidates
+```
+
+Listen to the candidates in scene order. Install approved takes with `python scripts/install-voice-takes.py DIRECTORY --install`. Keep the individual pins, spoons and rail in the game audio engine so each note follows the player’s settings.
+
 **Listening pass for Two more winters.** All 18 shipped clips were reviewed in dialogue order. Orla carries the same voice from the waiting list to the blister. There is a sharp change of pace at “There’s a join.” Check that transition against her quieter line about the glasses. Uli’s slower second sentence about the spoon helps the family connection land. His choice between the two uses of the brass has several audible breaths. Listen for a light bump just before “Twelve places at the bench” in `5fb63104250f2d1f938f.mp3` before signing off. Ren’s attack on “Sound metal” is noticeably stronger than her later remarks. Compare all three speakers at normal bar volume with music and effects. The private flight tests check which recording plays. Acting and mix still need player review.
 
 The [six guest voices](voice-auditions/anchor-guests) cover Lei Imro, Ani Berit, Orla Pesk, Yves Tann, Sol Kemble and Ren Birke. Compare the [52 bar takes](voice-review.html?scene=anchor-guests) with [18 wedding band lines](voice-review.html?scene=cedar-winter). Orla and Ren use the same synthetic references across both scenes. Uli keeps his Through the Floor voice. Check that Orla sounds like the same person when she gets the news about her daughter. Listen for the change in Yves’s tone on a second approach.
