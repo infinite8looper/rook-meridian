@@ -1,5 +1,11 @@
 # Environmental motion in painted scenes
 
+## A check before changing a painted shot
+
+Use [the service door](http://127.0.0.1:8942/review/#trace) as the first test. Pause after the camera settles, select a region and choose Trace outlines. A blue contour beside an amber one can indicate that the modeled object sits in the wrong place. Check a stationary landmark on each side of the character before adjusting the pose. Use the split view and B to verify the underlying images. Wet highlights, compression and motion can also separate contours. White overlap alone cannot establish material quality, acting or approval. Keep the painting and save a Frame link with the reviewer’s observation.
+
+For a new moving environment, test the interactions separately before combining them with the cast. At [Azure Coast Dispatch](http://127.0.0.1:8942/review/#tides), watch the west boarding bridge close before the boat moves, check the wake against the hull through acceleration and compare the east signal and landing on the two runs. At rest the boat, rain and water should still move. Pause or scrub to inspect the travelling reflection and contact shadow. The harbour model has a different viewpoint from the ferry bar. The distant sheds are layered scenery and this model does not qualify the conversation or its background for replacement.
+
 ## The whole shot
 
 Jeremy wants fully modeled scenes that retain the detail of the original painting. Adding a shuttle outside a window makes two motionless people inside much easier to notice. Keep the existing artwork available until the entire replacement meets the visual target. Start with the single service-door study before changing another cast or location.

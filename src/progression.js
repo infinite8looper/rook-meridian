@@ -115,7 +115,7 @@ function contractRestriction(job,ignoreHold=false){
  if(p.arrivalStandings||job.terminal){
   if(standing<=-20)return faction+' requires standing above −20';
  }else if(standing<0)return 'Neutral standing with '+faction+' required';
- if(!ignoreHold&&recoveryShortage(job))return 'Reserve '+job.steps[0].units+' free cargo spaces before accepting.';
+ if(!ignoreHold&&recoveryShortage(job))return job.tideBoard?'Reserve one cargo unit for the timing recorder.':'Reserve '+job.steps[0].units+' free cargo spaces before accepting.';
  return '';
 }
 function progressionSummary(){

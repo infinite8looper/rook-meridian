@@ -242,7 +242,10 @@ function stationPage(tab,receipt){
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
- if(tab==='dispatch')paintBountyCharts();
+ if(tab==='dispatch'){
+  paintBountyCharts();
+  if(p.mission?.def?.tideBoard&&surveyDeskReady())mountTideTable(p.mission);
+ }
  mountViewer();
 }
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){

@@ -1149,3 +1149,20 @@ test('the chart room visit sends the chosen sketch and respects a draft after re
   assert.deepEqual(actions,[...choices.map(a=>a[0]),'bellmail:send-chart']);
  }
 });
+
+test('Ferry replay frees one unit only from the correct posting',async()=>{
+ const {ctx,actions}=controls('tide-board');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',p:{freeHold:0},dom:{tab:'dispatch',text:'Ferry office'}};
+ const offer={action:'job:2',offer:'The shallow crossing',disabled:true};
+ const press=async(...buttons)=>{
+  s.buttons=buttons.map(b=>({hit:true,...b}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ };
+ await assert.rejects(press(offer,{action:'clearhold:1,board,3',label:'Sell 1 × Water'},
+  {action:'clearhold:2,board,2',label:'Sell 2 × Water'}),/single-unit/);
+ await press(offer,{action:'clearhold:2,board,3',label:'Sell 1 × Water'});
+ s.p.freeHold=1;offer.disabled=false;await press(offer);
+ assert.deepEqual(actions,['clearhold:2,board,3','job:2']);
+});

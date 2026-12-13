@@ -10,6 +10,10 @@ div{text-align:center;margin:.8rem auto}img,canvas{display:block;width:100%}figu
 nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left;font-size:.9rem;color:#eed19d}
 #pair canvas{min-width:0}
+#pair.wipe[hidden],#pair[hidden]{display:none}
+#traces{max-width:var(--detail-width);margin:auto}
+#traces figcaption{margin:.6rem 0}
+#traces .live{color:#6fdeff}#traces .art{color:#ffb364}
 #pair.wipe{display:block;position:relative;max-width:var(--detail-width);margin-inline:auto}
 #pair.wipe figure{font-size:0}
 #pair.wipe figure:first-child{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
@@ -31,10 +35,17 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 <p>Choose a detail and step through the performance. In Split view, drag the divider or press B to flip between the game and the painting. Restore returns the divider to its last position. Share the frame link to point out a mismatch.</p>
 <nav id="areas" aria-label="Detail"></nav>
 <nav><button data-step="-1">−1</button><button data-step="1">+1</button>
-<button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button><output></output> <a id="mark" href="#match">Frame link</a></nav>
+<button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button>
+<button id="edges" aria-pressed="false" aria-controls="traces">Trace outlines</button>
+<output></output> <a id="mark" href="#match">Frame link</a></nav>
 <div id="mix" hidden><label>Game <span id="share"></span> <input type="range" min="0" max="100" id="slide" aria-label="Percent of frame showing the game"></label>
 <button id="flip" aria-keyshortcuts="B">Show game</button><button id="restore">Restore</button></div>
 <div id="pair"><figure>Game film<canvas></canvas></figure><figure>Original painting<canvas></canvas></figure></div>
+<figure id="traces" hidden>
+<canvas aria-label="Game and painting outlines at the same scale"></canvas>
+<figcaption><b class="live">Blue · game</b> &nbsp; <b class="art">Amber · painting</b> &nbsp; <b>White · overlap</b><br>
+Check where contours separate at rest. Movement, different lighting and compression also shift edges. Toggle outlines off to judge texture and colour.</figcaption>
+</figure>
 <p id="guide"></p>
 <h2>Check the stills</h2>
 <figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
@@ -44,7 +55,8 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 const clip=document.querySelector('video'),slider=document.querySelector('input[aria-label="Width of game still"]');
 slider.oninput=()=>document.querySelector('#game').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
 const frame=()=>Math.min(FRAMES-1,Math.floor(clip.currentTime*24+.00001));
-const painting=document.querySelector('img'),panels=document.querySelectorAll('canvas');
+const painting=document.querySelector('img'),panels=document.querySelectorAll('#pair canvas');
+const edges=document.querySelector('#edges'),traces=document.querySelector('#traces');
 const areas={
  face:['Eyes and mouth',606,98,386,306,'Check the gaze, the jaw hinge and how the lips cover the teeth.'],
  hair:['Hair',505,0,490,345,'Follow the outer curls against the glass and the strands across her cheek.'],
@@ -54,6 +66,7 @@ const areas={
  shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.']
 };
 const params=new URLSearchParams(location.search);
+let tracing=params.get('trace')==='1';
 let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
 const pair=document.querySelector('#pair'),wipe=document.querySelector('#wipe');
 const mix=document.querySelector('#mix'),slide=document.querySelector('#slide');
@@ -63,11 +76,14 @@ const initial=Number(params.get('split'));
 let split=params.has('split')&&Number.isInteger(initial)&&initial>=0&&initial<=100;
 if(split)slide.value=initial;
 function link(){
- document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+'#match';
+ document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+'#match';
 }
 function divider(){
  const percent=Number(slide.value);
- mix.hidden=!split;
+ mix.hidden=!split||tracing;
+ pair.hidden=tracing;traces.hidden=!tracing;
+ traces.style.setProperty('--detail-width',Math.max(areas[area][3],710)+'px');
+ edges.setAttribute('aria-pressed',String(tracing));
  wipe.setAttribute('aria-pressed',String(split));
  pair.classList.toggle('wipe',split);
  pair.classList.toggle('full',percent===0||percent===100);
@@ -80,11 +96,16 @@ function divider(){
  document.querySelector('#share').textContent=percent+'%';
  link();
 }
-wipe.onclick=()=>{split=!split;divider()};
+edges.onclick=()=>{
+ tracing=!tracing;
+ if(tracing)clip.pause();
+ divider();draw();
+};
+wipe.onclick=()=>{split=tracing||!split;tracing=false;divider()};
 flip.onclick=()=>{slide.value=slide.value==='100'?0:100;divider()};
 restore.onclick=()=>{slide.value=lastSplit;divider()};
 window.addEventListener('keydown',e=>{
- if(!split||e.key.toLowerCase()!=='b'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(tracing||!split||e.key.toLowerCase()!=='b'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  flip.click();
 });
 slide.oninput=divider;
@@ -108,6 +129,38 @@ for(const event of ['pointerup','pointercancel']){
  window.addEventListener(event,e=>{if(dragging===e.pointerId)dragging=null});
 }
 window.addEventListener('blur',()=>{dragging=null});
+// Inspect the same unscaled source pixels as the split view. A short
+// separable box filter suppresses grain before measuring local contrast.
+// No automatic image registration. A misplaced post should stay misplaced.
+function contours(c,w,h){
+ const pixels=c.getContext('2d').getImageData(0,0,w,h).data;
+ const lum=new Uint8Array(w*h),smooth=new Uint8Array(w*h);
+ for(let i=0,j=0;i<lum.length;i++,j+=4)
+  lum[i]=(54*pixels[j]+183*pixels[j+1]+19*pixels[j+2])>>8;
+ for(let y=0;y<h;y++)for(let i=y*w+1;i<(y+1)*w-1;i++)
+  smooth[i]=(lum[i-1]+lum[i]+lum[i+1])/3;
+ for(let i=w;i<lum.length-w;i++)lum[i]=(smooth[i-w]+smooth[i]+smooth[i+w])/3;
+ smooth.fill(0);
+ for(let y=3;y<h-3;y++)for(let i=y*w+3;i<(y+1)*w-3;i++){
+  const dx=lum[i+2]-lum[i-2],dy=lum[i+2*w]-lum[i-2*w];
+  smooth[i]=Math.min(255,Math.max(0,(Math.sqrt(dx*dx+dy*dy)-12)*4));
+ }
+ return smooth;
+}
+function overlay(w,h){
+ const out=traces.querySelector('canvas');
+ out.width=w;out.height=h;
+ const ctx=out.getContext('2d'),result=ctx.createImageData(w,h);
+ const game=contours(panels[0],w,h),art=contours(panels[1],w,h);
+ for(let i=0,j=0;i<game.length;i++,j+=4){
+  const a=art[i],b=game[i];
+  result.data[j]=8+a+.2*b;
+  result.data[j+1]=14+.61*a+.78*b;
+  result.data[j+2]=21+.12*a+b;
+  result.data[j+3]=255;
+ }
+ ctx.putImageData(result,0,0);
+}
 function draw(){
  const [,x,y,w,h,hint]=areas[area];
  const n=frame()+1;
@@ -120,6 +173,7 @@ function draw(){
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
  }
+ if(tracing&&clip.paused)overlay(w,h);
 }
 function seek(n){
  clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,n))+.5)/24;
@@ -140,7 +194,7 @@ toggle.onclick=()=>clip.paused?clip.play():clip.pause();
 function playFrame(){
  draw();if(!clip.paused)requestAnimationFrame(playFrame);
 }
-clip.onplay=()=>{toggle.textContent='Pause';playFrame()};
+clip.onplay=()=>{tracing=false;divider();toggle.textContent='Pause';playFrame()};
 clip.onpause=()=>{toggle.textContent='Play';draw()};
 clip.onseeked=clip.onloadeddata=painting.onload=draw;
 function start(){

@@ -2,6 +2,13 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Matching motion to the reference
+
+- [x] Compare the moving service door study and its painting at the same pixel scale. Give reviewers a way to share the exact frame, crop, split and contour overlay.
+- [ ] Jeremy’s review of Senet remains open. Compare the collar height, neck seam, harness width, jacket folds, hair silhouette, eyes and teeth with the painting. Check both sides of the conversation and the rain, lamps, railing and reflections through the full take. Keep every other painted cast in place pending this review.
+- [x] Give Neri a working school ferry model and make room for the recorder at Dispatch. Test both unsafe departures, the successful landing and both recipients on earned saves.
+- [ ] Inspect the ferry on a physical phone. Check legibility of the two ramp signals and the boarding bridge at playing size. The model is a separate instrument in Dispatch. The original ferry bar still needs a whole-scene motion study after Senet.
+
 
 ## Kez’s half-ticket
 

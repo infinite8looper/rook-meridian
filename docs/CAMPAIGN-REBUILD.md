@@ -1533,7 +1533,16 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
   --from "$REVIEW/school/checkpoints/tide-strip.json" --tide-board boat \
   --checkpoint-every-step --max-minutes 3 --out "$REVIEW/school-boat"
+AMBER_PILOT="$REVIEW/school/checkpoints/tide-strip.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/tide-table.mjs \
+  --width 1440 --height 900 --output "$REVIEW/tide-model"
 ```
+
+For the third command place a copy of scripts/play-driver.mjs under the private build’s scripts directory. Keep that directory and the checkpoints out of the public site. Repeat with TAP=1 and 412 × 886, then with --canvas and 844 × 390, using new output folders.
+
+On a full ship, the offer should explain why the recorder needs space. Dispatch lists single-unit offers. Only the player’s chosen sale goes through. The browser replay takes one such quote on its disposable pilot. Check that the other freight stays aboard. A second pickup in flight can fill the hold again.
+
+The harbour model reads the same strip as Neri. Reject a shallow west reading immediately. If east is shallow at arrival, stop off the pier with the gate up. For the valid departure, stow the bridge before moving and lower it only after the ferry comes alongside. Scrubbing the model never advances the campaign. The player can give Neri their decision immediately. Reload between the valid test and the handoff to check that the correct sailing survives.
 
 * Read the reference clock and the repeaters. Pick the clock outside tolerance in the field receiver. Track the recorder through ejection and recovery, including the moment it disappears behind the cockpit sill. Leave one cargo unit free.
 * At Dispatch use the corrected depths, reading west at departure and east one row later. Try each kind of grounding, then check the right sailing. Neri offers a drawing. Both decisions pay 7,200 credits once. At Slate Landing, check the sender and file the letter. Read it again under Azure Coast in the notebook.

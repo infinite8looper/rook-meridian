@@ -46,6 +46,29 @@ export default async function review(play){
  await play.clickSelector('#restore');
  assert.equal(await read("document.querySelector('#mark').href"),marked);
  assert.ok(await read("document.documentElement.scrollWidth<=innerWidth"));
+ await play.clickSelector('#edges');
+ await play.waitFor("tracing&&clip.paused&&!pair.offsetHeight&&traces.offsetHeight>0");
+ await play.shot('outlines');
+ await play.clickSelector('#areas button:nth-child(3)');
+ const traced=await read("document.querySelector('#mark').href");
+ assert.ok(traced.endsWith('?frame=67&area=jacket&split=37&trace=1#match'));
+ await go(traced);
+ await play.waitFor("clip.readyState>=2&&!clip.seeking&&frame()===66&&traces.querySelector('canvas').width===614");
+ assert.ok(await read(`(()=>{
+  const c=traces.querySelector('canvas');
+  const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  let copper=0,blue=0;
+  for(let i=0;i<pixels.length;i+=4){
+   if(pixels[i]-pixels[i+2]>60)copper++;
+   if(pixels[i+2]-pixels[i]>60)blue++;
+  }
+  return c.height===491&&blue>100&&copper>100&&document.documentElement.scrollWidth<=innerWidth;
+ })()`));
+ await play.shot('straps');
+ await play.clickSelector('#edges');
+ assert.ok(await read("traces.hidden&&split&&slide.value==='37'&&!pair.hidden"));
+ await play.clickSelector('#edges');
  await play.clickSelector('#toggle');await play.waitFor('frame()>75');await play.clickSelector('#toggle');await play.waitFor('clip.paused');
+ assert.ok(await read('!tracing&&!pair.hidden&&traces.hidden'));
  await go(home);play.assertNoErrors();
 }

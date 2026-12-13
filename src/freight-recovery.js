@@ -337,6 +337,7 @@ function updatePumpMonitor(dt){
 // space each, including the ones already aboard on a mid-contract return.
 function recoveryShortage(job){
  const st=job?.steps?.[0];
+ if(job?.tideBoard)return job===p.mission?.def&&p.mission.fieldSurvey?.recorder?0:Math.max(0,1-(holdSize()-load()));
  if(st?.kind!=='freightRecovery'||st.criticalId!=null)return 0;
  const collected=job===p.mission?.def?p.mission.recovery?.aboard.length||0:0;
  return Math.max(0,st.units-collected-(holdSize()-load()));
@@ -349,7 +350,7 @@ function recoveryLots(job,index,view){
   const qty=Math.min(need,p.cargo[good.name]||0);
   if(!qty)continue;
   const total=qty*counterQuote(good).sell;
-  const key=[index,view,id,qty,total,hash([p.system,p.port,job.recoverySeed,need,p.cargo[good.name]].join('/'))].join(',');
+  const key=[index,view,id,qty,total,hash([p.system,p.port,job.recoverySeed??job.fieldSeed,need,p.cargo[good.name]].join('/'))].join(',');
   lots.push({id,qty,key,label:'Sell '+qty+' × '+good.name+' · +'+num(total)+' cr'});
  }
  return lots;
@@ -358,7 +359,7 @@ function recoveryPrep(job,index,view='board'){
  const need=recoveryShortage(job);
  if(!need)return '';
  const lots=recoveryLots(job,index,view);
- return '<p class="small">Hold · '+(holdSize()-load())+' free. Make room for '+need+' more '+(need===1?'case':'cases')+
+ return '<p class="small">Hold · '+(holdSize()-load())+' free. Make room for '+(job.tideBoard?'the recorder':need+' more '+(need===1?'case':'cases'))+
   (lots.length?' at the local counter.':' before collecting the freight.')+'</p>'+
   '<div class="actions">'+lots.map(l=>button(l.label,'clearhold:'+l.key,'smallBtn')).join('')+'</div>';
 }

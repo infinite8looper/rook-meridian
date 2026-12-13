@@ -482,18 +482,17 @@ function tideBoardJob(){
 }
 function tideBoardDesk(m){
  const s=m.fieldSurvey,rows=m.def.tideBoard;
- const header='<article class="leftcard section"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
+ const header='<article class="leftcard section tide-office"><div class="tide-sheet"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
+ const model='</div>'+tideTablePanel(m)+'</article>';
  if(s.sailing!=null)return header+'<p>'+rows[s.sailing].time+' · Neri slips the sailing card into the rack. “Turn it over. See the little pencil boat? Captain Kade used to draw one on every card her father checked. Always put herself at the wheel.”</p>'+
   '<p>The new cards go up tonight. Neri holds out the old one.</p><div class="actions">'+
   button('Send it to Kade · '+num(m.def.reward)+' cr','surveyhandoff:kade','act primary')+
-  button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div></article>';
- const hint=s.missed==null?'':rows[s.missed].west<24?'The west ramp is too shallow at departure.':'Check the east ramp twenty minutes later. The boat would ground on arrival.';
+  button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div>'+model;
  const depth=n=>'<td><span style="--depth:'+(100*n/30)+'%">'+(n/10).toFixed(1)+' m</span></td>';
- return header+'<p>Corrected strip from the '+s.faulty+' recorder. The ferry needs at least 2.4 m at both ramps. Leave west and land east 20 minutes later. Which departure clears both?</p>'+
-  (hint?'<p role="status">'+hint+'</p>':'')+
+ return header+'<p>Use the corrected '+s.faulty+' strip to test a school run. The boat needs 2.4 m at departure in the west and at landing in the east, one row later.</p>'+
   '<table class="ferry-strip" aria-label="Ramp depths"><thead><tr><th>Time</th><th>West</th><th>East</th><th>Departure</th></tr></thead><tbody>'+
-  rows.map((row,i)=>'<tr><th scope="row">'+row.time+'</th>'+depth(row.west)+depth(row.east)+'<td>'+
-    (i===rows.length-1?'End of strip':button('Sail '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</td></tr>').join('')+'</tbody></table></article>';
+  rows.map((row,i)=>'<tr'+(s.missed===i?' class="tested"':'')+'><th scope="row">'+row.time+'</th>'+depth(row.west)+depth(row.east)+'<td>'+
+    (i===rows.length-1?'End of strip':button('Test '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</td></tr>').join('')+'</tbody></table>'+model;
 }
 function tideBoardHandoff(m,key){
  if(p.tideBook)return;
@@ -501,9 +500,11 @@ function tideBoardHandoff(m,key){
  if(s.sailing==null){
   const i=rows.findIndex((row,n)=>key==='sail'+n);
   if(i<0||!rows[i+1])return;
-  if(rows[i].west<24||rows[i+1].east<24)s.missed=i;
-  else s.sailing=i;
-  stationPage('dispatch');save();return;
+  if(tideTrial(rows,i).failure)s.missed=i;
+  else {s.sailing=i;delete s.missed}
+  stationPage('dispatch');save();
+  $('#tide-trial')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
+  return;
  }
  if(!['kade','boat'].includes(key))return;
  const time=rows[s.sailing].time;

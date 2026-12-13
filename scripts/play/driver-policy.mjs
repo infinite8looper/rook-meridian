@@ -1919,7 +1919,17 @@ export async function dockedPolicy(ctx, s) {
     const press=action=>deskControl(ctx,s,action,'ferry');
     if(s.m&&s.m.kind!=='dock')return press('launch');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
-    if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('The shallow crossing'))?.action);
+    if(!s.m){
+      const offer=s.buttons.find(b=>b.offer?.includes('The shallow crossing'));
+      if(!offer)throw Error('Missing school ferry contract');
+      if(s.p.freeHold===0){
+        const prefix='clearhold:'+offer.action.split(':')[1]+',board,';
+        const quote=s.buttons.find(b=>b.action?.startsWith(prefix)&&/^Sell 1 × /.test(b.label)&&!b.disabled);
+        if(!quote)throw Error('No single-unit quote for the school ferry recorder');
+        return press(quote.action);
+      }
+      return press(offer.action);
+    }
     const card='surveyhandoff:'+opt['tide-board'];
     if(s.buttons.some(b=>b.action===card))return press(card);
     const rows=[...s.dom.text.matchAll(/\d\d:\d\d\s+([\d.]+) m\s+([\d.]+) m/g)];
