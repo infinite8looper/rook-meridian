@@ -92,25 +92,35 @@ function buildLensFragment(type,{mesh,tri}){
   const start=rock.p.length;
   tri(rock,poly[0],poly[n],poly[n+1],col);
   if(!Array.isArray(col)||rock.p.length===start)continue;
-  for(const [offset,vertex] of [poly[0],poly[n],poly[n+1]].entries()){
-   if(!samples.has(vertex))samples.set(vertex,[]);
-   samples.get(vertex).push(start+offset*3);
+  // Adjacent faces intersecting a pocket plane get independent copies
+  // of the same corner. Match their positions, including the pole fan.
+  // Weight by corner angle so cuts don't change the shading of the face.
+  const corners=[poly[0],poly[n],poly[n+1]];
+  for(const [offset,vertex] of corners.entries()){
+   const key=vertex.map(x=>Math.round(x*1e5)).join(',');
+   const a=V.sub(corners[(offset+1)%3],vertex),b=V.sub(corners[(offset+2)%3],vertex);
+   const angle=Math.atan2(V.len(V.cross(a,b)),V.dot(a,b));
+   if(!samples.has(key))samples.set(key,[]);
+   samples.get(key).push({i:start+offset*3,angle});
   }
  }
  for(const indices of samples.values()){
   if(indices.length<2)continue;
-  const mean=data=>[0,1,2].map(k=>indices.reduce((v,i)=>v+data[i+k],0)/indices.length);
+  const total=indices.reduce((v,s)=>v+s.angle,0);
+  if(!total)continue;
+  const mean=data=>[0,1,2].map(k=>indices.reduce((v,s)=>v+data[s.i+k]*s.angle,0)/total);
   const normal=V.unit(mean(rock.n)),color=mean(rock.c);
-  for(const i of indices){
-   const face=rock.n.slice(i,i+3),blend=V.dot(face,normal)>.34?.88:.48;
+  for(const {i} of indices){
+   const face=rock.n.slice(i,i+3),blend=V.dot(face,normal)>.34?1:.48;
    const smooth=V.unit(V.mix(face,normal,blend));
    for(let k=0;k<3;k++){
-    rock.n[i+k]=smooth[k];rock.c[i+k]=color[k]*.9+rock.c[i+k]*.1;
+    rock.n[i+k]=smooth[k];rock.c[i+k]=color[k];
    }
   }
  }
  // Lay out the terraces before this stone is uploaded. Bake the soft
  // occlusion beneath their footprints into the same vertices in both renderers.
+ rock.materialScale=.36;
  rock.decks=lensDeckPlan(type,rock);
  const seat=lensDockSeat(2);
  for(let i=0;i<rock.p.length;i+=3){
@@ -159,9 +169,10 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
   const hit=meshContact(rock,ray,V.mul(s.basis[2],-1),450);
   return hit?160-hit.distance:null;
  };
- const trim=anchor?'#c88b48':'#538b9c',lamp=anchor?'#ffcd86':'#acf0ff',iron='#27313a',alloy='#849395',joint='#151d22';
+ const trim=anchor?'#b07742':'#538b9c',lamp=anchor?'#ffcd86':'#acf0ff',iron='#27313a',alloy='#778382',joint='#151d22';
  const random=seeded('Veil windows '+type),point=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];
- const shifts=seeded('Veil shift '+type);
+ const shifts=seeded('Veil shift '+type),fittings=seeded('Veil fittings '+type);
+ m.materialScale=2.15;
  m.rooms=[];
  const beam=(a,b,r,col,glow=0)=>tube(m,a,b,r,r,col,6,glow);
  const rim=anchor?49:1;
@@ -230,7 +241,20 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
      }else{
       const occupied=lit&&!(l===levels-1&&Math.abs(j)===2);
       const tone=random()<.66?'#ffc578':'#b6e0f5',w=service ? .74 : 1.1;
-      box(m,[x+j*1.9,dy,z+1.32],[1.35,w,.22],occupied?tone:'#374957',occupied ? .24+random()*.61 : 0);
+      const cx=x+j*1.9;
+      box(m,[cx,dy,z+1.32],[1.35,w,.22],occupied?tone:'#243544',occupied ? .08+random()*.38 : 0);
+      // Recessed panes, with a sill, side returns and a blind at a
+      // different height in each cabin. Keep the switched pane behind it.
+      const inset=(u,v)=>[cx+u,dy+v,z+1.47],lip=(u,v)=>[cx+u,dy+v,z+1.77];
+      for(const d of [-1,1]){
+       const a=.66*d,b=.80*d;
+       quad(m,inset(a,-w/2),inset(a,w/2),lip(b,w/2+.1),lip(b,-w/2-.1),d<0?iron:alloy);
+      }
+      quad(m,inset(-.66,-w/2),lip(-.8,-w/2-.1),lip(.8,-w/2-.1),inset(.66,-w/2),alloy);
+      // Leave the centre line of the two switched panes unobstructed.
+      const blind=fittings()**2*w*.42;
+      if(blind>.06)quad(m,lip(-.8,w/2+.1),lip(-.8,w/2-blind),lip(.8,w/2-blind),lip(.8,w/2+.1),iron);
+      if(!service&&fittings()>.4)box(m,[cx-.24,dy,z+1.55],[.082,w,.17],joint);
      }
     }
     if(l===levels-1){
@@ -240,15 +264,44 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
      for(const j of [-2,2]){
       const pane=(u,v)=>mountToWorld([x+j*1.9+u,dy+v,z+1.46],s.local,s.basis,1);
       const h=service ? .35 : .53;
-      quad(light,pane(-.65,-h),pane(.65,-h),pane(.65,h),pane(-.65,h),lamp,.74);
+      quad(light,pane(-.65,-h),pane(.65,-h),pane(.65,h),pane(-.65,h),lamp,.39);
      }
      m.rooms.push({light,period,start:shifts()*period,duty:.25+.5*shifts()});
     }
     box(m,[x,dy-1.55,z+1.36],[16,.52,2.3],l===0?trim:iron);
+    // Inspection grating and the handrail on its outboard edge.
+    if(l===levels-1||l===0&&!service){
+     const deckY=dy-1.28;
+     box(m,[x,deckY-.09,z+2.85],[15.2,.19,1.4],joint);
+     for(const u of [-7.4,-4.5,-1.5,1.5,4.5,7.4])
+      box(m,[x+u,deckY+.53,z+3.42],[.10,1.06,.10],u===side*7.4?trim:alloy);
+     for(const h of [.47,1.05])box(m,[x,deckY+h,z+3.42],[14.9,.085,.09],h>1?trim:iron);
+     for(const u of [-6,6])box(m,[x+u,deckY-.17,z+3.55],[.58,.12,.08],lamp,1);
+    }
     box(m,[x,dy+1.17,z+1.48],[14,.28,1.45],alloy);
    }
-   for(const u of [-7.3,7.3])box(m,[x+u,y,z+1.1],[.82,height+1.2,2.4],alloy);
+   for(const u of [-7.3,7.3]){
+    box(m,[x+u,y,z+1.1],[.82,height+1.2,2.4],iron);
+    const cap=[x+u,top+.45,z+2.57],toe=[x+u,lower-.35,z+2.57];
+    beam(toe,cap,.20,fittings()<.25?trim:alloy);
+    for(let i=0;i<=levels;i++)
+     box(m,[x+u,top-i*3.8,z+2.48],[.81,.34,.72],i%2?joint:alloy);
+   }
    box(m,[x,top+.5,z-2.4],[16,.85,7.5],iron);
+   // Close the roof edge with a drip rail, two corner beacons and
+   // independently serviced louvres above the observation gallery.
+   box(m,[x,top+.62,z+1.48],[15.7,.17,.37],alloy);
+   for(const u of [-7.35,7.35]){
+    box(m,[x+u,top+1.1,z+.85],[.58,.58,.58],joint);
+    box(m,[x+u,top+1.44,z+.85],[.4,.18,.4],u*side>0?'#e06b45':lamp,.8);
+   }
+   if(observatory)for(let j=-3;j<=3;j++){
+    const cx=x+1.68*j;
+    const depth=fittings()*.4+.52;
+    box(m,[cx,top+.16,z+2.38],[1.59,.23,2.4],iron);
+    box(m,[cx,top+.2,z+3.52],[1.55,.3,.26],alloy);
+    box(m,[cx,top+.36,z+1.1],[1.2,depth,.74],joint);
+   }
    if(service){
     // Paired heat exchangers on the service roofs, piping down to the lower bus.
     for(const d of [-1,1]){
@@ -257,6 +310,10 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
      tube(m,[a,top+3.7,z-2],[a,top+4,z-2],1.8,1.8,joint,12);
      beam([a,top+2,z-2],[a,top+2,z+2.2],.49,trim);
      beam([a,top+2,z+2.2],[a,lower-2,z+2.2],.49,trim);
+     for(let i=0;i<=levels;i++){
+      const h=top-3.8*i+.5;
+      tube(m,[a,h-.23,z+2.2],[a,h+.23,z+2.2],.59,.59,iron,8);
+     }
      beam([a,lower-2,z+2.2],[a,lower-2,base-2],.49,iron);
     }
    }else{
@@ -292,7 +349,10 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
      const floor=Math.min(z-3,foot-3);
      tube(m,[x+u,y-14,floor],[x+u,y-14,z],1.89,1.89,alloy,10);
      tube(m,[x+u,y-14,z],[x+u,y-14,z+1],1.82,1.32,iron,10);
-     tube(m,[x+u,y-14,z+1],[x+u,y-14,z+1.3],.88,.88,trim,10);
+     tube(m,[x+u,y-14,z+1],[x+u,y-14,z+1.18],1.14,1.04,alloy,12);
+     tube(m,[x+u,y-14,z+1.18],[x+u,y-14,z+1.23],.91,.91,joint,12);
+     for(let j=-2;j<=2;j++)
+      box(m,[x+u,y-14+j*.27,z+1.27],[1.51-j*j*.073,.093,.14],j===0?trim:iron);
      for(const dz of [-2,-5])tube(m,[x+u,y-14,z+dz],[x+u,y-14,z+dz+.45],2,2,joint,10);
      beam([x+u,y-14,z-2],[x+u,y,z-2],.55,iron);
     }
@@ -399,7 +459,7 @@ function lensRoomLit(room,t){
 }
 function visitLensBase(port,r,basis){
  const type=port.lensDocks;
- r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/orbital-stone.webp');
+ r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/material-rock.webp');
  const quarter=Landmarks.lensQuarter(type);
  r.mesh('Veil habitation '+type,()=>quarter,port.pos,1,basis,17,'#ffffff','art/material-hull.webp');
  for(const [i,room] of quarter.rooms.entries())if(lensRoomLit(room,worldClock))

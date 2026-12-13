@@ -11,7 +11,7 @@ const shelfProfiles=new Map([
 // Twenty puffs per 300 m neighbourhood. The two integration points are the
 // density-weighted midpoints of the 125–200 m fade and the full 200–300 m band.
 for(const [i,name] of ['Denko Cloud','Matsuo Cloud','Kuryo Cloud','Kiln Ash','Courier Veil','Warden Bank'].entries()){
- shelfProfiles.set(name,{seed:name,tile:484,count:20,radius:100,depths:[175,250],offset:[0,1.17,2.31,.61,1.79,2.73][i],tint:[.157,.157,.157]});
+ shelfProfiles.set(name,{seed:name,tile:484,count:20,radius:100,depths:[175,250],offset:[0,1.17,2.31,.61,1.79,2.73][i],tint:[.157,.157,.157],fragments:true});
 }
 function shelfVolume(key=false){
  if(nebulaVolumes.has(key))return nebulaVolumes.get(key);
@@ -77,6 +77,21 @@ function asterCloudWeather(t,strength,key){
  return {key,strength,drift:t%profile.tile,axis:shelfFlashAxis(cycle+profile.offset*9+1),
   power:.33*strength*shelfPulse(time,.5,.3),flashColor:[200/255,1,1],
   background:.065*strength*shelfPulse(time,3,1),puff:.25*strength*shelfPulse(time,2.3,.3)};
+}
+// The cold upper bank and a warmer reflection off the lower cloud rake
+// opposite faces of the stone. Share the directions across both renderers
+// and keep the flash in the same part of the sky as the volume pass.
+function fragmentLighting(weather,linear){
+ const profile=shelfProfiles.get(weather.key);
+ if(!profile?.fragments||!(weather.strength>0))return null;
+ const {strength,background,power,axis,flashColor}=weather;
+ const rays=[
+  {axis:V.unit([.56,.78,-.35]),rgb:linear?[.84,1.27,1.86]:[.53,.68,.84]},
+  {axis:V.unit([-.29,-.45,.88]),rgb:linear?[1.2,.78,.48]:[.64,.51,.39]}
+ ];
+ if(power>0)rays.push({axis,rgb:V.mul(flashColor,power*(linear?2.5:1)/strength)});
+ const ambient=V.add(linear?[.15,.19,.26]:[.31,.37,.45],V.mul([.588,.627,.667],background/strength));
+ return {ambient,rays,weight:strength};
 }
 const gloamingGL=`
  uniform sampler2D shelfAtlas;

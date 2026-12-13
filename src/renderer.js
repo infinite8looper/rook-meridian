@@ -299,7 +299,7 @@ class SpaceRenderer{
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
-  uniform vec4 shellSignal;
+  uniform vec4 shellSignal,fault;
   ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -700,9 +700,28 @@ class SpaceRenderer{
     result=col*lines;
    }
    else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);density*=materialScale;vec3 mat=detail(loc*density,normalize(localN));
+    if(mode==3&&fault.w>0.&&hasTex>0.){
+     // The ordinary detail map is smaller than a pixel across most of a
+     // belt. Anchor the larger mineral seams in the fragment's own fault
+     // plane so that the strata continue across faces and turn with it.
+     vec3 bed=detail(loc*.19+fault.xyz*.31,normalize(localN));
+     float fold=dot(loc,fault.xyz)*10.+fault.w*13.+1.4*sin(dot(loc,vec3(4.,-3.,2.)));
+     float phase=fold+5.*(bed.r-.5)+2.*(mat.g-.5);
+     float vein=pow(max(0.,cos(phase)),9.);
+     float crack=pow(max(0.,cos(phase+.73)),6.);
+     mat=mix(mat,bed,.64)*(.78+.63*bed.r-.38*crack)+vein*vec3(.46,.39,.29);
+    }
     if(mode==16){
      vec3 vein=detail(loc*.093+vec3(.35,.43,.27),normalize(localN));
      mat=mix(mat,vein,.37);
+     if(materialScale<1.&&hasTex>0.){
+      vec3 stone=detail(loc*.0035+vec3(.33,.71,.17),normalize(localN));
+      float fold=dot(loc,vec3(-.024,.285,.072))+1.7*sin(dot(loc,vec3(.043,-.026,.052)));
+      float seam=fold+6.*stone.r+4.*mat.g;
+      float edge=pow(max(0.,cos(seam)),7.);
+      float cleft=pow(max(0.,cos(seam+.86)),4.);
+      mat=mix(mat,stone,.58)*(.48+.93*stone.r-.52*cleft)+edge*vec3(.38,.34,.28);
+     }
     }
     if(mode==20){
      vec3 patina=detail(loc*.019+vec3(.46,.13,.75),normalize(localN));
@@ -736,6 +755,14 @@ class SpaceRenderer{
     if(mode==20)albedo=pow(col*(.29+1.75*mat),vec3(2.2));
     if(mode==10)albedo=pow(col*(.33+1.22*mat),vec3(2.2));
     if(mode==14)albedo=pow(col*(.40+1.40*mat),vec3(2.2));
+    if(mode==17&&materialScale>1.&&em==0.&&hasTex>0.){
+     // Recess the exposed joints on the inhabited terraces. The thin
+     // glazing and lit windows keep their own reflection and emission.
+     float joint=smoothstep(.23,.61,mat.r);
+     albedo*=.38+.85*joint;
+     ao*=.60+.40*joint;
+     rough=mix(.82,rough,joint);
+    }
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
     if(mode==31){
@@ -1149,6 +1176,7 @@ class SpaceRenderer{
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null,surfaceTime=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
+  this.bankLight=this.fog?.shelfWeather?.key&&!systemLighting?fragmentLighting(this.fog.shelfWeather,!!gl):null;
   const life=camera.atmosphere,clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
@@ -1385,7 +1413,7 @@ class SpaceRenderer{
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
   const finish=material?.hullFinish;
-  const lights=material?.lights||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
+  const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;

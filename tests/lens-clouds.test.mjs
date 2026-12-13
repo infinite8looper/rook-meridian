@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('Veil fragments catch a flash from the luminous bank and keep their two steady light directions',()=>{
+ const {run}=game();
+ run(`const cloud='Courier Veil',at=6.15-shelfProfiles.get(cloud).offset;
+  const weather=asterCloudWeather(at,1,cloud),quiet=asterCloudWeather(at+.25,1,cloud);
+  const lit=fragmentLighting(weather,true),dim=fragmentLighting(quiet,true),canvas=fragmentLighting(weather,false);`);
+ assert.ok(run('lit.rays.length===3&&dim.rays.length===2&&canvas.rays.length===3'));
+ assert.ok(run('lit.rays.every(({axis},i)=>Math.abs(V.len(axis)-1)<1e-6&&dist(axis,canvas.rays[i].axis)<1e-6)'));
+ assert.ok(run('lit.rays.slice(0,2).every(({axis},i)=>dist(axis,dim.rays[i].axis)<1e-6)'));
+ assert.ok(run('lit.rays[2].axis===weather.axis&&lit.rays[2].rgb[1]>0'));
+ assert.equal(run('fragmentLighting(asterCloudWeather(at,.4,cloud),true).weight'),.4);
+ assert.equal(run('fragmentLighting(asterCloudWeather(at,0,cloud),true)'),null);
+ assert.equal(run('fragmentLighting({key:"different bank",strength:1},true)'),null);
+});
+
 test('the eye sees the Veil beyond the clear berth without putting local ships in fog or dosing the pilot',()=>{
  const {run}=game();
  run(`arrive('Galileo');

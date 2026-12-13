@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · Occupied decks in the Veil
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ now serves quarters, frames 393–400 and both launch movies freshly captured from build 425bbdf442700059. From /review-starts.html?start=launch press Launch then hold V after release to check the terrace lighting astern. See also ?start=repairs, ?start=intervals and ?start=pulse. The in-game views from both station faces were staged with scripts/play/lens-decks.mjs after launch. Watch889 recorded the window change on Sable. The same round trip passed in WebGL watch890 and Canvas watch892 with no reported page errors. The rock texture in WebGL has extra fault-aligned seams. Both paths share weather lights and the station geometry. There is still room for better shadows, glazing, irregular architecture and pipe supports. The user has not signed off.
+
+**Process.** Aim for one in-game comparison from the actual seat and a second at working distance. The original roof seams were cut triangles with duplicate vertices. Share angle-weighted shading at matching stone positions while preserving the machined faces. Earlier, a blind masked a sightline through a switched cabin. Shortening the blind fixed it. 52 tests passed across the two stations, cloud environments and lighting.
+
+**Earned pilot.** Pale876 returned to Juniper after 142 seconds of fighting with 706 hull and 456/479 shield. Check the balance with another hull. Pale879 mounted the cell and matched Otto’s page with the register. The tape line mentions two notes through the hull. Give that moment the same interval and a timed light in the socket, then sound both stages of the latch. Pale882 joined the lighter and landed behind it on Night Ferry in 302 seconds at 59.5 fps, one sample below 10. Pale891 continued from its four-flights.json. Check /private/tmp/rook-pale891.log for gate-ready, then use --home-gate. Keep the local review server running.
+
 ## December 13 · Ranges on the cockpit frame
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
