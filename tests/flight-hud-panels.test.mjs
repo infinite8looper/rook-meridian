@@ -235,3 +235,15 @@ test('the selected rear contact gets a range and a bearing clear of the aiming r
  assert.ok(run('Math.hypot(cue.x-640,cue.y-360)>100&&pane(cue.x,cue.y,10,10)'));
  assert.ok(run("printed.has(7)&&text[0][0]==='Sable Anchor Station'&&text[1][0]==='AFT  432 m'&&text.every(([,x,y])=>pane(x,y-4,70,8))"));
 });
+
+test('the exposure warning avoids the selected hull, sight and solid cockpit frame',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,r,h)=>x-r>115&&x+r<885&&y-h>100&&y+h<400;
+  const sight=[{x:500,y:300,half:18,clearance:25}];
+  const place=(lock,visible=pane)=>cautionSlot(1000,[500,300],70,visible,sight,lock);
+  const left=place(null),lock={x:left[0],y:left[1],radius:42},right=place(lock);
+  const narrow=place(null,(x,y,r,h)=>pane(x,y,r,h)&&x-r>400&&x+r<600);`);
+ assert.ok(run('left[0]<400&&right[0]>600&&left[1]===right[1]'));
+ assert.ok(run('narrow[0]===500&&Math.abs(narrow[1]-300)>25'));
+ assert.ok(run('place(lock,()=>false).join()==="500,300"'));
+});

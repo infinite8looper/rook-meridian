@@ -3165,7 +3165,7 @@
     m.materialScale=.34;
     // The fault is already cut into the silhouette. Carry its bedding to
     // the mineral shader without applying a second displacement.
-    m.bedding={plane:unit([Math.cos(cut),.6,Math.sin(cut)]),depth:1,axes:[1,1,1],phase};
+    m.rockStrata={plane:unit([Math.cos(cut),.6,Math.sin(cut)]),depth:1,axes:[1,1,1],phase};
     return m;
   }
   function cityPowerSupply(seed){

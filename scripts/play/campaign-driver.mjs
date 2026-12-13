@@ -1031,9 +1031,9 @@ async function main() {
           pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
       throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
     if(opt['silver-contract']&&(!pilot.pardonGranted||pilot.port||pilot.system!=='Cortez'||
-       pilot.mission?.def?.barPatron?.base!=='Curacao'||pilot.mission.def.barPatron.id!=='min'||
-       pilot.mission.def.terminalType!=='ships'))
-      throw Error('Use the signed Silver Anchor patrol from Min Rell');
+       pilot.mission?.def?.barPatron?.base!=='Curacao'||
+       !['min:ships','nel:installation','dev:recover'].includes(pilot.mission.def.barPatron.id+':'+pilot.mission.def.terminalType)))
+      throw Error('Use the signed Silver Anchor contract from anchor-contract.mjs');
     if(opt['sable-recovery']&&(!pilot.pardonGranted||pilot.port||pilot.system!=='Galileo'||
        pilot.mission?.def?.barPatron?.base!=='Padua Base'||pilot.mission.def.barPatron.id!=='pad'||
        pilot.mission.def.terminalType!=='recover'||pilot.mission.def.steps?.[0]?.criticalId!==57))
@@ -1873,15 +1873,19 @@ async function main() {
     }
     if((opt['spire-contract']||opt['coast-contract']||opt['silver-contract'])&&s.p){
       if(s.m){
-        if(!['bounty','terminalClosing'].includes(s.m.kind))throw Error('Requested posting was not a patrol or platform contract');
+        if(opt['silver-contract']&&s.m.kind==='freightRecovery'){
+          const cargo=s.p.freight;
+          const key=cargo?.identified&&cargo.phase==='intercept'?'identified':cargo?.phase;
+          if(key&&!checkpointed.has(key)&&await checkpoint(key)){checkpointed.add(key);await shot(key,s)}
+        }else if(!['bounty','terminalClosing'].includes(s.m.kind))throw Error('Unexpected contract step '+s.m.kind);
         ctx.state.patrolStart??=s.p.contracts;
       }else if(ctx.state.patrolStart!=null){
         if(s.p.contracts!==ctx.state.patrolStart+1)throw Error('Terminal contract ended without payment');
         if(opt['silver-contract']){
           const start=JSON.parse(saveJson);
-          if(s.p.credits!==start.credits+start.mission.def.reward)throw Error('The purser’s receipt differs from the signed price');
+          if(s.p.credits!==start.credits+start.mission.def.reward)throw Error('Silver Anchor receipt differs from the signed price');
           await checkpoint('silver-paid');await shot('silver-paid',s);
-          stopReason='Silver Anchor patrol paid · '+s.p.credits+' cr';break;
+          stopReason='Silver Anchor paid · '+start.mission.def.barPatron.name+' · '+s.p.credits+' cr';break;
         }
         if(opt['spire-contract']){
           await checkpoint('spire-paid');await shot('spire-paid',s);

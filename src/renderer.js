@@ -1520,7 +1520,7 @@ class SpaceRenderer{
   if(jaw||this.movingJaw){gl.uniform1f(this.loc(p,'jawOpen'),jaw);this.movingJaw=jaw}
   const materialScale=obj.m.materialScale||1;
   if(this.materialScale!==materialScale){gl.uniform1f(this.loc(p,'materialScale'),materialScale);this.materialScale=materialScale}
-  geology??=obj.m.bedding;
+  geology??=obj.m.rockStrata;
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
    gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);

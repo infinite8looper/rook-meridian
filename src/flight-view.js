@@ -711,22 +711,24 @@ function drawSight(g,x,y,color,assist,progress){
  if(assist){g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12)}
  g.restore();
 }
+// Keep the caution off the aim point and selected hull. Try the same
+// pane first every frame so passing traffic cannot move the warning.
+function cautionSlot(w,mark,half,visible,occupied,lock){
+ const [cx,cy]=mark,offset=Math.min(w*.24,Math.max(w*.16,half+126));
+ for(const dy of [0,-32,32,-65,65]){
+  const y=cy+dy;
+  for(const x of [cx-offset,cx+offset,cx]){
+   if(visible&&!visible(x,y-6,half,12))continue;
+   if(lock&&Math.abs(x-lock.x)<half+lock.radius+6&&Math.abs(y-6-lock.y)<lock.radius+15)continue;
+   if(occupied.some(o=>Math.abs(y-o.y)<(o.clearance||15)+5&&Math.abs(x-o.x)<half+o.half+4))continue;
+   return [x,y];
+  }
+ }
+ return mark;
+}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
- if(frame){
-  const reading=radiationReading();
-  if(reading.band){
-   const optics=cockpitOptics(w,h,frame),mark=optics.field(V.mul(V.unit([0,.19,aft?-1:1]),projectorRadius));
-   if(mark){
-    g.save();g.globalAlpha=flight.cautionAcknowledged?.82:.91+.09*Math.cos(simTime*5);
-    g.shadowColor='#26110a';g.shadowBlur=3;
-    deckText(g,'☢  '+reading.label,...mark,clamp(w/85,13,17),reading.band>1?'#ff9a77':'#ffd195','center');
-    occupiedLabels.push({x:mark[0],y:mark[1],half:76,clearance:19});
-    g.restore();
-   }
-  }
- }
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();
  // The last second of mist is outside the windshield. Once the helm
  // releases, the pilot needs a full-strength sight on the receiving side.
@@ -770,10 +772,25 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
+ const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ const reading=frame&&radiationReading();
+ if(reading?.band){
+  const optics=cockpitOptics(w,h,frame),mark=optics.field(V.mul(V.unit([0,.19,aft?-1:1]),projectorRadius));
+  if(mark){
+   const text='☢  '+reading.label,size=clamp(w/85,13,17),half=Math.min(100,Math.ceil(text.length*size*.32))+5;
+   const q=lock&&renderer.project(pilotSightFix(lock));
+   const box=q?.z>0?{x:q.x*w,y:q.y*h,radius:clamp((lock.landingRing?48:lock.r)*h/(2*renderer.lens[1]*q.z)+7,10,47)}:null;
+   const [x,y]=cautionSlot(w,mark,half,visible,occupiedLabels,box);
+   g.save();g.globalAlpha*=flight.cautionAcknowledged?.82:.91+.09*Math.cos(simTime*5);
+   g.shadowColor='#26110a';g.shadowBlur=3;
+   deckText(g,text,x,y,size,reading.band>1?'#ff9a77':'#ffd195','center');
+   occupiedLabels.push({x,y,half,clearance:21});
+   g.restore();
+  }
+ }
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
- const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
   if(!sensorVisible(e))continue;
