@@ -9,12 +9,12 @@ import {captureParts} from '../previews/parts.mjs';
 
 // A private build without recordings is also useful. When recordings
 // accompany the game, check the media and every input the player loads.
-async function verifyCaptures(directory,digest){
+async function verifyCaptures(directory,digest,gameHash){
  const file=join(directory,'previews/captures.json');
  const text=await readFile(file,'utf8').catch(e=>{if(e.code!=='ENOENT')throw e});
  if(text===undefined)return;
  const receipt=JSON.parse(text);
- if(receipt.bundleSha256!==digest||receipt.gameSha256!==await builtGameFingerprint(directory))
+ if(receipt.bundleSha256!==digest||receipt.gameSha256!==gameHash)
   throw Error('This game or its assets changed after recording. Generate a fresh playable capture.');
  const allowed=new Set(Object.values(captureParts).flatMap(part=>part.files));
  const files=Object.entries(receipt.files);
@@ -33,10 +33,18 @@ export async function reviewStarts(directory,examples){
  const version=script[1];
  const digest=createHash('sha256').update(await readFile(join(directory,'src/rook-meridian.js'))).digest();
  if(!digest.toString('hex').startsWith(version))throw Error('Rebuild the game. The review index and game script are from different builds.');
- await verifyCaptures(directory,digest.toString('hex'));
+ const gameHash=await builtGameFingerprint(directory);
+ await verifyCaptures(directory,digest.toString('hex'),gameHash);
  // A local server can be refreshed while a pilot chooser is still in cache.
  // Load precisely the code named by the review, or ask for a reload.
- const pinned=template.replace(script[0],script[0]+' integrity="sha256-'+digest.toString('base64')+'"');
+ let pinned=template.replace(script[0],script[0]+' integrity="sha256-'+digest.toString('base64')+'"');
+ // A cockpit layout change can leave the entire JS bundle unchanged.
+ // Give each local stylesheet its own cache key and integrity check.
+ for(const [tag,file] of template.matchAll(/<link rel="stylesheet" href="(src\/[\w.-]+\.css)">/g)){
+  const hash=createHash('sha256').update(await readFile(join(directory,file))).digest();
+  pinned=pinned.replace(tag,'<link rel="stylesheet" href="'+file+'?v='+hash.toString('hex').slice(0,16)+
+   '" integrity="sha256-'+hash.toString('base64')+'">');
+ }
  const starts=[];
  const ids=new Set();
  for(const {title,note,file,action,id} of examples){
@@ -58,7 +66,7 @@ export async function reviewStarts(directory,examples){
   }});
   document.addEventListener('DOMContentLoaded',()=>{
    const menu=document.querySelector('#rehearse'),focus=new URLSearchParams(location.search).get('start');
-   if(typeof validPilotRecord!=='function'){
+   if(typeof validPilotRecord!=='function'||[...document.querySelectorAll('link[rel="stylesheet"][integrity]')].some(link=>!link.sheet)){
     menu.querySelector('h1').textContent='Refresh the review';
     menu.querySelector('p').textContent='The game for this review could not load. Reload to get the latest build.';
     menu.showModal();return;
@@ -96,7 +104,7 @@ export async function reviewStarts(directory,examples){
  #rehearse button[aria-current]{box-shadow:inset 4px 0 #edc17e}
  #rehearse span,#rehearse p{display:block;color:#c9dadd;font:14px/1.45 system-ui;margin:6px 0 0}
  #rehearse small{font:12px monospace;color:#efa}
- </style><dialog id="rehearse"><small>PRIVATE REVIEW &nbsp; / &nbsp; BUILD ${version}</small><h1>Choose a starting point</h1>
+ </style><dialog id="rehearse"><small>PRIVATE REVIEW &nbsp; / &nbsp; BUILD ${version} &nbsp; / &nbsp; GAME ${gameHash.slice(0,12)}</small><h1>Choose a starting point</h1>
  <p>Try a scene with a temporary pilot. Reload this page to start again. Your saved games stay separate.</p><nav></nav>
  <p>For feedback, name the starting point and the moment you want changed.</p></dialog>`;
  await writeFile(join(directory,'review-starts.html'),pinned.replace('</head>',()=>init+'</head>').replace('</body>',()=>menu+'</body>'));
