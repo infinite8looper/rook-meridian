@@ -62,3 +62,11 @@ test('each Lens cloud has its charted fog depth, separate weather, barren fragme
  assert.ok(run('shelters.length===5&&shelters.every(s=>s.clear&&s.empty&&(!s.isBerth||Math.abs(s.radiation-.0012)<1e-8))'));
  assert.ok(run('!world.some(e=>!e.dead&&(e.miningCell||e.miningDrifter))&&!environment.shelfWeather'));
 });
+
+test('selecting one Veil fragment keeps the original plural field and cell keys',()=>{
+ const {run}=game();
+ run(`arrive('Galileo');flight.pos=[22230,52,56451];updateMiningCells();
+  const fragments=world.filter(e=>e.miningCell?.startsWith('Courier Veil fragments/'));`);
+ assert.ok(run('fragments.length>0'));
+ assert.ok(run("fragments.every(e=>e.name==='Courier Veil fragment'&&flight.miningCells.has(e.miningCell))"));
+});

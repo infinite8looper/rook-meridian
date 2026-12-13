@@ -12,7 +12,9 @@
 
 **Silver Anchor.** Different port from Sable. At /review/#porter, try the paid patrol. Watch965 signed with Min, 966 flew through payment of 6,200 credits and 969 returned, heard Min and checked Continue. See 220–222 and CAMPAIGN-REBUILD.md. Min, Nel and Dev now have 12 more recordings for active, paid, failed and abandoned jobs. 62 Silver Anchor takes total at /docs/voice-review.html?scene=silver-anchor. Offline transcripts checked, acting pending listening approval.
 
-**Next.** Check release status and try the forward contact lock and off-axis indications in the live cockpit. Exercise Nel and Dev through paid routes. Keep generic patrons, ship and station detail, the harbor skyline, human art and physical phone validation on the list.
+**Development after the launch build.** Watch984 used the actual local review URL and clicked a forward rock. The selection survived V and release. Its warning crowded the brackets and its name had the word fragment twice. Fixed both on development. Preserve the plural field keys as they seed the layout. Watches 985 (WebGL), 986 (Canvas) and 988 (390 × 844 browser viewport) ran scripts/play/sable-contact.mjs against an isolated copy of the release sources with these fixes. Checked the actual click, forward and reverse contact labels, range and amber warning. On portrait a neutral contact may be unnamed before selection. All three checks passed and 201 focused tests passed in /private/tmp/rook-sight04.tap. http://127.0.0.1:8942/review/dec12-after-watch/review.html#compare-226 compares the same rock. Frame 488 shows portrait. These two changes are in the separate development images only. Keep the playable local review and its four launch movies matched to main while the release runs.
+
+**Next.** Check release status and verify the public game and fresh capture receipt. Exercise Nel and Dev through paid routes. Keep generic patrons, ship and station detail, the harbor skyline, human art and physical phone validation on the list.
 
 ## December 13 · The porter and the sight
 

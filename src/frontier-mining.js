@@ -158,6 +158,8 @@ function updateMiningCells(){
  for(const f of fields){
   const [size,fill,empty]=f.cells,reach=f.yield?Math.min(fill,1600):fill,kind=miningRock[f.rock];
   if(dist(flight.pos,f.pos)>f.r+reach)continue;
+  // Singularize the contact only. Field names also seed the cell layout.
+  const contact=f.field.endsWith(' '+kind.noun+'s')?f.field.slice(0,-1):f.field+' '+kind.noun;
   solids??=world.filter(e=>!e.dead&&(['planet','station','gate','hole','wreck','lane'].includes(e.kind)||e.yardBattery||e.shelfBattery));
   const origin=flight.pos.map(n=>Math.floor(n/size)),depth=Math.ceil(reach/size);
   for(let dx=-depth;dx<=depth;dx++)for(let dy=-depth;dy<=depth;dy++)for(let dz=-depth;dz<=depth;dz++){
@@ -171,7 +173,7 @@ function updateMiningCells(){
     const [x,y,z]=outerRockOffsets[index],pos=V.add(center,[(cos*x-sin*z)*size/2,y*size/2,(sin*x+cos*z)*size/2]);
     const r=diameter/2,model=Math.floor(rand()*(f.rock==='ore'?24:12)),yaw=rand()*6.28,pitch=rand()*6.28,roll=rand()*6.28;
     if(f.excluded?.(pos,r)||!miningClear(pos,r,solids))continue;
-    add('rock',f.field+' '+kind.noun,pos,{miningCell:id,fieldRock:true,r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:0,good:f.good,...kind.look});
+    add('rock',contact,pos,{miningCell:id,fieldRock:true,r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:0,good:f.good,...kind.look});
    }
   }
  }
