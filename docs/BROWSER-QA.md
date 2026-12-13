@@ -6,6 +6,8 @@ On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start
 
 Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch) and press Launch. Watch the collar pass from the pilot seat, then check the grid, contact names, target brackets and wireframes in order. Look back after release with V. The shaft should now be behind you. These local review starts use separate copies of earned pilots.
 
+The selected contact has two small arcs on its bearing arrow. The aiming sight settles into focus during the label scan. With reduced motion active it stays still. The Sable launch scenario checks the canopy ink against the final cockpit canvas during power-up and after the return of manual control. On a fresh pilot there should be no sight during the first two grid passes. Repeat with `--width 390 --height 844` to check the gap between the arrow and AFT range.
+
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
 ## Reviewing an earned pilot without changing regular saves

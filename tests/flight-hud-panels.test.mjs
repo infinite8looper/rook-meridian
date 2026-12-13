@@ -199,6 +199,19 @@ test('bearing arrows clear the moving heading tape without changing direction',(
  assert.ok(run('clearTape(390,844,0,50)'));
 });
 
+test('the sight comes into focus without shifting aim or animating in reduced motion',()=>{
+ const {run}=game();
+ run(`const arcs=[],positions=[];
+ const g={save(){},restore(){},translate(...xy){positions.push(xy)},beginPath(){},moveTo(){},lineTo(){},stroke(){},
+  arc(x,y,r){arcs.push(r)},globalAlpha:1};
+ drawSight(g,72,63,'white',false,.6);
+ drawSight(g,72,63,'white',false,1);
+ globalThis.matchMedia=()=>({matches:true});
+ drawSight(g,72,63,'white',false,.6)`);
+ assert.ok(run('arcs.length===7&&arcs[0]===9&&arcs[5]===9&&arcs[6]===9'));
+ assert.ok(run('arcs.slice(1,5).every(r=>r>11&&r<19)&&positions.length===3&&positions.every(([x,y])=>x===72&&y===63)'));
+});
+
 test('the selected bearing reserves its outlined chevron and larger two-line caption on wide glass',()=>{
  const {run}=game();
  run(`const pane=(x,y,w,h)=>x-w>240&&x+w<1200&&y-h>100&&y+h<506;
@@ -208,6 +221,7 @@ test('the selected bearing reserves its outlined chevron and larger two-line cap
   (s,x,y,color,size)=>rows.push([s,x,y,size]),pane,[],new Set(),900);`);
  assert.ok(run('pane(marker.x,marker.y,16,16)'));
  assert.ok(run('rows.length===2&&rows[0][3]===14&&rows[1][3]===13'));
+ assert.ok(run('rows.every(([s,x,y,size])=>Math.abs(y-4-marker.y)>=24||Math.abs(marker.x-x)>s.length*size*.30+16)'));
  assert.ok(run('rows.every(([s,x,y,size])=>pane(x,y-4,s.length*size*.30,8))'));
 });
 

@@ -1,6 +1,26 @@
 // Use a Kestrel pilot docked at Sable Anchor, e.g. the First Water visit.
 import assert from 'node:assert/strict';
 
+// Sample actual light from the canopy and check that the cockpit did not
+// paint over it. Counting the contact IDs alone misses clipped or dim sights.
+function sightPixels(){
+ const totals={bearing:0,reticle:0};
+ if(!canopyProjection)return totals;
+ const {layer,ink}=canopyProjection,w=layer.width,h=layer.height;
+ const aim=aimAt(renderer,gun(),flight.pos);
+ const sx=w/(overlay.clientWidth*projectorScale(overlay.clientWidth,overlay.clientHeight));
+ const glass=ink.getImageData(0,0,w,h).data;
+ const visible=pen.getImageData(0,0,w,h).data;
+ for(let i=0;i<glass.length;i+=4){
+  if(glass[i+3]<65||visible[i+3]<50||visible[i+1]<105)continue;
+  const red=glass[i],green=glass[i+1],blue=glass[i+2];
+  if(green>145&&green-red>53&&green-blue>23&&visible[i+1]-visible[i]>32)totals.bearing++;
+  if(green>155&&blue>160&&red>140&&
+    Math.hypot((i/4)%w-aim.x*w,Math.floor(i/4/w)-aim.y*h)<19*sx)totals.reticle++;
+ }
+ return totals;
+}
+
 export default async function sableLaunch(play,{lookBack=true}={}){
  const read=play.evaluate;
  await play.loadSave(process.env.AMBER_PILOT);
@@ -17,7 +37,8 @@ export default async function sableLaunch(play,{lookBack=true}={}){
    transmission:Math.exp(-renderer.fog.density*renderer.fog.skyFogPath),
    lit:!!projectorLayer&&!projectorLayer.hidden&&getComputedStyle(ui).opacity==='1'&&Number(getComputedStyle(projectorLayer).opacity)>=.9&&getComputedStyle(projectorLayer).visibility==='visible',
    cover:document.querySelector('#transitionCover')?.style.opacity,
-   tag:projectorSample?.glass.split(',').includes(String(focusId)),tracks:renderer.projectorContacts?.size
+   tag:projectorSample?.glass.split(',').includes(String(focusId)),tracks:renderer.projectorContacts?.size,
+   pixels:(${sightPixels})()
   })`);
   play.note(JSON.stringify(row));
   assert.equal(row.view,'cockpit');
@@ -25,15 +46,21 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   assert.equal(row.target,'Padua Base');
   assert.equal(row.bank,'Courier Veil');
   assert.ok(row.transmission>.27&&row.transmission<.38,'unexpected sky fade at '+t);
-  if(t<2.4)assert.ok(row.boot?.labels===0&&!row.tag);
-  if(t>3.75)assert.ok(row.tag,'missing bearing tag at '+t);
+  if(t<2.4)assert.ok(row.boot?.labels===0&&!row.tag&&row.pixels.bearing===0&&row.pixels.reticle===0);
+  if(t>3.75){
+   assert.ok(row.tag,'missing bearing tag at '+t);
+   assert.ok(row.pixels.bearing>90&&row.pixels.reticle>25,'missing visible bearing or sight at '+t);
+  }
   if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0);
   if(i===2)assert.ok(row.boot.minor>0&&row.boot.minor<1);
-  if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0);
+  if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0&&row.pixels.bearing>0&&row.pixels.reticle>0);
   if(i===4)assert.ok(row.boot.wires>0&&row.boot.wires<1);
   await play.shot('launch-'+i);
  }
  await play.waitFor("mode==='flight'");
+ const pixels=await read(`(${sightPixels})()`);
+ play.note(JSON.stringify({released:pixels}));
+ assert.ok(pixels.bearing>90&&pixels.reticle>25,'sights lost at manual handoff');
  if(lookBack){
   await play.keyDown('KeyV');await play.wait(600);await play.shot('astern');
   assert.ok(await read("lookingBack()&&renderer.project(target().pos).z>0"));
