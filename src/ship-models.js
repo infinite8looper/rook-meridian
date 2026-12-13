@@ -1116,7 +1116,12 @@
     else{
       const bridge=[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]];
       body(m,0,bridge,hull,'steel');
-      if(variant===2)kestrelBridge(m,bridge,stripe);
+      if(variant===2){
+        kestrelBridge(m,bridge,stripe);
+        // Seat the lower starboard fitting on the chine below its dorsal
+        // counterpart. The generic footprint straddles the new tank saddle.
+        m.turretPads=[null,null,null,null,[.38,.505],[.38,.505]];
+      }
       else cockpit(m,0,.34,1.32,.49);
     }
     for(const s of [-1,1]) {
