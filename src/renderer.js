@@ -1756,11 +1756,11 @@ class SpaceRenderer{
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
-  const panels=m.canvasPanelUV;
-  const tiled=chamber||plated||!!panels,uv=panels||(tiled?coreMaterialUV(m):m.uv);
+  const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
+  const tiled=chamber||plated||!!panels||cliff,uv=panels||(tiled?coreMaterialUV(m):m.uv);
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
   let material=base;
-  if(base&&(chamber||panels))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&(chamber||panels||cliff))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
   if(base&&plated){
    // A panel projects to roughly 15–40 pixels across the quay. Filter the
    // sheet once so rivets smaller than a pixel do not sparkle during lift.
@@ -1845,7 +1845,7 @@ class SpaceRenderer{
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
   for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
    if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
-   const nx=n[i],ny=n[i+1],nz=n[i+2];
+   const nx=cliff?n[i]+n[i+3]+n[i+6]:n[i],ny=cliff?n[i+1]+n[i+4]+n[i+7]:n[i+1],nz=cliff?n[i+2]+n[i+5]+n[i+8]:n[i+2];
    let x=p[i],y=p[i+1],z=p[i+2];
    const ax=ox+m00*x+m01*y+m02*z,ay=oy+m10*x+m11*y+m12*z,az=oz+m20*x+m21*y+m22*z;
    x=p[i+3];y=p[i+4];z=p[i+5];
@@ -1937,8 +1937,15 @@ class SpaceRenderer{
     let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
     if(tiled){
      u-=Math.floor(u);v-=Math.floor(v);
-     const gain=plated?2.2:1.9;
-     redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
+     if(cliff){
+      const gain=2.3/3;
+      redLight*=gain*(c[i]+c[i+3]+c[i+6]);
+      greenLight*=gain*(c[i+1]+c[i+4]+c[i+7]);
+      blueLight*=gain*(c[i+2]+c[i+5]+c[i+8]);
+     }else{
+      const gain=plated?2.2:1.9;
+      redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
+     }
     }
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);

@@ -237,3 +237,40 @@ test('both inhabited collars share their physical surfaces with the notebook and
   assert.deepEqual(result,[false,true,true,true,true,true],name);
  }
 });
+
+test('both cliffs preserve projected area and the new plate runs leave windows and liner coordinates intact',()=>{
+ const run=enter();
+ for(const type of ['A','B']){
+  const report=run(`(()=>{
+   const rock=Landmarks.lensFragment('${type}'),deck=Landmarks.lensQuarter('${type}');
+   const mapped=lensDeckUV(deck),cliff=coreMaterialUV(rock);
+   const minRatio=(m,uv,scale,start)=>{
+    let worst=1,count=0;
+    for(let i=start;i<m.p.length;i+=9){
+     const j=i/3*2;
+     if(uv[j]===-1)continue;
+     if(m===deck&&m.e[i/3])throw Error('paint on light or window');
+     const p=m.p,a=p.slice(i,i+3),b=V.sub(p.slice(i+3,i+6),a),c=V.sub(p.slice(i+6,i+9),a);
+     const area=V.len(V.cross(b,c))*scale*scale;
+     if(area<1e-8)continue;
+     const projected=Math.abs((uv[j+2]-uv[j])*(uv[j+5]-uv[j+1])-(uv[j+3]-uv[j+1])*(uv[j+4]-uv[j]));
+     worst=Math.min(worst,projected/area);count++;
+    }
+    return {worst,count};
+   };
+   return {
+    cached:mapped===lensDeckUV(deck)&&cliff===coreMaterialUV(rock),
+    prefix:deck.canvasPanelUV.every((v,i)=>mapped[i]===v),
+    decks:deck.canvasDeckRuns.length,
+    stone:minRatio(rock,cliff,rock.canvasTileScale,0),
+    metal:minRatio(deck,mapped,1/12,deck.canvasPanelUV.length*1.5)
+   };
+  })()`);
+  assert.ok(report.prefix&&report.cached);
+  assert.equal(report.decks,3);
+  assert.ok(report.stone.count>12000&&report.metal.count>500,JSON.stringify(report));
+  // The best orthographic plane of a triangle covers at least 1/sqrt(3)
+  // of its area. Allow for quantisation near small cut edges.
+  assert.ok(report.stone.worst>.57&&report.metal.worst>.57,JSON.stringify(report));
+ }
+});

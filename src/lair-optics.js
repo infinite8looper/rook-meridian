@@ -109,9 +109,13 @@ function coreMaterialUV(m){
  if(coreMaterialCoords.has(m))return coreMaterialCoords.get(m);
  const density=m.canvasTileScale??.009;
  const uv=new Float32Array(m.p.length/3*2);
+ // A smoothed vertex normal can be nearly parallel to the triangle.
+ // Project on the broadest plane of the actual surface to avoid streaks.
+ const planes=canvasFacingNormals(m);
  for(let i=0;i<m.p.length;i+=9){
-  const ax=Math.abs(m.n[i]),ay=Math.abs(m.n[i+1]),az=Math.abs(m.n[i+2]);
-  const u=ax>=ay&&ax>=az?2:0,v=ay>=ax&&ay>=az?2:1;
+  const n=planes||m.n,at=planes?i/3:i;
+  const ax=Math.abs(n[at]),ay=Math.abs(n[at+1]),az=Math.abs(n[at+2]);
+  const u=ax>=ay&&ax>=az?2:0,v=u===0&&ay>=az?2:1;
   const du=Math.floor(Math.min(m.p[i+u],m.p[i+u+3],m.p[i+u+6])*density);
   const dv=Math.floor(Math.min(m.p[i+v],m.p[i+v+3],m.p[i+v+6])*density);
   for(let k=0;k<3;k++){
