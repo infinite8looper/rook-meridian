@@ -39,6 +39,8 @@ REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs 
 
 ## Sable Anchor at ignition
 
+For the dark shapes in the Canvas side panes, run [lens-liner.mjs](../scripts/play/lens-liner.mjs) in the compiled play driver with `--canvas --width 1280 --height 800` and the same Sable pilot. This is a separate geometry test. It draws the same launch instant twice, suppressing only the station’s parent rock in the second draw, then restores the normal scene. The stone is behind steel at that instant, so the upper 55 percent of the frame should be unchanged. The shorter second collar uses a copy of the pilot staged at the neighboring berth. Use the normal unmodified launch for footage.
+
 For the README clip run `node scripts/generate-previews.mjs --only sable-departure --output /tmp/rook-sable-preview`. The recipe starts a fresh Free Flight Kestrel with visiting clearance at the freight collar and presses Launch. It checks the camera, forward velocity and transition cover on every frame, samples visible ink during each projector phase and checks the station tag after control returns. The audio comes from a second pass through the same launch with the game mixer. The Pages capture regenerates this footage on each release.
 
 Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.

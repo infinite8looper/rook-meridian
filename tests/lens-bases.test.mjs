@@ -195,6 +195,32 @@ test('the two inhabited faces follow their own stone and keep independent room l
  }
 });
 
+test('both freight collars have continuous steel contact and short texture courses around the full bore',()=>{
+ const run=enter();
+ for(const type of ['A','B']){
+  const ok=run(`(()=>{
+   const seat=lensDockSeat(2),m=Landmarks.lensQuarter('${type}'),uv=m.canvasPanelUV;
+   const end='${type}'==='A'?46:-2;
+   if(uv.length!==24*(end+42)/2*12||!uv.every(Number.isFinite))return false;
+   for(let i=0;i<uv.length;i+=12){
+    if(uv[i+4]-uv[i]!==.5||uv[i+3]-uv[i+1]!==.25)return false;
+    const at=i/2*3;
+    if(Math.abs(dist(m.p.slice(at,at+3),m.p.slice(at+3,at+6))-2)>.001)return false;
+   }
+   for(let i=0;i<24;i++){
+    const a=(i+.5)*Math.PI/12;
+    const radial=V.add(V.mul(seat.basis[0],Math.cos(a)),V.mul(seat.basis[1],Math.sin(a)));
+    for(const z of [-35.4,(end-35)/2,end-.6]){
+     const hit=meshContact(m,mountToWorld([0,0,z],seat.local,seat.basis,1),radial,18);
+     if(!hit||hit.distance<14.8||hit.distance>15.81)return false;
+    }
+   }
+   return true;
+  })()`);
+  assert.ok(ok,type);
+ }
+});
+
 test('both inhabited collars share their physical surfaces with the notebook and keep the freight channel clear',()=>{
  const run=enter();
  for(const name of ['Padua Base','Leiden Base']){

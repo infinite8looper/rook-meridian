@@ -1755,10 +1755,11 @@ class SpaceRenderer{
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
-  const tiled=chamber||plated,uv=tiled?coreMaterialUV(m):m.uv;
+  const panels=m.canvasPanelUV;
+  const tiled=chamber||plated||!!panels,uv=panels||(tiled?coreMaterialUV(m):m.uv);
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
   let material=base;
-  if(base&&chamber)material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&(chamber||panels))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
   if(base&&plated){
    // A panel projects to roughly 15–40 pixels across the quay. Filter the
    // sheet once so rivets smaller than a pixel do not sparkle during lift.
@@ -1920,7 +1921,9 @@ class SpaceRenderer{
     red=clamp(c[i]*tone[0]*redLight,0,1);green=clamp(c[i+1]*tone[1]*greenLight,0,1);blue=clamp(c[i+2]*tone[2]*blueLight,0,1);
    }
    if(o.mode===10&&!lighting){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
-   const uvAt=i/3*2,mapped=material&&(!plated||!m.e[i/3])&&uv[uvAt]>=0&&uv[uvAt+2]>=0&&uv[uvAt+4]>=0;
+   // A barrel has a mapped prefix only. Its lamps and the surrounding
+   // habitation decks keep their own colours and emissive values.
+   const uvAt=i/3*2,mapped=material&&uvAt+5<uv.length&&(!plated||!m.e[i/3])&&uv[uvAt]>=0&&uv[uvAt+2]>=0&&uv[uvAt+4]>=0;
    let sampledAlpha=1;
    faces.lightInk[total]=-1;
    if(mapped){

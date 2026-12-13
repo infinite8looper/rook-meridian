@@ -42,6 +42,7 @@ function cutLensPocket(faces,origin,basis,width,height,back,wall='#766e64',floor
   }
   if(points.length<3)continue;
   out.push([points.map(floor),floorColor]);
+  if(wall===null)continue;
   for(let i=0;i<points.length;i++){
    const a=points[i],b=points[(i+1)%points.length];
    if(planes.slice(0,4).some(([n,d])=>Math.abs(V.dot(V.sub(a,origin),n)-d)<1e-5&&Math.abs(V.dot(V.sub(b,origin),n)-d)<1e-5))
@@ -79,7 +80,11 @@ function buildLensFragment(type,{mesh,tri}){
  }
  for(let i=0;i<3;i++){
   const s=lensDockSeat(i);
-  faces=cutLensPocket(faces,s.local,s.basis,i===2?16:23,i===2?16:15,i===2?-43:-15);
+  // The freight shaft is fully lined from its back plate to the flared
+  // rim. Its steel is also the contact surface. Extruding another wall of
+  // buried stone here makes long triangles cross the liner on Canvas.
+  faces=i===2?cutLensPocket(faces,s.local,s.basis,16,16,-43,null):
+   cutLensPocket(faces,s.local,s.basis,23,15,-15);
  }
  for(const [p,up,forward] of seats){
   const axis=lookAt([0,0,0],up,1,forward).basis;
@@ -175,7 +180,21 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
  m.materialScale=2.15;
  m.rooms=[];
  const beam=(a,b,r,col,glow=0)=>tube(m,a,b,r,r,col,6,glow);
- const rim=anchor?49:1;
+ const rim=anchor?49:1,flare=rim-3;
+ // The fallback painter sorts by triangle depth. A single 88 m face
+ // cuts across ribs, lamps and the near plane as the ship leaves. Unroll
+ // just the inner barrel in short courses, with a continuous 8 m tile.
+ const lining=[],pitch=2;
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
+  const u0=i/2,u1=(i+1)/2,color=i%3?(anchor?'#43546c':'#3b5259'):'#52627b';
+  for(let z=-42;z<flare;z+=pitch){
+   const end=Math.min(z+pitch,flare),v0=(z+42)/8,v1=(end+42)/8;
+   quad(m,point(15.8,a,z),point(15.8,a,end),point(15.8,b,end),point(15.8,b,z),color);
+   lining.push(u0,v0,u0,v1,u1,v1,u0,v0,u1,v1,u1,v0);
+  }
+ }
+ m.canvasPanelUV=new Float32Array(lining);
  // The liner stays inside the cut, with 14.9 m clear to the nearest
  // light rail. Flare the mouth above the highest point of the surrounding rock.
  for(let i=0;i<24;i++){
@@ -183,15 +202,14 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
   const back=Math.min(...[a,b,mid].map(t=>depth(...point(26,t,0))??rim-18))-4;
   const outer=i%3?30:32,front=rim+(i%3?0:1.6);
   const strip=(r,z,R,Z,col,e=0)=>quad(m,point(r,a,z),point(R,a,Z),point(R,b,Z),point(r,b,z),col,e);
-  const flare=rim-3;
-  strip(15.8,-42,15.8,flare,i%3?iron:'#485564');
   strip(15.8,flare,19,rim+1.3,i%3?'#5a6670':trim);
   strip(19,rim+1.3,22,rim+1.3,joint);
   strip(22,rim+1.3,23,front,alloy);
   strip(23,back,23,front,iron);strip(outer,front,outer,back,joint);
   strip(4.4,-39,15.8,-39,iron);
   if(i%3===0){
-   beam(point(15.5,a,-38),point(15.5,a,flare),.43,alloy);
+   for(let z=-38;z<flare;z+=4)
+    beam(point(15.5,a,z),point(15.5,a,Math.min(flare,z+4)),.43,alloy);
    for(let z=flare-2;z>-36;z-=9)
     beam(point(15.24,a,z-3),point(15.24,a,z),.27,i%6?'#ffb65d':'#b2edff',2.1);
   }
