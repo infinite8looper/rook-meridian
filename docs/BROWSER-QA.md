@@ -1,5 +1,15 @@
 # Local browser verification
 
+## The receiver and the Wager
+
+[Open four starts](http://127.0.0.1:8942/review/#wager) on the review Mac. Choose a highlighted pilot. Build `af090f173eb78130`. [Projector offline](http://127.0.0.1:8942/warning-af09/review-starts.html?start=radio) starts in combat with four nearby hostiles. Clear the selection with Delete and press TRACK during the opening call. Check that the call keeps playing while the standby instrument acquires the fighter. [Reproduce the mouse and touch checks](CAMPAIGN-REBUILD.md#a-call-under-fire-at-latchkey).
+
+[Return to the bar](http://127.0.0.1:8942/warning-af09/review-starts.html?start=watch), [fly the race](http://127.0.0.1:8942/warning-af09/review-starts.html?start=race) or [unfold the chart](http://127.0.0.1:8942/warning-af09/review-starts.html?start=chart). Watch the two pilots at the starting grid. After the finish, dock and listen for the callback to the story of the painted watch hand.
+
+## A single scene for visual review
+
+[Compare the sleeve with the painting](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match) and [play the same line](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) on the experimental branch. Press Continue once after Kade. Build `0e4281ad6f64ff31`. [Notes on the fit and outstanding differences](SENET-DOOR-STUDY.md#december-13--wet-canvas-and-the-forward-strap).
+
 ## Sable Anchor and Four birthdays · game e507207f569f
 
 [Play the Sable launch](http://127.0.0.1:8942/post-e507/review-starts.html?start=launch) · [Watch the two departures](http://127.0.0.1:8942/review/dec13-watch1527/launch.mp4) · [Inspect the Kestrel in Repairs](http://127.0.0.1:8942/post-e507/review-starts.html?start=repairs)

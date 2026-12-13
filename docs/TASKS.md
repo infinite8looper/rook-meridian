@@ -3,12 +3,18 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Latchkey and the Wager
+
+- [x] Keep nearby hostile ships visible on the receiver when a call takes over the scope. Verify that TRACK selects the nearest visible hostile without dropping the call. Check a rear bearing with a damaged projector and a touch selection in portrait.
+- [x] Reload both directions of the Leeds lane, ask Hollis both questions and leave the table. Return to the held place. Fly the 22 rings, dock, hear him out and verify both Bellwether chart choices.
+- [ ] Review the [four playable starts](http://127.0.0.1:8942/review/#wager). Check the warning during a long call on a physical phone. Can a new pilot tell where to turn and distinguish the last marked ship from other threats?
+
 ## Cobalt Crossing · the night shift
 
 - [x] Lead from the breakfast bill to Voss at the outer pump. Let the player find the station using the note. Keep both optional jobs discoverable through eligible sponsors without deleting the rotating work.
 - [x] Quote the actual hold shortfall, offer explicit partial sales at the local price and account for recovered freight. Replay the full hold on a phone viewport. Keep sealed locker deliveries independent.
 - [ ] Review [the bill, hold, call and payroll](http://127.0.0.1:8942/review/#shift). Can a new player find the next job, anticipate the cost, tell why the signatures matter and choose whether to investigate without reading the walkthrough?
-- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door18/?frame=66&area=jacket&split=51#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
+- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
 
 ## Beckford to Greyhaven
 

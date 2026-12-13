@@ -439,7 +439,8 @@ function standbyBearing(delta,basis){
 }
 function paintStandbyBearing(cv,e){
  const {dx,dy,yaw,pitch,aft}=standbyBearing(V.sub(pilotSightFix(e),flight.pos),flight.direction);
- const g=cv.getContext('2d'),signal=aft?'#ffaf70':'#80ffdb';
+ const hostile=isHostile(e);
+ const g=cv.getContext('2d'),signal=hostile?'#ff947f':aft?'#ffaf70':'#80ffdb';
  g.setTransform(2,0,0,2,0,0);g.fillStyle='#06151b';g.fillRect(0,0,184,56);
  g.save();g.translate(28,28);g.strokeStyle='#467677';g.lineWidth=1;
  for(const r of [10,22]){g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.stroke()}
@@ -448,10 +449,10 @@ function paintStandbyBearing(cv,e){
  g.translate(dx,dy);g.rotate(Math.PI/4);g.fillStyle='#06151b';g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore();
  const turn=(v,minus,plus)=>Math.abs(v)<.05?'0°':(v<0?minus:plus)+' '+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+'°';
  const az=turn(yaw,'LEFT','RIGHT'),el=turn(pitch,'DOWN','UP');
- deckText(g,aft?'STANDBY · AFT':'STANDBY · FWD',60,13,12,signal);
+ deckText(g,(hostile?'HOSTILE':'STANDBY')+(aft?' · AFT':' · FWD'),60,13,12,signal);
  deckText(g,az,60,32,17,'#e5ffff');
  deckText(g,el,60,51,17,'#e5ffff');
- const label='Backup bearing from the nose · '+(aft?'aft':'forward')+' · '+az+' · '+el;
+ const label='Backup bearing from the nose · '+(hostile?'hostile · ':'')+(aft?'aft':'forward')+' · '+az+' · '+el;
  if(cv.title!==label){cv.title=label;cv.setAttribute('aria-label',label)}
 }
 // The radio, action list and schematic run at instrument cadence. Only

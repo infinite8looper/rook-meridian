@@ -6,9 +6,18 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ### Compare the live take with the painting
 
-[Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door18/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.
+[Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.
 
 Regenerate with the `--angles` command below from the intended branch. The first 24 frames approach the surveyed camera. Match the doorposts and railing after it settles. Sweep across the bottom of the jaw and the harness as she turns. Look for a continuous silhouette, attached hardware and consistent directions of light. Check both ends of the sleeve and the changing shadows. Do not infer acceptance from stable background pixels.
+
+### December 13 · Wet canvas and the forward strap
+
+[Play the proposed change](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) or [open the previous fit](http://127.0.0.1:8942/review/dec13-door18/?frame=66&area=jacket&split=51#match). These are private review links. Build `0e4281ad6f64ff31` supplied both new angles, the stills and the playable study. The release cast is unchanged.
+
+1. Hold the lens fixed. In a 1672 × 941 frame, inspect the 555 × 556 region beginning at (486, 385). Check the empty space beyond the front panel as well as the near shoulder. The old horizontal bars extended past the vest. Use each strap’s actual tangent, width and normal to wrap the bridges down at both ends. Leave room between collar and strap as the shoulder lifts.
+2. Render one still with `node scripts/generate-previews.mjs --only study-senet-door --output dist/review/test-fit`. Compare the silhouette before adjusting roughness. The first pass, `3e8184ec02c6cc54`, darkened every bead into a pinhole. The second, `76325c576bcb1522`, caught too much white and raised the cuff into a pointed fold. Back off the highlights and round the cuff. Sample the cloth before the shoulder joint deforms it so the highlights follow the sleeve through the turn. Restrict the effect to the coat and upper sleeves.
+3. Regenerate the paired recording with `--angles`. Inspect the back at frame 24, the glance at 66, then 96, 122, 156 and 186. Check the near harness, bright edges and wrinkles at full size and in motion, then the group at normal speed. All 196 doorway frames decoded. The reported background change of 1.94/255 measures stability only.
+4. The painted strap has more thickness, leather grain and edge contact shadow. The far loops still read as thin arcs. The collar hides more neck, the bright hair strands and tooth edges need work and the listener view needs better poses. Keep the reference intact. Wait for Jeremy’s feedback on this shot before rolling anything out to other scenes.
 
 ### December 13 · fitting the shoulder in the rain
 

@@ -156,6 +156,29 @@ test('the standby dial uses the rolled ship axes and separates a rear return fro
  assert.ok(run('Object.values(bearing([0,0,0])).every(v=>v===false||Number.isFinite(v))'));
 });
 
+test('calls leave a live tracking key for local hostiles, even with a failed projector',()=>{
+ const run=game(true);
+ run(`mode='flight';flight.view='cockpit';flight.direction=V.basis(.7,-.33,.89);
+  prefs.difficulty='Ace';p.shield=0;takeHit(maxHull()*.60,'laser');
+  const makeReturn=(id,n,extra={})=>({id,name:id,kind:'enemy',mission:true,r:5,
+   pos:V.add(flight.pos,V.mul(flight.direction[0],n)),...extra});
+  const close=makeReturn('close',-310),far=makeReturn('far',890);
+  world=[far,close,makeReturn('veil',10,{cloak:1}),makeReturn('base',40,{structure:true}),
+   makeReturn('dead',50,{dead:true}),makeReturn('gone',60,{docked:true}),
+   makeReturn('neutral',70,{kind:'traffic',mission:false}),makeReturn('lost',3000)];
+  focusId='far';radio={time:5};const key={};ui.deck={threat:key};updateRadioThreat(key);`);
+ assert.ok(run("!projectorOnline()&&!key.hidden&&key.contact===close&&focusId==='far'"));
+ assert.match(run('key.textContent'),/2 HOSTILES · LEFT · 310 m/);
+ run("close.cloak=1;operateDeckInstrument('threat')");
+ assert.equal(run('focusId'),'far','a stale press cannot lock a vanished return');
+ run("close.cloak=0;operateDeckInstrument('threat')");
+ assert.equal(run('focusId'),'close');
+ run("flight.consolePage='Nav';updateRadioThreat(key)");
+ assert.ok(run('key.hidden&&!key.contact'));
+ run("flight.consolePage=null;radio.time=0;updateRadioThreat(key)");
+ assert.ok(run('key.hidden&&!key.contact'));
+});
+
 test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{
  const run=game(true,{sphereProjector:false});
  run(`mountViewer=()=>{};updateFlightConsole=()=>{};const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);

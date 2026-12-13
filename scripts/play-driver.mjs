@@ -56,7 +56,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
 
 // code -> [key, shifted key, windowsVirtualKeyCode, location]
-const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],
+const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],Delete:['Delete','Delete',46],
  ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38],ArrowRight:['ArrowRight','ArrowRight',39],ArrowDown:['ArrowDown','ArrowDown',40],
  ShiftLeft:['Shift','Shift',16,1],ShiftRight:['Shift','Shift',16,2],ControlLeft:['Control','Control',17,1],AltLeft:['Alt','Alt',18,1],
  Backquote:['`','~',192],Minus:['-','_',189],Equal:['=','+',187],BracketLeft:['[','{',219],BracketRight:[']','}',221],Backslash:['\\','|',220],

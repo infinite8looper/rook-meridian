@@ -552,6 +552,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
  let cm=$('#comms');if(message){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(message.speaker)+'</span>'+esc(message.line)}else cm.classList.add('hidden')
+ updateRadioThreat(ui.deck?.threat);
 }
 let canopyProjection=null;
 function windshieldInk(w,h){

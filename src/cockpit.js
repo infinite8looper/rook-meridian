@@ -424,8 +424,33 @@ function deckRoleAction(role){
  if(role==='survey'&&p.mission?.fieldSurvey)return ['Receiver','Open field receiver'];
  return deckRoleActions[role];
 }
+// The receiver replaces the scope during calls. Keep a physical contact key
+// above the scrolling transcript, independent of the canopy projector.
+function radioThreat(e){
+ return isFlightVessel(e)&&!(e.cloak>=.99)&&dist(e.pos,flight.pos)<=shipContactRange&&isHostile(e)&&sensorVisible(e);
+}
+function receiverActive(){
+ return mode==='flight'&&flight.view==='cockpit'&&radio?.time>0&&!flight.consolePage&&!flight.sequence&&!transit&&!warp&&!lookingBack()&&!activeSphereFilm();
+}
+function updateRadioThreat(key){
+ if(!key)return;
+ const contacts=receiverActive()?world.filter(radioThreat):[];
+ key.hidden=!contacts.length;
+ if(key.hidden){key.contact=null;return}
+ const e=key.contact=nearest(contacts);
+ const delta=V.sub(e.pos,flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
+ const sector=Math.abs(pitch)>55?(pitch<0?'DOWN':'UP'):Math.abs(yaw)>135?'AFT':Math.abs(yaw)<45?'FWD':yaw<0?'LEFT':'RIGHT';
+ const fix=sector+' · '+displayDistance(V.len(delta));
+ key.textContent=contacts.length+' HOSTILE'+(contacts.length===1?'':'S')+' · '+fix+'  ›  TRACK';
+ key.title='Track '+e.name+' · '+fix;
+}
 function operateDeckInstrument(id){
  const deck=ui.deck;
+ if(id==='threat'){
+  const e=deck?.threat?.contact;
+  if(e&&receiverActive()&&world.includes(e)&&radioThreat(e))focusId=e.id;
+  return;
+ }
  if(mode!=='flight'||flight.view!=='cockpit'||!deck?.fit||flight.consolePage||radio?.time>0||lookingBack())return;
  const action=id==='radar'?'contacts':id==='hull'?'Ship':id==='role'?deckRoleAction(deck.fit.role)[0]:null;
  if(action==='contacts'||action==='cargo')openPage(action);
@@ -593,7 +618,7 @@ function installDeck(){
   '<section class="deck-center"><canvas width="720" height="240" aria-label="Flight instruments"></canvas><div class="deck-instruments">'+
   button('Contacts','deckinstrument:radar','instrument-radar','Open radar contacts')+
   button('Systems','deckinstrument:role','instrument-role','Open ship instrument')+
-  button('Ship','deckinstrument:hull','instrument-hull','Open ship controls')+'</div><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
+  button('Ship','deckinstrument:hull','instrument-hull','Open ship controls')+'</div><button type="button" class="deck-threat" data-action="deckinstrument:threat" hidden></button><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
  const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';
  throttle.className='deck-throttle';throttle.title='Throttle';throttle.setAttribute('aria-label','Engine throttle');
  throttle.dataset.helmThrottle='';stage.appendChild(throttle);
@@ -612,6 +637,8 @@ function installDeck(){
   (host.querySelector('.deck-scroll')||host).appendChild(node);
  }
  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
+ deck.threat=center.querySelector('.deck-threat');
+ fitCockpitSwitch(deck.threat);
  deck.receiver=ui.querySelector('#rell-link');
  const clock=stage.querySelector('.courier-clock');
  if(clock){

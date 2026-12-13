@@ -451,6 +451,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-center canvas{display:block;width:100%;height:100%}
 .deck-center:has(.comms:not(.hidden))>canvas{visibility:hidden}
 .deck-radio{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;pointer-events:none}
+.deck-center .deck-threat{display:none}
+.deck-center:has(.comms:not(.hidden))>.deck-threat:not([hidden]){
+ display:block;grid-area:1/1/2/-1;align-self:start;height:36px;min-height:0;min-width:0;
+ padding:0;text-align:center;letter-spacing:0;border:1px solid #cf604c;border-inline:6px double #ffa17e;color:#ffe6ce;
+ background:linear-gradient(#62291f,#351a18);font:700 18px/1 var(--mono);white-space:pre;touch-action:manipulation
+}
+.deck-center>.deck-threat:not([hidden])+.deck-radio{top:36px}
+.deck-center .deck-threat:is(:hover,:focus-visible,:active){color:white;border-color:#ffd09e}
+@media(pointer:coarse){
+ .deck-center:has(.comms:not(.hidden))>.deck-threat:not([hidden]){height:48px}
+ .deck-center>.deck-threat:not([hidden])+.deck-radio{top:48px}
+}
 #ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
 .deck-radio[data-wing]:has(.comms:not(.hidden))::after{content:attr(data-wing);display:block;margin:0 13px 6px;padding:6px 0;border-top:1px solid #416164;color:var(--deck-ink);font:600 16px/1.2 var(--mono);letter-spacing:.3px}
 .deck-radio[data-wing*="Cover"]:has(.comms:not(.hidden))::after{color:#ffc183}
@@ -517,7 +529,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(pointer:coarse) and (max-height:700px){
  .deck-center:has(.flight-console[data-open=false]):not(:has(.console-sensor,>.courier-clock:not([hidden]))) {
   grid-template-rows:minmax(0,1fr) 40px;
-  &>:is(canvas,.deck-instruments,.deck-radio){grid-column:1/2}
+  &>:is(canvas,.deck-instruments,.deck-radio,.deck-threat:not([hidden])){grid-column:1/2}
   &>.deck-radio{grid-row:1/-1}
   &>.flight-console{grid-row:1/-1;align-self:center}
   &>.deck-notice:not(:empty){position:static;overflow:auto;pointer-events:auto;touch-action:pan-y}

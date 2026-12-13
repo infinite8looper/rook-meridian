@@ -1236,6 +1236,19 @@ Two pilots from the same custody decision reached Kade’s call on December 13. 
 
 Kade’s route starts at the pilot’s location. From Cobalt Crossing, the planner picks up the return lane to Greyhaven followed by the outbound leg to the Crownwell gate. A pilot near an intermediate relay can join there in the direction of the gate. Check a reload in the first lane, then check that the next target advances only once. Pilots already at the gate can proceed directly.
 
+#### A call under fire at Latchkey
+
+Use an earned `reserve.json` from the patrol with a failed projector. The scene begins under fire. The nearest visible hostile ship is on the TRACK key above the radio transcript. It may be different from the mission target. The button reads the direction relative to the nose and the ship’s roll. Selecting it leaves the radio call in progress. The backup dial gives the precise angles and marks hostile returns in red. The radar returns after the call.
+
+```sh
+AMBER_PILOT="$REVIEW/patrol/checkpoints/reserve.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/radio-contact.mjs --width 1440 --height 900 --output "$REVIEW/receiver"
+TAP=1 AMBER_PILOT="$REVIEW/patrol/checkpoints/first-contact.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/radio-contact.mjs --width 416 --height 898 --output "$REVIEW/receiver-touch"
+```
+
+Check the restored call and the original continuous flight separately. A roaming interceptor may keep firing after the patrol pays out. Reloading after payment may repopulate the area without that same fighter.
+
 #### The watch and the fare
 
 Fly the pilot who received Kade’s call to the Wager. For a second run substitute `--hollis-visit fare` and leave out `--reoffer`. Use a new output directory for each run. The questions are about Mae’s last lap and Quill’s unusual fare. The pilot can walk away. When Rook comes back the bartender should recognize the reservation and Hollis should remember which question Rook asked.
