@@ -61,7 +61,7 @@ button:is(.act,.menubtn).primary:hover:enabled{color:#211407;background:linear-g
 #ui.flight .targetpanel:has([data-disposition="hostile"]){border-color:#f079625c;border-right-color:#ff8c78}
 #ui.flight .targetpanel:has([data-disposition="hostile"]) .minilabel{color:#ff9b87}
 #ui.flight .minilabel{font-size:10px;letter-spacing:.16em}.meter{font-variant-numeric:tabular-nums;gap:8px;margin-top:7px}.bar{height:6px;position:relative;background:#02080c;box-shadow:inset 0 0 0 1px #9ad9dc24}
-.bar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#06121cb0 calc(20% - 1px),#06121cb0 20%)}
+.bar:not(#backdrop):after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#06121cb0 calc(20% - 1px),#06121cb0 20%)}
 .bar[data-low="true"] i{background:#ff8b67!important}.speed{color:#e5f3f3;line-height:1.5;border-color:#94cdd22b}.speed>small{color:#9fc6ce;font-size:10px}
 #ui.flight .maneuvers{top:9px;bottom:auto;gap:2px;padding:3px;border:1px solid #7caaa957;border-radius:5px;background:linear-gradient(175deg,#20323bea,#07131dee 75%);box-shadow:0 3px 14px #0007;pointer-events:auto}
 #ui.flight .maneuvers button{position:relative;display:grid;grid-template-columns:21px auto;grid-template-rows:auto auto;align-items:center;gap:0 6px;min-width:58px;padding:4px 8px;border:1px solid transparent;border-radius:3px;background:#10232a90;color:#b4ccd1;text-align:left;font:600 11px var(--sans)}

@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/sable-pool.webp": "assets/art/sable-pool.webp",
   "art/newgate-spikes.webp": "assets/art/newgate-spikes.webp",
   "art/newgate-mine-belt.webp": "assets/art/newgate-mine-belt.webp",
   "art/verdant-south-water.webp": "assets/art/verdant-south-water.webp",

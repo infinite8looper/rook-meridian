@@ -130,7 +130,7 @@ function stationTabs(){
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab){
- const previousTab=lastPortTab;
+ const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
@@ -228,6 +228,7 @@ function stationPage(tab){
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
+ if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
  if(tab==='dispatch')paintBountyCharts();
  mountViewer();

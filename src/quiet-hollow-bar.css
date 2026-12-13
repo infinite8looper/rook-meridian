@@ -56,3 +56,19 @@
  .swim-relay i.lit{animation:relay-pull .21s ease-out calc(.19s * var(--lamp)) backwards}
  @keyframes relay-pull{from{opacity:.12}70%{filter:brightness(1.7)}}
 }
+
+#backdrop .sable-pool,.tank-window .sable-pool{position:absolute;inset:0 auto auto 0;width:1672px;height:941px;background-size:100% 100%;transform-origin:0 0;transition:none;pointer-events:none}
+.tank-window{display:none}
+@media(max-width:1020px){
+ .tank-window{display:block;position:relative;overflow:hidden;aspect-ratio:620/285;margin:0 0 6px;border-radius:4px}
+ .leftcard:has(.tank-window) p{margin:5px 0 8px}
+ .leftcard:has(.tank-window) .swim-relay{padding:7px 9px;gap:5px 10px;font-size:14px}
+ .leftcard:has(.tank-window) .act{padding:9px 12px}
+}
+.sable-pool canvas{position:absolute;left:672px;top:394px}
+.sable-pool>i{position:absolute;width:55px;height:55px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#1a100cf9,#462611ee 65%,#32180bb8);box-shadow:0 0 4px 2px #311905;mix-blend-mode:multiply}
+.sable-pool>i.pull{background:#ffdf7238;mix-blend-mode:screen;box-shadow:0 0 19px 5px #ff9a24a1,inset 0 0 14px #fff1ae}
+.sable-pool:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05131ec9,transparent 66%),linear-gradient(0deg,#08121bba,transparent 28%,transparent 79%,#080e14a8)}
+@media(prefers-reduced-motion:no-preference){
+ .sable-pool>i.pull{animation:relay-pull .21s ease-out calc(.19s * var(--n)) backwards}
+}

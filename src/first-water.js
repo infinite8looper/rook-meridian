@@ -147,7 +147,7 @@ function swimLine(s){
  const remark=s.retry?'The instructor steadies the float. “Give them time. Read the pulls again.”':
   (s.class==='night'?['The shutters come down. A pair of yellow boots slides under the bench.','One hand still on the rail.','The swimmer looks back at the ladder.','For a moment she just floats.','She lets go.','She’s nearly there.']:
   ['A man with a silver moustache tests the bottom with one toe.','His grandchildren lean over the rail.','He waves them back.','His borrowed cap slips over one eye.','He straightens it.','A hand comes up for the far rail.'])[step];
- return '<p>'+remark+'</p><div class="swim-relay" role="status"><span>Float line · '+(step+1)+' / '+pulls.length+'</span><div aria-hidden="true">'+lamps+'</div><b>'+tugs+(tugs===1?' pull':' pulls')+'</b></div>'+
+ return '<p>'+remark+'</p><div class="tank-window" aria-hidden="true"></div><div class="swim-relay" role="status"><span>Float line · '+(step+1)+' / '+pulls.length+'</span><div aria-hidden="true">'+lamps+'</div><b>'+tugs+(tugs===1?' pull':' pulls')+'</b></div>'+
   '<p class="small">Answer the swimmer’s signal. One pull to reel in, two to hold, three to pay out.</p>';
 }
 function swimAddress(key){
