@@ -89,8 +89,7 @@ function baseInformationOffers(){
  for(const [id,faction,speaker] of sellers){
   for(const [system,base,price,threshold] of texasBaseReports[id]||[]){
    const station=systemByName(system)?.ports.find(port=>port.name===base);
-   const known=p.notebook?.[JSON.stringify(['station',[system,base]])];
-   if(station&&factionStanding(faction)>=threshold&&!known?.landed&&!known?.marketReport){
+   if(station&&factionStanding(faction)>=threshold&&!marketReportKnown([system,base])){
     offers.push({key:id+'/'+base,speaker,system,station,price});
    }
   }
@@ -107,8 +106,7 @@ function buyBaseInformation(key){
  const offer=baseInformationOffers().find(o=>o.key===key);
  if(!offer||p.credits<offer.price)return false;
  const {system,station}=offer,id=[system,station.name];
- recordObservation('station',id,station.name,'Purchased base information',{},system);
- Object.assign(p.notebook[JSON.stringify(['station',id])],{marketReport:true,sector:station.sector,faction:station.owner});
+ recordMarketReport(id,station);
  p.knownSystems=[...new Set([...(p.knownSystems||[]),system])];
  p.credits-=offer.price;log('Purchased base information · '+station.name);save();
  notify('Base directory updated · '+station.name);return true;

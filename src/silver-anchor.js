@@ -12,13 +12,24 @@ function breakfastDesk(){
  if(!breakfastPilot())return;
  if(p.port==='Curacao'&&breakfastWreck())return p.anchorBreakfast?'away':'offer';
  if(p.port==='Manhattan'&&p.system==='New York'&&p.anchorBreakfast==='slip')return 'deliver';
+ if(p.port==='Manhattan'&&p.system==='New York'&&anchorRelief())return 'roster';
 }
 function breakfastBody(tab){
  const desk=breakfastDesk();if(!desk)return '';
+ if(['offer','away'].includes(desk)&&residentVisit()?.selected)return '';
  if(desk==='away'&&tab!=='bar')return '';
  const note=(by,title,text,keys)=>'<article class="leftcard section"><span class="eyebrow">'+by+'</span><h2>'+title+'</h2>'+
   text.map(line=>'<p>'+line+'</p>').join('')+'<div class="actions">'+keys+'</div></article>';
  const title='Breakfast for six';
+ if(desk==='roster'){
+  if(tab==='concourse')return p.anchorTold?'':note('Left luggage · Hearth','A message for Ilan',[],button('Find Ilan','dock:bar','act'));
+  if(tab!=='bar')return '';
+  return note('Ilan Tavel · Left luggage','Ten minutes off',p.anchorTold?[
+   '“Thirty years. I used to eat standing up in that lift.” He turns a menu over and rules seven columns across the back.',
+   '“Dima can put me down for Sundays. I still get the staff fare.”'
+  ]:['“Did they put the chair out?” He waits until I’ve put my bag down. “Did anybody get to sit in it?”'],
+  p.anchorTold?'':button((p.anchorBell==='rook'?'I':anchorRelief())+' took the bell for Paz','breakfast:roster','act primary'));
+ }
  if(tab==='concourse')return note(desk==='offer'?'Staff notice · Silver Anchor':'Personal mail · Arrivals',title,[],
   button(desk==='offer'?'Read the night clerk’s note':'Find Dima’s father','dock:bar','act'));
  if(tab!=='bar')return '';
@@ -41,7 +52,8 @@ function breakfastBody(tab){
  return note('Dima Tavel · Table by the lift','One more place',[
   p.anchorBreakfast==='send'?'I’ve pinned your print above the charging stand. The porters read it while they wait for the batteries.':
    'He sent it folded inside a menu. He’d circled the price of eggs. I’ll have to write back and explain what freight costs now.',
-  'There’s a chair at the end of the table now. Whoever brings the cart gets first pick.'
+  p.anchorTold?'Dad takes the first shuttle every Sunday. They still let him ride up front.':
+   anchorRelief()?'Paz got to finish his breakfast. If you see Dad, tell him that.':'There’s a chair at the end of the table now. Whoever brings the cart gets first pick. Ask Paz how he likes it.'
  ],'');
 }
 function breakfastNote(){
@@ -52,7 +64,8 @@ function breakfastNote(){
 }
 function breakfastLog(){
  const note=breakfastPilot()&&breakfastNote();
- return note?'<section class="section"><h2>Breakfast for six</h2><p>'+esc(note)+'</p></section>':'';
+ const bell=anchorBellNote();
+ return note?'<section class="section"><h2>Breakfast for six</h2><p>'+esc(note)+'</p>'+(bell?'<p>'+esc(bell)+'</p>':'')+'</section>':'';
 }
 function cartReaderAvailable(){
  return p.anchorBreakfast==='slip'&&breakfastPilot();
@@ -77,6 +90,9 @@ function breakfastAction(key){
  }
  if(mode!=='station'||lastPortTab!=='bar')return;
  const desk=breakfastDesk();
+ if(desk==='roster'&&key==='roster'&&!p.anchorTold){
+  p.anchorTold=true;log(anchorBellNote());stationPage('bar');save();return;
+ }
  if(desk==='offer'&&key==='fix'){
   const wreck=breakfastWreck();
   if(!locationKnown(wreck))rememberLocation(wreck,'Hotel delivery fix',true);

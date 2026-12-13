@@ -172,7 +172,8 @@ function brokerOffers(port=p.port){
  return row?row.split(' ').map(i=>factionLedgerNames[i]):[];
 }
 function reconcileFaction(faction){
- if(mode!=='station'||residentRoom()||!brokerOffers().includes(faction))return false;
+ const room=residentRoom();
+ if(mode!=='station'||(room&&!room.publicBroker)||!brokerOffers().includes(faction))return false;
  const standing=factionStanding(faction),cost=reconciliationCost(faction);
  if(standing>=brokerStanding||p.credits<cost)return false;
  p.credits-=cost;changeReputation(faction,brokerStanding-standing,'Broker settlement');

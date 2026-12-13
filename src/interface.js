@@ -225,7 +225,7 @@ function stationPage(tab){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
- shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()?'menu':'bar'):'landing');
+ shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(tab==='dispatch')paintBountyCharts();
@@ -523,6 +523,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='breakfast'){breakfastAction(k);return}
+ if(a==='anchorbell'){anchorBellAction(k);return}
  if(a==='copydesk'){secondCopyAction(k);return}
  if(a==='larch'){larchAction(k);return}
  if(a==='palecopy'){keepPaleCopy(k);return}
@@ -652,7 +653,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='fenn'){fennClaimAction(k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
- if(a==='rumor'||a==='round'){if(residentRoom())return;if(a==='round'&&p.credits<90)return;const met=meetFaction(portOwner(p.port));if(a==='round'){p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round')}if(met||a==='round')save();barIndex++;stationPage('bar');return}
+ if(a==='rumor'||a==='round'){if(residentRoom()&&!(a==='round'&&residentRoom().publicRound&&lastPortTab==='bar'))return;if(a==='round'&&p.credits<90)return;const met=meetFaction(portOwner(p.port));if(a==='round'){p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round')}if(met||a==='round')save();barIndex++;stationPage('bar');return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}cancelMailCourses();routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else{routeEnd=null;cancelMailCourses();}save();mapPage();return}
  if(a==='localcourse'||a==='lanedock'){
   const destination=getE(+k),dock=a==='lanedock';

@@ -35,7 +35,7 @@ test('Jan’s Foundry directory survives a cold purchase, costs 300 credits once
  cold("mountViewer=()=>{};renderPortVista=()=>{};doAction('slot:free');const seller=p.regionalBar.selected;doAction('residentaccept:'+seller);doAction('residentaccept:'+seller)");
  assert.equal(cold('p.credits'),14700);
  assert.equal(cold('p.port'),'Fort Bush');
- assert.equal(cold("p.residentMapFlags.Pittsburgh===31&&p.residentMapFlags['New York']===1&&p.notebook[JSON.stringify(['station',['New York','Pittsburgh']])].marketReport"),true);
+ assert.equal(cold("p.residentMapFlags.Pittsburgh===31&&p.residentMapFlags['New York']===1&&p.notebook[JSON.stringify(['planet',['New York','Pittsburgh']])].marketReport"),true);
  assert.equal(cold("!!p.residentHeard[253705]"),false);
 });
 

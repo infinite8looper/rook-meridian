@@ -35,3 +35,8 @@
 .quiet-traffic-window{position:relative;overflow:hidden;background-position:64% 22%}
 .quiet-traffic-window canvas{position:absolute;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.quiet-traffic-window canvas{display:none}}
+.anchor-bar{display:grid;gap:16px;width:min(100%,620px);margin:0 0 18px}
+.anchor-bar .quiet-people{grid-template-columns:repeat(2,minmax(0,1fr))}
+.anchor-bar .quiet-person{font:inherit}
+.anchor-bar .quiet-person:hover,.anchor-bar .quiet-person:focus-visible{border-color:var(--navigation);background:#203b47}
+.anchor-bar .quiet-offer .act{margin:0 6px 6px 0}

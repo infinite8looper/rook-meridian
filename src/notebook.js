@@ -7,7 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
-  if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
+  if((type==='station'||type==='planet')&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.ferryCases)entry.ferryCases=details.ferryCases;
@@ -230,8 +230,32 @@ function updateNotebookSightings(){
  }
  return met;
 }
+function marketReportKnown(id){
+ return !!id&&['station','planet'].some(type=>{
+  const e=p.notebook?.[JSON.stringify([type,id])];
+  return e?.landed||e?.marketReport;
+ });
+}
+function recordMarketReport(id,port){
+ const type=port.type==='planet'?'planet':'station';
+ recordObservation(type,id,id[1],'Purchased base information',{},id[0]);
+ Object.assign(p.notebook[JSON.stringify([type,id])],{marketReport:true,sector:port.sector,faction:port.owner});
+}
 function notebookReconcile(){
  recordPilotInventory();
+ // Previous editions filed every purchased directory under Stations. Keep
+ // the pilot's own surface survey, including its texture and landing record.
+ for(const [key,e] of Object.entries(p.notebook)){
+  if(e?.type!=='station'||!e.marketReport)continue;
+  const port=systemByName(e.system)?.ports?.find(site=>site.name===e.name);
+  if(port?.type!=='planet')continue;
+  const target=JSON.stringify(['planet',[e.system,e.name]]);
+  const globe=p.notebook[target];
+  p.notebook[target]={...e,...globe,type:'planet',marketReport:true};
+  if(e.landed)p.notebook[target].landed=true;
+  delete p.notebook[key];
+  if(notebookChoice===key)notebookChoice=target;
+ }
  if(p.port)observeContact(world.find(e=>e.name===p.port),'Landing clearance');
  for(const e of Object.values(p.localDiscoveries||{}))if(!e.bearingOnly&&(e.kind==='hole'||e.kind==='wreck')){
   const live=e.system===p.system&&world.find(q=>q.kind===e.kind&&q.name===e.name);
