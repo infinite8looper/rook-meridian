@@ -53,3 +53,46 @@ test('canceling the pick or leaving flight restores the ordinary trigger tap',()
  run("consoleCommand('pickcontact');releaseInputs()");
  assert.ok(run("!flight.pickingContact&&!touchShot&&consoleMarkup('').includes('console:Helm')"));
 });
+
+test('the cockpit fits each lock axis to the live hull and keeps a readable marker near the eye',()=>{
+ const {run}=game();
+ run(`const freighter={kind:'traffic',pos:[0,0,100],id:2001};
+  renderer.cam={eye:[0,0,0],basis:V.basis()};renderer.lens=[1,1];renderer.project=SpaceRenderer.prototype.project;
+  const mesh={p:[-2,1,-9,2,-1,-9,-2,-1,9,2,1,9]};
+  const pose=(yaw,roll=0)=>{
+   const shape={mesh,scale:[1,1,1],basis:V.basis(yaw,0,roll)};
+   renderer.projectorContacts=new Map([[freighter,shape]]);
+   const result=shipLockExtent(freighter,400,300,800,600,47);
+   if(projectedHullRows(freighter,shape)!==shape.rows)throw Error('Duplicated hull projection');
+   return result;
+  };
+  const endOn=pose(0),broadside=pose(Math.PI/2),rolled=pose(0,Math.PI/2)`);
+ assert.ok(run('broadside[0]>2*endOn[0]&&broadside[1]<13&&rolled[1]>endOn[1]'));
+ assert.ok(run('freighter.pos[2]=5;pose(0).every(n=>n===47)'));
+ assert.ok(run("freighter.kind='station';shipLockExtent(freighter,400,300,800,600,28).every(n=>n===28)"));
+ assert.ok(run("freighter.kind='escort';renderer.projectorContacts=null;shipLockExtent(freighter,400,300,800,600,17).every(n=>n===17)"));
+});
+
+test('the tracked ship leaves no old wire or duplicate caption in a slow scan',()=>{
+ const {run}=game();
+ run(`flight.pos=[0,0,0];renderer.cam={eye:flight.pos,basis:V.basis()};renderer.lens=[1,1];renderer.project=SpaceRenderer.prototype.project;
+  const mail=add('traffic','Packet',[0,0,200],{mission:true,r:10,model:7,scale:4});
+  world=[mail];focusId=mail.id;objectiveId=null;
+  const names=new Set([mail.id]);
+  const shape=()=>({mesh:{p:[0,0,-1,1,0,1,0,1,1]},basis:V.basis(),radius:10,scale:[4,4,4]});
+  renderer.projectorContacts=new Map([[mail,shape()]]);
+  const trace=pass=>{
+   const strokes=[],labels=[];
+   const g=new Proxy({moveTo(x,y){strokes.push(x)},fillText(text){labels.push(text)}},{get(o,k){return o[k]??(()=>{})}});
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]},g,names,null,pass);
+   return {strokes,labels};
+  };
+  const picked=projectorTrackedHull(names),scan=trace({omit:picked}),first=trace({only:picked});
+  mail.pos[0]=20;renderer.projectorContacts.set(mail,shape());const next=trace({only:picked})`);
+ assert.ok(run('picked===mail&&projectorTrackedHull(new Set())===null'));
+ assert.ok(run('!scan.strokes.length&&!scan.labels.length&&first.strokes.length&&!first.labels.length'));
+ assert.ok(run('next.strokes[0]>first.strokes[0]+30&&!next.labels.length'));
+ run("world.push({kind:'planet',id:700003,pos:[10,0,100],r:30,name:'Intervening moon'})");
+ assert.ok(run('trace({only:picked}).strokes.length===0'));
+ assert.ok(run('focusId=null;projectorTrackedHull(names)===null'));
+});

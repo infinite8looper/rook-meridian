@@ -671,6 +671,23 @@ function drawBridgeAir(w,h,g,visible,occupied){
  g.restore();
 }
 function lockStroke(radius){return clamp(radius*.33,7,13)}
+// Keep the center at the actual fix. A hauler broadside can fill most of
+// the box horizontally but only a few pixels vertically. Fit each axis to
+// its current pose and keep enough clearance for two distinct corners.
+function shipLockExtent(e,x,y,w,h,radius){
+ const shape=renderer.projectorContacts?.get(e);
+ if(!shape||!['traffic','enemy','racer','escort'].includes(e.kind))return [radius,radius];
+ let rx=0,ry=0;
+ for(const row of projectedHullRows(e,shape))for(const point of row){
+  const q=renderer.project(point);
+  if(q.z<.2)return [radius,radius];
+  rx=Math.max(rx,Math.abs(q.x*w-x));
+  ry=Math.max(ry,Math.abs(q.y*h-y));
+ }
+ // At point-blank range preserve the marker even if the hull fills the view.
+ const extent=(size,space)=>clamp(size+8,10,Math.max(10,Math.min(96,space-4)));
+ return [extent(rx,Math.min(x,w-x)),extent(ry,Math.min(y,h-y))];
+}
 // At the last few metres the docking fix passes under the eye. A bearing
 // to that point would flip aft even though the ship is still moving in.
 function berthLatchReading(e){
@@ -753,21 +770,21 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
   g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
- function corners(x,y,r,col,selected=false){
-  const length=selected?lockStroke(r):6;
+ function corners(x,y,r,col,selected=false,ry=r){
+  const length=selected?lockStroke(Math.min(r,ry)):6;
   g.beginPath();
   for(const dx of [-1,1])for(const dy of [-1,1]){
-   g.moveTo(x+dx*(r-length),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-length));
+   g.moveTo(x+dx*(r-length),y+dy*ry);g.lineTo(x+dx*r,y+dy*ry);g.lineTo(x+dx*r,y+dy*(ry-length));
   }
   if(selected){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
   g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
  }
  const edgeContacts=[],designatedLabels=[],tracks=[],passingShips=[];
- function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null,detail=displayDistance(d)){
+ function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null,detail=displayDistance(d),half=rad){
   // Leave the marker at its real bearing. Move its whole caption when
   // either the name or the range falls onto the cockpit structure.
   occupiedLabels.length=reserved;
-  occupiedLabels.push({x,y,half:rad,clearance:rad+8});
+  occupiedLabels.push({x,y,half,clearance:rad+8});
   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
    arrowY:y,color,priority:3,detail,onPanel:true,health});
  }
@@ -888,13 +905,17 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x,y,half:9,clearance:13});
   continue;
  }
- if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color,primary);if(primary||important){
+ if(primary||important||hostile){
+  const radius=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);
+  const [rx,rad]=primary&&canopy?shipLockExtent(e,x,y,w,h,radius):[radius,radius];
+  corners(x,y,rx,color,primary,rad);
+  if(primary||important){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
   }
-  if(primary&&visible&&!visible(x,y,rad+3,rad+3)){
-   const half=lockStroke(rad)/2;
-   for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rad-half),y+dy*(rad-half),half+3]);
+  if(primary&&visible&&!visible(x,y,rx+3,rad+3)){
+   const half=lockStroke(Math.min(rx,rad))/2;
+   for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rx-half),y+dy*(rad-half),half+3]);
   }
   const large=primary&&canopy&&w>=960;
   const nameHalf=DisplayNames.text(e.name).length*(large?4.3:3.7)+3;
@@ -903,7 +924,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const reading=(masked?'MASKED  ':'')+displayDistance(d);
   const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,large?reading.length*4+4:masked?reading.length*3.6+4:36,1);
   if(primary&&visible&&(!name||!range)){
-   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading);
+   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading,rx);
    continue;
   }
   if(name){label(e.name,name.x,name.y,color,large?14:12);printed?.add(e.id)}
@@ -911,7 +932,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    label(reading,range.x,range.y,color,large?13:11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
   }
-  occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
+  occupiedLabels.push({x,y:y+4,half:rx,clearance:rad+8});
  }}
  else if(canopy&&e.name&&(e.kind==='station'||e.kind==='planet'||d<2400&&['traffic','escort','salvage'].includes(e.kind))){
   // A passing hauler can extend past a pillar even with its centre
