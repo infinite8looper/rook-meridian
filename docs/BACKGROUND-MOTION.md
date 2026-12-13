@@ -20,6 +20,14 @@ On the first Bellwether line the desktop and portrait camera boxes both enlarge 
 
 At the rail the crew is still paint. A future take needs Pike delivering the greeting, Rook listening, the miners supporting their weight on the wrench and bin and Quill watching from the stairs. Check hands, feet, sightlines, the loaded ramp, light in the hold, cable drum and railing together. The exterior lock and moving skip are separate viewpoints. They can establish lighting and material gaps, but cannot verify the positions of those people or the quality of their acting. Keep this as a checklist until the Senet study is approved.
 
+### Check the load against the set
+
+In [the weighhouse](http://127.0.0.1:8942/review/#hoist), follow the steel from the wheels through the sleeves to the yoke and bin. Stop at both buffers and both low passes. The sleeves should nest without the chrome rods emerging above the carriage. Look for clearance under the keel, an unbroken walk and the shadow getting softer as the hopper rises. Outside the window the same parts can strike a ship. The two lifts have different phases. Use the actual poses for each side on the same clock as the shadows and sweep tests.
+
+The early WebGL capture showed a smooth pointed wedge to the right of the walk. The same view in Canvas showed a crag. Tracing rays to the visible edge in station coordinates put the rock at a different depth. The asteroid shader also cuts and stretches geometry when applying mineral layers. Keep its cutting plane beyond the mine and its axis scales at one. Check any deformation in the vertex shader against collision and the fallback before adding more geometry. Probe the joints as well as the faces. The initial walkway had a 27 cm opening that was almost invisible in the shot.
+
+The [comparison](http://127.0.0.1:8942/review/dec13-hoist54/review.html#compare) shows two actual docking runs a fraction of a cycle apart. Use the gallery's four turning points to check travel. In the current build, daylight shadows approximate the hopper section and Canvas shades by triangle. Check the uniform finish of the diagonal tubes, the angular facets near the right upright and the hard boundary between moving light and the rest of the mine against the painting. These still need work.
+
 ### Where the doorway fails from the side
 
 [Two cameras](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match) · [room film](http://127.0.0.1:8942/review/dec13-door23/study-senet-listeners.mp4) · study build `0e4281ad6f64ff31`. Compare frames 1, 66, 106 and 196. Use the lower image of the paired film or the separate 1672 × 942 room film. Coordinates below start at the top left of the room image. The reverse angle is a diagnostic view. There is no approved painting for that angle.

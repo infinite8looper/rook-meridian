@@ -140,6 +140,17 @@ function renderBellWindow(){
   subject=vessel?vessel.pos:stationPoint([0,-.01,1.43]);
  }
  let camera=lookAt(eye,subject,1.04,rot[1]);
+ camera.backgroundGain=.47;
+ if(view==='hoist'){
+  const {trolley,skip}=bellHoistPose(port,rot,1);
+  // Sources move with the inspection floods and hopper lamp. The third
+  // lamp is under the weighhouse canopy, behind the observer.
+  camera.workLamps=[
+   [...mountToWorld([-.082,-.061,0],trolley,rot,port.scale),1.2],
+   [...mountToWorld([-.129,-.032,0],skip,rot,port.scale),.61],
+   [...stationPoint([.825,.49,1.10]),.26]
+  ];
+ }
  if(view==='berth'){
   const prev=flight.weighhouseCamera;
   if(prev)camera=blendCamera(prev.camera,camera,1-Math.exp(-4*Math.max(0,worldClock-prev.at)));
@@ -250,16 +261,24 @@ function addBellMine(){
 function bellHoistPose(port,rot,side,time=worldClock){
  const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
  const trolley=[side*1.655,.613,travel],skip=[trolley[0],.305-.105*Math.cos(2*phase),travel];
- return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale)};
+ // The intermediate sleeve shares the stroke equally between the two
+ // sliding joints. Centre between the underside of the jack and the yoke.
+ const sleeve=V.mix(trolley,skip,.5);sleeve[1]-=.012;
+ return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale),
+  sleeve:mountToWorld(sleeve,port.pos,rot,port.scale),deck:[travel,skip[1]]};
 }
+const bellLifts=[
+ ['trolley','bell-trolley',()=>Landmarks.bellTrolley()],
+ ['sleeve','bell-sleeve',()=>Landmarks.bellSleeve()],
+ ['skip','bell-ore-skip',()=>Landmarks.bellOreSkip()]
+];
 function visitBellHardware(port,r,rot,includeHoists=true){
  r.mesh('bell-ore-shell',Landmarks.bellOreShell,port.pos,port.scale,rot,3);
- r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot);
- if(!includeHoists)return;
- for(const side of [-1,1]){
-  const pose=bellHoistPose(port,rot,side);
-  r.mesh('bell-trolley',Landmarks.bellTrolley,pose.trolley,port.scale,rot);
-  r.mesh('bell-ore-skip',Landmarks.bellOreSkip,pose.skip,port.scale,rot);
+ const poses=includeHoists?[-1,1].map(side=>bellHoistPose(port,rot,side)):[];
+ const material=includeHoists?{mode:0,bellSkips:poses.flatMap(p=>p.deck)}:0;
+ r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot,material);
+ for(const pose of poses){
+  for(const [part,key,build] of bellLifts)r.mesh(key,build,pose[part],port.scale,rot);
  }
 }
 function bellApronLights(port,r,rot,t){
@@ -273,7 +292,7 @@ function bellApronLights(port,r,rot,t){
   r.glow(at,color,port.scale*.045*pulse);
   const hoist=bellHoistPose(port,rot,side);
   for(const end of [-1,1]){
-   const lamp=mountToWorld([end*.073,-.044,0],hoist.trolley,rot,port.scale);
+   const lamp=mountToWorld([end*.082,-.055,0],hoist.trolley,rot,port.scale);
    r.glow(lamp,'#ff9c38',port.scale*(.024+.028*Math.max(0,Math.sin(5*t+side))**6));
   }
   for(let k=0;k<5;k++){
@@ -291,13 +310,12 @@ function bellHoistContact(port,from,to,dt,pilotBound){
  let first=null;
  for(const side of [-1,1]){
   const before=bellHoistPose(port,rot,side,worldClock-dt),now=bellHoistPose(port,rot,side);
-  for(const part of ['skip','trolley']){
+  for(const [part,,build] of bellLifts){
    const delta=V.sub(now[part],before[part]),start=V.add(from,delta);
    if(dist(start,now[part])>pilotBound+.4*port.scale+travel+V.len(delta))continue;
    // In the crane's end-of-tick frame the pilot starts ahead by the crane travel.
    const relativeLength=dist(start,to);if(relativeLength<1e-7)continue;
-   const mesh=part==='skip'?Landmarks.bellOreSkip():Landmarks.bellTrolley();
-   const hit=fittedPilotSweep(start,to).mesh(mesh,now[part],rot,port.scale);
+   const hit=fittedPilotSweep(start,to).mesh(build(),now[part],rot,port.scale);
    if(!hit)continue;
    const fraction=hit.distance/relativeLength;
    if(!first||fraction<first.fraction)first={hit,fraction,start,velocity:V.mul(delta,1/dt)};

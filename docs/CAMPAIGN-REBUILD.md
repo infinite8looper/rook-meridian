@@ -1350,9 +1350,11 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --checkpoint-every-step --max-minutes 4 --out "$REVIEW/both"
 AMBER_PILOT="$REVIEW/both/checkpoints/quill-choice.json" TAP=1 node scripts/play-driver.mjs \
   --scenario scripts/play/bell-papers.mjs --width 412 --height 886 --output "$REVIEW/papers"
-AMBER_PILOT="$REVIEW/mine/checkpoints/mine-clear.json" node scripts/play-driver.mjs \
+AMBER_PILOT="$REVIEW/mine/checkpoints/mine-clear.json" BELL_CYCLE=1 node scripts/play-driver.mjs \
   --scenario scripts/play/bell-apron.mjs --width 1440 --height 900 --output "$REVIEW/apron"
 ```
+
+With `BELL_CYCLE=1`, follow the moving load through four quarter turns, check all three windows and return to Quill. Compare the live shots to the painting in `apron/review.html`. Repeat at 412 × 886 and with `--canvas` at 844 × 390. Omit the variable for the shorter pass. See [the motion checks](BACKGROUND-MOTION.md#check-the-load-against-the-set).
 
 The touch example uses the lift crews’ reply. Repeat at 844 × 390. Reload `quill-log-front.json` and return to the ticket. Its stamp should still face you. Compare the date on the ledger and turn it to Kez’s writing. The button to show both papers commits the choice. Let the full recording play. Rook’s silent note waits for the reader before Quill speaks again. Check the other recipient separately. On the ladder route only the field print is available.
 

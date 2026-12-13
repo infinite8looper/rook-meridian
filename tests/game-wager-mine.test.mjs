@@ -676,7 +676,50 @@ test('Bellwether leaves its central docking channel and a full hoist cycle clear
   if(obstruction([i*.005,j*.005,2],[0,0,-1],1.41))blocked.push([i,j]);
  }`);
  assert.equal(run('JSON.stringify(blocked.slice(0,4))'),'[]');
+ // The WebGL vertex shader cuts rock on the positive side of the fault
+ // before scaling it. Neither operation may move the surveyed mine shell.
+ assert.ok(run(`(()=>{
+  const fault=oreShell.rockStrata;
+  if(!fault)return true;
+  if(!fault.axes.every(n=>n===1))return false;
+  for(let i=0;i<oreShell.p.length;i+=3)
+   if(V.dot(oreShell.p.slice(i,i+3),fault.plane)>fault.depth)return false;
+  return true;
+ })()`));
  assert.ok(run("oreShell!==Landmarks.researchLab(true)&&[frame,oreShell,Landmarks.bellOreSkip(),Landmarks.bellTrolley()].every(m=>m.p.every(Number.isFinite)&&m.p.length===m.n.length&&m.p.length===m.c.length)"));
+});
+
+test('both Bellwether rams nest through the full stroke and each shadow follows its own load',()=>{
+ const run=game();
+ run(`const mine={pos:[0,0,0],scale:1},axes=V.basis(),failed=[];
+ const extent=m=>{
+  const heights=m.p.filter((_,i)=>i%3===1);return [Math.min(...heights),Math.max(...heights)];
+ };
+ const [foot,rod]=extent(Landmarks.bellOreSkip()),[lower,upper]=extent(Landmarks.bellSleeve());
+ const [jack,wheel]=extent(Landmarks.bellTrolley());
+ const frame=Landmarks.bellOreWorks();
+ for(let j=0;j<200;j++){
+  worldClock=j/200*Math.PI*2/.21;
+  const parts=new Map();
+  visitBellHardware(mine,{mesh(key,build,pos,size,basis,material){
+   if(key==='bell-ore-docks')parts.set('shadows',material.bellSkips);
+   else parts.set(key+Math.sign(pos[0]),pos);
+  }},axes);
+  for(const side of [-1,1]){
+   const [x,y,z]=parts.get('bell-ore-skip'+side),s=parts.get('bell-sleeve'+side),t=parts.get('bell-trolley'+side);
+   const i=side<0?0:2;
+   if(parts.get('shadows')[i]!==z||parts.get('shadows')[i+1]!==y||s[0]!==x||s[2]!==z||
+      s[1]+upper<t[1]+jack+.01||s[1]+lower>y+rod-.01||
+      s[1]+lower<y+.03||s[1]+upper>t[1]-.054||y+rod>=t[1]-.054||
+      y+foot<=.07||Math.abs(t[1]+wheel-.676)>1e-6)failed.push([j,side]);
+   // Trace the gap under the two bottom corners to the service plates.
+   for(const dx of [-.08,.08]){
+    const hit=meshContact(frame,[x+dx,y+foot,z],[0,-1,0],.5);
+    if(!hit||hit.distance<.07||hit.distance>.32)failed.push([j,side,dx]);
+   }
+  }
+ }`);
+ assert.equal(run('JSON.stringify(failed.slice(0,5))'),'[]');
 });
 
 test('a travelling ore skip pushes a stationary fitted hull and clears a ship beneath it',()=>{

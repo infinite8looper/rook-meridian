@@ -333,6 +333,7 @@ class SpaceRenderer{
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
+  uniform vec4 bellSkips;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -930,6 +931,16 @@ class SpaceRenderer{
       vec3 fresnel=f0+(1.-f0)*pow(1.-vh2,5.);
       vec3 reflectance=(1.-fresnel)*(1.-metal)*albedo/3.14159+dist2*geom*fresnel/max(.004,4.*incidence*nv);
       float visibility=mode==31?refineryCastShadow(loc,vec3(dot(ray,orient[0]),dot(ray,orient[1]),dot(ray,orient[2]))):1.;
+      if(bellSkips.y>0.&&abs(loc.x)>1.4&&loc.y<.1){
+       // Project the middle section of the hopper along each sun ray.
+       vec2 skip=loc.x<0.?bellSkips.xy:bellSkips.zw;
+       vec3 sun=vec3(dot(ray,orient[0]),dot(ray,orient[1]),dot(ray,orient[2]));
+       float h=skip.y-.064-loc.y;
+       vec2 offset=loc.xz-vec2(sign(loc.x)*1.655,skip.x);
+       vec2 edge=abs(offset+sun.xz*h/max(.001,sun.y))-vec2(.103,.082);
+       float blur=.006+.13*h;
+       if(sun.y>.001)visibility*=smoothstep(-blur,blur,max(edge.x,edge.y));
+      }
       linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
@@ -1001,6 +1012,14 @@ class SpaceRenderer{
       float vein=smoothstep(.075,.54,em);
       linear+=vec3(.24,.93,.84)*power*(vein*(1.2+2.5*front)+front*(.027+.12*em));
      }
+    }
+    if(bellSkips.y>0.&&abs(loc.x)>1.4&&loc.y<.1){
+     // Sky occlusion beneath the load softens as the ram retracts.
+     vec2 skip=loc.x<0.?bellSkips.xy:bellSkips.zw;
+     vec2 offset=vec2(abs(loc.x)-1.655,loc.z-skip.x);
+     float clearance=max(0.,skip.y-.12-loc.y);
+     vec2 gap=max(abs(offset)-vec2(.078,.070),vec2(0.));
+     linear*=1.-.88*exp(-8.*clearance-55.*dot(gap,gap));
     }
     if(workLamps[0].w>0.){
      for(int i=0;i<3;i++){
@@ -1590,8 +1609,12 @@ class SpaceRenderer{
   const finish=material?.hullFinish;
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
-  if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
+  const bellSkips=material?.bellSkips;
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
+  if(bellSkips||this.hadSkips){
+   gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
+  }
   if(mode===32){
    const lamps=this.systemLighting;
    for(const [i,lamp] of lamps.lamps.entries()){
@@ -2022,6 +2045,13 @@ class SpaceRenderer{
    // before multiplying the painted metal and keep luminous glass clear.
    if(plated&&lighting){
     redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
+   }
+   if(o.bellSkips&&Math.abs(p[i])>1.4&&p[i+1]<.1){
+    const k=p[i]<0?0:2;
+    const dx=Math.max(0,Math.abs(Math.abs((p[i]+p[i+3]+p[i+6])/3)-1.655)-.078);
+    const dz=Math.max(0,Math.abs((p[i+2]+p[i+5]+p[i+8])/3-o.bellSkips[k])-.070);
+    const shade=1-.65*Math.exp(-8*Math.max(0,o.bellSkips[k+1]-.12-p[i+1])-55*(dx*dx+dz*dz));
+    redLight*=shade;greenLight*=shade;blueLight*=shade;
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){

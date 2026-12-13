@@ -33,6 +33,28 @@ export default async function review(play){
  await play.wait(1050);await shot('Ore hoist');
  assert.equal(await read('lastPortTab'),'bellWindow-hoist');
  await play.wait(2100);await shot('Returning skip');
+ if(process.env.BELL_CYCLE==='1'){
+  // Watch in real time. Collect the four turning points in the order the
+  // crew reaches them, without setting the clock or moving the camera.
+  const phase='worldClock*.21+.4',quarter=Math.PI/2;
+  const start=Math.ceil(await read(phase)/quarter);
+  for(let i=start;i<start+4;i++){
+   await play.waitFor(phase+'>='+i*quarter,20000);
+   const stop=['Lowered outbound','Far buffer','Lowered inbound','Near buffer'][i%4];
+   const [travel,height]=await read("bellHoistPose(bellPort(),V.basis(),1).deck");
+   assert.ok(Math.abs(height-(i%2?.41:.20))<.006,stop+' lift');
+   assert.ok(Math.abs(travel-(.76+.89*Math.sin(i*quarter)))<.08,stop+' travel');
+   await shot(stop);
+  }
+  for(const view of ['channel','berth','hoist']){
+   await play.clickSelector('[data-action="dock:bellWindow-'+view+'"]');
+   await play.waitFor("lastPortTab==='bellWindow-"+view+"'");
+   await play.wait(450);await shot('View '+view);
+  }
+  await play.clickSelector('[data-action="dock:bell"]');
+  await play.waitFor("lastPortTab==='bell'&&mode==='station'");
+  await play.wait(900);await shot('Back at the rail');
+ }
  const reference=fileURLToPath(new URL('../../assets/art/bellwether-mine.webp',import.meta.url));
  writeFlightReview(path.dirname(frames[0].file),frames,'Bellwether Mine',[
   {title:'Painted conversation · check framing and overlays',label:'At the rail',reference,camera},

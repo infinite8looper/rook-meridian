@@ -12,7 +12,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Verify the new paper and older pilots in Chrome. Check front, reverse, interrupted decision and return to the stone. Check both proof choices in the [playable review](http://127.0.0.1:8942/review/#ticket).
 - [x] Follow the ticket pilot from Golden Anchor through Greenwater to Bellwether. Contrast the earlier ladder arrival. Try the print, receipt and both papers. Check the crew’s reply, front and back, the interrupted comparison and the return to Quill on desktop and phone layouts.
 - [ ] Try [the Bellwether decision](http://127.0.0.1:8942/review/#bellproof) with a first-time reader. Before explaining the date, ask what the two papers establish. Listen to Rook and check whether the spoken line and his written recollection work together.
-- [ ] Review Bellwether’s lock, crane and ore skip against the painting. The rock at the right edge is angular, the boom has clean repeating panels, and the exterior lacks the painting’s depth and reflected warm light. Keep the moving skip visible through the entire cycle and preserve the approach clearance. Retain the painted conversation pending Senet review.
+- [x] Fit the carriage to the track and model both telescoping lifts, deck, lamps and moving shadows. Check for contact through the cycle, compare WebGL and Canvas rock shape, then fly through the lock and return to Quill.
+- [ ] Review [the weighhouse](http://127.0.0.1:8942/review/#hoist) against the painted apron. Improve the surface and variation of the diagonal tubes and outcrop and the depth of the window view. Check the approximate shadows, Canvas and actual phone performance. Retain the painted conversation pending Senet review.
 
 ## The Long Measure
 

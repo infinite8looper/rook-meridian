@@ -7891,6 +7891,28 @@
       if((a[2]>.88&&b[2]>.88)||(a[2]<-1.3&&b[2]<-1.3))return v;
       return add(v,scale(n,.023+.041*Math.sin(11*v[0]-5*v[1])*Math.cos(8*v[2]+3*v[1])));
     }
+    // The weighhouse looks along the shoulder of the seam. Split long
+    // edges here only, using the same decision and relief from both faces.
+    // Keep a coarser mesh elsewhere and leave the cut around the lock alone.
+    function outcrop(a,b,c,pass=0){
+      const edge=[a,b,c],ring=[];
+      if(pass<2)for(let i=0;i<3;i++){
+        const u=edge[i],v=edge[(i+1)%3],q=midway(u,v),[x,y,z]=q;
+        ring.push(u);
+        if(x<.68||y<-.17||y>.6||z<-.21||z>.92||Math.hypot(...sub(u,v))<.033)continue;
+        const vein=7*Math.sin(13*y+4*x)+43*y+25*z;
+        const d=(.007*Math.sin(vein)+.005*Math.sin(73*z-91*x+55*y))/(pass+1);
+        ring.push(add(q,scale(unit([x,y,z*.46]),d)));
+      }
+      if(ring.length<=3){tri(m,a,b,c,'#75686b',0,[0,0,0]);return}
+      if(ring.length===6){
+        for(let i=0;i<6;i+=2)outcrop(ring[i],ring[i+1],ring[(i+5)%6],pass+1);
+        outcrop(ring[1],ring[3],ring[5],pass+1);
+        return;
+      }
+      const center=mean(edge);
+      for(let i=0;i<ring.length;i++)outcrop(ring[i],ring[(i+1)%ring.length],center,pass+1);
+    }
     function basalt(a,b,c,depth=0){
       if(mine&&depth===1){
         // Vertices on shared edges are a function of the midpoint alone.
@@ -7902,7 +7924,7 @@
           return add(q,scale(unit([x,y,z*.5]),d));
         };
         const ab=ridge(a,b),bc=ridge(b,c),ca=ridge(c,a);
-        for(const f of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])tri(m,...f,'#75686b',0,[0,0,0]);
+        for(const f of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])outcrop(...f);
         return;
       }
       const ab=split(a,b),bc=split(b,c),ca=split(c,a);
@@ -7937,7 +7959,12 @@
       const a=TAU*i/n,b=TAU*(i+1)/n,inner=t=>[Math.cos(t)*.41,Math.sin(t)*.26,1.10];
       quad(m,rings.at(-1)[i],rings.at(-1)[(i+1)%n],inner(b),inner(a),steel,0,[0,0,0]);
     }
-    if(mine)m.materialScale=1.75;
+    if(mine){
+      m.materialScale=2.55;
+      // The fracture shader also cuts and scales loose asteroids. Keep its
+      // cutting plane beyond the mine so only the coloured beds apply.
+      m.rockStrata={plane:unit([.63,1.81,.48]),depth:2,axes:[1,1,1],phase:.27};
+    }
     if(rock)return m;
     m=mesh();const back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
     // That sheath faces the surrounding rock. Line the berth with plates wound
@@ -8148,7 +8175,7 @@
       for(const y of [.61,.78])box(m,at(.77,y,.74),[.052,.038,2.16],steel);
       for(const z of [-.22,.39,1.03,1.73]){
         box(m,at(.77,.69,z),[.072,.226,.073],oxide);
-        box(m,at(1.59,.72,z),[.084,.076,.09],steel);
+        box(m,at(1.59,.73,z),[.084,.068,.09],steel);
         for(const y of [.61,.78]){
           const start=at(.77,y,z),end=at(1.59,.72,z);
           tube(m,start,end,.022,.019,oxide,10);
@@ -8166,8 +8193,30 @@
       }
       tube(m,at(.77,.60,.39),at(.77,.78,1.03),.016,.016,titanium,7);
       tube(m,at(.77,.78,1.03),at(.77,.60,1.73),.016,.016,titanium,7);
-      for(const x of [1.61,1.70])box(m,[side*x,.67,.76],[.034,.075,2.24],steel);
-      for(let k=0;k<11;k++)box(m,[side*1.655,.69,-.27+k*.202],[.117,.022,.024],yellow);
+      // The wheels run inside two opposed channels. The free gap between
+      // the lower flanges carries the bogie hangers all along the track.
+      for(const edge of [-1,1]){
+        const x=1.655+edge*.045,web=x+edge*.022;
+        box(m,at(web,.657,.76),[.009,.059,2.24],charcoal);
+        for(const y of [.631,.686])box(m,at(x+edge*.005,y,.76),[.045,.010,2.24],steel);
+        for(let k=0;k<11;k++){
+          const z=-.26+k*.204,first=m.p.length;
+          box(m,at(web+edge*.005,.657,z),[.006,.041,.191],k%3?steel:oxide);
+          mapSurfaceTriangles(m,first,m.p.length,(px,py,pz,c)=>edge*(c[0]*side-web)>.007?
+            atlasQuarter(k%3?1:3,.5+4.9*(pz-z),.18+.24*(k%3)-4.9*(py-.657)):null);
+          box(m,at(web+edge*.010,.657,z-.090),[.008,.048,.009],oxide);
+          for(const dy of [-.012,.012])box(m,at(web+edge*.015,.657+dy,z-.090),[.005,.005,.005],titanium);
+        }
+      }
+      for(let k=0;k<11;k++){
+        const z=-.27+k*.202;
+        box(m,at(1.655,.70,z),[.164,.019,.024],oxide);
+        box(m,at(1.571,.70,z),[.018,.026,.029],charcoal);
+        if(k%3===0)box(m,at(1.561,.70,z),[.006,.010,.021],amber,.67);
+      }
+      for(const y of [.694,.706])tube(m,at(1.568,y,-.27),at(1.568,y,1.75),.003,.003,'#99705b',6);
+      for(const z of [-.30,1.81])box(m,at(1.655,.652,z),[.15,.085,.034],yellow);
+      bellServiceWalk(m,at,side);
       for(let k=0;k<3;k++)box(m,[side*.86,.32,-.54+k*.32],[.26,.21,.27],k%2?oxide:charcoal);
       for(let k=0;k<6;k++)box(m,[side*.48,-.18,1.16+k*.105],[.088,.012,.016],k%2?charcoal:yellow,0,side*.28);
     }
@@ -8201,12 +8250,25 @@
       box(m,[x,.43,z],[.0034,.20,.012],steel);
       for(const face of [-1,1]){
         const lip=z+face*.006;
-        box(m,[x,.43,lip],[.011,.20,.0028],titanium);
-        for(const y of [.37,.395,.45,.505])box(m,[x,y,lip+face*.0017],[.004,.003,.0015],charcoal);
+        box(m,[x,.43,lip],[.011,.20,.0028],charcoal);
+        for(const y of [.37,.395,.45,.505]){
+          tube(m,[x,y,lip],[x,y,lip+face*.0022],.0024,.0024,dark,10);
+          tube(m,[x,y,lip+face*.0022],[x,y,lip+face*.0029],.00155,.0013,steel,6);
+        }
+        for(const dx of [-.0047,.0047])box(m,[x+dx,.43,lip+face*.0016],[.001,.20,.001],dark);
       }
       box(m,[x,.387,z],[.014,.008,.015],oxide);
     }
     for(const x of [.45,.85])box(m,[x,.36,1.19],[.02,.055,.34],oxide);
+    // A conduit runs from the lamp hood to the sill switch.
+    box(m,[.829,.513,1.10],[.041,.026,.063],steel);
+    box(m,[.829,.499,1.10],[.028,.004,.043],amber,.77);
+    for(let j=-2;j<=2;j++)box(m,[.829,.497,1.10+.009*j],[.032,.003,.0015],dark);
+    for(const z of [1.041,1.046]){
+      tube(m,[.844,.377,z],[.844,.516,z],.0018,.0018,z<1.044?dark:'#805241',8);
+      tube(m,[.844,.516,z],[.844,.516,1.073],.0018,.0018,dark,8);
+      for(const y of [.389,.435,.486])box(m,[.845,y,z],[.008,.004,.007],steel);
+    }
     box(m,[.65,.36,1.35],[.41,.055,.021],oxide);
     for(const sign of [-1,1]){
       tube(m,[sign*.48,-.18,1.74],[sign*.55,.11,1.74],.018,.014,steel,8);
@@ -8220,34 +8282,108 @@
     tube(m,[0,1.29,-.5],[0,1.37,-.5],.15,.15,yellow,10);
     return m;
   }
+  function bellServiceWalk(m,at,side){
+    // A grated walk along the outside of the machinery, with the return
+    // pipe and inspection bays on the rock side. Keep the raised guard
+    // beyond the hopper's widest point (x 1.777). Its keel drops to .075.
+    for(const z of [-.18,.42]){
+      tube(m,at(.64,-.14,z),at(1.85,-.085,z),.049,.041,charcoal,9);
+      tube(m,at(.69,-.41,z),at(1.66,-.10,z),.033,.029,steel,9);
+    }
+    tube(m,at(.78,-.30,.44),at(1.62,-.09,1.73),.049,.036,steel,10);
+    for(const x of [1.57,1.87])box(m,at(x,-.068,.78),[.044,.083,2.16],charcoal);
+    for(const x of [1.52,1.548]){
+      tube(m,at(x,-.062,-.26),at(x,-.062,1.84),.013,.013,'#976546',10);
+    }
+    for(let i=0;i<12;i++){
+      const z=-.21+i*.18;
+      box(m,at(1.718,-.029,z),[.343,.023,.177],steel);
+      if(i)box(m,at(1.718,-.041,z-.09),[.343,.008,.023],dark);
+      box(m,at(1.53,-.060,z),[.058,.037,.013],dark);
+      // Unequal repair plates are cut from the same worn material as the
+      // rail. Keep the grain at the same scale on both sides of the mine.
+      const first=m.p.length;
+      box(m,at(1.681,-.014,z),[.243,.009,.168],i%4?charcoal:steel);
+      mapSurfaceTriangles(m,first,m.p.length,(x,y,pz,c)=>c[1]>-.010?
+        atlasQuarter(i%4?1:3,.5+3.6*(x*side-1.681),.35+.12*(i%3)+3.6*(pz-z)):null);
+      for(const dx of [-.15,.043,.135])box(m,at(1.72+dx,-.008,z),[.009,.009,.163],i%4?steel:'#b17b47');
+      const fence=1.87;
+      box(m,at(fence,.031,z),[.012,.105,.011],steel);
+      box(m,at(fence,.003,z),[.019,.033,.035],dark);
+      if(i%3===0){
+        box(m,at(fence,.086,z),[.022,.022,.038],charcoal);
+        box(m,at(fence-.012,.084,z),[.006,.009,.031],amber,.93);
+      }
+    }
+    for(const y of [.041,.079])tube(m,at(1.87,y,-.212),at(1.87,y,1.77),.004,.004,'#a57752',7);
+    for(const z of [-.19,1.75]){
+      // Gantry legs run down outside the moving skip, directly under the
+      // end beams. The diagonal knees face away from the travel envelope.
+      for(const x of [1.812,1.855]){
+        box(m,at(x,.312,z),[.026,.676,.032],steel);
+        for(const y of [.006,.238,.55,.632])box(m,at(x,y,z),[.038,.027,.042],'#a46740');
+      }
+      box(m,at(1.78,.696,z),[.19,.026,.041],charcoal);
+      tube(m,at(1.846,.57,z),at(1.737,.683,z),.011,.011,'#965c39',8);
+      for(let k=0;k<7;k++)box(m,at(1.832,.05+.085*k,z),[.046,.012,.019],charcoal);
+    }
+  }
   function bellTrolley(){
-    const m=mesh();box(m,[0,0,0],[.15,.07,.19],steel);
+    const m=mesh();box(m,[0,-.014,0],[.15,.042,.19],steel);
     m.materialScale=5;
-    for(const x of [-.045,.045])for(const z of [-.07,.07])tube(m,[x-.014,.037,z],[x+.014,.037,z],.025,.025,dark,10);
-    box(m,[0,-.047,0],[.10,.042,.12],'#c99649');
+    m.surfaceAtlas='art/hearth-motor-pool-metals.webp';
+    for(const side of [-1,1])for(const z of [-.065,.065]){
+      box(m,[side*.018,.023,z],[.012,.053,.028],'#79523c');
+      tube(m,[side*.018,.043,z],[side*.045,.043,z],.007,.007,titanium,10);
+      tube(m,[side*.033,.043,z],[side*.057,.043,z],.020,.020,dark,16);
+    }
+    box(m,[0,-.044,0],[.12,.020,.135],'#b58140');
     for(const side of [-1,1]){
       // Sheaves sit alongside the moving carriage. Hub covers and the
       // telescoping guides belong to the same collision mesh.
       for(const z of [-.065,.065]){
-        const hub=(d,r,color)=>tube(m,[.074*side,.002,z],[d*side,.002,z],r,r,color,12);
-        hub(.082,.026,dark);hub(.085,.019,titanium);hub(.088,.009,'#ac7236');
-        box(m,[side*.074,-.031,z],[.031,.008,.049],charcoal);
+        const hub=(d,r,color)=>tube(m,[.074*side,-.015,z],[d*side,-.015,z],r,r,color,16);
+        hub(.082,.024,dark);hub(.085,.019,steel);hub(.088,.009,'#ac7236');
+        for(let k=0;k<6;k++){
+          const y=-.015+.014*Math.sin(k*TAU/6),p=z+.014*Math.cos(k*TAU/6);
+          tube(m,[.085*side,y,p],[.088*side,y,p],.0022,.002,titanium,6);
+        }
+        box(m,[side*.074,-.041,z],[.031,.008,.049],charcoal);
       }
-      box(m,[side*.075,.003,0],[.022,.044,.060],charcoal);
-      for(let j=-2;j<=2;j++)box(m,[side*.086,.004,j*.010],[.005,.031,.005],steel);
-      box(m,[side*.062,-.044,0],[.017,.015,.031],amber,.82);
+      const start=m.p.length;
+      box(m,[0,-.014,side*.096],[.142,.036,.005],charcoal);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>side*c[2]>.098?atlasQuarter(3,.5+6*x,.5-6*y):null);
+      for(const x of [-.052,-.039,.039,.052])box(m,[x,-.014,side*.099],[.006,.032,.004],steel);
+      box(m,[side*.075,-.014,0],[.022,.040,.060],charcoal);
+      for(let j=-2;j<=2;j++)box(m,[side*.086,-.014,j*.010],[.005,.031,.005],steel);
+      box(m,[side*.067,-.042,0],[.039,.018,.054],dark);
+      box(m,[side*.076,-.051,0],[.017,.009,.042],amber,.82);
+      for(const z of [-.017,0,.017])box(m,[side*.077,-.053,z],[.019,.009,.0025],charcoal);
       const x=side*.041;
-      tube(m,[x,-.046,0],[x,-.25,0],.013,.011,steel,12);
-      for(const y of [-.074,-.09,-.226,-.245]){
-        tube(m,[x,y,0],[x,y-.008,0],.016,.016,y===-.245?'#ae773b':dark,10);
-      }
+      tube(m,[x,-.054,0],[x,-.171,0],.018,.017,steel,16);
+      for(const y of [-.054,-.074,-.149,-.163])
+        tube(m,[x,y,0],[x,y-.008,0],.020,.020,y===-.163?'#ae773b':dark,12);
+      tube(m,[x,-.051,.020],[x,-.144,.020],.003,.003,'#976a4f',8);
+      box(m,[x,-.147,.018],[.010,.009,.010],dark);
+    }
+    return m;
+  }
+  function bellSleeve(){
+    const m=mesh();m.materialScale=7;
+    for(const x of [-.041,.041]){
+      tube(m,[x,.0585,0],[x,-.0585,0],.013,.013,'#808384',16);
+      tube(m,[x,-.05,0],[x,-.0585,0],.015,.015,dark,12);
     }
     return m;
   }
   function bellOreSkip(){
     const m=mesh(),lip='#bd8b50';
     m.materialScale=4;
-    for(const x of [-.041,.041])tube(m,[x,.245,0],[x,.023,0],.008,.008,titanium,8);
+    for(const x of [-.041,.041]){
+      tube(m,[x,.147,0],[x,.03,0],.008,.008,titanium,12);
+      tube(m,[x,.030,0],[x,.021,0],.016,.015,steel,12);
+      tube(m,[x,.026,-.019],[x,.026,.019],.009,.009,'#a17750',10);
+    }
     const frame=(w,h,y)=>[[-w,y,-h],[w,y,-h],[w,y,h],[-w,y,h]];
     const rim=frame(.115,.092,-.016),ore=frame(.09,.072,-.033),floor=frame(.08,.070,-.12);
     join(m,floor,rim,lip);cap(m,ore,dark,0,[0,-.2,0]);
@@ -8255,9 +8391,19 @@
     // a floor facing down, and an inner lip from the rim to the ore facing up.
     cap(m,floor,lip,0,[0,0,0]);
     for(let i=0;i<4;i++){const j=(i+1)%4;quad(m,rim[i],rim[j],ore[j],ore[i],dark,0,[0,-.2,0]);}
-    for(let k=0;k<7;k++){
-      const x=.058*Math.sin(k*2.4),z=.045*Math.cos(k*1.8);
-      tube(m,[x,-.043,z],[x+.012,-.002+.01*(k%3),z],.045,.014,k%2?'#925e41':'#674d42',5);
+    const rand=grow(882);
+    for(let k=0;k<35;k++){
+      const x=(k%7-3)*.024,z=(Math.floor(k/7)-2)*.026;
+      const radius=.016+rand()*.009,top=-.021+rand()*.025-.008*(Math.abs(x)/.072);
+      const color=['#68493e','#59474b','#8a6252','#4f4648'][k%4];
+      const crown=Array.from({length:6},(_,j)=>{
+        const a=j*TAU/6+rand()*.35,r=radius*(.68+.32*rand());
+        return [x+r*Math.cos(a),top-.004-.008*rand(),z+r*Math.sin(a)];
+      });
+      const peak=[x+.01*(rand()-.5),top,z+.01*(rand()-.5)];
+      const base=crown.map(([x,,z])=>[x,-.039,z]);
+      join(m,base,crown,color);
+      for(let j=0;j<6;j++)tri(m,crown[j],crown[(j+1)%6],peak,shade(color,.72+rand()*.57),0,[x,-.06,z]);
     }
     for(const x of [-.1,.1])tube(m,[x,-.018,0],[x*.4,.034,0],.012,.012,charcoal,7);
     for(let j=0;j<4;j++){
@@ -9987,6 +10133,7 @@
     sternFittings:()=>cache.sternFittings??=sternFittings(),
     generatorCovers:seed=>cache['generator covers '+seed]??=outerSphereGenerator(seed,true),
     splitPlate:slot=>cache['shear plate '+slot]??=splitPlate(slot),
+    bellSleeve:()=>cache.bellSleeve??=bellSleeve(),
     refineryPlate:serial=>cache['refinery plate '+serial]??=buildRefineryPlate(serial,{mesh,box}),refineryShutter:()=>cache.refineryShutter??=buildRefineryShutter({mesh,box}),walkerMiner:(id=0,stacked=false)=>cache['walker-miner-'+id+(stacked?' stacked':'')]??=walkerMiner(id,stacked),minerGunSeats,walkerServiceDeck:()=>cache.walkerServiceDeck??=walkerServiceDeck(),miningLink:length=>cache['mine-link-'+length]??=miningLink(length),ironmereBleedCap:()=>cache.ironmereBleed??=ironmereBleedCap({mesh,tube}),ironmereDrum:slot=>cache['ironmere-drum-'+slot]??=ironmereDrum({mesh,tube},slot),miningCutter:()=>cache.mineCutter??=miningCutter(),gloamingShell:base=>cache['gloaming shell '+base]??=gloamingShell(base),gloamingWorks:base=>cache['gloaming works '+base]??=gloamingWorks(base),siltShale:seed=>cache['siltShale'+seed]??=siltShale(seed),alboradaScrap:seed=>cache['alborada scrap '+seed]??=alboradaScrap(seed),alborada:()=>cache.alborada??=alboradaHull(),mantleFragment:(seed,close=false)=>cache[(close?'mantle outcrop ':'mantle fragment ')+seed]??=mantleFragment(seed,close),cityPowerSupply:seed=>cache['city power '+seed]??=cityPowerSupply(seed),cityGun:()=>cache.cityGun??=cityGunPlatform(),outerBattery:tall=>cache['outer wall turret '+tall]??=outerBattery(tall),outerSphereGenerator:seed=>cache['outer generator '+seed]??=outerSphereGenerator(seed),outerPressureSeat:()=>cache.outerPressureSeat??=outerPressureSeat(),outerPressureLeaf:()=>cache.outerPressureLeaf??=outerPressureLeaf(),outerAirlock:()=>cache.outerAirlock??=outerAirlock(),outerDome:()=>cache.outerDome??=outerDome(),prisonIce:(seed,detail=true)=>cache['prison ice '+seed+' '+detail]??=prisonIce(seed,detail),prisonCradle:()=>cache.prisonCradle??=prisonCradle(),slipCoupling,parkedUndercarriage,veilFlagship:registry=>cache['veil flagship '+registry]??=veilFlagship(registry),veilPump:()=>cache.veilPump??=veilPump(),veilRotor:()=>cache.veilRotor??=veilRotor(),veilFragment:part=>cache['veil '+part]??=veilFragment(part),veilYardModule:part=>cache['veil '+part]??=veilYardModule(part),cedarSpan:()=>cache.cedarSpan??=arch('geology'),cedarPavilions:()=>cache.cedarPavilions??=arch('pavilions'),cedarGenerator:()=>cache.cedarGenerator??=cedarGenerator(),cedarServiceDeck:()=>cache.cedarServiceDeck??=cedarServiceDeck(),cedarHall:()=>cache.cedarHall??=cedarHall(),cedarFoundation:()=>cache.cedarFoundation??=cedarFoundation(),silverOutcrop:()=>cache.silverOutcrop??=silverOutcrop(),silverLiftWorks:()=>cache.silverLiftWorks??=silverLiftWorks(),silverLiftCar:()=>cache.silverLiftCar??=silverLiftCar(),spireLink:i=>cache['spireLink'+i]??=spireLink(i),spireRock:()=>cache.spireRock??=spireRock(),frostlineMine:detailed=>cache["frostlineMine"+detailed]??=frostlineMine(detailed),badlandsRock:()=>cache.badlandsRock??=spireRock(false,true),badlandsRepairQuay:()=>cache.badlandsRepairQuay??=badlandsRepairQuay(),badlandsWashing:i=>cache["washing-"+i]??=badlandsWashing(i),badlandsHoist:()=>cache.badlandsHoist??=badlandsHoist(),amberRock:()=>cache.amberRock??=spireRock(true),amberPrintWorks:()=>cache.amberPrintWorks??=amberPrintWorks(),spireQuays:()=>cache.spireQuays??=spireQuays(),quietLandingHub:()=>cache.quietLandingHub??=quietLandingHub(),slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),goldenSurveyBench:()=>cache.goldenSurveyBench??=goldenSurveyBench(),goldenCutFace:()=>cache.goldenCutFace??=goldenCutFace(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),criticalCase:id=>cache['criticalCase'+id]??=sealedCase(id),looseCase:(id,enamel,distant)=>cache['loose-case '+id+enamel+distant]??=sealedCase(id,enamel,distant),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),dishPedestal:()=>cache.dishPedestal??=dishPedestal(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(true),landingRingFar:()=>cache.landingRingFar??=landingRing(false),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},plasmaTwinSocket:()=>cache.plasmaTwinSocket??=buildPlasmaTwinPart('seat',{mesh,tube,box}),plasmaTwinCarriage:()=>cache.plasmaTwinCarriage??=buildPlasmaTwinPart('carriage',{mesh,tube,box}),plasmaTwinEmitter:()=>cache.plasmaTwinEmitter??=buildPlasmaTwinPart('gun',{mesh,tube,box}),choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirGunboat:()=>cache.choirGunboat??=choirGunboat(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},lairVault:()=>cache.lairVault??=buildLairChamberPart('vault',{mesh,quad,tri,tube}),lairReactor:()=>cache.lairReactor??=buildLairChamberPart('rotor',{mesh,quad,tri,tube}),lairChamber:()=>cache.lairChamber??=lairChamber(),shellBattery:()=>cache.shellBattery??=shellBattery(),choirLair:(surveyed=false)=>surveyed?(cache.shellLair??=choirLair(true)):(cache.choirLair??=choirLair()),plasmaGenerator:()=>cache.plasmaGenerator??=plasmaGenerator(),lairEmitter:(active=true)=>cache['lair emitter '+active]??=lairEmitter(active),lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),newgateLock:()=>cache.newgateLock??=prisonLock(78),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreShell:()=>cache.bellShell??=researchLab(true,true),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:(fracture,sleeve=0)=>cache['broken ore coil '+!!fracture+'-'+sleeve]??=brokenOreCoil(fracture,sleeve),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:(signal='idle',near=false)=>cache['wagerFrame '+signal+near]??=wagerFrame(signal,near),surveyCollar,wickSurvey:(part=null)=>cache['wick survey '+part]??=wickSurvey(part),collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),
     yardCradleBed:()=>cache.yardBed??=yardCradleBed(),yardCradleRam:()=>cache.yardRam??=yardCradleRam(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),cedarDestroyer:()=>cache.cedarDestroyer??=buildCedarDestroyer({mesh,box,tube,quad,cap,join}),directorateGunboat:(registry='Directorate')=>cache['gunboat '+registry]??=directorateGunboat(registry),researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,restingCrewHand:side=>cache["resting hand "+side]??=restingCrewHand(side),boardingStair:(height,side)=>cache['boarding stair '+height.toFixed(3)+' '+side]??=boardingStair(height,side),apronCable:plug=>cache['apron cable '+plug]??=apronCable(plug),apronServiceCart:(type,finish)=>cache[type+' service cart '+finish]??=apronServiceCart(type,finish),landingGear,landingFeet,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckFingerSegment:()=>cache.fingerSegment??=deckFingerSegment(),deckTempleHair:side=>cache['temple hair '+side]??=deckTempleHair(side),deckHead,deckLimb,pressureWheel,pressureDial,pressureNeedle,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),foundryBattery:()=>cache.foundryBattery??=foundryBattery(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth:()=>cache.archPlinth??=archFeedPlinth(),archCoil:()=>cache.archCoil??=archCoil(),archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · Bellwether weighhouse
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [The weighhouse](http://127.0.0.1:8942/review/#hoist) has [a live visit](http://127.0.0.1:8942/hoist-fd43/review-starts.html?start=window), [earlier and current flights](http://127.0.0.1:8942/review/dec13-hoist54/review.html#compare), [the painting beside the exterior](http://127.0.0.1:8942/review/dec13-watch1746/review.html#compare-3) and [the same camera at the rail](http://127.0.0.1:8942/review/dec13-watch1746/review.html#compare). Only the last comparison measures registration. Jeremy wants an entire living scene with no loss of detail. Keep the conversation art until [the Senet study](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match) is approved. Track every visible person and prop. See BACKGROUND-MOTION.md and SENET-DOOR-STUDY.md.
+
+**Mechanics and materials.** The carriage now runs between opposing channels and the ram nests in three stages. The hoists share their position with collision, lighting and shadow placement. Added a service walk, end supports, lamps, individual ore fragments and detail in the rock and window. Check the walk and the mouth from both sides if editing. The mineral shader can move vertices. Keep the fault beyond the mine. Sun shadows are approximate, Canvas uses triangle shading and the tubes, rock and depth still need comparison. No human assets replaced.
+
+**Verified.** Game 1ff323a3c1c1, bundle fd4362f599fdb427. 212 checks in 15 files including 6,555 channel samples, 200 lines of sight, both lifts and the vertex constraint. Watch1746 followed the real cycle, windows and return to the conversation. Watch1747–48 did the shorter Canvas landscape and portrait WebGL checks. Watch1749 checked all six private starts, 1750 the slider and zoom. Zero browser errors or warnings. The gallery generator dist/review/studio/library.py checked 551 links under /private/tmp/rook-dec12-tank-replot-site served on 8942. Keep pilots private. See CAMPAIGN-REBUILD.md for BELL_CYCLE=1. No physical phone checked.
+
+**Next.** Follow the two letter pilots as described below. Use fresh directories from ink157, watch1751. Keep the earlier releases and review captures intact. Leave the unrelated src/npc-cargo.js, local files and three whitespace edits in this file alone.
+
 ## December 13 · Greyhaven landing card
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
