@@ -1107,3 +1107,28 @@ test('the half-ticket inspection waits for ink, then returns to the chosen proof
   assert.deepEqual(actions,['ticket:open','ticket:turn','ticket:close',choice.at(-1)]);
  }
 });
+
+test('the dispatch pilot turns the carbon before copying a note, including slot zero',async()=>{
+ const {ctx,actions}=controls('watch-enclose');
+ Object.assign(ctx.opt,{'shop-key':'lock','watch-mail':'passage'});
+ ctx.ledger={event(){}};
+ const shop={letters:0,lost:[0,2]};
+ const s={mode:'station',page:'station',dom:{text:'Mail',tab:'dispatch'},p:{shop},m:{step:1}};
+ async function visit(page,...buttons){
+  s.page=page;s.mode=page==='notebook'?'menu':'station';
+  s.buttons=buttons.map(action=>({action,hit:true,label:action}));
+  for(let step=0;step<2;step++){
+   ctx.state.pageSince=0;ctx.state.deskAction=0;
+   const n=actions.length;await dockedPolicy(ctx,s);
+   if(actions.length>n)return;
+  }
+  assert.fail('No action at '+page);
+ }
+ await visit('station','watchcard:open','bellmail:0-passage');
+ await visit('notebook','watchcard:turn');
+ await visit('notebook','watchcard:turn','watchcard:copy-0');
+ shop.draft=0;await visit('notebook','watchcard:turn','watchcard:copy-0','back');
+ await visit('station','watchcard:open','bellmail:0-passage');
+ delete shop.draft;shop.letters++;await visit('station','watchcard:open','bellmail:2-passage');
+ assert.deepEqual(actions,['watchcard:open','watchcard:turn','watchcard:copy-0','back','bellmail:0-passage','watchcard:open']);
+});

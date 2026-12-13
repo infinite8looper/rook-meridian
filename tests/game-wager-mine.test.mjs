@@ -61,6 +61,13 @@ test('a reload keeps the gallery angle and the most recent missed crossing',()=>
  run('stageWagerGrid()');
  assert.ok(run('s.missed==null'));
 });
+test('the briefing renders at the browser viewport and releases both racers on acknowledgement',()=>{
+ const run=loadWagerHeat();
+ run("flight.pos=wagerGrid();s.phase='clearance';showWagerStart()");
+ assert.ok(run("page==='wagerStart'&&renderer.cam.eye.every(Number.isFinite)&&dist(renderer.cam.eye,wagerBriefingCamera(1280/800).eye)<.001"));
+ run('acceptWagerStart()');
+ assert.ok(run("mode==='flight'&&s.phase==='lap'&&s.time===0"));
+});
 test('Founders shows the opening pair during clearance and keeps the scoring aperture clear at both detail levels',()=>{
  const run=loadWagerHeat();
  run("s.phase='clearance'");

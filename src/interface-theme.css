@@ -700,6 +700,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  border-color:#dfa45d55
 }
 .paper-desk canvas{filter:drop-shadow(5px 12px 8px #090401a6)}
+/* Keep the signatures readable even on short displays. */
+.notebook-layout .modelbox.paper-desk{overflow:visible;margin-bottom:61px}
+.notebook-layout .paper-desk .viewCmd{inset:calc(100% + 7px) 0 auto;justify-content:center}
+.notebook-layout .paper-desk .viewCmd button{min-width:44px;min-height:44px;padding:0;font-size:18px}
+#watch-card-actions .row{gap:6px;flex-wrap:wrap}
+#watch-card-actions .act{min-height:44px;white-space:normal}
 .golden-inspection .modelbox{align-self:center;flex:1 1 auto;min-height:145px;max-height:43vh;width:min(620px,94%);margin:8px 0}
 /* Set the evidence on the lower edge of the frame, beside the dialogue.
    Keep the speaker and the crew in view above it. */

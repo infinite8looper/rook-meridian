@@ -1563,6 +1563,10 @@ export async function dockedPolicy(ctx, s) {
     return press(s.buttons.some(b=>b.action==='krell:ink')?'krell:'+opt['cedar-flight']:'krell:next');
   }
   if(opt['quill-home']&&s.mode==='station')return deskControl(ctx,s,s.dom.tab==='bell'?'bell:next':'dock:bell','Reunion');
+  if(opt['watch-enclose']&&s.page==='notebook'){
+    const copy=s.buttons.find(b=>b.action?.startsWith('watchcard:copy-'));
+    return deskControl(ctx,s,s.p.shop.draft!=null?'back':copy?.action||'watchcard:turn','Landing card');
+  }
   if(opt['shop-key']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Tobin');
     if(s.dom.tab==='krell'){
@@ -1574,6 +1578,7 @@ export async function dockedPolicy(ctx, s) {
       if(s.dom.tab!=='dispatch')return press('dock:dispatch');
       const next=s.buttons.find(b=>b.action?.startsWith('bellmail:')&&b.action.endsWith('-'+opt['watch-mail']));
       if(!next)throw Error('Missing Bellwether correspondence');
+      if(opt['watch-enclose']&&s.p.shop.draft==null)return press('watchcard:open');
       return press(next.action);
     }
     if(!s.m&&(!s.p.shop.deferred||st.serviced))return press(s.dom.tab==='concourse'?'dock:krell':'dock:concourse');

@@ -1,0 +1,72 @@
+// Begin at shop-farewell before outgoing mail, or return to juniper-replies.
+import assert from 'node:assert/strict';
+import {paperControl} from './kez-ticket.mjs';
+export default async function review(play){
+ const read=play.evaluate,press=paperControl(play);
+ await play.loadSave(process.env.AMBER_PILOT);
+ if(await read("lastPortTab!=='dispatch'"))await press('dock:dispatch');
+ if(await read("bellMailDesk()==='in'")){
+  const before=await read('[p.credits,p.mission.step,p.quillLog,p.mineWatchLost,p.bellPost.sent,p.bellPost.enclosed]');
+  const lines=await read("bellMailSlots().filter(i=>p.bellPost.enclosed?.[i]).map(i=>[watchCardExcerpt(i),watchLines[i][3]])");
+  assert.ok(lines.length,'Use an earned pilot who sent a copy');
+  const text=await read("document.querySelector('.bell-post').innerText");
+  for(const [excerpt,reply] of lines)assert.ok(text.includes(excerpt)&&text.includes(reply));
+  await play.shot('reply');
+  await press('bellmail:file');
+  const filed=await read('JSON.parse(localStorage.getItem(slotKey(p.slot)))');
+  assert.ok(filed.bellPost.read);
+  await play.loadSave(filed);
+  if(await read("lastPortTab!=='dispatch'"))await press('dock:dispatch');
+  await press('watchcard:open');
+  await play.waitFor("page==='notebook'");
+  assert.ok(await read("!document.querySelector('[data-action^=\"watchcard:copy-\"]')"));
+  const archive=await read("document.querySelector('.product').textContent");
+  for(const [excerpt,reply] of lines)assert.ok(archive.includes(excerpt)&&archive.includes(reply));
+  assert.deepEqual(await read('[p.credits,p.mission.step,p.quillLog,p.mineWatchLost,p.bellPost.sent,p.bellPost.enclosed]'),before);
+  await play.shot('kept');play.assertNoErrors();return;
+ }
+ const index=await read('watchCardRecipient()');
+ assert.ok(Number.isInteger(index));
+ const mask=await read('watchCardMask()');
+ const before=await read('[p.credits,p.mission.step,p.quillLog,p.mineWatchLost]');
+ await play.shot('envelope');
+ await press('watchcard:open');
+ await play.waitFor("page==='notebook'&&counter.view?.key==='long-measure-card-"+mask+"'");
+ await play.wait(340);
+ assert.ok(await read(`(()=>{
+  const c=document.querySelector('#modelbox canvas').getBoundingClientRect();
+  const b=document.querySelector('#modelbox .viewCmd').getBoundingClientRect();
+  return b.top>=c.bottom&&b.bottom<=document.querySelector('#watch-card-actions').getBoundingClientRect().top;
+ })()`),'Controls overlap the paper or its actions');
+ await play.shot('card');
+ await press('watchcard:turn');
+ await play.waitFor('!counter.view.turn&&Math.cos(counter.heading)<-.95');
+ await read("document.querySelector('#modelbox').scrollIntoView({block:'center',behavior:'instant'});true");
+ await play.shot('pencil');
+ assert.ok(await read(`watchLines.slice(0,3).every((_,i)=>document.querySelector('#watch-card-actions').textContent.includes(watchCardExcerpt(i)))`));
+ await press('watchcard:copy-'+index);
+ assert.equal(await read('p.watchDraft'),index);
+ await press('back');
+ await play.waitFor("mode==='station'&&lastPortTab==='dispatch'");
+ await play.shot('enclosed');
+ await press('watchcard:copy-'+index);
+ assert.ok(await read('p.watchDraft===undefined&&!p.bellPost?.sent?.['+index+']'));
+ await press('watchcard:open');await press('watchcard:turn');await press('watchcard:copy-'+index);
+ await press('back');
+ const saved=await read('JSON.parse(localStorage.getItem(slotKey(p.slot)))');
+ assert.equal(saved.watchDraft,index);
+ await play.loadSave(saved);
+ if(await read("lastPortTab!=='dispatch'"))await press('dock:dispatch');
+ assert.equal(await read('p.watchDraft'),index);
+ const way=process.env.ENDING||'memory';
+ await press('bellmail:'+index+'-'+way);
+ assert.deepEqual(await read('[p.credits,p.mission.step,p.quillLog,p.mineWatchLost]'),before);
+ assert.equal(await read('p.bellPost.sent['+index+']'),way);
+ assert.ok(await read('p.watchDraft===undefined&&p.bellPost.enclosed['+index+']'));
+ await play.shot('posted');
+ await press('watchcard:open');
+ await play.waitFor("page==='notebook'");
+ assert.ok(await read("document.querySelector('.product').textContent.includes(watchCardExcerpt("+index+"))"));
+ await play.shot('filed');
+ play.assertNoErrors();
+}

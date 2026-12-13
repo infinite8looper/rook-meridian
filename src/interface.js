@@ -588,6 +588,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
  }
  if(a==='ticket'){ticketAction(k);return}
+ if(a==='watchcard'){watchCardAction(k);return}
  if(a==='lastcar'){lastCarAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}

@@ -238,7 +238,7 @@ function bellRoomAction(action){
  if(i<lines.length-1){m.bellLine=i+1;showBellRoom();return}
  delete m.bellLine;AudioDeck.stopVoice();
  if(room==='mine'){p.quillAgreed=true;log('Bellwether · Quill is bringing his instruments and the mine crew’s escort to Greyhaven.')}
- else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
+ else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();fileWatchCard();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
  progressStage();if(room==='home'&&atKrellOffer())showKrellRoom();else stationPage('concourse');save();
 }
 function addBellMine(){

@@ -121,3 +121,77 @@ test('each letter has one follow-up and the shift desk gets its own safe return'
   }
  }
 });
+
+test('one folded landing card per pilot, with different print for all eight rosters',()=>{
+ const run=desk([]);
+ run(`const cardRenderKeys=new Set();
+ for(let mask=0;mask<8;mask++){
+  p.mineWatchLost=[2,0,1].filter(i=>mask&(1<<i));
+  recordPilotInventory();recordPilotInventory();
+  const list=Object.values(p.notebook).filter(e=>e.id===watchCard.id);
+  if(list.length!==1||list[0].system!=='Leeds')throw Error('Card registration');
+  const view=notebookModel(list[0]),m=view.mesh,faces=[0,0];
+  cardRenderKeys.add(view.key);
+  if(m!==Landmarks.watchCard(mask)||m.surfaceAtlas!=='paper/watch-card-'+mask)throw Error('Wrong carbon');
+  for(let i=0;i<m.p.length;i+=3){
+   const u=m.uv[i*2/3],v=m.uv[i*2/3+1];
+   if(u===undefined)continue;
+   const side=+(v>.5),x=m.p[i];
+   if(!(u>0&&u<1&&v>0&&v<1)||Math.sign(u-.5)!==Math.sign(side?x:-x))throw Error('Reversed type');
+   faces[side]++;
+  }
+  if(faces[0]<500||faces[1]!==faces[0]||!m.p.every(Number.isFinite))throw Error('Incomplete two-sided sheet');
+ }`);
+ assert.equal(run('cardRenderKeys.size'),8);
+ run("delete p.quillReturned;p.notebook={};recordPilotInventory()");
+ assert.ok(run("!Object.values(p.notebook).some(e=>e.id===watchCard.id)"));
+});
+
+test('only the addressed line can be copied, removed, saved and forwarded',()=>{
+ const run=desk([2,0,1]);
+ run(`mountViewer=e=>{counter.view=e?notebookModel(e):null};
+ const openCard=()=>watchCardAction('open'),copyLine=i=>watchCardAction('copy-'+i);
+ const readLine=()=>{counter.heading=Math.PI;counter.tilt=0;counter.view.extra()};
+ const panel=$('#watch-card-actions');panel.contains=()=>false;
+ openCard();copyLine(0);`);
+ assert.equal(run('p.watchDraft'),undefined);
+ run('readLine();copyLine(1)');
+ assert.equal(run('p.watchDraft'),undefined);
+ run('copyLine(0);back();startPilot("classic");stationPage("dispatch")');
+ assert.equal(run('p.watchDraft'),0);
+ assert.match(run('ui.innerHTML'),/Spanner in the lamp tin/);
+ run("copyLine(0);sign('0-passage');openCard();readLine();copyLine(1);back();sign('2-memory')");
+ assert.ok(run('p.watchDraft===1&&!p.bellPost.enclosed'));
+ run("sign('1-passage');openCard();readLine();copyLine(2);back();sign('2-memory')");
+ assert.equal(run('JSON.stringify(p.bellPost.enclosed)'),'{"1":true,"2":true}');
+ assert.doesNotMatch(run('bellMailArchive()'),/handkerchief|second pocket|spacing was better/);
+ run('p.bellPost.forwarded=true;save();startPilot("classic")');
+ assert.match(run('bellMailArchive()'),/Blue shears.*second pocket.*Keep the type standing.*spacing was better/);
+ assert.doesNotMatch(run('bellMailArchive()'),/Spanner|handkerchief/);
+ assert.ok(run('p.credits===credits&&p.mission.step===1&&p.watchDraft===undefined'));
+});
+
+test('shift desk gets only the public list and Len keeps the original after a visit',()=>{
+ const run=desk([]);
+ run(`mountViewer=e=>{counter.view=e?notebookModel(e):null};watchCardAction('open');
+ watchCardAction('copy-3');back();sign('3-memory');p.bellPost.forwarded=true;`);
+ assert.match(run('bellMailArchive()'),/Signed arrival list.*hoist cabins/);
+ assert.doesNotMatch(run('bellMailArchive()'),/shears|Spanner|type standing/);
+ run("p.mineWatchLost=[2];p.bellPost={sent:{2:'passage'},visits:{2:true}}");
+ assert.match(run('notebookNote(watchCard)'),/Len has the carbon.*scan/);
+});
+
+test('the pen hands cover both messages and the three transcripts survive a manual turn',()=>{
+ const run=desk([1]);
+ run(`const inkPaths=[];
+ globalThis.Path2D=class{constructor(path){inkPaths.push(path)}};
+ const paper=watchCardPaper(2);
+ const area=$('#watch-card-actions');area.contains=()=>false;
+ counter.view=notebookModel(watchCard);counter.tilt=0;counter.heading=Math.PI*.52;readWatchLines();`);
+ assert.ok(run('!counter.view.readLines&&paper.width===1024&&paper.height===2048'));
+ assert.ok(run("inkPaths.length===watchLines.slice(0,2).map(([to,line,name])=>to+'—'+line+name).join('').replaceAll(' ','').length"));
+ run('counter.heading=Math.PI;readWatchLines()');
+ assert.ok(run("counter.view.readLines&&[0,1,2].every(i=>area.innerHTML.includes(watchCardExcerpt(i)))"));
+ assert.match(run('area.innerHTML'),/Copy the line for Sal Carrow/);
+ assert.doesNotMatch(run('area.innerHTML'),/copy-0|copy-2/);
+});

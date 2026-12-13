@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · Greyhaven landing card
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**On this Mac.** [Open the eight starts](http://127.0.0.1:8942/review/#carbon). Try [Ned’s card](http://127.0.0.1:8942/card-a9d3/review-starts.html?start=ned) and [Sal’s letter](http://127.0.0.1:8942/card-a9d3/review-starts.html?start=letter). Each rehearsal uses a temporary save. Generator dist/review/studio/library.py, game a9d352863cbbe441, 530 links checked under /private/tmp/rook-dec12-tank-replot-site on 8942. Keep these pilots private. For the art comparison see the links below under Bellwether. Preserve the painted people. Check every moving subject against the full painting at matched scale, lighting and crop before a replacement.
+
+**What changed.** The carbon in Artifacts follows all eight landing lists. Turn or drag it for the crew’s handwriting and transcript. From Dispatch, copy one personal line or the signed arrival list for an intact crew. The draft can be removed or saved before sending. The closing paragraph seals the choice. The answer at Juniper stays with the card after filing. Len can later take the original, leaving a scan. See CAMPAIGN-REBUILD.md for --watch-enclose and the watch-card.mjs inspections.
+
+**Flight.** Ink152 from ink151/krell-invitation declined, refitted, returned, chose call and memory with no enclosure. Ink153 from ink152/till-key chose lock and passage with Ned’s note. Ink154 flew that pilot to Drift on 95 hull. Ink156 evaded the blockade, covered the crews, followed Quill to Juniper, read Sal’s answer and took the batteries. Continue from dist/review/dec13-ink156/checkpoints/juniper-filed.json (78,238 credits, crew evidence, Ned lost) with --verdant-flight names then --bell-visit chart when available. Compare with ink152/checkpoints/examiner-firstLane via --drift-gate then --cedar-flight brass then --verdant-flight debt. Ink155 checked the intact ladder crew from ink124. Use fresh directories from ink157 and watch1740. Preserve dist/review.
+
+**Checks.** 420 checks across 12 files including the campaign walkthrough after supplying the missing viewport to the test harness. The final handwriting pass had 167 focused checks in five files. Watch1733–39 covered desktop, phone emulation, Canvas landscape, reload, eight starts and the filed reply. No browser errors or warnings. Physical phone legibility and player review remain open. Leave src/npc-cargo.js, unrelated files and the three whitespace edits in this file alone.
+
 ## December 13 · Bellwether and the brake log
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

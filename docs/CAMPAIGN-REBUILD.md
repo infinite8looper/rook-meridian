@@ -1453,6 +1453,23 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
 * Continue from `azure-outer-0-riding.json` using `--azure-crossing` in a fresh directory. Kade should reach the connecting line, remember the tide boards, then meet Hasumi at the ferry bar. Compare `hasumi-paid.json` against the uninterrupted flight. Check payment, net worth and the outstanding rank requirement.
 * For personal visits later, dock with an unanswered invitation and use `--bell-visit channel`, `berth` or `hoist` at Bellwether, or `--bell-visit chart` at Verdant Gate. Check that the letter and the visit agree and that the action clears on return.
 
+#### The landing card and the reply
+
+Start with [the private post](http://127.0.0.1:8942/review/#carbon). At Greyhaven Dispatch choose **Check the landing card**. Verify each call against the actual escort crossing. Turn the card over or drag it until you can read the pencil. Copy the intended recipient’s line, then go Back. You can remove the enclosure without discarding the letter. The closing paragraph sends the envelope. Open the next family’s envelope separately. If everyone landed, only the signed list is offered to the shift desk. The crew’s messages stay private.
+
+Run the shop flight above twice from the same invitation. Add `--watch-enclose` to one flight and give it its own output directory. Use a fresh invitation or a save before the first envelope goes out. The option applies to every letter in the run. Check the signed copy at `bell-posted.json`. Continue both pilots through Drift and Juniper Hollow. Compare the versions at `juniper-replies.json`. The copied line gets its own answer alongside the answer to the closing paragraph. Keep both letters in Rook’s notebook and follow the personal visit for the chosen closing paragraph. The station record and carbon should agree after reloading. If you eventually give Len the carbon, the notebook holds a scan.
+
+For a shorter inspection use the earned `shop-farewell.json` before sending any mail. This checks the names, turn, draft removal, reload, send and archive with a temporary pilot. Repeat with `ENDING=passage` and at 844 × 390 with `--canvas`. Check that the stamp, signatures and controls stay clear of one another. Use fresh output folders.
+
+```sh
+AMBER_PILOT="$REVIEW/shop/checkpoints/shop-farewell.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/watch-card.mjs --width 412 --height 886 --output "$REVIEW/carbon"
+AMBER_PILOT="$REVIEW/ice/checkpoints/juniper-replies.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/watch-card.mjs --width 412 --height 886 --output "$REVIEW/reply"
+```
+
+On the reverse, use **Read the handwriting** for a transcript. The second check needs the pilot who sent an enclosure. It files the reply, reloads the pilot and checks that the same message appears with the card in the notebook.
+
 | Playthrough sequence | Browser implementation |
 | --- | --- |
 | Two agents follow the launch. Another group attacks at Stokes. A cruiser holds the gate until Tobias arrives with his former flying mates. [Greyhaven departure and gate fight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=13360s) | Rook can defer the job, refit, and return to the shop. After launch there are separate examiner, exchange, and gate encounters. The surviving examiners cloak and withdraw. Tobin’s reply at the gate depends on what Rook said at the counter. |
