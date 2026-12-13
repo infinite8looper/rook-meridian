@@ -1,5 +1,11 @@
 # Voice production
 
+## The first turn
+
+[Compare all 29 lines](voice-review.html?scene=fenn-flight). Nell has a [new synthetic reference](voice-auditions/fenn-flight/nell-fenn.json). Merrit uses his [original voice](voice-auditions/supporting-cast/merrit-fenn.json). The early exchanges accompany Station news, the bar and the tug settlement. The rest follow the invitation, the circuit outside the lock and the two homecomings. The cast list groups lines by speaker.
+
+Listen for continuity with the earlier detention. Check the words “tide tables”, “lets somebody go” and “Tell Nell” especially. A local Whisper pass prompted alternate takes of five lines. Four were replaced, including the address to Nell. “Lets” was transcribed as “let” in both versions of the long ledger line. Human listening and performance review remain open.
+
 ## Two places at Verdant Reach
 
 [Listen to the 55 installed lines](voice-review.html?scene=verdant-counter). Compare Kit before and after the inquiry, then listen to the two guests describe each table. Check Eben’s “brake handle”, the count in “a dozen”, “pudding” and the pronunciation of Hearth by ear. Machine transcripts varied between takes. Browser playback checks establish timing only.

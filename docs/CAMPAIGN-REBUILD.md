@@ -350,6 +350,14 @@ The second command assumes the recovered cargo from this patrol and sells it at 
 
 The third command returns to Hearth and goes through the arrivals bar. The desktop flight took 161 seconds to reach the apron via the local chart and express lanes. Lonner’s nine lines with Rook ran about 70 seconds, including his memory of the family on the stairs. The pilot reached the new directions at 272 seconds. The reference return took 313 seconds through a police inspection, with another 43 seconds for the warning. Check the shorter ride for missed pressure or local traffic before changing travel speeds. The fourth command leaves Hearth immediately, takes the marked lanes and observes the civilian encounter without intervening. For a rescue attempt branch from the same prelaunch save.
 
+### The first turn
+
+There is a cost to stopping Merrit even if Rook followed the law and got the right pilot into custody. Go back to the Verdant Reach bar **after filing the recorder**. Nell has the corrected time in the ledger. Ask who drew the house. Open the release record and check it against your detention of the licensed carrier. Older testimony has no invented coordinates, images or hull readings. Speak to Merrit in the doorway. He remembers Rook’s voice and has a specific request about how to address him.
+
+You can leave the invitation open and take other work. Launch with him and listen for the bag buckle. Scan his drive before the first turn, stay close for a cumulative 24 seconds and scan it again when warm. Fly manually or take the moving formation slot. Going wide suspends the trace. Let him radio back, then dock and compare the ledger with the one you saw on arrival. The seal is a family drawing. The green marks are your separation from his ship each second. Listen to Nell and compare what her father took away after a public correction with what he kept after a private appeal.
+
+Use the **berth-paid** save made by the second command above. The last save after that command is already airborne. [Flight review](BROWSER-QA.md#the-first-turn) covers both choices. The Kade invitation can arrive during this detour. It should still be possible to go to Hearth, see the apron warning and ask about Kade afterward.
+
 ### Milo’s clearance and the weigh house
 
 The [crossing and canteen comparison](#copper-reach-to-the-willard-distress-call) raises two questions for Rook. Will he risk being identified as a survivor to help a stranger? What can he tell Kade without giving away everyone on the boat? Keep the consequences separate from signing the paid escort.

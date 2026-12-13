@@ -2,9 +2,9 @@
 
 ## Sable Anchor repair and departure review
 
-On the review Mac, [compare the eight live frames](http://127.0.0.1:8942/review/#departure) or [take the Kestrel out](http://127.0.0.1:8942/reach-6c8a/review-starts.html?start=launch). Confirm game 6c8a841e10bd in the chooser. Click the highlighted pilot, then Launch. Leave the camera alone until free flight. The opening stays ahead and the station falls astern. Check the bearing and aiming sight as the names resolve. Look back with V, release V, press F3 to dock and repeat. The [continuous turn](http://127.0.0.1:8942/review/#port-light) is from the earlier 8cc8594a09e6 build.
+On the review Mac, [compare eight live frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/launch-c593/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
 
-Watch1371 and Watch1372 ran `scripts/play/sable-launch.mjs` with the same pilot. The final canopy had 1,124 visible bearing pixels on desktop and 892 at 390 × 844. Both showed 134 pixels in the sight. The early frames showed neither. Use these as diagnostics. The scenario checks lower limits to allow for GPU and timing differences.
+Watch1393 and Watch1394 ran `scripts/play/sable-launch.mjs` with `RELAUNCH=1` and the same medium Kestrel on game c5939090053c. Release showed 1,045 visible bearing pixels on desktop and 892 at 390 × 844. Both showed 134 sight pixels, forward motion without a camera reversal, a full latch and a fresh second startup. Watch1395 opened the gallery link and used the actual skip control as labels came on. Check the illusion of depth, lighting and motion by eye.
 
 Open [Repairs](http://127.0.0.1:8942/reach-6c8a/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
 
@@ -55,6 +55,19 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## The first turn
+
+[Choose one of four pilots](http://127.0.0.1:8942/review/#first-turn). Select the highlighted start. For the complete conversation begin with Nell’s ledger, then ask about her father and the houses. The direct [flight invitation](http://127.0.0.1:8942/turn-95ff/review-starts.html?start=fenn-flight) lets you skip to the circuit.
+
+Use **Launch with Merrit** at the bar. The general Launch button leaves the offer open. Use **O** on Merrit, **F4** to match him, **O** when warm and **F3** after his final call. On touch use Scan, Formation, Scan and Dock under Controls → Nav. Try taking manual control, falling back past 310 m, and coming back into range. Each second in company adds one mark. Check the money changes once on landing and that the ledger survives a reload. Compare the newspaper and private appeal replies.
+
+```sh
+AMBER_PILOT=dist/review/settle-berth/checkpoints/berth-paid.json node scripts/play-driver.mjs --scenario scripts/play/fenn-flight.mjs --output dist/review/first-turn
+AMBER_PILOT=dist/review/private-berth/checkpoints/berth-paid.json FENN_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/fenn-flight.mjs --width 390 --height 844 --output dist/review/first-turn-touch
+```
+
+Use a separate build as described in the handoff. [How to obtain the pilots](CAMPAIGN-REBUILD.md#one-berth-two-tugs). Watch1389 and Watch1390 took about 67 s each on game 95ff2e36d733, advancing the conversation as soon as the voice clock moved. At ten seconds in company Merrit was 91 m ahead on both runs. The angle between the nose and his marker was about 11°. The earlier portrait capture had put him aft. Both returned to the bar with 27,438 cr, up 420. Watch1392 checked the four gallery links. Touch emulation and playback clocks leave the physical phone and voice performances for personal review.
 
 ## Who flew past today?
 

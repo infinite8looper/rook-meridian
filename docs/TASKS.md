@@ -5,6 +5,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Verdant Reach and the journey home
 
+- [x] Reunite Rook with the carrier he stopped at Ashby. Keep the house, the recorded stop, both decisions and the family in the story through a playable test flight and strip. [The first turn](BROWSER-QA.md#the-first-turn)
+- [ ] Review [Nell and Merrit](voice-review.html?scene=fenn-flight) by ear. Fly the turn manually and on a physical phone. Try leaving it open, taking paid work elsewhere and coming back. Follow this pilot to Kade after the strip is filed.
+
 - [x] Make the two shift slips playable, including a phone call, the walk from the lift, two table choices and separate accounts on the next landing. Check the private and printed inquiry paths and preserve a paid offer beside the personal story.
 - [x] Hold local traffic during the attack, restore the original itinerary and keep Slate recognizable after pod recovery. Replay both problem checkpoints from a pilot who delivered the post.
 - [ ] Listen to [the six residents](voice-review.html?scene=verdant-counter). Review the kitchen phone and shift slips on a physical phone. Compare the guest accounts in the log at the next port.
