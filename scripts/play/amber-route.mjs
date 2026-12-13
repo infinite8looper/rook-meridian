@@ -94,11 +94,12 @@ export default async function amberRoute(play){
   const {borrowedCoat}=await import('./borrowed-coat.mjs');
   return borrowedCoat({play,click,read,checkpoint,go});
  }
- if(process.env.AMBER_RETURN==='min'){
-  const {visitMin}=await import('./anchor-contract.mjs');
-  assert.equal(pilot.residentHistory?.Curacao?.min?.missionResult,'success');
+ if(['min','dev','nel'].includes(process.env.AMBER_RETURN)){
+  const id=process.env.AMBER_RETURN;
+  const {visitAnchorEmployer}=await import('./anchor-contract.mjs');
+  assert.equal(pilot.residentHistory?.Curacao?.[id]?.missionResult,'success');
   if(pilot.port!=='Curacao')await go('Curacao');
-  return visitMin(play);
+  return visitAnchorEmployer(play,id);
  }
  if(process.env.AMBER_RETURN==='padra'){
   const {visitPadra}=await import('./sable-contract.mjs');

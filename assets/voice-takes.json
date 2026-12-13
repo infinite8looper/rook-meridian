@@ -29546,5 +29546,125 @@
     "text": "You can cross your name out yourself. I\u2019ve had enough practice.",
     "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
     "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "c4bb48c39fa34a019785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3300608195,
+    "speaker": "Nel Saal",
+    "text": "My relief was here before five. I watched her come in from this chair. The hotel keeps the pictures.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "228f304f6e5be8778a56.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 579809359,
+    "speaker": "Nel Saal",
+    "text": "Look for two lamps close together, with one underneath. I painted the little one myself.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "a2c04ea10d71c9811267.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2730512033,
+    "speaker": "Nel Saal",
+    "text": "That\u2019s her. Look at the time under the picture. Can you take that over to the warrant officer?",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "5f7714253aae60ea3801.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1601639461,
+    "speaker": "Nel Saal",
+    "text": "Her little girl met her on the steps. I\u2019m still trying to get the rest of us paid.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "668128e38c6251af95c9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1719740643,
+    "speaker": "Nel Saal",
+    "text": "She missed the boat home. I found her a bed upstairs. We\u2019ll know more next time you\u2019re in.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "53e3d4e0b5e9a891b419.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1407440096,
+    "speaker": "Nel Saal",
+    "text": "They paid every one of us. I\u2019ve got just enough for two seats on the fast boat.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "47da8136377b895496fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1205502262,
+    "speaker": "Dev Naro",
+    "text": "They\u2019ve docked the relief pilot a whole shift. Late by an hour and twelve minutes, according to this.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "4f90d3a3c1ea21ecb285.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1334891427,
+    "speaker": "Dev Naro",
+    "text": "Six twelve on her boat. Take two hours off for the hotel. I learned that the hard way.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "95eeecc0a0eb3c77c991.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2515463360,
+    "speaker": "Dev Naro",
+    "text": "I can put one shift through the till now. If we want all six crews paid, the book goes on the morning boat.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "b1dc5fff25557e6505d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2984009727,
+    "speaker": "Dev Naro",
+    "text": "Paid in full. She caught the boat home with about a minute to spare.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "69f5e6cacd26085ead10.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1777723082,
+    "speaker": "Dev Naro",
+    "text": "I sent the whole book. They sent me a receipt for one book.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "a6526de5dcec58882c64.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2790419941,
+    "speaker": "Dev Naro",
+    "text": "Six envelopes. Check the names for me, will you? I\u2019ve been up all night.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
   }
 }

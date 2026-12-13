@@ -92,6 +92,10 @@ function quietResidentJobZones(){
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ // An earned invitation survives the next posting, including on old saves
+ // whose only record of a paid shift is the previous outcome.
+ if(issuer.base==='Curacao'&&['dev','nel'].includes(issuer.id)&&
+    (outcome==='success'||entry.missionResult==='success'))entry.harborWatch=true;
  if(issuer.base==='Padua Base'&&issuer.id==='pad'&&!entry.blackout){
   // Preserve the lead on older pilots before a fresh assignment replaces the title.
   if(blackoutStage()||(outcome==='success'&&job.terminalType==='recover'&&job.steps?.[0]?.criticalId===57))
@@ -148,6 +152,10 @@ function quietEnterRoom(tab){
  if(!visit){
   const counters=room.port?(p.regionalBarArrivals??={}):p,arrivalKey=room.port||room.arrivals;
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
+  if(room===anchorRoom&&p.harborWatch?.claim==='book'){
+   p.harborWatch.claim='settled';
+   log('The early boat · Six pay envelopes came in for the night crews. Nel and Dev will want to see me.');
+  }
   const key=p.port+'/'+arrival+'/'+p.hullRegistry;
   const person=room.people[0];
   visit=p[room.key]={key,entries:0,counter:{id:person.id,seat:'counter',offer:quietAssignOffer(person,seeded(key+'/counter'),key+'/counter')}};
@@ -156,7 +164,7 @@ function quietEnterRoom(tab){
  }
  // The mission and news terminals are physical hotspots in this same room.
  if(!['bar','dispatch','news'].includes(tab)){
-  if(visit.regulars){delete visit.regulars;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;delete visit.bellScene;changed=true}
+  if(visit.regulars){delete visit.regulars;delete visit.paged;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;delete visit.bellScene;changed=true}
  }else{
   if(!visit.regulars){
    const key=visit.key+'/room/'+(++visit.entries),roll=seeded(key);
@@ -180,6 +188,7 @@ function quietEnterRoom(tab){
 }
 function quietOccupants(){
  const v=residentVisit();
+ if(v.paged&&residentRoom()===anchorRoom)return [v.counter,...v.regulars,v.paged];
  return p.recruitment?.bar===0?[...v.regulars]:[v.counter,...v.regulars];
 }
 function quietReveal(id){
@@ -330,7 +339,7 @@ function quietBarAction(action,id){
  if(!['talkresident','residentaccept','residentleave','residentreplay','residentstop'].includes(action))return false;
  if(mode!=='station'||lastPortTab!=='bar'||!residentVisit()?.regulars||p.recruitment&&!p.recruitment.patrons)return true;
  const visit=residentVisit();
- if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.bellScene;save()}
+ if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.paged;delete visit.greeting;delete visit.reply;delete visit.bellScene;save()}
  else{
   const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
   if(action==='residentreplay'||action==='residentstop'){

@@ -509,11 +509,11 @@ export async function flightPolicy(ctx, s) {
     }
   }
   if(ctx.opt.payroll&&s.p.custody)return payrollFlight(ctx,s);
-  if(ctx.opt['sable-recovery']&&s.m?.kind==='terminalClosing'){
+  if((ctx.opt['sable-recovery']||ctx.opt['silver-contract'])&&s.m?.kind==='terminalClosing'){
     await leaveCombat(ctx,s);
     return input.hold([],f.keys);
   }
-  if((ctx.opt['low-water']||ctx.opt['sable-recovery'])&&s.p.freight){
+  if((ctx.opt['low-water']||ctx.opt['sable-recovery']||ctx.opt['silver-contract'])&&s.p.freight){
     const job=s.p.freight,target=s.contacts.find(c=>c.id===f.objective);
     if(job.phase==='log'&&target&&target.id===f.focus&&target.d<520){
       if(every(st,'readLog',1200))await input.tap('KeyO','read the freight register');

@@ -76,7 +76,9 @@ const anchorRoom=(()=>{
    call:'Dev vanishes upstairs. A minute later the desk calls to ask whether the porter has the authority to upgrade his own room.'}
  ];
  return {port:'Curacao',key:'regionalBar',people,byId:new Map(people.map(q=>[q.id,q])),density:4,
-  weights:[[hotel,5],[freight,3],[guild,4]],publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:anchorBellBody,speech:anchorBellSpeech,
+  weights:[[hotel,5],[freight,3],[guild,4]],publicBroker:true,publicRound:true,liveBar:anchorBarBody,
+  aside:person=>anchorWatchBody(person)+anchorBellBody(person),
+  speech:person=>[anchorWatchSpeech(person),...anchorBellSpeech(person)].filter(Boolean),
   bounds:[0,10,0,6],seats:{counter:[1.5,3,1,0],rail:[4,1,0,1],bow:[6,5,1,0],stern:[8.5,5,-1,0],lift:[8,1,0,1]},
   seatNames:{counter:'Lift bell',rail:'Brass rail',bow:'Window table',stern:'Window seat',lift:'By the doors'},
   reports:{anchorPort:['California','Los Angeles'],anchorMinor:['California','California Minor']},
@@ -91,6 +93,25 @@ const anchorRoom=(()=>{
   }};
 })();
 
+// Guild dispatch keeps ship time. The hotel camera keeps local time.
+const anchorWatchLines={
+ dev:{
+  start:'They’ve docked the relief pilot a whole shift. Late by an hour and twelve minutes, according to this.',
+  clock:'Six twelve on her boat. Take two hours off for the hotel. I learned that the hard way.',
+  proof:'I can put one shift through the till now. If we want all six crews paid, the book goes on the morning boat.',
+  cash:'Paid in full. She caught the boat home with about a minute to spare.',
+  book:'I sent the whole book. They sent me a receipt for one book.',
+  settled:'Six envelopes. Check the names for me, will you? I’ve been up all night.'
+ },
+ nel:{
+  start:'My relief was here before five. I watched her come in from this chair. The hotel keeps the pictures.',
+  lights:'Look for two lamps close together, with one underneath. I painted the little one myself.',
+  proof:'That’s her. Look at the time under the picture. Can you take that over to the warrant officer?',
+  cash:'Her little girl met her on the steps. I’m still trying to get the rest of us paid.',
+  book:'She missed the boat home. I found her a bed upstairs. We’ll know more next time you’re in.',
+  settled:'They paid every one of us. I’ve got just enough for two seats on the fast boat.'
+ }
+};
 function anchorRelief(){
  return p.anchorBell==='rook'?'Rook':anchorRoom.byId.get(p.anchorBell)?.name;
 }
@@ -158,4 +179,125 @@ function anchorBarBody(person,talk,service){
   '<div class="actions">'+(tip&&discoveryRumor(barIndex+1)!==tip?button('Hear another lead','rumor','act'):'')+barRoundButton()+'</div>'+
   '<p class="small">Standing with '+esc(portOwner(p.port))+' · '+standingText(factionStanding(portOwner(p.port)))+'</p></div></div>'+
   brokerBody()+chartBrokerBody();
+}
+
+// Two witnesses, in either order. The office advances on an actual
+// return to the hotel, independently of bar rotation and the paid job.
+function anchorWatchEarned(id){
+ const record=p.residentHistory?.Curacao?.[id];
+ return record?.harborWatch||record?.missionResult==='success';
+}
+function anchorWatchStage(id){
+ if(id!=='nel'&&id!=='dev')return;
+ const watch=p.harborWatch;
+ if(!watch&&!anchorWatchEarned(id))return;
+ if(watch?.claim)return watch.claim;
+ if(watch?.proof)return 'proof';
+ const clue=id==='dev'?'clock':'lights';
+ return watch?.[clue]?clue:'start';
+}
+function anchorWatchSpeech(person){
+ if(quietCanTalk(person))return anchorWatchLines[person.id]?.[anchorWatchStage(person.id)];
+}
+function anchorWatchNote(){
+ const w=p.harborWatch;
+ if(!w){
+  const who=anchorWatchEarned('nel')?'Nel Saal':anchorWatchEarned('dev')?'Dev Naro':'';
+  return who?'Ask '+who+' about the missing shift at Silver Anchor.':'';
+ }
+ if(w.claim==='settled')return 'Six crews paid. Nel saved a seat for her relief on the fast boat.';
+ if(w.claim==='book')return 'Dev sent the whole book on the morning boat. Check with him or Nel on my next landing at Silver Anchor.';
+ if(w.claim==='cash')return 'The relief pilot caught the boat home with her pay. Five crews still have a fight on their hands.';
+ if(w.proof)return 'I have the 04:12 arrival print. Take it to Dev Naro at Silver Anchor before he closes the book.';
+ if(!w.clock)return 'Nel’s relief flies with two lamps above one. Ask Dev Naro for the time slip at Silver Anchor.';
+ return 'The slip reads 06:12 on the boat. The hotel is two hours behind. '+(w.lights?'Compare the photographs':'Get the lamp pattern')+' with Nel Saal at Silver Anchor.';
+}
+function anchorWatchLog(){
+ const note=anchorWatchNote();
+ if(!note||['cash','settled'].includes(p.harborWatch?.claim))return '';
+ return '<article class="card"><h3>The early boat</h3><p>'+note+'</p><p class="small">Page an absent witness at the hotel bar.</p></article>';
+}
+// The hotel keeps a fifth chair free. Calling a witness never replaces
+// a guest, regenerates a job or rolls a second offer for the same person.
+function anchorWatchSeat(id){
+ const regulars=residentVisit()?.regulars;
+ if(!regulars||!anchorWatchStage(id)||regulars.some(r=>r.id===id))return;
+ return Object.keys(anchorRoom.seats).find(key=>key!=='counter'&&!regulars.some(r=>r.seat===key));
+}
+function anchorWatchDesk(){
+ const note=anchorWatchNote();
+ if(!note)return '';
+ const w=p.harborWatch;
+ const next=!w?(anchorWatchEarned('nel')?'nel':'dev'):(w.proof||!w.clock?'dev':'nel');
+ const pages=(w?.claim?['nel','dev']:[next]).map(id=>{
+  const page=anchorWatchSeat(id);
+  return button((page?'Page ':'Speak to ')+anchorRoom.byId.get(id).name,
+   page?'anchorwatch:page-'+id:'talkresident:'+id,'act');
+ }).join('');
+ const body='<p>'+note+'</p><div class="actions">'+pages+'</div>';
+ if(w?.claim&&w.claim!=='book')return '<details class="leftcard section harbor-receipt"><summary>The early boat · Last word</summary>'+body+'</details>';
+ return '<article class="leftcard section"><h3>The early boat</h3>'+body+'</article>';
+}
+const harborPlates=[
+ {pier:'WEST',time:'04:12',pair:false},
+ {pier:'SOUTH',time:'06:12',pair:true},
+ {pier:'EAST',time:'04:12',pair:true}
+];
+function anchorWatchPlate(plate){
+ const {pier,time,pair}=plate,pattern=pair?'Two lamps above one':'One lamp above two';
+ // The three approach cameras photograph the same class of launch.
+ // Lamps sit on the cabin side, below the row of passenger windows.
+ const pose=pier==='WEST'?'translate(127 1) scale(-1 1)':pier==='SOUTH'?'translate(-14 -5) scale(1.22)':'translate(-12 4) scale(1.12)';
+ const lights=(pair?[[48,45],[60,45],[54,54]]:[[54,45],[48,54],[60,54]])
+  .map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.9"/>').join('');
+ return '<button type="button" class="harbor-plate" data-action="anchorwatch:'+pier+'" aria-label="'+pier+' pier at '+time+' · '+pattern+'">'+
+  '<svg viewBox="0 0 128 84" aria-hidden="true"><g transform="'+pose+'">'+
+  '<image href="assets/art/traffic-shuttle.webp" x="-1" y="14" width="138" height="50"/>'+
+  '<path d="M39 40H69L65 57H44Z" fill="#0a1723" stroke="#62635d"/>'+
+  '<g fill="#fffcce">'+lights+'</g></g><path d="M6 13V6H14 M114 6H122V13 M6 71V78H14 M114 78H122V71" fill="none" stroke="#afffff88"/></svg>'+
+  '<span>'+pier+' · '+time+'</span></button>';
+}
+function anchorWatchBody(person){
+ const line=anchorWatchSpeech(person);
+ if(!line)return '';
+ const w=p.harborWatch,dev=person.id==='dev',stage=anchorWatchStage(person.id);
+ const ask=(key,label)=>button(label,'anchorwatch:'+key,'act');
+ let detail='';
+ if(stage==='start')detail=dev?ask('clock','Read the disputed time slip'):ask('lights','Ask how to spot her boat');
+ else if(stage==='lights'&&w.clock){
+  const miss=w.miss==='WEST'?'Right time. The pair is on the bottom of this boat.':
+   w.miss==='SOUTH'?'Right lamps. The hotel photographs are on local time.':'';
+  detail='<p>Pick the arrival that proves she made the 05:00 handover. The ship logged 06:12, two hours ahead of the hotel.</p>'+
+   '<div class="harbor-plates">'+harborPlates.map(anchorWatchPlate).join('')+'</div>'+
+   (miss?'<p role="status">'+miss+' Try another print.</p>':'');
+ }else if(stage==='clock'||stage==='lights')detail='<p class="small">'+anchorWatchNote()+'</p>';
+ else if(stage==='proof'&&dev)detail='<p>The early boat leaves in ten minutes. A single adjustment buys her ticket home. A full review means staying here another night.</p>'+
+  ask('cash','Release her pay from the till')+ask('book','File for all six crews');
+ else if(stage==='settled'&&dev)detail='<p class="harbor-paid">PAID IN FULL<br>Saal · Noll · Tye · Kore · Ven · Oss</p>';
+ return '<div class="quiet-offer harbor-watch"><h3>The early boat</h3><p>“'+line+'”</p>'+detail+'</div>';
+}
+function anchorWatchAction(key){
+ if(mode!=='station'||lastPortTab!=='bar'||residentRoom()!==anchorRoom)return;
+ if(key.startsWith('page-')){
+  const guest=key.slice(5),seat=anchorWatchSeat(guest),visit=residentVisit();
+  if(!seat||visit.selected)return;
+  visit.paged={id:guest,seat};
+  quietBarAction('talkresident',guest);
+  return;
+ }
+ const id=residentVisit()?.selected,person=anchorRoom.byId.get(id);
+ if(!person||!quietCanTalk(person)||!quietOccupants().some(q=>q.id===id))return;
+ const stage=anchorWatchStage(id),w=p.harborWatch||{};
+ if(stage==='start'&&key===(id==='dev'?'clock':'lights'))w[key]=true;
+ else if(stage==='lights'&&w.clock&&harborPlates.some(plate=>plate.pier===key)){
+  if(key!=='EAST'){
+   w.miss=key;save();stationPage('bar');setFocusAction('anchorwatch:'+key);return;
+  }
+  delete w.miss;w.proof=true;
+ }else if(stage==='proof'&&id==='dev'&&(key==='cash'||key==='book'))w.claim=key;
+ else return;
+ p.harborWatch=w;
+ log('The early boat · '+anchorWatchNote());
+ AudioDeck.playConversation(person.name,[anchorWatchSpeech(person)]);
+ save();stationPage('bar');
 }

@@ -24,11 +24,11 @@ test('night shift lines have individual takes and replay keeps Paz at the other 
  run(`const nightKeys=anchorRoom.people.flatMap(person=>{
   const {thanks,...porter}=anchorBellLines;
   return [person.intro,person.returning,...person.rumors.map(([id])=>anchorRoom.lines[id]),
-   ...Object.values(person.missionReplies||{}),...Object.values(person.bribeLines||{}),...Object.values(person.receipts||{}),
+   ...Object.values(person.missionReplies||{}),...Object.values(anchorWatchLines[person.id]||{}),...Object.values(person.bribeLines||{}),...Object.values(person.receipts||{}),
    ...(person.id==='paz'?Object.values(porter):[person.cover,thanks])]
    .map(line=>VoiceBank.key(line,person.name));
  })`);
- assert.equal(run('new Set(nightKeys).size'),62);
+ assert.equal(run('new Set(nightKeys).size'),74);
  assert.ok(run('nightKeys.every(key=>VoiceBank.clips[key])'));
  run(`talk('paz');bell('asked');
  const relief=cycle(s=>s.id==='min');talk(relief.id);bell(relief.id);
@@ -203,4 +203,68 @@ test('the public desk can settle a previously heard quote without charging twice
  const cold=game({storage}).run;
  cold("mountViewer=()=>{};renderPortVista=()=>{};doAction('slot:free');doAction('residentaccept:paz')");
  assert.ok(cold("p.credits===90000&&!ui.innerHTML.includes('residentaccept:paz')&&p.residentHistory.Curacao.paz.introductions.length===1"));
+});
+
+test('the hotel keeps an invitation from paid Guild work when a later offer goes wrong',()=>{
+ const run=hotel();
+ run(`const job={barPatron:{id:'nel',base:'Curacao'},title:'A shift'};
+ for(const result of ['active','abandoned','failed'])residentMissionOutcome(job,result);`);
+ assert.equal(run('anchorWatchLog()'),'');
+ run("residentMissionOutcome({...job,barPatron:{base:'Curacao',id:'min'}},'success')");
+ assert.equal(run('anchorWatchLog()'),'');
+ run("residentMissionOutcome(job,'success');delete p.residentHistory.Curacao.nel.harborWatch");
+ assert.match(run('anchorWatchLog()'),/Nel Saal/);
+ run("residentMissionOutcome(job,'active');residentMissionOutcome(job,'failed')");
+ assert.equal(run("anchorWatchStage('nel')"),'start');
+ assert.equal(run("anchorWatchStage('dev')"),undefined);
+ run(`const guild=anchorRoom.byId.get('nel').faction;
+  const w=k=>act('anchorwatch:'+k);
+  cycle(q=>q.id==='nel');p.rep[guild]=-1;talk('nel');w('lights');`);
+ assert.ok(run("!p.harborWatch&&!ui.innerHTML.includes('The early boat')"));
+ run("p.rep[guild]=0;talk('nel');w('clock');w('EAST');w('book')");
+ assert.ok(run("!p.harborWatch&&ui.innerHTML.includes('anchorwatch:lights')"));
+});
+
+for(const claim of ['book','cash'])test('The early boat · '+claim+' survives the missed prints, new shifts and Continue',()=>{
+ const run=hotel(null);
+ run(`const person='${claim}'==='book'?'dev':'nel';
+ const who=id=>{cycle(q=>q.id===id);talk(id)};
+ const w=k=>act('anchorwatch:'+k);
+ residentMissionOutcome({barPatron:{base:'Curacao',id:person},title:'Paid watch'},'success');
+ who(person);const offers=JSON.stringify(seats());
+ w(person==='nel'?'lights':'clock');`);
+ assert.ok(run("JSON.stringify(seats())===offers&&!ui.innerHTML.includes('anchorwatch:EAST')"));
+ run("if(person==='dev'){who('nel');w('lights')}else{who('dev');w('clock');who('nel')}");
+ run("w('WEST');save();startPilot('free')");
+ assert.ok(run("ui.innerHTML.includes('Right time')&&p.harborWatch.miss==='WEST'"));
+ run("w('SOUTH');w('cash')");
+ assert.ok(run("ui.innerHTML.includes('Right lamps')&&!p.harborWatch.claim"));
+ run("w('EAST');w('book')");
+ assert.ok(run("p.harborWatch.proof&&!p.harborWatch.claim&&!p.harborWatch.miss"));
+ run("who('dev');w('"+claim+"');w('"+(claim==='cash'?'book':'cash')+"');act('dock:market');bar();save();startPilot('free')");
+ assert.equal(run('p.harborWatch.claim'),claim);
+ run("enterFlight();p.port='Curacao';spawnLocal();stationPage('concourse');bar();who('nel')");
+ assert.equal(run('p.harborWatch.claim'),claim==='cash'?'cash':'settled');
+ assert.ok(run("!anchorWatchLog()&&!p.mission&&p.credits===150000&&ui.innerHTML.includes(anchorWatchLines.nel[p.harborWatch.claim])"));
+});
+
+test('the porter can page an absent witness without rerolling the room or its jobs',()=>{
+ const run=hotel();
+ run(`const absent=id=>!seats().some(row=>row.id===id);
+  for(let i=0;i<50&&!absent('dev');i++){act('dock:market');bar()}
+  const pageDev=()=>act('anchorwatch:page-dev'),before=JSON.stringify(seats());
+  pageDev();`);
+ assert.ok(run("absent('dev')&&!residentVisit().selected"));
+ run(`residentMissionOutcome({barPatron:{base:'Curacao',id:'dev'},title:'The run'},'success');
+  p.rep[anchorRoom.byId.get('dev').faction]=-1;pageDev();act('anchorwatch:clock');`);
+ assert.ok(run("residentVisit().reply===residentReplies.coldFirst&&!p.harborWatch"));
+ run("leave();p.rep[anchorRoom.byId.get('dev').faction]=0;pageDev();act('anchorwatch:clock');save();startPilot('free')");
+ assert.ok(run("p.harborWatch.clock&&ui.innerHTML.includes(anchorWatchLines.dev.clock)&&!ui.innerHTML.includes('residentaccept:dev')"));
+ assert.ok(run("quietOccupants().length===5&&new Set(quietOccupants().map(r=>r.seat)).size===5&&before===JSON.stringify(seats())"));
+ run("act('anchorwatch:page-nel');act('residentaccept:dev')");
+ assert.ok(run("!p.mission&&residentVisit().selected==='dev'&&before===JSON.stringify(seats())"));
+ run("leave();act('anchorwatch:page-paz')");
+ assert.ok(run("!residentVisit().paged&&quietOccupants().length===4&&before===JSON.stringify(seats())"));
+ run("pageDev();act('dock:market');bar()");
+ assert.ok(run("!residentVisit().paged&&!residentVisit().selected&&quietOccupants().length===4"));
 });
