@@ -50,6 +50,8 @@ function pilotBerthQueue(){
  const remaining=s?Math.ceil(s.duration-s.age):0;
  return {
   status:'BERTH · '+ahead.length+' AHEAD',
+  ahead:ahead.length,ship:active?.name,action:active?action:null,
+  remaining:Math.max(0,remaining),progress:s?.duration>0?clamp(s.age/s.duration,0,1):0,
   text:active?active.name+' '+action:'Waiting for the corridor.',
   hint:(remaining>0?remaining+' s on this transit · ':'')+'Docking resumes automatically.'
  };

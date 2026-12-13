@@ -350,9 +350,13 @@ test('the cockpit reports only vessels ahead in the same corridor and times the 
  assert.match(run('flightDriveStatus()'),/BERTH · 2 AHEAD/);
  assert.match(run('pilotBerthQueue().text'),/Merchant docking/);
  assert.ok(run('pilotBerthQueue().hint.startsWith(Math.ceil(trader.npcPort.duration)+" s on this transit")'));
- run('updateNpcPort(trader,trader.npcPort.duration);updateNpcPort(second,.05)');
+ assert.ok(run("pilotBerthQueue().ahead===2&&pilotBerthQueue().ship==='Merchant'&&pilotBerthQueue().action==='docking'"));
+ run('updateNpcPort(trader,trader.npcPort.duration*.5)');
+ assert.ok(run('Math.abs(pilotBerthQueue().progress-.5)<.01&&pilotBerthQueue().remaining===Math.ceil(trader.npcPort.duration*.5)'));
+ run('updateNpcPort(trader,trader.npcPort.duration*.5);updateNpcPort(second,.05)');
  assert.match(run('flightDriveStatus()'),/BERTH · 1 AHEAD/);
  assert.match(run('pilotBerthQueue().text'),/Larch docking/);
+ assert.ok(run("pilotBerthQueue().ahead===1&&pilotBerthQueue().ship==='Larch'&&pilotBerthQueue().progress<.1"));
  run('second.dead=true');
  assert.ok(run('!pilotBerthQueue()&&!portCorridorBusy(port)&&flight.portRequest.ticket===ticket'));
 });

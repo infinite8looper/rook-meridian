@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · Facing the freight lift
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** http://127.0.0.1:8942/review/ uses the quarry build. Watch794 checked all 29 isolated starts. On /review-starts.html?start=amber press F3 once. Watch793 followed all five interceptors, held at rest pointing at the freight lift and docked without a second command at 61 s. See frames 333–336 for the new ironstone walls, gallery windows, service lines and traffic count on the centre console, then Night Ferry and Anja's key. The fixed berth now supplies the aiming point for the pilot at rest. Next align the glass lock with it too. 210 navigation, cockpit, clearance and approach tests passed.
+
+**Earned pilots.** From 788 tidehaven-arrival, 791 let Otto land and posted Niko's key. From 791 deck-missing, 792 chose to carry it. Both completed Chapter 10. Use dist/review/dec12-pale792/checkpoints/pressure-test-complete.json for Chapter 11. Check the clipping after crossing and follow up with Anja’s sister on the day shift. 795 started the laundry ticket with the refit choice. Keep 791 as a separate history.
+
 ## December 12 · Emil’s handwriting
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

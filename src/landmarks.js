@@ -1751,6 +1751,27 @@
       const k=(i+1)%segments;
       quad(m,layers[j][i],layers[j][k],layers[j+1][k],layers[j+1][i],'#ad9d9f',0,[0,0,0]);
     }
+    const inner=layers[0].map(([x,y])=>[x*.83,y*.83,-86]);
+    if(amber){
+      // Continue the same bedding through the quarry. Preserve both surveyed
+      // rims and wind each wall toward the open shaft, even at the overhang.
+      const random=grow(17368);
+      let rim=layers[0];
+      for(let j=1;j<=12;j++){
+        const t=j/12;
+        const next=j===12?inner:layers[0].map((p,i)=>{
+          const a=TAU*i/segments,rough=Math.sin(Math.PI*t);
+          const cut=.036*Math.cos(a*6+j*.83)+.026*Math.sin(a*11-j)+.045*(random()-.5);
+          const [x,y,z]=add(scale(p,1-t),scale(inner[i],t));
+          return [x*(1+cut*rough),y*(1+cut*rough),z+rough*(1.8*Math.cos(4*a+j*.6)+random()-.5)];
+        });
+        for(let i=0;i<segments;i++){
+          const k=(i+1)%segments,[x,y,z]=midway(rim[i],next[k]);
+          quad(m,rim[i],next[i],next[k],rim[k],'#ad9d9f',0,[2*x,2*y,z]);
+        }
+        rim=next;
+      }
+    }
     const sums=new Map(),vertices=[];
     for(let i=0;i<m.p.length;i+=3){
       const key=m.p.slice(i,i+3).join(',');
@@ -1764,10 +1785,9 @@
       const color=shade(badlands?[.32+.16*iron+.20*vein,.29+.13*iron+.15*vein,.28+.10*iron+.11*vein]:amber?[.54+.24*iron+.16*vein,.39+.14*iron+.12*vein,.27+.10*iron+.11*vein]:[.67+.11*iron+.12*vein,.64+.10*vein,.69-.07*iron+.10*vein],.87+.10*Math.sin(bed));
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=color[k]}
     }
-    const inner=layers[0].map(([x,y])=>[x*.83,y*.83,-86]);
     for(let i=0;i<segments;i++){
       const k=(i+1)%segments;
-      quad(m,layers[0][i],inner[i],inner[k],layers[0][k],i%5?'#524d56':'#6e6469',0,scale(layers[0][i],2));
+      if(!amber)quad(m,layers[0][i],inner[i],inner[k],layers[0][k],i%5?'#524d56':'#6e6469',0,scale(layers[0][i],2));
       tri(m,inner[i],inner[k],[0,0,-85],'#373842',0,[0,0,-70]);
     }
     return m;
@@ -1825,14 +1845,40 @@
     box(m,[-34,-13.6,0],[3,1.6,4],'#a5926b');return m;
   }
   function amberPrintWorks(){
-    const m=mesh(),enamel='#456665',iron='#645a4e',edge='#aa8762';
+    const m=mesh(),enamel='#405354',iron='#645a4e',edge='#aa8762',gasket='#272932';
+    const random=grow(5729);
     // Two parallel inhabited galleries penetrate the cut on either side of the lock.
     for(const side of [-1,1])for(let i=0;i<3;i++){
       const x=side*(55+i*19),y=5+i*7,z=-148+i*9;
       tube(m,[x,y,z+3],[x+side*3,y+4,-73],11,13,iron,18);
       box(m,[x,y,z],[22,13,31],enamel);
-      box(m,[x,y+7,z],[24,1.5,34],edge);
-      for(let j=-2;j<=2;j++)box(m,[x+j*3.7,y+1,z-15.65],[2.75,3.4,.5],j===i?'#354d51':'#f2c78c',j===i?0:.72);
+      const face=z-15.5;
+      box(m,[x,y+7,z],[24,1.5,34],iron);
+      box(m,[x,y+6.45,z-16.97],[23.8,.34,.4],edge);
+      box(m,[x,y+1,face],[20,5.25,.65],gasket);
+      for(let j=-2;j<=2;j++){
+        const bay=x+j*3.72,lit=random()>.28;
+        box(m,[bay,y+1,face-.4],[3.16,3.24,.23],lit?'#ddaa71':'#334243',lit?.16+.24*random():0);
+        box(m,[bay,y+1,face-.61],[.18,3.48,.26],iron);
+        box(m,[bay,y+2,face-.64],[3.32,.19,.29],gasket);
+        box(m,[bay,y-3.45,face],[3.4,2.5,.56],j===-side?'#825136':iron);
+        for(let k=-1;k<=1;k++)box(m,[bay,y-3.45+k*.56,face-.32],[2.7,.24,.18],gasket);
+      }
+      for(const h of [-1.45,3.47])box(m,[x,y+h,face-.54],[20.8,.33,1.34],edge);
+      for(const j of [-1,1]){
+        box(m,[x+j*10.56,y,face],[1.1,12.6,1.52],iron);
+        box(m,[x+j*10.56,y+4.8,face-.82],[.58,1,.18],amber,.64);
+      }
+      // Insulated return line and its saddles continue down the lock side.
+      const wall=x-side*11.44;
+      for(const h of [-3.7,-1.7])tube(m,[wall,y+h,face],[wall,y+h,z+12],.66,.66,h<-2?iron:edge);
+      for(let j=0;j<5;j++){
+        const at=face+1+j*5.8;
+        box(m,[wall,y-2.7,at],[1.73,4.2,.63],gasket);
+        box(m,[wall,y+2.3,at],[1,5.8,.76],iron);
+        box(m,[wall,y+7.94,at],[.26,2.46,.28],steel);
+      }
+      box(m,[wall,y+9.12,z-2.9],[.27,.23,23.65],edge);
       for(const j of [-1,1])tube(m,[x+j*8,y-6,z-11],[x+j*9,y-16,z+24],1.1,1.7,iron,9);
       tube(m,[x+side*8,y+3,z-16],[x+side*8,y+17,z-16],1.8,1.4,iron,12);
       tube(m,[x+side*8,y+17,z-16],[x+side*8,y+17,z+12],1.4,1.4,edge,12);

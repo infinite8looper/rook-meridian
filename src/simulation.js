@@ -1444,9 +1444,10 @@ function updateFlight(dt){
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||liftSlot?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
- const holding=approach&&awaitingBerth;
- const to=V.sub(holding?approach.mouth:avoid||aim,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
- if(approach&&(!avoid||holding)&&d<5500)berthUp=approach.up;
+ const holding=awaitingBerth&&(approach||(hasFixedBerth(auto)&&berthFrame(auto)));
+ const to=V.sub(holding?holding.mouth:avoid||aim,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
+ if(holding)berthUp=holding.up||holding.basis[1];
+ else if(approach&&!avoid&&d<5500)berthUp=approach.up;
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;

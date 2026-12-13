@@ -140,9 +140,16 @@ function cockpitConsole(g,hull,fit,wing){
  deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
  const left=106,width=148;
  const legend={hold:'CARGO MANIFEST',survey:'SURVEY RECEIVER',arms:'FIRE CONTROL',drive:'DRIVE CONTROL',tow:'SALVAGE WINCH',race:'CIRCUIT TELEMETRY',manifest:'BONDED MANIFEST',water:'PUMP CONTROL',gate:'GATE INTERCEPT'};
- deckText(g,legend[fit.role]+' ›',left,36,10,fit.accent);
+ const queue=f.dockingWait&&!f.sequence&&pilotBerthQueue();
+ deckText(g,legend[fit.role]+' ›',left,queue?96:36,queue?8:10,fit.accent);
  let value,detail,fraction;
- if(fit.role==='hold'||fit.role==='manifest'){
+ if(queue){
+  // Time the ship in the lock only. The next pilot may still be aligning.
+  deckText(g,'DOCK HOLD · '+queue.ahead+' AHEAD',left,36,12,'#ffcb7e','left',width);
+  value=queue.ship?DisplayNames.text(queue.ship):'Waiting for clearance';
+  detail=queue.ship?queue.action.toUpperCase()+(queue.remaining?' · '+queue.remaining+' s':''):'AUTO DOCK STANDING BY';
+  fraction=queue.progress;
+ }else if(fit.role==='hold'||fit.role==='manifest'){
   value=load()+' / '+holdSize();detail=fit.role==='manifest'?Object.values(p.cargo).filter(n=>n>0).length+' CARGO LINES':'HOLD OCCUPIED';fraction=load()/holdSize();
  }else if(fit.role==='water'){
   const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
@@ -167,8 +174,8 @@ function cockpitConsole(g,hull,fit,wing){
  }else{
   value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
- deckText(g,value,left,62,23,ink,'left',width);deckText(g,detail,left,78,9,muted,'left',width);
- for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,85,width/20-1.5,5)}
+ deckText(g,value,left,queue?53:62,queue?13:23,ink,'left',width);deckText(g,detail,left,queue?69:78,queue?11:9,queue?'#addbd2':muted,'left',width);
+ for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,queue?76:85,width/20-1.5,5)}
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
  const dose=radiationReading();
