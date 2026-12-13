@@ -38,6 +38,22 @@ export default async function amberRoute(play){
   await play.shot(label+'-chart');
   await click('lanedock:'+id);
   await play.waitFor("mode==='flight'");
+  if(process.env.AMBER_MAIL&&system==='New York'&&name==='Texas'){
+   const choice=process.env.AMBER_MAIL;
+   assert.ok(['crew','quiet'].includes(choice));
+   await play.waitFor("p.swimSchool?.mail==='new'",90000);
+   const course=await read("[flight.auto,flight.autoMode,flight.localCourse?.destination??null]");
+   assert.ok(course[0]&&(course[2]??course[0])===id);
+   const range=await read("dist(flight.pos,getE(flight.auto).pos)");
+   await play.shot('mail-call');
+   await click('console:Helm');await click('console:Nav');await click('console:School');
+   await play.shot('question');await click('swim:'+choice);
+   assert.equal(await read('p.swimSchool.mail'),choice);
+   await checkpoint('reply');await click('console:close');
+   assert.deepEqual(await read("[flight.auto,flight.autoMode,flight.localCourse?.destination??null]"),course);
+   assert.ok(await read("dist(flight.pos,getE(flight.auto).pos)")<range);
+   if(process.env.AMBER_MAIL_ONLY==='1')return;
+  }
   for(let t=0;t<155;t++){
    const s=await read('[mode,p.system,p.port,Math.round(p.hull),flight.autoMode,target()?.name,target()?Math.round(dist(flight.pos,target().pos)):null]');
    if(!(t%2))play.note(JSON.stringify(s));
@@ -70,6 +86,10 @@ export default async function amberRoute(play){
   assert.equal(await read("factionStanding('Liberty Rogues')"),60);
   const at=place=>read('p.port==='+JSON.stringify(place));
   const carrying=good=>read('(p.cargo['+JSON.stringify(good)+']||0)>0');
+  if(process.env.AMBER_MAIL_ONLY==='1'){
+   assert.ok(process.env.AMBER_MAIL&&pilot.system==='New York'&&await carrying('Water'));
+   await go('Texas',true);play.assertNoErrors();return;
+  }
   const via=async(path,port)=>{
    const i=path.indexOf(await read('p.system'));
    assert.ok(i!==-1,'Off the route to '+port);
@@ -117,7 +137,8 @@ export default async function amberRoute(play){
   }
   await click('pause');await click('home');await click('campaigns');await click('slot:classic');
   assert.ok(await at('Padua Base'));
-  assert.equal(await read('p.credits'),lesson==='night'?96245:96365);
+  const shared=await read("p.swimSchool?.mail==='crew'");
+  assert.equal(await read('p.credits'),96365-(lesson==='night'?(shared?60:120):0));
   assert.equal(await read("factionStanding('Liberty Rogues')"),60);
   await checkpoint('lens-reach');play.assertNoErrors();return;
  }

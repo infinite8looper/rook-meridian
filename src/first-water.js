@@ -54,7 +54,7 @@ function swimLead(){
 }
 function swimInstructions(){
  const s=p.swimSchool;
- return '<p>'+swimLead()+'</p>'+(!s.water?swimWarning('indigo'):s.class&&!s.floats?swimWarning('sable'):'');
+ return '<p>'+swimLead()+'</p>'+(p.swimSchool.mail==='new'&&!s.class?'<p class="small">Tavi left freight mail. In flight, open Controls › Nav › Freight mail.</p>':'')+(!s.water?swimWarning('indigo'):s.class&&!s.floats?swimWarning('sable'):'');
 }
 function swimLog(){
  const lead=swimLead();
@@ -70,7 +70,7 @@ function swimBody(tab){
  const desk=swimDesk();
  if(!desk)return '';
  const port=swimPort(),s=p.swimSchool;
- const night=s?.class==='night',cost=swimBid('Water','indigo');
+ const night=s?.class==='night',cost=swimRent();
  const who=port==='slate'?'Ora Pell · Freight foreman':port==='indigo'?'Tavi Sess · Swimming instructor':'The old settling tank · Poolside relay';
  const act=(text,id,disabled=false)=>button(text,'swim:'+id,'act','',disabled);
  const card=(text,actions='')=>'<article class="leftcard section"><span class="eyebrow">'+who+'</span><h2>First water</h2>'+text+
@@ -94,9 +94,11 @@ function swimBody(tab){
  }
  if(desk==='class')return card('<p>“My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.”</p>'+
   '<p>“We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.”</p>'+
+  (s.mail==='crew'?'<p>“'+esc(s.partner)+' called. Two places on the late shift. They’ll cover half the rent.”</p>':
+   s.mail==='quiet'?'<p>“Just as you asked. I’ll keep the names off the board.”</p>':'')+
   '<p class="small">Either way, bring Consumer Goods from Hearth for the floats. We sell diamonds here if you want a paying load home.</p>'+swimWarning('sable'),
-  act('Post an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
- if(desk==='signed')return card('<p>“'+(night?'I’ve got the key to the shutters.':'I’ve put your name down to help with the line.')+'”</p>'+swimInstructions());
+  act('Hold an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
+ if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“I called off the collection. I’ll save your friends two seats.”</p>':'')+'<p>“'+(night?'I’ve got the key to the shutters.':'I’ve put your name down to help with the line.')+'”</p>'+swimInstructions());
  if(desk==='finish')return card(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
   '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>');
  return card(swimLine(s),[-1,0,1].map((move,i)=>act(['Reel in','Hold','Pay out'][i],s.stroke+'/'+move)).join(''));
@@ -123,13 +125,14 @@ function swimAddress(key){
  recordObservation('station',[system,name],name,'Swimming school',{},system);
 }
 function swimAction(key){
+ if(mode==='flight'){swimReply(key);return}
  if(mode!=='station'||lastPortTab!=='bar')return;
  const desk=swimDesk(),s=p.swimSchool;
  if(desk==='notice'&&key==='address'){
   p.swimSchool={};swimAddress('indigo');
   log('First water · Ora wants water for the school at Indigo Rest.');
  }else if(desk==='class'&&['open','night'].includes(key)){
-  const fee=key==='night'?swimBid('Water','indigo'):0;
+  const fee=key==='night'?swimRent():0;
   if(p.credits<fee)return;
   p.credits-=fee;s.class=key;s.stroke=0;swimAddress('sable');
   log('First water · '+(fee?'Private lesson · '+num(fee)+' cr':'Public lesson')+' at Sable Anchor. Bring Consumer Goods.');
@@ -145,4 +148,49 @@ function swimAction(key){
   log(s.class==='night'?'First water · Ora booked a second lesson.':'First water · Ora put her name down.');
  }else return;
  save();stationPage('bar');
+}
+
+// A freight reply can arrive during the long crossing of Meridian. The
+// instructor holds two places, never a passenger or a name on the manifest.
+function swimMailAvailable(){
+ const school=p.swimSchool;
+ return !!school?.mail&&!school.class&&breakfastPilot();
+}
+function updateSwimMail(dt){
+ const s=p.swimSchool;
+ if(!s||s.mail||s.water||mode!=='flight'||!breakfastPilot()||!(p.cargo.Water>0)||
+    !flight.cruise||flight.lastHit>simTime-15||warp||transit||flight.sequence||p.mission||radio?.time>0)return;
+ flight.schoolRun=(flight.schoolRun||0)+dt;
+ if(flight.schoolRun<12)return;
+ s.mail='new';save();
+ notify('First water · Freight mail in Controls › Nav',6500);
+}
+function swimPartner(){
+ if(['send','post'].includes(p.anchorBreakfast)&&anchorRelief()){
+  return p.anchorBell==='rook'?'Paz Orren':anchorRelief();
+ }
+ return 'Slate Anchor freight office';
+}
+function swimMail(){
+ if(!swimMailAvailable())return '';
+ const s=p.swimSchool;
+ const reply=s.mail==='crew'?esc(s.partner)+' · “Two places on the late shift, please. We can put up half the rent if you go after hours.”':
+  s.mail==='quiet'?'Tavi Sess · “Understood. I’ll take names at the door. Nothing goes up on the board.”':
+  'Tavi Sess · “Thinking about a night class at Sable Anchor. Know any crews who’d split the rent? No names on the wire.”';
+ return '<section class="larch-reader cart-reader"><header>First water · Freight mail</header>'+
+  '<output aria-live="polite">'+reply+'</output><div class="larch-keys">'+
+  (s.mail==='new'?button('Ask '+swimPartner(),'swim:crew')+button('Keep it local','swim:quiet'):button('Close','console:close'))+
+  '</div></section>';
+}
+function swimReply(key){
+ const s=p.swimSchool;
+ if(mode!=='flight'||flight.consolePage!=='School'||!swimMailAvailable()||s.mail!=='new'||!['crew','quiet'].includes(key))return;
+ s.mail=key;
+ if(key==='crew')s.partner=swimPartner();
+ log(key==='crew'?s.partner+' offered half the after-hours rent.':'Tavi will take names at the door.');
+ save();updateFlightConsole();
+}
+function swimRent(){
+ const price=swimBid('Water','indigo');
+ return p.swimSchool?.mail==='crew'?Math.ceil(price/2):price;
 }

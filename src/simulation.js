@@ -1374,6 +1374,7 @@ function updateFlight(dt){
  pilotHoleTerminal();
  ageDistantMineFields(dt);updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.9);
  updateDepartureInvitation(dt);
+ if(p.swimSchool)updateSwimMail(dt);
  const sphere=p.mission?.expeditionState;
  if(sphere?.innerFlight&&['coupling','stream'].includes(sphere.phase)){updateLocalWorld(dt);return}
  if(p.mission?.expeditionState?.outerFlight?.lock){updateSphereFlight(dt);return}

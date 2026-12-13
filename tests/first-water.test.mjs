@@ -28,6 +28,9 @@ test('the address reveals only one counter and leaves docking and contract eligi
  r("doAction('dock:bar');choose('address');const address=()=>chartBaseEntries().find(([,b])=>b.name==='Dawson Base')[1]");
  assert.equal(r('names()'),'Ora Pell');
  assert.ok(r("knownSystems().has('Hudson')&&!address().marketReport&&!address().landed&&!p.mission"));
+ r("notebookGroup='station';notebookChoice=JSON.stringify(['station',['Hudson','Dawson Base']]);notebookPage()");
+ assert.match(r('ui.innerHTML'),/Sell Water at Indigo Rest/);
+ assert.doesNotMatch(r('ui.innerHTML'),/running lights|modelViewer/);
  assert.ok(r("!chartBaseEntries().some(([,b])=>b.name==='Padua Base')"));
  r("p.basis={Water:15};counter.selected.goods=U.goods.findIndex(g=>g.name==='Water');counter.stock='dealer'");
  assert.doesNotMatch(r("counterBody('goods')"),/Average paid/);
@@ -35,6 +38,8 @@ test('the address reveals only one counter and leaves docking and contract eligi
  assert.ok(r("trade('Water',1,false)&&trade('Water')&&!p.swimSchool.water"));
  r("p.system='Hudson';p.port=null;spawnLocal()");
  assert.ok(r("!dockingAllowed(world.find(e=>e.name==='Dawson Base'))"));
+ r("observeContact(world.find(e=>e.name==='Dawson Base'),'Visual identification');notebookPage()");
+ assert.match(r('ui.innerHTML'),/running lights/);
  assert.equal(r('p.credits'),2000);
 });
 
@@ -72,5 +77,33 @@ for(const [lesson,fee,moves] of [['open',0,[1,1,0,-1,1,0]],['night',120,[1,0,-1,
   assert.ok(cold("p.swimSchool.told&&!swimLog()&&!p.mission&&p.log.filter(l=>l.includes('First water · Ora ')).length===2"));
   assert.equal(cold('p.credits'),2216-fee);
   assert.match(cold("swimBody('bar')"),fee?/second lesson/:/small letters/);
+ });
+}
+
+for(const [bell,answer,partner,rent] of [
+ ['min','crew','Min Rell',60],['rook','crew','Paz Orren',60],
+ [null,'crew','Slate Anchor freight office',60],['min','quiet',undefined,120]
+]){
+ test('freight mail to '+(partner||'Tavi alone')+' survives a restart and changes the actual booking cost',()=>{
+  const storage=new Map(),r=setup(storage);
+  r(`choose('address');p.rep['Liberty Rogues']=60;
+   p.anchorBell=${JSON.stringify(bell)};if(p.anchorBell)p.anchorBreakfast='send';
+   trade('Water',1,false);launch();finishApproach();radio=null;
+   flight.cruise=false;updateSwimMail(30);
+   flight.cruise=true;flight.lastHit=simTime;updateSwimMail(30);
+   flight.lastHit=simTime-30;updateSwimMail(11);choose('crew')`);
+  assert.ok(r("!swimMailAvailable()&&!p.swimSchool.mail"));
+  r("updateSwimMail(1);choose('crew')");
+  assert.ok(r("p.swimSchool.mail==='new'&&consoleMarkup('Nav').includes('console:School')"));
+  r("doAction('console:School');choose('"+answer+"');choose('quiet');choose('crew')");
+  assert.equal(r('p.swimSchool.mail'),answer);
+  assert.equal(r('p.swimSchool.partner'),partner);
+  assert.equal(r('swimRent()'),rent);
+  const cold=setup(storage,true);
+  cold("land('indigo');trade('Water')");
+  assert.match(cold("swimBody('bar')"),new RegExp('Book after hours · '+rent));
+  cold("choose('night');choose('night')");
+  assert.ok(cold('!swimMailAvailable()&&p.swimSchool.class==="night"'));
+  assert.equal(cold('p.credits'),2102-rent);
  });
 }
