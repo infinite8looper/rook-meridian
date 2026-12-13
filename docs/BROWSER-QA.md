@@ -10,7 +10,9 @@ Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch
 
 The selected contact has two small arcs on its bearing arrow. The aiming sight settles into focus during the label scan. With reduced motion active it stays still. The Sable launch scenario checks the canopy ink against the final cockpit canvas during power-up and after the return of manual control. On a fresh pilot there should be no sight during the first two grid passes. Repeat with `--width 390 --height 844` to check the gap between the arrow and AFT range.
 
-The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
+For the second cockpit use [Launch at Cedar](http://127.0.0.1:8942/review-starts.html?start=waylark). Launch and let the ship drift straight ahead until the controls unlock. Compare the [pitch marks](http://127.0.0.1:8942/review/#pitch) at AFT 224 m. The left −10° mark used to touch the range. Now only that half of the pitch scale fades. The opposite mark remains visible. Bank and check that the numbers come back as they clear the label. The scale uses the same bank angle and glass coordinates as its strokes. Keep testing this with an off-axis target and while the ship climbs through the harbor lights.
+
+Measurements below belong to the specified builds. Check the build id on the private chooser before comparing it with the public game.
 
 ## Cedar Anchor survey
 
@@ -21,6 +23,18 @@ AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --sc
 AMBER_PILOT=/tmp/rook-survey/bench.json WINTER_USE=solid node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --width 390 --height 844 --output /tmp/rook-solid
 AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/anchor-guest-voices.mjs --output /tmp/rook-guest-voices
 ```
+
+To compare the same choice before and after the siblings have heard from one another, choose **Teach 12 apprentices** first from [A place at the bench](http://127.0.0.1:8942/review-starts.html?start=bench), then from [Edda’s spoon](http://127.0.0.1:8942/review-starts.html?start=spoon). Wait for Uli to finish before inspecting the ring. Only the second pilot should hear about the dents. The solid ring has no spoon line for either pilot.
+
+```sh
+AMBER_RETURN=siblings AMBER_PILOT=/path/to/sibling.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/amber-route.mjs --max-seconds 1000 --output /tmp/rook-return
+AMBER_PILOT=/tmp/rook-return/cedar-family.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-family
+WINTER_HULL=waylark WINTER_USE=solid AMBER_PILOT=/tmp/rook-survey/accepted.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-waylark
+```
+
+Watch1097 returned from Sable via the Aster hole in 294 seconds with the family answer, cargo and credits unchanged. Watch1104 flew the Kestrel survey in 453 seconds including the commission, both rejected readings and Uli’s second recording. Hull fell from 375 to 276. Watch1107 sold five excess canisters for 1,000 credits and exchanged the Kestrel at Cedar. From the accepted order through inspection of the solid ring, the Waylark took 398 seconds and went from 241 hull to 151. Neither pilot spent a canister in flight. For a short launch check, use `WINTER_STOP=release` with the resulting `waylark.json`.
+
+Watch1123 and Watch1124 caught the earlier shortage story returning on both endings, which displaced an older log entry. Check both the text and the audio queue on returning to Orla. The commission itself tells her story even when she is offering an introduction that shift. Watch1128–1130 passed on those same two pilots and the Waylark after the fix. The tests retain the complete log comparison.
 
 The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
 

@@ -30,6 +30,11 @@ export default async function homecoming(play){
   const line=welcome?story:await read('residentVisit().reply');
   if(!welcome)assert.ok(refusal.includes(line));
   assert.equal(await read('ui.innerText.includes('+JSON.stringify(story)+')'),welcome);
+  if(id==='orla'){
+   assert.ok(await read(`!ui.innerText.includes(spindleRoom.lines.spindleScrap)&&
+    !residentDialogue(spindleRoom.byId.get('orla'),quietOccupants().find(s=>s.id==='orla'))
+     .includes(spindleRoom.lines.spindleScrap)`),'the old shortage is still in the return conversation');
+  }
   assert.equal(await read("!!document.querySelector('[data-action=\"winter:inspect\"]')"),welcome);
   const at='AudioDeck.recordedTime(VoiceBank.key('+JSON.stringify(line)+','+JSON.stringify(name)+'))';
   await play.waitFor(at+'>.06',30000);

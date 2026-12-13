@@ -32,7 +32,9 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Record San, Jen, Padra and Fen. Check replay, interruption, restored conversations and both strip readings in the browser. See [the listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
 - [x] Give six more regulars voices, including introductions and sales receipts. Verify both of Yves’s refusals and Sol’s debit, Stop and Replay. See [Sable and Cedar shifts](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
 - [x] Fly [Two more winters](CAMPAIGN-REBUILD.md#two-more-winters) from Orla to the three survivors of the line and back. Check Uli’s rejection of the cracked and live sleeves, then inspect both versions of the ring.
-- [ ] Listen to the performances and check both earlier campaign histories on earned pilots, including the extra line about Edda’s spoon after the return. Check the complete trip in a smaller ship with less radiation protection.
+- [x] Compare the range against the pitch marks in the Waylark at Cedar. Fade the conflicting side of the scale as it rolls past the label. [See both cockpits](BROWSER-QA.md#sable-anchor-repair-and-departure-review).
+- [x] Listen to the 18 recordings and check the spoon line with and without a completed sibling exchange. Fly the full survey and return in the smaller Waylark. Retire the shortage rumor for old saves too. [Reproduction and receipts](BROWSER-QA.md#cedar-anchor-survey).
+- [ ] Repeat the survey with the other campaign slip history and the completed invitation home. Check the final mix at the bar and review the onset of Uli’s apprentice recording. [Listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
 
 ## Local mission terminals
 
