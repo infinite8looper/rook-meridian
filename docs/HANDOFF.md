@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · Sight marks over the console
+
+**Start here.** Keep the instructions in the next entry. Work across compactions on the development branch. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Use the narrative and gameplay benchmarks for original Rook adventures. Keep the human scene study limited to Senet pending sign-off. Use an explicit new build --output outside dist. Never deploy the local review starts. Keep unrelated files out of commits.
+
+**Review on this Mac.** The same 17 starts at http://127.0.0.1:8942/review/ now use the wrap build. Click the highlighted pilot on /review-starts.html?start=launch then Launch. In /review/dec12-after-watch/review.html comparisons 71–74 are staged framing checks and 75–78 are from real launches. 211 frames. Keep the local server running. See BROWSER-QA.md. The GitHub Pages build has not been deployed from this branch.
+
+**Sight check.** The separated label and range could be lost or split by a post even with a working projector. The inner shell now completes the lock, pointer sight and lead marks from the glass raster. Displaced captions indicate direction. Watch557 before, watch560 and 561 visual review, watch562 and 563 complete launches and returns, watch564 and 565 count the four actual bracket corners over the center console and zero duplicate corners in open glass. The side post runs outside the portrait crop. 348 focused tests passed in /private/tmp/rook-dec12-sights.tap before removing the test-only bracket identifier in favor of reading the pixels.
+
+**Continue.** Compare the two histories at Brass Spire. The alternative in dist/review/dec12-pale253/checkpoints/after-shift.json lent the original slip. A first replay from this pilot is in dec12-pale566, /private/tmp/rook-pale566.log. Verify the result and continue through the invitations. The copy route and remaining visual and campaign tasks are in the entries below.
+
 ## December 12 · Voices at both counters
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Keep working across compactions. Rook Meridian uses original stories with Freelancer as the benchmark for narrative flow, cohesion, detail and feel. Keep Galaxy on Fire ideas for later in issue #1. Senet remains the sole human animation study until Jeremy signs off. Keep the development branch expansion/beams-and-discoveries. Use a fresh explicit build --output outside dist to protect the review archive. Leave the unrelated npc-cargo edit, HANDOFF whitespace, notes/, .claude/ and two untracked cast targets alone.

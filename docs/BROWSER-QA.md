@@ -27,6 +27,12 @@ cp scripts/play-driver.mjs /tmp/rook-private/scripts/
 REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs --scenario scripts/play/check-review-starts.mjs --output /tmp/rook-start-check
 ```
 
+## Sable Anchor at ignition
+
+Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
+
+Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
+
 ## Interrupted lane in Red Mesa
 
 On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.

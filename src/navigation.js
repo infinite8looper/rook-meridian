@@ -478,6 +478,7 @@ function drawLead(w,h,g=pen){
   g.fillStyle='#ffe4a7';g.fillText(label,left,y-9);
  }
  g.restore();
+ return {x,y};
 }
 function pickUnderPointer(u=(mouse.x+1)/2,v=(mouse.y+1)/2,keepCourse=false){let best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e))continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}

@@ -112,6 +112,21 @@ test('a contact below the windscreen leaves room for its bearing arrow when the 
  assert.ok(run("result.y+4<530&&(Math.abs(result.y-4-510)>=14||Math.abs(result.x-850)>67)"));
 });
 
+test('a lock over the console keeps its name and bearing together on glass',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,w,h)=>x-w>190&&x+w<610&&y-h>90&&y+h<320;
+ const sights=[{x:400,y:300,half:18,clearance:25}],seen=new Set(),rows=[];
+ function cue(x,y){
+  const label=(s,u,v)=>rows.push([s,u,v]);
+  drawEdgeContactLabels([{id:7,x,y:Math.min(y-57,300),arrowY:y,name:'Sable Anchor Station',
+   priority:3,onPanel:true,detail:'2.7 km'}],800,label,pane,sights.slice(),seen,600);
+ }
+ cue(400,520);cue(90,215);cue(710,215);`);
+ assert.ok(run("seen.has(7)&&rows.length===6&&rows.every(([,x,y])=>pane(x,y-4,70,8))"));
+ assert.ok(run("rows[0][0]==='Sable Anchor Station'&&rows[1][0]==='↓  2.7 km'&&rows[0][1]===rows[1][1]"));
+ assert.ok(run("rows[3][0].startsWith('←')&&rows[5][0].startsWith('→')"));
+});
+
 test('an unselected waypoint drops its caption when all four rows are occupied',()=>{
  const {run}=game();
  run('const fullRows=[0,1,2,3].map(i=>({x:400,y:300-15*i,half:80}));');

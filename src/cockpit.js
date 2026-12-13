@@ -1107,6 +1107,15 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
   projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot};
  }
  g.drawImage(projectorReturns,0,0,w,h);
+ // These small pieces of windshield ink already carry the current scan,
+ // hit interference and pixel gaps. Draw them at frame rate, outside the
+ // slower wireframe cache. The same metal stencil clips them below.
+ if(frame.sights?.length){
+  const {layer}=canopyProjection;
+  g.save();g.beginPath();
+  for(const [x,y,r] of frame.sights)g.rect(x-r,y-r,2*r,2*r);
+  g.clip();g.drawImage(layer,0,0,w,h);g.restore();
+ }
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
  const windings=projectorGraticule();

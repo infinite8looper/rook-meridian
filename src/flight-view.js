@@ -639,6 +639,7 @@ function drawBridgeAir(w,h,g,visible,occupied){
  }
  g.restore();
 }
+function lockStroke(radius){return clamp(radius*.33,7,13)}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
@@ -657,7 +658,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
  drawBridgeAir(w,h,g,visible,occupiedLabels);
- if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
+ const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
   g.save();g.translate(x,y);
@@ -665,13 +666,28 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
   g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
- function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
+ function corners(x,y,r,col,selected=false){
+  const length=selected?lockStroke(r):6;
+  g.beginPath();
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   g.moveTo(x+dx*(r-length),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-length));
+  }
+  if(selected){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
+  g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
+ }
  const edgeContacts=[],designatedLabels=[],tracks=[];
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
  const printed=frame?(frame.glassLabels=new Set()):null;
+ // Hand just the sight strokes to the inner projector, in the same optical
+ // coordinates as the glass. Keep the rest of the tape off the instruments.
+ if(frame)frame.sights=[];
+ if(visible&&lead&&!visible(lead.x,lead.y,13,13))frame.sights.push([lead.x,lead.y,13]);
  const aim=aft?null:aimAt(renderer,gun(),flight.pos);
- if(aim)occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
+ if(aim){
+  occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
+  if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
+ }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
@@ -729,13 +745,27 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x,y,half:9,clearance:13});
   continue;
  }
- if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){
+ if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color,primary);if(primary||important){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
   }
+  if(primary&&visible&&!visible(x,y,rad+3,rad+3)){
+   const half=lockStroke(rad)/2;
+   for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rad-half),y+dy*(rad-half),half+3]);
+  }
   const nameHalf=DisplayNames.text(e.name).length*3.7+3;
+  const reserved=occupiedLabels.length;
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
   const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,36,1);
+  if(primary&&visible&&(!name||!range)){
+   // If one half falls onto a post, move the pair to the nearest clear
+   // pane as one callout. The bracket itself stays on the target.
+   occupiedLabels.length=reserved;
+   occupiedLabels.push({x,y,half:rad,clearance:rad+8});
+   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
+    arrowY:y,color,priority:3,detail:displayDistance(d),onPanel:true,health:hostile?e.health/e.maxHealth:null});
+   continue;
+  }
   if(name){label(e.name,name.x,name.y,color,12);printed?.add(e.id)}
   if(range){
    label(displayDistance(d),range.x,range.y,color,11);
@@ -748,7 +778,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
  drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
- drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h);
+ drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h,g);
  drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
  // Give nearby neutral tracks whatever room remains after mission and lock cues.
  let spare=w<720?1:3,rocks=w<720?1:2;
@@ -849,7 +879,7 @@ function edgeBearing(w,h,dx,dy,visible,primary){
  }
  return last;
 }
-function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height){
+function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
@@ -887,7 +917,20 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
    placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
   }
   label(text,x,y,row.color,row.detail?12:10);
-  if(row.detail)label(row.detail,x,y+15,row.color,11);
+  if(row.detail){
+   let detail=row.detail;
+   if(row.onPanel){
+    // Long labels can shift sideways on small panes. Point from the
+    // final caption position to the real lock, including diagonal bearings.
+    const direction=Math.round(4*Math.atan2(row.arrowY-y-11,row.x-x)/Math.PI);
+    detail='→↘↓↙←↖↑↗'[(direction+8)%8]+'  '+detail;
+    if(g&&Number.isFinite(row.health)){
+     g.fillStyle='#663b40';g.fillRect(x-21,y+19,42,3);
+     g.fillStyle=row.color;g.fillRect(x-21,y+19,42*row.health,3);
+    }
+   }
+   label(detail,x,y+15,row.color,11);
+  }
  }
 }
 function drawFlightFlash(w,h){
