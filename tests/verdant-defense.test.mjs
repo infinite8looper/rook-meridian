@@ -91,3 +91,52 @@ test('Verdant Reach marks the two pressure threats and retains pilot choice when
  run("hurt(obj(),1e5);hurt(obj(),1e5)");
  assert.ok(run("defenders().length===4&&!obj().stationStriker&&obj().watchRaider&&npcOpponent(wing()).watchRaider"));
 });
+
+function stationEmergency(){
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=1;p.port=null;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:9};spawnLocal();enterFlight();
+ setWatchPhase('relief');const port=watchPort();flight.pos=V.add(port.pos,[7500,0,0]);updateCustoms(.1);
+ const local=world.find(e=>reachLocalTraffic(e)&&!e.patrol&&!e.dead);
+ Object.assign(local,{routeDestination:port.id,routeLane:null,pos:V.add(port.pos,[800,0,0]),vel:[0,0,0]})`);
+ return run;
+}
+test('the Reach closes the apron, holds departures and gives back the same route on clearance',()=>{
+ const run=stationEmergency();
+ run(`const departure={...local,docked:true,npcPort:{port:port.id,phase:'docked',age:0,duration:10}};
+ for(let i=0;i<650;i++){updateNpcRoute(local,.05);updateNpcPort(departure,.05)}
+ setWatchPhase('defend');const fix=reachWaitingPoint(local);setWatchPhase('report')`);
+ assert.ok(run('fix&&fix===reachWaitingPoint(local)&&dist(port.pos,local.pos)>1350&&!local.npcPort'));
+ assert.ok(run('departure.npcPort.age===0&&local.routeDestination===port.id'));
+ run('p.mission.customs.line=1;updateNpcRoute(local,.1);updateNpcPort(departure,.1)');
+ assert.ok(run('!local.reachHold&&local.routeDestination===port.id&&departure.npcPort.age>0'));
+});
+test('a glancing hit still damages local traffic and direct attacks still provoke it',()=>{
+ const run=stationEmergency();
+ run(`prepareNpc(local);const health=()=>local.health+local.shield,initial=health();
+ hurt(local,1,1,'laser',true,true)`);
+ assert.ok(run("health()<initial&&!local.aggressed&&!isHostile(local)"));
+ assert.ok(run("!patrolWingmate({...local,pos:V.add(port.pos,[2400,0,0])})"));
+ run("hurt(local,1,1,'laser',true,false)");
+ assert.ok(run("local.aggressed&&isHostile(local)&&!reachWaitingPoint(local)"));
+});
+
+test('Slate still recognizes fire aimed at an outrider after pod recovery and Continue',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.port=null;p.redMesaSurvey=1;p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.custodyCrossing),
+  system:p.system,n:0,ashbyRevision:9,prisoner:true};
+ spawnLocal();enterFlight();p.mission.hunt={phase:'pod',down:[],ships:{}};
+ fieldWing();cargoTransfer();buildAshbyReserves();finishPodRecovery();
+ const returning=id=>world.find(e=>e.returnContact===id);
+ const previous=returning('navy1');save();startPilot('classic');
+ const escort=returning('navy1'),raider=returning('reserve0'),cargoCrew=returning('freight0');
+ const aim=V.unit(V.sub(raider.pos,escort.pos));
+ const lock=aimingAtPatrolEnemy(escort.pos,aim,{range:1e5,beam:true},raider);
+ const before=escort.shield;
+ hurt(escort,1,1,'laser',true,lock)`);
+ assert.ok(run('previous!==escort&&lock&&escort.shield<before&&!isHostile(escort)&&patrolWingmate(cargoCrew)'));
+ assert.ok(run("!aimingAtPatrolEnemy(flight.pos,null,{},escort)&&!patrolWingmate(raider)"));
+ run("hurt(escort,1,1,'laser',true,false)");
+ assert.ok(run("escort.aggressed&&isHostile(escort)"));
+});

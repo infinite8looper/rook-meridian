@@ -6,7 +6,7 @@
  *   node scripts/play/campaign-driver.mjs --out <dir> [--chapters 1-3] [--from save.json]
  *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
- *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
+ *        [--ashby-question faces|windows] [--until-ashby-watch] [--until-reach-clear] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
  *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --after-watch keep|later | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
@@ -44,6 +44,7 @@ const { values: opt } = parseArgs({ options: {
   chapters: { type: 'string', default: '1-13' },
   from: { type: 'string' },
   'until-ashby-watch': { type:'boolean',default:false },
+  'until-reach-clear': { type:'boolean',default:false },
   'ashby-question': { type:'string',default:'faces' },
   'depot-priority': { type: 'string',default:'opportunity' },
   gpu: { type: 'string', default: 'auto' },
@@ -1261,6 +1262,9 @@ async function main() {
       // Keep the first earned approach even if the player later has to retry.
       const name='chapter-02-'+s.m.customs;
       if(!checkpointed.has(name)&&await checkpoint(name))checkpointed.add(name);
+    }
+    if(opt['until-reach-clear']&&chapter===2&&s.m?.source==='story'&&s.m?.kind==='hunt'&&s.mode==='flight'){
+      stopReason='Verdant Reach clear · freighter beacon received';await shot('reach-clear',s);break;
     }
     if(opt['until-ashby-watch']&&chapter===2&&s.m?.source==='story'&&s.m?.customs==='post'&&s.mode==='flight'){
       stopReason='Arrived at the Red Mesa watch';await shot('watch',s);break;

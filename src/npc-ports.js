@@ -148,6 +148,7 @@ function npcPortPose(s,age){
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;if(e.paleRepairRole==='kade'&&s.phase==='docked')return true;const port=getE(s.port);
  if(!port||(!s.committed&&!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
+ if((s.phase==='docked'||s.phase==='launchqueue')&&reachTrafficClosed()&&reachLocalTraffic(e)&&port===watchPort())return true;
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
    if(portCorridorBusy(port,e))return true;
