@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('the training reel pays out rapidly, winds back under load and locks on a single catch',()=>{
+ const reel=(kind,bank=true)=>{
+  const {run,effects,tones}=audio(bank);
+  run("AudioDeck.cue('float-reel',.08,{kind:'"+kind+"'})");
+  return {effects,tones};
+ };
+ const out=reel('free').effects,wind=reel('wind').effects;
+ assert.equal(out.length,6);assert.equal(wind.length,3);
+ assert.ok(out.every(([file],i)=>file==='chain'&&(!i||out[i][3]>out[i-1][3])));
+ assert.ok(wind[1][2]-wind[0][2]>out[1][2]-out[0][2]&&wind[0][3]>wind[2][3]);
+ for(const kind of ['hold','brake'])assert.deepEqual(reel(kind).effects.map(e=>e[0]),['rack']);
+ for(const kind of ['hold','brake','wind','free'])assert.ok(reel(kind,false).tones.length>0);
+});
 function audio(sampled=false){
  const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[],tones=[];let clock;
  const param=()=>({value:0,ramps:[],cancelScheduledValues:noop,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime(value,at){this.ramps.push([value,at])}});

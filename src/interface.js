@@ -704,7 +704,12 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   enterFlight(true,a==='lock');focusId=e.id;delete e.trackedGun;if(a==='goto')maneuver('goto',e);return;
  }
 }
-ui.addEventListener('click',e=>{let b=e.target.closest('button[data-action]');if(b&&!b.disabled){if(!['next','skip','musichome'].includes(b.dataset.action))sound('select');doAction(b.dataset.action)}});
+ui.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]');
+ if(!b||b.disabled)return;
+ if(!['next','skip','musichome'].includes(b.dataset.action)&&!b.classList.contains('swim-key'))sound('select');
+ doAction(b.dataset.action);
+});
 
 ui.addEventListener('dblclick',event=>{
  const row=event.target.closest('.contact-returns [data-action]');

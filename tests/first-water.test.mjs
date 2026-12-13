@@ -17,6 +17,17 @@ function setup(storage=new Map(),resume=false){
  return run;
 }
 
+test('the cork float recedes toward the far coping and a quick second pull starts at the moving eye',()=>{
+ const r=setup();
+ r(`const stages=Array.from({length:7},(_,i)=>tankLane(i));
+ const firstTug={step:1,from:0,start:8},handoff=tankStroke(firstTug,8.41);
+ const next={step:2,from:handoff,start:8.41};`);
+ assert.ok(r('stages.every(({x,y,scale},i)=>x>980&&x<1500&&y-13*scale>453-(x-693)*49/757&&y<525&&(!i||scale<stages[i-1].scale))'));
+ assert.ok(r('stages[0].x-stages[1].x>stages[5].x-stages[6].x'));
+ assert.ok(r('handoff>0&&handoff<1&&tankStroke(next,8.41)===handoff&&tankStroke(next,10)===2'));
+ assert.equal(r('tankStroke({step:5,from:5,start:10},10.1)'),5);
+});
+
 test('the address reveals only one counter and leaves docking and contract eligibility alone',()=>{
  const r=setup();
  r("p.slot='classic';p.chapter=12;choose('address')");

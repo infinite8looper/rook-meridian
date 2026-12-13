@@ -96,6 +96,6 @@
 .swim-key:nth-child(3):before{content:"3 pulls"}
 @media(max-width:1020px){
  .leftcard:has(.swim-relay) .swim-goal,.leftcard .swim-reply{font-size:14px;line-height:1.3}
- .leftcard:has(.swim-relay) .tank-window{aspect-ratio:620/186}
+ .leftcard:has(.swim-relay) .tank-window{aspect-ratio:620/220}
  .swim-track{margin:8px 0}
 }

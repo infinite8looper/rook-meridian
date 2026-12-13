@@ -23,6 +23,21 @@ export default async function pool(play){
    return !!front&&(!!front.closest('.tank-window')||!front.closest('.leftcard'));
   })`));
  };
+ const checkFloat=async stroke=>{
+  const result=await read(`(()=>{
+   const s=portMotion,f=s.float;
+   const pose=tankLane(tankStroke(f,s.t)),rect=s.el.getBoundingClientRect();
+   const x=rect.left+pose.x*rect.width/1672,y=rect.top+pose.y*rect.height/941;
+   const box=s.el.parentNode.getBoundingClientRect();
+   const ink=s.g.getImageData(pose.x-672-14,pose.y-394-10,28,12).data;
+   let cork=0;
+   for(let j=0;j<ink.length;j+=4)if(ink[j+3]>200&&ink[j]>170&&ink[j+1]<160&&ink[j+2]<95)cork++;
+   return {step:f.step,travel:tankStroke(f,s.t),visible:x>=box.left&&x<box.right&&y-7>=box.top&&y<box.bottom,cork};
+  })()`);
+  play.note(JSON.stringify(result));
+  assert.equal(result.step,stroke);assert.ok(result.visible&&result.cork>6);
+  return result.travel;
+ };
  const patch=()=>read(`(()=>{const g=portMotion.g;
   const pixels=(x,y,w,h)=>Array.from(g.getImageData(x-672,y-394,w,h).data);
   return [pixels(1125,461,22,11),pixels(1224,574,16,12),pixels(1617,492,5,10)];
@@ -35,12 +50,19 @@ export default async function pool(play){
  assert.deepEqual(plate,face);assert.deepEqual(rail,ladder);
  assert.notDeepEqual(wave,pool);
  await play.shot('reflections');
- await click('swim:0/1');await lights(2);await play.shot('two');
+ assert.equal(await checkFloat(0),0);
+ await click('swim:0/-1');await lights(3);assert.equal(await checkFloat(0),0);
+ await play.shot('retry');
+ await click('swim:0/1');await lights(2);
+ const moving=await checkFloat(1);assert.ok(moving>0&&moving<1);
+ await play.shot('two');
  await click('swim:1/0');await lights(1);await play.shot('one');
  for(const [i,move] of [[2,-1],[3,0],[4,1],[5,1]]){
   await lights(move+2);await click('swim:'+i+'/'+move);
+  if(i===4){await play.wait(750);assert.equal(await checkFloat(5),5);await play.shot('last-kick')}
  }
  assert.equal(await read('swimDesk()'),'finish');
+ await play.wait(800);assert.equal(await checkFloat(6),6);
  await play.shot('boots');
  await play.clickSelector('.leftcard details.section summary');
  await play.wait(350);

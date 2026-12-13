@@ -92,6 +92,10 @@ On an uninterrupted stretch of cruise with water aboard, watch for Tavi’s mess
 
 Sell at least one unit of water at Indigo Rest in Northwake. Tavi will hold a public lesson or rent the tank after shift. Rook can pay for privacy or split the cost with a crew who answered in flight. Check Diamonds here for the trip to Hearth and Consumer Goods there for the floats. Sable Anchor in Lens Reach cannot take a large ship. After the sale there, open the bar relay. Match the swimmer’s pulls and try a wrong answer. Return to the menu halfway through, then resume. Look for the yellow boots or the borrowed cap. Go back to Ora after the length and check her chair and the duty board.
 
+At Sable the orange cork marks the working end of the rope. One lamp means reel in, two mean hold and three mean pay out. Each relay click corresponds to a lamp. A missed pull applies the brake and repeats that signal. The progress strip counts successful responses even when the float is still moving toward the next mark. If you answer early it continues from its current position. With reduced motion it rests at the new mark. There is no time limit.
+
+For a shorter check, point `AMBER_PILOT` at the moored night class pilot before the first signal and run [sable-pool.mjs](../scripts/play/sable-pool.mjs) via the compiled driver. Try the 390 × 844 viewport too. The driver checks that the float is painted inside the view, the ladder stays dry, the lamps agree with the text, an incorrect answer keeps the same mark and the final length opens the return offers.
+
 ### Replaying the trades
 
 These [browser flights](../scripts/play/amber-route.mjs) use actual inventory, ships, markets, reputation and cash. They assume the specific pilot balance and visit history from Ten minutes off. Each output folder contains a pilot export alongside each arrival and purchase. Keep the scenarios separate.

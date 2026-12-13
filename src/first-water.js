@@ -159,7 +159,7 @@ function swimBody(tab){
   '<p class="small">Either way, bring Consumer Goods from Hearth for the floats. We sell diamonds here if you want a paying load home.</p>'+swimWarning('sable'),
   act('Hold an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
  if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“'+swimLines.collection+'”</p>':'')+'<p>“'+(night?swimLines.private:swimLines.public)+'”</p>'+swimInstructions());
- if(desk==='finish')return card(swimTrack(6)+'<p><b>One full length.</b> You lock the reel as the swimmer takes the far rail.</p>'+(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
+ if(desk==='finish')return card('<div class="tank-window" aria-hidden="true"></div>'+swimTrack(6)+'<p><b>One full length.</b> You lock the reel as the swimmer takes the far rail.</p>'+(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
   '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>')+swimInstructions()+swimReturnOffers());
  return card(swimLine(s),[-1,0,1].map((move,i)=>button(['Reel in','Hold','Pay out'][i],'swim:'+s.stroke+'/'+move,'act swim-key',
   ['Reel in · one pull · take up slack','Hold · two pulls · keep the line steady','Pay out · three pulls · let out rope'][i])).join(''));
@@ -213,6 +213,8 @@ function swimAction(key){
   const pulls=swimSignals(s);
   if(![-1,0,1].some(move=>key===s.stroke+'/'+move))return;
   s.retry=key!==s.stroke+'/'+pulls[s.stroke];
+  const move=Number(key.split('/')[1]);
+  sound('float-reel',{kind:s.retry?'brake':move<0?'wind':move>0?'free':'hold',pan:.08});
   if(!s.retry&&++s.stroke===pulls.length){
    s.crossed=true;log('First water · One full length. Tell Ora at Slate Anchor.');
   }

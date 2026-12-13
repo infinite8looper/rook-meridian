@@ -799,6 +799,28 @@
           t(i*.14,'sine',pitch*.51,pitch,4.7-i*.45,.14,.96,[-.3,.15,.42][i]);
         break;
       case 'jump': n(0,'bandpass',140,4200,1.05,.50,1.2,.78);t(0,'sawtooth',34,245,.97,.17,.62,p,1400);n(.81,'lowpass',6000,170,.78,.56);t(.86,'sine',177,29,.71,.34);break;
+      case 'float-reel':{
+        const wind=detail.kind==='wind',free=detail.kind==='free',brake=detail.kind==='brake';
+        // A wet rope runs over the guide as the drum pays out. The
+        // return stroke engages a slower clutch. Hold drops a single pawl.
+        if(free||wind){
+          const length=free?.49:.36;
+          n(0,'bandpass',free?620:1650,free?1800:720,length,.055,.78,.07);
+          for(let i=0;i<(free?6:3);i++){
+            const offset=free?.04+i*(.084-i*.004):.012+i*.124;
+            const rate=free?1.1+.13*i:1.22-.10*i;
+            if(!samples?.play('chain',effects,at+offset,rate,.079*volume,.052,p,.003,4100))
+              n(offset,'bandpass',1900,940,.04,.065,1.4,.002);
+            t(offset,'sine',324*rate,267*rate,.066,.035,.002);
+          }
+        }else{
+          if(!samples?.play('rack',effects,at,brake?.69:.84,.13*volume,.13,p,.002,2600))
+            n(0,'bandpass',1950,410,.08,.093,1.3,.001);
+          t(0,'sine',174,88,.16,.085,.002);
+          if(brake)n(.04,'bandpass',330,1080,.24,.067,1.2,.021);
+        }
+        break;
+      }
       case 'ratchet':
         if(!samples?.play('chain',effects,at,1.78,.12*volume,.056,p,.002,5700))n(0,'highpass',2100,3800,.025,.063,1,.002);
         t(0,'triangle',1180,520,.019,.041,.001);break;
