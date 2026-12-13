@@ -1,0 +1,58 @@
+// Developer-only starts in a disposable build. Never called by build.mjs.
+// Each page gets an in-memory pilot store before any gameplay code runs.
+import {readFile,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+export async function reviewStarts(directory,examples){
+ const template=await readFile(join(directory,'index.html'),'utf8');
+ if(!template.includes('src/rook-meridian.js?')||!examples.length)throw Error('Use a compiled private build and a list of review flights.');
+ const starts=[];
+ for(const {title,note,file,action} of examples){
+  const {pilot}=JSON.parse(await readFile(file,'utf8'));
+  if(typeof title!=='string'||typeof note!=='string'||!['classic','free','register'].includes(pilot?.slot))throw Error('Expected an exported review pilot for '+title);
+  starts.push({title,note,pilot,action});
+ }
+ const data=JSON.stringify(starts).replaceAll('<','\\u003c');
+ const init=`<script>
+ (()=>{
+  if(!['127.0.0.1','localhost','[::1]'].includes(location.hostname))throw Error("Local review only");
+  const memory=new Map();
+  Object.defineProperty(window,'localStorage',{value:{
+   getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,String(value)),removeItem:key=>memory.delete(key)
+  }});
+  document.addEventListener('DOMContentLoaded',()=>{
+   const menu=document.querySelector('#rehearse');
+   for(const {title,note,pilot,action} of ${data}){
+    const b=document.createElement('button'),line=document.createElement('span');
+    b.textContent=title;line.textContent=note;b.append(line);menu.querySelector('nav').append(b);
+    b.onclick=()=>{
+     if(!validPilotRecord(pilot))throw Error('Incompatible review pilot');
+     localStorage.setItem(slotKey(pilot.slot),JSON.stringify(pilot));
+     menu.remove();
+     doAction('slot:'+pilot.slot);
+     if(action)doAction(action);
+    };
+   }
+   menu.showModal();
+  });
+ })();
+ </script>`;
+ const menu=`<style>
+ #rehearse{color:#e6f0ef;background:linear-gradient(125deg,#132c37fa,#07141afc);border:1px solid #567478;width:min(680px,95vw);padding:clamp(15px,3vw,34px);margin:auto;box-shadow:0 30px 130px #000c;max-height:92dvh;overflow:auto;border-radius:6px}
+ #rehearse::backdrop{background:#040e16ad;backdrop-filter:blur(6px)}
+ #rehearse h1{font-size:clamp(24px,5vw,38px);margin:.25em 0}
+ #rehearse nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(228px,100%),1fr));gap:10px;margin:18px 0}
+ #rehearse button{text-align:left;display:block;padding:15px;font:600 17px system-ui;color:#ffdb9b;background:#18323b;border:1px solid #3d6772;white-space:normal}
+ #rehearse button:hover,#rehearse button:focus-visible{border-color:#edc17e;background:#254450}
+ #rehearse span,#rehearse p{display:block;color:#c9dadd;font:14px/1.45 system-ui;margin:6px 0 0}
+ #rehearse small{font:12px monospace;color:#efa}
+ </style><dialog id="rehearse"><small>ROOK MERIDIAN &nbsp; / &nbsp; PRIVATE REVIEW</small><h1>Choose a starting point</h1>
+ <p>Try a scene with a temporary pilot. Reload this page to start again. Your saved games stay separate.</p><nav></nav>
+ <p>For feedback, name the starting point and the moment you want changed.</p></dialog>`;
+ await writeFile(join(directory,'review-starts.html'),template.replace('</head>',()=>init+'</head>').replace('</body>',()=>menu+'</body>'));
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ await reviewStarts(process.argv[2],JSON.parse(await readFile(process.argv[3],'utf8')));
+}

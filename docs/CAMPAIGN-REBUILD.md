@@ -117,6 +117,20 @@ The [approach check](../scripts/play/approach-dose.mjs) starts from the trader's
 
 Ora has a seized winch at the next pool. A pilot can bring Engine Components from Cedar Anchor in Aster (525 per unit, plus a 700-credit survey for the unknown hole) or Silver Landing in Four Winds (345 per unit). The onward route rejoins at Aster. Before telling Ora about the swimmer, sell at least one at Slate Anchor for 1,350. Freight contributes an hour of shop time. Check what Ora does with the shaft, then look for the bearing after Continue. If Rook comes back empty the class still matters. Test the public and private endings independently. The regular counter handles the trade, buyback and any cargo left aboard.
 
+### Through the floor
+
+Two regulars remember growing up in the back of a working station. Use the same pilot on either side of the Aster hole. Ask Edda Sorn at Sable Anchor to send a private joke or an invitation to come home. The spoon carries no mission marker or cargo restriction. Rook writes down the rhythm and the name of the parts window. Meet Uli first on a different pilot to hear how a piece of Sable Anchor ended up in his shop.
+
+Use the bar survey desk if the passage is unknown. At Cedar Anchor select Uli and give three short taps. Check the missed exchange, open Rook’s note and try again. Leave the game with one tap entered and Continue. The answer should depend on the question. Bring it back, repeat the save check and look at the counter. Edda leaves a second spoon for the late-night joke or gets the old quilt down for her brother. Check that nobody has learned the name of the private swimmer. The school register stays independent.
+
+[Flight driver](../scripts/play/through-the-floor.mjs) runs through amber-route.mjs. Set AMBER_PILOT to the lesson's lens-reach.json and AMBER_KNOCK to home or awake. Allow 1,800 seconds. Use tank-shift.mjs on the independent trader's components.json to meet Uli first, or on the class pilot's sable.json to leave Edda and check the lamps. The two fixed counter staff have twelve recorded lines. Other regulars have written conversations, with the available offers drawn from the current shift. Test a rumor, an eligible introduction, a closed offer and the free wreck leads separately.
+
+The flown invitation reached Cedar in 288 seconds. The first browser check stopped there because the driver tried to read a folded note. The revised driver opened it, restarted at the same earned berth, tried the wrong rhythm, resumed mid-message at both ends and got the quilt after another 334 seconds. The private pilot kept 95,545 credits. Both endings have separate saved-game tests. The joke still needs a full browser trip.
+
+### The return manifests
+
+Use AMBER_RETURN=aster with amber-route.mjs. The independent trader bought the Aster survey for 700 credits and 182 Engine Components at 525 each. The crossing and sale at 1,350 left 245,815 credits. Continue preserved +60 standing and the ship after 877 seconds. The school pilot paid the same survey fee but could afford only 181 units, leaving 520 credits. A disruption in Red Mesa exposed a drifting ship after the lane released it. A separate run from the same Red Mesa entry flew through to Ora, sold the cargo, saw the bearing, and reloaded the pilot with 244,870 credits after 471 seconds. See [emergency navigation](BROWSER-QA.md#interrupted-lane-in-red-mesa) for the controlled repair check. The Four Winds trade has price and settlement tests. Its full flight remains open.
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.

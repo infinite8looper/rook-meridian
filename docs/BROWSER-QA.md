@@ -2,6 +2,29 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+## Reviewing an earned pilot without changing regular saves
+
+Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. For example,
+
+```json
+[{"title":"The first length","note":"Read the lamps and try a wrong answer.","file":"/tmp/amber-class/sable.json","action":"dock:bar"}]
+```
+
+```sh
+node scripts/build.mjs --output /tmp/rook-private
+node scripts/play/review-starts.mjs /tmp/rook-private /tmp/starts.json
+server="$PWD/scripts/previews/static-server.mjs"
+(cd /tmp/rook-private && node "$server" 8942)
+```
+
+Run the server from the private build directory, passing the absolute path to the server script in the checkout. Open /review-starts.html. The chooser supplies an in-memory store to this page and calls the regular slot loader. Refresh to discard the temporary flight. **Never deploy this output.** It embeds the selected private pilots. The ordinary build and preview generators do not call this tool.
+
+## Interrupted lane in Red Mesa
+
+On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.
+
+Use AMBER_PILOT pointing at Kepler-to-Colorado-crossed.json with [lane-release.mjs](../scripts/play/lane-release.mjs). Check that the drive brakes, the HUD says Manual flight, the pilot retains the destination after Continue and Replot + jump takes the ship through the gate. In a separate 390 × 844 run set AMBER_DISMISS=1 and check that dismissal leaves the ship stopped. The browser run reached Meridian 50 seconds after replotting. The separate traffic replay released an overtaking freighter 1,094 m behind Rook and left the stopped pilot stationary. This recovery applies to plotted independent trips. Scripted ambushes and formation releases keep their own orders.
+
 ### Two landings in Copperfield, December 7
 
 Fly the built gate from Eisenmark into Copperfield. Select the entry relay on the Copperfield line and press F3. A Chrome pilot covered 52.5 km through eight relays in 23.84 simulated seconds, then docked at the planetary ring. From Rift-11, the eleven relays to Ember Rest covered 75.0 km in 32.84 seconds. The releases put the two rings 1,388 and 1,125 m away respectively. The WebGL and Canvas pilots each reloaded at 2,500 m/s, kept the exact lane position, velocity and elapsed time, and continued to touchdown. A separate fixture preserved a moon selected by the pilot during the ride. Using cruise engines for the same distances took 98.48 seconds to Copperfield and 138.28 seconds to Ember Rest, with both pilots finishing at full hull.
