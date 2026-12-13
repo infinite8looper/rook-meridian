@@ -24,6 +24,8 @@ AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --sc
 
 The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
 
+Run `scripts/play/cedar-homecoming.mjs` with `AMBER_PILOT` set to each resulting `school.json` and `solid.json`. The check returns to the bar, finds Orla and Ren on their shifts, checks their recorded responses and verifies that the ring, previous story, credits and standing are intact. This Kestrel has −61.25 standing with Ren’s yard. Her refusal is appropriate. For the alternative, use a friendly pilot or set only the yard standing to zero in a disposable fixture. Keep staged saves out of the earned flight gallery.
+
 ## Reviewing an earned pilot without changing regular saves
 
 Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. To link to a particular button, supply a unique lowercase ID and open `/review-starts.html?start=pool` with that ID. The page scrolls to the button and waits for the reviewer to choose.

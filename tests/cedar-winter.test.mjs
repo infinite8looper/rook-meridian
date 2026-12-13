@@ -70,6 +70,12 @@ for(const use of ['school','solid'])test('three readings survive a restart and e
  })()`));
  d("act('residentleave');findGuest('orla')");
  assert.ok(d("ui.innerHTML.includes(winterLines.orla."+use+")"));
+ d(`act('residentleave');const ren=spindleRoom.byId.get('ren');
+  p.rep[ren.faction]=-61.25;findGuest('ren');
+  const returnLine=winterLines.ren[winterOrder().use];`);
+ assert.ok(d("ui.innerHTML.includes(ren.refusal[0])&&!ui.innerHTML.includes(returnLine)&&!anchorSpeech(ren).length"));
+ d("act('residentleave');p.rep[ren.faction]=0;ask('ren')");
+ assert.ok(d("ui.innerHTML.includes(returnLine)&&anchorSpeech(ren).includes(returnLine)&&p.credits===160000"));
 });
 
 test('the two Anchor shifts provide distinct recorded sales, receipts and reactions',()=>{
