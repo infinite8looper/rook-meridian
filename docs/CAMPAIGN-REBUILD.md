@@ -670,6 +670,16 @@ Give the drawing to Strider or take his pencil and keep it. The offer of a berth
 
 At Hearth’s arrivals bar, open the ticket stub first if Rook paid the fare and sent the sketch. Listen for the green cord. Send the drawing without paying and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
 
+### The brass hooks
+
+Hearth, Chapter Four. Kade has just read a casualty entry that puts Greyfin on the bottom five years before Rook escorted her into Pale Reach. Give the pilot a moment to test that story with something they brought home. The backing sheet comes from the actual handover and the number is the cruiser’s hull reading before repairs. Without Greyfin or a copy of the register, go straight to the flight plan as before.
+
+Choose **Examine the watch sheet**. Shade the dents with the borrowed pencil. Drag over the rows or activate each one individually. Compare the order with the ships that survived. If two have the same damage, part of the cruiser’s name is still legible. The wrong answer leaves the sheet in Rook’s hands. Kade can follow the signature to the fitter, but the patrol can read it too. Tear off the name and she loses that lead. Leaving the apron or declining the flight keeps the work already done.
+
+The hook clipped to the order goes into the notebook. Turn it over to see the double strike in G.47. Rook writes down the detail as the back comes into view. At Selvedge, look at Strider’s rail during the crew conversation. Whether Orr wrote back depends on the paper Kade received. Recognizing the tool mark depends on what Rook examined. Leave both family questions available.
+
+Play the letter at the bar separately. Paying for a passenger, sharing the drawing, reporting the relief figures and protecting Orr are independent decisions. Neither the drawing nor the hook is required to leave Hearth with Kade.
+
 ### Copper Reach to the relief of Pale Reach
 
 The canteen opens on Rook as Kade calls from the window. Her introduction brings all three into view. The camera looks past Kade as Strider remembers his sister, reverses for Rook’s answer and moves to Kade for her report. The commissioning pin first appears with the offer. Strider stands to leave, then Kade marks the pilots’ route beside his empty chair. Both commissioning choices return on the relief channel and in the casualty-ledger conversation on Hearth. [Reference meeting](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6010s)

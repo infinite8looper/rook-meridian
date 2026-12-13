@@ -2,6 +2,12 @@
 
 ## Sable Anchor repair and departure review
 
+On game 8a49935b3b46, [watch the 38.69 second take](http://127.0.0.1:8942/review/dec13-watch1461/launch.mp4) or [launch from the medium berth](http://127.0.0.1:8942/brass-8a49/review-starts.html?start=launch). The clip uses 1,003 fresh compositor frames with the HUD. Use F3 to dock again. Leave the view controls alone and launch a second time. The AFT tag marks the station behind the pilot.
+
+The browser scenario samples every animation frame from first movement of the launch clock through release. It checks the camera against the berth axis, eye distance, progress along the corridor, lateral displacement, fade cover and canopy opacity. The separate pixel readback checks visible markers. Watch1461 at 1600 × 900 observed 480 and 487 frames. Watch1460 at 390 × 844 observed 481 and 487. Watch1462 on Canvas at 1280 × 720 observed 455 and 486. All six passed. The first handoffs showed 1,148, 888 and 1,154 bearing pixels respectively and 134 sight pixels each. Watch1463 played the review video and used Skip launch after the labels appeared.
+
+Watch1467 and 1468 staged a Waylark at each fighter gate and followed 424 frames apiece. The doors should open while the fighter is stationary. Compare the shutter, guide lights, lip and release at [the cockpit review](http://127.0.0.1:8942/review/#departure). For each gate run `scripts/play/sable-gallery.mjs` with `SABLE_SLOT=0` or `SABLE_SLOT=1` and the same Kestrel export as below. The test deliberately looks back with V after release. The silent Kestrel recording keeps looking forward throughout.
+
 On the review Mac, [watch the continuous launch and compare eight frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/eyelet-80ab/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
 
 Watch1437 and Watch1438 ran the Kestrel twice with `RELAUNCH=1` on game 80ab06c19edc. [The silent take](http://127.0.0.1:8942/review/dec13-watch1437/launch.mp4) runs 38.26 seconds from 968 composited frames. Use `scripts/play/record-launch.mjs` at 1600 × 900 and `scripts/play/sable-launch.mjs` at 390 × 844. Release showed 1,123 and 901 visible bearing pixels respectively and 134 sight pixels each. Both runs held a forward camera with no transition cover, docked at the clamp and lit a fresh grid on departure. Check that the sight and bearing appear after the major and minor grid and before the wireframes. The port dose should match the center reading at the screen boundary. Watch1439 followed the local link and used Skip launch while labels were resolving. Check depth and motion by eye.
@@ -67,6 +73,12 @@ The Greyhaven, Wager, Riveter and Night Ferry stills require an optional camera.
 ```sh
 node scripts/generate-previews.mjs --only greyhaven-examiners,wager-formation,riveter-departure,night-ferry-flight-deck,night-ferry-cloak --output "$output"
 ```
+
+## The brass hooks
+
+At [the Hearth investigation](http://127.0.0.1:8942/review/#brass-hooks) choose the highlighted pilot. Begin with either watch copy and select **Examine the watch sheet**. Leave after one line. Reopen the plan and check that the same mark remains. Try another surviving cruiser before matching the order. Give Kade the whole order or tear off the name. Open the hook and rotate it with the arrow keys, buttons or a drag. Read the note on the reverse and return to the flight plan.
+
+For a repeatable check use a Chapter Four private-plan.json from `--hearth-ledger` with a surviving Greyfin and relief register. Set `AMBER_PILOT` to the file and run `scripts/play/brass-hooks.mjs` through the play driver. Set `RAIL_TOUCH=1` for taps. Keep the outputs separate. Watch1455, 1456, 1457 and 1458 cover desktop drag, portrait and landscape touch emulation, and Canvas. All four ran on 8a49935b3b46. In one pilot Greyfin came back at 68 percent and the signature was torn off. In the other she returned at 66 percent and Rook passed on the name. The reverse stamp survived the subsequent ticket and ladder interviews, including the first pilot’s refusal and return. The Selvedge callback has automated dialogue coverage. It still needs review on an earned flight.
 
 ## The third eyelet
 
