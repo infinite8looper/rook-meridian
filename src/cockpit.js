@@ -1149,13 +1149,13 @@ function drawCockpitProjector(w,h,frame,layout=false){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels);
+  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels,frame.harborSignal);
   else if(boot.labels>0){
    projectorCaptions??=document.createElement('canvas');
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels);
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal);
    rasterProjectorInk(returns,w,h,boot.wires);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
    returns.drawImage(projectorCaptions,0,0,w,h);
   }

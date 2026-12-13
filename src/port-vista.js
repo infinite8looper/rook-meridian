@@ -626,10 +626,32 @@ function renderPortVista(){
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
     v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
-    v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
    }
   }
   const climb=climbing?surfaceClimbCamera(v,flight.sequence):null;
+  const atmosphere=v.camera.atmosphere;
+  if(atmosphere){
+   const air=harborFlightPose(v.plan,v.elapsed);
+   const eye=harborLiftOffset(v.port,climb?.pose);
+   const route=harborAirRoutes[v.plan.horizon];
+   const lift=climb&&route?{eye,route}:null;
+   atmosphere.surfaceFlight=air;
+   if(air&&climb){
+    const offset=harborParallax(lift,air.pos[2]),local=V.sub(air.pos,offset);
+    if(local[2]<10||local[1]<-local[2]*.7-15)atmosphere.surfaceFlight=null;
+    else{
+     air.range=dist(air.pos,[eye[0],eye[1]+route.eye,eye[2]]);
+     Object.assign(air,{pos:local,elevation:offset[1]});
+    }
+   }
+   if(route&&atmosphere.water&&atmosphere.boat&&hasCopperfieldLanding(v.port)){
+    // The hull, its emitted wake and the channel markers all observe the
+    // same camera. None of this changes the quay clock or the vessel route.
+    atmosphere.water.lift=atmosphere.boat.lift=lift;
+    atmosphere.piers??=harborPierModels(route.profile);
+    atmosphere.pierViews=atmosphere.piers.map(pier=>harborPierView(pier,route,lift,v.elapsed)).filter(Boolean);
+   }
+  }
   if(climbing)renderer.projectorContacts=null;
   else if(surfaceShot&&v.port.name==='Baden-Baden'){
    const t=flight.sequence.surfaceAge,tracking=t>=2.75&&t<12.812;

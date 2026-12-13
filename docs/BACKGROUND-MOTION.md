@@ -290,3 +290,13 @@ The recipe now extracts the wheelhouse from that run’s own six-second still an
 The Copperfield recipe also compares the finished bow patch at six seconds with two fresh gameplay stills. One shows the new crest and foam, the other reproduces the previous painted bow stroke at exactly the same instant. The WebGL film matched the new bow across 410 comparison pixels and Canvas across 435. The previous Canvas film clearly matched the older stroke at the same 435 pixels. The calm interval, fixed pier and refracted stern wake are checked separately.
 
 The Copperfield and Ember Rest capture recipes are listed in [the waterfront field guide](COPPERFIELD.md). The first human scene still has its own separate character and speech review.
+
+## Moving from the quay to the pilot seat
+
+Establish the horizon, camera height and one known waterline before adding architecture. At Copperfield, a point on the water at distance z projects to row 148 + 4120/z. At Ember Rest it projects to row 278 + 8245/z. Work in the painting's design pixels. The far quay is the reference at row 170 or 313 respectively. The camera already pans and zooms that layer. Apply only the remaining change in viewpoint to each nearer vertex. This keeps the skyline registered while the deck edges, pilings, and boats move at different rates.
+
+Use the same observer for the current boat and every previous wake parcel. The water remembers where the hull passed. As the eye rises, project each remembered position again. Reflect the piles and lights below their own contact points, then sample the same wave field as the water under them. Test the result from a stationary concourse, a moving cockpit and a narrow phone crop.
+
+A clearance check in plan view caught a misleading composition at Copperfield. The boat cleared the crane yet drew over its legs on the far side. Test both depth orders and compare the silhouette to the original view. At Ember Rest the bridge begins and ends on the rotated edges of the shelters. The central hotel and its far quay remain painted. Revisit these layers together when adding depth to the distant shore.
+
+Run `node --test tests/harbor-piers.test.mjs` for pile placement, moving clearances, reflected contact points and lift. Follow [the two departures](BROWSER-QA.md#two-harbor-departures) to inspect the actual composited result.

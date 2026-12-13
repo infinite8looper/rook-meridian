@@ -110,7 +110,7 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null)
  let band=null,background=canvas;
  if(boat){
   background=motionCanvas(image.width,image.height);
-  const rows=boat.route.map(p=>p[1]),top=Math.max(0,Math.min(water?.y??Infinity,Math.floor((Math.min(...rows)-86)*sy)));
+  const rows=boat.route.map(p=>p[1]),top=Math.max(0,Math.min(water?.y??Infinity,Math.floor((Math.min(...rows)-112)*sy)));
   const bottom=Math.min(image.height,Math.max(water?water.y+water.height:0,Math.ceil((Math.max(...rows)+48)*sy)));
   const strip=motionCanvas(image.width,bottom-top),wash=motionCanvas(image.width,bottom-top);
   band={top,strip,ctx:strip.getContext('2d'),wash,waterInk:wash.getContext('2d')};
@@ -196,6 +196,15 @@ function harborVesselPose(b,time,water){
  const slope=b.route.slice(1).reduce((sum,p,i)=>sum+[v*v,2*v*u,u*u][i]*(p[1]-b.route[i][1]),0)/
   b.route.slice(1).reduce((sum,p,i)=>sum+[v*v,2*v*u,u*u][i]*(p[0]-b.route[i][0]),0);
  const p={x,y,size,slope,pitch:0,cos:1,sin:0};
+ if(b.lift){
+  const {route}=b.lift,profile=portAtmospheres[route.profile];
+  const depth=route.focal*route.eye/(y-profile.waterSurvey.horizon);
+  const eye=harborParallax(b.lift,depth);
+  if(depth-eye[2]<10||eye[1]>(depth-eye[2])*.6)return null;
+  const across=(x-profile.size[0]/2)*depth/route.focal;
+  [p.x,p.y]=harborAirPhoto(route,V.sub([across,0,depth],eye));
+  p.size*=depth/(depth-eye[2]);
+ }
  if(water){
   const bow=harborWaterline(b,p,b.bow),stern=harborWaterline(b,p,b.stern),front=[],aft=[];
   portWaterWave(...bow,time,water.survey,water.pw*.5,water.phase,front);
@@ -459,8 +468,10 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
 function paintHarborVessel(scene,time,g){
  const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
+ if(scene.water&&scene.pierViews)for(const pier of scene.pierViews)paintPierWater(ink,pier,scene.water,time);
  if(scene.surfaceFlight)paintHarborAircraftOnWater(scene,time,ink);
- const launch=scene.launch?warehouseLaunchFrame(scene.launch,warehouseLaunchPose(time,scene.water)):null;
+ const pose=scene.launch&&warehouseLaunchPose(time,scene.water);
+ const launch=pose&&warehouseLaunchFrame(scene.launch,pose);
  if(launch)paintWarehouseWater(ink,launch,scene.water,time);
  const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
  if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
@@ -481,7 +492,19 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
- if(launch){g.save();g.scale(sx,sy);drawWarehouseLaunch(g,launch);g.restore()}
+ if(scene.pierViews?.length||launch){
+  g.save();g.scale(sx,sy);
+  // On the outbound leg the cabin passes behind the open lattice.
+  // The launch clears the entire pier before crossing its depth plane.
+  const depth=launch?pose.stern[2]+5.55*pose.axes[2][2]:-Infinity;
+  let painted=false;
+  for(const pier of scene.pierViews||[]){
+   if(!painted&&depth>pier.range){drawWarehouseLaunch(g,launch);painted=true}
+   drawHarborPier(g,pier,false,time);
+  }
+  if(launch&&!painted)drawWarehouseLaunch(g,launch);
+  g.restore();
+ }
  if(gauge){
   g.save();g.scale(sx,sy);paintCopperfieldGauge(g,gauge);g.restore();
  }

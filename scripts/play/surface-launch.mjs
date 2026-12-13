@@ -18,6 +18,27 @@ export default async function surfaceLaunch(play){
    play.note(JSON.stringify(sample));
    assert.equal(sample[1],'cockpit');
    assert.deepEqual(sample.slice(6),[true,false,'0','block']);
+   if(tag==='seat'||tag==='power'||tag==='lift')assert.equal(sample[5],0,'early windshield tag');
+   if(tag==='raster')assert.ok(sample[5]>0&&sample[5]<1,'missing label sweep');
+   if(tag==='seat'||tag==='climb'){
+    const harbor=await read(`(()=>{
+     const a=dockVista.camera.atmosphere,air=a.surfaceFlight,s=air?.returnSignal;
+     return {geometry:a.pierViews.map(p=>p.model.site.kind),eye:a.water.lift.eye,
+      shared:a.boat.lift===a.water.lift,signal:s&&[s.name,s.range,s.rings.length],
+      bounds:s&&harborSignalBounds(s,innerWidth,innerHeight)};
+    })()`);
+    play.note(JSON.stringify(harbor));
+    assert.ok(harbor.shared);
+    if(tag==='seat')assert.deepEqual(harbor.geometry,key==='quay'?['derrick']:['bridge','pavilion','pavilion']);
+    if(tag==='climb'){
+     assert.ok(harbor.eye[1]>40);
+     assert.ok(await read('projectorIgnition()===null'));
+     if(key==='quay'){
+      assert.ok(harbor.signal?.[0]&&harbor.signal[1]>40&&harbor.signal[2]>=3);
+      if(await read('innerWidth>innerHeight'))assert.ok(harbor.bounds);
+     }
+    }
+   }
    await play.shot(key+'-'+tag);
   };
   for(const [time,tag] of [[.08,'seat'],[.75,'power'],[1.34,'lift'],[3.1,'raster'],[5.35,'climb'],[duration-1.84,'cloud']]){

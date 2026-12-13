@@ -59,9 +59,25 @@ function projectorSlip(e){
  if(e?.kind!=='kesselFrame')return;
  return e.forgeSlip||(e.forgeSocket?Number(e.forgeSocket.slice(9))+1:undefined);
 }
-function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
- // Space contacts use orbital coordinates and cannot be resolved from the pad.
- if(flight.sequence?.surfaceAge!=null)return;
+function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
+ // The orbital chart has no positions on the pad. Only project a service
+ // craft that was actually drawn from the departing pilot's viewpoint.
+ if(flight.sequence?.surfaceAge!=null){
+  if(!signal)return;
+  g.save();g.strokeStyle='#a6e6d3';g.globalAlpha=.68;
+  const trace=row=>{
+   g.beginPath();let drawing=false;
+   for(const point of row){
+    const p=optics.contact(point);
+    if(!p){drawing=false;continue}
+    g[drawing?'lineTo':'moveTo'](...p);drawing=true;
+   }
+   g.stroke();
+  };
+  for(const row of signal.rings)trace([...row,row[0]]);
+  for(let i=0;i<8;i+=2)trace(signal.rings.map(row=>row[i]));
+  g.restore();return;
+ }
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const slips=new Map(),patrols=[],focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);

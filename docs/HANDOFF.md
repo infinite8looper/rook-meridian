@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · The crane and ferry stops
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review the launch.** On this Mac, http://127.0.0.1:8942/review/#ignition plays the ten-second Sable recording. /review-starts.html?start=launch opens the disposable Kestrel pilot. Use Launch. The first major winding appears at 0.2 seconds, fine lines at 1.4, names and brackets at 2.4, wire outlines at 3.75. By 5.2 the display is steady. Sable is behind the ship, so the green AFT cue points back. The earlier polygon was the station's own asteroid seen from its interior. Repairs and the concourse look out past the rock. Press V only to look back. Watch942 flew the new build to manual control and back to the same berth in 32 seconds, including the V check.
+
+**Review the two harbors.** /review/#harbors has the two playable starts and comparisons 204 through 209. The local server has signalPier, 48 pilot starts and 452 frames. All four departure and ignition clips came from fresh browser runs on ffb30cc5a447d915. The review, starts, comparison page and Sable video returned HTTP 200. This is the development branch. The public Pages site is separate.
+
+**Checks.** Watch939 desktop, 940 Canvas and 941 portrait each launched from both pads and flew through orbital handoff without page errors or warnings. The Nachtwind passes the fresh Copperfield pilot about 5.4 s after lift. A civilian transponder projects its name and physical distance on the glass, with its actual hull outline behind obstructions. The camera observes past wake parcels, reflections, the wave recorder, a moving derrick and two ferry stops joined by a curved footbridge from the same eye. All 189 focused tests passed. See BROWSER-QA.md and BACKGROUND-MOTION.md. This was a portrait browser check, not a physical phone test.
+
+**Next.** Inspect the remaining illustrated skyline, in particular the flat hotel and the change in material quality between the fallback beacon posts and the WebGL ones. Check the approach from orbit separately. Keep the camera in the seat on departure. For a missing HUD report check projector health, selected berth, hull and actual deployment. Continue work on optional civilian stories and preserving both after-watch histories.
+
 ## December 13 · The last six metres
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

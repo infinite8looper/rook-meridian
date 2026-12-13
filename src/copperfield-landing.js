@@ -131,7 +131,13 @@ function drawSurfaceClimb(v,s,climb){
   projectedText(ink,cloud>.24?state:state+'   '+Math.round(altitude)+' m',0,-22);
   ink.strokeStyle='#c1f4ef';ink.lineWidth=1.5;ink.beginPath();
   ink.moveTo(-26,0);ink.lineTo(-9,0);ink.lineTo(0,-7);ink.lineTo(9,0);ink.lineTo(26,0);ink.stroke();
-  ink.restore();exposeWindshield(w,h,frame,labels);
+  ink.restore();
+  const signal=v.camera.atmosphere?.surfaceFlight?.returnSignal;
+  if(frame&&signal&&cloud<.5){
+   frame.harborSignal=signal;
+   paintHarborSignal(ink,frame,signal,w,h);
+  }
+  exposeWindshield(w,h,frame,labels);
  }
  paintPilot(w,h,frame);
 }

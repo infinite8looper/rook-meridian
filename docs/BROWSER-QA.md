@@ -71,7 +71,11 @@ For a waypoint, point `AMBER_PILOT` at `veil-approach.json` and use [waypoint-gl
 
 Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.
 
-Watch the short lights along the lip and the revolving lens out on the breakwater. During lift, the nearer lamps should drop faster than the beacon. The open trusses belong to Copperfield and the tapered pylons to Ember Rest. Portrait crops out the outer posts. The distant harbor still uses a moving panorama, so inspect the shoreline, boats and cloud transition separately. The same cockpit should stay visible throughout.
+Watch the short lights along the lip and the revolving lens out on the breakwater. During lift, the nearer lamps should drop faster than the beacon. The open trusses belong to Copperfield and the tapered pylons to Ember Rest. Portrait crops out the outer posts. The same cockpit should stay visible throughout.
+
+At Copperfield, look to the right of the warehouse boat for the lattice crane. At Ember Rest, look below the hotel entrance for two ferry shelters and their low footbridge. The outer buildings still use the painted skyline. Compare the first two seconds against that skyline. As the pilot rises, each vessel, its wake and its reflection should move together. Check that the water stops at the foot of the far quay.
+
+On the fresh Copperfield pilot, watch for the Nachtwind crossing the climb path at about 5.4 seconds. Its civilian transponder should show the ship name, range and brackets enclosing the bow. The distance follows the moving pilot. Check that the grid comes on before the tag, that the tag leaves with the aircraft, and that orbital targets take over beyond the clouds. Other pilots can catch gaps in the service timetable.
 
 At orbital lock the selected shutters should already be open on an uninterrupted ascent. The ship carries its climb speed into the corridor and slows to 35 m/s by the time the pilot takes control. Skip the lift early in a separate pass. The ship should wait if the selected bay has yet to open. The [departure tests](../tests/copperfield-landing.test.mjs) cover both paths, including Continue.
 
