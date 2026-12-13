@@ -3,6 +3,14 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Verdant Reach and the journey home
+
+- [x] Make the two shift slips playable, including a phone call, the walk from the lift, two table choices and separate accounts on the next landing. Check the private and printed inquiry paths and preserve a paid offer beside the personal story.
+- [x] Hold local traffic during the attack, restore the original itinerary and keep Slate recognizable after pod recovery. Replay both problem checkpoints from a pilot who delivered the post.
+- [ ] Listen to [the six residents](voice-review.html?scene=verdant-counter). Review the kitchen phone and shift slips on a physical phone. Compare the guest accounts in the log at the next port.
+- [x] Follow the stamped reply through Ashby’s handover and revisit Haro. Compare the saved six ships against the pilot who returned with a plain reply.
+- [x] Mark the pursuers at Juniper, report Ward’s hull during radio calls, and restore both sides of the encounter when the player chooses Retry. See [the homeward escort](BROWSER-QA.md#the-homeward-escort).
+
 ## Sable Anchor review
 
 - [x] Remove the sharp vertical seam in Canvas fog. Reproduce it in the Sable aperture at 1280 × 720, isolate each layer in Repairs and Concourse, then confirm the same full crossing and second ignition with the fix. See [Sable aperture](http://127.0.0.1:8942/review/#port-light). A separate reported polygon remains unconfirmed.

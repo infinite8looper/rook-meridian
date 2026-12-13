@@ -2,9 +2,11 @@
 
 ## Sable Anchor repair and departure review
 
-For the current private build, [compare the aperture](http://127.0.0.1:8942/review/#port-light) or [take the Kestrel out](http://127.0.0.1:8942/post-8cc8/review-starts.html?start=launch). Confirm game 8cc8594a09e6 in the chooser. Click the highlighted pilot, then Launch. Leave the camera alone until free flight. The opening stays ahead and the station falls astern. Check the bearing and aiming sight as the names resolve. Look back with V, release V, press F3 to dock and repeat.
+On the review Mac, [compare the eight live frames](http://127.0.0.1:8942/review/#departure) or [take the Kestrel out](http://127.0.0.1:8942/reach-6c8a/review-starts.html?start=launch). Confirm game 6c8a841e10bd in the chooser. Click the highlighted pilot, then Launch. Leave the camera alone until free flight. The opening stays ahead and the station falls astern. Check the bearing and aiming sight as the names resolve. Look back with V, release V, press F3 to dock and repeat. The [continuous turn](http://127.0.0.1:8942/review/#port-light) is from the earlier 8cc8594a09e6 build.
 
-Open [Repairs](http://127.0.0.1:8942/post-8cc8/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
+Watch1371 and Watch1372 ran `scripts/play/sable-launch.mjs` with the same pilot. The final canopy had 1,124 visible bearing pixels on desktop and 892 at 390 × 844. Both showed 134 pixels in the sight. The early frames showed neither. Use these as diagnostics. The scenario checks lower limits to allow for GPU and timing differences.
+
+Open [Repairs](http://127.0.0.1:8942/reach-6c8a/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
 
 ```sh
 AMBER_PILOT=dist/review/dec12-watch463/sable.json APRON_LAYERS=1 SHADOW_PAIR=1 node scripts/play-driver.mjs --scenario scripts/play/sable-repairs.mjs --canvas --width 1280 --height 720 --output dist/review/check-aperture
@@ -63,6 +65,35 @@ AMBER_PILOT=dist/review/dec12-weather5/checkpoints/last.json POST_LANES=1 node s
 ```
 
 Check Haro’s response to the drawing, Bess’s answer, the actual audio clock and the credit balance. Reload the reply from Foundry, launch, select Foundry in Nav and scan within 700 m. A scan farther out should leave the paper blank. Select Hearth in Nav and take the lanes home. Reopen the pilot log after delivery and compare the ink with the first scan. Opening the Nav panel and then changing the target must invalidate the earlier dock button.
+
+For a touch replay set `POST_TOUCH=1 POST_LANES=1`, use the reply saved at Foundry as the pilot and pass `--width 390 --height 844`. Watch1366 took 136 seconds to stamp and return via the lanes. The driver taps Nav and Scan. Check that accepting work hides the postal controls and the unfinished leg becomes selectable again afterward.
+
+## Two places
+
+The [local counter review](http://127.0.0.1:8942/review/#two-places) offers the first conversation, both slips and two independent return visits. Start with a docked pilot at Verdant Reach after the tug inquiry, with no active assignment or supper booking. Use separate output directories for each run.
+
+```sh
+AMBER_PILOT=dist/review/dec12-nell9/checkpoints/berth-paid.json node scripts/play-driver.mjs --scenario scripts/play/verdant-counter.mjs --output dist/review/check-quiet
+AMBER_PILOT=dist/review/dec12-nell6/checkpoints/berth-paid.json SUPPER_TABLE=music SUPPER_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/verdant-counter.mjs --width 390 --height 844 --output dist/review/check-band
+```
+
+Try both wrong times before booking. Make sure the whole slip and three choices fit after Back to Kit. Check the kitchen phone offers no paid work. Change tabs and reload to check that supper has yet to happen. Launch and dock again. Listen to all three accounts and compare the log. Watch1367 and Watch1368 made those flights, then Watch1370 checked the four linked pilots and the actual recorded voice clock. Kit can greet Rook and mention Nell’s clock before discussing the table. Allow time for the whole queue.
+
+## The homeward escort
+
+The [private Juniper review](http://127.0.0.1:8942/review/#ward) includes five starts on game f39cbbec440f. In [Cover Ward](http://127.0.0.1:8942/ward-f39c/review-starts.html?start=ward-junction) press N to select his pursuer if you have another target. The first shot marks Retrieval Two, then Four. The two remaining contacts are after the prisoner. Check that a second attempt comes back to the same fight. Watch1378 checked all five links and both recordings of Haro’s answer.
+
+Run the campaign driver on the stamped delivery (`complete.json` from the postcard run) with `--chapters 2 --ashby-question windows --checkpoint-every-step`. Keep the pilot’s own equipment. The local run took 25 minutes and 45 seconds including the complete handover. Use a separate output for each replay.
+
+* Start again at `chapter-02-defend.json` and pass `--until-reach-clear` to fly through the damage report. Check the ledger for friendly fire and the update to the next assignment. The earlier run lost Rook during this report.
+* Start at `chapter-02-step-05.json` to check Slate’s reaction to crossfire with the pod aboard. At step 6 follow Ward to the junction. The HUD should give his hull percentage and the name of his pursuer even while the console carries a warning. Watch the amber reading turn red at 35%. Let the pilot choose a different target and check that the marker remains on Ward’s pursuer.
+* Start `scripts/play/postcard.mjs` with `POST_LANES=1` on the pilot docked after the handover. The driver plots an ordinary departure from the local map. Watch1375 took 128 seconds to reach Haro from the battleship. Watch1376 flew from Hearth with a plain card in the same time. Both played Haro’s reply without changing credits or the ships on the drawing.
+
+For the failure path, let the test fly with Ward from the Meridian side of the gate, join the lane and withhold cover at the exit. It exports an unmodified pilot at first contact as `junction.json`. Supply that file as the next input to go directly to the fight.
+
+```sh
+AMBER_PILOT=dist/review/dec12-ink1/checkpoints/chapter-02-step-06.json node scripts/play-driver.mjs --scenario scripts/play/juniper-escort.mjs --width 390 --height 844 --max-seconds 315 --output dist/review/check-junction
+```
 
 ## Follow the mailboat
 

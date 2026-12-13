@@ -1,5 +1,11 @@
 # Voice production
 
+## Two places at Verdant Reach
+
+[Listen to the 55 installed lines](voice-review.html?scene=verdant-counter). Compare Kit before and after the inquiry, then listen to the two guests describe each table. Check Eben’s “brake handle”, the count in “a dozen”, “pudding” and the pronunciation of Hearth by ear. Machine transcripts varied between takes. Browser playback checks establish timing only.
+
+The six original synthetic voices have [reference recordings and prompts](voice-auditions/verdant-counter). For a pickup use `scripts/record-qwen.py --scene verdant-counter --references docs/voice-auditions/verdant-counter` with the speaker and line from the catalog. Recheck the supper dialogue alongside job replies and introductions. A call from the kitchen uses the same voice as an appearance in the room.
+
 ## Night Sort
 
 [Audition the 21 installed lines](voice-review.html?scene=night-sort). Compare Ira calling from orbit, Bess at the sorting window and Haro talking over the tap. Check “pressure trace” in flight and the quiet beat after Haro mentions the stairs. The final four takes selected for a second pass included the coal truck and the lane clearance. Automatic transcription and the in-game playback clock check wording and routing. They leave casting, emotion and the mix for human review.

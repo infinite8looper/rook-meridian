@@ -49,6 +49,22 @@ Use the footage studies below to judge how long a question stays open, where the
 
 Before planning the later expansion, mark which relationships end with a promise outstanding, which information is public and which is private. For example, a future freight clerk may know that six accounts reopened only on the filed route. Neither the public report nor a sealed family copy gives that clerk permission to name Iona. A new pilot without this history needs another way to learn about the yard.
 
+## A working station after the rescue
+
+The call from Verdant Reach gives the pilot six people to get out of a sealed room. The station also needs a life once those people go home. In [Two places](../src/verdant-counter.js), Kit knows which shifts have stopped meeting for supper. Eben operates the lift. Talla works the shuttle. Rook can get their breaks to overlap, then decide how much privacy to give them. Kit’s clock ties the scene to Nell’s inquiry for a returning pilot.
+
+The choice works if a first visitor can reason it out using only the two slips. A wrong guess should explain which worker it would exclude. The quiet room and the band each leave a memory with all three speakers. Listen for the difference between what Kit noticed and what the guests tell Rook when she is out of earshot. Check the log after speaking to just one guest. It should preserve only the account Rook heard. The phone can reach the other shift without granting a second seat or an extra job.
+
+At the next port, keep the ordinary traffic and the personal story connected. The stamp on Bess’s card records real ships in orbit. Rook still has the drawing after handing Ashby over. The next visit to Haro has a line about the little truck his grandson now puts in every picture. Let the pilot find that exchange by talking to him again.
+
+### Replaying the trip with the postcard
+
+Start at the sorting window with a completed archive delivery. Carry the reply home, ask Bess about the drawing and use that pilot for Ashby’s investigation. In the first complete run the station lost track of its own freight crews. Three ships flew into the fight and turned on Rook, costing a life during the damage report. After pod recovery three Slate pilots made the same mistake. Recheck those beats independently on the same saved pilot.
+
+* At Verdant Reach, wait until the call about the freighter beacon. Count all six attackers, including those brought down by Ward. The traffic controller holds local departures until the crew gives clearance. Direct attacks on local ships still have consequences.
+* In Brasswater, save after collecting the pod. On Continue, a shot meant for an outrider that clips Slate still damages the ship. The escort should recognize the crossfire. Preserve separate outcomes for an aimed attack on Slate.
+* At Juniper, the marked ship is one of the two pursuing Ward. Show his remaining hull and let the pilot choose whether to follow that mark. Losing Ward should cost the junction fight. Replaying the junction restores the original supplies and attackers, with Ashby aboard. Check a reload from the loss screen.
+
 ## Breakfast for six · a detour to Solstice
 
 The last delivery on a retired porter’s cart gives Rook a reason to read a wreck in the ice cloud even if someone has already emptied its hold. The night clerk wants to settle a disagreement with her father. No one pays a bounty. A paying contract can run alongside the errand. The hotel’s copy of the bill gives a bearing only. Find the lighter, then use the sensor control within 700 m to recover the guest’s copy. Open **Controls › Nav › Cart slip** on the flight home. The captain wrote an instruction on the back that changes what Rook can ask Ilan. If Rook never turns the slip over, Ilan reads it himself. The return visit to Silver Anchor remembers who mailed it. Rook’s account stays with the wreck model in the notebook.
