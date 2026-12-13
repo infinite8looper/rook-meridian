@@ -136,6 +136,20 @@ test('the normal flight keyboard acknowledges a sensed rear warning while distan
  assert.ok(run("heard&&answer.includes('Close raider astern · 600 m')&&boosted&&!keys.has('Tab')"));
 });
 
+test('a label and a bearing avoid the panel on banked aft glass and recover when it folds',()=>{
+ const run=aftPilot();
+ run(`const im={},w=390,h=844;
+  windshieldMasks.set(im,new Uint16Array(161*91));
+  const frame={im,width:1500,height:860,roll:.023,left:-750,top:-430,aft:true,
+   panels:[{left:8,right:190,top:480,bottom:710}]};
+  const glass=windshieldBox(w,h,frame),arrow=edgeBearing(w,h,-.6,.8,glass,true);
+  const moved=flightCaptionSlot(glass,[],110,490,62,-1);
+  const clear=glass(arrow.x,arrow.y,16,16);
+  frame.panels=[];
+  const free=flightCaptionSlot(glass,[],110,490,62,-1);`);
+ assert.ok(run('moved.y+5<=480&&clear&&free.y===490'));
+});
+
 test('a steady warning reuses HUD bounds and switch state until content, visibility, size or the viewport changes',()=>{
  const run=aftPilot();
  run(`const counts={query:0,read:0,style:0,aria:0},watched=[],scrollHandlers={};

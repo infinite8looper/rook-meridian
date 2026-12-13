@@ -613,6 +613,15 @@ function overlayFlight(){
  const layout=frame&&projectorLayout(w,h,frame);
  if(layout)frame.ink=layout;
  if(labelProgress>0){
+  // Rear instruments float over the glass. Share the lamp measurements
+  // and map their screen-space bounds onto the projector's smaller raster.
+  if(frame?.aft){
+   const scale=layout?.scale??1;
+   (layout?.frame??frame).panels=aftWarningObstacles(w,h).map(b=>({
+    left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
+    top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
+   }));
+  }
   if(layout){
    pen.save();pen.scale(1/layout.scale,1/layout.scale);
    drawFlightSymbology(layout.w,layout.h,layout.frame,true,labelProgress);

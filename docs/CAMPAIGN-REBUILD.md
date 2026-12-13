@@ -161,6 +161,14 @@ Ren knows what a split sounds like. Uli can explain a bad call at the counter wi
 
 Use the metal for 24 seamless bands now or put twelve apprentices at the bench to learn how to join the scraps. Look inside the test ring in Rook’s notebook. The machined version bears the original die number. The other has silver joints. Return to Orla and Ren on later shifts. If Rook has carried an answer back to Edda, ask Uli about the apprentices and listen for the spoon.
 
+### The night cylinder
+
+Uli Sorn is losing the high notes first. Before they go, he wants to hear both sides of the conversation he and Edda used to tap out in the dark. Finish [Through the floor](#through-the-floor) and [Two more winters](#two-more-winters) in either order. At the Cedar Anchor parts window, ask him about the clockwork. The wedding decision determines where the brass came from. The earlier invitation or joke determines the tune.
+
+Set the first three pins to Edda’s call and the last three to Uli’s answer. Tall pins let the pipes ring. Low pins cut them short. Listen to the original or read the two rhythms in Rook’s notes. Uli tells you which half still needs work. The settings survive a trip away from the bench. When both halves are right, turn the player in the notebook and watch the six hammers work.
+
+Take it to Edda at Sable Anchor. She has an idea for the night class. Keep it in the family and she calls her brother at closing to play it down the line. Share it and the students contribute a third part on spoons and a rail. Either way Uli has something to say about it next time you visit. The duet stays playable. This story leaves the contract slot, hold and pay alone.
+
 ### The third case
 
 The immediate job is a paid recovery. The reason to come back is a missing name on the watch roster. Padra has been covering for Vika since someone read the broken ring on a museum receipt as Vika’s signature. Fen remembers what happened to her wrist. The pilot can take a rubbing of the line inspection seal or put Fen’s signed testimony on file. Check the two impressions on Padra’s carbon, then return to Fen after either choice. Only one path calls the witness in. The version of events at Brass Spire changes Rook’s memory of the inspection slip. A Free Flight pilot has no such memory. Neither order requires playing that chapter first.
