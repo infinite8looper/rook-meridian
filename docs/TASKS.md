@@ -3,6 +3,12 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## The Long Measure
+
+- [x] Make Quill and the escort pilots identifiable in the cockpit. Compare the intact roster and one with a missing pilot. Check the live drive and hull reports, selection, formation and Dock lock on a saved crossing.
+- [x] Restore the missing radio orders on an old ambush save. Fly through the crossed link, follow both crews home and keep the two paid pilots for Krell.
+- [ ] [Try the crossing](http://127.0.0.1:8942/review/#convoy) without keyboard shortcuts on a physical phone. Check readability under fire, discoverability after the call, and whether the reunion reflects the crew that came back.
+
 ## Latchkey and the Wager
 
 - [x] Keep nearby hostile ships visible on the receiver when a call takes over the scope. Verify that TRACK selects the nearest visible hostile without dropping the call. Check a rear bearing with a damaged projector and a touch selection in portrait.
@@ -14,7 +20,7 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Lead from the breakfast bill to Voss at the outer pump. Let the player find the station using the note. Keep both optional jobs discoverable through eligible sponsors without deleting the rotating work.
 - [x] Quote the actual hold shortfall, offer explicit partial sales at the local price and account for recovered freight. Replay the full hold on a phone viewport. Keep sealed locker deliveries independent.
 - [ ] Review [the bill, hold, call and payroll](http://127.0.0.1:8942/review/#shift). Can a new player find the next job, anticipate the cost, tell why the signatures matter and choose whether to investigate without reading the walkthrough?
-- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
+- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
 
 ## Beckford to Greyhaven
 

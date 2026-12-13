@@ -95,7 +95,8 @@ function consoleMarkup(page,command=''){
   const filters=receiverBands().map(name=>button(name,'liveband:'+name)).join('');
   const inspection=inspectionReceiver(),watch=inspection?'<output class="watch-readout"></output>':'';
   let tools;
-  if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
+  if(flight.sensorBand==='Convoy')tools=button('Form up','flightcmd:convoywing');
+  else if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
   else tools=(inspection?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation');
   controls='<section class="console-returns"><nav aria-label="Sensor filters">'+filters+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+
    watch+'<div class="return-tools">'+tools+button('Schematic','console:Target')+'</div></section>';
@@ -126,6 +127,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&p.mission?.trial)controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Nav'&&lifeboatReceiver())controls+=button('Locate lifeboat','flightcmd:lifeboat','receiver-open');
+ if((page==='Nav'||page==='Ship')&&longMeasureWatch())controls=button('Convoy roster','flightcmd:convoy','receiver-open')+controls;
  const relay=page==='Ship'&&departureRelay();
  if(relay)controls=button(relay+' camera','flightcmd:launchFeed','receiver-open')+controls;
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
@@ -143,6 +145,16 @@ function consoleBerth(){
 }
 function consoleCommand(code){
  if(mode!=='flight')return;
+ if(code==='convoy'){
+  if(longMeasureWatch()){flight.sensorBand='Convoy';setConsolePage('Returns')}
+  return;
+ }
+ if(code==='convoywing'){
+  if(flight.consolePage==='Returns'&&flight.sensorBand==='Convoy'&&longMeasureFormation(target())){
+   setConsolePage('close');pilotCommand('wing');
+  }
+  return;
+ }
  if(code.startsWith('berth/')){
   const e=consoleBerth();
   if(!e||flight.consolePage!=='Nav'||code!=='berth/'+e.id)return;
@@ -202,7 +214,9 @@ function updateFlightConsole(){
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
+ if(flight.sensorBand==='Convoy'&&!longMeasureWatch())flight.sensorBand='Important';
  let signature=page||(flight.pickingContact?'pickcontact':'');
+ if(page==='Nav'||page==='Ship'||page==='Returns')signature+='/'+longMeasureWatch();
  const command=!page&&host.parentElement?.classList.contains('deck-center')?centerSensorCommand():'';
  if(command)signature+='/'+command;
  if(page==='Ship')signature+='/'+foldedFlightPanels()+'/'+departureRelay();
@@ -214,7 +228,7 @@ function updateFlightConsole(){
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
  if(page==='Nav'&&larchReaderAvailable())signature+='/larch';
  if(page==='Nav'&&lifeboatReceiver())signature+='/lifeboat';
- if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
+ if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot')+'/'+(flight.sensorBand==='Convoy');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
  if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');

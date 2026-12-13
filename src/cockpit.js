@@ -109,9 +109,9 @@ function reliefTelemetry(){
   const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
   return 'Bellwether '+hull+'% · '+status;
  }
- if(watch?.leg==='convoy'&&step()?.bellFlight==='convoy'){
-  const transport=bellShip('quill');if(!transport)return '';
-  const hull=Math.ceil(100*transport.health/transport.maxHealth);
+ if(longMeasureWatch()){
+  const transport=bellShip('quill');if(!transport||transport.docked)return '';
+  const hull=longMeasureHull(transport);
   const escorts=3-(m.lostWatch?.length||0);
   const status=flight.gateQueued?'Jump queued':transport.driveOut?'Drive offline':escorts+'/3 escorts';
   return 'Long Measure '+hull+'% · '+status;
@@ -639,6 +639,10 @@ function installDeck(){
  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
  deck.threat=center.querySelector('.deck-threat');
  fitCockpitSwitch(deck.threat);
+ deck.convoy=document.createElement('button');
+ deck.convoy.type='button';deck.convoy.className='deck-convoy';deck.convoy.hidden=true;
+ deck.convoy.dataset.action='flightcmd:convoy';deck.convoy.title='Open convoy roster';
+ fitCockpitSwitch(deck.convoy);deck.receiverRoll.appendChild(deck.convoy);
  deck.receiver=ui.querySelector('#rell-link');
  const clock=stage.querySelector('.courier-clock');
  if(clock){
@@ -756,8 +760,11 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
- if(wing!==deck.lastWing){
-  if(wing)deck.receiverRoll.dataset.wing=wing;
+ const convoy=!!wing&&longMeasureWatch();
+ if(wing!==deck.lastWing||deck.convoy.hidden===convoy){
+  deck.convoy.hidden=!convoy;
+  if(convoy)deck.convoy.textContent=wing+' ›';
+  if(wing&&!convoy)deck.receiverRoll.dataset.wing=wing;
   else delete deck.receiverRoll.dataset.wing;
   deck.lastWing=wing;
  }

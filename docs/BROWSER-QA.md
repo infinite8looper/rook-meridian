@@ -1,5 +1,13 @@
 # Local browser verification
 
+## The Long Measure
+
+[Five starts on the review Mac](http://127.0.0.1:8942/review/#convoy) use script `e6fcab893f427986`. Select the highlighted save. During the [ambush](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=ambush), press **Long Measure** under the call. When the call ends, use **Controls → Nav → Convoy roster**. Selecting a ship should leave the helm and mission marker alone. Try **Form up**, then **Break away**. R follows the nearest hostile ship after the disruptor falls. N returns to the objective.
+
+Compare [the outer route](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=outer) with [the survey](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=survey). In these particular flights Quill came through at 41% and 100% hull. Dinah is missing from the first and at 32% in the second. Losses depend on the fight. A separate survey flight lost Dinah too. Both arrivals paid 7,000 credits once and continued through the shop conversation.
+
+Watch1601 cancelled the queued order three ways and reloaded each save, then crossed without issuing another order. Watch1606–09 checked selection, row fit, formation and pending jump lock with desktop clicks and portrait touch input. Watch1610–11 hit the radio button while trying to open the Nav control. Watch1612–13 scoped the selector to the console and verified all five starts at 1440 × 900 and 412 × 886. The screenshots come from those starts. Watch1616–18 checked breaking away on both layouts, keeping the ship selected and leaving a queued order alone. See [replay procedure](CAMPAIGN-REBUILD.md#the-long-measure-and-the-letters).
+
 ## The receiver and the Wager
 
 [Open four starts](http://127.0.0.1:8942/review/#wager) on the review Mac. Choose a highlighted pilot. Build `af090f173eb78130`. [Projector offline](http://127.0.0.1:8942/warning-af09/review-starts.html?start=radio) starts in combat with four nearby hostiles. Clear the selection with Delete and press TRACK during the opening call. Check that the call keeps playing while the standby instrument acquires the fighter. [Reproduce the mouse and touch checks](CAMPAIGN-REBUILD.md#a-call-under-fire-at-latchkey).
@@ -8,7 +16,7 @@
 
 ## A single scene for visual review
 
-[Compare the sleeve with the painting](http://127.0.0.1:8942/review/dec13-door21/?frame=66&area=jacket&split=51#match) and [play the same line](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) on the experimental branch. Press Continue once after Kade. Build `0e4281ad6f64ff31`. [Notes on the fit and outstanding differences](SENET-DOOR-STUDY.md#december-13--wet-canvas-and-the-forward-strap).
+[Compare the sleeve with the painting](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match) and [play the same line](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) on the experimental branch. Press Continue once after Kade. Build `0e4281ad6f64ff31`. [Notes on the fit and outstanding differences](SENET-DOOR-STUDY.md#december-13--wet-canvas-and-the-forward-strap).
 
 ## Sable Anchor and Four birthdays · game e507207f569f
 

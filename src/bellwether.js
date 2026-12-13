@@ -388,6 +388,12 @@ function snapshotBell(){
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
+ // Early ambush autosaves captured the disabled drive just before its
+ // radio orders were queued. Only fill that gap while the ship is present.
+ const convoy=p.mission?.bellFlight;
+ if(convoy?.leg==='convoy'&&convoy.phase==='ambush'&&bellLeg()==='convoy'&&
+    !convoy.pump&&!convoy.heard.includes('siege')&&bellShip('ambush-gun'))
+  queueBellCalls(convoy,'siege','screen');
  if(p.mission?.bellFlight?.windowEntry&&bellLeg()==='convoy'){
   // Earlier pilots kept this flag on the mission instead of the dock order.
   if(p.mission.bellFlight.jumpQueued){
@@ -891,8 +897,8 @@ function updateBell(dt,from){
    }
   }
   if(s.phase==='lamp'&&dist(flight.pos,bellLamp)<420)setBellPhase('approach');
-  if(!p.bellSurvey&&s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){setBellPhase('challenge');bellCall('demand','refuseBoarding')}
-  else if(s.phase==='challenge'&&s.time>=18){setBellPhase('battle');bellCall('openFire','mayday','help')}
+  if(!p.bellSurvey&&s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){bellCall('demand','refuseBoarding');setBellPhase('challenge')}
+  else if(s.phase==='challenge'&&s.time>=18){bellCall('openFire','mayday','help');setBellPhase('battle')}
   else if(s.phase==='battle'&&!bellFoes().length){bellCall('dock');finishBellLeg()}
  }else if(s.leg==='convoy'){
   const q=bellShip('quill');if(!q)return;
@@ -906,7 +912,8 @@ function updateBell(dt,from){
    }
   }else if(s.phase==='run'&&(s.surveyConvoy?segmentGap(from||flight.pos,flight.pos,bellConvoyFix(s))<=1500:
    dist(flight.pos,bellAmbush)<950&&dist(q.pos,bellAmbush)<1250)){
-   s.contact=q.pos.slice();setBellPhase('ambush');bellCall('siege','screen');
+   // setBellPhase writes the checkpoint. The call belongs to that same save.
+   s.contact=q.pos.slice();bellCall('siege','screen');setBellPhase('ambush');
    effect3D('shield',q.pos,27);q.driveOut=true;
   }else if(s.phase==='ambush'){
    if(s.driveReportAt!=null&&s.time>=s.driveReportAt){

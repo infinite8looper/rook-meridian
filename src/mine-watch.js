@@ -13,6 +13,31 @@ const bellEscortRoster=[
  {name:'Ned Carrow',call:'Two',note:'He mends the canvas sleeves on the ore chutes. Rowan’s map case has the same double row of yellow stitches.'},
  {name:'Dinah Holt',call:'Three',note:'She made me say my ship’s name twice for the card. Said her brother at the print shop would set it wrong if she let him guess.'}
 ];
+// A call number stays with a ship, even after the wing splits up to fight.
+// Quill's transport and Pike's pilots are distinct from the local shift.
+function longMeasureWatch(){
+ const leg=p?.mission?.bellFlight?.leg;
+ return (leg==='convoy'||leg==='inbound')&&step()?.bellFlight===leg;
+}
+function longMeasureSlot(e){
+ if(!e?.bellRole||e.bellFoe||e.dead||e.docked||!longMeasureWatch())return -1;
+ if(e.bellRole==='quill')return 0;
+ const i=bellEscortRoster.findIndex((_,slot)=>e.bellRole==='pike'+slot);
+ return i<0||p.mission.lostWatch?.includes(i)?-1:i+1;
+}
+function longMeasureHull(e){return Math.ceil(100*clamp(e.health/e.maxHealth,0,1))}
+function longMeasureReading(e){
+ const hull=longMeasureHull(e);
+ return (e.driveOut?'Drive out · ':e.npcLane?'In lane · ':'')+hull+'% · '+displayDistance(dist(e.pos,flight.pos));
+}
+function longMeasureClass(e){
+ const slot=longMeasureSlot(e);
+ return slot<0?'':slot===0?(e.driveOut?'Transport · drive out':'Convoy transport'):'Escort · '+bellEscortRoster[slot-1].call;
+}
+function longMeasureFormation(e){
+ return longMeasureSlot(e)>=0&&sensorVisible(e)&&!heldDockOrder()&&!transit&&!e.npcLane&&!e.npcPort&&
+  pilotControlState('wing',e,currentManeuver()).available;
+}
 function bellLandingCard(){
  const active=p.mission?.bellFlight;
  const landed=p.quillReturned||bellRoom()==='home';

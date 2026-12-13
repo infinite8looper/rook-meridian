@@ -226,6 +226,45 @@ test('Rook remembers the route and the proof independently after Quill agrees to
  run("p.quillProof='receipt';paper.oreApproach='survey'");
  assert.ok(run("note().includes('lift receipt')&&note().includes('Three broken coils')&&!note().includes('third line')"));
 });
+test('the convoy receiver keeps flight order and live hull readings through losses and reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();const roster=()=>bandContacts('Convoy').map(e=>e.bellRole).join(',');
+  let q=bellShip('quill');q.health=411;q.shield=15;focusId=q.id;`);
+ assert.equal(run('roster()'),'quill,pike0,pike1,pike2');
+ assert.match(run('sensorReadout()'),/Convoy transport.*SHIELD 15.*HULL 44%/);
+ assert.match(run('reliefTelemetry()'),/44% · 3\/3 escorts/);
+ assert.match(run("consoleMarkup('Nav')"),/Convoy roster/);
+ run(`const gone=bellShip('pike1');gone.dead=true;bellLoss(gone,true);
+  save();startPilot('classic');q=bellShip('quill');focusId=q.id;`);
+ assert.equal(run('roster()'),'quill,pike0,pike2');
+ assert.equal(run("contactClass(bellShip('pike2'))"),'Escort · Three');
+ assert.match(run('reliefTelemetry()'),/44% · 2\/3 escorts/);
+ run("q.driveOut=true");
+ assert.match(run('longMeasureReading(q)'),/Drive out · 44%/);
+ assert.match(run('sensorReadout()'),/Transport · drive out/);
+ run("q.docked=true");
+ assert.equal(run('roster()'),'pike0,pike2');
+ assert.equal(run('longMeasureFormation(q)'),false);
+ run('p.mission=null');
+ assert.ok(run("!receiverBands().includes('Convoy')&&!roster()"));
+});
+
+test('during the escort, R can peel off a close interceptor while N retains the distant objective',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();setBellPhase('ambush');
+  const gunboat=bellShip('ambush-gun'),far=bellShip('ambush-2'),near=bellShip('ambush-1');
+  for(const e of bellFoes()){e.cloak=0;e.pos=V.add(flight.pos,[0,0,2200])}
+  near.pos=V.add(flight.pos,[55,0,0]);objectiveId=gunboat.id;findTarget(true);`);
+ assert.ok(run('target()===gunboat'));
+ run('gunboat.dead=true;objectiveId=far.id;findTarget(true)');
+ assert.ok(run('target()===near&&obj()===far'));
+ run('missionTarget()');
+ assert.ok(run('target()===far'));
+});
+
 test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, then reveals the gunboat at the ambush fix',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -242,6 +281,13 @@ test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, the
  assert.ok(run("outside==='run'&&s.phase==='ambush'&&hidden&&bellFoes().filter(sensorVisible).length===4&&dist(bellShip('ambush-gun').pos,V.add(fix,[0,125,0]))<2"));
  run("updateBell(5);for(const e of bellFoes())moveBell(e,.01);const before=q.pos.slice();moveBell(q,1)");
  assert.ok(run("bellFoes().filter(sensorVisible).length===6&&q.driveOut&&Math.abs(dist(q.pos,before)-50)<.01"));
+ // Load the transition's own autosave, without taking another manual save.
+ run("startPilot('classic');s=bellState()");
+ assert.ok(run("s.phase==='ambush'&&s.heard.includes('siege')&&p.mission.bellCalls.slice(-2).join(',')==='siege,screen'"));
+ run(`s.heard=s.heard.filter(k=>!['siege','screen'].includes(k));
+  p.mission.bellCalls=p.mission.bellCalls.slice(0,-2);
+  save();startPilot('classic');save();startPilot('classic');`);
+ assert.equal(run("p.mission.bellCalls.filter(k=>['siege','screen'].includes(k)).join(',')"),'siege,screen');
 });
 
 test('Quill’s ambush keeps the cover wing on the transport and calls the surviving enemy force',()=>{
@@ -428,6 +474,7 @@ test('an early Dock waits through Quill’s reply, survives reload and starts th
   flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
   transitStart(bellHole());`);
  assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
+ assert.ok(run("!longMeasureFormation(bellShip('quill'))"));
  run("startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));
  assert.equal(run("currentManeuver()"),'dock');

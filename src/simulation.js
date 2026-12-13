@@ -1305,6 +1305,10 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  const marked=nearest(contacts.filter(contactObjective));
  const incoming=nearest(contacts.filter(e=>e.torpedoSerial));
  if(incoming&&dist(incoming.pos,flight.pos)<=gun().range&&(!marked||dist(incoming.pos,flight.pos)<dist(marked.pos,flight.pos)))return incoming;
+ // Once the convoy's disruptor is down, the next marked fighter can
+ // be kilometres away. R follows the nearest ship. N keeps the order.
+ if(marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())
+  return nearest(contacts.filter(isFlightVessel))||marked;
  // Both blockade ships stay marked for identification. During the evacuation
  // the escort can actually draw the fighters off Downriver.
  const s=p.mission?.expeditionState;
