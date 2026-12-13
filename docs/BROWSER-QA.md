@@ -1,5 +1,9 @@
 # Local browser verification
 
+## Flying on the backup bearing
+
+Use a damaged projector save from the ice-light checkpoint, before answering the lookout. Run `scripts/play/lantern-lamp.mjs` with `AMBER_PILOT=dist/review/dec13-ink47/checkpoints/ice-light.json`. Check station name, bearing, distance, blinking HOIST LAMP and Flash back on the right glass. In portrait use the center key. Compare Watch1490 with Watch1495–1497 at 1600 × 900, 390 × 844 and 844 × 390. Set `LAMP_TOUCH=1` for the phones. The driver clicks the visible key without scrolling and checks the actual returning crew count. Ink49 replayed the approach through landing. Ink50 repaired the projector and sent the enquiry. Ink51 took the sealed option without an earlier flash.
+
 ## Sable Anchor repair and departure review
 
 **Kestrel hull update, game 6deee77898b9.** [Current departure and Repairs](http://127.0.0.1:8942/review/#departure) · [Cockpit recording](http://127.0.0.1:8942/review/dec13-watch1485/launch.mp4) · [Try the berth](http://127.0.0.1:8942/ward-6dee/review-starts.html?start=launch). Watch1484 checked the rotating hull, deck shadow and service actions. Watch1485 recorded 703 fresh compositor frames over 38.85 seconds, with 481 and 487 camera samples. Watch1486 covered portrait with 481 and 487 samples. At first release there were 1,142 and 893 visible bearing pixels and 134 reticle pixels in each view. Compare the alignment of the two starboard fittings with the local panel using `tests/gun-shoe-seating.test.mjs`. The previous lower footprint reached across the saddle by 0.1178 m. Both corrected seats measure under 0.002 m from their panel in the nine-point check.

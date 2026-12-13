@@ -355,6 +355,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-scroll{flex:1;min-height:0;padding:4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48666a #071315}
 .target-scope{display:block;width:168px;max-width:100%;height:auto}
 .target-scope+.sensor-reading .minilabel{display:none}
+/* On backup power keep the live bearing and both keys above any lengthy scan. */
+#ui.flight:not([data-target-folded=true]) .deck-terminal .target-switch:has(~ #sensortarget>.bearing-repeater){
+ position:relative;height:0;width:max-content;margin-left:auto
+}
+.deck-terminal #sensortarget:has(>.bearing-repeater){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px
+}
+.deck-terminal .bearing-repeater{grid-column:1/-1}
+.deck-terminal .bearing-repeater~.smallBtn{margin:0;padding:4px 6px;font:600 13px/1.1 var(--sans);min-height:26px}
+.deck-terminal .bearing-repeater~.sensor-reading{grid-column:1/-1;order:1;display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline}
+.deck-terminal .bearing-repeater~.sensor-reading :is(b,small){margin:0;line-height:1.15}
+.deck-terminal .bearing-repeater~.sensor-reading b{flex-basis:100%}
 #ui.flight .deck-terminal :is(.hudtop,.obj,.tele,.targetpanel,.gear),#ui.flight .deck-center .comms,#ui.flight .deck-keys .maneuvers{position:static;inset:auto;transform:none;margin:0;width:auto;max-width:none;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;max-height:none;text-align:left}
 #ui.flight .deck-terminal .hudtop{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:2px}
 .deck-stage .hudlocation .minilabel,.deck-stage .tele .shipname{display:none}
