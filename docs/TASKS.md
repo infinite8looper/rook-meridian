@@ -15,6 +15,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Keep the pilot seat and HUD through freight latching. Resample the exposure reading on return, switch the socket lamps with the latch and record the full approach from the browser compositor.
 - [x] Keep San’s measured badge in the notebook with the original clip holes and dose. Check Inspect and Back at both bars and in the log.
 - [x] Keep the target lock visible over a pillar, sill and live console. Check name, range and bracket pixels on desktop and portrait with the [staged Sable framing check](BROWSER-QA.md#sable-anchor-at-ignition).
+- [x] Include raised switch trays in the portrait projector stencil. Count lit pixels on both output layers for all four corners of the selected target.
+- [ ] Profile the Canvas fallback at Sable after release. The four bracket positions passed at 15–20 fps on the review Mac. Keep the same lock and scan checks during performance work.
 - [x] Keep the cockpit and ignition clock through the special Copperfield and Ember Rest climbs. Run `scripts/play/surface-launch.mjs` through the compiled driver. This starts a fresh Free Flight pilot on each expanded pad.
 - [x] Fit Sable and Ivory with inhabited terraces, observation decks, service roofs, independent room lights and baked contact shading. Check all four faces and both fighter bays. Keep the wider station art pass open for visual review.
 - [x] Check the physical lights at three ranges on both harbor departures, including a full climb, shutter timing, exit speed and Continue. See [the two harbor departures](BROWSER-QA.md#two-harbor-departures).
