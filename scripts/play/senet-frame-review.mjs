@@ -99,5 +99,23 @@ export default async function review(play){
  await play.waitFor("clip.readyState>=2&&!clip.seeking&&frame()===181");
  assert.ok(await read("!listeners.hidden&&document.documentElement.scrollWidth<=innerWidth"));
  await play.shot('listeners');
+ await play.clickSelector('#pin');
+ await play.clickSelector('#stance');
+ await play.clickSelector('#listeners [data-at="2.20"]');
+ await play.waitFor("!clip.seeking&&frame()===52&&pinned.n===182");
+ const compare=await read("document.querySelector('#mark').href");
+ assert.ok(compare.endsWith('&pin=182&stance=1&listeners=1#match'));
+ await go(compare);
+ await play.waitFor("!clip.seeking&&frame()===52&&pinned?.n===182&&!motion.hidden");
+ assert.ok(await read(`(()=>{
+  const [then,room,now]=motion.querySelectorAll('canvas');
+  const pixels=c=>c.getContext('2d').getImageData(0,0,420,660).data;
+  const a=pixels(then),b=pixels(now);
+  return then.width===420&&now.height===660&&!room.hidden&&a.some((v,i)=>Math.abs(v-b[i])>60)&&
+   document.documentElement.scrollWidth<=innerWidth;
+ })()`));
+ await play.shot('stance');
+ await play.clickSelector('#pin');
+ assert.ok(await read("motion.hidden&&!document.querySelector('#mark').href.includes('pin=')"));
  await go(home);play.assertNoErrors();
 }

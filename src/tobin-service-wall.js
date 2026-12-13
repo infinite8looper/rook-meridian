@@ -56,6 +56,9 @@ function buildTobinServiceWall({mesh,quad}){
  // Stile on the dry side of the rain glass and the lower kick panel.
  // Glass behind Senet is filled from an unobstructed pane of the same sash.
  const glassUV=(x,y)=>{
+  // Above the survey the frame carries clear glass. Borrow the centre of
+  // the wet pane so a second, upside-down transom never appears above it.
+  if(y<0)return [431+Math.abs((x-383)%82-41),168-y*.85];
   if(x<=475)return [x,y];
   const mirrored=427+Math.abs((x-475)%96-48);
   // Continue the perspective of each mullion as it crosses a mirrored pane.
@@ -65,7 +68,7 @@ function buildTobinServiceWall({mesh,quad}){
  // The painted head hides the last handspan of window. Continue it
  // behind the actor to the right stile so the neck turn cannot reveal
  // an untextured strip of the room.
- patch(samples(383,742,9),samples(-12,971,10),0,(x,y)=>{
+ patch(samples(383,742,9),samples(-146,971,10),0,(x,y)=>{
   const rail=y>588&&y<643||Math.abs(y-(352-x*.04))<11||Math.abs(y-(140-x*.12))<9;
   return -3.83+(x<430||rail?.031:0);
  },glassUV);

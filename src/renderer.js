@@ -608,7 +608,26 @@ class SpaceRenderer{
        float halfCos=max(0.,dot(nn,normalize(view+normalize(delta))));
        // Wet canvas scatters the amber light along ridges of the
        // sleeve. Keep the falloff in world space as the arm bends.
-       bool twill=em< -10.5;
+       bool hide=em< -11.5&&em> -12.5;
+       bool twill=em< -10.5&&em> -11.5;
+       if(em< -12.5&&em> -13.5){
+        // Dark brass picks up the bright workshop strip along the
+        // cylinder and the cold yard at the opposite end of the arc.
+        vec3 ray=reflect(-view,nn);
+        float strip=pow(max(0.,1.-abs(ray.y-.42)),12.);
+        result*=.44+.39*abs(ray.y);
+        result+=strip*vec3(.70,.51,.29)+vec3(.26,.32,.42)*pow(max(ray.y,0.),8.);
+       }
+       if(hide){
+        // Oiled leather is darkest where the lamp grazes its grain.
+        // Catch the worn edges with a narrow, broken reflection.
+        vec3 nap=garment-texture2D(tex,atlas,2.).rgb;
+        float glint=smoothstep(-.024,.055,nap.r);
+        vec3 worn=texture2D(tex,vec2(.52,.52)+.083*fract(loc.xy*13.+loc.z*vec2(4.,9.))).rgb;
+        vec3 grain=worn-texture2D(tex,vec2(.52,.52)+.083*fract(loc.xy*13.+loc.z*vec2(4.,9.)),2.).rgb;
+        result=result*vec3(.74,.64,.58)+nap*.8+grain*.95;
+        result+=vec3(.37,.26,.16)*glint*pow(halfCos,16.);
+       }
        if(em< -9.5&&!twill&&fittedSpeech>.5){
         // Warm backlight on the damp locks and a colder reflection of
         // the doorway. Break up the highlights with the strand texture.
@@ -640,8 +659,13 @@ class SpaceRenderer{
         // Both samples recede with distance. Unmapped beads keep
         // their own material and catch the lamp separately.
         vec3 relief=garment-texture2D(tex,atlas,2.).rgb;
-        if(surfaceUV.x>=0.)result+=relief*.59;
-        result=result*vec3(1.24,1.17,1.09)+garment*vec3(1.08,.83,.63)*wrap*workLamps[i].w;
+        if(surfaceUV.x>=0.)result+=relief*.91;
+        result=result*vec3(1.16,1.01,.89)+garment*vec3(1.08,.83,.63)*wrap*workLamps[i].w;
+        result*=.68+.35*smoothstep(-.35,.48,dot(nn,normalize(delta)));
+        result+=garment*vec3(.34,.23,.15)*max(0.,dot(nn,view));
+        // Diffuse spill from the grey yard keeps thread detail readable
+        // on the shadow side without lifting the untextured metal studs.
+        if(surfaceUV.x>=0.)result+=garment*vec3(.047,.066,.078);
        }
        float gloss=cornea?1.6:twill?.19:em< -9.5?.62:em< -8.5?.21:.19;
        float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;

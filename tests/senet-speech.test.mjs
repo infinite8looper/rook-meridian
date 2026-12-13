@@ -101,13 +101,28 @@ test('the room listens to Senet on three different cues, with planted feet and n
  let clockSample=0,poses;
  AudioDeck.recordedTime=()=>clockSample;
  renderer.mesh=(key,build,pos,scale,axes,material)=>{
-  if(key.startsWith('arrival head '))poses[key.slice(13)]={pos,front:axes[2],jaw:material.jaw};
+  if(key.startsWith('arrival head '))poses[key.slice(13)]={pos,front:axes[2],up:axes[1],jaw:material.jaw};
   if(key.includes('boot'))poses.feet.push(pos);
+  if(key.startsWith('arrival boot senet'))poses.boots.push(pos);
+  if(key.startsWith('arrival thigh senet'))poses.hips.push(pos);
  };
- const sample=t=>{clockSample=t;poses={feet:[]};renderTobinHome(0);return poses};
+ // Advance the camera and the recording together. Holding the scene at
+ // time zero leaves Senet facing the yard, even as the dialogue plays.
+ const sample=t=>{
+  clockSample=t;p.mission.shopVisit.age=t;p.mission.shopVisit.doorCamera=clamp(t/.90,0,1);
+  poses={feet:[],boots:[],hips:[]};renderTobinHome(0);return poses
+ };
  const resting=sample(.4),again=sample(8.12);
  const turn=(name,t)=>dist(sample(t)[name].front,resting[name].front);`);
  assert.ok(run('resting.feet.length>=8&&JSON.stringify(resting.feet)===JSON.stringify(sample(4.8).feet)'));
+ assert.ok(run(`resting.hips.length===2&&resting.boots.every((boot,i)=>{
+  const [x,y,z]=V.sub(resting.hips[i],boot);
+  return Math.hypot(x,z)<.08&&y>.75&&Math.abs(boot[1]-.13*arrivalBuilds.senet.stature)<.001;
+ })`),'Each ankle stays close to vertical under its hip while Senet speaks');
+ assert.ok(run(`dist(sample(3.36).senet.up,sample(3.66).senet.up)>.055&&
+  sample(4.98).senet.front[1]<sample(4.08).senet.front[1]-.065&&
+  dist(sample(6.71).senet.front,sample(7.65).senet.front)>.035`),
+  'Senet responds to individual phrases after the turn while her feet stay planted');
  for(const [name,when,other] of [['rook',7.22,4.95],['kade',3.22,5.1],['tobin',4.9,3.1]]){
   const [turn,quiet,release,jaw]=run(`[turn('${name}',${when}),turn('${name}',${other}),turn('${name}',8.12),sample(${when})['${name}'].jaw]`);
   assert.ok(turn>.09&&turn>quiet+.05&&release<.001,name+' '+[turn,quiet,release]);

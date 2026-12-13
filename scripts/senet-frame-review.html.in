@@ -10,6 +10,11 @@ div{text-align:center;margin:.8rem auto}img,canvas{display:block;width:100%}figu
 nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left;font-size:.9rem;color:#eed19d}
 #pair canvas{min-width:0}
+#motion{max-width:84rem;margin:1rem auto}
+#motion div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#motion canvas{margin:.4rem auto}
+#motion canvas[hidden]{display:none}
+#motion p{max-width:66ch}
 #pair.wipe[hidden],#pair[hidden]{display:none}
 #traces{max-width:var(--detail-width);margin:auto}
 #traces figcaption{margin:.6rem 0}
@@ -44,7 +49,14 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 <button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button>
 <button id="edges" aria-pressed="false" aria-controls="traces">Trace outlines</button>
 <button id="listen" aria-pressed="false" aria-controls="listeners">Show listeners</button>
+<button id="pin" aria-pressed="false" aria-controls="motion">Pin frame</button>
 <output></output> <a id="mark" href="#match">Frame link</a></nav>
+<section id="motion" hidden>
+<div><figure><span></span><canvas></canvas><canvas></canvas></figure>
+<figure><span></span><canvas></canvas><canvas></canvas></figure></div>
+<label><input type="checkbox" id="stance" style="width:auto"> Check Senet’s full stance in the room camera</label>
+<p>Step or play to compare the same area over time. Choose Show listeners to include their reactions. Watch for sliding feet, frozen expressions and changes in light. The painting stays below.</p>
+</section>
 <section id="listeners" hidden>
 <canvas width="670" height="270" aria-label="Rook, Kade and Tobin in the same frame"></canvas>
 <nav aria-label="Dialogue cues">
@@ -91,7 +103,8 @@ const areas={
  shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.'],
  sleeve:['Wet cloth',701,555,142,151,'At frame 67, compare the long diagonal ridges, dark folds and small glints of rain on the same section of sleeve.'],
  cuff:['Rolled cuff',562,739,358,202,'Check how the turned hem sits over the folds and against the arm. Follow it through the turn.'],
- buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.']
+ buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.'],
+ sash:['Rain glass',383,0,263,626,'Watch the rain on the dry side of the doorframe and the space around the curls. Check for repeated panes.']
 };
 const params=new URLSearchParams(location.search);
 let tracing=params.get('trace')==='1';
@@ -107,13 +120,49 @@ for(const b of listeners.querySelectorAll('button'))b.onclick=()=>seek(Math.floo
 let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
 const pair=document.querySelector('#pair'),wipe=document.querySelector('#wipe');
 const mix=document.querySelector('#mix'),slide=document.querySelector('#slide');
+const pin=document.querySelector('#pin'),motion=document.querySelector('#motion');
+const stance=document.querySelector('#stance');
+stance.checked=params.get('stance')==='1';
+stance.onchange=draw;
+let pinned=null;
+function pinFrame(){
+ if(clip.seeking||clip.readyState<2)return;
+ clip.pause();
+ const image=document.createElement('canvas');
+ image.width=clip.videoWidth;image.height=clip.videoHeight;
+ image.getContext('2d').drawImage(clip,0,0);
+ pinned={n:frame()+1,image};
+}
+pin.onclick=()=>{
+ if(pinned)pinned=null;else pinFrame();
+ draw();
+};
+function motionPair(n,x,y,w,h){
+ motion.hidden=!pinned;
+ pin.textContent=pinned?'Unpin frame':'Pin frame';
+ pin.setAttribute('aria-pressed',String(!!pinned));
+ if(!pinned)return;
+ const figures=motion.querySelectorAll('figure');
+ for(const [i,source] of [pinned.image,clip].entries()){
+  const [main,room]=figures[i].querySelectorAll('canvas');
+  figures[i].querySelector('span').textContent=i?'Current · '+n:'Pinned · '+pinned.n;
+  const paint=(c,a,b,width,height)=>{
+   if(c.width!==width||c.height!==height){c.width=width;c.height=height}
+   c.getContext('2d').drawImage(source,a,b,width,height,0,0,width,height);
+  };
+  if(stance.checked)paint(main,1240,942+249,420,660);
+  else paint(main,x,y,w,h);
+  room.hidden=listeners.hidden;
+  if(!room.hidden)paint(room,42,942+292,670,270);
+ }
+}
 const flip=document.querySelector('#flip'),restore=document.querySelector('#restore');
 let lastSplit=50;
 const initial=Number(params.get('split'));
 let split=params.has('split')&&Number.isInteger(initial)&&initial>=0&&initial<=100;
 if(split)slide.value=initial;
 function link(){
- document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+(listeners.hidden?'':'&listeners=1')+'#match';
+ document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+(pinned?'&pin='+pinned.n+(stance.checked?'&stance=1':''):'')+(listeners.hidden?'':'&listeners=1')+'#match';
 }
 function divider(){
  const percent=Number(slide.value);
@@ -240,6 +289,7 @@ function draw(){
  link();
  document.querySelector('#guide').textContent=n<=24?'The camera is still moving into place. Compare alignment from frame 25.':hint;
  if(clip.seeking||clip.readyState<2||!painting.naturalWidth)return;
+ motionPair(n,x,y,w,h);
  // The second camera occupies the lower half of the paired film.
  if(!listeners.hidden)listeners.querySelector('canvas').getContext('2d').drawImage(clip,42,942+292,670,270,0,0,670,270);
  for(const [i,source] of [clip,painting].entries()){
@@ -273,9 +323,15 @@ clip.onplay=()=>{tracing=false;divider();measure();toggle.textContent='Pause';pl
 clip.onpause=()=>{toggle.textContent='Play';draw()};
 clip.onseeked=clip.onloadeddata=painting.onload=draw;
 function start(){
- const n=Number(params.get('frame'));
- if(Number.isInteger(n)&&n>=1&&n<=FRAMES)seek(n-1);
- draw();
+ const n=Number(params.get('frame')),still=Number(params.get('pin'));
+ function current(){
+  if(Number.isInteger(n)&&n>=1&&n<=FRAMES)seek(n-1);
+  draw();
+ }
+ if(Number.isInteger(still)&&still>=1&&still<=FRAMES){
+  clip.addEventListener('seeked',()=>{pinFrame();current()},{once:true});
+  seek(still-1);
+ }else current();
 }
 divider();
 if(clip.readyState)start();else clip.onloadedmetadata=start;

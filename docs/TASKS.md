@@ -4,6 +4,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Matching motion to the reference
 
+- [x] Add frame pinning, a room-camera stance check and shareable two-frame links. Test desktop and phone layouts with a real recorded take. See [the doorway comparison](http://127.0.0.1:8942/review/#stance).
+- [ ] Get Jeremy’s review at frames 25, 43, 67, 121 and 182. Check Senet’s nape, eyelids, hand, posture, strap contact and shirt hem. Compare Rook’s shoulders, the room window and set dressing to the detail of the door. Keep the original painted reference available. Do not propagate the actor treatment to other scenes before visual sign-off.
+- [x] Fly both Cinder searches from the actual missing roster and the Breadline drill from a safe receipt. Verify that each pilot returns individually, including after loading a save. See [the search desk](http://127.0.0.1:8942/review/#roster).
+- [ ] Fly a new patrol that records a loss with the current build and test the exact first bearing in the browser. Inspect obstruction clearance in flight, including the approach, in dense rock fields. Continue the independent interval to rank 16 and Onda’s table.
 - [x] Measure light, contrast and adjacent pixel variation on the same film and painting crops. Repeat in desktop and portrait Chrome. See [the sleeve study](SENET-DOOR-STUDY.md).
 - [x] Earn rank 14 via Neri’s request and patrol work. Fly to [Slate Landing](http://127.0.0.1:8942/review/#slate), read Kade’s answer, compare Onda’s scaffold and roll branches, defer the scaffold offer and return to sign.
 - [x] Fly both promises from Slate Landing to [Quiet Landing](http://127.0.0.1:8942/review/#night-yard). Check both signals, the missing apprentice, the rescue and each signed receipt through Sumi’s visit.

@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Senet and the search desk
+
+[Compare the painting and the performance](http://127.0.0.1:8942/review/#stance) or [fly a search](http://127.0.0.1:8942/review/#roster) on the review Mac. These links use game `4414c0ffd381` and JavaScript `fee17bf0f7cae3c9`. Earlier entries in the private gallery are dated comparison material. They do not establish the quality of the latest build.
+
+Watch1825 opened all six in-memory pilot copies and took new screenshots with the live renderer. Watch1826 and 1827 exercised the two synchronized cameras, pinning, restoring a frame pair, native crop measurements and comparison controls at 1440 × 900 and 390 × 844 in Chrome. The small viewport is an emulation. Check a handset separately. See [the study process](SENET-DOOR-STUDY.md).
+
+Watch1813 recovered a Breadline practice capsule. Watch1814 returned Cinder 1, then Watch1815 loaded that result and returned Cinder 3. These were full cockpit runs on development builds, before the final workshop edits. The suggested crossing worked in each run. The Cinder receipt predates saved last positions. Check a newly recorded loss in dense terrain as a separate flight. See [the search procedure](CAMPAIGN-REBUILD.md#two-empty-seats-at-brass-spire).
+
 ## The last car
 
 [Four playable starts on the review Mac](http://127.0.0.1:8942/review/#lastcar) use game `3b0cf0145cd32ad2`. Choose the highlighted pilot. The first two start at Cobalt Crossing after filing Tobin’s letter. Find **The last car** below Night shift. The other two begin after landing on Greyhaven and reveal the outcomes.
