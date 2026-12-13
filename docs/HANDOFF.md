@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · A reply from the lift desk
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** http://127.0.0.1:8942/review/ uses the ledger build in /private/tmp/rook-dec12-tank-replot-site. For the latest launch feedback see /review/sable-departure.mp4 with sound, /review/forward.mp4 for the return, /review-starts.html?start=launch for Sable, ?start=dark for damaged glass, ?start=helm for Onda’s course. Watch759 verified all 24 disposable starts. In ?start=reply scroll the pilot log down to The Meridian Folio. Yae’s note links back to the original notebook entry. Local frames 299–304 include the roll and Kade’s folded address. Watch755/756/777 checked both histories on desktop and phone. The roll retains 14 or 12 calls and stamps only the confirmed rescue. All 158 targeted tests passed. See BROWSER-QA.md.
+
+**Flight.** Pale751 continued from 749 with the signed slip, photograph and handle account, attended the wake, declined once, read both sides and accepted the address in 172 s. 754 refilled at Brass Spire and flew to Veil-13. Kaoru took Aki’s place, crossed first and rejoined at 109 s. Continue --veil-fleet from dist/review/dec12-pale754/checkpoints/veil-through.json (760), then --eisenmark-ring from eisenmark-inbound. Verify the actual cockpit instructions, crew and timing before progressing. Keep this earned history separate from 289.
+
 ## December 12 · The lights on the breakwater
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

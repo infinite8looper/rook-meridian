@@ -69,6 +69,10 @@ Use an earned chapter nine `arch-signed.json` from Onda’s table with the copie
 
 On launch the grid must start before any names. Check the amber **ONDA 091°** against the moving compass. The fixed heading comes from the two recorded chart positions. The target arrow points at the actual passage from the ship’s current position. Its name and range should stay together on the nearest clear pane even when a freighter passes the post. F3 turns the ship. The course mark should slide toward the centre without losing the target. Also launch an unserviced copy by hand. A failed projector leaves the glass dark, with the warning on the instrument panel. Reopen the original export before testing service again.
 
+## Yae’s reply at Brass Spire
+
+Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
+
 ## Interrupted lane in Red Mesa
 
 On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.

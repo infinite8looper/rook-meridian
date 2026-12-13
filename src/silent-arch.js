@@ -168,20 +168,27 @@ function silverRescueWire(){
  const waiting=aki?'Aki’s set is still quiet. I’ve given her family the key to the radio room.':
   rows.length>1?'The next launch is still out. Leave the other lines open.':'You can close the book for this watch.';
  entry.silverWire=[report,waiting].filter(Boolean).join(' ');
+ if(found)entry.silverReturned=found[0];
  log('Silver Spire · Yae Morita to the lift desk · '+entry.silverWire);
  return entry.silverWire;
 }
 function silverRollCard(entry){
  const roll=silverRollRows(entry);
  if(!roll.length)return '';
- const back=roll.length>=5;
- const lines=group=>group.map(([name,call])=>'<li>'+esc(name)+' <small>'+esc(call)+'</small></li>').join('');
- return '<details class="silver-roll"><summary>'+(back&&entry.ondaChart?'Turn over Onda’s chart':'Silver Spire · Unanswered calls')+' · '+roll.length+'</summary>'+
-  '<article><b>Silver Spire · Lift desk</b><ol>'+lines(roll.slice(0,5))+'</ol>'+
-  (roll.length>5?'<b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol>':'')+
+ const back=roll.length>=5,wire=typeof entry.silverWire==='string'?entry.silverWire:'';
+ // Earlier pilots kept only the written reply. Never use flight order or
+ // a missing transponder to guess who came back.
+ const returned=wire&&roll.find(([name])=>name===entry.silverReturned||
+  !entry.silverReturned&&wire.startsWith('We pulled '+name+' out of a pod under the cage.'))?.[0];
+ const lines=group=>group.map(([name,call])=>'<li>'+esc(name)+
+  (returned===name?'<strong>Rescued</strong>':'')+' <small>'+esc(call)+'</small></li>').join('');
+ const title=back&&entry.ondaChart?'Turn over Onda’s chart':wire?'Silver Spire · Flight roll':'Silver Spire · Unanswered calls';
+ return '<details class="silver-roll"><summary>'+title+' · '+(roll.length===1?'1 signal lost':roll.length+' signals lost')+(returned?' · 1 rescued':'')+'</summary>'+
+  '<article><div class="roll-pages"><div><b>Silver Spire · Lift desk</b><ol>'+lines(roll.slice(0,5))+'</ol>'+
   '<p>'+(back?'He wrote them down in the order we lost their signals. The pencil went through the paper on the fifth name.':'I copied the calls while the flight was regrouping.')+
-  ' I left room beside each one for the rescue crews to write back.</p>'+
-  (entry.silverWire?'<b>Yae Morita · First launch back</b><p>'+esc(entry.silverWire)+'</p>':'')+'</article></details>';
+  ' I left room beside each one for the rescue crews to write back.</p></div>'+
+  (roll.length>5?'<div><b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol></div>':'')+'</div>'+
+  (wire?'<div class="lift-reply" tabindex="-1"><b>Yae Morita · First launch back</b><p>'+esc(wire)+'</p></div>':'')+'</article></details>';
 }
 function buildSilverFlights(s){
  const run=s.silverFlight;

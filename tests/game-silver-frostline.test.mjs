@@ -1027,6 +1027,20 @@ test('Sumi files a single rescue reply at supper and the lift desk keeps Aki’s
  run("archRoomAction('next');for(let i=0;i<15&&archRoom()==='home';i++)archRoomAction('next');save();startPilot('classic')");
  assert.equal(run("p.chapter===9&&p.reliefLeadLost"),true);
  assert.match(run("silverRollCard(record())"),/Tomoe Abe[\s\S]*Yae Morita[\s\S]*pulled Kaoru Imai/);
+ assert.match(run('folioLog()'),/Read Yae’s lift desk reply/);
+ assert.equal(run('record().silverReturned'),'Kaoru Imai');
+ const card=run('silverRollCard(record())');
+ assert.match(card,/3 signals lost · 1 rescued/);
+ assert.match(card,/Kaoru Imai<strong>Rescued/);
+ assert.doesNotMatch(card,/Aki Noda<strong>/);
+ run('delete record().silverReturned');
+ assert.equal(run('silverRollCard(record())'),card);
+ assert.ok(run('!record().silverReturned&&record().silverRoll.length===3'));
+ run('delete record().silverWire');
+ assert.doesNotMatch(run('silverRollCard(record())'),/rescued|Rescued/);
+ assert.match(run('folioLog()'),/Check the Silver Spire roll/);
+ run('delete p.notebook[ondaBookKey]');
+ assert.doesNotMatch(run('folioLog()'),/silverroll/);
 });
 
 test('Cedar Spire keeps the valve to starboard and the live ship inside the gallery sill',()=>{

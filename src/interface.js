@@ -547,6 +547,16 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
+ if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
+  notebookGroup='station';notebookChoice=ondaBookKey;openPage('notebook');
+  const roll=ui.querySelector('.silver-roll');
+  if(roll){
+   roll.open=true;
+   const note=roll.querySelector('.lift-reply')||roll.querySelector('summary');
+   note.focus({preventScroll:true});note.scrollIntoView({block:'center'});
+  }
+  return;
+ }
  if(page==='recorder'){
   if(a==='commnew'||a==='commold'){recorderOffset+=a==='commnew'?-12:12;recorderPage();return}
   if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
