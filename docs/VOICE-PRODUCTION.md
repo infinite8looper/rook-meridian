@@ -1,5 +1,9 @@
 # Voice production
 
+## A cup for the crossing
+
+[Review the 23 recordings](voice-review.html?scene=willow-scales) for the Willow Reach market, Copper Reach meeting and Hearth ticket. Ista Dorn has a [new synthetic reference](voice-auditions/willow-scales/ista-dorn.json). Compare her younger brother’s account with her own. Check the sound of “Ista”, “never won a thing”, “hospital counted” and “fare” in context. The local transcription pass also rendered two numbers as digits. The final takes include the replacement reading of the ticket under the third weight. Playback clocks and transcription do not establish acting quality or continuity. Listen to these in both play orders before approval.
+
 ## The first turn
 
 [Compare all 29 lines](voice-review.html?scene=fenn-flight). Nell has a [new synthetic reference](voice-auditions/fenn-flight/nell-fenn.json). Merrit uses his [original voice](voice-auditions/supporting-cast/merrit-fenn.json). The early exchanges accompany Station news, the bar and the tug settlement. The rest follow the invitation, the circuit outside the lock and the two homecomings. The cast list groups lines by speaker.

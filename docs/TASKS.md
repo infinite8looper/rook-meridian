@@ -3,6 +3,11 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Sunward · Who came home
+
+- [x] Follow the lighter’s invitation from the pilot log, compare the ward and galley counts with Ista or Milo and inspect the dented cup. Preserve Kade’s appointment across the detour. Keep the relief fare, disclosure at the canteen, gate statement and employment separate on reload and refusal.
+- [ ] Compare the [two market visits](http://127.0.0.1:8942/review/#weigh-house) and [voice performances](voice-review.html?scene=willow-scales). Carry both accounts through the convoy, then check the punched ticket at Hearth on the paid path and the absence of a ticket on the private desk path. Check the cup on physical mobile hardware.
+
 ## Verdant Reach and the journey home
 
 - [x] Reunite Rook with the carrier he stopped at Ashby. Keep the house, the recorded stop, both decisions and the family in the story through a playable test flight and strip. [The first turn](BROWSER-QA.md#the-first-turn)

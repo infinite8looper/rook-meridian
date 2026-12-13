@@ -2,11 +2,11 @@
 
 ## Sable Anchor repair and departure review
 
-On the review Mac, [compare eight live frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/launch-c593/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
+On the review Mac, [watch the continuous launch and compare eight frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/scales-0836/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
 
-Watch1393 and Watch1394 ran `scripts/play/sable-launch.mjs` with `RELAUNCH=1` and the same medium Kestrel on game c5939090053c. Release showed 1,045 visible bearing pixels on desktop and 892 at 390 × 844. Both showed 134 sight pixels, forward motion without a camera reversal, a full latch and a fresh second startup. Watch1395 opened the gallery link and used the actual skip control as labels came on. Check the illusion of depth, lighting and motion by eye.
+Watch1407 and Watch1408 ran the Kestrel twice with `RELAUNCH=1` on game 0836dea4822c. [The silent take](http://127.0.0.1:8942/review/dec13-watch1407/launch.mp4) runs 37.98 seconds from 1,025 composited frames. Use `scripts/play/record-launch.mjs` at 1600 × 900 and `scripts/play/sable-launch.mjs` at 390 × 844. Release showed 1,116 and 887 visible bearing pixels respectively and 134 sight pixels each. Both runs held a forward camera with no transition cover, docked at the clamp and lit a fresh grid on departure. Check that the sight and bearing appear after the major and minor grid and before the wireframes. The port dose should match the center reading at the screen boundary. Watch1409 followed the local link and used Skip launch while labels were resolving. Check depth and motion by eye.
 
-Open [Repairs](http://127.0.0.1:8942/reach-6c8a/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
+Open [Repairs](http://127.0.0.1:8942/scales-0836/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
 
 ```sh
 AMBER_PILOT=dist/review/dec12-watch463/sable.json APRON_LAYERS=1 SHADOW_PAIR=1 node scripts/play-driver.mjs --scenario scripts/play/sable-repairs.mjs --canvas --width 1280 --height 720 --output dist/review/check-aperture
@@ -55,6 +55,10 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## Willow Reach and Copper Reach
+
+[Play either visit](http://127.0.0.1:8942/review/#weigh-house) on this Mac. Watch1410 opened the two market saves, the cup, Kade’s meeting and the in-flight detour on 0836dea4822c. For the whole sequence see [Milo’s clearance](CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house). Watch1402 and Watch1403 flew the detours on c68c93bf08b5, including buttons, chart, docking, notebook rotation, both incorrect counts, fare and the meeting. Times were 182 and 186 seconds. Check the cup’s dent and return stamp from both sides on WebGL and the Canvas fallback. In the portrait run check the unfolded tickets fit side by side. Confirm the second course leads to Copper Reach. The market must not remain selected on the map after docking.
 
 ## The first turn
 
