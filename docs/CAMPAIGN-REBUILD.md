@@ -662,6 +662,14 @@ node scripts/play/campaign-driver.mjs --build /path/to/site --chapters 3 \
 
 For the other receipt use run 30 and `--kade-return freedom`. Omit `--listen-clocks` to fly without the strip. Add `--challenge-patrol` to take the controls during identification. With both switches the pilot finishes the readings first. Use `checkpoints/lead-fighter.json` to replay a partial sample. Inspect the canteen transcript as well as the exit status. The driver checks the opening shot, requested signature and reply when the cruiser rendezvous becomes available.
 
+### The third eyelet
+
+At Copper Reach, Strider remembers a pair of shoes his sister took off a passenger while the medics worked. Rook remembers sitting beside the man. At **Ask about the shoes**, Strider tells him how his daughter used to colour the umbrellas in her aunt’s lost property book. Mark the torn ring on the right shoe, counting three from the toe. Each mistake reveals another detail. The uncoloured sketch leaves the owner one way to prove the shoes are his.
+
+Give the drawing to Strider or take his pencil and keep it. The offer of a berth follows either choice. Leaving the table saves the last mark. Putting down the pencil skips the drawing and preserves the old branch. Keep the passage statement, the disclosure to Kade, relief fare and the crew offer independent.
+
+At Hearth’s arrivals bar, open the ticket stub first if Rook paid the fare and sent the sketch. Listen for the green cord. Send the drawing without paying and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
+
 ### Copper Reach to the relief of Pale Reach
 
 The canteen opens on Rook as Kade calls from the window. Her introduction brings all three into view. The camera looks past Kade as Strider remembers his sister, reverses for Rook’s answer and moves to Kade for her report. The commissioning pin first appears with the offer. Strider stands to leave, then Kade marks the pilots’ route beside his empty chair. Both commissioning choices return on the relief channel and in the casualty-ledger conversation on Hearth. [Reference meeting](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6010s)
@@ -719,6 +727,8 @@ Kade’s payment and the rescued ships persist beyond the report. At Pale Reach,
 For a real-input replay, give the [campaign driver](../scripts/play/campaign-driver.mjs) a fresh output directory and an earned relief checkpoint. Use `--chapters 3-4 --pale-relief wing --watch-copy control` or `--chapters 3-4 --pale-relief ahead --watch-copy yard`. Either pilot can choose either copy. Pass the resulting `serviced.json` to `--chapters 4 --pale-search`. Inspect `infirmary.json` and the remaining independent income requirement. Leave enough time to review the ledger, equipment costs and the next contract before judging the interval. The family exchange is written. Spoken performance and human pacing still need review.
 
 The two serviced pilots still needed a net gain of 7,000 credits. The rescue leaves 2,400 to earn. On a board with a local clock survey, run `--chapters 4 --pale-work` from `infirmary.json`. The replay checks the displayed frequencies, releases the timing recorder, tractors it aboard and asks who signed the conflicting clearances. It never sets the pilot’s rank. At the original trial’s payout of 2,950, the pilot exceeded the threshold by 550 credits. A different board, sale or equipment bill can change what the pilot needs. For the return leg use `--chapters 4 --hearth-ledger` from `rank-seven.json`. Wait for Kade’s call, plot the local course in each system and read the casualty roll through the private flight plan.
+
+For the local clock survey, check the hold before accepting. The survey requires one unit for the sealed recorder. On a disposable replay pilot with no free space, `--pale-work` checks the posting, opens the market and sells one unit from the cargo tab. It refuses buy quotes and steps bulk sales down to one. If the pilot has already left the station with a full hold, use Ship → Cargo to make room or reload at the market. A full hold at the recorder used to leave the automated pilot trying the tractor until timeout.
 
 ### The hospital ferry and the pressure signal
 

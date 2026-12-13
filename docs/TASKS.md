@@ -5,6 +5,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sunward · Who came home
 
+- [x] Give Strider’s sister and daughter a shared history at passenger enquiries. Let the player help identify an unclaimed pair of shoes, decide who gets the drawing and recall the encounter in the later letter.
+- [ ] Review [the canteen](http://127.0.0.1:8942/review/#third-eyelet) and [the eleven performances](voice-review.html?scene=third-eyelet). Fly the paid, unpaid and private paths to Hearth. Check the green cord, umbrella and empty counter against each pilot’s log. Follow an earned pilot through the Chapter Eleven family letter. Test the touch targets on hardware.
+
 - [x] Follow the lighter’s invitation from the pilot log, compare the ward and galley counts with Ista or Milo and inspect the dented cup. Preserve Kade’s appointment across the detour. Keep the relief fare, disclosure at the canteen, gate statement and employment separate on reload and refusal.
 - [ ] Compare the [two market visits](http://127.0.0.1:8942/review/#weigh-house) and [voice performances](voice-review.html?scene=willow-scales). Carry both accounts through the convoy, then check the punched ticket at Hearth on the paid path and the absence of a ticket on the private desk path. Check the cup on physical mobile hardware.
 
