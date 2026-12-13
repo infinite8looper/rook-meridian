@@ -115,6 +115,7 @@ test('the Sable Anchor apron looks out past the rock and launch stays in the pil
  overlay.style.opacity='0';ui.style.opacity='0';overlayFlight=()=>{};updateHUD=()=>{};
  launch();const power=simTime;`);
  assert.ok(run('flight.sequence.mooring&&flight.projectorLaunchAt===power&&flight.view==="cockpit"&&!lookingBack()&&!flight.consoleLean'));
+ assert.equal(run('berthLatchReading(base)'),null);
  for(const t of [.05,.75,1.84,3,4.3,5.3,7.65]){
   run('approachFrame('+t+'-flight.sequence.t)');
   assert.ok(run(`!cinematic&&!overlay.style.opacity&&!ui.style.opacity&&
@@ -126,7 +127,7 @@ test('the Sable Anchor apron looks out past the rock and launch stays in the pil
 test('a returning pilot sees the freight latch from the seat and the radiation warning clears inside the shelter',()=>{
  const run=enter();
  run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');
- const base=port('Padua Base');flight.view='cockpit';place(base,2);
+ const base=port('Padua Base');flight.view='cockpit';place(base,2);flight.throttle=.41;
  const end=flight.sequence.berthRoute.duration;
  function indicator(){
   let light;
@@ -140,6 +141,11 @@ test('a returning pilot sees the freight latch from the seat and the radiation w
   assert.ok(run(`!cinematic&&Number(ui.style.opacity||1)===1&&Number(overlay.style.opacity||1)===1&&
    V.dot(camera.basis[2],flight.direction[2])>.999&&dist(camera.eye,flight.pos)<12`),'latch offset '+offset);
   assert.ok(run('indicator()===Landmarks.freightFace('+(offset>.8)+')'));
+  if(offset>0){
+   assert.ok(run('flight.speed<1e-6&&flight.throttle<1e-6'));
+   assert.ok(run('Math.abs(berthLatchReading(base).closure-cobaltJawClosure(base,2))<1e-6'));
+   assert.equal(run('berthLatchReading(base).caption'),offset>.8?'BERTH SECURE':'LATCHING');
+  }
  }
  assert.ok(run('environment.radiation<.01'));
 });

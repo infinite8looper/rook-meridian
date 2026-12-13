@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The last six metres
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Current review.** On this Mac open http://127.0.0.1:8942/review/#ignition for the 10 s launch, or /review-starts.html?start=launch and click Launch. The current local game is idleLatch, matching the isolated built bundle. There are 48 pilot starts and 440 frames. /review/dec12-after-watch/review.html#compare-199 through compare-203 show the sweep, labels, wireframes, return and portrait views. The recordings are from arcLight. The return improvements are in the new gameplay stills. The public site is separate. See docs/BROWSER-QA.md for reproduction.
+
+**Checks.** Watch931 desktop and Watch932 portrait followed the earned Kestrel through release, a deliberate look back, forward view and an F3 return to the same berth. Both finished without page errors or warnings. The station moves aft on departure. At the freight coupling the sight now hands off to the clamp indicator within six metres. Both the HUD and the physical pressure lamp use the same lock threshold. The controller idles during the hold and on latch. Watch930 caught the previous 41% throttle while stationary. 153 focused navigation and instrument tests passed on idleLatch. No full suite or visual signoff implied.
+
+**Next.** For the player’s launch feedback, inspect any further reports with the port, ship, bay, projector health and whether the build was Pages or the development branch. Review Sable's receiving view and off-duty traffic against the harbor art, and keep improving live ship, stone and built surface detail. Chapter 13 spoilers at compare-197 and compare-198 show the previous and current city. The two after-watch answers were played through to free flight. Keep optional service and civil stories available without disturbing those earned histories.
+
 ## December 13 · Below the four tramways
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -48,6 +48,8 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  await play.waitFor("flight.sequence.t>=flight.sequence.berthRoute.duration*.55",30000);
  await play.shot('inbound');
  await play.waitFor("flight.sequence?.t>=flight.sequence?.berthRoute.duration+.15",30000,40);
+ assert.ok(await read(`flight.throttle<.001&&berthLatchReading(target())?.closure>0`),
+  'dock controller did not idle the drive at the clamp');
  assert.ok(await read(`flight.view==='cockpit'&&getComputedStyle(ui).opacity==='1'&&
   getComputedStyle(overlay).opacity==='1'&&V.dot(renderer.cam.basis[2],flight.direction[2])>.999&&
   dist(renderer.cam.eye,flight.pos)<12&&environment.radiation<.01`),'camera or warning changed at the latch');

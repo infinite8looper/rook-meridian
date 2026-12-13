@@ -660,6 +660,32 @@ function drawBridgeAir(w,h,g,visible,occupied){
  g.restore();
 }
 function lockStroke(radius){return clamp(radius*.33,7,13)}
+// At the last few metres the docking fix passes under the eye. A bearing
+// to that point would flip aft even though the ship is still moving in.
+function berthLatchReading(e){
+ const s=flight.sequence;
+ if(s?.kind!=='dock'||!s.mooring||!s.berthRoute||e!==s.port)return null;
+ const remaining=s.berthRoute.duration-s.t;
+ if(remaining>0&&dist(flight.pos,s.berthRoute.frame.inside)>6)return null;
+ const closure=smoothStep(clamp(-remaining/freightLatchTime,0,1));
+ return {closure,caption:remaining>0?'FINAL ALIGN':freightLatchSecure(closure)?'BERTH SECURE':'LATCHING'};
+}
+function drawBerthLatch(g,w,h,visible,occupied,label,reading){
+ const fits=visible&&((x,y,half)=>visible(x,y+3,half,13));
+ const slot=flightCaptionSlot(fits,occupied,w/2,h*.34,59,-1,false)||
+  flightCaptionSlot(fits,occupied,w/2,h*.34,59,1);
+ if(!slot)return;
+ const {x,y}=slot,color=freightLatchSecure(reading.closure)?'#98ffd4':'#ffda99';
+ slot.clearance=22;
+ label(reading.caption,x,y,color,13);
+ g.save();
+ for(const side of [-1,1])for(let i=0;i<6;i++){
+  const dx=x+side*(44-i*8);
+  g.fillStyle='#03121bea';g.fillRect(dx-4,y+4,8,6);
+  g.fillStyle=i<Math.round(reading.closure*6)?color:'#57757b';g.fillRect(dx-3,y+5,6,4);
+ }
+ g.restore();
+}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
@@ -750,7 +776,15 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
  const fix=pilotSightFix(e);
- if(primary)syncSightRange(e,fix);
+ if(primary){
+  syncSightRange(e,fix);
+  const latch=berthLatchReading(e);
+  if(latch){
+   drawBerthLatch(g,w,h,visible,occupiedLabels,label,latch);
+   printed?.add(e.id);
+   continue;
+  }
+ }
  const pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
  if(!onscreen){
   if(!primary&&!important&&!hostile)continue;

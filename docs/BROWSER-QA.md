@@ -39,6 +39,8 @@ For the README clip run `node scripts/generate-previews.mjs --only sable-departu
 
 Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
 
+Check the leading arc over the forward pane at 0.8 seconds. Labels start at 2.4 seconds, wireframes at 3.75 and the scan finishes at 5.2. The outlined arrow, station name and **AFT** range should clear the sight and the sill. Confirm that speed is positive as the range increases. On the return, look for **FINAL ALIGN** within six metres of the coupling. At rest the throttle should read zero. The two rows of latch lights close inward with the jaws and turn green with the pressure indicator. Check that the station bearing disappears before it can point behind the pilot at zero metres.
+
 For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in a fresh output directory. This runs the same checks and records the real browser compositor, including the DOM, WebGL scene, glass and inner projector. The driver uses compositor timestamps to preserve elapsed time and requires FFmpeg with libx264 on PATH. It writes `launch.mp4` on success and discards temporary frames. Use the current driver beside the build. For example, from the project root with `AMBER_PILOT` exported, run
 
 ```sh

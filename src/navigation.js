@@ -603,6 +603,9 @@ function approachPose(s,q){
  if(s.berthRoute){
   const age=q*s.berthRoute.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);
   Object.assign(f,pose,{yaw:orientation.yaw,pitch:orientation.pitch,roll:orientation.roll,direction:orientation.basis,speed:V.len(pose.vel)});
+  // The docking controller owns the drive until handoff. Clear the
+  // incoming throttle at the hold and when the clamp takes the load.
+  f.throttle=clamp(f.speed/ship().speed,0,1);
   return;
  }
  // Preserve the real approach position; never teleport to an arbitrary animation start.
