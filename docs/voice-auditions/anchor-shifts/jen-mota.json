@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2473680616,
+  "record": {
+    "key": "Jen Mota\nThe dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "line": "The dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "speaker": "Jen Mota",
+    "text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat",
+    "audition_seed": 2473680616
+  }
+}

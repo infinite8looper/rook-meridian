@@ -43,6 +43,26 @@ for(const source of ['San Orel','Bar broker']){
   assert.equal(next("introductionReceipt(runners).source"),source);
  });
 }
+test('only the visible exchange replays after a payment or a resumed strip comparison',()=>{
+ const storage=new Map(),r=room(storage);
+ const monitor=`const voices=[];
+ AudioDeck.playConversation=(name,lines)=>voices.push([name,lines]);
+ const last=()=>voices.at(-1)[1],replay=id=>act('residentreplay:'+id);`;
+ r(monitor+`find('san',true);act('residentaccept:san')`);
+ assert.ok(r("last().includes(coatLines.san.paid)&&last().includes(coatLines.san.request)"));
+ r("coat('inside');const count=voices.length;replay('jen');coat('outside')");
+ assert.ok(r('voices.length===count&&last().length===1&&last()[0]===coatLines.san.inside'));
+ r("begin();sample(vein(),11);stop('cedar');find('jen');coat('check-outside')");
+ assert.ok(r("last().length===1&&last()[0]===coatLines.jen.retry"));
+ const next=room(storage,true);
+ next(monitor+"const before=JSON.stringify(p);replay('jen')");
+ assert.ok(next("before===JSON.stringify(p)&&voices.length===1&&last().includes(coatLines.jen.reader)&&last().at(-1)===coatLines.jen.retry"));
+ next("p.coatBadge.rail=p.coatBadge.cabin;coat('check-inside');coat('check-outside')");
+ assert.ok(next("voices.length===2&&last().length===1&&last()[0]===coatLines.jen.equal"));
+ next("prefs.voice=false;stationPage('bar');replay('jen')");
+ assert.ok(next("voices.length===2&&!ui.innerHTML.includes('residentreplay:')"));
+});
+
 test('the second table cannot resell a public introduction after a refusal and a cold restart',()=>{
  const storage=new Map(),r=room(storage);
  r(`p.rep[runners]=-21.25;find('san');coat('inside');act('residentaccept:san')`);

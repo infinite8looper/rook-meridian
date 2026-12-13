@@ -200,6 +200,15 @@ function quietReveal(id){
  if(e){rememberLocation(e,id===252714?'Purchased coordinates':'Resident report');observeContact(e,id===252714?'Purchased coordinates':'Resident report')}
  else learnPassagePath([p.system,destination]);
 }
+// Rebuild the current exchange from the open seat. Replaying it must never
+// consume an offer, roll a new shift or advance a mission reply.
+function residentDialogue(person,seat){
+ const visit=residentVisit(),room=residentRoom(),offer=quietAvailableOffer(person,seat.offer);
+ const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
+  offer?.kind==='knowledge'?room.fixes?.[offer.id]?.quote:null;
+ return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
+  .filter(line=>line&&VoiceBank.clips[VoiceBank.key(line,person.name)]);
+}
 function quietTalk(resident){
  const person=residentRoom().byId.get(resident.id),visit=residentVisit(),book=(p.residentHistory??={}),people=(book[p.port]??={});
  const memory=(people[person.id]??={talks:0}),met=memory.talks++;
@@ -207,7 +216,7 @@ function quietTalk(resident){
  const introduced=memory.introduced??!!met;
  if(quietCanTalk(person))memory.introduced=true;
  else memory.introduced=introduced;
- let reply=introduced?(person.returning||residentReplies.returning):person.intro,quote;
+ let reply=introduced?(person.returning||residentReplies.returning):person.intro;
  if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
  else if(memory.pendingResult&&person.misn){
   reply=person.missionReplies?.[memory.pendingResult]||residentReplies.mission[memory.pendingResult]||reply;
@@ -218,8 +227,6 @@ function quietTalk(resident){
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
    for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
   }
- }else if(resident.offer?.kind==='knowledge'){
-  quote=residentRoom().fixes?.[resident.offer.id]?.quote;
  }
  // A completed job can occupy the spoken reply while an introduction
  // is still visible under it. Remember exactly what Rook could see.
@@ -227,10 +234,9 @@ function quietTalk(resident){
  if(offer?.kind==='bribe'){
   const offers=memory.introductions??=[];
   if(!offers.includes(offer.faction))offers.push(offer.faction);
-  quote=person.bribeLines?.[offer.faction];
  }
  visit.reply=reply;save();
- AudioDeck.playConversation(person.name,[visit.greeting,reply,quote,...(residentRoom().speech?.(person)||[])]);
+ AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }
 function quietAccept(resident){
  const person=residentRoom().byId.get(resident.id),offer=quietAvailableOffer(person,resident.offer),visit=residentVisit();
@@ -261,7 +267,8 @@ function quietAccept(resident){
   visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
   log(person.name+' · '+(report?report[1]+' base report':(residentRoom().fixes?.[offer.id]?.title||'Hollow Crown passage')+' coordinates')+' · '+num(offer.price)+' cr');
  }
- resident.offer=null;confirm(visit.reply);
+ resident.offer=null;save();
+ AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }
 
 function quietSeatName(seat){
@@ -312,17 +319,26 @@ function quietBarBody(){
  const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{
   const q=residentRoom().byId.get(r.id);return '<button type="button" class="quiet-person" data-action="talkresident:'+r.id+'"><b>'+esc(q.name)+'</b><small>'+esc(q.role+' · '+quietSeatName(r.seat))+'</small></button>';
  }).join('')+'</div></article>';
- const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+'</div></article>':list;
+ const voice=person&&prefs.voice&&residentDialogue(person,seat).length?
+  button('Replay','residentreplay:'+person.id,'smallBtn','Replay dialogue')+button('Stop','residentstop:'+person.id,'smallBtn','Stop dialogue'):'';
+ const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
  if(place.liveBar)return place.liveBar(person,talk,service);
  return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }
 function quietBarAction(action,id){
- if(!['talkresident','residentaccept','residentleave'].includes(action))return false;
+ if(!['talkresident','residentaccept','residentleave','residentreplay','residentstop'].includes(action))return false;
  if(mode!=='station'||lastPortTab!=='bar'||!residentVisit()?.regulars||p.recruitment&&!p.recruitment.patrons)return true;
  const visit=residentVisit();
  if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.bellScene;save()}
  else{
   const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
+  if(action==='residentreplay'||action==='residentstop'){
+   if(visit.selected!==id||!prefs.voice)return true;
+   const person=residentRoom().byId.get(id);
+   if(action==='residentstop')AudioDeck.stopConversation();
+   else AudioDeck.playConversation(person.name,residentDialogue(person,resident));
+   return true;
+  }
   if(action==='talkresident')quietTalk(resident);
   else if(visit.selected===id)quietAccept(resident);
  }

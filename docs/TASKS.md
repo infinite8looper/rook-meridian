@@ -11,7 +11,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Keep the cockpit and ignition clock through the special Copperfield and Ember Rest climbs. Run `scripts/play/surface-launch.mjs` through the compiled driver. This starts a fresh Free Flight pilot on each expanded pad.
 - [ ] Improve the depth of the harbor climbs. Current outside views use a moving harbor panorama, air traffic, procedural cloud layers and a blend into the orbital approach. Check parallax, haze and altitude cues against the finished scene standard. The inhabited station decks still need more variety and contact shadows.
 - [x] Follow San’s passage badge to Jen with the gauge on each side of the shield. Compare the two receipts for a paid introduction at Cedar. The passage sample counts exposed flight seconds only.
-- [ ] Record and audition the remaining local dialogue. Keep the bar stories optional and check both earlier campaign histories before expanding them.
+- [x] Record San, Jen, Padra and Fen. Check replay, interruption, restored conversations and both strip readings in the browser. See [the listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
+- [ ] Listen to the acting, record remaining guest dialogue and check both earlier campaign histories before expanding the optional bar stories.
 
 ## Local mission terminals
 

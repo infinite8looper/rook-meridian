@@ -28494,5 +28494,436 @@
     "text": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
     "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
     "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "03f6834cf9a736a31dd0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 66487116,
+    "speaker": "San Orel",
+    "text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "3a245cc8a2ae04b6aa13.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 975461576,
+    "speaker": "San Orel",
+    "text": "Lovely warm coat. I keep finding other people\u2019s badges in the lining.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "0fce2db2e5f5f9e0f347.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 265170354,
+    "speaker": "San Orel",
+    "text": "The approach to the Aster hole runs through the Courier Veil. Look for the red stretch on your local chart. Get your shield up before you leave.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "5361ac2d43da2f4c560b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1398909997,
+    "speaker": "San Orel",
+    "text": "My relief can clear a name at the lane office. She\u2019ll need your registry.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "3fb06c77b5b0c7da1ee9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1068526711,
+    "speaker": "San Orel",
+    "text": "You\u2019re on the list now. Put your money away.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "d472c4b487c5a077afd4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3564291252,
+    "speaker": "San Orel",
+    "text": "My relief wore this on the Aster run. Her strip came back black. They won\u2019t let her fly again.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "5d83545a5781f78e9a5c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1568887898,
+    "speaker": "San Orel",
+    "text": "Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "d9fb0ef131ea20e26098.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3657109233,
+    "speaker": "San Orel",
+    "text": "She took the early run. I slept till noon.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "c3bd6116ba6bc204dc27.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3283968278,
+    "speaker": "San Orel",
+    "text": "Inside the shield. Keep it away from the door seal, would you?",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "e430209e3cf62124c3da.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3828359326,
+    "speaker": "San Orel",
+    "text": "On the outer rail. Watch the latch on that clip.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "9ad3d733427eee21ff21.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2597574451,
+    "speaker": "Jen Mota",
+    "text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "704cc39ee89203878087.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1884079006,
+    "speaker": "Jen Mota",
+    "text": "Moved it to the back shelf. Now they all point aft.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "83b3603486949e5a771b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2209570868,
+    "speaker": "Jen Mota",
+    "text": "There\u2019s a warm stretch before Sable Anchor in Lens Reach. The people who live there have a cool room waiting when you dock.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "9f7ba30a2171c313bd3a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2675680010,
+    "speaker": "Jen Mota",
+    "text": "I checked your registry. Somebody already put you through.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "2a7719fd7b0b088ee25d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 712448509,
+    "speaker": "Jen Mota",
+    "text": "I can put the ship\u2019s two gauges up beside it. Where was the clip?",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "b26250a9e8194f02b280.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2992787625,
+    "speaker": "Jen Mota",
+    "text": "Try the clip mark in your pilot log.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "613a4f655280e70b8017.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1631211365,
+    "speaker": "Jen Mota",
+    "text": "There. Same scratches from the rail. I sent the comparison to the watch. She\u2019s cleared for the early run.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "35835256a6a727d60085.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 897798742,
+    "speaker": "Jen Mota",
+    "text": "Yours is lighter. That\u2019s the shield doing its job. Hers spent the crossing outside. I sent the comparison to the watch. She\u2019s cleared for the early run.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "cb9d9bf7ba77a2100247.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3416103927,
+    "speaker": "Jen Mota",
+    "text": "I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one. I sent the comparison to the watch. She\u2019s cleared for the early run.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "525bbaf156fb9aebf6ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1381743345,
+    "speaker": "Padra Noell",
+    "text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "a58a95e6f4bffb795b58.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2777322982,
+    "speaker": "Padra Noell",
+    "text": "Much better. They\u2019ve given me a whistle.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "70e976246c832811b129.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1894348324,
+    "speaker": "Padra Noell",
+    "text": "We sound two short blasts when a ship comes in hot. Hear that and you put down your drink and clear a bunk in the cool room.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "b053249bce6d81afa1b7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2958238875,
+    "speaker": "Padra Noell",
+    "text": "I\u2019m keeping a berth clear for you. If they ask, you\u2019re five minutes out.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "4c47ec16bdbbccb6064b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1279781910,
+    "speaker": "Padra Noell",
+    "text": "I got to call your name on the good list today. Once for the hall and once for the crew down in the pipes.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "570deda4553430f75ee2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1460530596,
+    "speaker": "Padra Noell",
+    "text": "Your call came through in pieces. I kept the channel open till I heard you breathe.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "f35309fb36425c9dc36f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4082305531,
+    "speaker": "Padra Noell",
+    "text": "I had to call for a volunteer. You know how quiet a room this size can get?",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "9edafffff8b09835713e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2665152511,
+    "speaker": "Padra Noell",
+    "text": "Three cases went into the museum when the lights were out. See that mark on the third? They say that\u2019s my relief\u2019s signature. Vika\u2019s been off the roster ever since.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "556b9e2977b371455e24.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1433116201,
+    "speaker": "Padra Noell",
+    "text": "Fen was on the lines that night. Ask at the bar next shift if you miss each other.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "aa213ed8bce6321145c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2854305496,
+    "speaker": "Padra Noell",
+    "text": "A line inspection stamp. The two nicks fit exactly. They took Vika\u2019s name off the report.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "68c3c9936fbc906fd11a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1757661590,
+    "speaker": "Padra Noell",
+    "text": "They want Fen in at nine to give evidence. Vika\u2019s on light duty till then.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left.",
+    "spoken_text": "They want Fen, in at nine to give evidence. Veeka\u2019s on light duty till then."
+  },
+  "32f5b1dd350f9936ce40.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 854962653,
+    "speaker": "Fen Osei",
+    "text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "650e7cb12d1a116004b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1695448241,
+    "speaker": "Fen Osei",
+    "text": "Someone put the line through the hot wash.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "a137e8f6ba526a5144e4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2704795894,
+    "speaker": "Fen Osei",
+    "text": "There\u2019s yellow paint on the bottom rung. Every third boot through the freight office at Slate Anchor has a patch missing from the toe.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "bdd5d366ed49c347db90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3184907110,
+    "speaker": "Fen Osei",
+    "text": "The watch captain works the far side. I can walk you round.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "e9f2644063a772ad45df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3924976704,
+    "speaker": "Fen Osei",
+    "text": "Your tag\u2019s still on the line. Take your time. I\u2019ve got the other end.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "7582c576f5a058337ebb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1971504502,
+    "speaker": "Fen Osei",
+    "text": "You can have your tag back. Sorry about the teeth marks. Both hands were full.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "36c90a4558bf1e77aa5d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 919145029,
+    "speaker": "Fen Osei",
+    "text": "I saw the red light. Had to sit down on the reel a minute. You all right?",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "22728c39b6178882f037.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 577932345,
+    "speaker": "Fen Osei",
+    "text": "I put my own tag on the line when yours came off. I leave at six.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "9358e352b932a2dcb6c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2472076114,
+    "speaker": "Fen Osei",
+    "text": "Vika had the guide line looped round her wrist. I cut her loose myself. She couldn\u2019t have signed anything. Put my name down if it helps.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "bba7e17ac09b84e45ef1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3148341626,
+    "speaker": "Fen Osei",
+    "text": "Don\u2019t smudge it.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "3d10d5fe38804e6b3225.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1024513534,
+    "speaker": "Fen Osei",
+    "text": "Leave me a copy. My daughter likes to see my name on things.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "8b07d2b87bc8db8a6823.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2332545720,
+    "speaker": "Fen Osei",
+    "text": "They\u2019re paying me a full shift to go along and read my own name.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "71c8a80b3ad057262c39.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1908975627,
+    "speaker": "Fen Osei",
+    "text": "They kept the old one for the museum.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
   }
 }

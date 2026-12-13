@@ -4,7 +4,7 @@
 // survey counter, the settlement service, and the school's live relay.
 function tankShift(port,people,weights,seatNames,reports,lines){
  return {port,people,weights,seatNames,reports,lines,byId:new Map(people.map(q=>[q.id,q])),
-  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:person=>coatBody(person)+blackoutBody(person)+knockBody(person),speech:knockSpeech,
+  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:person=>coatBody(person)+blackoutBody(person)+knockBody(person),speech:anchorSpeech,
   bounds:[0,10,0,6],seats:{counter:[2,4,1,0],a:[4,2,0,1],b:[7,2,0,1],c:[8,5,-1,0]}};
 }
 const tankRoom=(()=>{
@@ -206,18 +206,41 @@ function museumCarbon(stage){
   (signed?'<path d="M183 68 Q217 30 227 38 L194 44 L172 82 M171 66L203 56 Q184 79 211 59 L211 69 L223 54 Q211 82 237 59 C279 7 239 43 231 71 Q246 83 264 48 L260 63 L276 56 M166 88L289 60" fill="none" stroke="#442940" stroke-width="2.5"/>':
    proof?'<g transform="translate('+(stage==='matched'?293:211)+' 47) rotate(4)" stroke="#a74426" opacity=".8">'+rim+'</g>':'')+'</svg>';
 }
+const blackoutLines={
+ fen:{
+  line:'Vika had the guide line looped round her wrist. I cut her loose myself. She couldn’t have signed anything. Put my name down if it helps.',
+  seal:'Don’t smudge it.',
+  name:'Leave me a copy. My daughter likes to see my name on things.',
+  signed:'They’re paying me a full shift to go along and read my own name.',
+  matched:'They kept the old one for the museum.',
+ },
+ pad:{
+  report:'Three cases went into the museum when the lights were out. See that mark on the third? They say that’s my relief’s signature. Vika’s been off the roster ever since.',
+  line:'Fen was on the lines that night. Ask at the bar next shift if you miss each other.',
+  matched:'A line inspection stamp. The two nicks fit exactly. They took Vika’s name off the report.',
+  signed:'They want Fen in at nine to give evidence. Vika’s on light duty till then.',
+ },
+};
+function anchorSpeech(person){
+ if(!quietCanTalk(person))return [];
+ const lines=knockSpeech(person);
+ if(person.id==='san'||person.id==='jen')coatBody(person,lines);
+ const evidence=residentRoom()===tankRoom&&blackoutLines[person.id]?.[blackoutStage()];
+ if(evidence)lines.push(evidence);
+ return lines;
+}
 function blackoutBody(person){
  if(residentRoom()!==tankRoom||!quietCanTalk(person))return '';
  const stage=blackoutStage();
  const ask=(key,label)=>button(label,'blackout:'+key,'act');
  if(person.id==='fen'){
-  if(stage==='line')return '<h3>The third case</h3><p>“Vika had the guide line looped round her wrist. I cut her loose myself. She couldn’t have signed anything. Put my name down if it helps.”</p>'+
+  if(stage==='line')return '<h3>The third case</h3><p>“'+blackoutLines.fen.line+'”</p>'+
    '<p>Fen turns over the inspection seal. A narrow crescent is missing from the rim, just like the mark on the carbon.</p>'+spireMemory()+'<div class="actions">'+
    ask('seal','Take a rubbing of the seal')+ask('name','Ask Fen to sign')+'</div>';
-  if(stage==='seal')return '<p>Fen folds the rubbing in half. “Don’t smudge it.”</p>';
-  if(stage==='name')return '<p>Fen has signed in block letters, pressing hard enough to dent the counter.</p>';
-  if(stage==='signed')return '<p>There’s a summons under Fen’s mug. “They’re paying me a full shift to go along and read my own name.”</p>';
-  if(stage==='matched')return '<p>Fen shows you a new seal. “They kept the old one for the museum.”</p>';
+  if(stage==='seal')return '<p>Fen folds the rubbing in half. “'+blackoutLines.fen.seal+'”</p>';
+  if(stage==='name')return '<p>Fen has signed in block letters, pressing hard enough to dent the counter. “'+blackoutLines.fen.name+'”</p>';
+  if(stage==='signed')return '<p>There’s a summons under Fen’s mug. “'+blackoutLines.fen.signed+'”</p>';
+  if(stage==='matched')return '<p>Fen shows you a new seal. “'+blackoutLines.fen.matched+'”</p>';
  }
  if(person.id!=='pad')return '';
  if(!stage){
@@ -226,12 +249,12 @@ function blackoutBody(person){
   return seat.originalOrder?ask('ordinary','See the other assignment'):
    '<p>Padra has tucked a museum envelope under the dispatch forms.</p>'+ask('museum','Ask about the museum freight');
  }
- if(stage==='report')return '<h3>The third case</h3><p>Padra holds a carbon up to the lamp. “Three cases went into the museum when the lights were out. See that mark on the third? They say that’s my relief’s signature. Vika’s been off the roster ever since.”</p>'+
+ if(stage==='report')return '<h3>The third case</h3><p>Padra holds a carbon up to the lamp. “'+blackoutLines.pad.report+'”</p>'+
   '<div class="actions">'+ask('line','Look at the mark')+'</div>';
- if(stage==='line')return museumCarbon(stage)+'<p>A ring with a nick in it. “Fen was on the lines that night. Ask at the bar next shift if you miss each other.”</p>';
+ if(stage==='line')return museumCarbon(stage)+'<p>A ring with a nick in it. “'+blackoutLines.pad.line+'”</p>';
  if(stage==='seal'||stage==='name')return museumCarbon(stage)+'<div class="actions">'+(stage==='seal'?ask('match','Lay the rubbing over the carbon'):ask('file','Give Padra the signed statement'))+'</div>';
- if(stage==='matched')return museumCarbon(stage)+'<p>“A line inspection stamp. The two nicks fit exactly. They took Vika’s name off the report.” Padra hangs a second whistle on the hook by the door.</p>';
- if(stage==='signed')return museumCarbon(stage)+'<p>“They want Fen in at nine to give evidence. Vika’s on light duty till then.” A woman with a bandaged wrist calls the next two berths.</p>';
+ if(stage==='matched')return museumCarbon(stage)+'<p>“'+blackoutLines.pad.matched+'” Padra hangs a second whistle on the hook by the door.</p>';
+ if(stage==='signed')return museumCarbon(stage)+'<p>“'+blackoutLines.pad.signed+'” A woman with a bandaged wrist calls the next two berths.</p>';
  return '';
 }
 function museumDesk(){
@@ -268,4 +291,5 @@ function blackoutAction(key){
  if(!step)return;
  memory.blackout=step[3];log('The third case · '+step[4]);
  AudioDeck.stopConversation();save();stationPage('bar');
+ AudioDeck.playConversation(person.name,[blackoutLines[person.id][step[3]]]);
 }

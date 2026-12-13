@@ -1,5 +1,11 @@
 # Voice production
 
+## Sable and Cedar shifts
+
+[The borrowed coat](voice-review.html?scene=borrowed-coat) has 19 recorded lines for San Orel and Jen Mota. [The third case](voice-review.html?scene=third-case) has 24 for Padra Noell and Fen Osei. The four [voice references](voice-auditions/anchor-shifts) are synthetic. Use the room and badge dialogue in the catalog exporter and pass the matching scene and speaker to the offline recorder. The takes include a pronunciation override for Vika in Padra’s summons. Check that Fen and Vika are distinguishable and that Jen’s technical explanation sounds natural. Transcript checks cannot establish acting quality.
+
+Run `AMBER_PILOT=/path/to/survey.json node scripts/play-driver.mjs --scenario scripts/play/anchor-voices.mjs --output /tmp/rook-jen` with the private compiled driver. Repeat with each strip choice, San’s badge.json, Fen’s witness.json and the post-recovery berth before speaking to Padra. The muted check waits for each real playhead, interrupts and replays the conversation and compares money, standing, the shift, pilot log and history before the next action. Keep all saves local.
+
 ## First water
 
 [Listen to the twelve takes](voice-review.html?scene=first-water) for Ora Pell and Tavi Sess. Ora runs freight at Slate Anchor. She is telling a stranger something she would usually keep to herself. Tavi should sound like an instructor making time for a visitor after class. Listen for the change from embarrassment to curiosity when Ora asks about the age limit, the pronunciation of Northwake and the space between Tavi’s story about his oldest pupil and the rental offer. The initial transcript pass recovered the words with homophones including “or” for “ore” and “to” for “two”. Acting and pronunciation need listening review.

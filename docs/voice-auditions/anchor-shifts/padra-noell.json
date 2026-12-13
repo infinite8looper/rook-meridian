@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3771104375,
+  "record": {
+    "key": "Padra Noell\nCould you order for me? Six hours calling out berths and I\u2019ve got about ten words left.",
+    "line": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left.",
+    "speaker": "Padra Noell",
+    "text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case",
+    "audition_seed": 3771104375
+  }
+}

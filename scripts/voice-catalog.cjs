@@ -231,5 +231,17 @@ for(const [speaker,...dialogue] of siblings)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='through-the-floor';
 }
+const anchorCast=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+'\n'+fs.readFileSync('src/borrowed-coat.js','utf8')+`
+ [tankRoom,spindleRoom].flatMap(room=>room.people.filter(person=>['fen','pad','san','jen'].includes(person.id)).map(person=>{
+  const {id,name,intro,returning,rumors,bribeLines,missionReplies}=person;
+  const scene=id==='fen'||id==='pad'?'third-case':'borrowed-coat';
+  const speech=scene==='third-case'?blackoutLines[id]:coatLines[id];
+  return {name,scene,lines:[intro,returning,...rumors.map(([key])=>room.lines[key]),...Object.values(bribeLines||{}),
+   ...Object.values(missionReplies||{}),...Object.values(speech)]};
+ }))`,{anchorBarBody:null});
+for(const {name,scene,lines:dialogue} of anchorCast)for(const line of dialogue){
+ add(line,name);
+ lines.find(record=>record.key===VoiceBank.key(line,name)).scene=scene;
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

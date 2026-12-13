@@ -103,6 +103,19 @@ test('Padra can offer a specific manifest on the reserved site without rerolling
  assert.ok(continued("p.mission.def.steps[0].criticalId===57&&!blackoutStage()&&p.mission.def.barPatron.id==='pad'"));
 });
 
+test('every recorded Anchor story line has a clip and absent or unfriendly people cannot give evidence',()=>{
+ const r=museumPilot();
+ r(`const heard=[];AudioDeck.playConversation=(speaker,lines)=>heard.push(...lines);
+  outcome('success');findSeat('pad');choose('line');leave();findSeat('fen');
+  const witness=tankRoom.byId.get('fen');`);
+ assert.ok(r("heard.includes(blackoutLines.pad.report)&&heard.includes(blackoutLines.pad.line)&&heard.includes(blackoutLines.fen.line)"));
+ r("leave();heard.length=0;act('residentreplay:fen');p.rep[witness.faction]=-35;meet('fen');choose('seal');act('residentreplay:fen')");
+ assert.ok(r("blackoutStage()==='line'&&!heard.includes(blackoutLines.fen.line)&&!text().includes(blackoutLines.fen.line)"));
+ for(const [key,id] of [['coat','san'],['coat','jen'],['blackout','pad'],['blackout','fen']]){
+  assert.ok(r(`Object.values(${key}Lines.${id}).every(line=>VoiceBank.clips[VoiceBank.key(line,(tankRoom.byId.get('${id}')||spindleRoom.byId.get('${id}')).name)])`),id);
+ }
+});
+
 for(const [choice,submit,mark,after] of [['seal','match','rubbing','new seal'],['name','file','statement','summons']]){
  test('The third case keeps the '+mark+' across shifts, other work and Continue',()=>{
   const storage=new Map(),r=museumPilot(storage);

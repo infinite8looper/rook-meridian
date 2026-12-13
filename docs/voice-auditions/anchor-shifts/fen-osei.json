@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3679112920,
+  "record": {
+    "key": "Fen Osei\nHold this end, would you? I\u2019m trying to work out where we lost half a metre.",
+    "line": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre.",
+    "speaker": "Fen Osei",
+    "text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case",
+    "audition_seed": 3679112920
+  }
+}

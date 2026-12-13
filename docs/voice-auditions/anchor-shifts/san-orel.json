@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2091153340,
+  "record": {
+    "key": "San Orel\nThat\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin.",
+    "line": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin.",
+    "speaker": "San Orel",
+    "text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat",
+    "audition_seed": 2091153340
+  }
+}

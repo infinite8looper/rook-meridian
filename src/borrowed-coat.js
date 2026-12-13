@@ -43,31 +43,54 @@ function coatLog(){
   'Take San’s badge to Jen Mota in the bar at Cedar Anchor, Aster. Try another shift if she’s out surveying.';
  return '<article class="card"><h3>The borrowed coat</h3>'+coatStrip(badge)+'<p>'+note+'</p></article>';
 }
-function coatBody(person){
+const coatLines={
+ san:{
+  paid:'You’re on the list now. Put your money away.',
+  relief:'My relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.',
+  request:'Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.',
+  cleared:'She took the early run. I slept till noon.',
+  inside:'Inside the shield. Keep it away from the door seal, would you?',
+  outside:'On the outer rail. Watch the latch on that clip.',
+ },
+ jen:{
+  paid:'I checked your registry. Somebody already put you through.',
+  reader:'I can put the ship’s two gauges up beside it. Where was the clip?',
+  retry:'Try the clip mark in your pilot log.',
+  outside:'There. Same scratches from the rail. I sent the comparison to the watch. She’s cleared for the early run.',
+  inside:'Yours is lighter. That’s the shield doing its job. Hers spent the crossing outside. I sent the comparison to the watch. She’s cleared for the early run.',
+  equal:'I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one. I sent the comparison to the watch. She’s cleared for the early run.',
+ },
+};
+function coatProof(badge){
+ const lines=coatLines.jen;
+ if(badge.side==='outside')return lines.outside;
+ return Number.isFinite(badge.rail)&&Number.isFinite(badge.cabin)&&
+  coatRate(badge,badge.rail)!==coatRate(badge,badge.cabin)?lines.inside:lines.equal;
+}
+// Collect only the words actually quoted on this visit. The ledger and
+// physical action are silent even when the station name changes.
+function coatBody(person,spoken=[]){
  const san=residentRoom()===tankRoom&&person.id==='san',jen=residentRoom()===spindleRoom&&person.id==='jen';
  if(!(san||jen)||!quietCanTalk(person))return '';
  const badge=coatState(),receipt=introductionReceipt(person.faction);
+ const say=line=>{spoken.push(line);return '“'+line+'”'};
+ if(badge?.done)return san?'<p>Two coats hang over the rail. The new one has a badge sewn into the lining. '+say(coatLines.san.cleared)+'</p>':
+  '<p>'+say(coatProof(badge))+'</p>';
+ if(badge&&san)return '<p>'+say(coatLines.san[badge.side])+'</p>'+coatLog();
+ if(badge&&badge.seconds<10)return coatLog();
  const paid=receipt&&factionStanding(person.faction)>=brokerStanding;
- const greeting=paid?(san?'“You’re on the list now. Put your money away.”':'“I checked your registry. Somebody at '+esc(DisplayNames.text(receipt.port))+' already put you through.”'):'';
+ const greeting=paid?(san?say(coatLines.san.paid):
+  'Jen finds the stamp from '+esc(DisplayNames.text(receipt.port))+'. '+say(coatLines.jen.paid)):'';
  const act=(key,label)=>button(label,'coat:'+key,'act');
  if(!badge){
   if(!san||!chartedLens())return greeting?'<p>'+greeting+'</p>':'';
-  return '<h3>The borrowed coat</h3><p>'+greeting+' San shakes a second badge out of the cuff. “My relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.”</p>'+
-   '<p>“Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.”</p>'+
+  return '<h3>The borrowed coat</h3><p>'+greeting+' San shakes a second badge out of the cuff. '+say(coatLines.san.relief)+'</p>'+
+   '<p>'+say(coatLines.san.request)+'</p>'+
    '<div class="actions">'+act('inside','Clip inside the shield')+act('outside','Clip to the outer rail')+'</div>';
  }
- if(badge.done){
-  if(san)return '<p>Two coats hang over the rail. The new one has a badge sewn into the lining. “She took the early run. I slept till noon.”</p>';
-  const distinct=coatRate(badge,badge.rail)!==coatRate(badge,badge.cabin);
-  const proof=badge.side==='outside'?'There. Same scratches from the rail.':
-   distinct?'Yours is lighter. That’s the shield doing its job. Hers spent the crossing outside.':
-   'I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one.';
-  return '<p>“'+proof+' I sent the comparison to the watch. She’s cleared for the early run.”</p>';
- }
- if(!jen||badge.seconds<10)return coatLog();
- return '<h3>The borrowed coat</h3><p>'+greeting+' Jen threads your strip into the reader. “I can put the ship’s two gauges up beside it. Where was the clip?”</p>'+
+ return '<h3>The borrowed coat</h3><p>'+greeting+' Jen threads your strip into the reader. '+say(coatLines.jen.reader)+'</p>'+
   coatComparator(badge)+
-  (badge.missed?'<p>Jen checks the pinholes. “Try the clip mark in your pilot log.”</p>':'')+
+  (badge.missed?'<p>Jen checks the pinholes. '+say(coatLines.jen.retry)+'</p>':'')+
   '<div class="actions">'+act('check-inside','Inner strip')+act('check-outside','Outer strip')+'</div>';
 }
 function coatAction(key){
@@ -83,4 +106,6 @@ function coatAction(key){
   }else badge.missed=true;
  }else return;
  AudioDeck.stopConversation();save();stationPage('bar');
+ const line=id==='san'?coatLines.san[key]:badge.done?coatProof(badge):coatLines.jen.retry;
+ AudioDeck.playConversation(room.byId.get(id).name,[line]);
 }
