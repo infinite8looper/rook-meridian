@@ -7,6 +7,11 @@ export default async function sableLock(play){
  await play.clickSelector('[data-action="launch"]');
  await play.waitFor("mode==='approach'&&flight.sequence?.kind==='launch'");
  await play.waitFor("mode==='flight'&&!flight.sequence",20000);
+ const measure=process.env.SABLE_TIMING==='1';
+ if(measure){
+  await play.wait(350);
+  await play.measureRate(6500,'outbound');
+ }
  for(const [view,x,y] of [['glass',.46,.34],['sill',.53,.59],['panel',.51,.77],['post',.21,.34]]){
   await play.stage((x,y)=>{
    const {eye,basis:[u,v,n]}=renderer.cam,[a,b]=renderer.lens;
@@ -15,6 +20,7 @@ export default async function sableLock(play){
    flight.pos=V.add(V.sub(contactFix(target()),V.mul(ray,2550)),V.sub(flight.pos,eye));
   },x,y);
   await play.wait(1100);
+  if(measure&&view==='post')await play.measureRate(5700,'station at pillar');
   const row=await play.evaluate(`(()=>{
    const e=target(),q=renderer.project(contactFix(e)),w=overlay.clientWidth,h=overlay.clientHeight;
    const scale=projectorScale(w,h);
