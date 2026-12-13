@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · A waypoint below the glass
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Check the waypoint.** http://127.0.0.1:8942/review/ on /private/tmp/rook-dec12-tank-replot-site has the diamond build. Watch769 verified all 26 starts with isolated saves. See ?start=launch under /review-starts.html for the cockpit from ignition, ?start=relief for the scout, ?start=fifty for the inbound lane. In Watch771 the radio hid the selected diamond and the caption fell back to a dim body label. The named waypoint now carries the live glass sight across the sill. Watch772, 787, 778 verified the same waypoint in WebGL desktop, portrait and Canvas respectively, 68/65/24 violet pixels over the radio and no duplicates on the window. Local frames 315–318 are staged pitch checks. 117 targeted tests passed.
+
+**The Vahls.** Pale768 asked Emil to continue and read his note, 770 chose Stop from 768/checkpoints/emil-read.json. Both saved the correct response and finished at tin-kettle.json. Compare frames 022 of 768 and 011 of 770. His words are still typeset. Preserve the silence and the choice if giving the slate real handwriting. 773 continues --tin-kettle from dist/review/dec12-pale768/checkpoints/tin-kettle.json. Check both sides of the gate before --juniper-ring.
+
 ## December 12 · A clear lock on wide screens
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

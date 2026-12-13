@@ -694,6 +694,14 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
  }
  const edgeContacts=[],designatedLabels=[],tracks=[],passingShips=[];
+ function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null){
+  // Leave the marker at its real bearing. Move its whole caption when
+  // either the name or the range falls onto the cockpit structure.
+  occupiedLabels.length=reserved;
+  occupiedLabels.push({x,y,half:rad,clearance:rad+8});
+  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
+   arrowY:y,color,priority:3,detail:displayDistance(d),onPanel:true,health});
+ }
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
  const printed=frame?(frame.glassLabels=new Set()):null;
@@ -753,13 +761,20 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
-  g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();
-  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1,primary||important);
-  if(name){label(e.name,name.x,name.y,color,11);printed?.add(e.id)}
+  g.save();g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();
   if(primary){
-   const range=flightCaptionSlot(visible,occupiedLabels,x,y+20,36,1);
-   if(range)label(displayDistance(d),range.x,range.y,color,11);
+   g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke();
+   if(visible&&!visible(x,y,11,11))frame.sights.push([x,y,11]);
   }
+  g.strokeStyle=color;g.lineWidth=primary?2.2:1.5;g.stroke();g.restore();
+  const reserved=occupiedLabels.length;
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1,primary||important);
+  const range=primary&&flightCaptionSlot(visible,occupiedLabels,x,y+20,36,1);
+  if(primary&&visible&&(!name||!range)){
+   moveLockToGlass(e,x,y,8,color,d,reserved);continue;
+  }
+  if(name){label(e.name,name.x,name.y,color,11);printed?.add(e.id)}
+  if(range)label(displayDistance(d),range.x,range.y,color,11);
   occupiedLabels.push({x,y,half:9,clearance:13});
   continue;
  }
@@ -776,12 +791,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
   const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,36,1);
   if(primary&&visible&&(!name||!range)){
-   // If one half falls onto a post, move the pair to the nearest clear
-   // pane as one callout. The bracket itself stays on the target.
-   occupiedLabels.length=reserved;
-   occupiedLabels.push({x,y,half:rad,clearance:rad+8});
-   edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
-    arrowY:y,color,priority:3,detail:displayDistance(d),onPanel:true,health:hostile?e.health/e.maxHealth:null});
+   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null);
    continue;
   }
   if(name){label(e.name,name.x,name.y,color,12);printed?.add(e.id)}
@@ -916,7 +926,7 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
   let y=contact.y;
   for(;;){
    const occupied=rows.find(row=>Math.abs(row.y-y)<14&&Math.abs(row.x-x)<row.half+half+4);
-   if(!occupied){rows.push({...contact,x,y,half,others:0});break}
+   if(!occupied){rows.push({...contact,arrowX:contact.x,x,y,half,others:0});break}
    if(contact.formation&&occupied.formation===contact.formation||!contact.priority&&occupied.color===contact.color&&!occupied.priority){occupied.others++;break}
    y+=15;
   }
@@ -960,10 +970,10 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,he
   label(text,x,y,row.color,row.detail?12:10);
   if(row.detail){
    let detail=row.detail;
-   if(row.onPanel||Math.abs(row.x-x)>half+60){
+   if(row.onPanel||Math.abs(row.arrowX-x)>half+60){
     // Long labels can shift sideways on small panes. Point from the
     // final caption position to the real lock, including diagonal bearings.
-    const direction=Math.round(4*Math.atan2(row.arrowY-y-11,row.x-x)/Math.PI);
+    const direction=Math.round(4*Math.atan2(row.arrowY-y-11,row.arrowX-x)/Math.PI);
     detail='→↘↓↙←↖↑↗'[(direction+8)%8]+'  '+detail;
     if(g&&Number.isFinite(row.health)){
      g.fillStyle='#663b40';g.fillRect(x-21,y+19,42,3);

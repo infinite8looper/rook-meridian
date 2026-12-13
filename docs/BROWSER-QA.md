@@ -57,6 +57,8 @@ Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This i
 
 Repeat the lock check with `--width 2560 --height 1440`. Check the tag, range, four corners and the sight against the same positions at 1440 × 900. Count the lit corners in the composited projector layer. The window and the metal should each carry their part of the same lock. Verify the click target at the bracket edge as well as at its center.
 
+For a waypoint, point `AMBER_PILOT` at `veil-approach.json` and use [waypoint-glass.mjs](../scripts/play/waypoint-glass.mjs). The pilot pitches up until the same violet diamond falls over the radio. The diamond should stay on the bearing and the label and range should move to the nearest clear pane. The check samples actual pixels on both sides of the cockpit mask. Repeat in portrait and Canvas.
+
 ## Two harbor departures
 
 Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.

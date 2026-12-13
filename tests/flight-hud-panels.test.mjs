@@ -164,6 +164,14 @@ test('a lock over the console keeps its name and bearing together on glass',()=>
  assert.ok(run("rows[3][0].startsWith('←')&&rows[5][0].startsWith('→')"));
 });
 
+test('a displaced lock points back at the true bearing even when its caption is clamped at the screen edge',()=>{
+ const {run}=game();
+ run(`const words=[];
+  drawEdgeContactLabels([{id:7,x:21,y:170,arrowY:186,name:'Passage through the gas',
+   priority:3,onPanel:true,detail:'8.1 km'}],800,s=>words.push(s),()=>true,[],new Set(),600)`);
+ assert.equal(run('words[1]'),'←  8.1 km');
+});
+
 test('an unselected waypoint drops its caption when all four rows are occupied',()=>{
  const {run}=game();
  run('const fullRows=[0,1,2,3].map(i=>({x:400,y:300-15*i,half:80}));');
