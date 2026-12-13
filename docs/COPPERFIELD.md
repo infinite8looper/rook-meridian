@@ -15,6 +15,18 @@ A pilot arriving from Eisenmark can take eight relays to Copperfield. The Rift-1
 | Ember Rest’s resort concourse | `ember-rest-concourse` |
 | Ember Rest with the concourse controls folded away | `ember-rest-quay` |
 
+## Ember Rest skyline
+
+Watch the hotel lantern as you leave the pad. The tower drops below the compass before the two islands disappear. A nearby aircraft takes priority for the cockpit signal. When the narrow crop excludes the hotel, the pilot sees the outer light on the east island.
+
+The docked view uses the original `assets/art/horizon-ember-rest.webp`. During climb the renderer places the live quay, west shore and east island at three depths. At an eye height of 17 metres, the horizon is at row 278 and the waterlines are at 313, 285 and 282 in the 960 × 540 survey. The corresponding depths are about 236 m, 1.18 km and 2.06 km. Use the same projection for the hotel depth mask, aircraft, piers and beacon returns. The islands and tower use clipped artwork. A view over the roof still needs upper surfaces and finer palm edges.
+
+For another port, first measure its horizon, camera and shorelines. Generate an empty backdrop with the same framing, then test the silhouettes and reflections during an unskipped climb. In `scripts/play/surface-launch.mjs` check the initial dark sight, label scan, four illuminated bracket corners, caption, passage through cloud and manual release. Compare the launch at desktop width and 390 × 844. Regenerate the film from the same code with `node scripts/generate-previews.mjs --only ember-rest-surface-launch --output <directory>`.
+
+The built-in imagegen tool used the original painting as the reference for [the empty bay](../assets/art/ember-open-bay.webp). The generated PNG was encoded as WebP at quality 94. The exact prompt was
+
+> Edit this original game background into a clean distant seascape plate for the same 16:9 cinematic shot. Remove the big mushroom-shaped hotel tower, its entire foreground pier, boats and lights. Remove the entire foreground structure and palm seawall on the left. Remove the two distant resort islands too. Reveal the empty ocean and the natural far atmospheric haze behind them. Preserve the actual existing sky, cloud shapes, horizon height (51.5 percent down the image), scale and framing precisely, especially the distinct blue bank on the left, scattered salmon clouds in the center, peach glow and single sun at extreme screen right (95.6 percent across and 45.7 percent down). Preserve the sun reflection at the far right. Continue the slightly choppy tropical teal water and subtle sunset wave highlights realistically over the gaps all the way to the soft hazy horizon. Same rich photographic color, same lens, same eye level. An unbroken sea, no buildings, docks, land, boats, people, signage, text or overlays anywhere. Full bleed, high detail.
+
 ## The original two worlds
 
 The retail Stuttgart system places **Planet Stuttgart** at [20,577, 0, −43,746] with a 3,000 m radius. Its ring is at [20,991, 0, −40,651], facing 7°. **Planet Baden-Baden** is at [33,263, 0, 45,624] with a 2,000 m radius. Its ring is at [31,336, 0, 44,753], facing −115°. Breisgau uses the 2,000 m ice-moon model and Aalen the 1,000 m blue cratered moon. The chart’s main light radiates from its origin with RGB [252, 153, 53], a 120 km range and the dynamic-direction attenuation curve. Ambient RGB is [40, 40, 40]. Both published landing rings are on the day side. [Retail RH03 system](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini)

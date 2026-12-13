@@ -626,6 +626,7 @@ function renderPortVista(){
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
     v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
+    if(kind==='ember-rest')v.camera.atmosphere.bay??=Art.image('art/ember-open-bay.webp');
    }
   }
   const climb=climbing?surfaceClimbCamera(v,flight.sequence):null;
@@ -635,12 +636,14 @@ function renderPortVista(){
    const eye=harborLiftOffset(v.port,climb?.pose);
    const route=harborAirRoutes[v.plan.horizon];
    const lift=climb&&route?{eye,route}:null;
+   atmosphere.skyline=lift&&atmosphere.bay?emberSkyline(lift):null;
    atmosphere.surfaceFlight=air;
    if(air&&climb){
     const offset=harborParallax(lift,air.pos[2]),local=V.sub(air.pos,offset);
     if(local[2]<10||local[1]<-local[2]*.7-15)atmosphere.surfaceFlight=null;
     else{
      air.range=dist(air.pos,[eye[0],eye[1]+route.eye,eye[2]]);
+     if(atmosphere.skyline)air.fromSeat=V.sub(air.pos,eye);
      Object.assign(air,{pos:local,elevation:offset[1]});
     }
    }

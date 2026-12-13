@@ -124,7 +124,8 @@ function drawSurfaceClimb(v,s,climb){
  const frame=pilotPlateFrame(w,h),labels=projectorIgnition()?.labels??1;
  if(labels&&projectorOnline()){
   const ink=windshieldInk(w,h);
-  drawFlightInstruments(w,h,ink);
+  const occupied=[];
+  drawFlightInstruments(w,h,ink,occupied);
   ink.save();ink.translate(w*.5,h*.38);ink.textAlign='center';
   ink.font='600 12px ui-monospace, monospace';ink.fillStyle='#b3ffed';
   const state=cloud>.24?'ORBITAL LOCK':pose.gear>0?'GEAR RETRACTING':'CLIMB';
@@ -132,10 +133,14 @@ function drawSurfaceClimb(v,s,climb){
   ink.strokeStyle='#c1f4ef';ink.lineWidth=1.5;ink.beginPath();
   ink.moveTo(-26,0);ink.lineTo(-9,0);ink.lineTo(0,-7);ink.lineTo(9,0);ink.lineTo(26,0);ink.stroke();
   ink.restore();
-  const signal=v.camera.atmosphere?.surfaceFlight?.returnSignal;
+  const harbor=v.camera.atmosphere;
+  let signal=harbor?.surfaceFlight?.returnSignal;
+  if(harbor?.skyline&&cloud===0&&(!signal||!harborSignalBounds(signal,w,h))){
+   signal=emberLanternSignal(harbor.skyline,renderer.surfacePlateRect);
+  }
   if(frame&&signal&&cloud<.5){
    frame.harborSignal=signal;
-   paintHarborSignal(ink,frame,signal,w,h);
+   paintHarborSignal(ink,frame,signal,w,h,occupied);
   }
   exposeWindshield(w,h,frame,labels);
  }

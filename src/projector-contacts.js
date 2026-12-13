@@ -60,8 +60,7 @@ function projectorSlip(e){
  return e.forgeSlip||(e.forgeSocket?Number(e.forgeSocket.slice(9))+1:undefined);
 }
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
- // The orbital chart has no positions on the pad. Only project a service
- // craft that was actually drawn from the departing pilot's viewpoint.
+ // Only the local aircraft and harbor beacon share the pad camera.
  if(flight.sequence?.surfaceAge!=null){
   if(!signal)return;
   g.save();g.strokeStyle='#a6e6d3';g.globalAlpha=.68;

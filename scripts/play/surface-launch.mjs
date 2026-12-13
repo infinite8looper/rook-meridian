@@ -22,7 +22,10 @@ export default async function surfaceLaunch(play){
    if(tag==='raster')assert.ok(sample[5]>0&&sample[5]<1,'missing label sweep');
    if(tag==='seat'||tag==='climb'){
     const harbor=await read(`(()=>{
-     const a=dockVista.camera.atmosphere,air=a.surfaceFlight,s=air?.returnSignal;
+     const a=dockVista.camera.atmosphere,air=a.surfaceFlight;
+     let s=air?.returnSignal;
+     if(a.skyline&&(!s||!harborSignalBounds(s,overlay.clientWidth,overlay.clientHeight)))
+      s=emberLanternSignal(a.skyline,renderer.surfacePlateRect);
      const w=overlay.clientWidth,h=overlay.clientHeight,bounds=s&&harborSignalBounds(s,w,h);
      let corners=0,caption=0;
      if(bounds&&canopyProjection&&!projectorIgnition()){
@@ -41,11 +44,15 @@ export default async function surfaceLaunch(play){
       for(const i of [-1,1])for(const j of [-1,1]){
        if(lit(x+i*rx,y+j*ry,6,6)>2)corners++;
       }
-      caption=lit(x,y+(y+ry+20<h*.75?ry+12:-ry-13),68,7);
+      if(s.fixed){
+       // Portrait can only fit the name below the bracket.
+       caption=Math.max(lit(x+(x>w*.5?1:-1)*(rx+74),y,65,9),
+        lit(Math.min(w-70,Math.max(70,x)),y+ry+12,65,8));
+      }else caption=lit(x,y+(y+ry+20<h*.75?ry+12:-ry-13),68,7);
      }
      return {geometry:a.pierViews.map(p=>p.model.site.kind),eye:a.water.lift.eye,
       shared:a.boat.lift===a.water.lift,signal:s&&[s.name,s.range,s.rings.length],
-      bounds,corners,caption};
+      skyline:a.skyline&&!!a.bayLayers, bounds,corners,caption};
     })()`);
     play.note(JSON.stringify(harbor));
     assert.ok(harbor.shared);
@@ -53,6 +60,14 @@ export default async function surfaceLaunch(play){
     if(tag==='climb'){
      assert.ok(harbor.eye[1]>40);
      assert.ok(await read('projectorIgnition()===null'));
+     if(key==='resort'){
+      assert.ok(harbor.skyline,'missing open bay during the lift');
+      if(harbor.bounds){
+       assert.ok(['Hotel beacon','Outer beacon'].includes(harbor.signal?.[0]));
+       assert.ok(harbor.corners===4&&harbor.caption>40,'missing hotel beacon bracket or label');
+      }
+      if(await read('innerWidth>innerHeight||innerWidth===390'))assert.ok(harbor.bounds);
+     }
      if(key==='quay'){
       assert.ok(harbor.signal?.[0]&&harbor.signal[1]>40&&harbor.signal[2]>=3);
       if(await read('innerWidth>innerHeight'))assert.ok(harbor.bounds);

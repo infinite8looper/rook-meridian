@@ -79,6 +79,7 @@ globalThis.SIRIUS_ART={
   "art/horizon-desert.webp": "assets/art/horizon-desert.webp",
   "art/horizon-ice.webp": "assets/art/horizon-ice.webp",
   "art/horizon-ember-rest.webp": "assets/art/horizon-ember-rest.webp",
+  "art/ember-open-bay.webp": "assets/art/ember-open-bay.webp",
   "art/horizon-ocean.webp": "assets/art/horizon-ocean.webp",
   "art/horizon-terran.webp": "assets/art/horizon-terran.webp",
   "art/horizon-volcanic.webp": "assets/art/horizon-volcanic.webp",
