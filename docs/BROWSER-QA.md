@@ -2,6 +2,12 @@
 
 ## Sable Anchor repair and departure review
 
+For the latest center controls on the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 3245decfa672](http://127.0.0.1:8942/deck-3245/review-starts.html?start=launch). The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
+
+After release, read the full radiation rate on the center instrument while the Courier Veil message is still up. Then open Controls, close the helm, and tap the cargo numbers. The three instrument controls must stay aligned to their artwork. In a short touch viewport the Controls key has its own column. Rotate from portrait into landscape and back, checking the radar on the edge nearest the button. Repeat with a real phone. The Chrome checks use emulated touch.
+
+The launch scenario measures the actual warning area and hit tests all four keys. For a long arrival message use `scripts/play/night-sort.mjs` with a Hearth weather checkpoint. Read the complete landing notice beside or above the button. For all four cockpit families run `node scripts/play/portrait-deck.mjs --build "$build" --out /tmp/rook-deck-check`.
+
 The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 builds fcd9300346109590 and 54b81d481b71e188 each passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. Use `SHADOW_PAIR=1` to capture a second view of each room with only the shadow layer hidden. The parked ship stays put. The dealer model and sky continue to move. Compare [the room pairs](http://127.0.0.1:8942/review/#hangar). The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
 
 On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.

@@ -37,9 +37,13 @@ await reviewControls({build,out,port:35996},async({width,tab,ev,click,shot})=>{
   await shot('inbound');
   await tab.waitFor('p.hearthPost.arrived&&!hearthPacket()',24000);
   await tab.waitFor("document.querySelector('.deck-notice')?.textContent.includes('Night Sort has landed')",4000);
-  assert.ok(await ev(`document.querySelector('.deck-notice').getBoundingClientRect().bottom <
-   document.querySelector('.deck-center .console-open').getBoundingClientRect().top`),'Controls cover the landing notice');
   await shot('landed');
+  // Compare in the shared plane of the instrument, before the seat rolls.
+  assert.ok(await ev(`(()=>{
+   const notice=document.querySelector('.deck-notice'),keys=document.querySelector('.deck-center .flight-console');
+   return notice.offsetParent===keys.offsetParent&&notice.offsetHeight>0&&keys.offsetHeight>0&&
+    (notice.offsetLeft+notice.offsetWidth<=keys.offsetLeft||notice.offsetTop+notice.offsetHeight<=keys.offsetTop);
+  })()`),'Controls cover the landing notice');
   assert.ok(await ev("step().fieldHandoff&&p.credits==="+pilot.credits));
   await observe([43,11,115],0);await shot('rim');
   await observe([-51,16,-116],0);await shot('reverse');
