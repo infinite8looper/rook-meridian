@@ -66,3 +66,82 @@ test('the written weather receipt leaves Kade on air when independent work reach
  run('restore()');
  assert.ok(run("p.ashbyInvited&&p.kestrelTable.delivery==='ward'&&p.log.filter(x=>x.includes('Kade and Ward are waiting')).length===1"));
 });
+
+function letter(){
+ const run=flight();
+ run(`postCommand('track');hail();ticks(840);
+ const laps=now().laps;restore();finish();postCommand('send');ticks(1300);file();
+ const act=id=>doAction('postcard:'+id),card=()=>p.hearthPost.card;
+ const bar=where=>{p.port=where;spawnLocal(true);stationPage('bar')};
+ const toHaro=()=>{act('ask');act('take');bar('Pittsburgh');act('talk');act('deliver');act('stairs');act('answer');act('reply')};
+ stationPage('bar');act('meet');`);
+ return run;
+}
+
+test('Bess remembers the observed laps and Haro answers from his actual bar seat, retaining the job board',()=>{
+ const run=letter();
+ assert.ok(run("laps>=1&&now().laps===laps&&postWindow().includes('last number in the window was '+laps)"));
+ run(`act('take');const refused=!card().taken;act('ask');act('why');act('take');restore();stationPage('bar');
+ const account=p.credits;act('plot');const plotted=p.launchTarget;cancelMailCourses();
+ const canceled=!p.launchTarget;
+ bar('Pittsburgh');const before=JSON.stringify(quietOccupants().map(r=>r.offer));
+ act('deliver');const unopened=!card().delivered;act('talk');act('deliver');act('answer');`);
+ assert.ok(run("refused&&plotted==='Pittsburgh'&&canceled&&unopened&&card().delivered&&!card().wantsStamp"));
+ assert.ok(run("residentVisit().selected===haroSeat&&postWindow().includes('blue nose')"));
+ run(`act('stairs');doAction('residentleave');act('answer');const away=!card().wantsStamp;act('talk');act('answer');act('reply');
+ const same=before===JSON.stringify(quietOccupants().map(r=>r.offer));restore();stationPage('bar');act('plot')`);
+ assert.ok(run("away&&same&&p.launchTarget==='Manhattan'&&p.credits===account&&card().reply"));
+ run("bar('Manhattan');act('give');act('give');act('later');restore()");
+ assert.ok(run("card().done&&card().followed&&!card().ships&&postcardLog().includes('sorting lamp')&&p.credits===account"));
+ assert.equal(run("p.log.filter(t=>t.includes('boy found his old sorting lamp')).length"),1);
+});
+
+test('the postmark preserves public traffic from the actual scan and cannot be overwritten after Continue',()=>{
+ const run=letter();
+ run(`toHaro();launch();finishApproach();
+ const planet=laneRoutePort('Pittsburgh'),scan=d=>{
+  focusId=planet.id;flight.pos=V.add(planet.pos,[0,0,planet.r+d]);scanTarget()
+ };
+ scan(710);const outOfRange=!card().ships;
+ const forbidden=add('traffic','Test hidden',[...flight.pos],{r:12,model:7,regionalSlot:2,cloak:1});
+ scan(630);const first=JSON.stringify(card().ships),proof=postcardPrint(card());
+ forbidden.cloak=0;scan(510);restore();`);
+ assert.ok(run("outOfRange&&card().ships.length>0&&first===JSON.stringify(card().ships)&&!proof.includes('Test hidden')"));
+ run(`bar('Manhattan');act('give');const stamped=postWindow();act('later');restore()`);
+ assert.ok(run("stamped.includes('traffic over Foundry')&&postcardLog().includes(proof)&&card().done"));
+});
+
+test('lost mail and a pending landing have independent responses and cannot issue the family drawing',()=>{
+ const run=flight();
+ run(`finish();file();stationPage('bar');doAction('postcard:meet');const waited=!p.hearthPost.card;
+ losePost();stationPage('bar');doAction('postcard:meet');doAction('postcard:ask');doAction('postcard:take');`);
+ assert.ok(run("waited&&p.hearthPost.card.missing&&!p.hearthPost.card.taken&&postWindow().includes('crew office')"));
+});
+
+test('the complete post circuit, counter and family conversations use installed speaker-specific recordings',()=>{
+ const {run}=game();
+ assert.ok(run(`[[postRadio,'Ira Noll · Night Sort'],[windowLines,'Bess Lask'],[haroLines,'Haro Lask']].every(([lines,name])=>
+  Object.entries(lines).every(([key,line])=>VoiceBank.clips[VoiceBank.key(line,key==='slot'?'Lane control':name)]))`));
+ assert.ok(run("foundryRoom().byId.get(haroSeat).intro===haroLines.intro"));
+});
+
+test('independent campaign pilots can take the lanes home without unlocking gates or stale destination buttons',()=>{
+ const run=letter();
+ run(`act('ask');act('take');act('plot');launch();finishApproach();
+ const dest=laneRoutePort('Pittsburgh');focusId=dest.id;updateFlightConsole=()=>{};setConsolePage('Nav');
+ const key='berth/'+dest.id;
+ const allowed=canRouteToBerth(dest)&&!canRouteToBerth(laneRoutePort('gate:California'))&&consoleMarkup('Nav').includes('flightcmd:'+key);
+ focusId=laneRoutePort('Manhattan').id;consoleCommand(key);const stale=!flight.auto;
+ focusId=dest.id;consoleCommand(key);const original=flight.localCourse?.itinerary.length;restore()`);
+ assert.ok(run("allowed&&stale&&original>0&&flight.localCourse?.requestDock&&getE(flight.auto)?.kind==='lane'"));
+ run("p.mission={source:'job'}");
+ assert.ok(run("!canRouteToBerth(laneRoutePort('Pittsburgh'))"));
+});
+
+test('Haro has news of the boy when asked after the return trip',()=>{
+ const run=letter();
+ run(`toHaro();bar('Manhattan');act('give');act('drawings');const early=!!card().drawings;
+ bar('Pittsburgh');quietBarAction('talkresident',haroSeat);act('drawings')`);
+ assert.ok(run("!early&&card().drawings&&postWindow().includes(haroLines.back)"));
+ assert.ok(run("!postcardPrint({ships:[null,{}, {name:'<svg>',bearing:1,model:-1}]}).includes('<svg>')"));
+});

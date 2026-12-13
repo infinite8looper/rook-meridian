@@ -268,5 +268,13 @@ for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
 }
+const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
+for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
+ for(const [id,line] of Object.entries(linesById)){
+  const speaker=id==='slot'?'Lane control':cast;
+  add(line,speaker);
+  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-sort';
+ }
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

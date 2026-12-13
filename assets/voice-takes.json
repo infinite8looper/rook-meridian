@@ -30676,5 +30676,215 @@
     "text": "I gave them one rule. You have to wait for the answer. Now they\u2019re teaching each other.",
     "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
     "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "06bee37c4f75d609b323.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 113173373,
+    "speaker": "Lane control",
+    "text": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ae6e34c101e4cc520118.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2926458049,
+    "speaker": "Ira Noll",
+    "text": "Rook, I need that exit clear. Give me room to bring her in.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "7335dd484039fa364ea5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1932909896,
+    "speaker": "Ira Noll",
+    "text": "I can see the ship ahead of me. I\u2019ll wait for the lights to come round.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "aa47eda3fbbd9f0594ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2856840611,
+    "speaker": "Ira Noll",
+    "text": "I\u2019ve put the kettle on for the sorters. Six sacks came loose in the turn. We\u2019ll be picking letters out of the ribs all night.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "2e4a5b9268a495b4d183.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 776625043,
+    "speaker": "Ira Noll",
+    "text": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "09dc1904e2d84c9b2c09.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 165419268,
+    "speaker": "Ira Noll",
+    "text": "Every lap I make, the boy at the sorting window holds up a new number. We\u2019re taking bets on how high he\u2019ll get before you find that buoy.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "07a95a190124f3c65db2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 128539161,
+    "speaker": "Bess Lask",
+    "text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "7f26490583c6a5c14c9f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2133215493,
+    "speaker": "Bess Lask",
+    "text": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "47827404baa54ac80572.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1199731716,
+    "speaker": "Bess Lask",
+    "text": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "0a417c185ffdcda2024d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 172063768,
+    "speaker": "Bess Lask",
+    "text": "My little brother draws the ships he sees from here. This one\u2019s for our granddad. Could you take it over to Foundry?",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "61a793dd9e67ab7030b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1638372317,
+    "speaker": "Bess Lask",
+    "text": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "5df4bcbedf3f17bbc154.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1576320190,
+    "speaker": "Bess Lask",
+    "text": "Ask for Haro Lask at the Foundry bar. He\u2019ll turn the tap on and leave it running. That\u2019s how he knows how long to talk.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "2801ba957c7179caec08.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 671201941,
+    "speaker": "Bess Lask",
+    "text": "He drew the whole bar on the back. There\u2019s our old sorting lamp. So that\u2019s where it went.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "274dbef925520ae2ccfc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 659406585,
+    "speaker": "Bess Lask",
+    "text": "Oh, look. He\u2019s put our old lamp in the window. And here\u2019s the traffic over Foundry. My brother will know every ship.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "27e9b91c4cdcf6713782.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 669628700,
+    "speaker": "Bess Lask",
+    "text": "He\u2019s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "8aaf3cbb4ff5f0369937.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2326740155,
+    "speaker": "Haro Lask",
+    "text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "0031b0d5e1e4ced1cb40.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3256533,
+    "speaker": "Haro Lask",
+    "text": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He\u2019s got the dent in the nose just right.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "50010ea0dcdb2c28b60a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1342246560,
+    "speaker": "Haro Lask",
+    "text": "I can manage behind the bar. Couldn\u2019t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "c9802faf8749d1a56e90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3380621231,
+    "speaker": "Haro Lask",
+    "text": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "20d4f67b4bab56d878e5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 550827643,
+    "speaker": "Haro Lask",
+    "text": "There\u2019s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "ffd09cbc2ce0106edaba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4291861692,
+    "speaker": "Haro Lask",
+    "text": "I\u2019ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
   }
 }

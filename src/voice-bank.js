@@ -13,7 +13,7 @@ globalThis.VoiceBank={clips:{},
   general:'Local hazard detected. Check your chart.'
  },
  key:(line,speaker='')=>String(speaker).trim()+'\n'+String(line).trim(),
- canonical(speaker=''){return ({'Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
+ canonical(speaker=''){return ({'Ira Noll · Night Sort':'Ira Noll','Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},
  profile(speaker=''){
   speaker=({'Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker;
@@ -28,6 +28,9 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Ira Noll':'A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio.',
+'Bess Lask':'A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful.',
+'Haro Lask':'An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar.',
 'Milo Voss':'Man about fifty. Soft bass with a dry rasp, intimate conversational English. A bartender pointing out a detail from a long-ago fire to a stranger across the counter. Let the memory catch up with him.',
 'Seth Arlen':'Man in his thirties with a light northern English accent. Clear middle register, slightly distracted. He has just noticed he has an extra cup of coffee. The offer is genuine.',
 'Ren Ibara':'Man in his forties. Low, precise voice, fluent English with a gentle Japanese accent. Speak warmly to one visitor. Give the remark about the painted handles a touch of pride.',

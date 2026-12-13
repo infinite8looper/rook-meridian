@@ -142,3 +142,12 @@
 .night-cylinder summary{cursor:pointer;padding-block:9px}
 .night-cylinder .actions{display:flex;flex-wrap:wrap;gap:5px}
 .night-cylinder .cyl-status{color:#a9f6db;font-variant-numeric:tabular-nums}
+
+.post-desk{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.post-desk>div{flex:1 1 19rem;min-width:0}
+.post-desk .actions{flex-wrap:wrap}
+.postcard{margin:.25rem auto;flex:0 1 310px;min-width:0;padding:9px 12px;color:#243c4d;
+ background:repeating-linear-gradient(4deg,#513e2510 0 1px,transparent 1px 4px),linear-gradient(120deg,#c69b65,#f8ebc7 12%,#efe2b7 85%,#dcbc89);
+ border:1px solid #efd09c;box-shadow:1px 3px 10px #02080b88,inset 0 0 7px #704c2838}
+.postcard svg{width:100%;display:block;font-family:ui-monospace,monospace}
+.postcard figcaption{border-top:1px dashed #705737a8;padding-top:6px;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}

@@ -111,6 +111,11 @@ function consoleMarkup(page,command=''){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
+ if(page==='Nav'){
+  const berth=consoleBerth();
+  if(berth)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
+  controls=postcardNav()+controls;
+ }
  if(page==='Nav'&&swimMailAvailable())controls=button('Freight mail','console:School','receiver-open')+controls;
  if(page==='Nav'&&cartReaderAvailable())controls=button('Cart slip','console:Cart','receiver-open')+controls;
  if(page==='Nav'&&larchReaderAvailable())controls=button('Larch tally','console:Larch','receiver-open')+controls;
@@ -132,9 +137,18 @@ function setConsolePage(page){
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
 }
+function consoleBerth(){
+ const e=target();
+ return !flight.sequence&&!transit&&!warp&&e&&canRouteToBerth(e)?e:null;
+}
 function consoleCommand(code){
  if(mode!=='flight')return;
- if(code==='trail')trailBorder();
+ if(code.startsWith('berth/')){
+  const e=consoleBerth();
+  if(!e||flight.consolePage!=='Nav'||code!=='berth/'+e.id)return;
+  setConsolePage('close');plotLocalCourse(e,true);
+ }
+ else if(code==='trail')trailBorder();
  else if(code==='launchFeed'){
   const relay=departureRelay();if(!relay)return;
   setConsolePage('close');flight.launchFeed=relay;updateHUD();
@@ -194,6 +208,8 @@ function updateFlightConsole(){
  if(page==='Ship')signature+='/'+foldedFlightPanels()+'/'+departureRelay();
  if(page==='School'||page==='Nav'&&swimMailAvailable())signature+='/school/'+p.swimSchool.mail;
  if(page==='Cart')signature+='/'+!!flight.cartReverse;
+ if(page==='Nav'&&p.hearthPost?.card?.reply)signature+='/post/'+!!p.hearthPost.card.ships;
+ if(page==='Nav')signature+='/berth/'+consoleBerth()?.id;
  if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
  if(page==='Nav'&&larchReaderAvailable())signature+='/larch';

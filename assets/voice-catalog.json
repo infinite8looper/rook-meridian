@@ -50886,5 +50886,362 @@
       "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
     },
     "scene": "silver-anchor"
+  },
+  {
+    "key": "Lane control\nReading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "line": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "speaker": "Lane control",
+    "text": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nRook, I need that exit clear. Give me room to bring her in.",
+    "line": "Rook, I need that exit clear. Give me room to bring her in.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Rook, I need that exit clear. Give me room to bring her in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nI can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "line": "I can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "I can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nI’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "line": "I’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "I’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nStill here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "line": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nEvery lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "line": "Every lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Every lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nThat mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "line": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "speaker": "Bess Lask",
+    "text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nThey made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "line": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "speaker": "Bess Lask",
+    "text": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nWe keep a light in the window. People bring us names and we take them down to the crew office.",
+    "line": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "speaker": "Bess Lask",
+    "text": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nMy little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "line": "My little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "speaker": "Bess Lask",
+    "text": "My little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nGranddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "line": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "speaker": "Bess Lask",
+    "text": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nAsk for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "line": "Ask for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "speaker": "Bess Lask",
+    "text": "Ask for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nHe drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "line": "He drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "speaker": "Bess Lask",
+    "text": "He drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nOh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "line": "Oh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "speaker": "Bess Lask",
+    "text": "Oh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nHe’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "line": "He’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "speaker": "Bess Lask",
+    "text": "He’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nCold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "line": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "speaker": "Haro Lask",
+    "text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nThis one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "line": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "speaker": "Haro Lask",
+    "text": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nI can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "line": "I can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "speaker": "Haro Lask",
+    "text": "I can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nLet me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "line": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "speaker": "Haro Lask",
+    "text": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nThere’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "line": "There’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "speaker": "Haro Lask",
+    "text": "There’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nI’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "line": "I’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "speaker": "Haro Lask",
+    "text": "I’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
   }
 ]

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2860377755,
+  "record": {
+    "key": "Haro Lask\nCold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "line": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "speaker": "Haro Lask",
+    "text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort",
+    "audition_seed": 2860377755
+  }
+}
