@@ -154,11 +154,12 @@ const bellDeckSeconds={greet:6.80,question:7.04,answer:5.04,challenge:10.88,stay
 function updateBellMeeting(dt){
  if(lastPortTab!=='bell'||bellRoom()!=='mine')return;
  const key=bellLines('mine')[p.mission.bellLine||0];
- if(key==='stop')return;
+ if(key==='stop'){if(p.mission.ticketSide)viewerFrame(dt);return}
+ if(key==='receipt')viewerFrame(dt);
  flight.bellLineAge+=dt;
  if(flight.bellLineAge>=bellDeckSeconds[key]+.55&&!AudioDeck.isSpeaking())bellRoomAction('next');
 }
-function showBellRoom(){
+function showBellRoom(reframe=false){
  const room=bellRoom();if(!room)return;
  const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],[actor,line]=bellTalk[key];
  mode='station';page='station';lastPortTab='bell';
@@ -174,14 +175,31 @@ function showBellRoom(){
  }
  const act=(label,k,primary=false)=>button(label,'bell:'+k,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
- if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
+ const ticket=key==='stop'&&carriesKezTicket()&&m.ticketSide;
+ const proof=key==='receipt'&&carriesKezTicket();
+ if(!ticket&&!proof)releaseDocket();
+ if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ui.className='hearth-meeting'+(ticket||proof?' golden-inspection':'');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  (proof?modelViewerControls('Haven  ·  Lift 04'):'')+
+  (ticket?ticketViewer():'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>');
+ if(ticket)mountKezTicket();
+ else{
+  if(proof)frameFieldObject(kezTicket,Math.PI+.08,1);
+  if(!reframe)AudioDeck.speak(line,actor);
+ }
+ ensurePadFocus();save();
 }
 function bellRoomAction(action){
  const room=bellRoom();if(!room||lastPortTab!=='bell')return;
  const m=p.mission,i=m.bellLine||0,lines=bellLines(room);
- if(lines[i]==='stop'){if(action!=='print'&&!(action==='receipt'&&p.havenStone?.evidence==='ticket'))return;p.quillProof=action}else if(action!=='next')return;
+ if(lines[i]==='stop'){
+  if(m.ticketSide&&carriesKezTicket())return;
+  if(action!=='print'&&!(action==='receipt'&&carriesKezTicket()))return;
+  p.quillProof=action;
+  if(action==='receipt')recordKezTicket();
+ }else if(action!=='next')return;
  if(i<lines.length-1){m.bellLine=i+1;showBellRoom();return}
  delete m.bellLine;AudioDeck.stopVoice();
  if(room==='mine'){p.quillAgreed=true;log('Bellwether · Quill is bringing his instruments and the mine crew’s escort to Greyhaven.')}

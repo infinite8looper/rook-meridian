@@ -586,6 +586,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='commnew'||a==='commold'){recorderOffset+=a==='commnew'?-12:12;recorderPage();return}
   if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
  }
+ if(a==='ticket'){ticketAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}

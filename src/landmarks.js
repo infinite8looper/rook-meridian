@@ -9757,6 +9757,7 @@
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
+    kezTicket:()=>cache.kezTicket??=buildKezTicket({mesh,quad,grow}),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),

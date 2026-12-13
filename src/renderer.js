@@ -434,13 +434,15 @@ class SpaceRenderer{
      float edge=min(2.2-abs(page.x),1.29-abs(page.y));
      float scorch=1.-smoothstep(.68,.98,length(page-vec2(-2.2,1.29))+.036*fleck);
      float diffuse=.75+.24*abs(dot(nn,view))+.035*page.y+.012*fibre+crease+.105*(fleck-.5);
-     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-(mode==33?.53*scorch:0.);
+     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-(mode==33&&atlasReady==0. ? .53*scorch : 0.);
      if(mode==36){
       float eye=length(page-vec2(1.86,.94));
       diffuse*=1.-.17*exp(-abs(eye-.22)*40.)-.085*smoothstep(1.93,2.2,abs(page.x));
       if(eye<.18)diffuse+=.33*pow(abs(dot(nn,normalize(view+vec3(-.7,.6,.45)))),12.);
      }
-     result=col*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
+     vec3 paper=col;
+     if(atlasReady>0.&&surfaceUV.x>=0.)paper=texture2D(surfaceAtlas,surfaceUV).rgb;
+     result=paper*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
    }else if(mode==32){
      // At the locks the ship's own inspection light is the only direct
      // source. The short falloff keeps the far side of the wheel in shadow.

@@ -1117,6 +1117,24 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 Repeat from `comparison.json` with a fresh output directory. The dated print, notebook page and stone should return together. The driver follows the conversation through the perimeter alarm and saves `apron.json` at the launch prompt.
 
+#### Following Kez’s half-ticket
+
+At Hearth ask Kez who was supposed to sign for the stone. He hands Rook part of a tailor’s ticket. The job on the face concerns the lining of a lift coat. On the reverse the Haven clerk has stamped the apron transfer with an impossible date. That imprint is the lift receipt in Rook’s recorded line at Bellwether. A player who asked how Kez found the ship instead knows about the ladder and never received the ticket.
+
+With the paper in hand, `--wick-glass` now opens it after the stone comparison. `--quill-proof receipt` inspects it before offering it to Quill. The drivers save both faces, including `ticket-back.json` and `quill-ticket-back.json`. Reading the stamp and giving Quill the receipt are separate decisions. The field print remains an option until the player selects a proof.
+
+For an isolated browser check use an earned `comparison.json` from Wick Sound, a `quill-choice.json` from the mine or an older docked pilot with the ticket for the notebook. The scenario opens the paper, tests the on-screen bounds of the object, turns it, and in the two conversations restores the game’s own autosave before putting it away.
+
+```sh
+AMBER_PILOT="$REVIEW/print/checkpoints/comparison.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs --output "$REVIEW/ticket"
+AMBER_PILOT="$REVIEW/receipt/checkpoints/quill-choice.json" TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs \
+  --width 412 --height 886 --output "$REVIEW/ticket-mine"
+AMBER_PILOT="$DOCKED_PILOT" BOOK=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs --output "$REVIEW/ticket-book"
+```
+
 #### From the perimeter channel to Tobin’s counter
 
 The pilot has two reasons to doubt an approaching stranger. Seven contacts have just destroyed the place that took the crew in. The voice on the stranger’s transmitter may also be the one that told a second pilot to hold fire. Give the player time to recognize her before Senet speaks. Test the recorder separately from the run through the blockade, since opening it ends that test flight.

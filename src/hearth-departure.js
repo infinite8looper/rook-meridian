@@ -201,6 +201,7 @@ function departureAction(key){
  else if(key==='next'&&s.room==='witness'&&s.question&&last){s.room='officer';s.line=0}
  else if(key==='leave'&&s.room==='officer'&&last){
   p.havenStone={witness:'Kez Marr',evidence:s.question==='buyer'?'ticket':'ladder'};
+  recordKezTicket();
   log(s.question==='buyer'?'Hearth · Kez Marr left me the stone and half the buyer’s tailor ticket.':'Hearth · Kez Marr identified my ladder from a description by another Haven survivor. I have his stone.');
   AudioDeck.stopVoice();progressStage();stationPage('concourse');save();return;
  }else return;

@@ -3,6 +3,12 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Kez’s half-ticket
+
+- [x] Connect the tailor’s ticket in Kez’s hand to the lift receipt Rook mentions to Quill. Let the pilot turn it over at Wick Sound, in the notebook and during the mine conversation. Keep the two routes distinct across reloads.
+- [x] Verify the new paper and older pilots in Chrome. Check front, reverse, interrupted decision and return to the stone. Check both proof choices in the [playable review](http://127.0.0.1:8942/review/#ticket).
+- [ ] Follow the pilot from Golden Anchor all the way to Bellwether on the ticket route. Compare this pilot with the earlier mine arrival. Check that the discrepancy in the date is clear to a first-time reader and the recorded line still feels natural.
+
 ## The Long Measure
 
 - [x] Make Quill and the escort pilots identifiable in the cockpit. Compare the intact roster and one with a missing pilot. Check the live drive and hull reports, selection, formation and Dock lock on a saved crossing.

@@ -1,5 +1,16 @@
 # Local browser verification
 
+## Kez’s half-ticket
+
+[Six playable starts](http://127.0.0.1:8942/review/#ticket) on the review Mac use game `8ba3c57bfdcc2d2d`. Choose the highlighted pilot.
+
+1. [Compare the stone at Wick Sound](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=paper). Examine the half-ticket, turn it over and read the date. Put it away. Did the same comparison return?
+2. [Hear Quill’s challenge at the mine](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=receipt). Inspect the ticket and put it away. Choose **Show the lift receipt**. The stamped side should be visible when Rook speaks. Check both Bellwether Mine and Kez’s half-ticket in the notebook after landing.
+3. [Try the ladder witness](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=ladder). This pilot can describe the field print. Neither the half-ticket nor the lift receipt should be offered.
+4. Fly the [evacuation](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=evacuation), launch from [Wick Sound](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=departure) or [check Voll’s story](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=calls) in the radio log. These are separate pilots. The mine check uses an earlier ticket-bearing playthrough.
+
+Watch1621–22 showed the first framing at the table. Watch1623–28 checked the closer fit at 1440 × 900, 412 × 886 and 844 × 390, the notebook on a pre-existing save and the Canvas fallback at desktop size. Watch1629–30 replayed the mine decision using mouse and touch, reloaded the reverse and followed the receipt into the dialogue. Watch1633–34 opened all six starts at desktop and phone sizes. The images in the review come from watch1633. The new ticket uses procedural ink and paper. The room and people in the darkroom remain illustrated.
+
 ## The Long Measure
 
 [Five starts on the review Mac](http://127.0.0.1:8942/review/#convoy) use script `e6fcab893f427986`. Select the highlighted save. During the [ambush](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=ambush), press **Long Measure** under the call. When the call ends, use **Controls → Nav → Convoy roster**. Selecting a ship should leave the helm and mission marker alone. Try **Form up**, then **Break away**. R follows the nearest hostile ship after the disruptor falls. N returns to the objective.

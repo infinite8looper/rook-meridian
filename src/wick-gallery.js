@@ -97,27 +97,30 @@ function showWickScene(reframe=false){
   setBackdrop('wick-room');overlay.style.display='none';
   const plate=document.createElement('img');plate.className='wick-frame'+(gallery?'':' wick-bench');plate.alt='';plate.src=path;backdrop.appendChild(plate);
  }
- const compare=key==='map'&&s.compare;
- if(!compare)releaseDocket();
+ const compare=key==='map'&&s.compare,ticket=key==='map'&&carriesKezTicket()&&m.ticketSide;
+ if(!compare&&!ticket)releaseDocket();
  const alarm=s.alarm?' wick-alarm':'';
- ui.className='hearth-meeting wick-visit'+alarm+(compare?' golden-inspection':'');backdrop.className='wick-room'+alarm;
+ ui.className='hearth-meeting wick-visit'+alarm+(compare||ticket?' golden-inspection':'');backdrop.className='wick-room'+alarm;
  const action=wickActions[key]||['Continue','next'];
  const control=key==='photo'||key==='still'?button('◎','expedition:'+action[1],'wick-control wick-'+action[1],action[0]):'';
  const instrument='<div class="wick-instruments">'+(gallery?'':wickLightTable(key==='photo'))+control+'</div>';
  const note=compare?modelViewerControls('Pryce · 14 March · survey weight'):'';
- const inspect=key==='map'?button(compare?'Put the stone away':'Compare Kez’s stone','expedition:compare','act'):'';
+ const inspect=key==='map'?button(compare?'Put the stone away':'Compare Kez’s stone','expedition:compare','act')+
+   (carriesKezTicket()?button('Examine the half-ticket','ticket:open','act'):''):'';
  ui.innerHTML=instrument+'<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>'+(gallery?'Observation gallery':'Survey darkroom')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  note+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(compare?'Rook’s notebook · Kez’s stone':actor)+'</span><p>'+esc(compare?wickPrintNote():quillTalk[key][1])+'</p><div class="actions">'+inspect+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>';
- if(compare){
+  (ticket?ticketViewer():note+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(compare?'Rook’s notebook · Kez’s stone':actor)+'</span><p>'+esc(compare?wickPrintNote():quillTalk[key][1])+'</p><div class="actions">'+inspect+button(action[0],'expedition:'+action[1],'act primary')+'</div></section>');
+ if(ticket)mountKezTicket();
+ else if(compare){
   frameFieldObject({type:'artifact',id:'kez-stone',name:'Kez Marr’s stone'},.12,.91);
   if(counter.view){counter.view.desk=true;viewerFrame(0)}
  }
  ensurePadFocus();renderWickGlass(0);
- if(!reframe&&!compare)AudioDeck.speak(quillTalk[key][1],actor);
+ if(!reframe&&!compare&&!ticket)AudioDeck.speak(quillTalk[key][1],actor);
  save();
 }
 function wickSceneAction(action){
  const m=p.mission,s=m.wickVisit,key=wickLines[m.quillLine||0];
+ if(key==='map'&&m.ticketSide&&carriesKezTicket())return;
  if(key==='map'&&action==='compare'){
   s.compare=!s.compare;
   if(s.compare){
@@ -146,7 +149,7 @@ function wickSceneAction(action){
 function updateWickScene(dt){
  const s=p.mission.wickVisit,key=wickLines[p.mission.quillLine||0];
  renderWickGlass(dt);s.lineTime+=dt;
- if(key==='map'&&s.compare)viewerFrame(dt);
+ if(key==='map'&&(s.compare||p.mission.ticketSide))viewerFrame(dt);
  if(!wickActions[key]&&s.lineTime>=Math.max(3.5,quillTalk[key][1].length*.065)&&!AudioDeck.isSpeaking())wickSceneAction('next');
 }
 

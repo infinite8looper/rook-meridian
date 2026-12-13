@@ -1318,6 +1318,7 @@ async function deskControl(ctx,s,action,task){
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
     if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
+    if(action==='ticket:close')st.checkedTicket=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
     if(action==='refreshjobs'&&task==='letters')st.mailRefreshes=(st.mailRefreshes||0)+1;
     if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
@@ -1714,6 +1715,17 @@ export async function dockedPolicy(ctx, s) {
     return;
   }
   const proof=opt['quill-proof'];
+  // The torn claim is optional. Inspect it after the stone, and at the
+  // apron before choosing the receipt. A loaded reverse may still be turning.
+  if(s.mode==='station'&&(opt['wick-glass']||proof)&&s.p?.ticket){
+    const t=s.p.ticket;
+    if(t.side){
+      if(t.side==='back'&&!t.read)return;
+      return deskControl(ctx,s,t.side==='front'?'ticket:turn':'ticket:close','ticket');
+    }
+    if(!st.checkedTicket&&(proof==='receipt'||s.p.dig?.reading)&&s.buttons.some(b=>b.action==='ticket:open'))
+      return deskControl(ctx,s,'ticket:open','ticket');
+  }
   if(proof&&s.mode==='station'&&!s.p.quill.agreed){
     if(s.buttons.some(b=>b.action==='bell:print'))return deskControl(ctx,s,'bell:'+proof,'Quill');
     return;

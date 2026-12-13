@@ -1053,3 +1053,28 @@ test('an unavailable named patrol lists the new roster and never signs a differe
  await assert.rejects(dockedPolicy(ctx,s),/Missing posting for Chalk patrol.*Latchkey patrol/);
  assert.deepEqual(actions,[]);
 });
+
+test('the half-ticket inspection waits for ink, then returns to the chosen proof',async()=>{
+ for(const route of ['wick-glass','quill-proof']){
+  const {ctx,actions}=controls(route);
+  const atMine=route==='quill-proof';
+  if(atMine)ctx.opt[route]='receipt';
+  ctx.ledger={event(){}};
+  const ticket={};
+  const s={mode:'station',page:'station',dom:{text:'Inspection',tab:atMine?'bell':'expedition'},
+   p:{ticket,dig:{reading:!atMine},quill:{}},m:{step:4},buttons:[]};
+  async function view(...actions){
+   s.buttons=actions.map(action=>({action,hit:true,label:action}));
+   ctx.state.pageSince=0;ctx.state.deskAction=0;
+   await dockedPolicy(ctx,s);
+  }
+  const choice=atMine?['bell:print','bell:receipt']:['expedition:window'];
+  await view('ticket:open',...choice);
+  await view('ticket:open',...choice);
+  ticket.side='front';await view('ticket:turn','ticket:close');
+  ticket.side='back';await view('ticket:turn','ticket:close');
+  ticket.read=true;await view('ticket:turn','ticket:close');
+  delete ticket.side;await view('ticket:open',...choice);
+  assert.deepEqual(actions,['ticket:open','ticket:turn','ticket:close',choice.at(-1)]);
+ }
+});

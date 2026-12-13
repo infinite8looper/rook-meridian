@@ -269,6 +269,7 @@ const READS = Object.freeze({
      const heat=p.mission?.wagerRace;
      if(heat)o.p.heat={time:heat.time,phase:heat.phase,attempt:heat.attempt,passed:heat.passed,rival:heat.rivalPassed,missed:heat.missed,finish:heat.finish,clear:!!heat.payout?.clear};
      o.p.quillReturned=!!p.quillReturned;
+     if(p.havenStone?.evidence==='ticket')o.p.ticket={side:p.mission?.ticketSide,read:!!p.havenStone.readStamp};
      if(p.chapter===5){
        o.p.wager={called:!!p.hollisCalled,course:!!p.wagerCourse,playing:!!p.wagerDispatch,
          later:!!p.hollisBookmark,returning:!!p.mission?.wagerReoffer,asked:p.hollisQuestion};
@@ -2076,7 +2077,7 @@ async function main() {
     }
     if(opt['quill-proof']&&s.p?.quill){
       const q=s.p.quill;
-      const key=q.agreed?'quill-agreed':s.buttons.some(b=>b.action==='bell:print')?'quill-choice':q.proof?'quill-'+q.proof:null;
+      const key=s.p.ticket?.side?'quill-ticket-'+s.p.ticket.side:q.agreed?'quill-agreed':s.buttons.some(b=>b.action==='bell:print')?'quill-choice':q.proof?'quill-'+q.proof:null;
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);await checkpoint(key);await shot(key,s);
       }
@@ -2332,7 +2333,7 @@ async function main() {
     }
     if(opt['wick-glass']&&s.mode==='station'&&s.p?.dig){
       const d=s.p.dig;
-      const mark=s.dom.tab==='wickDeck'?'apron':d.alarm?'alarm':d.reading?'comparison':s.dom.h1==='Observation gallery'?'gallery':'bench';
+      const mark=s.p.ticket?.side?'ticket-'+s.p.ticket.side:s.dom.tab==='wickDeck'?'apron':d.alarm?'alarm':d.reading?'comparison':s.dom.h1==='Observation gallery'?'gallery':'bench';
       if(!checkpointed.has(mark)&&await checkpoint(mark)){
         checkpointed.add(mark);await shot(mark,s);
         if(mark==='apron'){
