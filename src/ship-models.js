@@ -83,6 +83,7 @@
   }
   function servicePanel(m,a,b,c,d,color,inside,station,face){
     let normal=unit(cross(sub(b,a),sub(c,a)));if(dot(normal,sub(a,inside))<0)normal=mul(normal,-1);
+    // body() sends both edges in station order, k to k+1 on each row.
     const at=(u,v,h)=>add(between(between(a,b,u),between(c,d,u),v),mul(normal,h));
     const plate=(u0,u1,v0,v1,h,col)=>quad(m,at(u0,v0,h),at(u1,v0,h),at(u1,v1,h),at(u0,v1,h),col,0,inside);
     plate(.14,.85,.18,.78,.002,'seam');wearQuad(m,at(.16,.20,.004),at(.83,.20,.004),at(.83,.76,.004),at(.16,.76,.004),mix(color,'edge',.18),inside);
@@ -405,7 +406,9 @@
       }
       if(!surveyed&&!strippedFins&&!['outlaw','corsair','border','rhein'].includes(family)){
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
-        fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
+        const rudder=[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]];
+        fin(m,rudder,.057,hull,accent);
+        if(family==='star')civilianRudderTrim(m,rudder,hull);
       }
       if(panel&&survey){
         // The survey wing folds down level with the side intakes.
@@ -473,8 +476,40 @@
     }
     return m;
   }
+  function civilianRudderTrim(m,p,hull){
+    const center=mean(p);
+    for(const side of [-1,1]){
+      const at=(u,v,h)=>add(between(between(p[0],p[1],v),between(p[3],p[2],v),u),[side*(.0285+h),0,0]);
+      const plate=(a,b,c,d,h,color)=>quad(m,at(a,c,h),at(b,c,h),at(b,d,h),at(a,d,h),color,0,center);
+      // Hinged balance tab, exposed pivot covers and a worn fleet stencil.
+      plate(.74,.97,.34,.96,.004,'seam');
+      plate(.76,.95,.36,.94,.006,mix(hull,'steel',.44));
+      for(const v of [.42,.84])tube(m,at(.75,v,.002),at(.75,v,.012),.016,.013,'edge',6);
+      plate(.04,.10,.29,.94,.004,'steel');
+      for(const u of [.18,.27,.36])plate(u,u+.05,.70,.90,.004,'gun');
+      plate(.45,.63,.76,.84,.004,'gun');
+    }
+  }
   function civilianDrivePanels(m,x,side,rings,skin,hull){
     m.surfaceAtlas='art/hearth-motor-pool-metals.webp';
+    // Exposed ceramic petals run from the nozzle collar into the first
+    // armoured casing. Split the shell on the same stations as curvedShell.
+    const aft=(t,a,lift)=>{
+      const row=skin.section(0,t);
+      return add(skin(row,a),[lift*Math.cos(a),lift*Math.sin(a),0]);
+    };
+    const center=[x,rings[0][3],rings[0][0]+.18];
+    for(let i=0;i<24;i++){
+      const a=i*TAU/24,b=(i+1)*TAU/24;
+      for(const [u,v,lift,col] of [[.24,.33,.014,'edge'],[.33,.50,.010,'gun'],[.50,.86,.011,i%4?'steel':'#aa7448'],[.86,.94,.015,'dark']]){
+        const gap=u===.24?0:.011;
+        quad(m,aft(u,a+gap,lift),aft(u,b-gap,lift),aft(v,b-gap,lift),aft(v,a+gap,lift),col,0,center);
+      }
+      if(i%3===0){
+        tube(m,aft(.39,a,.009),aft(.81,a,.016),.012,.009,'#be8658',6);
+        tube(m,aft(.74,a,.008),aft(.74,a,.027),.015,.013,'edge',6);
+      }
+    }
     // Form each removable cover around the actual drive casing. A reveal,
     // a rolled flange and two captive latches remain visible at bay distance.
     for(const section of [1,2,3]){
@@ -485,8 +520,9 @@
         const low=.052,high=.93,span=.72,center=[x,(a[3]+b[3])*.5,(a[0]+b[0])*.5];
         for(let k=0;k<6;k++){
           const start=az+span*k/6,end=az+span*(k+1)/6,first=m.p.length;
+          const finish=index===0?mix(hull,'gun',.37):section===1&&index===1?'#c26835':hull;
           for(const [u,v] of [[low,.48],[.48,high]])
-            quad(m,at(u,start,.012),at(v,start,.012),at(v,end,.012),at(u,end,.012),hull,0,center);
+            quad(m,at(u,start,.012),at(v,start,.012),at(v,end,.012),at(u,end,.012),finish,0,center);
           mapSurfaceTriangles(m,first,m.p.length,(px,y,z)=>{
             const t=(z-a[0])/(b[0]-a[0]),r=row(t);
             const arc=Math.atan2((y-r[3])/(r[2]+.012),side*(px-x)/(r[1]+.012));

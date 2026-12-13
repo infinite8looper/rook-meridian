@@ -2796,7 +2796,8 @@ async function main() {
   await shotQueue;
   const file = await checkpoint('last').catch(() => null);
   ledger.finish(last || prev, stopReason, file);
-  const study=opt['amber-crossing']?{label:'call doubt',title:'Amber Crossing',reference:path.join(repo,'docs/art-reference/amber-crossing.webp')}:null;
+  const study=opt['amber-crossing']?{label:'call doubt',title:'Amber Crossing',reference:path.join(repo,'docs/art-reference/amber-crossing.webp')}:
+    opt['founders-heat']?{label:'heat 1 clearance',title:'Founders’ starting grid',reference:path.join(repo,'assets/art/hovis.webp')}:null;
   writeFlightReview(opt.out, frames, stopReason || 'Campaign flight',study);
   say('STOP', stopReason, '· exit', exitCode, '· wall', ((Date.now() - started) / 60000).toFixed(1), 'min');
   return exitCode;

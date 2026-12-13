@@ -762,7 +762,7 @@ class SpaceRenderer{
     result=col*lines;
    }
    else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);density*=materialScale;vec3 mat=detail(loc*density,normalize(localN));
-    if(mode==3&&fault.w>0.&&hasTex>0.){
+    if((mode==3||mode==14)&&fault.w>0.&&hasTex>0.){
      // The ordinary detail map is smaller than a pixel across most of a
      // belt. Anchor the larger mineral seams in the fragment's own fault
      // plane so that the strata continue across faces and turn with it.
@@ -1031,7 +1031,23 @@ class SpaceRenderer{
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis;
+  uniform float greenwater;
   ${cloudLight}
+  // Two banks at different inclinations. Sample in direction space so the
+  // dust holds still through a banked turn, including over the sky seam.
+  vec3 raceCloud(vec3 sky,vec3 d){
+   vec3 weights=pow(abs(d),vec3(4.));
+   weights/=dot(weights,vec3(1.));
+   vec3 p=d*.63+vec3(.64,.33,.71)+.037*sin(d.zxy*9.);
+   float tuft=dot(weights,vec3(texture2D(interstellarMap,p.zy).r,texture2D(interstellarMap,p.xz).r,texture2D(interstellarMap,p.xy).r));
+   float bank=d.y+.21*d.z+.09*sin(6.*d.z+2.*d.x)+.34*(tuft-.46);
+   float green=1.-smoothstep(.03,.51,abs(bank));
+   float violet=1.-smoothstep(.02,.26,abs(bank-.32*d.z+.15*sin(5.*d.z)));
+   float light=smoothstep(.19,.87,tuft);
+   vec3 glow=mix(vec3(.025,.44,.25),vec3(.38,.13,.36),violet*violet);
+   vec3 gas=glow*(.14+.86*light)*max(green,.81*violet);
+   return sky+(.59*sky+gas)*interstellarMix;
+  }
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){
    vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;
@@ -1044,6 +1060,7 @@ class SpaceRenderer{
    float depth=(portalZ-eye.z)/d.z;
    if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
   }
+  if(greenwater>.5&&interstellarMix>0.)sky=raceCloud(sky,d);
   if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
   sky+=spaceDust*(.36+.64*pow(max(0.,1.-abs(d.y)),3.));
   if(city*districtMix>0.){
@@ -1355,7 +1372,8 @@ class SpaceRenderer{
     let baked=null;
     if(!city&&filamentMix>0){
      this.canvasSkies??=new Map();
-     if(!this.canvasSkies.has(image)){
+     const key=camera.greenwater?'race-cloud':image;
+     if(!this.canvasSkies.has(key)){
       const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
       const g=layer.getContext('2d',{willReadFrequently:true});
       // Resample one cloud tile to its actual sky footprint before repeating it.
@@ -1364,10 +1382,18 @@ class SpaceRenderer{
       g.drawImage(image,0,0);g.scale(layer.width/(14*tile.width),layer.height/(7*tile.height));
       g.globalCompositeOperation='soft-light';g.globalAlpha=.87;g.fillStyle=g.createPattern(tile,'repeat');
       g.fillRect(0,0,14*tile.width,7*tile.height);
+      if(camera.greenwater){
+       g.resetTransform();g.globalCompositeOperation='screen';g.globalAlpha=.46;
+       const color=g.createLinearGradient(0,0,0,layer.height);
+       for(const [at,tint] of [[0,'#000'],[.37,'#14081d'],[.49,'#087950'],[.6,'#551e4a'],[.7,'#000']])color.addColorStop(at,tint);
+       g.fillStyle=color;g.fillRect(0,0,layer.width,layer.height);
+       g.globalCompositeOperation='overlay';g.globalAlpha=.85;
+       g.drawImage(filaments,0,0,layer.width,layer.height);
+      }
       if(this.canvasSkies.size>=2)this.canvasSkies.delete(this.canvasSkies.keys().next().value);
-      this.canvasSkies.set(image,layer);
+      this.canvasSkies.set(key,layer);
      }
-     baked=this.canvasSkies.get(image);
+     baked=this.canvasSkies.get(key);
     }
     const heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5,sw=image.width*.36,sh=sw*h/w,
      cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
@@ -1480,6 +1506,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):systemLighting?.unlitSky?-1:0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);
   gl.uniform1i(this.loc(this.sky,'interstellarMap'),4);gl.uniform1f(this.loc(this.sky,'interstellarMix'),filamentMix);
+  gl.uniform1f(this.loc(this.sky,'greenwater'),camera.greenwater?1:0);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,district||this.white);gl.uniform1i(this.loc(this.sky,'districtMap'),2);
   gl.uniform1f(this.loc(this.sky,'districtMix'),districtMix);gl.uniform1f(this.loc(this.sky,'cityHere'),cityHere?1:0);gl.uniform1f(this.loc(this.sky,'cityThrough'),cityThrough?1:0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);

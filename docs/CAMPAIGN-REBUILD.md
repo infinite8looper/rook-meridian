@@ -1314,6 +1314,17 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Try a reload on a lane and another from `hollis-declined.json`. For the race, follow the launch on the gallery camera, watch both pilots take the grid, then acknowledge race control. Engage cruise and boost together. Leave room at the turns for drift. Follow the continuous gold ring. The blue segments mark the following bend. The pilot steers through all 22 crossings by mouse and leads the turn when the next ring is in sensor range. The last one is back through the starting frame. Hollis’s pace depends on the bend and the length of the leg. The race clock runs through cruise interruptions. A second loss ends the attempt. Look for the actual return to the landing deck and `payout.json` before counting a win.
 
+#### Greenwater lighting review
+
+Use the same earned clearance on every pass. The race driver pairs the first clearance it actually captured with `assets/art/hovis.webp` in `$REVIEW/heat/review.html#compare`. A flight restored after the start has no clearance to compare. To check several viewports without repeating the trip, run the browser driver against the build under review.
+
+```sh
+AMBER_PILOT="$REVIEW/heat/checkpoints/heat-1-clearance.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/greenwater-grid.mjs --width 1440 --height 900 --output "$REVIEW/grid"
+```
+
+Open `$REVIEW/grid/review.html#compare`. The script loads the actual pilot and takes both pictures on that run. It clicks the same acknowledgement a player sees. Repeat at 412 × 886, then at 1280 × 800 with `--canvas`, each in a fresh directory. Inspect both ships above the card, the platform behind Hollis, aft plating, cloud detail and gate lights. The artwork shows a moving pass from a different angle. Compare the lighting and materials, then use the cockpit frame to judge how well the dashed blue signal separates from the cloud. Check a second pilot with a failed projector so the projected guidance cannot hide an unreadable ring. Follow a full lap for continuity, route clearance and frame time.
+
 On the deck check the callback to the earlier question and unfold the chart. The two approaches are independent of the earlier question. Repeat with `--hollis-chart outer` to choose the five-ring lane. Check that the plot changes, copy it and reload `bell-chart.json`. Verify that the four entries in Rook’s notebook match the flight ahead, including the channel light. The flight recordings belong in private review.
 
 #### Bellwether and Quill’s proof

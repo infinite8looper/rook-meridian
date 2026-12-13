@@ -61,6 +61,42 @@ test('a reload keeps the gallery angle and the most recent missed crossing',()=>
  run('stageWagerGrid()');
  assert.ok(run('s.missed==null'));
 });
+test('Founders shows the opening pair during clearance and keeps the scoring aperture clear at both detail levels',()=>{
+ const run=loadWagerHeat();
+ run("s.phase='clearance'");
+ assert.equal(run("world.filter(e=>wagerFrameSignal(e)==='active').length"),1);
+ assert.equal(run("world.filter(e=>wagerFrameSignal(e)==='next').length"),1);
+ assert.ok(run("wagerFrameSignal(wagerGate(0))==='active'&&wagerFrameSignal(wagerGate(1))==='next'"));
+ for(const signal of ['active','next','idle']){
+  let last=0;
+  for(const near of [false,true]){
+   const mesh=run(`Landmarks.wagerFrame('${signal}',${near})`);
+   assert.ok(mesh.p.length>last);
+   last=mesh.p.length;
+   for(const values of [mesh.p,mesh.n,mesh.c,mesh.e])assert.ok(values.every(Number.isFinite));
+   // The radius at each vertex alone misses straight chords across the opening.
+   for(let j=0;j<mesh.p.length;j+=9){
+    const p=mesh.p,x=p[j]+p[j+3]+p[j+6],y=p[j+1]+p[j+4]+p[j+7],length=Math.hypot(x,y);
+    for(let k=j;k<j+9;k+=3)assert.ok(p[k]*x+p[k+1]*y>=length);
+   }
+  }
+ }
+});
+test('copper scree leaves room for the whole gate, crossing turns and the Hollis spline on every leg',()=>{
+ const run=loadWagerHeat();
+ run(`const fragments=world.filter(e=>e.foundersScree);
+ let corridor=Infinity,curved=Infinity;
+ for(let i=0;i<wagerGateCount;i++){
+  const a=i?foundersGate(i-1).pos:wagerSurveyPosition([-10880,0,-11443]),b=foundersGate(i).pos;
+  const {start,end}=foundersRivalLeg(i);
+  for(const e of fragments) corridor=Math.min(corridor,segmentGap(a,b,e.pos)-e.r*1.5);
+  for(let j=0;j<=60;j++){
+   const at=foundersSpline(i,start,end,j/60);
+   for(const e of fragments)curved=Math.min(curved,dist(e.pos,at)-e.r*1.5);
+  }
+ }`);
+ assert.ok(run('fragments.length>80&&corridor>=130&&curved>70'));
+});
 test('the blue turn lights advance into the shared finish, never past it, and the flag frames Rook',()=>{
  const run=loadWagerHeat();
  run(`prefs.difficulty='Ace';startWagerLap(s);s.passed=20;selectWager();

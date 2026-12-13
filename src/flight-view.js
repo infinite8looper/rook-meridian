@@ -164,12 +164,21 @@ function drawContact(e,r,camera,t){
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
   const signal=wagerFrameSignal(e),active=signal==='active',next=signal==='next';
   if(range<8500||active){
-   r.mesh('wager-race-frame-'+signal,()=>Landmarks.wagerFrame(signal),e.pos,e.scale,rot);
+   const near=!!r.gl&&range<e.scale*8;
+   r.mesh('wager-race-frame-'+signal+(near?'-close':''),()=>Landmarks.wagerFrame(signal,near),e.pos,e.scale,rot);
    const face=V.dot(V.sub(camera.eye,e.pos),rot[2])>=0?.08:-.08;
+   if(near&&active){
+    // Light from recessed emitters spills across the nearest lip.
+    for(let i=0;i<96;i++){
+     const a=(i+.5)*Math.PI/48;
+     r.glow(mountToWorld([Math.sin(a)*1.034,Math.cos(a)*1.034,face*.7],e.pos,rot,e.scale),[.23,.057,.008],e.scale*.21);
+    }
+   }
    for(let i=0;i<8;i++){
     const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.121,Math.cos(a)*1.121,face],e.pos,rot,e.scale);
     const sweep=active?Math.pow(.5+.5*Math.cos(t*3.8-a),4):0;
-    r.glow(pt,active?'#ffd68d':next?'#76dfff':'#ad966e',active?8+sweep*6:next?6:2.2);
+    const beacon=Math.min(24,Math.max(10,range*.012));
+    r.glow(pt,active?'#ffa344':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
    }
   }return;
  }
@@ -360,14 +369,29 @@ function drawContact(e,r,camera,t){
  if(ordinarySalvage(e)){drawLooseCase(e,r,t,range);break}
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
+// Warm side light from the mining district. The opposite face of the
+// ship picks up the green cloud. Both stay fixed as the pilot banks.
+const greenwaterLights=(()=>{
+ const rays=[
+  {axis:V.unit([-.68,.61,.34]),rgb:[1.68,.95,.48]},
+  {axis:V.unit([.48,.19,-.82]),rgb:[.21,.43,.38]}
+ ];
+ const linear={weight:.87,ambient:[.099,.094,.088],rays};
+ const canvas={weight:linear.weight,ambient:linear.ambient.map(Math.sqrt),
+  rays:rays.map(r=>({...r,rgb:r.rgb.map(v=>Math.sqrt(v)*.74)}))};
+ return {sample:(_,gl)=>gl?linear:canvas};
+})();
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
+ // New Tokyo uses the same underlying panorama outside the race nebula.
+ if(p.system==='Dublin')camera={...camera,greenwater:true};
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
+ if(camera.greenwater)r.systemLighting=greenwaterLights;
  if(camera.amber)r.systemLighting=amberRakingLight(camera.amber,!!r.gl);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
