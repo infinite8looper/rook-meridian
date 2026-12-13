@@ -151,6 +151,10 @@ function showDeparturePad(){
  if(officer&&last)actions=button('Stow the stone and return to the ship','departure:leave','act primary');
  s.onApron=true;
  mode='station';page='station';lastPortTab='departure';setBackdrop('dock');
+ if(offer&&railEvidenceAvailable()){
+  if(s.railOpen){showRailOrder(art);return}
+  if(!s.message)actions+=button(p.bunkRail?.copy?'Read the fitter’s order':p.bunkRail?'Finish the pencil rubbing':'Examine the watch sheet','departure:paper','act');
+ }
  if(offer)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+art+'")';
  ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage';
  const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
@@ -169,6 +173,9 @@ function departureAction(key){
  if(key==='open'){showDeparturePad();return}
  if(lastPortTab!=='departure')return;
  const s=p.mission.departure,last=s.line===departureDialogue(s).length-1;
+ if(s.room==='offer'&&!s.message&&railEvidenceAvailable()&&(key==='paper'||s.railOpen)){
+  railOrderAction(s,key);return;
+ }
  if(hasOltMail(s)){
   if(s.message){
    if(key!=='tune'&&key!=='close')return;
@@ -198,4 +205,133 @@ function departureAction(key){
   AudioDeck.stopVoice();progressStage();stationPage('concourse');save();return;
  }else return;
  showDeparturePad();
+}
+
+// The watch is frozen before the ships enter the repair yard. The figures
+// on this sheet must still agree with it after repairs, deferral or reload.
+function railEvidenceAvailable(){
+ const watch=p.paleWatch;
+ return ['yard','control'].includes(watch?.copy)&&watch.hulls?.cruiser0>0;
+}
+function railShips(){
+ const hulls=p.paleWatch.hulls;
+ return ['Greyfin','Downriver','Mercer'].map((name,i)=>({name,hull:hulls['cruiser'+i],i}))
+  .filter(row=>Number.isFinite(row.hull)).sort((a,b)=>a.hull-b.hull||a.name.localeCompare(b.name));
+}
+function railOrderLines(){
+ const hull=p.paleWatch.hulls.cruiser0;
+ const tie=railShips().some(row=>row.i!==0&&row.hull===hull);
+ return ['Yesterday   /   Cruiser '+(tie?'G——':'———')+'   /   '+hull+'% hull',
+  'Brass hooks for the bunk rail',
+  'Keep the old plates.   L. Orr'];
+}
+function railOrderNote(){
+ return 'Greyfin came in at '+p.paleWatch.hulls.cruiser0+'% hull. The order for brass hooks came through yesterday. Records says the ship went down five years ago. '+
+  (p.bunkRail.copy==='signed'?'Kade kept the signature. She can find the fitter, but so can anyone who takes her bag.':
+  'I tore off the name. Kade can show the order to anyone now. She can’t ask the fitter who placed it.');
+}
+function railOrderLog(){
+ if(!p.bunkRail?.copy||!railEvidenceAvailable())return '';
+ return '<details class="section"><summary>Hearth · The brass hooks</summary><p>'+railOrderNote()+'</p><p>'+bunkHookNote()+'</p></details>';
+}
+function bunkHookNote(){
+ if(!p.bunkRail?.found)return p.bunkRail?.stamp?
+  'G.47, punched into the back. The G went in twice. Was the deck moving? If that’s a bunk number, why did they want the old plates back?':
+  'A brass sample was clipped to the backing sheet. There’s a 47 on the face. I can feel a burr on the back. Turn it over.';
+ if(p.bunkRail.stamp)return p.bunkRail.copy==='signed'?
+  'Orr wrote back to Kade. He double-struck every G in the batch. I found the same little crescent of brass on the empty hook above Strider’s bunk. G.47. His plate was in his pocket.':
+  'I knew the double strike before I saw the number. G.47, just like the sample. Strider slipped his plate into his pocket. The fitter’s name stayed out of it.';
+ return p.bunkRail.copy==='signed'?
+  'Orr wrote back to Kade. The G was for Greyfin. On the rail above bunk 47 there’s an empty hook. Strider’s plate is in his pocket.':
+  'Nobody had to answer for making the hooks. When Strider took his plate down I turned the sample over. Same stamp as the empty hook above his bunk. G.47.';
+}
+function railOrderAction(s,key){
+ if(key==='paper'){
+  s.railOpen=true;p.bunkRail??={marks:0};
+ }else if(key==='fold')delete s.railOpen;
+ else if(key==='inspect'&&p.bunkRail?.copy){
+  notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact','bunk-hook']);openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});return;
+ }else{
+  const r=p.bunkRail;
+  if(!s.railOpen||!r||r.copy)return;
+  if(/^shade[012]$/.test(key)&&r.marks!==7){
+   const bit=1<<Number(key.at(-1));if(r.marks&bit)return;
+   r.marks|=bit;
+  }else if(r.marks===7&&!r.matched&&/^hull[012]$/.test(key)){
+   const row=railShips().find(row=>row.i===Number(key.at(-1)));
+   if(!row||!row.hull)return;
+   if(row.i===0){r.matched=true;delete r.miss}
+   else r.miss=row.i;
+  }else if(r.matched&&['signed','torn'].includes(key)){
+   r.copy=key;log('Hearth · '+railOrderNote());
+   recordObservation('artifact','bunk-hook','Brass bunk hook','Hearth · Landing apron');
+  }else return;
+ }
+ showDeparturePad();
+}
+function showRailOrder(art){
+ const r=p.bunkRail,complete=r.marks===7;
+ const rows=railOrderLines().map((line,i)=>{
+  const redacted=i===2&&r.copy==='torn',shaded=r.marks&(1<<i);
+  const ink=redacted?'Keep the old plates.':line;
+  return '<button type="button" class="rail-row'+(shaded?' shaded':'')+(redacted?' torn':'')+'" data-action="departure:shade'+i+'" '+
+   (shaded?'disabled':'aria-label="Shade line '+(i+1)+'"')+'><span>'+ink+'</span></button>';
+ }).join('');
+ const action=(label,key)=>button(label,'departure:'+key,'act');
+ const pencil=p.eyelet?.choice==='pocket'?'Strider’s pencil':'Kade’s pencil';
+ let text=(p.paleWatch.copy==='control'?'My copy of the watch register has dents on the back.':'I kept the backing sheet when the carbon went out with the freight. There are dents in it.')+
+  ' Somebody wrote on the page above it. Drag '+pencil+' down the lines or tap each one to see what they wrote.';
+ let actions='';
+ if(r.copy){
+  text=railOrderNote()+' A brass sample was clipped to the sheet.';
+  actions=action('Inspect the hook','inspect');
+ }
+ else if(r.matched){
+  text='Greyfin. Five years after she sank, somebody on board still wanted those hooks. The fitter signed the order. If we leave the name on, Kade can trace it. So can the patrol.';
+  actions=action('Give Kade the signed sheet','signed')+action('Tear off the name','torn');
+ }else if(complete){
+  const ships=railShips(),miss=ships.find(row=>row.i===r.miss);
+  text=miss?(miss.hull===p.paleWatch.hulls.cruiser0?'Two ships came in with the same damage. The first letter survived.':
+    miss.name+' came in at '+miss.hull+'%. Check the figure after the ship’s name.'):'Compare the order with the relief register. Which cruiser sent for the hooks?';
+  actions=ships.map(row=>button(row.name+' · '+(row.hull?row.hull+'%':'Missing'),'departure:hull'+row.i,'act','',!row.hull)).join('');
+ }
+ backdrop.style.backgroundImage='linear-gradient(#03101980,#031019d9),url("'+art+'")';
+ ui.className='hearth-meeting rail-study';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth · Landing apron</span><h1>The brass hooks</h1></div>'+
+  '<nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  '<section class="rail-page"><div class="rail-paper"><header>Pale Reach<span>Yard · Fittings</span></header>'+
+  '<div class="rail-rubbing">'+rows+'</div><footer>Stores &nbsp; / &nbsp; second sheet <b>RECEIVED</b></footer></div></section>'+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+(r.copy?'Pilot log':r.matched?'The signature':complete?'Relief register':'Pencil rubbing')+'</span>'+
+  '<p role="status">'+text+'</p><div class="actions">'+actions+action('Back to flight plan','fold')+'</div></section>';
+ if(!complete)bindRailPencil(ui.querySelector('.rail-rubbing'),r);
+ ensurePadFocus();save();
+}
+function bindRailPencil(sheet,r){
+ if(!sheet)return;
+ let pointer=null,previous;
+ const rub=e=>{
+  const rows=sheet.querySelectorAll('.rail-row');
+  const y=e.clientY;
+  rows.forEach((row,i)=>{
+   const box=row.getBoundingClientRect();
+   if(Math.max(previous,y)<box.top||Math.min(previous,y)>box.bottom)return;
+   if(!(r.marks&(1<<i))){
+    r.marks|=1<<i;
+    row.classList.add('shaded');row.removeAttribute('aria-label');
+   }
+  });
+  previous=y;
+ };
+ sheet.onpointerdown=e=>{
+  if(pointer!==null||e.button!==0)return;
+  pointer=e.pointerId;previous=e.clientY;
+  sheet.setPointerCapture(pointer);rub(e);
+ };
+ sheet.onpointermove=e=>{if(e.pointerId===pointer)rub(e)};
+ sheet.onpointerup=sheet.onpointercancel=sheet.onlostpointercapture=e=>{
+  if(pointer!==e.pointerId)return;
+  pointer=null;
+  if(sheet.isConnected&&p.bunkRail===r&&p.mission?.departure?.railOpen)showDeparturePad();
+ };
 }

@@ -4416,6 +4416,69 @@
     return m;
   }
   // Spun enamelware. The impact bends both walls and the rolled lip together.
+  // Wall fitting retained on the survey card. Sweep a continuous brass
+  // section from the boss, around the crook and through the turned finial.
+  function bunkHook(){
+    const m=mesh(),rand=grow(3316),metal='#b57a36',bright='#edbd71',brown='#724129',verdigris='#54776a',ink='#402b1d';
+    const rim=(z,d)=>Array.from({length:96},(_,i)=>{
+      const a=i*TAU/96;
+      return [(.64-d)*Math.cos(a),(.98-d)*Math.sin(a),z];
+    });
+    const back=rim(-.44,.05),front=rim(-.28,.053);
+    let loop=back;
+    for(const [z,d,tint] of [[-.432,.02,ink],[-.39,0,metal],[-.345,0,brown],[-.31,.012,metal],[-.297,.026,bright],[-.299,.042,brown],[-.28,.053,bright]]){
+      const next=rim(z,d);join(m,loop,next,tint);loop=next;
+    }
+    cap(m,back,brown,0,[0,0,0]);cap(m,front,metal,0,[0,0,-.38]);
+    const boss=(x,y,z,r,profile)=>{
+      for(const [end,width,c] of profile){
+        tube(m,[x,y,z],[x,y,end],r,width,c,40);z=end;r=width;
+      }
+    };
+    for(const y of [-.76,.76]){
+      boss(0,y,-.283,.112,[[-.272,.123,ink],[-.25,.113,metal],[-.236,.099,bright],[-.234,.087,brown],[-.217,.064,steel],[-.214,.051,titanium]]);
+      const a=y*3.6;
+      tube(m,[-.06*Math.cos(a),y-.06*Math.sin(a),-.215],[.06*Math.cos(a),y+.06*Math.sin(a),-.215],.009,.009,dark,8);
+    }
+    boss(0,-.205,-.282,.27,[[-.251,.258,brown],[-.229,.239,metal],[-.212,.225,bright],[-.196,.215,verdigris],[-.163,.204,bright],[-.134,.178,metal],[-.11,.154,brown]]);
+    const sections=[],N=32;
+    function slice(y,z,a,r,c){
+      const ring=Array.from({length:N},(_,i)=>{
+        const t=i*TAU/N,u=r*Math.sin(t);
+        return [r*Math.cos(t),y+u*Math.cos(a),z-u*Math.sin(a)];
+      });
+      if(sections.length){
+        const prev=sections.at(-1);
+        for(let i=0;i<N;i++){
+          const j=(i+1)%N;
+          quad(m,prev[i],prev[j],ring[j],ring[i],shade(c,.96+.08*rand()),0,midway(mean(prev),[0,y,z]));
+        }
+      }
+      sections.push(ring);
+    }
+    for(let i=0;i<=56;i++){
+      const t=i/56,a=-.42+2.08*t;
+      slice(-.205+.42*(Math.cos(.42)-Math.cos(a)),.05+.42*Math.sin(a),a,.139-.04*t,
+        i<4?brown:i>44?bright:metal);
+    }
+    let y=mean(sections.at(-1))[1];
+    for(const [h,r,c] of [[.03,.112,brown],[.05,.124,bright],[.07,.11,metal],[.086,.091,ink],[.10,.119,bright],[.155,.144,metal],[.202,.142,metal],[.24,.129,bright],[.27,.094,bright],[.286,.048,metal],[.29,.005,bright]])
+      slice(y+h,.468,Math.PI/2,r,c);
+    const {stamp,print}=inspectionType(m,rand,ink);
+    stamp('47',-.115,.58,.021,ink,1,-.276);
+    stamp('G',-.362,.079,.03,'#c68137',-1,.442);
+    stamp('G.47',-.345,.095,.03,bright,-1,.444);
+    for(const y of [-.76,.76]){
+      tube(m,[0,y,-.435],[0,y,-.453],.088,.075,metal,36);
+      tube(m,[0,y,-.451],[0,y,-.459],.062,.055,steel,32);
+    }
+    for(let i=0;i<440;i++){
+      const a=rand()*TAU,r=Math.sqrt(rand());
+      print(.566*r*Math.cos(a),.91*r*Math.sin(a),.005+rand()**4*.08,.002+rand()*.006,
+        rand()<.28?verdigris:rand()<.5?bright:brown,1,-.278);
+    }
+    return m;
+  }
   function havenCup(){
     const m=mesh(),rand=grow(11402);
     const blue='#264e62',rim='#b8ab91',cream='#e9dbbc',rust='#8b4227',ochre='#d68e36';
@@ -9640,6 +9703,7 @@
     payTokens:()=>cache.payTokens??=payTokens(),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
+    bunkHook:()=>cache.bunkHook??=bunkHook(),
     havenCup:()=>cache.havenCup??=havenCup(),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

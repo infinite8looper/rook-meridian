@@ -1328,3 +1328,56 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .bay-readings{gap:9px}
 }
 @media(max-height:520px){.bay-vessel .modelbox{height:155px}}
+
+/* The impressions in the backing sheet take graphite from the pencil. */
+#ui.rail-study{background:#03131b42;gap:12px}
+.rail-page{width:min(100%,540px);margin:auto;align-self:center;padding:6px 4px 12px;filter:drop-shadow(4px 12px 11px #0009)}
+.rail-paper{
+ --paper:#ecdfbe;
+ position:relative;isolation:isolate;transform:rotate(-1.4deg);padding:18px 5% 23px 9%;
+ background:linear-gradient(92deg,#82663b65,transparent 8%,transparent 47%,#85664033 49.7%,#fff6 50%,transparent 54%),
+ repeating-linear-gradient(0deg,#5c370709 0 1px,transparent 1px 3px),linear-gradient(130deg,#d7c8a8,var(--paper) 46%,#caba95);
+ font:600 clamp(10px,1.5vw,14px)/1.3 var(--mono);color:#504630;box-shadow:inset 0 0 14px #83522147;
+ mask:radial-gradient(circle at 11px 50%,transparent 3px,black 3.6px) 0 0/100% 23px;
+}
+.rail-paper:before{content:"";position:absolute;inset:0 auto 0 5%;border-left:1px dashed #71512b87}
+.rail-paper header,.rail-paper footer{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.08em;align-items:center}
+.rail-paper header{border-bottom:2px solid #58462d88;padding-bottom:5px}
+.rail-paper footer{margin-top:12px;color:#716041}
+.rail-paper footer b{transform:rotate(-6deg);border:3px double;padding:4px 8px;letter-spacing:.15em;color:#914732d6}
+.rail-rubbing{touch-action:none;cursor:crosshair;user-select:none}
+#ui .rail-rubbing .rail-row{
+ display:block;width:100%;background:transparent;border:0;border-bottom:1px solid #5f645a60;border-radius:0;
+ padding:0;box-shadow:none;cursor:inherit;color:#80694225;font:italic 600 clamp(15px,2.7vw,24px)/1.1 Georgia,serif;
+ text-transform:none;letter-spacing:0;text-shadow:0 1px #fff5;opacity:1;
+}
+.rail-rubbing .rail-row:focus-visible{outline:2px solid #734820;outline-offset:-2px}
+.rail-row span{position:relative;display:flex;align-items:center;justify-content:center;min-height:clamp(45px,7.8vh,68px)}
+.rail-row.shaded span{color:#28241f;text-shadow:0 1px 0 #fff5}
+.rail-row.shaded span:before{
+ content:"";position:absolute;z-index:-1;inset:7% 0;
+ background:repeating-linear-gradient(112deg,#1f263344 0 .8px,#45454c26 1px 3px,transparent 3px 5px),
+ repeating-linear-gradient(165deg,transparent 0 2px,#29282b12 2px 4px);
+ clip-path:polygon(2% 15%,12% 2%,44% 9%,75% 1%,98% 11%,96% 34%,100% 85%,67% 99%,50% 94%,13% 100%,0 84%,4% 42%);
+ animation:rail-stroke .36s ease-out;
+}
+.rail-row:nth-child(2) span:before{transform:scaleX(-1)}
+.rail-row.torn{width:76%;background:#af94682b;border-right:2px dashed #9f6e47}
+@keyframes rail-stroke{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.rail-row.shaded span:before{animation:none}}
+#ui.rail-study .hearth-dialogue{width:min(100%,670px)}
+@media(max-width:650px),(max-height:560px){
+ #ui.rail-study{padding:10px;gap:8px}
+ .rail-study .hearth-top{flex-wrap:wrap;gap:5px}
+ .rail-study .hearth-dialogue{padding:10px 12px}
+ .rail-study .hearth-dialogue p{font-size:15px;line-height:1.3;margin:5px 0 8px}
+ .rail-paper{padding-block:11px 14px}
+ .rail-paper footer{margin-top:6px}
+ .rail-study .actions{gap:6px}
+ .rail-study .actions button{flex:auto;min-height:42px;padding:6px 9px;font-size:14px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #ui.rail-study{display:grid;grid-template-columns:1fr 1.14fr;grid-template-rows:auto 1fr;gap:4px 14px}
+ .rail-study .hearth-top{grid-column:1/-1}
+ #ui.rail-study .rail-row{font-size:clamp(14px,2vw,20px)}
+}

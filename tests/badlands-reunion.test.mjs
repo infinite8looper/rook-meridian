@@ -184,3 +184,15 @@ test('Orrel’s visitor pass admits the invited pilot to Hearth between jobs wit
  assert.ok(run("p.greyfinPost='clock';!admitted()&&factionStanding(police)===-90"));
  assert.ok(run("p.greyfinPost='waiting';p.slot='free';!admitted()"));
 });
+
+test('at Selvedge the hook on Strider’s rail explains the brass sample without changing the crew questions',()=>{
+ for(const copy of ['signed','torn'])for(const stamp of [true,false]){
+  const run=rescuePilot(3);
+  run(`p.bunkRail={marks:7,matched:true,copy:'${copy}',stamp:${stamp}};p.mission.rescueLine='crew';save();reopen();
+    const remembered=bunkHookNote();reopen();frames(470);`);
+  assert.ok(run("p.bunkRail.found&&line()==='choose'&&ui.innerHTML.includes(remembered)&&ui.innerHTML.includes('president:aunt')&&ui.innerHTML.includes('president:ticket')"));
+  assert.equal(run("p.log.filter(note=>note.includes(remembered)).length"),1);
+  assert.equal(run("remembered.includes('Orr wrote back')"),copy==='signed');
+  assert.equal(run("remembered.includes('double')"),stamp);
+ }
+});
