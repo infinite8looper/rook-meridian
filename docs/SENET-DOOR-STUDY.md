@@ -4,6 +4,14 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 13 · check the entire conversation
+
+Keep character experiments on `study/senet-door-dec13` for Jeremy’s review. The development branch includes the review tools. Compare the production model and proposal against the same unmodified painting, separately. In the film, check the end of “tram”, the pause and the closing consonant of “them”. Dragging the split pauses the take. **Link to this frame** includes the current divider and frame. **Play full view** clears the painting so no portion of the moving performance is hidden.
+
+Run `node scripts/generate-previews.mjs --only study-senet-listeners,study-senet-turn,study-senet-room,study-senet-door --output dist/review/workshop-angles` for a fresh pair of films and stills. The diagnostic camera stays across the room while the in-game camera approaches Senet. Both takes use the entire recorded line and the same simulation. Inspect who responds to “nobody left the apron”, whether hands stay on the counter, and whether boots support the weight of the turn. Check for missing scenery beyond the recorded close-up. This angle exposes unmodeled parts of the room and is for diagnosis only.
+
+The first study (browser build `80756a89b17e9f30`) changes the hair silhouette and locks, head and eye direction, sleeve relief, strap and buckles and workshop lighting. Compare against `6ce9a01eb6f28b1f`. The 4K film and smaller take both passed the 196-frame decode check. The painting still has a much better defined collar, harness, fabric, wet highlights and hair. Look for repeated paving beside Senet, teeth showing in speech, and the abrupt boundary below her jaw. At the room angle, check the shoulders of the entire group and the stance of the speaker. These are open problems. Keep the visual review open even when the motion tests pass.
+
 ### December 7 · revised body, doorway and spoken performance
 
 Jeremy rejected the previous shot. The head and arms appeared to face different directions, the uniform did not fit Senet, the teeth looked wrong and the face moved out of time with speech. He also flagged flat lighting, missing objects, insufficient atmosphere and errors in the camera angles and object positions. Keep the original painting and the complete line of dialogue together throughout review.

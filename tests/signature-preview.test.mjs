@@ -47,6 +47,26 @@ test('the doorway study continues to draw its lead-in cues',async()=>{
  assert.equal(run("submitted.has('shopWait')&&submitted.has('shopClear')"),true);
 });
 
+test('the room camera sees all four actors through the same dialogue and turn',async()=>{
+ const run=workshopPreview();
+ run(`const roomEyes=[],roles=new Set(),beginRoom=renderer.begin;
+ renderer.begin=function(cam,...args){
+   if(cam.enclosedWorkroom)roomEyes.push(cam.eye.join(','));
+   return beginRoom.call(this,cam,...args);
+ };`);
+ await run('preparePreview('+JSON.stringify(recipes['study-senet-listeners'])+')');
+ run(`roomEyes.length=0;
+ renderer.mesh=(key,...rest)=>{
+   if(key.startsWith('arrival head '))roles.add(key.slice(13));
+   return draw(key,...rest);
+ };
+ updateTobinHome(.2);updateTobinHome(2.2);`);
+ assert.equal(run("p.mission.shopVisit.key"),'shopClear');
+ assert.equal(run('p.mission.shopVisit.doorCamera'),1);
+ assert.deepEqual(Array.from(run('roles')).sort(),['kade','rook','senet','tobin']);
+ assert.deepEqual(Array.from(run('roomEyes')),Array(2).fill('-1.64,1.36,2.14'));
+});
+
 for(const name of ['tobin-back-door','tobin-back-door-phone'])test(name+' reaches the same camera and submits its visible pose',async()=>{
  const run=workshopPreview();
  await run('preparePreview('+JSON.stringify(scenes[name])+')');

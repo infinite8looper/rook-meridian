@@ -217,3 +217,23 @@ test('light from the crystal well reaches both lobes and the seams stay inside t
  assert.ok(run('lights.every(a=>a.solid&&a.valid&&a.bright>0&&a.dim>0)'),JSON.stringify(run('lights')));
  assert.equal(run('new Set(lights.map(a=>a.extent)).size'),5);
 });
+
+test('the orbital collar has one label across the whole shell until its four quadrants separate',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=null;objectiveId=null;
+  world=[0,1,2,3].map(i=>({kind:'surveyCollar',digQuarter:i,id:9000+i,pos:[0,0,350],r:16,scale:38,
+    name:'Golden Anchor orbital collar'}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
+  const read=printed=>{const g=controller(),names=[];g.measureText=t=>({width:t.length*5});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:()=>[400,300]},g,printed);return {names,marks:g.rects.length}};
+  const initial=read()`);
+ assert.equal(run('initial.marks'),4);
+ assert.equal(run('initial.names.length'),1);
+ assert.match(run('initial.names[0]'),/Golden Anchor orbital collar.*350/);
+ run('focusId=9002');
+ assert.equal(run('read().names.length'),1);
+ assert.equal(run('read(new Set([9002])).names.length'),0);
+ run('p.digRingLost=true');
+ assert.match(run('read().names[0]'),/Collar fragment 3/);
+ assert.ok(run('read().names.length>1'));
+});

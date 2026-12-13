@@ -676,6 +676,15 @@ async function preparePreview(scene){
      ui.querySelector('[data-action="expedition:'+key+'"]').click();
    }
    if(tobinHomeLines[p.mission.quillLine||0]!==scene.cue)throw Error('Wrong Greyhaven conversation');
+   if(scene.roomCamera){
+    // Diagnostic angle only. Keep the close-up's actual timing, poses,
+    // props and lighting while checking the people outside its frame.
+    const begin=renderer.begin;
+    renderer.begin=function(cam,...args){
+     if(cam.enclosedWorkroom)Object.assign(cam,lookAt([-1.64,1.36,2.14],[-1.64,1.20,-.27],1.26));
+     return begin.call(this,cam,...args);
+    };
+   }
    if(!p.mission.shopVisit||!ui.querySelector(scene.cue==='shopRack'?'[data-action="expedition:receipt"]':'.hearth-dialogue'))throw Error('Missing workshop action');
    for(let i=0;i<(scene.elapsed??12);i++)updateTobinHome(.2);
   }finally{renderer.mesh=submit}

@@ -116,6 +116,7 @@ For the original player requests, concrete implementation approaches and visual 
 ## Visual review across the game
 
 - [ ] Establish the single Senet service-door pilot with Jeremy. His December 7 review flagged anatomy, wardrobe, facial performance, lighting, missing scene objects and camera registration.
+- [ ] Review each populated scene as a whole. Preserve the painting until a matched 3D shot holds up both paused and moving. Check people talking and listening alongside moving water, rain, vehicles, light and reflections. Start with the service door. Then inventory Quiet Hollow and populated waterfronts before changing another scene. See [the whole shot](BACKGROUND-MOTION.md#the-whole-shot).
 - [ ] Following pilot approval, inventory every animation and rendering by scene or asset family. Associate each with an Imagen reference, a registered in-game frame, a motion or alternate-angle capture where applicable, and the remaining differences. Apply the process to gameplay models and effects as well as cutscenes. [Original direction and procedure](PLAYER-BRIEF.md#imagen-references-for-every-rendering-and-animation)
 
 ## Human motion and scene detail
