@@ -23,6 +23,7 @@
      loadSave(objOrPath)       store a pilot record ({format,pilot} or bare pilot),
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
+     touch(x,y)                single touch at CSS pixel coordinates
      insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
@@ -238,6 +239,13 @@ export async function runPlay(scenario,options={}){
    record('mouseUp',{button,x:pointer.x,y:pointer.y,buttons});
   },
   async click(x,y,button='left',holdMs=50){await play.mouseMove(x,y);await play.mouseDown(button);await delay(holdMs);await play.mouseUp(button)},
+  async touch(x,y){
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await delay(70);
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   record('touch',{x,y});
+  },
   async drag(x1,y1,x2,y2,{button='left',steps=12,ms=300,holdMs=0,release=true}={}){
    await play.mouseMove(x1,y1);await play.mouseDown(button);await play.mouseMove(x2,y2,{steps,ms});
    if(holdMs)await delay(holdMs);if(release)await play.mouseUp(button);

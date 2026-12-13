@@ -777,7 +777,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-width:960px){
  /* Tilt steering stays on the Helm console page. The top row keeps Contacts, Nav map and pause. */
  #ui.flight>.hudtop .touch-helm{display:none}
- #ui.flight>.hudtop{flex-wrap:wrap;row-gap:6px}
+ /* A second row used to put Map and Pause directly behind the lock panel. */
+ #ui.flight>.hudtop{top:max(6px,env(safe-area-inset-top));align-items:center;flex-wrap:nowrap;padding-block:4px}
+ #ui.flight>.hudtop .hudlocation{min-width:0}
+ #ui.flight>.hudtop .hudlocation :is(b,.minilabel){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #ui.flight>.hudtop .util{flex:0 0 auto;margin-left:auto}
  #ui.flight>.tele .shipname,#ui.flight>.gear>.minilabel{display:none}
  #ui.flight>.external-instruments>.flight-console[data-open=true]{background:#07191c;max-height:min(68vh,calc(100dvh - 88px));display:flex;flex-direction:column}
@@ -793,8 +796,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-width:580px){
  /* Radio text keeps to the left of the target panel instead of running under it. */
  #ui.flight>.comms{right:calc(34vw + 20px)}
- #ui.flight>.hudtop{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));padding:10px 6px;gap:8px}
+ #ui.flight>.hudtop{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));padding-inline:6px;gap:8px}
+ #ui.flight>.hudtop .hudlocation .minilabel{display:none}
+ #ui.flight>.hudtop:has(.courier-clock:not([hidden])) .hudlocation{display:none}
+ #ui.flight>.hudtop .courier-clock{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #ui.flight>.hudtop .util button{min-width:44px;min-height:44px;padding-inline:7px}
  #ui.flight>.hudtop .util{gap:6px}
+ /* Keep a radio call or the local environment report opposite the lock. */
+ #ui.flight[data-aft]~#toast{top:max(79px,calc(env(safe-area-inset-top) + 58px));left:16px;transform:none;width:calc(66vw - 40px);padding:8px 10px;font-size:12px}
+ #ui.flight[data-aft]:has(>.comms:not(.hidden))~#toast{visibility:hidden}
+ /* Leave the bottom corners of a centred lock clear of the meter stack. */
+ #ui.flight[data-aft]>.tele{padding:6px 8px}
+ #ui.flight[data-aft]>.tele .meter{margin-top:2px}
+ #ui.flight[data-aft]>.tele .speed{margin-top:4px;padding-top:4px;line-height:1.2}
+ #ui.flight[data-aft]>.tele .speed small{margin-top:3px;line-height:1.2}
+ #ui.flight[data-aft]>.tele .speed small:first-child{display:inline}
 }
 /* Touch screens: an open console rises out of the center glass until each switch is a
    full 44 px target. The seat position sets --deck-touch and --deck-room in glass units. */

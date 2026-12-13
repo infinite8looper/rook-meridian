@@ -824,6 +824,7 @@ function windshieldBox(w,h,frame){
  ]):null;
  return (x,y,half,tall)=>{
   if(x-half<2||x+half>w-2||y-tall<2||y+tall>h-2)return false;
+  if(frame.panels?.some(b=>x+half>b.left&&x-half<b.right&&y+tall>b.top&&y-tall<b.bottom))return false;
   const u=((x-w/2)*cos+(y-h/2)*sin-left)*cols/width;
   const v=(-(x-w/2)*sin+(y-h/2)*cos-top)*rows/height;
   const dx=(Math.abs(cos)*half+Math.abs(sin)*tall)*cols/width,dy=(Math.abs(sin)*half+Math.abs(cos)*tall)*rows/height;
@@ -1386,7 +1387,7 @@ function aftWarningObstacles(w,h){
   }
  }
  if(cache.mutations&&!cache.dirty&&cache.w===w&&cache.h===h)return cache.boxes;
- const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj button'));
+ const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj'));
  const boxes=[];
  for(const e of nodes){
   if(!cache.nodes.has(e))cache.resize?.observe(e);
