@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Below the four tramways
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/#ignition is the Sable departure. The local mineral build has 48 playable starts and 437 frames. Open /review/dec12-after-watch/review.html#compare-197 or compare-198 for the city below the towers at 40 and 70 seconds with the earlier frames as reference. These contain major ending spoilers. The live and cinematic city use the same mesh with supported galleries, recessed bridge ends and 48 lantern wells. The district texture and moving service lamps use local coordinates. All 52 pieces of film debris have distinct profiles, with the same new material on the small drifting field fragments. The large collidable field still uses its own mineral variations. The film escorts and green distant mantle still need detail.
+
+**Checks.** Watch924 opened all 48 starts on arcLight. Watch927 flew the saved Kestrel off the collar and back in 33 s. It saw exactly forward orientation, a clear overlay and no reverse velocity on all eight samples. Manual V alone requested the rear view. The return latch showed a misleading AFT 0 m cue to resolve. Pale929 replayed the film from Pale915/checkpoints/city-film-2 through the return bulletin in 72 s with 59.9 fps mean and no frames below 10 in the driver's samples. 229 focused checks passed, including the four tramway ends, clearance immediately ahead of the camera throughout the transfer and replayable fragment bounds.
+
 ## December 13 · The first sweep across the glass
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

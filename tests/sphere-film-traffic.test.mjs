@@ -43,7 +43,10 @@ test('the three backdrop markers and explosions redraw without changing a single
  const draw=t=>JSON.parse(run(`draw(${t})`)),count=(calls,key)=>calls.filter(a=>a[0]===key).length;
  const opening=draw(0),center=draw(36.812),end=draw(79.166);
  for(const shot of [opening,center,end]){
-  assert.equal(count(shot,'City film 10'),13);assert.equal(count(shot,'City film 30'),11);assert.equal(count(shot,'City film 60'),28);
+  const pieces=size=>shot.map(([key])=>key).filter(key=>key.startsWith('City film '+size+'/'));
+  for(const [size,number] of [[10,13],[30,11],[60,28]]){
+   const ids=pieces(size);assert.equal(ids.length,number);assert.equal(new Set(ids).size,number);
+  }
  }
  assert.notDeepEqual(opening[0],center[0]);assert.notDeepEqual(center[0],end[0]);
  assert.equal(count(draw(42.625),'beam'),1);
@@ -52,6 +55,23 @@ test('the three backdrop markers and explosions redraw without changing a single
  const mid=draw(50.971);assert.ok(count(mid,'City film fighter')>=7);assert.ok(count(mid,'City film far')>=3);
  assert.equal(count(mid,'City film battleship'),1);
  assert.deepEqual(draw(50.971),mid);assert.equal(run('JSON.stringify(cast)===serialized'),true);
+});
+
+test('the mantle cluster keeps distinct fault profiles inside the same shot bounds on a replay',()=>{
+ const {run}=game({startFree:false});
+ run(`const fits=filmTrafficDebris.map(([kind],i)=>sphereTrafficMeshFit(kind,i))`);
+ assert.ok(run('new Set(fits.map(f=>f.build().p[0])).size===fits.length'));
+ assert.ok(run(`fits.every(({build,scale,offset},i)=>{
+  const [kind]=filmTrafficDebris[i],bounds=filmTrafficBounds[kind],mesh=build();
+  const {plane,depth}=mesh.bedding;
+  return mesh===sphereTrafficMeshFit(kind,i).build()&&mesh.n.length===mesh.p.length&&
+   mesh.p.every((value,j)=>{
+    const k=j%3,v=value*scale[k]+offset[k];
+    if(!k&&(Math.abs(Math.hypot(...mesh.n.slice(j,j+3))-1)>1e-6||
+       V.dot(plane,mesh.p.slice(j,j+3))>=depth))return false;
+    return v>=bounds[k][0]-.00001&&v<=bounds[k][1]+.00001;
+   });
+ })`));
 });
 
 test('model fits preserve the original rotation pivots and the camera admits only intersecting traffic volumes',()=>{

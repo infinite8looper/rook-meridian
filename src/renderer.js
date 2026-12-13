@@ -337,6 +337,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
+  uniform float cityTime;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -767,6 +768,38 @@ class SpaceRenderer{
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
     vec3 serviceLight=vec3(0.);
+    if(mode==8&&cityTime>=0.){
+     // Deck plates and occupied galleries stay in city coordinates while
+     // the camera flies underneath. Fade unresolved floors into broad light.
+     float distanceToDeck=length(fromEye);
+     // Radial seams turn with the suspended avenues. Window slots only
+     // belong on vertical walls, with marker lamps under the floor.
+     bool horizontal=abs(localN.y)>.68;
+     float radius=length(loc.xz);
+     vec2 deck=horizontal?vec2(atan(loc.z,loc.x+.0001)*40.743665,radius/48.):tuv/vec2(62.,35.);
+     deck.x+=.5*mod(floor(deck.y),2.);
+     vec2 index=floor(deck),inset=abs(fract(deck)-.5);
+     vec3 h=fract(index.xyx*vec3(.1031,.1030,.0973));
+     h+=dot(h,h.yzx+33.33);
+     float block=fract((h.x+h.y)*h.z);
+     float bevel=smoothstep(.41,.49,max(inset.x,inset.y));
+     float nearDeck=1.-smoothstep(4700.,16500.,distanceToDeck);
+     albedo*=mix(1.,(.89+.47*block)*(1.-bevel*.56),nearDeck);
+     rough=mix(.43,.76,block);
+     float strip=(1.-smoothstep(.025,.095,abs(inset.y-.23)))*(1.-smoothstep(.28,.43,inset.x));
+     float pane=1.-smoothstep(.32,.48,abs(fract(deck.x*6.)-.5));
+     float shift=smoothstep(.74,.92,sin(cityTime*(.27+.23*block)+block*147.));
+     float lit=step(.53,block)*(.94-.78*shift);
+     float lamps=horizontal?.35*(1.-smoothstep(.05,.17,length(inset)))*smoothstep(150.,500.,radius):
+       strip*mix(.58,pane,nearDeck);
+     serviceLight=mix(vec3(.48,.29,.14),vec3(.17,.35,.32),step(.8,block))
+       *lit*nearDeck*(lamps+.008);
+     if(horizontal)serviceLight+=albedo*vec3(.13,.17,.17);
+     if(em>.3){
+      float pulse=fract(length(loc.xz)/330.-cityTime*.21);
+      serviceLight+=col*(.36+.59*(1.-smoothstep(.0,.18,abs(pulse-.5))));
+     }
+    }
     if(mode==8&&outerPlate){
      // Long, staggered courses following the curvature of the shell. The
      // spires share the same datum but their service galleries run level.
@@ -1461,7 +1494,10 @@ class SpaceRenderer{
    }
   }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
-  if(mode===8)gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+  if(mode===8){
+   gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+   gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
+  }
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
    const count=lights.rays.length;
@@ -1484,6 +1520,7 @@ class SpaceRenderer{
   if(jaw||this.movingJaw){gl.uniform1f(this.loc(p,'jawOpen'),jaw);this.movingJaw=jaw}
   const materialScale=obj.m.materialScale||1;
   if(this.materialScale!==materialScale){gl.uniform1f(this.loc(p,'materialScale'),materialScale);this.materialScale=materialScale}
+  geology??=obj.m.bedding;
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
    gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);

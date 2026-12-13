@@ -20,6 +20,23 @@ function city(legacyPatrols=false){
  return run;
 }
 
+test('the four tramways share their recessed end bays with collision and leave the camera path clear',()=>{
+ const run=city();
+ run(`const mesh=sphereGeometry(cityBody()),calls=[];
+  drawSpherePart(cityBody(),{mesh:(...args)=>calls.push(args),beam(){},glow(){},field(){},cam:cityStreamCamera(0)},8.2);
+  const endBay=(a,dx,y)=>meshContact(mesh,
+   [Math.cos(a)*2100-Math.sin(a)*dx,y,Math.sin(a)*2100+Math.cos(a)*dx],[-Math.cos(a),0,-Math.sin(a)],300)?.distance;`);
+ assert.ok(run("calls[0][1]()===mesh&&calls[0][5].cityTime===8.2&&calls[0][7]==='art/sphere-district.webp'"));
+ assert.ok(run(`[0,1,2,3].every(i=>{
+  const a=i*Math.PI/2+.29;
+  return Math.abs(endBay(a,0,-75)-193.5)<.01&&Math.abs(endBay(a,100,-75)-203)<.01&&!endBay(a,0,136);
+ })`));
+ assert.ok(run(`Array.from({length:866},(_,i)=>sphereFilmCamera(i/10)).every(({eye,basis})=>{
+  const pos=V.mul(V.sub(eye,innerCity),1/cityBody().scale);
+  return !meshContact(mesh,pos,basis[2],20);
+ })`));
+});
+
 test('five city sockets beam to their own generator lights, and only the lost connection fizzles across a reload',()=>{
  const run=city();
  run(`const original=effects(),expected=[[3242.9,.66,-720.2],[997.36,.66,2725.1],[-2377.68,.66,1703.11],[-3333.60,.66,-637.01],[8.60,.66,-2386.13]];

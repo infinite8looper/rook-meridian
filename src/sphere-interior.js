@@ -19,7 +19,7 @@ function drawInnerDrift(r){
  for(const piece of flight.mantleDrift||[]){
   if(V.len(piece.pos)>innerDebris.r||innerDebrisExcluded(piece.pos,piece.size))continue;
   const size=piece.size*smoothStep(clamp((150-dist(piece.pos,flight.pos))/25,0,1));
-  if(size>.05)r.mesh('choir fragment '+piece.model,()=>Landmarks.mantleFragment(piece.model),piece.pos,size,V.basis(piece.yaw,.26,piece.roll),7,'#ffffff','art/material-choir.webp');
+  if(size>.05)r.mesh('choir fragment '+piece.model,()=>Landmarks.mantleFragment(piece.model,true),piece.pos,size,V.basis(piece.yaw,.26,piece.roll),3,'#ffffff','art/material-rock.webp');
  }
 }
 const innerCrystals=[

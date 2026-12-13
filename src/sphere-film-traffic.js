@@ -211,10 +211,11 @@ const filmTrafficBounds={
  60:[[-31.720810,31.720810],[-8.602998,7.779091],[-24.921469,24.921469]]
 };
 const filmTrafficMeshFits=new Map();
-function sphereTrafficMeshFit(kind){
+function sphereTrafficMeshFit(kind,slot=0){
  if(kind==='special')kind='fighter';
- if(filmTrafficMeshFits.has(kind))return filmTrafficMeshFits.get(kind);
- const rock=typeof kind==='number',build=rock?()=>Landmarks.mantleFragment(kind):
+ const rock=typeof kind==='number',id=rock?kind+'/'+slot:kind;
+ if(filmTrafficMeshFits.has(id))return filmTrafficMeshFits.get(id);
+ const build=rock?()=>Landmarks.mantleFragment(slot,true):
   kind==='battleship'?sphereFilmBattleship:sphereFilmFighterSkin;
  const body=build(),native=filmTrafficBounds[kind],scale=[],offset=[];
  for(let k=0;k<3;k++){
@@ -224,8 +225,8 @@ function sphereTrafficMeshFit(kind){
   offset[k]=native[k][0]-scale[k]*low;
  }
  const radius=Math.hypot(...native.map(([a,b])=>Math.max(-a,b)));
- const fit={build:()=>body,key:'City film '+kind,scale,offset,radius};
- filmTrafficMeshFits.set(kind,fit);return fit;
+ const fit={build:()=>body,key:'City film '+id,scale,offset,radius};
+ filmTrafficMeshFits.set(id,fit);return fit;
 }
 function sphereTrafficInView(r,pos,radius){
  const cam=r.cam,delta=V.sub(pos,cam.eye),depth=V.dot(delta,cam.basis[2]);
@@ -233,19 +234,20 @@ function sphereTrafficInView(r,pos,radius){
  if(!r.lens)return true;
  return [0,1].every(i=>Math.abs(V.dot(delta,cam.basis[i]))<=depth*r.lens[i]+radius*Math.hypot(1,r.lens[i]));
 }
-function drawSphereTrafficMesh(r,kind,pos,basis){
- const fit=sphereTrafficMeshFit(kind);
+function drawSphereTrafficMesh(r,kind,pos,basis,slot){
+ const fit=sphereTrafficMeshFit(kind,slot);
  if(!sphereTrafficInView(r,pos,fit.radius))return;
- r.mesh(fit.key,fit.build,mountToWorld(fit.offset,pos,basis,1),fit.scale,basis,7,'#ffffff','art/material-choir.webp');
+ const rock=typeof kind==='number';
+ r.mesh(fit.key,fit.build,mountToWorld(fit.offset,pos,basis,1),fit.scale,basis,rock?3:7,'#ffffff',rock?'art/material-rock.webp':'art/material-choir.webp');
 }
 function drawSphereFilmTraffic(r,time,s){
  const marker=filmTrafficDebrisAnchors[time<36.812?0:time<79.166?1:2];
- for(const [size,offset,yaw] of filmTrafficDebris){
+ for(const [slot,[size,offset,yaw]] of filmTrafficDebris.entries()){
   const pos=mountToWorld(offset,marker.pos,marker.axes,1);
   if(!sphereTrafficInView(r,pos,size))continue;
   const c=Math.cos(yaw),sn=Math.sin(yaw);
   const axes=[[c,0,sn],[0,1,0],[-sn,0,c]].map(row=>worldWeaponAxis(row,marker.axes));
-  drawSphereTrafficMesh(r,size,pos,axes);
+  drawSphereTrafficMesh(r,size,pos,axes,slot);
  }
  const frames=new Map(),poses=new Map();
  for(const key of Object.keys(filmTrafficTracks)){
