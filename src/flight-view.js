@@ -356,7 +356,9 @@ function drawContact(e,r,camera,t){
  if(ordinarySalvage(e)){drawLooseCase(e,r,t,range);break}
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
-function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
+function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
+ else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
+ const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;

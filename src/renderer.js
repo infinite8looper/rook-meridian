@@ -336,6 +336,7 @@ class SpaceRenderer{
     else if(surfaceType==4){painted=base*(.63+.68*lum);}
     return mix(base,painted,closeness*hasRelief);
   }
+  uniform bool outerPlate;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -765,6 +766,40 @@ class SpaceRenderer{
     }
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
+    vec3 serviceLight=vec3(0.);
+    if(mode==8&&outerPlate){
+     // Long, staggered courses following the curvature of the shell. The
+     // spires share the same datum but their service galleries run level.
+     float radius=length(loc.xz);
+     float roof=smoothstep(.91,.99,localN.y)*smoothstep(3200.,4200.,radius);
+     float range=length(fromEye);
+     rough=max(.64,rough);
+     n2=normalize(mix(n2,orient*normalize(vec3(loc.x,870000.,loc.z)),roof*.93));
+     if(roof>0.){
+      float ring=(radius-3200.)/1280.;
+      // 96 sectors. Wrap the index at the azimuth seam so the two
+      // halves of a staggered plate always get the same lights.
+      float spoke=atan(loc.z,loc.x)*15.278875+.5*mod(floor(ring),2.);
+      vec2 edge=abs(fract(vec2(ring,spoke)+.5)-.5);
+      float seam=min(edge.x*1280.,edge.y*radius/15.278875);
+      vec2 id=vec2(floor(ring),mod(floor(spoke),96.));
+      vec3 seed=fract(id.xyx*vec3(.1031,.1030,.0973));
+      seed+=dot(seed,seed.yzx+33.33);
+      float plate=fract((seed.x+seed.y)*seed.z);
+      float detailFade=1.-smoothstep(14500.,43000.,range);
+      float band=(1.-smoothstep(8.,31.+range*.0006,seam))*detailFade;
+      albedo*=mix(1.,(.72+.69*plate)*(1.-.69*band),roof);
+      float lamp=1.-smoothstep(2.,12.+range*.0004,abs(seam-37.));
+      float run=fract(ring*.63+spoke*1.7+plate);
+      serviceLight=mix(vec3(.16,.44,.61),vec3(.76,.37,.11),step(.91,plate))
+         *lamp*roof*step(.73,plate)*smoothstep(.47,.56,run)*detailFade;
+     }else if(abs(localN.y)<.45&&radius>1200.){
+      float course=abs(fract(loc.y/136.)-.5);
+      albedo*=.53+.55*smoothstep(.08,.16,course);
+      float slots=fract(dot(loc.xz,vec2(.013,.019)));
+      serviceLight=vec3(.99,.56,.21)*(1.-smoothstep(.015,.054,course))*smoothstep(.17,.32,slots)*(1.-smoothstep(9500.,19000.,range));
+     }
+    }
     if(mode==31){
      vec3 surface,dent;
      refinerySurface(loc,normalize(localN),col,surface,rough,caseMetal,ao,dent);
@@ -776,6 +811,7 @@ class SpaceRenderer{
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
+    if(mode==8&&outerPlate)env=mix(env,vec3(.09,.14,.18),.89);
     if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
     if(roomLight!=0.){
      vec2 wallUV=vec2(.5+.495*refl.x*sign(roomLight),.5-.49*refl.y);
@@ -805,7 +841,7 @@ class SpaceRenderer{
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
-    linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.;
+    linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
     if(em<-.5){
      float fresnel=.09+.85*pow(1.-nv,3.);
      vec3 sectorGlass=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
@@ -1425,6 +1461,7 @@ class SpaceRenderer{
    }
   }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
+  if(mode===8)gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
    const count=lights.rays.length;

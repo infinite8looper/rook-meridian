@@ -20,6 +20,27 @@ function surfaceFlight(){
  return run;
 }
 
+test('crossing the home gate releases the pilot clear of the ring facing the wall approach',()=>{
+ const run=surfaceFlight();
+ run(`const homeGate=expeditionPortal('gate','Omicron Minor');
+  placeJumpArrival({e:{kind:'gate',portalIndex:homeGate.portalIndex},previous:'Omicron Minor',axis:[0,0,1]});
+  const releaseAxis=V.basis(flight.yaw,flight.pitch,flight.roll)[2]`);
+ assert.ok(run('dist(homeGate.pos,flight.pos)>homeGate.r'));
+ assert.ok(run('V.dot(releaseAxis,V.unit(V.sub(flight.pos,homeGate.pos)))>.999999'));
+ assert.ok(run('V.dot(releaseAxis,V.unit(V.sub(outerMoonFix,flight.pos)))>.999999'));
+ assert.ok(run('V.dot(releaseAxis,V.basis(homeGate.yaw,homeGate.pitch,homeGate.roll)[2])<-.999999'));
+ assert.ok(run('V.dot(releaseAxis,flight.vel)>59.99'));
+});
+
+test('looking over the rim clears gradually above the deck without changing the sensor envelope',()=>{
+ const run=surfaceFlight();
+ run(`const air=environmentAt(outerGateFix), hazeBefore=air.density;
+  const layer=y=>outerSphereViewFog([0,y,0],air);`);
+ assert.ok(run('hazeBefore>0&&layer(1000)===air'));
+ assert.ok(run('layer(6800).density<layer(4000).density&&layer(4000).density<hazeBefore'));
+ assert.ok(run('air.density===hazeBefore&&layer(6800).sensorRange===air.sensorRange'));
+});
+
 test('four generator wells connect through recessed channels on all four sides of the entrance',()=>{
  const run=surfaceFlight();
  assert.equal(run('height(0,0)'),null);

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The curve beyond the gate
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ now serves horizon, 410 frames and the two departure clips freshly recorded from build 476d3465534334b4. Open /review-starts.html?start=launch at Sable Anchor or use curve for the Chapter 13 gate. Watch905 ran the Sable Kestrel out, turned the rear view on and off deliberately, and checked the cockpit again on the way back through the latch. Both films sampled major lines, minor lines, labels and wires. Sable has audio. The short projector study is silent.
+
+**Process.** When dialogue refers to something in view, check the actual crossing AND the saved flight. Pale893 had left the gate at +32 degrees with the wall below. Pale898 replayed sortie-open to a new outside-sphere pilot, pitched down 28.2 degrees on the inner normal. Old saves keep the heading the pilot chose. Watch899 showed the deck still lost in fog. Thin the sightline above the dense layer, keep the original sensors and trench air, and break up the mirrored nebula in the plate finish. Check at orbit and at the first well. Watch903 and Pale904 show the revised horizon and close approach in frames 407–410. 176 focused tests passed. The light courses are a WebGL finish. Canvas keeps its surface map.
+
+**Next.** Pale895 crossed the outer lock in 363 seconds from the old bearing with 153 hull, no bots and a dead projector. Pale900 continued to the city from there. Pale904 is the repeat approach from the new save. Review emergency bearings on the ship instruments for prolonged projector damage. Keep the glass dark until repaired. Verify the last flights, Hearth bulletin and the two after-watch paths in CAMPAIGN-REBUILD.md.
+
 ## December 13 · The sound through the hull
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

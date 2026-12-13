@@ -19,16 +19,28 @@ const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay
 const outerDockCalls={ridgeCross:evacuationTalk.ridgeCross,run:evacuationTalk.run,outerReply:sphereTalk.outerReply};
 const outerDockCallSeconds={ridgeCross:3.84,run:5.44,outerReply:1.84};
 function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
+// The gate opens above the dense layer. Let the far rim hold its silhouette
+// against the sky while the trench keeps its original visibility. This is
+// optical only, never change the interception or contact ranges.
+function outerSphereViewFog(eye,local){
+ const above=smoothStep(clamp((eye[1]-1100)/4800,0,1));
+ if(!local.density||!above)return local;
+ return {...local,density:local.density*(1-.92*above)};
+}
 function placeOuterSphere(){
  const gate=expeditionPortal('gate','Omicron Minor');
  world=gate?[gate]:[];
- if(gate)Object.assign(gate,{pos:outerGateFix.slice(),yaw:29*Math.PI/180,pitch:-32*Math.PI/180,roll:-6*Math.PI/180,choirGate:true,scale:84,r:258});
+ // The reciprocal gate releases the ship along its inward normal. Use the
+ // same bearing as the wing, including the descent to the moon. A negative
+ // outward pitch used to send the whole view up into empty cloud.
+ const axis=V.unit(V.sub(outerMoonFix,outerGateFix));
+ if(gate)Object.assign(gate,{pos:outerGateFix.slice(),yaw:Math.atan2(-axis[0],-axis[2]),pitch:-Math.asin(axis[1]),roll:-6*Math.PI/180,choirGate:true,scale:84,r:258});
  hazardZones=[{name:'Choir boundary cloud',kind:'nebula',pos:[-941,0,-1476],r:50000,color:'#3c5050',visibility:19500,fogNear:1000,cloudScatter:true,pockets:[]},
   {name:'Ochre moon atmosphere',kind:'heat',pos:[9336,3500,4509],r:800,star:{lethalRadius:800}}];
  add('planet','Ochre moon',[9336,3500,4509],{r:600,scale:600,spin:.02,texture:'desert',uninhabited:true});
  add('lairHull','Outer surface of the sphere',[0,-175,0],{spherePart:'sphereShell',r:96000});
  add('lairHull','Outer airlock',outerLockFix.slice(),{spherePart:'outerAirlock',exteriorAirlock:true,r:650});
- flight.pos=[9425,7093,10460];const axis=V.unit(V.sub(outerMoonFix,flight.pos));
+ flight.pos=V.add(outerGateFix,V.mul(axis,180));
  flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
 }
 // Seven measured hinge keys from the original ten-leaf pressure door.
