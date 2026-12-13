@@ -1574,6 +1574,8 @@ The harbour model reads the same strip as Neri. Reject a shallow west reading im
 
 To reproduce, use an earned pilot with a local crew receipt. New departures record the location of a loss. An old letter without a recording uses a sweep outside the issuing port. The two Cinder recoveries used an older letter. The Tumbler fixture in terminal-missions.test.mjs checks a recorded position.
 
+The next live posting was Sparrow patrol. Four pilots departed. The watch kept separate positions for Sparrow 1 and 4. On the unfiled letter branch, Watch1830 flew the first bearing to the recorded position of Sparrow 1, 24.6 km from Brass Spire. The crossing, tow and handover took just under six minutes including the flight home. The original loss letter stayed intact and the return list gained only 1. The pilot still had 147,864 credits and rank 16. The [Sparrow start](http://127.0.0.1:8942/rescue-fee1/review-starts.html?start=sparrow) comes from the separate filed letter branch, with both pilots still out.
+
 ```sh
 AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" \
  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/relief-search.mjs \
@@ -1643,7 +1645,9 @@ The last moment before launch is `cedar-lift.json`. From `cedar-departed.json` u
 
 For the lift, build the four-metre floor plates, heat pipes, cages and observation walk in cedarServiceDeck. Check the landing gear, cart, lamp reflections and shadows from the active ship. In the first study the underlying pad broke through the floor. Raising the floor from −8.4 to −8.14 and bringing the wall inside the braces cleared the intersections. Recheck with `ROOK_CAPTURE_BUILD=<private-build> node scripts/render-previews.mjs --only cedar-folio-launch --output dist/review/<new-directory>`. Repeat with `--canvas` into a different directory. WebGL mode 37 hid a sorting fault in the fallback view. The Canvas pass needs the opaque deck depth buffer or whole triangles of wall and floor cover the fittings. Keep both views for comparison with the earned pilot on the last lift line.
 
-From the filed Tumbler letter pilot, try `--chapters 9 --spire-contract 'The Understudy'`. Scan a marked first-wave ship before reserves arrive. Check the title and the theatre’s new booking against its last letter at Azure Coast. Use `--spire-mail` on the paid checkpoint for the journey home. A pilot who has earned rank 16 can use `--chapters 9 --onda-table --reoffer` from Brass Spire. Compare Onda’s account of the signature with the decision in the hold, leave the table, come back, read the chart and copy its bearing. The copy should remain in the station notebook. Check the cockpit on departure too. The passage can be marked before Onda finishes speaking but he still has to arrive.
+Read the actual postings first. The December 13 pilot flew Cinder followed by Sparrow to earn rank 16. Neither Tumbler nor The Understudy appeared on that board. If The Understudy is posted, scan a marked first-wave ship before reserves arrive. Compare the theatre’s new booking with its last letter at Azure Coast. Use `--spire-mail` on the paid checkpoint for the journey home.
+
+From Brass Spire at rank 16 use `--chapters 9 --onda-table --reoffer`. Ink186 took the filed Sparrow branch through the invitation, hesitation, [return to Onda’s table](http://127.0.0.1:8942/rescue-fee1/review-starts.html?start=onda), chart and signature. The search desk still offered Sparrow 1 when Rook returned to the bar. Compare Onda’s account of the signature with the decision in the hold. Check the notebook copy and cockpit on departure. The passage can be marked before Onda finishes speaking but he still has to arrive.
 
 | Playthrough reference | Browser encounter |
 | --- | --- |

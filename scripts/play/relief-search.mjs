@@ -27,13 +27,26 @@ export default async function reliefSearch(play){
  }
  const prior=await read('[p.reliefSearch,p.contracts,p.credits]');
  assert.ok(prior[0],"No active search");
+ const recorded=await read('(()=>{const s=p.reliefSearch;return reliefReceipts()[s.letter].fixes?.[s.number]||null})()');
+ if(recorded){
+  const gap=Math.hypot(...recorded.map((v,i)=>v-prior[0].origin[i]));
+  play.note(prior[0].name+' · first bearing '+gap.toFixed(1)+' m from recorded loss');
+ }
+ // Some sites must move away from solid terrain. Only require an exact
+ // recorder match when replaying a known unobstructed pilot.
+ if(process.env.EXACT_SEARCH_FIX==='1')assert.deepEqual(prior[0].origin,recorded);
  if(await read("mode==='station'&&p.reliefSearch.phase!=='home'"))await press('launch');
  for(const phase of ['origin','cross','pod','home']){
   if(!await read("p.reliefSearch.phase==='"+phase+"'&&mode!=='station'"))continue;
   await play.waitFor("mode==='flight'&&!transit&&!warp&&!flight.sequence",60000);
   await control('console:Helm');await control('console:Nav');
   await play.shot(phase+'-nav');await control('reliefsearch:plot');
-  for(let n=0;n<105;n++){
+  if(phase!=='home')assert.ok(await read(`(()=>{
+   const e=target(),s=p.reliefSearch;
+   return s.phase==='pod'&&e?.reliefFix==='capsule'&&inTractorRange(e)||
+    e?.reliefFix===s.phase&&dist(e.pos,s[s.phase])<.01;
+  })()`),'Nav must select the recorded search marker or its nearby capsule');
+  for(let n=0;n<180;n++){
    const state=await read("[mode,p.reliefSearch.phase,flight.autoMode,target()?.name,Math.round(dist(flight.pos,target()?.pos||flight.pos)),Math.round(V.len(flight.vel)),p.reliefSearch.listen,world.some(e=>e.reliefFix==='capsule'&&!e.dead&&inTractorRange(e))]");
    if(n%5===0)play.note(JSON.stringify(state));
    if(state[1]!==phase||state[0]==='station')break;

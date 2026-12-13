@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {dirname,join} from 'node:path';
+import {compareDoor} from '../compare-door.mjs';
 export default async function review(play){
  const read=play.evaluate,home=await read("location.href");
  const go=async url=>{await read("location.assign("+JSON.stringify(url)+");true");await play.wait(1250)};
@@ -114,8 +117,47 @@ export default async function review(play){
   return then.width===420&&now.height===660&&!room.hidden&&a.some((v,i)=>Math.abs(v-b[i])>60)&&
    document.documentElement.scrollWidth<=innerWidth;
  })()`));
- await play.shot('stance');
+ const still=await play.shot('stance');
  await play.clickSelector('#pin');
  assert.ok(await read("motion.hidden&&!document.querySelector('#mark').href.includes('pin=')"));
+ // Measure the decoded performance, not the animation parameters. Keep
+ // each rectangle inside a face so the rain and vehicles cannot substitute
+ // for a missing reaction. The measurements flag frozen pixels only.
+ const report={receipt:await read("document.body.innerText.match(/Captured [^\\n]+/)?.[0]"),reactions:[],materials:{}};
+ for(const [name,first,last,x,y] of [['Kade',61,79,386,76],['Tobin',88,117,544,59],['Rook',155,175,138,80]]){
+  page.search='?frame='+last+'&area=face&pin='+first+'&listeners=1';
+  await go(page.href);
+  await play.waitFor('!clip.seeking&&frame()==='+(last-1)+'&&pinned?.n==='+first+'&&!motion.hidden');
+  const difference=await read(`(()=>{
+   const [a,b]=Array.from(motion.querySelectorAll('figure canvas:last-child'),c=>
+    c.getContext('2d').getImageData(${x},${y},32,32).data);
+   let total=0;
+   for(let i=0;i<a.length;i++)if(i%4!==3)total+=Math.abs(a[i]-b[i]);
+   return total/(32*32*3);
+  })()`);
+  report.reactions.push({name,first,last,x,y,meanChannelChange:difference});
+  play.note(name+' · frames '+first+' and '+last+' · mean channel change '+difference.toFixed(2));
+  assert.ok(difference>1,name+' reaction is indistinguishable from a held frame');
+ }
+ page.search='?frame=67&area=shot';
+ await go(page.href);
+ await play.waitFor('!clip.seeking&&frame()===66&&clip.readyState>=2&&painting.naturalWidth>0');
+ for(const key of ['face','hair','jacket','bench','yard','sleeve','cuff','buckle','sash']){
+  const index=await read('Object.keys(areas).indexOf('+JSON.stringify(key)+')+1');
+  await play.clickSelector('#areas button:nth-child('+index+')');
+  assert.ok(await read(`area==='${key}'&&frame()===66&&!clip.seeking`));
+  const [rect,film,painting]=await read('[areas[area].slice(1,5), ...[...panels].map(sample)]');
+  report.materials[key]={frame:67,rect,film,painting};
+  // Save both native canvas buffers, including on narrow viewports where
+  // the responsive comparison scales them down to fit the page.
+  for(const [i,source] of ['film','painting'].entries()){
+   const png=await read(`panels[${i}].toDataURL('image/png').split(',')[1]`);
+   await writeFile(join(dirname(still),`67-${key}-${source}.png`),Buffer.from(png,'base64'));
+  }
+ }
+ await writeFile(still.replace(/\.png$/,'.json'),JSON.stringify(report,null,2)+'\n');
+ const flags=compareDoor(report);
+ for(const flag of flags)play.note(flag);
  await go(home);play.assertNoErrors();
+ assert.equal(flags.length,0,'Check these crops against the painting and door51 before accepting the new take\n'+flags.join('\n'));
 }
