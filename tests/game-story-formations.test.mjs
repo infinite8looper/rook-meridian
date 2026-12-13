@@ -1074,6 +1074,24 @@ test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper a
  for(const k of ['map','gateApproach','clear','globe','surveyed','waiting','wake','tides','aboard','transfer','outside','harbourHail','hold','cancelled','approved'])assert.ok(run(k),k);
 });
 
+test('an early ring request or a saved hold before Vesper returns to a reachable ferry relay',()=>{
+ const run=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
+ spawnLocal(false,{e:{kind:'hole'},previous:'Tau-23',axis:[0,0,1]});enterFlight();
+ const s=expeditionState(),r=s.azureFlight,port=krellPort();
+ r.heard.push('azureArrival');r.course=r.outer=true;
+ flight.pos=berthFrame(port).exit.slice();flight.charge=1;
+ const denied=holdAzureBerth(s,port);`);
+ assert.ok(run('denied&&!r.waiting&&!heldDockOrder()&&flight.charge===0&&obj()===azureEntry(s)&&s.route===0'));
+ run('s.route=2;r.waiting=true;selectExpedition();updateAzureFlight(s)');
+ assert.ok(run('!r.waiting&&!r.tides&&s.route===1&&obj()===azureEntry(s)&&target()===obj()'));
+ assert.match(run('krellOrders()[0]'),/Willow Landing/);
+ run('flight.pos=obj().pos.slice();updateAzureFlight(s);updateAzureFlight(s)');
+ assert.ok(run("r.tides&&!r.harbour&&r.calls.filter(k=>k==='coast').length===1"));
+ run('exitKrellLane(azureEntry(s));flight.pos=berthFrame(port).exit.slice();updateAzureFlight(s);holdAzureBerth(s,port)');
+ assert.ok(run('s.route===2&&r.harbour&&r.waiting&&heldDockOrder().target===port'));
+});
+
 test('Hoshin’s surveyed factory network and freight concourse remain usable from either Azure passage',()=>{
  const run=game(true);
  run(`const saves=new Map();localStorage.getItem=key=>saves.get(key)||null;localStorage.setItem=(key,value)=>saves.set(key,value);

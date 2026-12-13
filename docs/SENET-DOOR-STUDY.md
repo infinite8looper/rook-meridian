@@ -4,6 +4,16 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### Trace a mismatch
+
+Open [the harness at frame 67](http://127.0.0.1:8942/review/dec13-door26/?frame=67&area=jacket&split=37&trace=1#match). Blue traces the game. Amber traces the painting. Overlap turns white. The trace uses a three-pixel smoothing filter and a local brightness gradient on each crop without moving, scaling or aligning either image. It pauses the take. Step forward or backward to see whether a gap persists. Select **Trace outlines** again to return to the original comparison. Playing the film also returns to the colour view. **Frame link** preserves the crop, frame, divider and outline setting.
+
+1. Check the fixed workshop jamb and drum rims first. If only the shoulder drifts, leave the camera alone. On the near shoulder compare the blue buckle with the higher amber crossbar. At the front of the vest, follow the isolated amber rectangle below the collar. Look for the missing keeper in the colour image.
+2. Check the loose fabric behind the arm. The painted silhouette extends beyond the live one and several diagonal folds disappear. Inspect the wet cloth at native resolution before deciding how much comes from geometry, lighting or the film encode.
+3. Switch to the eyes and mouth and compare the same landmarks at the resting pose, through the turn and on the next held syllable. Motion creates its own separation from a still. Check timing against the recording and look at the listening actors in the second camera.
+
+The outline overlay is a diagnostic. Neither edge agreement nor the film capture’s background stability test gives visual sign-off. Report the frame link, what seems wrong, and the intended correction. Keep the painting in the main game.
+
 ### Compare the live take with the painting
 
 [Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.

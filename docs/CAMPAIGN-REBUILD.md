@@ -1518,6 +1518,8 @@ The photograph and the shop key reappear in later dialogue. After the ferry meet
 
 The original sortie includes more radio traffic, longer character performances, and finer encounter scripting. The browser rooms use original illustrated scenes and player-paced recorded exchanges.
 
+On the Azure approach, a pilot can fly straight to the ring and miss Kade’s call near Vesper. Requesting the berth too early must clear the docking order and mark the outstanding ferry relay. An old save waiting at the ring after both lanes needs the first harbour relay at Willow Landing. That relay lies inside the 15 km call radius. Fly back, listen for the tide call once and ride in again. A pilot who already heard the call can hold at the ring for clearance or cancel manually.
+
 ## Chapter Eight · The Glass Heron
 
 ### The wait for Hasumi

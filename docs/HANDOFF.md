@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · Vesper and the doorway
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local review.** [Full frame with outlines](http://127.0.0.1:8942/review/dec13-door26/?frame=67&area=shot&split=51&trace=1#match) · [Harness](http://127.0.0.1:8942/review/dec13-door26/?frame=67&area=jacket&split=37&trace=1#match) · [Play the tide model](http://127.0.0.1:8942/tide-e1e1/review-starts.html?start=strip). Freshly captured on game 137de0103456, bundle e1e14a765f6ed71a, /private/tmp/rook-ward27-game79. Same private server and generator as the previous entry. 586 links checked. See SENET-DOOR-STUDY.md and BACKGROUND-MOTION.md. Frame 67 has close correspondence on the lamp cage, drawer fronts and rails, partly because the original setting is retained. Keep the camera. The simultaneous blue and amber contours around the head, strap and sleeve need work. No cast changes or approval.
+
+**Vesper.** An early arrival at the capital before the tide call no longer holds for an impossible transmission. An old hold with both lanes finished sends the pilot back to the first harbour relay in range of the call. Game-story-formations, azure-orbit and tide-board passed 95 tests including that recovery. The off-course case uses state tests. Ink163 flew the normal approach from ink159/checkpoints/azure-outer-0-riding to Hasumi at rank 13 in 121 seconds with no deaths or retries. Door26 has 196 frames per camera. Watch1773–76 checked both outcomes, layouts and four private starts. Watch1777–78 checked desktop and touch comparison controls.
+
+**Next.** Continue with the rank 14 work and alternative routes described below. Current ferry letters are in ink161 and ink162. Preserve those, ink163 and the local review site. Start fresh outputs at ink164, watch1779, door27. No change to the unrelated local files.
+
 ## December 13 · The school ferry
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
