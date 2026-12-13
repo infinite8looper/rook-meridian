@@ -1687,3 +1687,34 @@ test('a pilot-plotted course shows the right exit and keeps the choice through C
  const done=flight.auto===laneRoutePort('Leeds').id&&flight.localCourse.used[1]===escapeLane('Leeds → Stokes Mining Station').id;`);
  for(const key of ['initial','plotted','done'])assert.ok(run(key),key);
 });
+
+test('Voll’s marked passage accepts a docking approach before clearance without queuing a jump',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(q=>q.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState(),hole=expeditionPortal('hole','Leeds');
+ s.margravineSurvey=true;s.phase='guide';
+ maneuver('dock',hole);`);
+ assert.ok(run("flight.auto===hole.id&&flight.autoMode==='goto'&&!transit&&!expeditionCrossing(hole)"));
+ run("flight.charge=1.4;maneuver('dock',hole)");
+ assert.ok(run("flight.charge===1.4&&flight.auto===hole.id&&!transit"));
+ run("s.phase='intercept';maneuver('dock',hole)");
+ assert.ok(run("flight.auto==null&&!transit&&!expeditionCrossing(hole)"));
+ run("s.phase='hole';maneuver('dock',hole)");
+ assert.ok(run("flight.auto===hole.id&&flight.autoMode==='dock'&&expeditionCrossing(hole)"));
+});
+
+test('Greyhaven accepts an approach to the marked relay and waits for the freighter before coupling',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Leeds';p.port=null;p.greyhavenSurvey=true;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='homeward'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState(),run=s.homeFlight,ring=greyhavenEscortRing(false);
+ run.marked=true;flight.pos=V.add(ring.pos,[4100,0,0]);maneuver('dock',ring)`);
+ assert.ok(run("flight.auto===ring.id&&!transit&&!expeditionEntrance()"));
+ run("flight.pos=ring.pos.slice();maneuver('dock',ring)");
+ assert.ok(run("heldDockOrder()?.target===ring&&flight.auto==null&&!transit"));
+ run("manualFlight(false)");
+ assert.ok(run("!heldDockOrder()&&!run.waiting"));
+ run("maneuver('dock',ring);run.heard.push('homeBoard');updateGreyhavenHome(s)");
+ assert.ok(run("!heldDockOrder()&&run.open&&transit?.lane&&transit.e===ring"));
+});

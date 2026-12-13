@@ -811,6 +811,15 @@ function holdExpedition(e){
   }
  }
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
+ // Kade marks relay three well before she clears it. Let Dock fly the
+ // approach. If we arrive early, keep the request at the mouth of the lane.
+ const home=expeditionState().homeFlight;
+ if(home?.marked&&!home.open&&expeditionState().phase==='start'&&e.kind==='lane'&&e===greyhavenEscortRing(false)){
+  if(!inInteractionRange(e,flight.pos))return false;
+  flight.auto=null;flight.cruise=false;flight.throttle=0;
+  if(!home.waiting){home.waiting=true;notify('Holding at relay three for Kade and Senet');save()}
+  return true;
+ }
  if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
  }

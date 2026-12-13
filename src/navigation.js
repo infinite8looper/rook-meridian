@@ -802,6 +802,14 @@ function maneuver(kind,e=target(),keepCourse=false){
 }
 function engageFlightManeuver(kind,e,keepCourse){
  const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
+ // Voll marks the passage before the escort has cleared it. Approach the
+ // rendezvous on either command, but never queue a jump past the convoy.
+ if(kind==='dock'&&state?.margravineSurvey&&state.phase==='guide'&&
+    expeditionLeg()==='defectors'&&p.mission.system===p.system&&e===expeditionPortal('hole','Leeds')){
+  // Repeated clearance requests must not restart the cruise drive.
+  if(flight.auto===e.id&&flight.autoMode==='goto')return true;
+  kind='goto';
+ }
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(kind==='dock'&&requestOuterLock(e))return true;

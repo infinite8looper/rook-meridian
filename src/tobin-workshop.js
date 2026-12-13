@@ -867,10 +867,17 @@ function renderTobinHome(dt){
  const tilt=clamp(v.tilt??.37,.12,.97),range=1.27/Math.min(1,Math.max(.45,aspect)/1.09)/(v.zoom||1);
  const rackAim=V.mix(rack,[.16,1.06,.014],slide);
  const narrow=smoothStep(clamp((1.1-aspect)/.65,0,1));
- const doorEye=V.mix([-3.12,1.53,.81],[-2.99,1.57,1.01],narrow);
- const doorAim=V.mix([-3.80,1.295,-.064],[-3.69,1.37,-.095],narrow);
+ // Keep the portrait lens inside the surveyed yard. Raising it or opening
+ // the vertical field exposes the clamped top edge of the building atlas.
+ const doorEye=V.mix(tobinYardSurvey.eye,[-2.94,1.53,1.08],narrow);
+ const doorAim=V.mix([-3.80,1.295,-.064],[-3.546,1.31,.151],narrow);
  const eye=V.mix(V.mix([.06,1.45,1.97],doorEye,d),V.add(rackAim,[.12,Math.sin(tilt)*range,Math.cos(tilt)*range]),close);
- const aim=V.mix(V.mix([-.05,1.23,-.42],doorAim,d),rackAim,close);
+ // In portrait the centre seat alone fills the frame. Follow the speaker
+ // across the counter without cutting when the line changes.
+ const speakerX=actor==='Tobin'?-.77:actor==='Elias Rook'?1.20:actor==='Mara Senet'? .55:-.11;
+ v.counterFocus??=speakerX;
+ v.counterFocus+=(speakerX-v.counterFocus)*(1-Math.exp(-dt*5));
+ const aim=V.mix(V.mix([-.05+(v.counterFocus+.05)*narrow,1.23,-.42],doorAim,d),rackAim,close);
  const copy=tobinFieldCopy(v,dt),reading=copy&&paper&&v.reading;
  v.copyFocus=clamp((v.copyFocus??(reading?1:0))+(reading?1:-1)*dt/.76,0,1);
  const focus=smoothStep(v.copyFocus);
@@ -880,7 +887,7 @@ function renderTobinHome(dt){
    const above=V.add(point,[0,distance,.31*distance]);
    for(let i=0;i<3;i++){eye[i]+=(above[i]-eye[i])*focus;aim[i]+=(point[i]-aim[i])*focus}
  }
- const cam=lookAt(eye,aim,1.02-(.33-.19*narrow)*d*(1-close)-.14*close);
+ const cam=lookAt(eye,aim,1.02-(.33+.06*narrow)*d*(1-close)-.14*close);
  cam.closeupDetail=true;
  const folded=V.mix([-.60,tobinCounterHeight+.008,.165],[.146,tobinCounterHeight+.008,-.215],smoothStep(v.coat));
  folded[1]+=.145*Math.sin(Math.PI*v.coat);

@@ -180,7 +180,11 @@ function updateGreyhavenHome(s){
   if(run.heard.includes('surrender')&&!run.released)releaseGreyhavenWing(s);
   if(run.heard.includes('homeLane')&&!run.marked){run.marked=true;selectExpedition();save()}
   if(run.heard.includes('homeTobin')&&dist(flight.pos,greyhavenHomeApproach)<=3000)queueFlightOrders(run,'homeBoard');
-  if(run.heard.includes('homeBoard')&&!run.open){run.open=true;selectExpedition();save()}
+  if(run.heard.includes('homeBoard')&&!run.open){
+   const pending=run.waiting;
+   delete run.waiting;run.open=true;selectExpedition();save();
+   if(pending)maneuver('dock',greyhavenEscortRing(false));
+  }
   if(run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
  }
  if(s.phase==='orbit'){
@@ -208,7 +212,7 @@ function showTobinHome(reframe=false){
  for(const art of ['senet-fieldwork','senet-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin','tobin-panel-docket','golden-anchor-sample'])Art.cache('art/'+art+'.webp');
  if(visit.key!==key){visit.age=0;visit.key=key;delete visit.speechLead}
  if(panel){counter.heading=visit.heading??-.16;counter.tilt=visit.tilt??.33;counter.zoom=visit.zoom??1;counter.spin=visit.spin??false;}
- ui.className='hearth-meeting motor-pool-visit'+(panel?' tobin-inspection':'');
+ ui.className='hearth-meeting motor-pool-visit tobin-visit'+(panel?' tobin-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (panel&&!reading?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+(reading?'Rook’s notebook · GA 4716':esc(actor))+'</span><p>'+esc(reading?shopCopyNote():line)+'</p><div class="actions">'+
   (copy?button(reading?'Back to the rack':'Check GA 4716','expedition:copy','act'):'')+

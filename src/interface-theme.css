@@ -1543,3 +1543,9 @@ button.ward-row i{right:auto;left:-11px}
 .birthday-desk .post-card b{font:600 18px var(--sans);color:#273f4a}
 .birthday-desk .post-card small{color:#57473b;font:14px/1.3 var(--sans)}
 .birthday-desk .post-card:is(:hover,:focus-visible){outline:2px solid #fbbc75;outline-offset:1px;filter:brightness(1.06)}
+
+/* Leave the upper doorway clear when the portrait camera moves in. */
+@media (max-aspect-ratio: 4/5){
+ .tobin-visit .hearth-top h1{font-size:clamp(15px,4.3vw,22px);margin:0}
+ .tobin-visit .hearth-top .smallBtn{white-space:nowrap}
+}

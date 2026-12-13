@@ -16,6 +16,7 @@ function maneuverStrip(){
 // Mission records keep the request across Continue. Resolve its current physical
 // endpoint only while that order is pending; a rebuilt world has different IDs.
 const expeditionDockOrders=[
+ ['homeFlight',()=>greyhavenEscortRing(false)],
  ['vigilDeparture',()=>rescuePortal()],['vigilFold',()=>rescuePortal()],
  ['vigilAmbush',()=>laneRoutePort('Buffalo Base')],['prisonArrival',()=>laneRoutePort('Prison Station Mitchell')],
  ['prisonReturn',()=>laneRoutePort(ferryName)],
