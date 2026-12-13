@@ -2,6 +2,12 @@
 
 ## Sable Anchor repair and departure review
 
+For the latest center controls on the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 3245decfa672](http://127.0.0.1:8942/deck-3245/review-starts.html?start=launch). The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
+
+After release, read the full radiation rate on the center instrument while the Courier Veil message is still up. Then open Controls, close the helm, and tap the cargo numbers. The three instrument controls must stay aligned to their artwork. In a short touch viewport the Controls key has its own column. Rotate from portrait into landscape and back, checking the radar on the edge nearest the button. Repeat with a real phone. The Chrome checks use emulated touch.
+
+The launch scenario measures the actual warning area and hit tests all four keys. For a long arrival message use `scripts/play/night-sort.mjs` with a Hearth weather checkpoint. Read the complete landing notice beside or above the button. For all four cockpit families run `node scripts/play/portrait-deck.mjs --build "$build" --out /tmp/rook-deck-check`.
+
 The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 builds fcd9300346109590 and 54b81d481b71e188 each passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. Use `SHADOW_PAIR=1` to capture a second view of each room with only the shadow layer hidden. The parked ship stays put. The dealer model and sky continue to move. Compare [the room pairs](http://127.0.0.1:8942/review/#hangar). The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
 
 On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.
@@ -23,6 +29,22 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario holds V and sends separate touch events to Nav map, Contacts and Pause. Watch1196, 1197 and 1198 passed in portrait, desktop and portrait Canvas. Browser touch emulation covers hit targets. Physical devices, safe areas, tilt and performance still need hands-on checks.
+
+### Compact rear glass
+
+[Compare the smaller screens](http://127.0.0.1:8942/review/#compact). The 320 × 568 layout used to cover the lower half of the station and lose its caption after closing the map. At 844 × 390 the status and target panels overlapped. The small layout uses shorter, scrollable readouts and leaves room for the radio, the six flight modes and the return switch. After Backspace the folded panel needs extra width for the five target actions. Check the station label again while the radio is speaking.
+
+Repeat the aft check above at 320 × 568, 375 × 667, 390 × 844, 844 × 390 and 1440 × 900. The driver measures clearance on both axes and checks the target panel against the radio and the temporary hazard notice. The development game fingerprint begins with b889f32f. The Pages candidate begins with ed1d67af. They share a JavaScript version because the layout lives in the stylesheet. Check the full game hash before attaching a recording.
+
+### Bank across a live target
+
+Use the same pilot and [compare the frames](http://127.0.0.1:8942/review/#bank). Hold the left mouse button over a fragment after launch. Drag diagonally up and right, press the right button, release just the right button, then steer back with the pointer below the windshield. The lock should travel down across the switches and back up through the pane. Watch that the range follows the same fragment even when the label has moved to clear the hardware.
+
+```sh
+AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/sable-bank.mjs --output /tmp/rook-bank
+```
+
+The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
 
 ## Cedar Anchor survey
 
@@ -135,6 +157,8 @@ node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.
 ```
 
 The default recording stays in the forward seat. Set `LOOK_BACK=1` for a second take that presses V after release. Observe the amber lights between the freight jaws as the ship returns. They turn green at lock. Watch the last two seconds at quarter speed and confirm the controls stay sharp until the concourse appears. A previous camera blend passed through the asteroid after the midpoint screenshot. The latch check now samples the final stroke too.
+
+For the bank and return through the lower switch panel use the same docked pilot. Set `BANK_TURN=1` for a fresh bank.mp4, or `LOOK_BACK=1 RELAUNCH=1` for a full round trip in launch.mp4. Always use a new output path. The bank stays on the same contact for a moment to show the wireframe. It finishes when the label returns to the clear pane. Check the phone layout separately with `--width 390 --height 844`.
 
 Keep pilot exports and private review takes local. For publication regenerate registered media with the preview workflow.
 

@@ -19,6 +19,13 @@ function hullWireSections(mesh){
  const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
  projectorHullSections.set(mesh,rings);return rings;
 }
+// Renderer shapes live for one frame. Reuse the same transformed sections
+// for the lock on the glass and for the portions hidden behind the pillars.
+function projectedHullRows(e,shape){
+ if(shape.rows)return shape.rows;
+ return shape.rows=hullWireSections(shape.mesh).map(section=>section.map(point=>
+  mountToWorld((shape.geology?cleavedRockPoint(point,shape.geology):point).map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
+}
 // The physical filament disappears behind the instrument coaming. Trace its
 // current length on the same shell as the cargo outline. The pulses travel
 // outward until capture, then toward the ship while the cargo comes aboard.
@@ -59,7 +66,15 @@ function projectorSlip(e){
  if(e?.kind!=='kesselFrame')return;
  return e.forgeSlip||(e.forgeSocket?Number(e.forgeSocket.slice(9))+1:undefined);
 }
-function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
+// A tracked hull must cross the coaming on the very same frame as its
+// brackets. Only peel it out of the slower scan if the glass owns its
+// caption, so the remaining labels are still laid out together.
+function projectorTrackedHull(printed){
+ const e=target();
+ if(!e||!printed?.has(e.id)||!renderer.projectorContacts?.has(e))return null;
+ return ['traffic','escort','enemy','racer','salvage','wreck','rock','mine'].includes(e.kind)?e:null;
+}
+function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pass){
  // Only the local aircraft and harbor beacon share the pad camera.
  if(flight.sequence?.surfaceAge!=null){
   if(!signal)return;
@@ -90,7 +105,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
    const q=point&&project(point);
    if(!q||q[0]<-w||q[0]>2*w||q[1]<-h||q[1]>2*h){previous=false;continue}
    const [x,y]=q;
-   if(anchors.length<24&&x>8&&x<w-8&&y>14&&y<h-12&&coverage(x,y)>.9&&
+   if(!pass?.only&&anchors.length<24&&x>8&&x<w-8&&y>14&&y<h-12&&coverage(x,y)>.9&&
       anchors.every(p=>Math.abs(x-p[0])+Math.abs(y-p[1])>26))anchors.push(q);
    g[previous?'lineTo':'moveTo'](x,y);previous=true;
   }
@@ -101,8 +116,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
    const a=2*Math.PI*i/n;return V.add(center,V.add(V.mul(u,r*Math.cos(a)),V.mul(v,r*Math.sin(a))));
   });
  }
- for(const e of world){
-  if(!sensorVisible(e))continue;
+ for(const e of pass?.only?[pass.only]:world){
+  if(e===pass?.omit||!sensorVisible(e))continue;
   const shape=renderer.projectorContacts?.get(e);
   const planet=e.kind==='planet',ring=['gate','ring','lane','hole'].includes(e.kind);
   const radius=planet?e.r:shape?.radius||e.r||1;
@@ -143,8 +158,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
    }else path(front);
    path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
   }else if(shape&&apparent>=4){
-   const rings=hullWireSections(shape.mesh).map(section=>section.map(point=>
-    mountToWorld((shape.geology?cleavedRockPoint(point,shape.geology):point).map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
+   const rings=projectedHullRows(e,shape);
    for(const row of rings)path([...row,row[0]]);
    for(let i=0;i<8;i+=2)path(rings.map(row=>row[i]));
   }else if(q.z>0){
@@ -179,6 +193,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal){
    else{wing.count++;if(row.range<wing.nearest.range)wing.nearest=row}
   }else candidates.push(row);
  }
+ // Beams and secondary captions belong to the wide scan only.
+ if(pass?.only)return;
  for(const {group,nearest,count} of patrols){
   if(count>1)nearest.text='Choir patrol '+(group+1)+' ×'+count;
   candidates.push(nearest);

@@ -20,16 +20,26 @@ export default async function sableAft(play){
     const point=[x+width/2,y+height/2];
     return {key:b.dataset.action,point,clear:bottom<panel.top&&b.contains(document.elementFromPoint(...point))};
    });
-   const toast=document.querySelector('#toast'),notice=toast.getBoundingClientRect();
-   const covered=toast.classList.contains('show')&&getComputedStyle(toast).visibility==='visible'&&
-    notice.right>panel.left&&notice.bottom>panel.top&&notice.top<panel.bottom;
-   const space=ui.querySelector('.tele').getBoundingClientRect().top-innerHeight/2;
-   return {points,covered,space,tag:projectorSample.glass.split(',').includes(String(focusId))};
+   const covered=[...document.querySelectorAll('#toast.show,#ui>.comms:not(.hidden)')].some(el=>{
+    const notice=el.getBoundingClientRect();
+    return getComputedStyle(el).visibility==='visible'&&notice.right>panel.left&&
+     notice.left<panel.right&&notice.bottom>panel.top&&notice.top<panel.bottom;
+   });
+   // On a tall phone the readouts sit below the lock, in landscape
+   // they flank it. Test both axes, including after Backspace folds them.
+   const space=Math.min(...['.tele','.gear'].map(selector=>{
+    const r=ui.querySelector(selector).getBoundingClientRect();
+    return Math.max(r.top-innerHeight/2,innerWidth/2-r.right,r.left-innerWidth/2);
+   }));
+   const strip=ui.querySelector('.maneuvers').getBoundingClientRect();
+   const modes=strip.left>=0&&strip.right<=innerWidth;
+   return {points,covered,space,modes,tag:projectorSample.glass.split(',').includes(String(focusId))};
   });
   play.note(JSON.stringify(row));
   if(key==='map')await play.shot('aft');
+  if(key==='contacts')await play.shot('after-map');
   assert.ok(row.points.every(p=>p.clear)&&!row.covered&&row.tag);
-  if(play.height>=844)assert.ok(row.space>=50,'Readouts crowd the lower bracket');
+  assert.ok(row.space>=50&&row.modes,'Readouts crowd the lock or the mode strip leaves the screen');
   await play.touch(...row.points.find(p=>p.key===key).point);
   await play.waitFor("mode==='menu'&&page==="+JSON.stringify(key),4000);
   await play.keyUp('KeyV');

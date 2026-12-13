@@ -61,6 +61,22 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  const pixels=await read(`(${sightPixels})()`);
  play.note(JSON.stringify({released:pixels}));
  assert.ok(pixels.bearing>90&&pixels.reticle>25,'sights lost at manual handoff');
+ // Panel and key share a perspective transform. Read local coordinates so
+ // even a slight bank does not turn their bounding boxes into a false hit.
+ const panel=await read(`(()=>{
+  const {center,canvas}=ui.deck,keys=center.querySelector('.flight-console');
+  const targets=[...center.querySelectorAll('.deck-instruments button,.console-open')].map(button=>{
+   const r=button.getBoundingClientRect();
+   return button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  });
+  return {glass:canvas.offsetHeight,controls:keys.offsetTop,beside:canvas.offsetWidth<=keys.offsetLeft,
+   targets,
+   keyHeight:keys.offsetHeight,alert:radiationReading().loss};
+ })()`);
+ play.note(JSON.stringify({panel}));
+ assert.ok(panel.glass>0&&panel.keyHeight>0&&(panel.beside||panel.glass<=panel.controls)&&panel.alert>0,
+  'Controls cover the radiation reading');
+ assert.deepEqual(panel.targets,[true,true,true,true],'An instrument or Controls key is unreachable');
  if(lookBack){
   await play.keyDown('KeyV');await play.wait(600);await play.shot('astern');
   assert.ok(await read("lookingBack()&&renderer.project(target().pos).z>0"));

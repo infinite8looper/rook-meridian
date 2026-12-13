@@ -1,6 +1,6 @@
 // Public capture entry point. A previous build, movie or screenshot is never an input.
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,mkdir,rm,readFile,copyFile,writeFile,cp,lstat} from 'node:fs/promises';
+import {mkdtemp,mkdir,rm,readFile,copyFile,writeFile,cp,lstat,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -72,7 +72,11 @@ try{
   // Preserve the exact game loaded by Chrome, including textures and audio.
   // Rebuilding after capture could silently mix two versions of the game.
   await mkdir(path.dirname(base),{recursive:true});await mkdir(base);
-  await cp(build,base,{recursive:true,force:false,errorOnExist:true});
+  // mkdir reserves the review name exclusively. Newer Node 22 also applies
+  // errorOnExist to the top-level directory, so copy only its children.
+  for(const entry of await readdir(build)){
+   await cp(path.join(build,entry),path.join(base,entry),{recursive:true,force:false,errorOnExist:true});
+  }
  }
  if(publishSite)await publishFullPreviewSite(build,base);
  console.log('Captured '+files.length+' files from browser build '+bundle.slice(0,16));

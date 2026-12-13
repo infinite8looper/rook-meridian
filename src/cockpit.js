@@ -1164,12 +1164,13 @@ function drawCockpitProjector(w,h,frame,layout=false){
  projectorReturns??=document.createElement('canvas');
  const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
  const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
- if(!projectorSample||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
+ const tracked=boot||flight.sequence?.surfaceAge!=null?null:projectorTrackedHull(frame.glassLabels);
+ if(!projectorSample||projectorSample.tracked!==tracked||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels,frame.harborSignal);
+  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels,frame.harborSignal,{omit:tracked});
   else if(boot.labels>0){
    projectorCaptions??=document.createElement('canvas');
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
@@ -1180,9 +1181,16 @@ function drawCockpitProjector(w,h,frame,layout=false){
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();
-  projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot};
+  projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot,tracked};
  }
  g.drawImage(projectorReturns,0,0,w,h);
+ if(tracked){
+  // Same optics, interference, pixel gaps and stencil as the cached field.
+  // Sample only the selected hull again, with this frame's mesh and pose.
+  g.save();g.lineWidth=1.2;
+  drawProjectorContacts(g,w,h,coverage,optics,g,frame.glassLabels,null,{only:tracked});
+  g.restore();
+ }
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
  const windings=projectorGraticule();
