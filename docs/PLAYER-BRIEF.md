@@ -74,6 +74,8 @@ The small windows motivated the projector. It should reveal contacts **hidden by
 
 Jeremy specified the launch order on December 5. “First major lines, then minor lines fill in,” then “labels raster in,” then “3d wireframes raster in.” Ship tags visible through the glass belong to the same projector. Keep them dark until the label phase. Give each stage roughly one to two seconds during launch.
 
+At Sable Anchor Jeremy saw the ship launch into stone, fade out and appear to reverse. “It should just show the view from the cockpit the whole time.” Establish the outbound direction before the first powered frame. Keep the eye at the pilot seat all the way to manual flight. Require an explicit pilot action for an exterior relay. Check the side panes on Canvas and WebGL, then dock and depart again in the same session. The station is astern. Its bearing, name and range should appear during the label sweep along with the aiming sight. Keep the damaged projector case separate. See [the launch checks](BROWSER-QA.md#sable-anchor-at-ignition).
+
 Track a known contact as it crosses the windshield edge, a metal pillar and an instrument screen, in both directions. Pan across zenith and rear sectors, then bank the ship. Check alignment, convincing spherical depth, screen layering, low tint and readability in motion. Record launch, a hit, severe damage, repair and relaunch. Check captures at desktop and phone sizes in both renderers. [Projector contacts](../src/projector-contacts.js) · [Cockpit compositor](../src/cockpit.js)
 
 > “when the mouse pointer dips below the cockpit windshield, it stops controlling the craft.”
