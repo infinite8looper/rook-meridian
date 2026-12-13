@@ -461,10 +461,47 @@
   }
   function freightCoupler(length){
     const m=mesh();
-    tube(m,[0,0,-.18],[0,0,.3],1.22,.95,steel,16);
-    tube(m,[0,0,.25],[0,0,length-.15],.75,.75,charcoal,18);
-    tube(m,[0,0,length-.45],[0,0,length],1.16,1.09,titanium,20);
-    tube(m,[0,0,length],[0,0,length+.04],.73,.73,dark,16);
+    // Keep the same nose datum and swept radius used at the freight lock.
+    // The bellows lie inside the guides. The copper shoes mate with the
+    // eight segments of the station face.
+    const graphite='#151b22',brass='#ba8450',rim='#828d93';
+    const point=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];
+    // One revolved profile with no hidden end caps between adjacent rings.
+    const stations=[[-.18,1.15],[.025,1.22,steel],[.105,1.22,rim],[.105,1.16,steel],
+      [.31,.94,charcoal],[.31,.72,steel]];
+    const pitch=(length-.78)/9;
+    for(let i=0;i<9;i++){
+      const z=.32+i*pitch;
+      stations.push([z,.72,graphite],[z+.09*pitch,.77,steel],[z+.55*pitch,.745,steel],[z+.64*pitch,.72,graphite]);
+    }
+    stations.push([length-.46,.72,graphite],[length-.46,.93,rim],[length-.35,1.16,steel],
+      [length-.28,1.16,titanium],[length-.28,1.08,steel],[length-.075,1.08,graphite],
+      [length-.075,1.105,steel],[length,1.065,rim],[length,.78,titanium],[length+.04,.75,graphite]);
+    const rims=stations.map(([z,r])=>Array.from({length:24},(_,i)=>point(r,TAU*i/24,z)));
+    for(let i=1;i<rims.length;i++){
+      const a=rims[i-1],b=rims[i];
+      for(let j=0;j<a.length;j++){
+        const k=(j+1)%a.length;
+        quad(m,a[j],a[k],b[k],b[j],stations[i][2]);
+      }
+    }
+    const center=[0,0,length/2];
+    cap(m,rims[0],charcoal,0,center);cap(m,rims.at(-1),graphite,0,center);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8,b=a-.255,c=a+.255;
+      const rod=(from,to,r,color)=>tube(m,point(.888,a,from),point(.888,a,to),r,r,color,10);
+      rod(.18,length-.37,.058,titanium);
+      rod(.21,.35+pitch*3,.088,steel);
+      rod(.35+pitch*3,.41+pitch*3,.095,brass);
+      rod(length-.59,length-.4,.087,charcoal);
+      const shoe=(z,r)=>[point(r,b,z),point(r,c,z),point(1.04,c,z),point(1.04,b,z)];
+      const back=shoe(length-.28,1.15),face=shoe(length-.074,1.19);
+      join(m,back,face,i%2?brass:steel);
+      const inside=point(1.1,a,length-.18);
+      cap(m,face,titanium,0,inside);cap(m,back,charcoal,0,inside);
+      for(const d of [-.17,.17])tube(m,point(.923,a+d,length),point(.923,a+d,length+.028),.046,.04,graphite,6);
+      tube(m,point(1.07,a,.09),point(1.07,a,.165),.066,.061,brass,6);
+    }
     return m;
   }
   // A pilot on a medium socket stops just over three metres from the

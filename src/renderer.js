@@ -1265,7 +1265,10 @@ class SpaceRenderer{
     }else this.nativeLimits=[4096,4096];
    }
    const width=Math.max(1,c.clientWidth),height=Math.max(1,c.clientHeight);
-   density=Math.min(dpr,this.nativeLimits[0]/width,this.nativeLimits[1]/height);
+   // Supersample fine seams and railings on small low-DPI service panels.
+   const service=this.displayCloseup&&this.gl&&this.cam.serviceInspection;
+   const target=service?Math.max(dpr,Math.min(2,Math.sqrt(960000/(width*height)))):dpr;
+   density=Math.min(target,this.nativeLimits[0]/width,this.nativeLimits[1]/height);
    // Keep the software close-up's existing pixel budget in either orientation.
    // Native remains available for a full-size lossless frame on this path.
    if(this.displayCloseup&&!this.gl)density=Math.min(density,Math.sqrt(1920*1080/(width*height)));

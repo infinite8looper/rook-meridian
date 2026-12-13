@@ -262,7 +262,12 @@ function attachModelCanvas(el){
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
  const service=!entry&&!!el.closest?.('[data-service-inspection]');
- if(service)entry={type:'ship',id:p.ship,name:ship().name};
+ if(service){
+  entry={type:'ship',id:p.ship,name:ship().name};
+  // Open broadside even when the pilot was last inspecting a tiny item.
+  // A purchase remounts the panel. Keep the angle and zoom in that case.
+  if(!counter.view?.service)Object.assign(counter,{heading:1.12,tilt:.125,zoom:1});
+ }
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
@@ -283,6 +288,8 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   }
   for(let i=0;i<points.length;i+=3)include(position[0]+size*points[i],position[1]+size*points[i+1],position[2]+size*points[i+2]);
   view.service=service;
+  // The long lens keeps the freight collar in proportion to the aft tanks.
+  if(service)view.fov=.36;
   const worn=service&&weakestFitting();
   let socket;
   view.inspectionParts?.((key,build,pos,k,axes)=>{
@@ -308,7 +315,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
 // Fit a full turn at this tilt. The cylindrical bound keeps the camera still
 // while the pilot rotates a long hull or an asymmetric weapon.
 function inspectionRange(view,cosTilt){
- const sinTilt=Math.sin(counter.tilt),slope=Math.tan(.84/2)*.90;
+ const sinTilt=Math.sin(counter.tilt),slope=Math.tan((view.fov??.84)/2)*.90;
  const aspect=Math.max(.1,view.el.clientWidth/Math.max(1,view.el.clientHeight));
  const side=Math.hypot(cosTilt,1/(aspect*slope));
  const top=Math.abs(cosTilt-sinTilt/slope),bottom=Math.abs(cosTilt+sinTilt/slope);
@@ -335,8 +342,9 @@ function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!
   if(t===1)delete cv.turn;
  }
  if(cv.apron){renderApronInspection(cv);return}
- const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
+ const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],cv.fov??.84);
  cam.closeupDetail=true;
+ cam.serviceInspection=cv.service;
  const r=modelRenderer,light=cv.globe||cv.service?notebookGlobeLight(cam):null;
  r.begin(cam,cv.desk||cv.service?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality,null,light,cv.globe ? .59 : 1);
  if(cv.pin){
