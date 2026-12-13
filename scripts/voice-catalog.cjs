@@ -268,6 +268,11 @@ for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
 }
+const fennTakes=vm.runInNewContext(fs.readFileSync('src/fenn-flight.js','utf8')+'\nfennVoices');
+for(const [speaker,dialogue] of Object.entries(fennTakes))for(const line of Object.values(dialogue)){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='fenn-flight';
+}
 const supper=vm.runInNewContext(fs.readFileSync('src/verdant-counter.js','utf8')+`
  verdantRoom.people.map(person=>[person.name,person.intro,person.returning,
   ...person.rumors.map(([key])=>verdantRoom.lines[key]),

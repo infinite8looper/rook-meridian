@@ -161,6 +161,8 @@
 .supper-ticket div{display:flex;justify-content:space-between;gap:.3rem;flex-wrap:wrap;border-top:1px dashed #896b49;padding-top:.25rem;margin-top:.25rem}
 .supper-ticket div b{font-weight:600;color:#235361}
 .supper-ticket small{width:100%;color:#584724;font:inherit}
+.fenn-ledger{position:relative;padding-right:3.3rem;transform:rotate(-.45deg)}
+.fenn-stamp{position:absolute;right:.45rem;top:.55rem;width:2.45rem;fill:none;stroke:#743327;stroke-width:2.4;stroke-linejoin:round;transform:rotate(8deg)}
 .supper .act{font-variant-numeric:tabular-nums}
 @media(max-width:540px){
  .supper h3,.supper p{margin:.5rem 0}

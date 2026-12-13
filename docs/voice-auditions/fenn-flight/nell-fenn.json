@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 205992725,
+  "record": {
+    "key": "Nell Fenn\nWe paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "line": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "speaker": "Nell Fenn",
+    "text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight",
+    "audition_seed": 205992725
+  }
+}

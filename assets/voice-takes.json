@@ -31436,5 +31436,295 @@
     "text": "Keep the sheet. I know those numbers better than I know my own address.",
     "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
     "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "7561fb7a5b48a554d5a8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1969355643,
+    "speaker": "Nell Fenn",
+    "text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "074d073293d93b6b8759.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 122488627,
+    "speaker": "Nell Fenn",
+    "text": "They\u2019ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "99b04b36b7467fbe87a3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2578467638,
+    "speaker": "Nell Fenn",
+    "text": "You\u2019re Rook. Dad said he\u2019d know your voice in his sleep. I thought he\u2019d come in with me, but he got as far as the door.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "f00b250a9b4a3ed98dd5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4027262218,
+    "speaker": "Nell Fenn",
+    "text": "That\u2019s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "e599df4926a691edce6e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3852066633,
+    "speaker": "Nell Fenn",
+    "text": "I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They\u2019ll print your name with mine. Dad says it\u2019s your call.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "fc553eddcf3eeedd742a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4233445085,
+    "speaker": "Nell Fenn",
+    "text": "That\u2019s my name in the evening edition. Dad bought six. He\u2019s out there trying to sell one back to the editor.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "bdbcf69fac0e413c65ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3183277727,
+    "speaker": "Nell Fenn",
+    "text": "Look at the times. Unless one tug landed on top of the other, I think we\u2019ve found our next mistake.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "16e14660a0302e176fa1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 383862369,
+    "speaker": "Nell Fenn",
+    "text": "I sent the correction to the paper. They printed it over the tide tables. First time I\u2019ve ever seen a captain frame a weather page.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "028aa329328a1dd612ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 42640169,
+    "speaker": "Nell Fenn",
+    "text": "Only the captain and the adjuster got copies. This morning he sent me a photograph of the view from the pilot\u2019s seat.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "ff5cc64e79c64445498d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4284270158,
+    "speaker": "Nell Fenn",
+    "text": "They fitted the new drive on Tuesday. Every morning Dad checks it, signs for fuel, and comes back in here with his coat on.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "14e8f57638cf4ec2c10d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 350811510,
+    "speaker": "Nell Fenn",
+    "text": "I drew that house when I was six. Mum put it on the first crate we ever shipped. She said it saved on printing.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "07e375c64a5fee845d33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 132347334,
+    "speaker": "Nell Fenn",
+    "text": "You put down what happened to his ship. I think he wants to tell you the rest himself.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "225bc8ee02a7229bf36c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 576440558,
+    "speaker": "Nell Fenn",
+    "text": "He wants to try a short flight, just outside the lock. He asked for you by name. Can you go now?",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "9c28f34d1046ed3b3853.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2619929421,
+    "speaker": "Nell Fenn",
+    "text": "I\u2019ve got both of you on the office set. Dad, you left your coat here.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "631044c955eb69706509.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1662010569,
+    "speaker": "Nell Fenn",
+    "text": "I can see your lights from the window. Two white ones and a blue one. Turn a little, Dad.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "4908b752d6fc47f7f6c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1225307986,
+    "speaker": "Nell Fenn",
+    "text": "He came straight through the door this time. His coat\u2019s still on the hook. He\u2019s off to work.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "2969cbec79f9042a9105.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 694799340,
+    "speaker": "Nell Fenn",
+    "text": "He took a bundle of the evening edition. Says there\u2019s a shortage of decent paper out at the dig.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "849e8e40833020b59b5b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2224983616,
+    "speaker": "Nell Fenn",
+    "text": "He asked me to put your copy of the appeal under the glass on the desk. You\u2019re in there with the family now.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "6a58e65472d3d1b02eeb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1784211028,
+    "speaker": "Merrit Fenn",
+    "text": "Thank you for putting the time down.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "b9ad5c1a2ded82e8795c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3115146266,
+    "speaker": "Merrit Fenn",
+    "text": "I could hear your voice through the door. For a minute I was back in the cockpit, waiting for you to tell me I could go.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "c3e4e306b4fb3b48907b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3286557446,
+    "speaker": "Merrit Fenn",
+    "text": "When you call me up, use my name. Leave the part about cutting the drive to me.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "5d6899b9870c0ef64858.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1567136185,
+    "speaker": "Merrit Fenn",
+    "text": "Rook, I\u2019m out here by the lock. Take a reading while the motor\u2019s cold. Then come along with me.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "df2a68437971bfa3a335.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3744098371,
+    "speaker": "Merrit Fenn",
+    "text": "Got it. Stay close enough to see my tail lights. I want you to hear the change when the pump cuts in.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "c0d4acf682da5403d431.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3235163382,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019m going to take another turn. Come up alongside when you\u2019re ready.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "a8fca57f30f3a9174208.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2835129727,
+    "speaker": "Merrit Fenn",
+    "text": "There. That little knock, just the once. I thought it was the drive. It\u2019s the buckle on my bag.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "462172b157a68583bf56.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1176597169,
+    "speaker": "Merrit Fenn",
+    "text": "She\u2019s warm now. Give me one more reading before I turn in.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "251c78cdcc34943fac34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 622622925,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019ve got the strip. There\u2019s a whole line of green where the gap used to be.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "2db0ad55886dea7379e6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 766553430,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019ll take it from here, Rook. Tell Nell I\u2019ve gone to fetch the next load.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "b2c626f9ed587a018b9f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2999330553,
+    "speaker": "Merrit Fenn",
+    "text": "I kept the motor cold for you. We can go round again if you like.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
   }
 }

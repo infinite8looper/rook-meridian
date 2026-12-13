@@ -400,6 +400,11 @@ function sensorAction(e,d){
  if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)||!inInspectionRange(e)];
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
+ if(e.fennPilot){
+  const s=p.mission.fennRide;
+  if(!s.cold||s.hot)return ['sensorcmd:KeyO',s.hot?'Scan warm drive':'Scan cold drive',locked||!inInspectionRange(e)];
+  return ['sensorcmd:F4','Formation',!pilotControlState('wing',e,currentManeuver()).available];
+ }
  if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
  if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);

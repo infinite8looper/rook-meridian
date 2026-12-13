@@ -521,6 +521,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
  if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
  if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
+ if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
@@ -805,16 +806,16 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  // Keep the escort order readable while a radio or missile warning
  // occupies the console. Reserve the caption before placing ship tags.
- const escort=juniperCoverReading();
- if(escort){
-  const threat=escort.pursuer;
-  const text='WARD HULL '+escort.hull+'%'+(threat?' ← '+threat.name.replace(/^Prisoner /,'').toUpperCase():'');
+ const escort=juniperCoverReading(),strip=fennStatus();
+ if(escort||strip){
+  const threat=escort?.pursuer;
+  const text=strip||'WARD HULL '+escort.hull+'%'+(threat?' ← '+threat.name.replace(/^Prisoner /,'').toUpperCase():'');
   const size=clamp(Math.round(w/104),11,15),half=Math.ceil(text.length*size*.32)+5;
   const x=Math.max(half+12,w*.29);
   for(const center of [x,w-x,cx]){
    const slot=flightCaptionSlot(visible,occupiedLabels,center,h*.31,half,1,false);
    if(!slot)continue;
-   label(text,slot.x,slot.y,escort.hull<=35?'#ff927b':threat?'#ffd195':'#a4fff1',size);
+   label(text,slot.x,slot.y,escort?.hull<=35?'#ff927b':threat?'#ffd195':'#a4fff1',size);
    break;
   }
  }
