@@ -21,6 +21,28 @@ function prisonLaunch(){
  return run;
 }
 
+test('the last transmission opens on Greyfin and keeps her heading across the cut to October',()=>{
+ const run=prisonLaunch();
+ run(`const lead=greyfin(),axis=V.unit([1,.13,2]);
+ Object.assign(lead,{yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:0});
+ s.phase='sacrifice';s.age=0;s.impact=V.add(lead.pos,V.mul(axis,950));r.ramAxis=axis;
+ const frame=()=>rescueCamera(lookAt([100000,50,100000],[0,0,0]));
+ const visible=(pos,c)=>{
+  const d=V.sub(pos,c.eye),h=Math.tan(c.fov/2)*V.dot(d,c.basis[2]);
+  return Math.abs(V.dot(d,c.basis[1]))<h&&Math.abs(V.dot(d,c.basis[0]))<h*renderer.canvas.clientWidth/renderer.canvas.clientHeight;
+ };`);
+ for(const [width,height] of [[1440,900],[390,844]]){
+  run(`Object.assign(renderer.canvas,{clientWidth:${width},clientHeight:${height}});
+  r.closeAt=r.fuseAt=null;s.age=0;`);
+  assert.ok(run('visible(lead.pos,frame())&&V.dot(frame().basis[0],axis)>0'));
+  const initial=run('dist(lead.pos,frame().eye)');
+  assert.ok(run('s.age=32;visible(lead.pos,frame())&&V.dot(frame().basis[0],axis)>0'));
+  assert.ok(run('dist(lead.pos,frame().eye)')<initial);
+  assert.ok(run('r.closeAt=1;visible(lead.pos,frame())&&visible(s.impact,frame())&&V.dot(frame().basis[0],axis)>0'));
+  assert.ok(run('r.fuseAt=2;r.clock=17;visible(greyfinSternPosition(s,12),frame())'));
+ }
+});
+
 test('the blockship and pursuit ship report zero speed on station and can move again',()=>{
  const run=prisonLaunch();
  run(`r.blockedAt=10;r.warnedAt=9;reopen();

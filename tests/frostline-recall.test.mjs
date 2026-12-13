@@ -123,5 +123,5 @@ test('a legacy open gate starts a fresh warning, a distant F3 keeps it and actua
  const actual=transit?.e===gate&&r.recall.reason===24178;
  until(()=>p.system==='Alaska');const cleared=!r.recall&&radio?.flightOrder!=='frostGateRecall'&&p.mission.step===6;
  reopen();const onward=p.system==='Alaska'&&!p.mission.expeditionState.vigilArray?.recall;`);
- assert.ok(run('waiting&&quiet&&warned&&actual&&cleared&&onward'));
+ for(const check of ['waiting','quiet','warned','actual','cleared','onward'])assert.ok(run(check),check);
 });

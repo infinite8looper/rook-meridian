@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Greyfin on the channel
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ has 360 frames. Watch836 opened all 36 isolated flights without page errors, including /review-starts.html?start=greyfin. See frames 357–360. Re-recorded Sable departure (10 s with audio) and projector ignition (6 s silent) from the broadside build. 835 and 836 replayed the last call to the return crossing from 828 in landscape and 390 × 844. It now opens looking at the actual ship, closes on the bridge and keeps the captain heading right across the cut. 164 tests including both campaign walkthroughs passed for harbor. The subsequent lastwatch run passed 184, including the legacy gate warning. The finished recall had been dropping its queue but leaving a stale order key after crossing. No claim of full suite or visual approval.
+
+**Earned route.** 832 reached recovery-deck, 834 delivered the report. In dist/review/dec12-pale837 the cap branch flew the lanes to Hearth and sent a page to Strider’s daughter in 179 seconds. Compare the other ending from 837/checkpoints/letter-open.json with --greyfin-letter clock. Look at 837 frames 4–6 for Night Ferry’s repeating shutter texture. Improve the blades and compare against this launch before following --watch-mess refit and --watch-mess lintel from the separate dist/review/dec12-pale834/checkpoints/recovery-complete.json history. Keep the carrier branch and family errand distinct.
+
 ## December 12 · The visitors’ entrance
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

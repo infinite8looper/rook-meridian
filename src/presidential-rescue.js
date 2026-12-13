@@ -573,7 +573,7 @@ function recoveryRevealCamera(seconds,aspect){
 }
 function rescueCamera(chase){
  const s=expeditionState(),sacrifice=s.phase==='sacrifice',length=sacrifice?16:9,at=sacrifice?s.impact:frostlineRecovery();
- if(sacrifice&&s.prisonEscape)return prisonRamCamera(s,chase);
+ if(sacrifice&&s.prisonEscape)return prisonRamCamera(s);
  if(s.prisonReturn){
   const c=renderer.canvas,aspect=(c.clientWidth||c.width||16)/(c.clientHeight||c.height||9);
   return recoveryRevealCamera(s.prisonReturn.clock-s.prisonReturn.revealAt,aspect);

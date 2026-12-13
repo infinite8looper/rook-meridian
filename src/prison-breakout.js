@@ -264,27 +264,36 @@ function drawGreyfinWake(renderer,s){
   if(i%3!==1)renderer.glow(pos,i%2?'#eb6023':'#ffbd77',(.8+size*.65)*Math.sqrt(heat));
  }
 }
-function prisonRamCamera(s,chase){
+function prisonRamCamera(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),end=s.impact;
+ const canvas=renderer.canvas,aspect=(canvas.clientWidth||canvas.width||16)/(canvas.clientHeight||canvas.height||9);
+ const distance=Math.max(1,1.32/aspect);
+ const aim=(eye,at,fov)=>lookAt(V.add(at,V.mul(V.sub(eye,at),distance)),at,fov);
  let shot;
  if(r.closeAt==null&&lead){
   const basis=V.basis(lead.yaw,lead.pitch,lead.roll);
-  shot=lookAt(mountToWorld([122,42,160],lead.pos,basis,1),lead.pos,.86);
+  // Stay on the same side of the ship as the wide shot. Ease down from
+  // the bow to the bridge while the crew reads out the names.
+  const pass=smoothStep(clamp(s.age/32,0,1));
+  const eye=mountToWorld([144-21*pass,54-35*pass,191-170*pass],lead.pos,basis,1);
+  const at=mountToWorld([0,3+6*pass,7-15*pass],lead.pos,basis,1);
+  shot=aim(eye,at,.86-.06*pass);
  }else{
   // Stay broadside so the captain and October remain separately visible as the gap closes.
-  const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross(forward,[0,1,0]));
+  const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross([0,1,0],forward));
   const last=lead?.pos||V.sub(end,V.mul(forward,r.contactGap??129));
   const focus=V.mix(end,last,.48),span=dist(last,end);
-  const eye=V.add(focus,V.add(V.mul(side,405+span*.66),[0,135+span*.13,0]));
+  const eye=V.add(focus,V.add(V.mul(side,215+span*.75),[0,81+span*.16,0]));
   const age=r.fuseAt==null?-1:r.clock-r.fuseAt-3;
   if(age>=0&&r.ramAxis){
    const pan=smoothStep(clamp(age/12,0,1)),stern=greyfinSternPosition(s,age);
    const near=V.add(stern,V.add(V.mul(side,118),[0,31,0]));
-   shot=lookAt(V.mix(eye,near,pan),V.mix(focus,stern,pan),.90);
-  }else shot=lookAt(eye,focus,.90);
+   shot=aim(V.mix(eye,near,pan),V.mix(focus,stern,pan),.90);
+  }else shot=aim(eye,focus,.90);
  }
- const fade=r.fuseAt==null?1:smoothStep(clamp((21-(r.clock-r.fuseAt))/2,0,1));
- return blendCamera(chase,shot,smoothStep(clamp(s.age/1.2,0,1))*fade);
+ // The remote channel cuts to its own camera. Interpolating from Rook
+ // would fly the eye through kilometres of unrelated traffic.
+ return shot;
 }
 function prisonHullSeats(e){
  const mesh=shipMesh(e.model);
