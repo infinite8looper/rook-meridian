@@ -10058,6 +10058,8 @@
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
     bunkHook:()=>cache.bunkHook??=bunkHook(),
+    lampCast:(kind,code)=>cache['grebe-'+kind+'-'+code]??=buildLampCast({mesh,box,tube,join,cap,shade,grow},kind,code),
+    lampHammer:()=>cache.lampHammer??=buildLampCast({mesh,box,tube,join,cap,shade,grow},'hammer'),
     havenCup:()=>cache.havenCup??=havenCup(),
     nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),

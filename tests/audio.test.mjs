@@ -332,3 +332,11 @@ test('an answer from a second person uses their own take and stops when Rook lea
  assert.equal(recorded.length,3);assert.ok(recorded[1].paused);
  assert.equal(spoken.length,0);
 });
+
+test('Grebe’s short and long watch strokes use one bell with different damping',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.cue('watch-key',-.25,{long:false})");advance(.67);
+ run("AudioDeck.cue('watch-key',.25,{long:true})");
+ assert.deepEqual(notes.map(n=>[n[0],n[3],n[4]]),[['glock',74,.175],['glock',74,.51]]);
+ assert.ok(notes[0][6]<0&&notes[1][6]>0);
+});

@@ -1623,3 +1623,47 @@ button.ward-row i{right:auto;left:-11px}
  .tide-readings b{font-size:clamp(13px,3.6vw,17px)}
  .tide-office .ferry-strip{font-size:14px}
 }
+
+/* The lamp comparator at Willow Landing. The torn ends keep their
+   original columns so the common mark sits under the third rocker. */
+.leftcard.lamp-office{max-width:760px}
+.lamp-office h2{margin:4px 0}
+.lamp-instrument{
+ --rim:#ad8760;
+ background:radial-gradient(ellipse at 30% -30%,#70828063,transparent 70%),
+ repeating-linear-gradient(1deg,#0c151831 0 1px,transparent 1px 3px),linear-gradient(132deg,#273635,#152122 70%,#364347);
+ box-shadow:inset 0 0 0 3px #1c2223,inset 0 0 0 4px #687271,0 5px 8px #0005;
+ border:1px solid #a49577;border-radius:8px;padding:clamp(10px,2.2vw,22px);margin:16px 0;
+ font:600 14px/1.35 ui-monospace,monospace;color:#ffdc99
+}
+.lamp-fascia,.lamp-tape,.lamp-rockers{display:grid;align-items:center;gap:3px;grid-template-columns:1.2fr repeat(5,1fr)}
+.lamp-fascia{display:flex;gap:14px;letter-spacing:.12em;text-shadow:1px 2px 1px #000a;margin-bottom:11px}
+.lamp-fascia:before,.lamp-fascia:after{content:"";height:10px;width:10px;border-radius:50%;background:linear-gradient(123deg,#fcd297,#83572e 42%,#251b16 46% 56%,#b69368 60%,#5d422b);box-shadow:0 1px 3px #000}
+.lamp-fascia span{color:#c9caba;flex:1;text-align:right;font-size:12px}
+.lamp-tape{margin:6px 0;color:#332218;background:repeating-linear-gradient(80deg,#9b58210c 0 1px,transparent 2px 4px),linear-gradient(#99805d,#efd2a2 18%,#e0c28e 86%,#ac865d);box-shadow:0 1px 0 var(--rim),0 -2px 1px #03090a}
+.lamp-tape span{text-align:center;font-size:.92em}
+.lamp-tape b,.lamp-tape i{text-align:center;border-left:1px solid #51381e44;padding:6px 0;font-size:.9em}
+.lamp-tape b:before{content:"";display:block;height:6px;margin:1px auto 3px;background:#281b12;box-shadow:0 1px #ffe7c0;border-radius:2px}
+.lamp-tape .short:before{width:8px}.lamp-tape .long:before{width:65%}
+.lamp-tape i{font-size:1.4em;color:#7f482c;font-style:normal}
+.lamp-rockers{margin-top:14px;align-items:end}
+.lamp-rockers:before{content:"Set";text-align:center;align-self:center;letter-spacing:.05em}
+.lamp-rockers button,.lamp-rockers button:disabled{
+ display:block;padding:4px 1px;font:inherit;color:#cedbd4;text-align:center;background:#111c1f;
+ border:1px solid #877e6f;border-radius:5px;box-shadow:inset 0 2px 4px #060c12;opacity:1;min-width:0;min-height:66px
+}
+.lamp-rockers button i{display:block;width:75%;max-width:52px;height:36px;margin:0 auto 5px;background:linear-gradient(#ccbd95,#837660 22%,#534c43 27%,#443c33 66%,#655b50 74%,#201e1c 78%);box-shadow:0 4px 4px #000b;border-radius:4px}
+.lamp-rockers button[aria-pressed=true] i{transform:scaleY(-1);box-shadow:0 -3px 5px #000a}
+.lamp-rockers button[aria-pressed=true]{color:#ffce80;border-color:#c78344}
+.lamp-rockers button.lit{color:#1b1812;background:#ffe4a1;box-shadow:0 0 18px #ffb953}
+.lamp-rockers button:is(:hover,:focus-visible):enabled{outline:2px solid #a2ebec}
+@media(max-width:560px){
+ .leftcard.lamp-office{padding:12px}
+ .lamp-instrument{font-size:clamp(10px,3vw,13px)}
+ .lamp-rockers button{min-height:57px}
+ .lamp-fascia span{font-size:10px}
+}
+.lamp-proof{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.lamp-proof .lamp-rockers{grid-template-columns:repeat(5,1fr);flex:1 0 230px;margin:0}
+.lamp-proof .lamp-rockers:before{display:none}
+.lamp-proof .lamp-rockers button:disabled{min-height:32px;font-size:.8rem}

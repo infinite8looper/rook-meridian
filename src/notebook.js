@@ -67,7 +67,7 @@ function recordSortingOffice(source,system){
 }
 function recordPilotInventory(){
  // Earlier pilots can have the receipt without a model in the notebook.
- recordKezTicket();recordLastCar();fileWatchCard();
+ recordKezTicket();recordLastCar();fileWatchCard();fileLampProof();
  if(p.noonCopy?.mail)recordSortingOffice('Dead letters',p.noonCopy.mail.system);
  observeWare('ship',p.ship,'Pilot registry');
  for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
@@ -275,6 +275,7 @@ function observationNote(e){
  if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
+ if(e.id===lampProofId&&p.thirdLamp?.ending)return lampNotes()+' '+lampReply(p.thirdLamp.ending);
  if(e.id===salChart.id&&salDrawing())return salChartNote();
  if(e.id===watchCard.id&&hasWatchCard())return watchCardNote();
  if(e.id===lastCarLog.id)return 'I watched Kez hold his bad hand against his coat. Now I know how he burned it.';
@@ -504,6 +505,10 @@ function observationNote(e){
    if(e.system==='Cortez'&&e.name==='Sinking Fund'&&breakfastPilot()&&breakfastNote()){
     return 'The insurers counted the gold. Dima wanted me to count the breakfasts. '+breakfastNote();
    }
+   if(e.system==='Kyushu'&&site?.note&&p.thirdLamp){
+    const k=Object.keys(lampWrecks).find(id=>lampWrecks[id]===e.name);
+    if(k&&p.thirdLamp[k])return site.note+' '+lampNotes();
+   }
    if(site?.note)return site.note;
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
    if(e.name==='Long Winter')return 'The ore lifts are empty. Two turret collars still carry the same foundry stamp. I sketched it beside the fix for Ferrybank.';
@@ -580,9 +585,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels',salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels',lampProofId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id===lampProofId){Object.assign(counter,{heading:.09,tilt:p.thirdLamp?.ending==='bell'?-.24:.09,spin:false,zoom:1});return}
  if(e.id==='night-plates'){Object.assign(counter,{heading:.21,tilt:.20,spin:false,zoom:1});return}
  if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
@@ -619,6 +625,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
+ (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
  '<h3>Rook’s notes</h3><p'+(e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
@@ -633,6 +640,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id===lampProofId&&p.thirdLamp?.ending)return lampProofModel(r);
  if(e.id===salChart.id&&salDrawing()){
   const kind=p.bellPost.chart;
   return {key:salChart.id+'-'+kind,mesh:Landmarks.salChart(kind),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};

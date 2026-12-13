@@ -1563,6 +1563,27 @@ The harbour model reads the same strip as Neri. Reject a shallow west reading im
 
 * From `after-shift.json` use `--chapters 9 --spire-contract 'Tumbler patrol'`. Check the dispatch against the earlier retirement letter, including any missing call signs. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
 
+### The third lamp
+
+[Play Neri’s request](http://127.0.0.1:8942/review/#lamp). After the school ferry job, open the bar on Azure Coast or Willow Landing. Later campaign pilots and free pilots can also find the request in surveyed Azure Coast space. Both ships must be present for the offer. Accept while between jobs. The bearings use no contract slot or cargo space. The family names, wrong finding in the inquiry, signal and decision are original to this story.
+
+1. Launch and choose Controls → Nav. The archive gives locations only. Fly to Kite String and Seventh Bell in either order and use Scan within 650 m. Check both holds before and after. Reload between scans. Plot a return to either bar.
+2. Each strip contains three marks. The middle one survived on both. Use the switches to set five lengths, listen and try the lock. Verify both wrong answers give a clue about the appropriate strip. Reload with the lock open. Payment is still pending.
+3. Make separate copies before choosing. Cut the names of Ise and Tam or cast the school bell. Check for exactly 6,400 credits, the reply and one casting proof in Artifacts. Rotate the proof. Play the call and check the long and short raised marks match the controls and the clapper settles. Confirm no repeat payment after reload.
+
+Use the private build and isolated pilot paths described above. Set WEST_FIRST=1 for the tender first. Give the driver time to fly both legs. A default five-minute timeout expires during the second approach.
+
+```sh
+AMBER_PILOT="$REVIEW/school/checkpoints/ferry-filed.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/third-lamp.mjs \
+  --max-seconds 1000 --width 1440 --height 900 --output "$REVIEW/lamps"
+AMBER_PILOT="$REVIEW/lamps/return.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/third-lamp-office.mjs \
+  --width 1440 --height 900 --output "$REVIEW/foundry"
+```
+
+The front desk run produces record.json and one reply per casting. Repeat with TAP=1 at 412 × 886, then with --canvas at 844 × 390 in separate directories. The campaign driver also accepts --coast-contract from Willow Landing. Pick a patrol actually offered there. This driver returns to Azure Coast after payment. A patrol letter belongs at its issuing bar.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |

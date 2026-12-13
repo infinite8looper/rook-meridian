@@ -749,6 +749,16 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'watch-key': {
+        const duration=detail.long?.51:.175;
+        n(0,'bandpass',3100,910,.046,.055);
+        if(!samples?.note('glock',effects,at,74,duration,volume*.23,p,.004)){
+          t(0,'sine',592,587,duration,.13,.003);
+          t(0,'sine',1610,1590,duration*.64,.035,.002);
+        }
+        n(duration,'bandpass',1540,680,.04,.034);
+        break;
+      }
       case 'folio-reader': {
         // Two short mechanical strikes. The cell sustains the second pitch
         // unaided, with a much higher, slightly inharmonic glass attack.

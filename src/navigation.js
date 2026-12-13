@@ -412,6 +412,7 @@ function sensorAction(e,d){
  if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);
  if(e.havenSection)return ['sensorcmd:KeyO','Read section plates',locked||d>e.r+700];
+ if(lampScanKey(e))return ['sensorcmd:KeyO',e.name==='Kite String'?'Copy lamp plate':'Read watch bell',locked||d>lampRange(e)];
  if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
  if(longMeasureSlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!longMeasureFormation(e)];

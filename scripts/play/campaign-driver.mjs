@@ -997,8 +997,8 @@ async function main() {
        (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):pilot.port!=='Kyoto Base')))
       throw Error('Start at Brass Spire after the museum shipment or during a local assignment');
     if(opt['coast-contract']&&(pilot.chapter!==7||!pilot.metHasumi||pilot.system!=='Kyushu'||
-       (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):pilot.port!=='Kyushu')))
-      throw Error('Start at Azure Coast after Hasumi or on a local platform or patrol contract');
+       (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):!['Kyushu','Tsushima Depot'].includes(pilot.port))))
+      throw Error('Start at Azure Coast or Willow Landing after Hasumi or on a local platform or patrol contract');
     if(opt['tide-board']&&(!pilot.metHasumi||pilot.tideBook||pilot.system!=='Kyushu'||
        (pilot.mission?!pilot.mission.def?.tideBoard:pilot.port!=='Kyushu')))
       throw Error('Start on Azure Coast after the ferry bar or during the school ferry survey');
