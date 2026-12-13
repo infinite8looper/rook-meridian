@@ -232,6 +232,9 @@ function saveAshbyWing(){
 function retryAshbyContact(e){
   const departure=outboundAshby()?.outbound;
   if(!e.caseWing&&!(e.gateWatch&&departure))return false;
+  if(e.caseWing&&surveyedCustody()&&custodyState().phase==='ambush'&&p.mission.juniperCheckpoint){
+    return failJuniperEscort();
+  }
   if(departure){
     delete departure.request;
     for(const key of ['challenge','request','granted','proceed'])delete departure.calls[key];

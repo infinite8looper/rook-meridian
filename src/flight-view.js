@@ -803,6 +803,21 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ // Keep the escort order readable while a radio or missile warning
+ // occupies the console. Reserve the caption before placing ship tags.
+ const escort=juniperCoverReading();
+ if(escort){
+  const threat=escort.pursuer;
+  const text='WARD HULL '+escort.hull+'%'+(threat?' ← '+threat.name.replace(/^Prisoner /,'').toUpperCase():'');
+  const size=clamp(Math.round(w/104),11,15),half=Math.ceil(text.length*size*.32)+5;
+  const x=Math.max(half+12,w*.29);
+  for(const center of [x,w-x,cx]){
+   const slot=flightCaptionSlot(visible,occupiedLabels,center,h*.31,half,1,false);
+   if(!slot)continue;
+   label(text,slot.x,slot.y,escort.hull<=35?'#ff927b':threat?'#ffd195':'#a4fff1',size);
+   break;
+  }
+ }
  const reading=frame&&radiationReading();
  if(reading?.band){
   const optics=cockpitOptics(w,h,frame),mark=optics.field(V.mul(V.unit([0,.19,aft?-1:1]),projectorRadius));

@@ -128,7 +128,7 @@ function completeCustodyLane(entry,s,index){
 function slateDiversionPage(){
  mode='menu';page='slateDiversion';flight.auto=null;releaseInputs();
  if(p.mission.slateDiverted==='juniper'){
-  shell('Mission failed','Ward lost at Juniper Reach','<article class="leftcard"><h2>The retrieval wing overran Ward.</h2><p>Defend him at the junction before taking the naval lane.</p>'+
+  shell('Mission failed','Ward lost at Juniper Reach','<article class="leftcard"><h2>The retrieval wing overran Ward.</h2><p>Two ships break away to pursue Ward. Follow the marked attacker and watch Ward’s hull. Wait for the junction to clear before taking the naval lane.</p><p>Retry from first contact with your supplies and the prisoner aboard.</p>'+
    button('Retry Juniper defense','retryslatedock','act primary')+'</article>');return;
  }
  shell('Mission failed','Prisoner transfer interrupted','<article class="leftcard"><h2>The receiving ship has recalled your clearance.</h2><p>Keep the prisoner within 3 km of Slate Reach Command and dock at bay three.</p>'+
@@ -140,6 +140,7 @@ function retrySlateApproach(){
  p=Registry.pilot(JSON.parse(JSON.stringify(record)));p.mission[key]=record;
  radio=null;AudioDeck.stopVoice();transit=null;warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();resumeAshbyRide();save();
+ notify(key==='juniperCheckpoint'?'Juniper checkpoint restored · defend Ward':'Slate checkpoint restored · await clearance');
 }
 function rememberJuniperFight(){
  const m=p.mission;if(m.juniperCheckpoint)return;
@@ -162,7 +163,25 @@ function rememberJuniperFight(){
 function lostJuniperEscort(){
  if(dist(flight.pos,escortLaneExit(1).pos)>=1000)return false;
  const ward=homeboundWing();if(ward){ward.dead=true;effect3D('detonation',ward.pos,35)}
+ return failJuniperEscort();
+}
+function failJuniperEscort(){
  p.mission.slateDiverted='juniper';transit=null;flight.cruise=false;slateDiversionPage();save();return true;
+}
+// The two flights split at the junction. Keep the same pursuer marked
+// through its turn, even if the other one briefly crosses Rook's nose.
+function juniperCoverTarget(attackers){
+ const ward=homeboundWing();
+ if(!ward)return null;
+ const threats=attackers.filter(e=>e.passSlot%2);
+ return threats.find(e=>e.id===objectiveId)||nearest(threats,ward.pos);
+}
+function juniperCoverReading(){
+ if(p.mission?.transport?.phase!=='ambush'||!surveyedCustody())return;
+ const ward=homeboundWing(),mark=obj();
+ if(!ward)return;
+ const pursuer=mark?.custodyRole&&!mark.custodyAlly&&mark.passSlot%2?mark:null;
+ return {hull:Math.ceil(100*ward.health/ward.maxHealth),pursuer};
 }
 function updateSlateHandoff(){
  const m=p.mission,s=m.transport;if(!s)return;

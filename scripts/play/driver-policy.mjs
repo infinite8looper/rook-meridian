@@ -1012,8 +1012,9 @@ async function fight(ctx, s, hostiles) {
   // R selects the nearest red contact, which can be Ward or a freighter
   // after a bad pass. N still selects the actual remaining attacker.
   const firstRed=s.contacts.find(c=>c.hostile);
-  const defend=s.m?.customs==='defend'&&marked&&
-    (/is hitting the/.test(s.dom.objective)||firstRed?.kind!=='enemy');
+  const defend=marked&&(s.m?.customs==='defend'&&
+    (/is hitting the/.test(s.dom.objective)||firstRed?.kind!=='enemy')||
+    s.m?.kind==='custody'&&/is pursuing Ward/.test(s.dom.objective));
   const convoy=ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&marked;
   // R prioritizes marked ships over nearby unmarked contacts. Keep the
   // bomber lock instead of requesting the same target on every tick.
@@ -1304,6 +1305,7 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
     if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
@@ -1352,6 +1354,10 @@ export async function dockedPolicy(ctx, s) {
   if (!skip && line) {
     if (s.audio && s.audio.speaking && age < 60000) return;
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
+  }
+  if(s.page==='slateDiversion'&&s.mode==='menu'){
+    if((st.slateRetries||0)>=2)throw Error('Repeated prisoner escort failure');
+    return deskControl(ctx,s,'retryslatedock','Retry the prisoner escort');
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['pump-keeper']&&s.mode==='station')
