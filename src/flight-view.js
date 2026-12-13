@@ -717,6 +717,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
+ // Reserve only instruments and the sight. A moving contact caption
+ // must not make the bearing arrows jump between frames.
+ const instruments=occupiedLabels.slice();
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
@@ -752,7 +755,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const a=Math.atan2(-up,right),dx=Math.cos(a),dy=Math.sin(a);
   // A steep bearing reaches the sill almost immediately. Slide the cue
   // along that edge, keeping its chevrons pointed at the true bearing.
-  const cue=edgeBearing(w,h,dx,dy,visible,primary);
+  const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments);
   x=cue.x;y=cue.y;
   g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
   g.beginPath();g.moveTo(8,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();
@@ -901,14 +904,29 @@ function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
  }
  for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color);
 }
-function edgeBearing(w,h,dx,dy,visible,primary){
+function edgeBearing(w,h,dx,dy,visible,primary,instruments=[]){
  const cx=w/2,cy=h/2,reach=Math.min(.40*w/Math.max(.001,Math.abs(dx)),.34*h/Math.max(.001,Math.abs(dy)));
  const end={x:cx+reach*dx,y:cy+reach*dy};
- if(!visible||visible(end.x,end.y,11,11))return end;
+ const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+11&&Math.abs(y-p.y)<(p.clearance||14)+9);
+ const glass=(x,y)=>!visible||visible(x,y,11,11);
+ let fallback=null;
+ if(glass(end.x,end.y)){
+  if(clear(end.x,end.y))return end;
+  fallback=end;
+  // Keep the exact azimuth. Try the space above the heading tape
+  // before bringing an arrow closer to the centre of the sight.
+  for(let r=reach+8;r<=reach+72;r+=8){
+   const x=cx+r*dx,y=cy+r*dy;
+   if(x<12||x>w-12||y<12||y>h-12||!glass(x,y))break;
+   if(clear(x,y))return {x,y};
+  }
+ }
  let last=end;
  for(let r=reach-8;r>16;r-=8){
   last={x:cx+r*dx,y:cy+r*dy};
-  if(visible(last.x,last.y,11,11)){
+  if(glass(last.x,last.y)){
+   fallback??=last;
+   if(!clear(last.x,last.y))continue;
    if(!primary||r>=Math.min(w,h)*.17)return last;
    break;
   }
@@ -918,10 +936,10 @@ function edgeBearing(w,h,dx,dy,visible,primary){
   const sign=dx<0?-1:1;
   for(let j=0;j<8;j++)for(let i=1;i<=14;i++)for(const side of [sign,-sign]){
    const x=cx+side*w*i*.027,y=clamp(end.y,h*.24,h*.51)+(dy>0?-1:1)*j*12;
-   if(Math.hypot(x-cx,y-cy)>.17*Math.min(w,h)&&visible(x,y,11,11))return {x,y};
+   if(Math.hypot(x-cx,y-cy)>.17*Math.min(w,h)&&glass(x,y)&&clear(x,y))return {x,y};
   }
  }
- return last;
+ return fallback||last;
 }
 function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g,passingShips=[]){
  const rows=[];

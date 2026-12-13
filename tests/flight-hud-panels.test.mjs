@@ -180,6 +180,25 @@ test('an unselected waypoint drops its caption when all four rows are occupied',
  assert.ok(run('flightCaptionSlot(null,fullRows,410,300,65,-1,true)'));
 });
 
+test('bearing arrows clear the moving heading tape without changing direction',()=>{
+ const {run}=game();
+ run(`flight.view='cockpit';
+ const clearTape=(w,h,lean,margin)=>{
+  flight.consoleLean=lean;
+  const occupied=[];drawFlightInstruments(w,h,pen,occupied);
+  const pane=(x,y,a,b)=>y-b>=margin;
+  const dx=lean?-.63:.1,dy=-Math.sqrt(1-dx*dx);
+  const p=edgeBearing(w,h,dx,dy,pane,true,occupied);
+  const offset=V.sub([p.x,p.y,0],[w/2,h/2,0]);
+  return V.dot(V.unit(offset),[dx,dy,0])>.99999&&pane(p.x,p.y,11,11)&&
+   !occupied.some(q=>Math.abs(q.x-p.x)<11+q.half&&Math.abs(q.y-p.y)<23);
+ };`);
+ assert.ok(run('clearTape(1440,900,0,48)'));
+ assert.ok(run('clearTape(1440,900,0,125)'));
+ assert.ok(run('clearTape(1440,900,1,48)'));
+ assert.ok(run('clearTape(390,844,0,50)'));
+});
+
 test('the selected rear contact gets a range and a bearing clear of the aiming reticle even with a narrow side window',()=>{
  const {run}=game();
  run(`const pane=(x,y,w,h)=>x-w>258&&x+w<970&&y-h>110&&y+h<390;

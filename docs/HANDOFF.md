@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Keeping the heading readable
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Current review.** http://127.0.0.1:8942/review/ now serves clearhead and includes frames 375–376 from the 858 replay. Re-recorded the Sable departure and projector ignition MP4s from browser build 7b138231974579a3 (240 and 108 frames). Check /review-starts.html?start=launch or ?start=relay. A compass digit hidden in 854 frame 27 is readable at 858 frame 1. Arrows try farther out along the bearing, then step inward past the instruments. Preserve the sight, radiation strip and existing narrow glass fallback. 142 targeted tests passed and the replay crossed to the vent.
+
+**Flight history.** The original pilot in dist/review/dec12-pale854 went to 856 via --cell-chamber in 58 seconds, returning to the lower lock at 66% hull, then 857 --cell-escape in 84 seconds. 859 --juniper-recovery started from 857/checkpoints/cell-home.json. Follow CAMPAIGN-REBUILD.md near line 1558. Use the pilot with Anja’s key, both letter answers are in a separate branch. 858 is only a replay from 854 shell-2. Review 856 gallery-coreexit shots against the live tube. No full-suite or artistic sign-off implied.
+
 ## December 13 · Choose the departure camera
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
