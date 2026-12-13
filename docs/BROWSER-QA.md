@@ -104,7 +104,24 @@ The first 390 × 844 Kestrel check on 54b81d481b71e188 caught two missing upper 
 
 For a repeatable timing comparison, add `SABLE_TIMING=1` to the same command. The driver measures 6.5 seconds after release and 5.7 seconds facing the station at the pillar. The second position is staged. Use a single browser, keep viewport and renderer fixed, and compare both labelled rates in the log. A single end-of-run number can hide the slower direction.
 
-The initial CPU profile at 1440 × 900 on Canvas showed 45.6 fps outbound and 13.3 fps facing the station. The next trace counted 4,407 individual mesh repaints in three seconds, mostly small field rocks. The cold and warm banks of the cloud illuminate these continuously, so a cache keyed only by geometry would show incorrect lighting. Four private experiments checked offscreen tile rejection, direct canvas copies, bypassing tiles for mining debris and separate storage for repeated fittings. All were around 15–16 fps facing the station. Keep the production renderer unchanged until a repeatable benefit and visual agreement are established. Check flash lighting, moving gallery doors and the lock at the pillar.
+The initial CPU profile at 1440 × 900 on Canvas showed 45.6 fps outbound and 13.3 fps facing the station. The next trace counted 4,407 individual mesh repaints in three seconds, mostly small field rocks. The cold and warm banks of the cloud illuminate these continuously, so a cache keyed only by geometry would show incorrect lighting. Four private experiments checked offscreen tile rejection, direct canvas copies, bypassing tiles for mining debris and separate storage for repeated fittings. All were around 15–16 fps facing the station. Those four experiments were discarded.
+
+### Anchor stations in Canvas
+
+The [local comparison](http://127.0.0.1:8942/review/#terraces) offers five views in three renderers. The earlier Canvas frames are Watch1079, current Canvas Watch1082 and WebGL Watch1089. All three use [lens-decks.mjs](../scripts/play/lens-decks.mjs). The camera faces the same terraces, with room and weather clocks still running. The close positions are staged after the launch. For a continuous approach use the regular launch and F3 route above.
+
+The final station build a4eceef869afcbed kept the four lock corners, rear seat, live lights and both clear launch shafts. The following rates are frames per second in Chrome on the review Mac. Portrait uses a resized browser. Test a physical phone separately.
+
+| Build and viewport | Outbound | Station at pillar |
+| --- | ---: | ---: |
+| Before · 1440 × 900 Canvas · Watch1068 | 46.2 | 12.7 |
+| Four samples per pixel · 1440 × 900 Canvas · Watch1073 | 60 | 29.4 |
+| With rock and metal textures · 1440 × 900 Canvas · Watch1083 | 60 | 27.7 |
+| With textures · 390 × 844 Canvas · Watch1087 | 60 | 35.5 |
+
+The fallback still warns on the desktop approach. Dense groups now draw in small patches with four coverage samples per pixel. Cached fittings, live lights, transparent surfaces, projected textures and clipped polygons retain their places in the depth order. The same station geometry supplies the shadows and docking surfaces. Use [sable-patches.mjs](../scripts/play/sable-patches.mjs) with `--canvas` and the Sable pilot. During calm and bright weather this paints each group a second time with the path painter. Compare colour deviation and missing or extra solid pixels in both groups. The new surface covers cracks between triangles, so partial coverage differs from the original.
+
+The first rock wrap projected some cliffs almost edge on. The lowest projected area ratio at Sable was 0.00033. Mapping against each triangle’s geometric plane raised that to 0.588 at Sable and 0.580 at Ivory. The deck panels follow the three gallery frames. Windows and light fittings keep their emissive colours. Keep the bore unwrap intact when adding new art. Run `node --test tests/canvas-patches.test.mjs tests/lens-bases.test.mjs` for the raster, projection and lamp checks.
 
 Repeat the lock check with `--width 2560 --height 1440`. Check the tag, range, four corners and the sight against the same positions at 1440 × 900. Count the lit corners in the composited projector layer. The window and the metal should each carry their part of the same lock. Verify the click target at the bracket edge as well as at its center.
 

@@ -16,7 +16,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Keep San’s measured badge in the notebook with the original clip holes and dose. Check Inspect and Back at both bars and in the log.
 - [x] Keep the target lock visible over a pillar, sill and live console. Check name, range and bracket pixels on desktop and portrait with the [staged Sable framing check](BROWSER-QA.md#sable-anchor-at-ignition).
 - [x] Include raised switch trays in the portrait projector stencil. Count lit pixels on both output layers for all four corners of the selected target.
-- [ ] Profile the Canvas fallback at Sable after release. The four bracket positions passed at 15–20 fps on the review Mac. Keep the same lock and scan checks during performance work.
+- [x] Profile the Canvas fallback after release, render dense geometry in antialiased patches and map both station cliffs and steel galleries. [Timing and reproduction](BROWSER-QA.md#anchor-stations-in-canvas) include the same four lock positions and both weather states.
+- [ ] Keep improving Canvas at busy stations. Desktop reached 27.7 fps facing Sable. Check the moving silhouette, material seams, close-range warning lamps, physical phone performance and depth order on other stations before extending the change.
 - [x] Keep the cockpit and ignition clock through the special Copperfield and Ember Rest climbs. Run `scripts/play/surface-launch.mjs` through the compiled driver. This starts a fresh Free Flight pilot on each expanded pad.
 - [x] Fit Sable and Ivory with inhabited terraces, observation decks, service roofs, independent room lights and baked contact shading. Check all four faces and both fighter bays. Keep the wider station art pass open for visual review.
 - [x] Check the physical lights at three ranges on both harbor departures, including a full climb, shutter timing, exit speed and Continue. See [the two harbor departures](BROWSER-QA.md#two-harbor-departures).
