@@ -993,13 +993,15 @@ The pilot has just come home. Give Rook time to work and decide how much of Beck
 
 After the visit to Tobin, look under **Dispatch → Local contracts**. Els Linn knows whether Rook carried a private enquiry, used the harbour wire or came to her without the lookout’s help. She used to get a personal line on the weather sheet. Take three bearings, locate the missing buoy and read its delay register. At the desk, work back from each reception time. The automatic sheets went out at noon. Van Esch used to write to her three seconds early. Els lets you try again and pays 4,800 credits when you hand her the right copy. Read the Beckford report in the notebook before and after the visit.
 
+The three clocks at Dispatch retain the receipt time on a brass hand. **Wind back** subtracts that relay’s delay. Reset it to compare the arrival again. Read the copy with the white hand three ticks short of noon. If Rook can do the subtraction, the sheet can also be read immediately. A wrong selection shows the printed signature. The hand settings and the personal message survive Continue. Els keeps the original and pays 4,800 credits either way. Filing the time adds a correction to News that can be clipped. Only the time and post are public. Keeping it private leaves the bulletin unchanged.
+
 #### Dead letters
 
 Once Els has her sheet, check the mission terminal at Greyhaven. When the board has a local installation assignment, one of the sites can be the old post office. It holds a forwarding list for the letters in Els’s drawer. You can take any other assignment or return on a later visit. The posting keeps the original fee, opposition and support. The route panel shows the distance from the berth and, when a lane shortcut exists, estimates how much flying remains outside the lanes. Choose **Controls → Nav → Plot intercept** after launch to take the live route.
 
 Select the marked platform and scan within 2 km before the site is lost. Getting the addresses is optional. The fee is due on completion of the posted job. Check crew mail at Greyhaven or read Rook’s notes on Beckford to see what Els did with the letters. An address alone says nothing about who survived.
 
-Use the site and homecoming save from [the lookout flight](#the-hoist-lamp-and-the-lookout). The second run needs a visit with the corresponding terminal posting. The pilot buys batteries if short, reads the assignment and uses the cockpit controls. The checkpoint records the actual outcome including the cost of consumables.
+Use the site and homecoming save from [the lookout flight](#the-hoist-lamp-and-the-lookout). The second run needs a local installation posting. The pilot buys batteries if short and uses Refresh board up to six times when the office is absent. The driver records the fee, cost of consumables and actual rank. If Rook still needs earnings at the end, continue from the mail-paid save with another job or trade run. The university checkpoint requires Kade’s call and a plotted course.
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \

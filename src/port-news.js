@@ -45,6 +45,11 @@ function availablePortReports(){
       body:[sought+' Please send the watch time and the berth you used. Leave the passenger list out of your reply.',
         ledger?'The station log is safe. We still need the departures.':'Even an empty boat helps us account for a berth.']});
   }
+  if(p.noonCopy?.filed)reports.push({
+    id:'last-watch',desk:'Greyhaven Harbour Office',place:'Corrections',title:'Beckford’s last watch ran three seconds short of noon',
+    body:['The noon report entered in yesterday’s register was automatic. A hand transmission left Beckford at 11:59:57. The '+surveyNames[p.noonCopy.post].toLowerCase()+' recorded its arrival at '+p.noonCopy.stamp+'.',
+      'Els Linn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
+  });
   if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
     id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',
     body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
@@ -73,6 +78,7 @@ function reportNote(report){
     else if(p.beckfordLedger)note='The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
     else note=p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
     if(p.noonCopy)note+=' I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
+    if(p.noonCopy?.filed)note+=' Els gave the harbour office the time. She kept the words.';
     if(p.lanternInquiry?.delivered&&p.wardLaunch?.answered)note+=' '+wardLaunchReply();
     if(p.noonCopy?.mail)note+=' '+p.noonCopy.mail.line;
     return note;

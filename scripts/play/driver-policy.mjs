@@ -1287,6 +1287,10 @@ async function deskControl(ctx,s,action,task){
   if(!target.hit){
     const panel=s.panel;
     if(!panel)throw Error('Covered '+task+' control '+action);
+    if(task==='letters'){
+      if(st.mailScrollAction!==action){st.mailScrollAction=action;st.mailScrolls=0}
+      if(++st.mailScrolls>12)throw Error('Cannot scroll to '+action+' on the Greyhaven board');
+    }
     const list=action.startsWith('readposting:')?s.postings:action.startsWith('pickware:')?s.catalog:null;
     if(list){
       if(Math.abs(list.y-panel.y)<panel.h*.45){
@@ -1297,8 +1301,10 @@ async function deskControl(ctx,s,action,task){
     }
     // The item preview captures wheel events for zoom. Scroll from the
     // lower margin beside the price and quantity controls.
-    await input.move(panel.x,panel.y+panel.h*.42);
-    await input.wheel(Math.sign(target.y-panel.y)*Math.min(panel.h*.76,Math.abs(target.y-panel.y)));
+    // The posting list consumes wheel events separately from the board.
+    await input.move(task==='letters'?panel.x+panel.w*.47:panel.x,panel.y+panel.h*.42);
+    const y=task==='letters'&&list?list.y:target.y;
+    await input.wheel(Math.sign(y-panel.y)*Math.min(panel.h*.76,Math.abs(y-panel.y)));
     await sleep(350);return;
   }
   if(!every(st,'deskAction',1300))return;
@@ -1306,10 +1312,12 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(task==='letters')st.mailScrolls=0;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
     if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
+    if(action==='refreshjobs'&&task==='letters')st.mailRefreshes=(st.mailRefreshes||0)+1;
     if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
   }
   await sleep(350);
@@ -1835,6 +1843,10 @@ export async function dockedPolicy(ctx, s) {
     if(s.p.bats<5)return press(s.buttons.some(b=>b.action==='supply:bats')?'supply:bats':'service');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
     const notice=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes('Dead letters'));
+    // A fresh visit can have no installation posting. Use the same visible
+    // board control as the pilot, and stop if the desk never offers one.
+    if(!notice&&(ctx.state.mailRefreshes||0)<6&&s.buttons.some(b=>b.action==='refreshjobs'&&!b.disabled))
+      return press('refreshjobs');
     if(!notice)throw Error('No sorting office on this visit');
     if(notice.pressed!=='true')return press(notice.action);
     return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);

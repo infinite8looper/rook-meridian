@@ -27,12 +27,26 @@ for(const route of ['carry','wire','skip'])test('the last noon sheet after '+rou
  const posts=Object.keys(job.noonCopies);
  const early=k=>job.noonCopies[k].delay-job.noonCopies[k].received===3;
  const right=posts.find(early),wrong=posts.find(k=>!early(k));
- choose('deliver');choose(wrong);choose('deliver');`);
+ choose('deliver');choose('record');choose('wind-unknown');`);
+ assert.equal(run('p.mission.fieldSurvey.rewound'),undefined);
+ run("choose('wind-'+right);choose('wind-'+wrong);resume();stationPage('dispatch')");
+ assert.equal(run("p.mission.fieldSurvey.rewound.join()"),run("right+','+wrong"));
+ assert.match(run('surveyDeskBody()'),/Sent<\/small> 11:59:57/);
+ assert.match(run('surveyDeskBody()'),/Sent<\/small> 12:00:00/);
+ run("choose('wind-'+wrong);choose(wrong);choose('deliver')");
  assert.ok(run("surveyDeskReady()&&p.credits===before&&p.mission.fieldSurvey.rejected===wrong"));
  assert.match(run('surveyDeskBody()'),/printed signature/);
  run("resume();stationPage('dispatch');choose(right);choose(wrong);resume();stationPage('dispatch')");
  assert.match(run('surveyDeskBody()'),/forty cups/);
- run("choose('deliver');choose('deliver');resume()");
+ run("choose('"+(route==='wire'?'record':'deliver')+"');choose('deliver');choose('record');resume()");
  assert.ok(run("!p.mission&&p.noonCopy.post===right&&p.credits===before+4800&&p.contracts===1&&!jobs().some(j=>j.noonCopies)"));
  assert.ok(run("note().startsWith(original)&&note().includes('forty cups')"));
+ assert.equal(run("p.noonCopy.filed"),route==='wire');
+ const article=run("availablePortReports().find(r=>r.id==='last-watch')");
+ if(route==='wire'){
+  assert.ok(article.body[0].includes(run("p.noonCopy.stamp"))&&article.body[0].includes('11:59:57'));
+  assert.doesNotMatch(article.body.join(' '),/forty|cups|radio|batteries/i);
+  run("stationPage('news');doAction('clipnews:last-watch');resume()");
+  assert.ok(run("p.newsClips.includes('last-watch')"));
+ }else assert.equal(article,undefined);
 });

@@ -196,6 +196,71 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .timing-strip{margin:0 0 .7rem;padding:.55rem .8rem;border-left:2px solid var(--signal);color:#cef3eb;background:#0f353caa;font:15px/1.35 var(--sans)}
 .timing-strip .actions{margin-top:.4rem}
 .timing-strip button{font-family:var(--mono);min-height:36px}
+/* Els's three delay clocks. A brass witness stays at the received second. */
+.noon-desk{container-type:inline-size}
+.noon-bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.noon-slip{
+ display:grid;justify-items:center;align-items:center;gap:9px;padding:12px 7px;
+ color:#e4ece9;border:1px solid #566468;border-radius:5px;
+ background:repeating-linear-gradient(91deg,#ffffff03 0 1px,transparent 1px 3px),
+  linear-gradient(155deg,#31424a,#15222a 45%,#0b151c);
+ box-shadow:inset 0 1px #fff3,inset 0 -3px #02090e88
+}
+.noon-head{text-align:center;font:12px/1.45 var(--mono);color:#d3c19d}
+.noon-head b{display:block;color:#edf5f1;font:600 16px var(--sans)}
+.noon-dial{
+ width:114px;aspect-ratio:1;position:relative;display:block;border:5px solid transparent;border-radius:50%;
+ background:radial-gradient(circle,#16252d 56%,transparent 57%) padding-box,
+  repeating-conic-gradient(#d6d5bd 0 1.1deg,transparent 1.2deg 6deg) padding-box,
+  linear-gradient(#12242d,#08141c) padding-box,
+  conic-gradient(#ffe4a9,#4a392f,#bd8c54,#49382a,#ab855e,#f7deb3,#ffe4a9) border-box;
+ box-shadow:0 2px 5px #0009,0 0 0 2px #070c0f,inset 0 0 7px 2px #0009
+}
+.noon-dial i{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);color:#cedbd5}
+.noon-dial i:first-child{left:50%;top:17%}.noon-dial i:nth-child(2){left:83%;top:50%}
+.noon-dial i:nth-child(3){left:50%;top:83%}.noon-dial i:nth-child(4){left:17%;top:50%}
+.noon-dial:before,.noon-dial:after{content:"";position:absolute;left:calc(50% - 1px);bottom:50%;width:2px;height:46%;transform-origin:50% 100%;box-shadow:1px 1px 2px #000a}
+.noon-dial:before{background:#ffb451;transform:rotate(var(--receipt));width:6px;left:calc(50% - 3px);clip-path:polygon(0 0,100% 0,65% 100%,35% 100%)}
+.noon-dial:after{background:#dbfffa;transform:rotate(var(--hand))}
+.noon-dial>span{position:absolute;z-index:1;inset:45%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#efdbb2,#715132 70%);box-shadow:0 0 0 1px #34211b}
+@keyframes noon-wind{from{transform:rotate(var(--before))}to{transform:rotate(var(--hand))}}
+@media(prefers-reduced-motion:no-preference){.winding .noon-dial:after{animation:noon-wind .7s cubic-bezier(.23,.63,.26,1)}}
+.noon-time{font:600 17px var(--mono);color:#aaf2df;background:#071419;padding:4px 8px;border-radius:3px;box-shadow:inset 0 1px 4px #000}
+.noon-time small{font:11px var(--mono);color:#9fb6bb}
+.noon-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.noon-keys .smallBtn{margin:0;min-height:36px}
+.noon-keys button:last-child:not(:disabled){color:#ffd593;border-color:#c79659}
+.noon-paper{background:repeating-linear-gradient(0deg,#89652b0a 0 1px,transparent 1px 4px),linear-gradient(95deg,#decba3,#f3e6c9 48%,#cbba99 50%,#efdfbe 53%,#dcc59c);color:#3c3326;padding:18px 22px;box-shadow:0 4px 12px #0006}
+.noon-paper b{font:600 13px var(--mono);letter-spacing:.02em}
+.noon-desk .noon-paper p{color:#312d2a;font:italic 19px/1.45 var(--sans);margin:12px 0 0}
+@container (min-width:544px){
+ .noon-keys{display:grid;width:100%;padding:0 3px}
+ .noon-time{font-size:15px}
+}
+@container (max-width:543.99px){
+ .noon-bank{grid-template-columns:1fr}
+ .noon-slip{grid-template-columns:auto 1fr;gap:5px;padding:9px}
+ .noon-dial{grid-column:1;grid-row:1/3;width:86px}
+ .noon-head,.noon-time{grid-column:2}
+ .noon-keys{grid-column:1/-1}
+ .noon-time{font-size:15px}.noon-head b{font-size:14px}
+}
+@media(max-height:520px),(max-width:520px){
+ #ui .noon-desk{padding:10px 12px}
+ #ui .noon-desk h2{font-size:20px;margin:2px 0 4px}
+ #ui .noon-desk>p{margin:5px 0 10px;font-size:14px;line-height:1.35}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #ui .panel:has(.noon-desk){gap:6px;padding-block:6px}
+ #ui .panel:has(.noon-desk) :is(.viewhead,.panelFoot){padding-block:2px}
+ #ui .noon-desk{max-width:none}
+ .noon-desk>.eyebrow{display:none}
+ .noon-slip{gap:4px;padding:6px}
+ .noon-dial{width:78px}
+ .noon-head b{font-size:14px}
+ .noon-keys{display:flex;padding:0}
+ #ui .noon-keys .smallBtn{font-size:12px;padding-inline:5px}
+}
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
 #ui.hearth-meeting.weighing-slate .hearth-dialogue{
  color:#f1edd6;border:3px solid #93633b;outline:1px solid #362519;

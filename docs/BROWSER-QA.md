@@ -1,5 +1,11 @@
 # Local browser verification
 
+## Three seconds to noon
+
+Use [the clock review](http://127.0.0.1:8942/review/#three-seconds) on this Mac. Game 03f314f3e026. Choose **The three clocks**, then Dispatch. Each clock starts on the arrival second. Reset one clock and check that the other two stay put. The letter with the early send time can be read directly. Try a printed copy first. The original stays with Els on either path. Compare **The bus ticket** in News with **A private letter** at Dispatch. Check that filing the time never puts her message in the paper.
+
+The campaign driver saves noon-desk before a handoff. Run `scripts/play/noon-clock.mjs` with `AMBER_PILOT=dist/review/dec13-ink58/checkpoints/noon-desk.json`. Use `CLOCK_FILE=1` for the published timestamp and `CLOCK_TOUCH=1` for taps. Watch1518 was a desktop run. Watch1519 used 844 × 390. Watch1520 and Watch1521 used ink59 at 390 × 844 and 320 × 640. The script checks the three times, recovers from a wrong selection, confirms the fee and saves the readings, letter and receipt separately. Watch1522 opened the five review pilots. Phone hardware still needs player review.
+
 ## Flying on the backup bearing
 
 Use a damaged projector save from the ice-light checkpoint, before answering the lookout. Run `scripts/play/lantern-lamp.mjs` with `AMBER_PILOT=dist/review/dec13-ink47/checkpoints/ice-light.json`. Check station name, bearing, distance, blinking HOIST LAMP and Flash back on the right glass. In portrait use the center key. Compare Watch1490 with Watch1495–1497 at 1600 × 900, 390 × 844 and 844 × 390. Set `LAMP_TOUCH=1` for the phones. The driver clicks the visible key without scrolling and checks the actual returning crew count. Ink49 replayed the approach through landing. Ink50 repaired the projector and sent the enquiry. Ink51 took the sealed option without an earlier flash.

@@ -25,6 +25,37 @@ test('the Wager pilot boosts during charge, recovers a missed hoop and docks aft
  assert.equal(actions.at(-1),'F3');
 });
 
+test('the mail pilot refreshes an empty board and stops as soon as the sorting office appears',async()=>{
+ const {ctx,actions}=controls('dead-letters');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local contracts'},p:{bats:5},
+  buttons:[{action:'refreshjobs',hit:true}]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);
+ assert.equal(ctx.state.mailRefreshes,1);
+ ctx.state.mailRefreshes=6;
+ await assert.rejects(dockedPolicy(ctx,s),/No sorting office/);
+ ctx.state.deskAction=0;
+ s.buttons.push({action:'readposting:8',label:'Dead letters',hit:true});
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['refreshjobs','readposting:8']);
+});
+
+test('the mail pilot scrolls the outer board before moving the nested posting list',async()=>{
+ const {ctx,actions}=controls('dead-letters');
+ ctx.input.move=(x,y)=>actions.push([x,y]);
+ ctx.input.wheel=delta=>actions.push(delta);
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Dead letters'},p:{bats:5},
+  panel:{x:500,y:400,w:800,h:400},postings:{x:300,y:700},
+  buttons:[{action:'readposting:8',label:'Dead letters',hit:false,y:900}]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+ s.postings.y=400;s.buttons[0].y=600;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,[[876,568],300,[300,400],200]);
+ ctx.state.mailScrolls=12;
+ await assert.rejects(dockedPolicy(ctx,s),/Cannot scroll/);
+});
+
 test('the sorting office flight plots once on the console and leaves both lane approaches alone',async()=>{
  const {ctx,actions}=controls('dead-letters');
  ctx.ledger={event(){}};

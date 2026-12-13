@@ -2418,6 +2418,9 @@ async function main() {
         break;
       }
     }
+    if(opt['noon-copy']&&s.mode==='station'&&s.m?.kind==='dock'&&!checkpointed.has('noon-desk')){
+      await checkpoint('noon-desk');checkpointed.add('noon-desk');
+    }
     if(opt['noon-copy']&&s.p?.report==='Three seconds to noon'&&s.mode==='station'&&!s.m){
       await checkpoint('noon-paid');await shot('noon-paid',s);
       stopReason='Greyhaven · returned the noon sheet · '+s.p.credits+' cr';break;
