@@ -2775,5 +2775,17 @@ Object.assign(VoiceBank.clips,{
   "Tavi Sess\nI called off the collection. I\u2019ll save your friends two seats.": "assets/voices/34ae6878b880219d7ae9.mp3",
   "Tavi Sess\nJust as you asked. I\u2019ll keep the names off the board.": "assets/voices/774cb9ec21a1e8f418b5.mp3",
   "Tavi Sess\nTwo places on the late shift. They\u2019ll cover half the rent.": "assets/voices/ef6a39d4f4ca44189894.mp3",
-  "Tavi Sess\nWe\u2019re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.": "assets/voices/5cff0a64cc5ed9d65d52.mp3"
+  "Tavi Sess\nWe\u2019re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.": "assets/voices/5cff0a64cc5ed9d65d52.mp3",
+  "Edda Sorn\nWatch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.": "assets/voices/0ea8d47b0dda68a9512b.mp3",
+  "Edda Sorn\nI had a hook put in under the counter. You can hang your cup on it.": "assets/voices/fafc2bd4d8ec4bb1ebfb.mp3",
+  "Edda Sorn\nMy brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.": "assets/voices/ab18c655abb6d2c8f4ef.mp3",
+  "Edda Sorn\nHe works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.": "assets/voices/93bbfdd84e7000264da7.mp3",
+  "Edda Sorn\nDid he say anything?": "assets/voices/6db08daa9970d67364dd.mp3",
+  "Uli Sorn\nTalk into my good ear. There was a time when all six of those lathes ran at once.": "assets/voices/8551871b74c1b4e1147f.mp3",
+  "Uli Sorn\nSit here. Someone finally bolted the stool down.": "assets/voices/8f5d6adc34f1f672f0de.mp3",
+  "Uli Sorn\nMy sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She\u2019s still there, minding the tank.": "assets/voices/814013b37d244f18635e.mp3",
+  "Uli Sorn\nI used to wait an hour before I answered. See how long she\u2019d stay up.": "assets/voices/f2ba02f4711a637fd287.mp3",
+  "Uli Sorn\nShe always got the bottom bunk. I had to climb over her even when I\u2019d just come off shift.": "assets/voices/5ba9c1b21663760e4d7c.mp3",
+  "Uli Sorn\nI am now.": "assets/voices/1a47e6d6925266756476.mp3",
+  "Uli Sorn\nSave me the top bunk.": "assets/voices/3dd438ee142965b26062.mp3"
 });

@@ -284,7 +284,11 @@ function barRoundButton(){
 function barRoundAction(action){
  if(mode!=='station'||lastPortTab!=='bar'||!p.port)return;
  const room=residentRoom(),round=action==='round';
- if(room&&!(round&&room.publicRound&&!residentVisit()?.selected))return;
+ if(room){
+  if(residentVisit()?.selected)return;
+  if(round&&!room.publicRound)return;
+  if(!round&&(action!=='rumor'||!room.liveBar||!discoveryRumor()))return;
+ }
  if(round&&(p.credits<90||boughtRound()))return;
  const owner=portOwner(p.port),met=meetFaction(owner);
  if(round){

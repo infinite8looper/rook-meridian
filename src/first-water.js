@@ -118,11 +118,12 @@ function swimSpeech(desk){
  }
 }
 function playSwimSpeech(){
- if(mode!=='station'||lastPortTab!=='bar')return;
+ if(mode!=='station'||lastPortTab!=='bar'||residentRoom()===tankRoom&&residentVisit()?.selected)return;
  const speech=swimSpeech(swimDesk());
  if(speech)AudioDeck.playConversation(...speech);
 }
 function swimBody(tab){
+ if(tab==='bar'&&residentRoom()===tankRoom&&residentVisit()?.selected)return '';
  const desk=swimDesk();
  if(!desk)return '';
  const port=swimPort(),s=p.swimSchool;
@@ -185,7 +186,7 @@ function swimAddress(key){
 }
 function swimAction(key){
  if(mode==='flight'){swimReply(key);return}
- if(mode!=='station'||lastPortTab!=='bar')return;
+ if(mode!=='station'||lastPortTab!=='bar'||residentRoom()===tankRoom&&residentVisit()?.selected)return;
  if(key==='replay'){playSwimSpeech();return}
  const desk=swimDesk(),s=p.swimSchool;
  if(desk==='notice'&&key==='address'){

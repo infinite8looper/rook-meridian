@@ -28374,5 +28374,125 @@
     "text": "Two places on the late shift. They\u2019ll cover half the rent.",
     "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
     "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "0ea8d47b0dda68a9512b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 245945467,
+    "speaker": "Edda Sorn",
+    "text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "fafc2bd4d8ec4bb1ebfb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4210830292,
+    "speaker": "Edda Sorn",
+    "text": "I had a hook put in under the counter. You can hang your cup on it.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "ab18c655abb6d2c8f4ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2870527573,
+    "speaker": "Edda Sorn",
+    "text": "My brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "6db08daa9970d67364dd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1840287146,
+    "speaker": "Edda Sorn",
+    "text": "Did he say anything?",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "8551871b74c1b4e1147f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2236712731,
+    "speaker": "Uli Sorn",
+    "text": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "8f5d6adc34f1f672f0de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2405264092,
+    "speaker": "Uli Sorn",
+    "text": "Sit here. Someone finally bolted the stool down.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "814013b37d244f18635e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2168460211,
+    "speaker": "Uli Sorn",
+    "text": "My sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She\u2019s still there, minding the tank.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "f2ba02f4711a637fd287.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4072276724,
+    "speaker": "Uli Sorn",
+    "text": "I used to wait an hour before I answered. See how long she\u2019d stay up.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "5ba9c1b21663760e4d7c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1537851826,
+    "speaker": "Uli Sorn",
+    "text": "She always got the bottom bunk. I had to climb over her even when I\u2019d just come off shift.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "1a47e6d6925266756476.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 440919766,
+    "speaker": "Uli Sorn",
+    "text": "I am now.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "3dd438ee142965b26062.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1037318382,
+    "speaker": "Uli Sorn",
+    "text": "Save me the top bunk.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "93bbfdd84e7000264da7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2478570968,
+    "speaker": "Edda Sorn",
+    "text": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
   }
 }

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3467101721,
+  "record": {
+    "key": "Edda Sorn\nWatch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "line": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "speaker": "Edda Sorn",
+    "text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor",
+    "audition_seed": 3467101721
+  }
+}

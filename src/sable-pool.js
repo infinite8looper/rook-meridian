@@ -46,7 +46,7 @@ function drawSablePool(s,dt){
   s.w=w;s.h=h;
  }
  const school=p.swimSchool;
- const active=swimDesk()==='line';
+ const active=swimDesk()==='line'&&!residentVisit()?.selected;
  const count=active?swimSignals(school)[school.stroke]+2:0;
  if(s.stroke!==(active?school.stroke:-1)){
   s.stroke=active?school.stroke:-1;

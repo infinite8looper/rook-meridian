@@ -222,5 +222,14 @@ for(const [id,line] of Object.entries(schoolLines)){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='first-water';
 }
+const siblings=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+`
+ [tankRoom,spindleRoom].map((room,i)=>{
+  const {name,intro,returning}=room.people[0],l=knockLines;
+  return [name,intro,returning,...(i?[l.pipe,l.wait,l.climb,knockCalls.awake.answer,knockCalls.home.answer]:[l.child,l.ask,l.heard])];
+ })`,{anchorBarBody:null});
+for(const [speaker,...dialogue] of siblings)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='through-the-floor';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

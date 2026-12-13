@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3659602401,
+  "record": {
+    "key": "Uli Sorn\nTalk into my good ear. There was a time when all six of those lathes ran at once.",
+    "line": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "speaker": "Uli Sorn",
+    "text": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor",
+    "audition_seed": 3659602401
+  }
+}

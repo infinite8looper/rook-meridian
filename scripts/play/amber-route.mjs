@@ -27,18 +27,21 @@ export default async function amberRoute(play){
   const contact=gate?(gate==='hole'?"e.kind==='hole'&&e.destination":"e.kind==='gate'&&e.destination"):"e.name";
   const id=await read('world.find(e=>'+contact+'==='+JSON.stringify(name)+')?.id');
   assert.ok(id,'No contact for '+name);
-  await play.tap('KeyM');await play.waitFor("page==='map'");
-  await click('navlevel:local');
+  const label=system+'-to-'+name;
   const directory=async open=>{
    if(await read("document.querySelector('#chartDirectory').open")!==open){
     await play.clickSelector('#chartDirectory summary');await play.wait(300);
    }
   };
-  await directory(true);await click('navcontact:'+id);await directory(false);
-  const label=system+'-to-'+name;
-  await play.shot(label+'-chart');
-  await click('lanedock:'+id);
-  await play.waitFor("mode==='flight'");
+  const route=async suffix=>{
+   await play.tap('KeyM');await play.waitFor("page==='map'");
+   await click('navlevel:local');
+   await directory(true);await click('navcontact:'+id);await directory(false);
+   await play.shot(label+suffix);
+   await click('lanedock:'+id);
+   await play.waitFor("mode==='flight'");
+  };
+  await route('-chart');
   if(process.env.AMBER_MAIL&&system==='New York'&&name==='Texas'){
    const choice=process.env.AMBER_MAIL;
    assert.ok(['crew','quiet'].includes(choice));
@@ -55,12 +58,21 @@ export default async function amberRoute(play){
    assert.ok(await read("dist(flight.pos,getE(flight.auto).pos)")<range);
    if(process.env.AMBER_MAIL_ONLY==='1')return;
   }
+  let released=0;
   for(let t=0;t<155;t++){
-   const s=await read('[mode,p.system,p.port,Math.round(p.hull),flight.autoMode,target()?.name,target()?Math.round(dist(flight.pos,target().pos)):null]');
+   const s=await read(`[mode,p.system,p.port,Math.round(p.hull),flight.autoMode,target()?.name,target()?Math.round(dist(flight.pos,target().pos)):null,
+    transit?.lane?'lane':transit?'transit':flight.auto?'steering':flight.sequence||warp?'sequence':'manual',Math.round(flight.speed),
+    getE(${id})?Math.round(dist(flight.pos,getE(${id}).pos)):null]`);
    if(!(t%2))play.note(JSON.stringify(s));
    if(gate&&s[1]!==system){assert.equal(s[1],name);await ready();await checkpoint(label+'-crossed');return}
    if(s[0]==='station'){assert.equal(s[2],name);await play.wait(1400);await checkpoint(label+'-berth');return}
    assert.ok(['flight','approach'].includes(s[0]),'Flight interrupted '+s);
+   if(s[0]==='flight'&&s[7]==='manual'&&t>0){
+    await play.shot(label+'-released-'+(++released));
+    play.note(await read('JSON.stringify({last:p.transmissions?.slice(-2),radio:radio?.text,course:flight.localCourse,position:flight.pos})'));
+    assert.ok(released<=2&&process.env.AMBER_REPLOT==='1','Course ended before arrival at '+name);
+    await route('-replotted-'+released);
+   }
    if(t===4)await play.shot(label+'-en-route');
    await play.wait(5000);
   }
@@ -78,6 +90,10 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ if(process.env.AMBER_KNOCK){
+  const {throughFloor}=await import('./through-the-floor.mjs');
+  return throughFloor({play,click,read,checkpoint,go});
+ }
  // AMBER_RETURN=aster starts at Sable Anchor or resumes any return receipt.
  // The night lesson can change how many engine components the pilot can buy.
  if(process.env.AMBER_RETURN==='aster'){

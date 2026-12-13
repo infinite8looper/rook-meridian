@@ -820,6 +820,15 @@
           air(offset+hold,'bandpass',2050,980,.037,.087*volume,1.4,.002,p,recorderOutput);
         }
         break;
+      case 'pipe-knock':{
+        // One spoon on steel. The short stroke damps the pipe with a thumb.
+        const ring=detail.kind==='long'?.49:.105;
+        n(0,'bandpass',4800,1460,.024,.12,1.5,.001);
+        t(0,'sine',486,482,ring,.098,.001);
+        t(0,'sine',1312,1310,ring*.68,.042,.002);
+        t(0,'sine',2530,2526,ring*.26,.021,.001);
+        break;
+      }
       case 'lamp-switch':
         if(!samples?.play('rack',effects,at,1.65,.10*volume,.075,p,.002,3700))n(0,'bandpass',2200,930,.040,.061,1.4,.002);
         t(0,'triangle',620,340,.031,.033,.002);break;

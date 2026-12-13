@@ -291,3 +291,9 @@ node --test tests/sphere-film-sound.test.mjs tests/audio.test.mjs
 ### The pump register
 
 Two Qwen3 takes use the synthetic Voss reference in `docs/voice-auditions/supporting-cast`. Search the cast review for “first number on the pay sheet” (9.20 s) and “brass in the cash drawer” (8.16 s). The first plays when the courier tracker connects to the earlier night shift. The second belongs only to the court decision with Voss’s evidence. Both use seed offset zero. To audition a replacement for either, run the recorder with `--speaker Voss --scene board-prisoner --references docs/voice-auditions/supporting-cast`, a fresh output directory and `--line` followed by the exact caption in `arrestTalk`. Compare it with the existing clip before installing.
+
+## Through the floor
+
+[Review Edda and Uli Sorn](voice-review.html?scene=through-the-floor) against the [two synthetic reference performances](voice-auditions/through-the-floor). Try the two adult siblings back to back. Edda should sound like she knows the answer already. Uli should have to think for a moment before the answer comes back. Listen for Aster, Cedar Anchor, Uli, the pause after the childhood memory and the delivery of the two short answers. Automated transcription initially confused the adjoining station and system names. Edda now mentions Aster first and the station later in the sentence. A muted check covers the sequence and interruptions. Acting still needs human review.
+
+Run scripts/voice-catalog.cjs and use scripts/record-qwen.py once per speaker with `--scene through-the-floor --references docs/voice-auditions/through-the-floor --limit 12`. Use scripts/play/tank-shift.mjs on a first visit to each room. The ten rotating guests currently have written dialogue.

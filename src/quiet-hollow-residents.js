@@ -74,6 +74,8 @@ const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hea
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoomAt(system,port){
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
+ if(system==='Galileo'&&port==='Padua Base')return tankRoom;
+ if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;
  if(system!=='New York')return null;
  if(port==='Manhattan')return hearthResidentRoom;
@@ -223,7 +225,7 @@ function quietTalk(resident){
   quote=person.bribeLines?.[offer.faction];
  }
  visit.reply=reply;save();
- AudioDeck.playConversation(person.name,[visit.greeting,reply,quote]);
+ AudioDeck.playConversation(person.name,[visit.greeting,reply,quote,...(residentRoom().speech?.(person)||[])]);
 }
 function quietAccept(resident){
  const person=residentRoom().byId.get(resident.id),offer=quietAvailableOffer(person,resident.offer),visit=residentVisit();

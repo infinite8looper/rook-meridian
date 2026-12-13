@@ -46976,5 +46976,209 @@
       "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
     },
     "scene": "first-water"
+  },
+  {
+    "key": "Edda Sorn\nWatch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "line": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "speaker": "Edda Sorn",
+    "text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nI had a hook put in under the counter. You can hang your cup on it.",
+    "line": "I had a hook put in under the counter. You can hang your cup on it.",
+    "speaker": "Edda Sorn",
+    "text": "I had a hook put in under the counter. You can hang your cup on it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nMy brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "line": "My brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "speaker": "Edda Sorn",
+    "text": "My brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nHe works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "line": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "speaker": "Edda Sorn",
+    "text": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nDid he say anything?",
+    "line": "Did he say anything?",
+    "speaker": "Edda Sorn",
+    "text": "Did he say anything?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nTalk into my good ear. There was a time when all six of those lathes ran at once.",
+    "line": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "speaker": "Uli Sorn",
+    "text": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nSit here. Someone finally bolted the stool down.",
+    "line": "Sit here. Someone finally bolted the stool down.",
+    "speaker": "Uli Sorn",
+    "text": "Sit here. Someone finally bolted the stool down.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nMy sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "line": "My sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "speaker": "Uli Sorn",
+    "text": "My sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nI used to wait an hour before I answered. See how long she’d stay up.",
+    "line": "I used to wait an hour before I answered. See how long she’d stay up.",
+    "speaker": "Uli Sorn",
+    "text": "I used to wait an hour before I answered. See how long she’d stay up.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nShe always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "line": "She always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "speaker": "Uli Sorn",
+    "text": "She always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nI am now.",
+    "line": "I am now.",
+    "speaker": "Uli Sorn",
+    "text": "I am now.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nSave me the top bunk.",
+    "line": "Save me the top bunk.",
+    "speaker": "Uli Sorn",
+    "text": "Save me the top bunk.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
   }
 ]
