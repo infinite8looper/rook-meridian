@@ -1,12 +1,20 @@
 // Developer-only starts in a disposable build. Never called by build.mjs.
 // Each page gets an in-memory pilot store before any gameplay code runs.
 import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 export async function reviewStarts(directory,examples){
  const template=await readFile(join(directory,'index.html'),'utf8');
- if(!template.includes('src/rook-meridian.js?')||!examples.length)throw Error('Use a compiled private build and a list of review flights.');
+ const script=template.match(/<script src="src\/rook-meridian\.js\?v=([a-f0-9]{16})"/);
+ if(!script||!examples.length)throw Error('Use a compiled private build and a list of review flights.');
+ const version=script[1];
+ const digest=createHash('sha256').update(await readFile(join(directory,'src/rook-meridian.js'))).digest();
+ if(!digest.toString('hex').startsWith(version))throw Error('Rebuild the game. The review index and game script are from different builds.');
+ // A local server can be refreshed while a pilot chooser is still in cache.
+ // Load precisely the code named by the review, or ask for a reload.
+ const pinned=template.replace(script[0],script[0]+' integrity="sha256-'+digest.toString('base64')+'"');
  const starts=[];
  const ids=new Set();
  for(const {title,note,file,action,id} of examples){
@@ -28,6 +36,11 @@ export async function reviewStarts(directory,examples){
   }});
   document.addEventListener('DOMContentLoaded',()=>{
    const menu=document.querySelector('#rehearse'),focus=new URLSearchParams(location.search).get('start');
+   if(typeof validPilotRecord!=='function'){
+    menu.querySelector('h1').textContent='Refresh the review';
+    menu.querySelector('p').textContent='The game for this review could not load. Reload to get the latest build.';
+    menu.showModal();return;
+   }
    let selected;
    for(const {title,note,pilot,action,id} of ${data}){
     const b=document.createElement('button'),line=document.createElement('span');
@@ -43,6 +56,7 @@ export async function reviewStarts(directory,examples){
    }
    menu.showModal();
    if(selected){
+    document.title=selected.firstChild.textContent+' · Review ${version}';
     selected.focus();
     selected.scrollIntoView({block:'center'});
     selected.setAttribute('aria-current','true');
@@ -60,10 +74,10 @@ export async function reviewStarts(directory,examples){
  #rehearse button[aria-current]{box-shadow:inset 4px 0 #edc17e}
  #rehearse span,#rehearse p{display:block;color:#c9dadd;font:14px/1.45 system-ui;margin:6px 0 0}
  #rehearse small{font:12px monospace;color:#efa}
- </style><dialog id="rehearse"><small>ROOK MERIDIAN &nbsp; / &nbsp; PRIVATE REVIEW</small><h1>Choose a starting point</h1>
+ </style><dialog id="rehearse"><small>PRIVATE REVIEW &nbsp; / &nbsp; BUILD ${version}</small><h1>Choose a starting point</h1>
  <p>Try a scene with a temporary pilot. Reload this page to start again. Your saved games stay separate.</p><nav></nav>
  <p>For feedback, name the starting point and the moment you want changed.</p></dialog>`;
- await writeFile(join(directory,'review-starts.html'),template.replace('</head>',()=>init+'</head>').replace('</body>',()=>menu+'</body>'));
+ await writeFile(join(directory,'review-starts.html'),pinned.replace('</head>',()=>init+'</head>').replace('</body>',()=>menu+'</body>'));
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

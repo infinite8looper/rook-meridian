@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · The porter and the sight
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Playable launch.** Open http://127.0.0.1:8942/review/#ignition or select Launch in /review-starts.html?start=launch. The current local server, dist game and four new movies use 6ea0074d3717710d. The old Dec 5 dist game and the Pages build 1c3ab203e3eca5d9 had been behind. The game-only publisher manages src, assets, docs/voice-review.html, previews, .nojekyll, LICENSE and index.html. It preserved all 1,175 entries under dist/review. Always make a separate build first. The release candidate in /private/tmp/rook-pages-dec13-sight merges 5894bd80 with origin/main 8684d468. Only automatic preview stamps differ from development. Check /private/tmp/rook-candidate-sight.tap before publication, confirm GitHub Actions and verify the live bundle and media separately.
+
+**Launch results.** Watch963 and 964 used the actual Kestrel pilot, launched outward from Sable, checked both the canopy layer and visible HUD at eight times and again on release, then deliberately held V and returned with F3. No errors or warnings. The new sight closes as the labels resolve, with a fixed aim point and no extra movement under reduced motion. The AFT marker now has side arcs and reserves space for its range. Desktop and portrait both showed zero bearing and sight pixels in the grid stages, a partial raster and 134 sight pixels on release. All 100 focused tests passed. Use comparison 217 or 218. No physical phone validation.
+
+**Night shift.** At /review/#porter, try both of Ilan’s decisions. The porter and menu pilots (Watch448 and 449) are copies of the earned second arrival. Watch957 and 958 took the bell and paid through Paz and the public desk respectively. The same 19 standings, 12,611 credits and correct receipt survived Continue. At /docs/voice-review.html?scene=silver-anchor listen to the 50 local Qwen takes. All were transcribed for review. One Min line was recorded again. Watch959 and 960 checked the actual playheads of both endings, Min’s offer, Paz’s interjection, Replay and Stop. Acting still needs human approval. 136 focused checks passed and the 11-test rerun added coverage for the full voice list. There are 50 review starts and 469 frames through comparison 218.
+
+**Next.** Follow Min’s signed work through payment and the next conversation. Check the response for refusal and failure separately. Preserve both branches of Ten minutes off. The generic rooms, harbor skyline and other art work in TASKS remain open.
+
 ## December 13 · The breakwater lamps
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

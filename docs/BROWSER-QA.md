@@ -27,6 +27,8 @@ server="$PWD/scripts/previews/static-server.mjs"
 
 Run the server from the private build directory, passing the absolute path to the server script in the checkout. Open /review-starts.html. The chooser supplies an in-memory store to this page and calls the regular slot loader. Refresh to discard the temporary flight. **Never deploy this output.** It embeds the selected private pilots. The ordinary build and preview generators do not call this tool.
 
+The chooser shows the build ID from the game bundle. The review generator checks that the script matches the ID and pins its complete SHA-256 digest in the private page. If the page asks for a refresh, reload it. If the warning persists, regenerate the chooser against the build being served.
+
 Check all links with the same manifest. The driver launches a fresh profile, opens each pilot, checks the chosen station and ship identity, captures the game and verifies the ordinary slots remain unchanged on return.
 
 ```sh
@@ -40,6 +42,8 @@ REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs 
 For the README clip run `node scripts/generate-previews.mjs --only sable-departure --output /tmp/rook-sable-preview`. The recipe starts a fresh Free Flight Kestrel with visiting clearance at the freight collar and presses Launch. It checks the camera, forward velocity and transition cover on every frame, samples visible ink during each projector phase and checks the station tag after control returns. The audio comes from a second pass through the same launch with the game mixer. The Pages capture regenerates this footage on each release.
 
 Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
+
+Set `RELAUNCH=1` for a second departure from the same collar after the return. The new power cycle must start facing the exit, with a fresh grid sweep and visible sights before release. Include the Canvas fallback with `--canvas`.
 
 Check the leading arc over the forward pane at 0.8 seconds. Labels start at 2.4 seconds, wireframes at 3.75 and the scan finishes at 5.2. The outlined arrow, station name and **AFT** range should clear the sight and the sill. Confirm that speed is positive as the range increases. On the return, look for **FINAL ALIGN** within six metres of the coupling. At rest the throttle should read zero. The two rows of latch lights close inward with the jaws and turn green with the pressure indicator. Check that the station bearing disappears before it can point behind the pilot at zero metres.
 

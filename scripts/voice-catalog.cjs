@@ -247,7 +247,7 @@ const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','u
  anchorRoom.people.map(person=>{
   const {id,name,intro,returning,rumors,cover,bribeLines,receipts}=person;
   const {thanks,...porter}=anchorBellLines;
-  return [name,intro,returning,...rumors.map(([key])=>anchorRoom.lines[key]),
+  return [name,intro,returning,...rumors.map(([key])=>anchorRoom.lines[key]),...Object.values(person.missionReplies||{}),
    ...Object.values(bribeLines||{}),...Object.values(receipts||{}),
    ...(id==='paz'?Object.values(porter):[cover,thanks])];
  })`);

@@ -84,5 +84,21 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  await play.waitFor("mode==='station'&&p.port==='Padua Base'",35000);
  assert.equal(await read("p.cobaltBay"),2);
  await play.wait(600);await play.shot('returned');
+ if(process.env.RELAUNCH==='1'){
+  // The dock controller handed off an aft-facing seat. A fresh departure
+  // must neither inherit that view nor advance the previous scan clock.
+  await play.clickSelector('[data-action="launch"]');
+  await play.waitFor("flight.sequence?.kind==='launch'&&flight.sequence.t>.7",15000);
+  assert.ok(await read(`flight.view==='cockpit'&&!lookingBack()&&projectorIgnition()?.labels===0&&
+    projectorIgnition().focus>0&&projectorIgnition().focus<1&&V.dot(renderer.cam.basis[2],flight.direction[2])>.999&&
+    document.querySelector('#transitionCover').style.opacity==='0'`));
+  await play.shot('second-grid');
+  await play.waitFor("flight.sequence?.t>=4.25",10000);
+  const second=await read(`(${sightPixels})()`);
+  assert.ok(second.bearing>90&&second.reticle>25,'missing bearing on second launch');
+  await play.shot('second-lock');
+  await play.waitFor("mode==='flight'");
+  assert.ok(await read("flight.view==='cockpit'&&!lookingBack()&&V.dot(flight.vel,flight.direction[2])>0"));
+ }
  play.assertNoErrors();
 }

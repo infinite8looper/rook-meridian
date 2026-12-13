@@ -48253,6 +48253,74 @@
     "scene": "silver-anchor"
   },
   {
+    "key": "Min Rell\nI’ve got a cabin full of people asking when we can leave. I told them to get comfortable.",
+    "line": "I’ve got a cabin full of people asking when we can leave. I told them to get comfortable.",
+    "speaker": "Min Rell",
+    "text": "I’ve got a cabin full of people asking when we can leave. I told them to get comfortable.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nThat little boy slept the whole way. His mum got to sit by the window for once.",
+    "line": "That little boy slept the whole way. His mum got to sit by the window for once.",
+    "speaker": "Min Rell",
+    "text": "That little boy slept the whole way. His mum got to sit by the window for once.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nWe turned back. The little boy thought we’d been round the world. I let him.",
+    "line": "We turned back. The little boy thought we’d been round the world. I let him.",
+    "speaker": "Min Rell",
+    "text": "We turned back. The little boy thought we’d been round the world. I let him.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nI wish you’d called. I had to wake up every last passenger and walk them back inside.",
+    "line": "I wish you’d called. I had to wake up every last passenger and walk them back inside.",
+    "speaker": "Min Rell",
+    "text": "I wish you’d called. I had to wake up every last passenger and walk them back inside.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
     "key": "Min Rell\nI kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.",
     "line": "I kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.",
     "speaker": "Min Rell",
@@ -48576,6 +48644,74 @@
     "scene": "silver-anchor"
   },
   {
+    "key": "Nel Saal\nI’ve left my relief a note about you. She’ll keep a listening watch till you call in.",
+    "line": "I’ve left my relief a note about you. She’ll keep a listening watch till you call in.",
+    "speaker": "Nel Saal",
+    "text": "I’ve left my relief a note about you. She’ll keep a listening watch till you call in.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nSaw your lights on the way in. I put my boots back under the seat.",
+    "line": "Saw your lights on the way in. I put my boots back under the seat.",
+    "speaker": "Nel Saal",
+    "text": "Saw your lights on the way in. I put my boots back under the seat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nI was halfway into my suit when I heard your voice. Sit with me a minute.",
+    "line": "I was halfway into my suit when I heard your voice. Sit with me a minute.",
+    "speaker": "Nel Saal",
+    "text": "I was halfway into my suit when I heard your voice. Sit with me a minute.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nMy relief went out in your place. She was supposed to be home by now.",
+    "line": "My relief went out in your place. She was supposed to be home by now.",
+    "speaker": "Nel Saal",
+    "text": "My relief went out in your place. She was supposed to be home by now.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
     "key": "Nel Saal\nThe Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.",
     "line": "The Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.",
     "speaker": "Nel Saal",
@@ -48682,6 +48818,74 @@
     "line": "Asked for a wake-up call at six. Got one at four. The clerk had looked up the time on my home port.",
     "speaker": "Dev Naro",
     "text": "Asked for a wake-up call at six. Got one at four. The clerk had looked up the time on my home port.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI keep the open pages folded down. That corner there is yours.",
+    "line": "I keep the open pages folded down. That corner there is yours.",
+    "speaker": "Dev Naro",
+    "text": "I keep the open pages folded down. That corner there is yours.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nHear that? First time in a month I’ve been able to shut this book flat.",
+    "line": "Hear that? First time in a month I’ve been able to shut this book flat.",
+    "speaker": "Dev Naro",
+    "text": "Hear that? First time in a month I’ve been able to shut this book flat.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI need you to tell me what happened. Take your time. We’ve got till dawn.",
+    "line": "I need you to tell me what happened. Take your time. We’ve got till dawn.",
+    "speaker": "Dev Naro",
+    "text": "I need you to tell me what happened. Take your time. We’ve got till dawn.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nYou can cross your name out yourself. I’ve had enough practice.",
+    "line": "You can cross your name out yourself. I’ve had enough practice.",
+    "speaker": "Dev Naro",
+    "text": "You can cross your name out yourself. I’ve had enough practice.",
     "profile": {
       "names": [
         "Karen"
