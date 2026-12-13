@@ -2,6 +2,14 @@
 
 ## Sable Anchor repair and departure review
 
+For the current private build, [compare the aperture](http://127.0.0.1:8942/review/#port-light) or [take the Kestrel out](http://127.0.0.1:8942/post-8cc8/review-starts.html?start=launch). Confirm game 8cc8594a09e6 in the chooser. Click the highlighted pilot, then Launch. Leave the camera alone until free flight. The opening stays ahead and the station falls astern. Check the bearing and aiming sight as the names resolve. Look back with V, release V, press F3 to dock and repeat.
+
+Open [Repairs](http://127.0.0.1:8942/post-8cc8/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
+
+```sh
+AMBER_PILOT=dist/review/dec12-watch463/sable.json APRON_LAYERS=1 SHADOW_PAIR=1 node scripts/play-driver.mjs --scenario scripts/play/sable-repairs.mjs --canvas --width 1280 --height 720 --output dist/review/check-aperture
+```
+
 On the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 81be15d08cb8](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=launch). Choose Launch into the Veil, then Launch. Keep facing forward through the collar. The AFT label indicates the selected station is behind you. After the controls unlock, press F3 to return and launch again. Both power cycles should show major grid, fine grid, captions with sight, then wireframes. The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
 
 After release, read the full radiation rate on the center instrument while the Courier Veil message is still up. Then open Controls, close the helm, and tap the cargo numbers. The three instrument controls must stay aligned to their artwork. In a short touch viewport the Controls key has its own column. Rotate from portrait into landscape and back, checking the radar on the edge nearest the button. Repeat with a real phone. The Chrome checks use emulated touch.
@@ -45,6 +53,16 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## Who flew past today?
+
+The [postcard review](http://127.0.0.1:8942/review/#letter) has five independent starts. The flight driver uses the pilot saved after filing a successful weather archive. Supply your own path to that receipt. Run with `PLAIN_CARD=1` for the other ending. Omit `POST_LANES` for direct F3 flight.
+
+```sh
+AMBER_PILOT=dist/review/dec12-weather5/checkpoints/last.json POST_LANES=1 node scripts/play-driver.mjs --scenario scripts/play/postcard.mjs --max-seconds 900 --output dist/review/check-postcard
+```
+
+Check Haro’s response to the drawing, Bess’s answer, the actual audio clock and the credit balance. Reload the reply from Foundry, launch, select Foundry in Nav and scan within 700 m. A scan farther out should leave the paper blank. Select Hearth in Nav and take the lanes home. Reopen the pilot log after delivery and compare the ink with the first scan. Opening the Nav panel and then changing the target must invalidate the earlier dock button.
 
 ## Follow the mailboat
 

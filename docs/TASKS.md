@@ -5,6 +5,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sable Anchor review
 
+- [x] Remove the sharp vertical seam in Canvas fog. Reproduce it in the Sable aperture at 1280 × 720, isolate each layer in Repairs and Concourse, then confirm the same full crossing and second ignition with the fix. See [Sable aperture](http://127.0.0.1:8942/review/#port-light). A separate reported polygon remains unconfirmed.
+- [x] Follow Night Sort with optional personal mail. Fly both legs, keep actual ship bearings in the saved drawing, return with either card, and check the independent campaign route through the lanes. See [Who flew past today?](CAMPAIGN-REBUILD.md#night-sort).
+- [ ] Listen to [Night Sort](voice-review.html?scene=night-sort) for casting and mix. Review the sorting window, tap, keepable card and both handovers on a physical phone.
+
 - [x] Track a moving contact in both cockpit views. Check the label, bracket corners and wireframe against the live Night Sort circuit on desktop, portrait and Canvas. [Follow the mailboat](BROWSER-QA.md#follow-the-mailboat).
 - [x] Give the Broadback a glazed cab, eight separate freight cases, running lamps, piping and fixed equipment seats. Inspect both renderers from four directions and test mounting clearance.
 - [ ] Review the Broadback against the painted hauler before applying the detailing process to more hulls. Verify highlights, roughness, paint wear and motion at close range. Test the latest Canvas changes on a phone and at crowded ports.

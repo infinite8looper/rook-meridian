@@ -269,6 +269,12 @@ Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --from dis
 
 ### Night Sort
 
+**Who flew past today?** After filing the archive and seeing Night Sort land, visit the Hearth bar. Speak to Bess at the sorting window. Ask why her brother draws ships. Take the drawing to Haro Lask behind the Foundry bar. The letter sits in Rook’s log and leaves room for a paid contract. If the mailboat was lost, the crew office gets a separate scene and there is no errand.
+
+At Foundry ask Haro about the roof and take his reply. The boy can have the bar as his grandfather drew it. Or after launch use **Controls → Nav → Select Foundry** and scan with **O** within 700 m of the surface. The relay prints the silhouettes, headings, names and bearings of up to six passing ships. A second scan cannot replace them. Select Hearth in Nav and return to Bess. Ask what the boy will draw next. Check the drawing in the log and ask Haro about it on another visit.
+
+To fly either leg without a contract, plot the destination at the bar. Launch and open **Controls → Nav → Best path + dock** during an independent earning period. **F3** takes the direct route. Choosing a job can replace the plotted course without losing the drawing. Neither ending pays credits or consumes a story invitation.
+
 Give independent work a face the pilot can find again. The first weather archive commissioned at Hearth has a customer in orbit. The weather closes a landing slot. Rook can change when that slot opens. The decision pays the same either way.
 
 1. At Hearth, sell the cargo recovered on patrol. Take the **Survey chain** offer that mentions a weather archive. In flight, open **Controls → Nav → Field receiver**. Select Night Sort, hail Ira before taking the readings and read his story about the boy at the sorting window. Reselect the objective to resume the sweep.

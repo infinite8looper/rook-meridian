@@ -1,5 +1,11 @@
 # Voice production
 
+## Night Sort
+
+[Audition the 21 installed lines](voice-review.html?scene=night-sort). Compare Ira calling from orbit, Bess at the sorting window and Haro talking over the tap. Check “pressure trace” in flight and the quiet beat after Haro mentions the stairs. The final four takes selected for a second pass included the coal truck and the lane clearance. Automatic transcription and the in-game playback clock check wording and routing. They leave casting, emotion and the mix for human review.
+
+For a pickup use `scripts/record-qwen.py --scene night-sort` with the exact speaker and line from the catalog. Use `--references docs/voice-auditions/night-sort` for Bess Lask, Haro Lask and Ira Noll. Lane control uses `docs/voice-auditions/supporting-cast`. Check the seed and source hashes in `assets/voice-takes.json`. The browser plays the installed MP3 files. The radio suffix on Ira’s name belongs to the ship display.
+
 ## Silver Anchor night shift
 
 [Listen to the 74 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Min, Nel and Dev have separate performances for active, successful, failed and abandoned work. The twelve additional lines in [The early boat](CAMPAIGN-REBUILD.md#the-early-boat) include Nel’s lamp pattern and Dev’s time conversion. Compare their reactions to both payroll decisions. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.
