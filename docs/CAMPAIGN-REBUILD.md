@@ -63,7 +63,9 @@ WATCH_TOUCH=1 WATCH_END=post node scripts/play-driver.mjs --scenario scripts/pla
 
 Set WATCH_SUPPLY=1 for a loaded outbound leg. Start with no luxury goods aboard. The hotel’s request is under Luxury Consumer Goods in Hearth’s commodity market. The regular clerk buys the shipment. Dima acknowledges a completed sale, and returning to the hotel with unsold goods leaves her greeting unchanged.
 
-The full browser flight from the reunion took 1,468 seconds with an empty outbound hold. Rook paid 64 credits for 32 units of oxygen at Silver Anchor, read the wreck without removing cargo, resumed from the main menu and sold the oxygen at Hearth for 160. A second run continued in portrait from the Solstice gate and used the on-screen reader. Both sent Dima a copy. A third run from the inbound Meridian gate inspected the back in flight, let Ilan post the slip and checked the notebook after Continue. All three ended at rank 20 with 65,699 credits. The separate loaded-market check bought 32 units at 180 and sold at 396 each with an arrival staged between the two markets. The full loaded flight remains to be timed.
+The full browser flight from the reunion took 1,468 seconds with an empty outbound hold. Rook paid 64 credits for 32 units of oxygen at Silver Anchor, read the wreck without removing cargo, resumed from the main menu and sold the oxygen at Hearth for 160. A second run continued in portrait from the Solstice gate and used the on-screen reader. Both sent Dima a copy. A third run from the inbound Meridian gate inspected the back in flight, let Ilan post the slip and checked the notebook after Continue. All three ended at rank 20 with 65,699 credits.
+
+With a full hold the same trip took 1,479 seconds. Rook bought 32 luxury goods at 180 each, sold at 396, traded the oxygen on the way home and asked Ilan to send the copy. The pilot went from 65,603 to 72,611 credits. Both timings predate the changes to cruise control in the ice cloud.
 
 ### Ten minutes off
 
@@ -74,6 +76,10 @@ Paz keeps the bell by the lift. The three other seats rotate among the hotel sta
 Two flights from Hearth carried 32 luxury goods each, buying at 180 and selling at 396. Dima remembered the print above the charging stand on desktop (620 s) and the menu from Ilan in portrait (638 s). Both retained 72,611 credits and the reply through Continue. A separate pass from each landing on the revised build kept the character at the table on reload, with Min taking the bell on desktop and Rook taking it in portrait.
 
 Start the same driver from the first trip’s `sold.json` to trade again and check Dima’s reply after Continue. Add `WATCH_BELL=guest` or `WATCH_BELL=rook` to take the story back to Hearth. Keep the original and follow-up output folders separate. Check the volunteer, second sale, original reply and notebook. This also works from the second trip’s hotel berth or `dima.json`. The extra `trip` field travels with the driver checkpoints to track the trader’s opening balance. The game uses only the pilot.
+
+Continuing from the two hotel berth saves took 651 seconds with Min covering and 648 with Rook covering. Both pilots reached Hearth with 72,707 credits after the oxygen sale. Each told Ilan about the bell and kept his reply about Sunday mornings through Continue.
+
+To compare the ice crossings, pass the same `oxygen.json` to `node scripts/play/ice-navigation.mjs` in each build. On the seeded 30 Hz simulation from Silver Anchor to the Sunward gate (41,122 m), the old flight took 270.23 s with 79 cruise cancellations and one contact. The revised flight took 185.2 s with six cancellations and no contacts. The browser trip from the chart command through the gate went from roughly 273 to 200 seconds. The drive now holds some charge during a long diversion around mining debris. Moving fragments are checked against the projected path.
 
 
 ## The second copy · what a promise costs after the pardon

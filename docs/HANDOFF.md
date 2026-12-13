@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · The names at the desk
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Use reference games to evaluate narrative flow, cohesion, detail and feel. Build from the lives of people in this universe. Future expansion research is issue #1. Continue across compactions. Keep the Senet service door as the sole human study pending Jeremy’s review. Build outside dist using explicit --output to protect private review files. Use isolated muted browsers. Push only to expansion/beams-and-discoveries. Keep the unrelated src/npc-cargo.js edit, blank line removals in this file, .claude/, notes/ and target shapes out of commits.
+
+**Review.** dist/review/dec12-after-watch/review.html now has 77 frames. Compare 11–14 for the portrait lane caption and hotel, 15 for held charge in the ice and 16–18 for Ilan’s two replies and the address book. No public previews changed. CAMPAIGN-REBUILD.md has trip times and trade balances. 450 is the loaded trip before cruise changes. 452 and 453 continued from the second hotel landings of 448 and 449. Use dist/review/dec12-watch452/sold.json (Min) or 453/sold.json (Rook) with WATCH_PILOT. Both end at 72,707 credits.
+
+**Evidence.** 07b07c69 passed 256 flight checks. Replay 452/oxygen.json with ice-navigation.mjs for seeded timings or silver-anchor.mjs in the browser. Compare 452 and 454 at the gate, 455 on hold. 64e07515 passed 80 targeted checks. See RESIDENT-BARS.md for the new address book. Real browser runs 460–462 checked both widths, including returning from the chart to a search for Broken Oath. The new pilot entries come from existing landings and conversations. One round per landing prevents buying a faction’s favor by repeatedly pressing the button.
+
+**Next flight.** From 452/sold the Kestrel Expedition took 219 water to Juniper Reach Station and 219 mining machines to Slate Anchor. dist/review/dec12-amber1/friendly.json retains 25,671 credits and +60 with Broken Oath after paying the broker 125,000. Verify ordinary trade and berth access at Indigo Rest and Sable Anchor. Review scripts/play/amber-route.mjs after the flight work. Make the route discoverable in play, with meaningful conversations. Named jobs through payment and return visits are still open.
+
 ## December 12 · The night porters
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and TASKS.md. Jeremy’s goal is an original world with the narrative depth, pacing, feel and breadth of the reference games. Continue across compactions. Keep Senet as the only human study pending approval. Preserve private reviews by always specifying --output to build outside dist. Use muted isolated browsers. Development branch only. Do not stage the local npc-cargo.js change, three blank line removals here, .claude/, notes/ or target shapes.
