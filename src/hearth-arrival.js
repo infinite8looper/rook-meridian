@@ -89,7 +89,7 @@ function arrivalThumb(elbow,forearm,sign){
 // hinge and place the shoulder joint under the individual coat's armhole.
 const arrivalBuilds={
  rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
- senet:{stature:.998,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ senet:{stature:.992,chest:.947,depth:.956,head:.91},tobin:{stature:1,chest:.978,depth:.98,head:.906},
  doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
  lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
  bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
@@ -151,7 +151,7 @@ function arrivalActor(actor,t){
  const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch,-.20,.20);
  // Senet's portrait has a wide rectangular eye island. Scale the texture
  // excursion so the dark iris reaches her scene partner before the head.
- const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
+ const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.32:1),eyePitch]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
  r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);

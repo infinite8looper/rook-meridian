@@ -6486,7 +6486,7 @@
   }
   function hearthFittedHead(role){
     const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
-    const width=pilot?1.04:fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
+    const width=pilot?1.04:fieldworker?1.052:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const age=shipwright?1:fitter?.77:scientist?.49:0;
     m.uv=[];m.speechSeam=true;m.speechShape=[];
     if(fieldworker)m.faceFit=[width,depth];
@@ -6557,10 +6557,10 @@
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.072:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.130:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.005+.002*Math.sin(phase+7*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.011+.006*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -6569,7 +6569,7 @@
     if(fieldworker){
       // The bun is pinned above the occiput. Curved locks overlap a small
       // continuous core, with thinner wisps unwinding toward the temples.
-      const center=[.018,.236,-.122],first=m.p.length;
+      const center=[.013,.219,-.117],first=m.p.length;
       deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
         [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
       mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.241)*.42]);
@@ -6607,6 +6607,39 @@
           return {p,out,w:.0015*(1-.88*t),d:.0007*(1-.82*t)};
         });
         deckHairLock(m,rows,3,[.646,.846+.09*random(),.29],4);
+      }
+      // Stagger damp locks rooted at the crown. Return their tips to the
+      // pinned mass, leaving the short ringlets free over the ears.
+      const curlRandom=grow(93047);
+      for(let i=0;i<94;i++){
+        const start=i*2.39996,phase=TAU*curlRandom(),side=normAngle(Math.PI-start);
+        const low=1.546+.071*Math.cos(start)+.02*curlRandom(),radius=.007+.010*curlRandom();
+        const down=1.656+.017*curlRandom(),thickness=.00056+.00094*curlRandom();
+        const rows=Array.from({length:24},(_,j)=>{
+          const t=j/23,arch=Math.sin(Math.PI*t),a=start+.28*side*(1-t)+.18*arch*Math.sin(phase+t*16);
+          const y=down+(low-down)*t,out=unit([Math.sin(a),clamp((y-1.565)/.085,-.17,1.45),Math.cos(a)]);
+          const r=.003+arch*(.019+radius*Math.cos(phase+t*18));
+          const p=add(scalp(a,y),scale(out,r)),w=thickness*(.22+.78*arch);
+          return {p,out,w,d:w*.68};
+        });
+        deckHairLock(m,rows,3,[.65,.868+.060*curlRandom(),.30],4);
+      }
+      // Short clumps loop over the pinned locks. Their ends disappear
+      // below the surface, so they cannot detach during the head turn.
+      for(let i=0;i<181;i++){
+        const a=TAU*curlRandom(),base=1.475+.147*Math.max(0,Math.cos(a));
+        const y=base+(1.667-base)*curlRandom();
+        const n=unit([Math.sin(a),clamp((y-1.55)/.082,0,1.7),Math.cos(a)]);
+        const tangent=unit(cross([0,1,0],n)),across=cross(n,tangent);
+        const root=scalp(a,y),phase=TAU*curlRandom(),radius=.005+.011*curlRandom();
+        const length=.02+.027*curlRandom(),h=(.018+.020*curlRandom())*(1-.64*Math.max(0,(y-1.606)/.061));
+        const rows=Array.from({length:17},(_,j)=>{
+          const t=j/16,s=Math.sin(Math.PI*t),b=phase+t*(9.2+1.5*Math.cos(a*8));
+          const p=add(root,add(scale(n,.002+h*s),add(scale(tangent,radius*s*Math.cos(b)),scale(across,(t-.5)*length+radius*s*Math.sin(b)))));
+          const w=.00036+.00146*s;
+          return {p,out:n,w,d:w*.81};
+        });
+        deckHairLock(m,rows,3,[.65,.872+.047*curlRandom(),.30],4);
       }
       m.e.fill(-10,hairStart);
     }

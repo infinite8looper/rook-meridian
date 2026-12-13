@@ -600,10 +600,31 @@ class SpaceRenderer{
       result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedWorkroom)*dot(delta,delta));
       // Reflection from the caged practical changes with the skin normal and
       // camera. A lacquered cornea has a much tighter lobe than hide or skin.
-      if(i==2&&em< -7.9){
+      if(enclosedWorkroom>.5&&i==2&&workLamps[2].w>.1){
+       if(fittedSpeech<.5&&em> -6.&&em<-.75) {
+        float wet=.075;
+        vec3 source=normalize(vec3(.50,.55,-.25));
+        float lobe=max(0.,dot(nn,normalize(view+source)));
+        result=result*.84+vec3(1.,.79,.54)*(.62*garment*max(dot(nn,source),0.)+wet*pow(lobe,32.));
+       }
+       float edgeLight=pow(1.-max(dot(view,nn),0.),2.);
+       vec3 amber=vec3(1.,.54,.22);
+       result+=amber*(garment*.29+.11*edgeLight)*lambert*workLamps[2].w;
+       if(fittedSpeech>.5&&surfaceUV.x>=0.&&em> -9.5){
+        result+=garment*vec3(.145,.096,.070)*max(0.,dot(nn,normalize(vec3(.68,.48,.79))));
+        if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result*=1.32;
+       }
+       if(em< -9.5){
+        vec3 sky=normalize(vec3(-.31,.85,-.44));
+        float spec=max(0.,dot(nn,normalize(view+sky)));
+        result+=vec3(.76,.85,1.)*(.36*pow(spec,45.)+.86*pow(spec,161.));
+        result+=amber*edgeLight*lambert*.38;
+       }
+      }
+      if(i==2&&(em< -7.9||(fittedSpeech>.5&&surfaceUV.x>=0.))){
        bool cornea=fittedSpeech>.5&&surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
        float halfCos=max(0.,dot(nn,normalize(view+normalize(delta))));
-       float gloss=cornea?1.6:em< -9.5?.62:em< -8.5?.21:.19;
+       float gloss=cornea?1.6:em< -9.5?.84:em< -8.5?.31:.26;
        float hardness=cornea?128.:em< -9.5?56.:em< -8.5?40.:24.;
        result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
       }

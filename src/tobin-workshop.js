@@ -940,7 +940,7 @@ function renderTobinHome(dt){
  const reaching=line>5&&v.walk<.23,handle=V.add(cart,[-.36,1.02,0]);
  const settle=arrivalEase(v.walk,0,.23);
  const shoulderCheck=line<5?1:key==='shopClear'?1-returnLook:reaching?(v.doorLook?.shoulderCheck??0)*(1-settle):0;
- const headTilt=key==='shopClear'?-.19*d*returnLook:reaching?(v.doorLook?.tilt??-.19)*(1-settle):0;
+ const headTilt=key==='shopClear'?-.193*d*returnLook:reaching?(v.doorLook?.tilt??-.19)*(1-settle):0;
  // She is side-on in the doorway, with her near shoulder between the
  // breast fastening and the rear yoke. Her feet turn toward the cart on reach.
  const doorwayYaw=-1.39;
@@ -950,8 +950,8 @@ function renderTobinHome(dt){
     grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
    {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
     grips:side=>shifting&&v.rackSlide>.47?V.add(rackEdge(1),[0,.014,.047*side]):line>=16?V.add(robe,[.093+.063*side,.037,-.069]):[-.082+.14*side,tobinCounterHeight+.026,-.25]},
-   {role:'senet',pos:senet,armFollow:1-settle,chestTurn:(.41-.32*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:(.028+.006*shoulderCheck)*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
-    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17-.032*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
+   {role:'senet',pos:senet,armFollow:1-settle,chestTurn:(.453-.363*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:(.028+.006*shoulderCheck)*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
+    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17-.021*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
     toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
     writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
      v.walk<1?side=>V.add(cart,[-.36,1.02,-side*.127]):null,
