@@ -89,7 +89,7 @@ function arrivalThumb(elbow,forearm,sign){
 // hinge and place the shoulder joint under the individual coat's armhole.
 const arrivalBuilds={
  rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
- senet:{stature:.992,chest:.947,depth:.956,head:.91,leg:.374},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ senet:{stature:.981,chest:.977,depth:1.092,head:.91,leg:.374},tobin:{stature:1,chest:.978,depth:.98,head:.906},
  doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
  lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
  bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}

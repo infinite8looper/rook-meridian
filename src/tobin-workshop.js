@@ -911,7 +911,7 @@ function renderTobinHome(dt){
  r.mesh('Greyhaven transfer docket',Landmarks.tobinDocket,rackDocketAt,1,up,27);
  r.mesh('Rook’s folded field coat',Landmarks.tobinLoanCoat,folded,1,up,27);
  const reachCart=arrivalEase(v.walk,.02,.23);
- const field=V.mix([-3.614,0,-.014],V.add(cart,[-.69,0,-.015]),reachCart);
+ const field=V.mix([-3.608,0,.001],V.add(cart,[-.69,0,-.015]),reachCart);
  v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
  const aisle=smoothStep(v.aisle),path=[field,[-1.76,0,-.87],[-1.48,0,-1.24],[.46,0,-1.29],[.63,0,-.43]];
  const lengths=path.slice(1).map((q,i)=>dist(q,path[i])),length=lengths.reduce((a,b)=>a+b,0);
@@ -1229,6 +1229,21 @@ function buildTobinReceivingQuay({mesh,tri,quad}){
    const face=[point(a,3.6),point(b,3.6),point(b,h),point(a,h)];
    const depth=(u)=>d-.17*Math.cos(a+(b-a)*u);
    patch(top,null,depth);patch(face,null,depth,1,4);
+  }
+ }
+ // A short lidded drum at the end of the row sits over the hard join
+ // between the painted stacks and the grating. Keep a curved return at
+ // each edge so it reads as a cylinder through the doorway on approach.
+ for(let j=0;j<24;j++){
+  const a=-Math.PI/2+j*Math.PI/24,b=a+Math.PI/24;
+  const rim=(t,y)=>[583+64*Math.sin(t),405+y+7*Math.cos(t)];
+  const skin=(t,y)=>[605+23*Math.sin(t),360+y+2.6*Math.cos(t)];
+  const strip=(fn,y,h)=>[fn(a,y),fn(b,y),fn(b,h),fn(a,h)];
+  const front=u=>4.80-.305*Math.cos(a+(b-a)*u);
+  patch([rim(a,0),rim(b,0),[583,397],[583,397]],
+    [skin(a,0),skin(b,0),[605,357],[605,357]],(u,v)=>front(u)+v*.30);
+  for(const [y,h] of [[0,4],[4,9],[9,65],[65,70],[70,78]]){
+   patch(strip(rim,y,h),strip(skin,y,h),u=>front(u)-(y===0||y===65?.012:0),1,2);
   }
  }
  return m;

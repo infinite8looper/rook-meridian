@@ -108,3 +108,20 @@ test('listeners at the door react at different words while Senet keeps both boot
  assert.ok(result.kade>.1&&result.tobin>.1&&result.rookDip>Math.sin(4*Math.PI/180),JSON.stringify(result));
  assert.ok(result.reset<.001,JSON.stringify(result));
 });
+
+test('the fitted coat keeps both load straps and their metalwork separate from the surveyed quay',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const coat=Landmarks.hearthCoat('senet'),yard=Landmarks.tobinReceivingQuay();
+  const valid=m=>m.p.length===m.n.length&&m.e.length*3===m.p.length&&
+   [m.p,m.n,m.e].every(v=>v.every(Number.isFinite));
+  const hardware=[0,0];
+  for(let i=0;i<coat.e.length;i++)if(coat.e[i]===-11&&coat.p[3*i+1]>1.20){
+   hardware[Number(coat.p[3*i]>0)]++;
+  }
+  return {valid:valid(coat)&&valid(yard),hardware,
+   mapped:yard.uv.length*3===yard.p.length*2&&yard.uv.every(v=>Number.isFinite(v)&&v>=0&&v<=1)};
+ })()`);
+ assert.ok(result.valid&&result.mapped,JSON.stringify(result));
+ assert.ok(result.hardware.every(n=>n>0));
+});

@@ -610,11 +610,21 @@ class SpaceRenderer{
        float edgeLight=pow(1.-max(dot(view,nn),0.),2.);
        vec3 amber=vec3(1.,.54,.22);
        result+=amber*(garment*.29+.11*edgeLight)*lambert*workLamps[2].w;
+       if(em> -9.5&&em< -8.5&&fittedSpeech<.5){
+        float grain=texture2D(tex,vec2(.517,.53)+.085*fract(loc.xy*9.)).r;
+        result*=.46+.91*grain;
+       }
        if(fittedSpeech>.5&&surfaceUV.x>=0.&&em> -9.5){
         result+=garment*vec3(.145,.096,.070)*max(0.,dot(nn,normalize(vec3(.68,.48,.79))));
         if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result*=1.32;
        }
-       if(em< -9.5){
+       // Cool window reflections along the cast buckle bevels. Leather
+       // absorbs more of this sky bounce than the polished roller.
+       if(em< -10.5){
+        vec3 sky=normalize(vec3(-.31,.85,-.44));
+        float spec=max(0.,dot(nn,normalize(view+sky)));
+        result=result*.62+vec3(.84,.89,1.)*(.24*pow(spec,13.)+.85*pow(spec,88.));
+       }else if(em< -9.5){
         vec3 sky=normalize(vec3(-.31,.85,-.44));
         float spec=max(0.,dot(nn,normalize(view+sky)));
         result+=vec3(.76,.85,1.)*(.36*pow(spec,45.)+.86*pow(spec,161.));
