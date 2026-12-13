@@ -130,3 +130,15 @@ test('Go To and NPC routes steer clear of Atka’s atmosphere on a grazing cours
   assert.ok(run("npc.orbitalDetour&&turn&&mode==='flight'&&p.hull>0&&minDistance>2075"));
  }
 });
+
+test('the local chart uses the selected port operator and actual docking access independent of system authority',()=>{
+ const run=flight();
+ run("p.rep['Liberty Rogues']=60;p.rep.Xenos=-90;const indigo=port('Dawson Base')");
+ assert.match(run("chartControl(indigo)"),/Port operator.*Liberty Rogues · \+60.*Docking.*Eligible/);
+ assert.match(run("chartControl(port('Barrow Base'))"),/Xenos · -90.*Refused/);
+ assert.match(run("chartControl(world.find(e=>e.kind==='gate'))"),/System authority.*Xenos/);
+ run("p.rep['Liberty Rogues']=-65");
+ assert.match(run('chartControl(indigo)'),/Refused/);
+ run("arrive('Galileo');p.ship=U.ships.findIndex(s=>s.mooring==='large');p.rep['Liberty Rogues']=60");
+ assert.match(run("chartControl(port('Padua Base'))"),/\+60.*No large mooring/);
+});

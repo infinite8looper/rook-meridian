@@ -52,10 +52,18 @@ function chartBestPath(local){
  const count=plan.entries.length;
  return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>';
 }
+function chartControl(local){
+ if(!isChartPort(local)||local.gasGiant||local.uninhabited)return '<span>System authority</span><b>'+esc(Regions.profile(sys()).faction)+'</b>';
+ const owner=portOwner(local),value=factionStanding(owner);
+ let access=dockingAllowed(local)?'Eligible':'Refused';
+ if(isGasRefinery(local)&&!veil19MinerAdmits(local,ship().mooring))access=local.winterRig?'Freighter only':local.veil19Miner?'Medium only':'No large mooring';
+ else if(isFragmentDock(local)&&!local.rift5Docks&&!local.winterRig&&ship().mooring==='large')access='No large mooring';
+ else if(guildMoor(local)&&!ship().mooring)access='Freighter only';
+ return '<span>Port operator</span><b>'+esc(owner)+' · '+standingText(value)+'</b><span>Docking</span><b>'+access+'</b>';
+}
 function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapChoice=p.system;let s=systemByName(mapChoice)||sys(),isSector=chart.level==='sector',p0=isSector?s:sys(),local=chartSelectedContact(),path=chartedPath(p.system,s.name),profile=Regions.profile(p0);
- function matches(n){return !chart.query||n.toLowerCase().includes(chart.query.toLowerCase())}
- let localList=world.filter(e=>chartContactVisible(e)&&['waypoint','installation','wreck','gate','hole','lane','planet','station','beacon','ring','traffic','escort','salvage','enemy'].includes(e.kind)&&(chart.filter==='all'||(chart.filter==='ports'?isChartPort(e):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission))&&matches(e.name));
- let list=isSector?systems.filter(s=>known.has(s.name)&&matches(s.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>button(s.name,'navsystem:'+s.name,'listitem '+(s.name===mapChoice?'selected':''))).join(''):localList.map(e=>button(e.name,'navcontact:'+e.id,'listitem '+(local?.id===e.id?'selected':''))).join('');
+ let localList=world.filter(e=>chartContactVisible(e)&&['waypoint','installation','wreck','gate','hole','lane','planet','station','beacon','ring','traffic','escort','salvage','enemy'].includes(e.kind)&&(chart.filter==='all'||(chart.filter==='ports'?isChartPort(e):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission)));
+ let list=isSector?systems.filter(s=>known.has(s.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>button(s.name,'navsystem:'+s.name,'listitem '+(s.name===mapChoice?'selected':''))).join(''):localList.map(e=>button(e.name,'navcontact:'+e.id,'listitem '+(local?.id===e.id?'selected':''))).join('');
  const contactId=local?.id||0,dockable=!local?.uninhabited&&!local?.gasGiant&&(isChartPort(local)||['gate','hole','lane'].includes(local?.kind)),friendly=!local?.companyPlatform&&!surveyedOreMoor(local)&&['traffic','escort','racer'].includes(local?.kind);
  let localActions=p.port?button('Set launch target','chartgoto:'+contactId,'act primary','',!local):button('Go To','goto:'+contactId,'act primary','Approach and hold range',!local);
  if(!p.port&&local&&['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(local.kind))localActions+=button('Plot best path','localcourse:'+contactId,'smallBtn','Follow useful trade lanes, then approach the destination');
@@ -63,7 +71,7 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  if(dockable&&canRouteToBerth(local))localActions+=button(local.destination?'Best path + jump':'Best path + dock','lanedock:'+contactId,'smallBtn','Take useful trade lanes, then request clearance');
  if(local?.kind==='waypoint'&&Number.isInteger(local.waypointKey)&&!local.mission)localActions+=button('Remove waypoint','waypointremove:'+local.id,'smallBtn');
  if(!p.port&&friendly)localActions+=button('Join formation','contactwing:'+contactId);
- const details=isSector?'<div class="eyebrow">'+esc(s.house)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(systemSurveyed(s.name)?s.description:'Transit beacon only. Visit this system or purchase a survey to reveal its local resources and hazards.')+'</p><div class="navdata"><span>Authority</span><b>'+esc(profile.faction)+'</b><span>Industry</span><b>'+esc(systemSurveyed(s.name)?profile.industry:'Unsurveyed')+'</b><span>Resources</span><b>'+esc(systemSurveyed(s.name)?profile.ores.slice(0,3).join(', '):'Unsurveyed')+'</b><span>Transit</span><b>'+Math.max(0,path.length-1)+' jumps</b><span>Survey</span><b>'+esc(systemSurveyed(s.name)?(NavigationSurvey.landmarks[s.name]||[]).slice(0,3).join(' · '):'Unsurveyed')+'</b>'+(systemSurveyed(s.name)&&(NavigationSurvey.hazards[s.name]||[]).length?'<span>Hazards</span><b>'+esc(NavigationSurvey.hazards[s.name].map(h=>h[0]+' / '+h[1]).join(' · '))+'</b>':'')+'</div>'+button(s.name===p.system?'Current system':'Plot course','route','act primary','',s.name===p.system||!path.length)+fennChartAction():'<div class="eyebrow">'+esc(contactClass(local))+'</div><h2>'+esc(local?.name||'No contact')+'</h2><p>'+esc(local?displayDistance(dist(contactFix(local),flight.pos))+' from your ship':'No sensor returns.')+'</p><div class="navdata"><span>Location</span><b>'+esc(p.system)+'</b><span>Local control</span><b>'+esc(Regions.profile(sys()).faction)+'</b>'+chartBestPath(local)+(local?.controlled?'<span>Clearance</span><b>Authorized passage</b>':'')+'</div>'+'<div class="actions">'+localActions+'</div>';
+ const details=isSector?'<div class="eyebrow">'+esc(s.house)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(systemSurveyed(s.name)?s.description:'Transit beacon only. Visit this system or purchase a survey to reveal its local resources and hazards.')+'</p><div class="navdata"><span>Authority</span><b>'+esc(profile.faction)+'</b><span>Industry</span><b>'+esc(systemSurveyed(s.name)?profile.industry:'Unsurveyed')+'</b><span>Resources</span><b>'+esc(systemSurveyed(s.name)?profile.ores.slice(0,3).join(', '):'Unsurveyed')+'</b><span>Transit</span><b>'+Math.max(0,path.length-1)+' jumps</b><span>Survey</span><b>'+esc(systemSurveyed(s.name)?(NavigationSurvey.landmarks[s.name]||[]).slice(0,3).join(' · '):'Unsurveyed')+'</b>'+(systemSurveyed(s.name)&&(NavigationSurvey.hazards[s.name]||[]).length?'<span>Hazards</span><b>'+esc(NavigationSurvey.hazards[s.name].map(h=>h[0]+' / '+h[1]).join(' · '))+'</b>':'')+'</div>'+button(s.name===p.system?'Current system':'Plot course','route','act primary','',s.name===p.system||!path.length)+fennChartAction():'<div class="eyebrow">'+esc(contactClass(local))+'</div><h2>'+esc(local?.name||'No contact')+'</h2><p>'+esc(local?displayDistance(dist(contactFix(local),flight.pos))+' from your ship':'No sensor returns.')+'</p><div class="navdata"><span>Location</span><b>'+esc(p.system)+'</b>'+chartControl(local)+chartBestPath(local)+(local?.controlled?'<span>Clearance</span><b>Authorized passage</b>':'')+'</div>'+'<div class="actions">'+localActions+'</div>';
  let opts='<div class="tabs">'+button('Sector chart','navlevel:sector','tab '+(isSector?'active':''))+button('Local system','navlevel:local','tab '+(!isSector?'active':''))+'</div>';
  if(!isSector)opts+='<div class="tabs"><button type="button" class="smallBtn" data-action="navmining" aria-pressed="'+chart.mining+'">Mineable zones</button><button type="button" class="smallBtn" data-action="navpatrol" aria-pressed="'+chart.patrol+'">Patrol paths</button><button type="button" class="smallBtn" data-action="navpolitical" aria-pressed="'+chart.political+'">Political map</button>'+button(chart.placingWaypoint?'Click map to place · cancel':'Set waypoint','waypointplace','smallBtn '+(chart.placingWaypoint?'active':''),'Place a marker at your current flight altitude')+'</div>';
  const count=isSector?0:knownMiningFields().length;
@@ -79,7 +87,20 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  const d=$('#chartDirectory'),bases=$('#chartBases');
  if(d)d.ontoggle=()=>chart.listOpen=d.open;
  if(bases)bases.ontoggle=()=>chart.basesOpen=bases.open;
- let input=$('#navfilter');if(input)input.oninput=()=>{chart.query=input.value;const val=chart.query.toLowerCase();ui.querySelectorAll('#chartDirectory .navlist button').forEach(q=>q.style.display=q.textContent.toLowerCase().includes(val)?'':'none')};requestAnimationFrame(paintChart)
+ const input=$('#navfilter');
+ if(input){
+  // Keep all entries through a contact selection so clearing the search
+  // can restore the directory. Names may still await the display observer.
+  input.oninput=()=>{
+   chart.query=input.value;
+   const query=chart.query.trim().toLowerCase();
+   for(const row of ui.querySelectorAll('#chartDirectory .navlist button')){
+    row.style.display=DisplayNames.text(row.textContent).toLowerCase().includes(query)?'':'none';
+   }
+  };
+  if(chart.query)input.oninput();
+ }
+ requestAnimationFrame(paintChart)
 }
 let projectedNodes=[];
 function chartPixelsPerMetre(width,height){return Math.max(1,Math.min(width-52,height-78))*chart.zoom/7400}
