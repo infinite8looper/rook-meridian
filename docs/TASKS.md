@@ -5,6 +5,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Beckford to Greyhaven
 
+- [x] Put three working delay clocks at Greyhaven Dispatch. Give the personal sheet back to Els, optionally file the time with the harbour office and preserve either choice in play. Follow both pilots to the sorting office and check for Els’s reply.
+- [ ] Review [the three clocks](http://127.0.0.1:8942/review/#three-seconds), the hand positions on a narrow display and the separate outcomes on the same pilot. Check the readability of the private sheet and harbour correction.
 - [x] Give the three rescued crews an optional ward call. Carry the result through the wire, the hoist lamp and Tobin's counter. Follow two earned pilots through Greyhaven, including a damaged projector, a held transmission and a silent approach.
 - [x] Keep the backup bearing, lamp status and Flash back key on the right instrument without scrolling. Verify with a mouse and emulated portrait and landscape touch.
 - [ ] Review [Ada’s call](http://127.0.0.1:8942/review/#night-launch) and [the lookout](http://127.0.0.1:8942/review/#hoist) on a physical phone. Listen for the difference between the sick room and the harbour wire. Try a partial rescue in regular flight.
