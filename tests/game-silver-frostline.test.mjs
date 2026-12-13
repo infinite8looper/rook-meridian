@@ -78,6 +78,14 @@ test('the governor’s roof, open service bore, receiving lock and watch windows
  assert.equal(run("inInteractionRange(retreat,retreat.pos)"),false);assert.equal(run('inInteractionRange(retreat,lock.exit)'),true);
  assert.ok(run('dist(patio,turret)')>80);assert.equal(run('hasShutters(retreat)&&hasFixedBerth(retreat)'),true);
  assert.equal(run('berthSurface(retreat,base,up,500*cedarRockScale)'),null);
+ // Keep a ship-width margin all around the flight line, including at
+ // the new collar, inner lamps and the narrow end of the cliff.
+ assert.equal(run(`Array.from({length:16},(_,i)=>{
+   const angle=i*Math.PI/8,r=archBoreRadius*.7;
+   return berthSurface(retreat,at([r*Math.cos(angle),-650,archBoreZ+r*Math.sin(angle)]),up,500*cedarRockScale);
+ }).filter(Boolean).length`),0);
+ assert.ok(run(`[Landmarks.cedarSpan(),Landmarks.cedarFoundation()].every(m=>
+   m.p.length===m.n.length&&m.p.length===m.c.length&&[m.p,m.n,m.c].every(a=>a.every(Number.isFinite)))`));
  assert.ok(run('berthSurface(retreat,at([200,-650,archBoreZ]),up,600*cedarRockScale)?.distance')>25);
  run(`enterFlight();p.ship=U.ships.findIndex(h=>h.name==='Bale');flight.pos=lock.exit.slice();flight.vel=[0,0,0];flight.direction=lookAt(lock.exit,lock.inside).basis;
  reserveShutters(retreat,30);worldClock+=2;const route=dockingRoute(retreat,flight);let previous=flight.pos.slice(),obstruction=null;

@@ -2,7 +2,9 @@
 
 ## Silver Spire and the cockpit projector
 
-[Six private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance, the ore lift, the incoming flight, both sides of the service shaft and the gallery. Watch1849 loaded every pilot in Chrome, checked the restored state and took the current screenshots from game `684d47341c06`. Select the highlighted pilot. These copies run in memory.
+[Six private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance, the ore lift, the incoming flight, both sides of the service shaft and the gallery. Watch1853 loaded every pilot in Chrome, checked the restored state and took the current screenshots from game `1f50482176c2`. Select the highlighted pilot. These copies run in memory.
+
+Compare the same earned pilot in [Watch1849](http://127.0.0.1:8942/review/dec13-watch1849/under.png) and [Watch1853](http://127.0.0.1:8942/review/dec13-watch1853/under.png). Inspect the cliff contour, seams over the lip, lit shaft collar and sheltered walks. The exterior shot is running in real time. Projectiles and the angle of the orbit can differ. Watch1851 measured 55.9 fps in WebGL and Watch1852 warned at 15.8 fps in Canvas. The fallback is visibly darker. Check motion and contact at close range as well as the establishing shot.
 
 Ink189 flew from the ore lift to Cedar Spire in 122 seconds, including 66 seconds of combat and 49 seconds of autopilot. The pilot stayed in range without a recall. Five other ships were lost. From that run’s `silver-intercept.json`, Ink191 and Ink192 used `--silver-patrol --cpu-profile` with 1440 × 900 Metal Chrome. Before and after simplifying the formation updates and excluding stationary field rocks from the ship loop, the driver measured mean flight rates of 34.8 and 51.0 fps and minima of 7.3 and 12.4 fps. Both pilots arrived with full hull, five wing losses and no retries. Compare the same starting file when profiling again. This is one pair of real-time runs under load. The encounters took different lengths of time, so the means alone cannot isolate the effect of each change.
 

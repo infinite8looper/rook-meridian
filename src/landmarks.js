@@ -4966,12 +4966,16 @@
       }
       for(let i=0;i<keys.length;i++){
         const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=unit(add(unit(normals.get(keys[i])),scale(m.n.slice(j,j+3),.18)));
-        const bedding=Math.sin(19*y+6*z+2*Math.sin(x*4)),grain=Math.sin(43*y-15*x+8*Math.sin(z*6));
-        const tone=shade('#8c9591',.75+.16*bedding+.065*grain+.13*Math.max(0,grain)**8);
+        const fault=1.7*Math.sin(z*10+x*4)+1.3*Math.sin(y*7-z*4);
+        const bedding=Math.sin(19*y+6*z+2*Math.sin(x*4)+fault),grain=Math.sin(43*y-15*x+8*Math.sin(z*6));
+        const tone=shade([.55+.04*fault,.56,.56-.033*fault],.83+.11*bedding+.085*grain+.16*Math.max(0,grain)**8);
         for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=tone[k];m.p[j+k]*=115}
       }
-      if(part==='geology')return m;
-      m=mesh();
+      if(part==='geology'){
+        m.materialScale=.43;m.canvasTileScale=.0103;
+        return m;
+      }
+      m=mesh();m.materialScale=1.8;
     }
     // Splintered cliff faces and two chipped rock teeth at the edges of the opening.
     for(let i=0;i<(surveyed?0:26);i++){
@@ -5001,7 +5005,22 @@
         join(m,low,ridge,tiles);cap(m,ridge,wall,0,[x,b,z]);
         for(let j=0;j<4;j++)tube(m,low[j],low[(j+1)%4],.016*k,.016*k,roofEdge,4);
         if(surveyed){
+          // A sheltered walk runs below each overhanging roof. Alternate
+          // open and screened bays rather than a single emissive strip.
+          for(const [dy,width,depth,paint] of [[.012,.465,.428,dark],[.025,.457,.425,'#aa7851'],[.166,.406,.388,'#523533']])
+            box(m,[x,cy+dy*k,z],[width*s,.013*k,depth*s],paint);
           for(const side of [-1,1]){
+            for(let j=-3;j<=3;j++){
+              const u=j*.048*s;
+              box(m,[x+u,cy+.05*k,z+side*.205*s],[.006*s,.052*k,.006*s],red);
+              box(m,[x+side*.214*s,cy+.05*k,z+u],[.006*s,.052*k,.006*s],red);
+              if(j%2===0){
+                box(m,[x+side*.185*s,cy+.099*k,z+u],[.012*s,.147*k,.011*s],red);
+                box(m,[x+u,cy+.152*k,z+side*.188*s],[.014*s,.024*k,.014*s],amber,.76);
+              }
+            }
+            box(m,[x,cy+.072*k,z+side*.205*s],[.452*s,.008*k,.009*s],titanium);
+            box(m,[x+side*.214*s,cy+.072*k,z],[.009*s,.008*k,.412*s],titanium);
             for(let j=-5;j<=5;j++){
               const zTile=j*e/5,rise=.022*k*(Math.abs(j)/5)**2;
               tube(m,[x+side*e,b+rise,z+zTile],[x+side*e*.61,b+.12*k,z+zTile*.55],.009*k,.007*k,tiles,6);
@@ -5015,14 +5034,44 @@
       const peak=y+floors*.28*k;tube(m,[x,peak,z],[x,peak+.22*k,z],.021*k,.009*k,red,6);
     }
     box(m,[0,1.22,.01],[1.05,.23,.65],tiles);box(m,[0,1.345,.01],[1.10,.053,.68],roofEdge);
-    tower(-.10,1.37,.01,1.03,3);tower(.56,1.24,.04,.63,2);tower(-.66,1.13,-.05,.58,2);
+    tower(-.10,1.37,.01,1.03,3);
+    if(surveyed){
+      for(const side of [-1,1]){
+        const x=.64*side;
+        box(m,[x,1.19,.11],[.36,.32,.46],tiles);
+        box(m,[x,1.35,.11],[.39,.042,.49],'#b68456');
+        tower(x,1.39,.11,side>0?.69:.58,2);
+      }
+      for(const s of [-1,1]){
+        box(m,[0,1.264,s*.326+.01],[1.09,.071,.018],dark);
+        for(let i=-9;i<=9;i++){
+          const x=i*.056;
+          box(m,[x,1.27,s*.337+.01],[.042,.033,.008],i%5?amber:'#7fabbb',i%4?.69:.14);
+          box(m,[x-.025,1.25,s*.351+.01],[.009,.17,.021],red);
+        }
+        box(m,[0,1.307,s*.35+.01],[1.13,.012,.042],steel);
+      }
+    }else{
+      tower(.56,1.24,.04,.63,2);tower(-.66,1.13,-.05,.58,2);
+    }
     for(const s of [-1,1]){
       const path=[[.53,1.27],[.84,1.08],[1.10,.92],[1.34,.55],[1.48,.16],[1.55,-.16]];
       const z=s>0?.34:.28;
       for(let i=0;i<path.length;i++){
         const [x,y]=path[i],p=[s*x,y,z];
         box(m,p,[.21,.21,.30],wall);box(m,add(p,[0,.10,0]),[.24,.034,.34],tiles);
-        box(m,add(p,[0,.012,.154]),[.122,.036,.012],amber,.79);
+        if(surveyed){
+          const enamel=i%3===1?'#91623e':'#704236';
+          box(m,add(p,[0,-.091,.018]),[.245,.031,.342],enamel);
+          box(m,add(p,[0,.014,.153]),[.185,.089,.018],dark);
+          for(let bay=-2;bay<=2;bay++){
+            box(m,add(p,[bay*.034,.02,.165]),[.025,.044,.012],amber,(i+bay)%4?.78:.15);
+            box(m,add(p,[bay*.034,-.053,.192]),[.006,.056,.006],steel);
+          }
+          box(m,add(p,[0,-.08,.185]),[.21,.009,.062],titanium);
+          box(m,add(p,[0,-.026,.192]),[.207,.006,.007],enamel);
+          for(const dx of [-.095,.095])box(m,add(p,[dx,0,.169]),[.013,.19,.022],enamel);
+        }else box(m,add(p,[0,.012,.154]),[.122,.036,.012],amber,.79);
         if(i<path.length-1){
           const [xx,yy]=path[i+1];const q=[s*xx,yy,z];
           tube(m,p,q,.083,.081,steel,6);tube(m,add(p,[0,.081,.088]),add(q,[0,.079,.088]),.024,.024,red,6);
@@ -5047,8 +5096,18 @@
     disc(m,21,23.5,3.1,1.7,titanium,20);return m;
   }
   function cedarFoundation(){
-    const m=mesh(),sides=76,levels=29,bore=archBoreRadius,rings=[];
+    const m=mesh(),sides=132,levels=46,bore=archBoreRadius,rings=[];
+    m.materialScale=.30;m.canvasTileScale=.0072;
     const point=(x,y,z)=>[x,y-archStoneMid,z];
+    // Fractures continue around the shoulder and onto the upper shelf.
+    // Sample in local metres so the seam closes at the last longitude.
+    function scar(x,y,z){
+      const shear=Math.sin(.039*x+.012*z)+.6*Math.cos(.027*z-.035*y);
+      const bed=Math.sin(.106*y-.016*x+.033*z+shear);
+      const split=Math.cos(.064*x+.053*z+.014*y+.83*shear);
+      const chips=Math.sin(.131*x-.083*z+.12*y)*Math.cos(.18*z+.056*x);
+      return 5.6*Math.tanh(3*bed)-8*Math.max(0,split)**9+3.3*chips;
+    }
     function radiusAt(y){
       const k=Math.max(1,archRockRings.findIndex(layer=>layer[0]>=y)),[lo,a]=archRockRings[k-1],[hi,b]=archRockRings[k];
       return a+(b-a)*(y-lo)/(hi-lo);
@@ -5060,7 +5119,7 @@
         const joint=1+.13*Math.sin(3*a+f*.8)+.09*Math.cos(5*a-f)+.055*Math.sin(9*a+2*f);
         const fold=.026*Math.sin(14*f+2*Math.sin(a*4))+.015*Math.cos(31*f+3*a);
         const radius=radiusAt(y)*joint*(1+fold);
-        const v=archStonePoint(a,y,radius);
+        const v=archStonePoint(a,y,radius+scar(...archStonePoint(a,y,radius)));
         row.push(point(v[0],v[1]+(10+11*(1-f))*Math.sin(a*6+f*.75)+8*Math.cos(a*3-f),v[2]));
       }
       rings.push(row);
@@ -5070,17 +5129,22 @@
       const j=(i+1)%sides;quad(m,rings[k-1][i],rings[k-1][j],rings[k][j],rings[k][i],'#889397',0,inside);
     }
     for(const [row,y] of [[rings[0],-610],[rings.at(-1),-158]]){
-      const layers=[];
-      for(let k=0;k<=12;k++){
-        const f=k/12,rim=[];
+      const layers=[],count=y===-158?34:18;
+      for(let k=0;k<=count;k++){
+        const f=k/count,rim=[];
         for(let i=0;i<sides;i++){
           const a=TAU*i/sides,lip=point(bore*Math.cos(a),y,bore*Math.sin(a)),v=add(scale(lip,1-f),scale(row[i],f));
           v[1]+=f*(1-f)*(21*Math.sin(a*4+f*3)+17*Math.cos(a*7-f*4));
+          // The shaft was cut level before the service collar was set.
+          v[1]+=.78*scar(...v)*Math.min(1,f*6,(1-f)*6);
           rim.push(v);
         }layers.push(rim);
       }
       for(let k=1;k<layers.length;k++)for(let i=0;i<sides;i++){
-        const j=(i+1)%sides;quad(m,layers[k-1][i],layers[k-1][j],layers[k][j],layers[k][i],'#889397',0,inside);
+          // Orient the top and underside by height. A vector to the
+          // centre of the mass flips steep faces along the outer cliff.
+          const j=(i+1)%sides,foot=layers[k-1][i];
+          quad(m,foot,layers[k-1][j],layers[k][j],layers[k][i],'#889397',0,[foot[0],0,foot[2]]);
       }
     }
     const sums=new Map(),keys=[];
@@ -5090,8 +5154,14 @@
     for(let i=0;i<keys.length;i++){
       const j=i*3,[x,y,z]=m.p.slice(j,j+3),stratum=Math.sin(y*.098+x*.021+2*Math.sin(z*.019));
       const fault=Math.cos(y*.056+z*.029+1.8*Math.sin(x*.016));
-      const grain=shade('#8c9694',.74+.15*stratum+.10*fault+.09*Math.max(stratum,0)**8);
-      const n=unit(add(unit(sums.get(keys[i])),scale(m.n.slice(j,j+3),.20)));
+      const r=Math.hypot(x,z),top=y>180;
+      const oxide=.5+.5*Math.sin(x*.041+z*.017+.14*y+fault*2);
+      const seam=Math.max(0,Math.sin(.16*y+.038*z-.017*x+fault))**6;
+      const shadeUnderSpan=top?1-.52*Math.exp(-((z+95)**2/6200+x*x/43000)):1;
+      const cut=top?.62+.38*Math.min(1,Math.max(0,(r-bore)/28)):1;
+      const grain=shade([.50+oxide*.15,.545+oxide*.05,.59-oxide*.08],
+       (.86+.12*stratum+.12*fault+.18*seam+.017*scar(x,y,z))*shadeUnderSpan*cut);
+      const n=unit(add(unit(sums.get(keys[i])),scale(m.n.slice(j,j+3),.52)));
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=grain[k]}
     }
     for(let i=0;i<sides;i++){
@@ -5104,6 +5174,21 @@
       }
     }
     for(const y of [-602,-492,-377,-258,-161])ring(m,bore,2.1,y-archStoneMid,sides,steel);
+    // Paired rails, inset lamps and anchor shoes mark the mouth from
+    // above and below. All sit outside the existing guide rails.
+    const lip=-158-archStoneMid;
+    ring(m,bore+3.8,4.1,lip-1.7,96,charcoal);
+    ring(m,bore+1.1,.95,lip+2.5,96,'#a29071');
+    ring(m,bore+7.2,.75,lip+2.6,96,titanium);
+    for(let i=0;i<48;i++){
+      const a=TAU*i/48;
+      box(m,radial(a,bore+4.2,lip+2.65),[4.4,.8,9.4],i%2?steel:dark,0,-a);
+      if(i%3===0){
+        box(m,radial(a,bore+9,lip-2),[11,12,5.5],steel,0,-a);
+        box(m,radial(a,bore+8,lip+4.1),[9,.6,3.4],'#aa7441',0,-a);
+        box(m,radial(a,bore+2.4,lip+4.4),[2.7,1.7,4],i%6?amber:ice,.97,-a);
+      }else box(m,radial(a,bore+4,lip+3.1),[1.2,.48,5.1],'#cf9b5b',.32,-a);
+    }
     return m;
   }
   // Inside the receiving lock, looking back from the sill. Coordinates

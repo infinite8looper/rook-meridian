@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · Cedar Spire above the service shaft
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Private review.** Keep server 71276 on this Mac. [Six playable checkpoints plus before and after](http://127.0.0.1:8942/review/#cedar) · [Senet and painting](http://127.0.0.1:8942/review/dec13-door51/?frame=67&area=shot#match) · [Listeners](http://127.0.0.1:8942/review/dec13-door51/?frame=121&area=face&pin=67&listeners=1#match). Game 1f50482176c2, bundle a79e969c066a6353 in /private/tmp/rook-ward27-game104. Rebuild the local site from /private/tmp/rook-spire67-starts.json and /private/tmp/rook-spire67-publish.py. Watch1853 checked the six flights and gallery starts in Chrome. All 680 library links resolved. No public Pages update.
+
+**Visual review.** The surveyed Cedar Spire has mineral seams, fractured shelves, lights around the open shaft, recessed windows, railings and covered walks. Watch1851 and 1852 checked both renderers. Canvas warned at 15.8 fps. Inspect its darker appearance and performance. The door study is separate. See SENET-DOOR-STUDY.md, BACKGROUND-MOTION.md and BROWSER-QA.md. Check the standing collar, strap path, sleeve folds, hair, skin, room, listener movement and material quality against the painting. Keep the original art while the full scene falls short.
+
+**Playthrough.** See CAMPAIGN-REBUILD.md for Ink189–197 and BROWSER-QA.md for the rescue, formation and projector passes. The second filed rescue returned Sparrow 4. Ink196 and 197 crossed the rebuilt shaft and docked without a retry. The latest flight, shaft, windshield and rescue suites passed 137 tests. Continue from dist/review/dec13-ink194/checkpoints/cedar-departed.json with --cedar-west, then --cedar-supper handle. Keep the alternate Ink195 for the remembered mark and hearing. Check Ink198 before re-running. Use fresh numbers from Watch1854 and Door52, Node 22 and separate output directories. Leave the unrelated cargo edit and handoff whitespace alone.
+
 ## December 13 · The search register and the folded chart
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
