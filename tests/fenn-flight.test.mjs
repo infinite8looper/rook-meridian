@@ -34,6 +34,8 @@ for(const choice of ['appeal','print'])test('two scans, actual time in company a
  const r=reach(choice);
  r("meet();launchRide();tick(2)");
  assert.ok(r("mode==='flight'&&target()===fenn()&&!ride().cold&&inInspectionRange(fenn())"));
+ r("radio=null;contactFromKade()");
+ assert.ok(r('!p.willardInvited&&p.mission.def.fennFlight'));
  r("flight.pos=V.add(fenn().pos,[0,850,0]);scan();tick(2,false)");
  assert.ok(r('!ride().cold'));
  r("tick(1);scan();tick(10);scan();flight.pos=V.add(fenn().pos,[0,1500,0]);tick(30,false)");
@@ -49,6 +51,9 @@ for(const choice of ['appeal','print'])test('two scans, actual time in company a
  assert.match(r('ui.innerHTML'),choice==='print'?/bundle of the evening/:/under the glass/);
  r("act('fly')");
  assert.ok(r('!p.mission'));
+ r("finishLaunch();radio=null;contactFromKade();reload()");
+ assert.ok(r("p.willardInvited&&p.willardCourse&&obj().destination==='New York'&&family().ranges.length===24"));
+ assert.equal(r('p.fennClaim.decision'),choice);
 });
 test('launch orders can be displayed before the berth releases the ship',()=>{
  const r=reach();

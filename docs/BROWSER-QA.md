@@ -67,7 +67,7 @@ AMBER_PILOT=dist/review/settle-berth/checkpoints/berth-paid.json node scripts/pl
 AMBER_PILOT=dist/review/private-berth/checkpoints/berth-paid.json FENN_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/fenn-flight.mjs --width 390 --height 844 --output dist/review/first-turn-touch
 ```
 
-Use a separate build as described in the handoff. [How to obtain the pilots](CAMPAIGN-REBUILD.md#one-berth-two-tugs). Watch1389 and Watch1390 took about 67 s each on game 95ff2e36d733, advancing the conversation as soon as the voice clock moved. At ten seconds in company Merrit was 91 m ahead on both runs. The angle between the nose and his marker was about 11°. The earlier portrait capture had put him aft. Both returned to the bar with 27,438 cr, up 420. Watch1392 checked the four gallery links. Touch emulation and playback clocks leave the physical phone and voice performances for personal review.
+Use a separate build as described in the handoff. [How to obtain the pilots](CAMPAIGN-REBUILD.md#one-berth-two-tugs). Watch1389 and Watch1390 took about 67 s each on game 95ff2e36d733, advancing the conversation as soon as the voice clock moved. At ten seconds in company Merrit was 91 m ahead on both runs. The angle between the nose and his marker was about 11°. The earlier portrait capture had put him aft. Both returned to the bar with 27,438 cr, up 420. Watch1392 checked the four gallery links. To check Kade’s invitation, use --berth-inquiry again on each home.json pilot. Both branches reached it in 34 s with 27,438 cr, the original decision and 24 marks on file. Touch emulation and playback clocks leave the physical phone and voice performances for personal review.
 
 ## Who flew past today?
 
