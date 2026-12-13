@@ -77,6 +77,10 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## Emil’s reply
+
+Run [weighing-slate.mjs](../scripts/play/weighing-slate.mjs) using `AMBER_PILOT` with each `emil-slate.json` saved after choosing Ask or Stop. Compare the written line with the transcript, including under `--width 390 --height 844`. The room stays audible while the chalk moves. Emil has no voice track. Reduced motion shows the whole line immediately. Forced colors use the original text.
+
 ## Forge Vale gate release
 
 With `AMBER_PILOT` set to the Chapter 10 inspector’s `kettle-clear.json`, run [forge-arrival.mjs](../scripts/play/forge-arrival.mjs). The pilot uses F3 to cross. Check that the first frame under manual control carries Marta’s green sight in the remaining mist. The old clearance and the instruction to travel to Forge Vale should both be gone. Marta calls in and the next target becomes the first lane toward Juniper Rest.

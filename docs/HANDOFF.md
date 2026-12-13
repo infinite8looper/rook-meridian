@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · Emil’s handwriting
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Playable on this Mac.** http://127.0.0.1:8942/review/ uses the chalk build, with 28 isolated starts checked in watch786. Under /review-starts.html use ?start=chalk for the choice at the Vahls’ scales, ?start=marta for the cleared gate and ?start=launch for Sable with a working projector. Local frames 327–332 show both answers, transcript and paper manifest. Handwritten SVG words in src/weighing-slate.js follow the original line. Do not voice Emil. Unlettered lines or forced colors fall back to plain text. Watch785/807/817 verified stroke counts and both replies and the long one in portrait. 118 targeted tests passed.
+
+**The two watches.** 782 confirmed five interceptors accounted for and signed Anja’s copy. 784 gathered the five compositors, marked all eleven lights at 78–113 s and reached the yard at 116 s. 788 continues --forge-yard from dist/review/dec12-pale784/checkpoints/yard-attack.json. Check the outbound lights and Otto on the far side. See the previous entry for Amber Rest. Active follow-up work in cockpit.js, npc-ports.js, simulation.js, game-navigation tests and scripts/play/amber-berth.mjs is the queue and the heading while waiting. Keep source mirrors current and include the new script tag when updating the local review build.
+
 ## December 12 · Marta across the gate
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

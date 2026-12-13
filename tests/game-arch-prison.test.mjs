@@ -174,11 +174,18 @@ test('Emil writes his answer without speaking, and remembers the boundary on a l
    const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
   assert.equal(run('p.mission.kesselLine'),'slate');
   assert.match(run('ui.innerHTML'),decision==='yes'?/won’t put him in the book/:/I’ve let go/);
+  const chalkComplete=()=>run(String.raw`(()=>{
+   const text=ui.innerHTML.match(/<p>([^<]*)<\/p>/)[1],ink=slateWriting(text);
+   return ink===slateWriting(text)&&ink.split('<path ').length-1===text.replace(/ /g,'').length;
+  })()`);
+  assert.ok(chalkComplete());
+  assert.equal(run("slateWriting('Unlettered: 123')"),'');
   assert.ok(run("spoken.includes('Elias Rook')&&!spoken.includes('Emil Vahl')"));
   run("kesselRoomAction('next')");
   assert.ok(run("p.vahlSlateRead&&p.mission.kesselLine==='forgive'"));
   run("p.chapter=10;p.mission=null;showKesselVisit()");
   assert.match(run('ui.innerHTML'),decision==='yes'?/I kept my word/:/cover over the brass/);
+  if(decision==='yes')assert.ok(chalkComplete());
   assert.ok(run("!spoken.includes('Emil Vahl')"));
   run("advanceKesselVisit()");
   assert.match(run('ui.innerHTML'),/letter came for you/);

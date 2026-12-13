@@ -252,6 +252,12 @@ function showEmilReply(tab,room,returning){
  AudioDeck.stopVoice();
  showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
  ui.classList.add('weighing-slate');
+ const line=ui.querySelector('.hearth-dialogue p'),chalk=slateWriting(words);
+ if(chalk&&line?.insertAdjacentHTML&&!globalThis.matchMedia?.('(forced-colors: active)').matches){
+  line.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="emil-writing">'+chalk+'</div>'+
+   '<details class="slate-transcript"><summary>Transcript</summary></details>');
+  line.previousElementSibling.append(line);
+ }
 }
 // The harbour interceptors (press0…4) and the compositors who leave with
 // Riveter (rebel0…4) are separate watches. A missing hull is no death notice.
