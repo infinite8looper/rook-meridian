@@ -52,6 +52,31 @@ test('the mixer follows both harbor departures and the Sable collar into flight 
  }
 });
 
+test('departure stills select the live relay through the cockpit when it becomes available',async()=>{
+ const source=readFileSync('scripts/previews/setup.js','utf8');
+ for(const [name,relay] of Object.entries({
+  'greyhaven-examiners':'Greyhaven','wager-formation':'Wager','riveter-departure':'Riveter',
+  'night-ferry-flight-deck':'Night Ferry','night-ferry-cloak':'Night Ferry'
+ })){
+  const run=game();
+  run(source);
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();mountViewer=()=>{};
+   backdrop.style.backgroundImage='';
+   const selections=[],command=consoleCommand;
+   consoleCommand=code=>{
+    if(code==='launchFeed')selections.push([flight.launchFeed||'',departureRelay()]);
+    return command(code);
+   };
+   updateFlightConsole=renderWorld=renderFlightFrame=()=>{};
+  `);
+  await run('preparePreview('+JSON.stringify(scenes[name])+')');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(selections)')),[['',relay]],name);
+  assert.equal(run('flight.launchFeed'),relay,name);
+ }
+});
+
 test('the Lantern stills advance the press and desk controls before drawing their settled view',async()=>{
  const source=readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8');
  for(const [name,controls,ticks] of [['lantern-press-gauge',['next','inspect','stroke'],24],['lantern-traffic-desk',['next','desk'],20]]){
