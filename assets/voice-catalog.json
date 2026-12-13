@@ -46772,5 +46772,209 @@
       "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
     },
     "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ora Pell\nI was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "line": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "speaker": "Ora Pell",
+    "text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nTavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "line": "Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "speaker": "Ora Pell",
+    "text": "Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nI ask every pilot that comes in. Is there an age limit?",
+    "line": "I ask every pilot that comes in. Is there an age limit?",
+    "speaker": "Ora Pell",
+    "text": "I ask every pilot that comes in. Is there an age limit?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nDid anybody my age get in?",
+    "line": "Did anybody my age get in?",
+    "speaker": "Ora Pell",
+    "text": "Did anybody my age get in?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nThe old ore tank passed inspection. All I need now is something to put in it.",
+    "line": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "speaker": "Tavi Sess",
+    "text": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nMy oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "line": "My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "speaker": "Tavi Sess",
+    "text": "My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI’ve got the key to the shutters.",
+    "line": "I’ve got the key to the shutters.",
+    "speaker": "Tavi Sess",
+    "text": "I’ve got the key to the shutters.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI’ve put your name down to help with the line.",
+    "line": "I’ve put your name down to help with the line.",
+    "speaker": "Tavi Sess",
+    "text": "I’ve put your name down to help with the line.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI called off the collection. I’ll save your friends two seats.",
+    "line": "I called off the collection. I’ll save your friends two seats.",
+    "speaker": "Tavi Sess",
+    "text": "I called off the collection. I’ll save your friends two seats.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nJust as you asked. I’ll keep the names off the board.",
+    "line": "Just as you asked. I’ll keep the names off the board.",
+    "speaker": "Tavi Sess",
+    "text": "Just as you asked. I’ll keep the names off the board.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nTwo places on the late shift. They’ll cover half the rent.",
+    "line": "Two places on the late shift. They’ll cover half the rent.",
+    "speaker": "Tavi Sess",
+    "text": "Two places on the late shift. They’ll cover half the rent.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nWe’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "line": "We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "speaker": "Tavi Sess",
+    "text": "We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
   }
 ]

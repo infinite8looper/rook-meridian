@@ -1,5 +1,13 @@
 # Voice production
 
+## First water
+
+[Listen to the twelve takes](voice-review.html?scene=first-water) for Ora Pell and Tavi Sess. Ora runs freight at Slate Anchor. She is telling a stranger something she would usually keep to herself. Tavi should sound like an instructor making time for a visitor after class. Listen for the change from embarrassment to curiosity when Ora asks about the age limit, the pronunciation of Northwake and the space between Tavi’s story about his oldest pupil and the rental offer. The initial transcript pass recovered the words with homophones including “or” for “ore” and “to” for “two”. Acting and pronunciation need listening review.
+
+The synthetic reference recordings and prompts live in [first-water](voice-auditions/first-water). The source of the captions is `swimLines` in [first-water.js](../src/first-water.js). To record new lines, run the catalog exporter, then use the Qwen recorder with `--scene first-water --references docs/voice-auditions/first-water --output voice-production/first-water --limit 20` once for each speaker.
+
+Use a checkpoint from the [freight route](CAMPAIGN-REBUILD.md#replaying-the-trades) with `AMBER_PILOT=/path/to/friendly.json node scripts/play-driver.mjs --scenario scripts/play/first-water-voices.mjs --output /tmp/ora`. Repeat from the school route’s `indigo.json` in a different directory for Tavi. The muted driver checks the actual playhead of each clip in the conversation, interrupts the first, verifies Replay, exits and checks that trading and school state did not change.
+
 ## Quiet Hollow bar cast
 
 The `quiet-hollow-bar` catalog is built from the actual resident roster, each person's rumor assignments and their available replies. The eight named reference performances are in `docs/voice-auditions/supporting-cast`. For a new line, regenerate the catalog, record against that person's reference, check the spoken words against the caption, and install the reviewed batch. The browser reads the shipped MP3s. The media check opens the compiled game, talks to people at their actual tables and verifies the correct files play in order. [Room check and samples](QUIET-HOLLOW-BAR.md)

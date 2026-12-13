@@ -216,5 +216,11 @@ for(const {speaker,dialogue} of waystation)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='waystation-nine-bar';
 }
+const schoolLines=vm.runInNewContext(fs.readFileSync('src/first-water.js','utf8')+'\nswimLines');
+for(const [id,line] of Object.entries(schoolLines)){
+ const speaker=['notice','offer','waiting','home'].includes(id)?'Ora Pell':'Tavi Sess';
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='first-water';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

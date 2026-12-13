@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2528939537,
+  "record": {
+    "key": "Tavi Sess\nThe old ore tank passed inspection. All I need now is something to put in it.",
+    "line": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "speaker": "Tavi Sess",
+    "text": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water",
+    "audition_seed": 2528939537
+  }
+}

@@ -2763,5 +2763,17 @@ Object.assign(VoiceBank.clips,{
   "Nico Senn\nYou can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.": "assets/voices/d961f871b6312a880401.mp3",
   "Nico Senn\nThere\u2019s a natural passage from this system to Red Mesa. I kept both approaches from my piloting days. Five thousand puts the local fix on your chart.": "assets/voices/fc1a9cbc743dfcb7a462.mp3",
   "Nico Senn\nThere. The exact approach is on your nav map now.": "assets/voices/9c70089d655b7a45e69b.mp3",
-  "Nico Senn\nGood to see you again.": "assets/voices/c286c84f5584c16bbb83.mp3"
+  "Nico Senn\nGood to see you again.": "assets/voices/c286c84f5584c16bbb83.mp3",
+  "Ora Pell\nI was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.": "assets/voices/1054ca74002f05f1a627.mp3",
+  "Ora Pell\nTavi\u2019s teaching the pit crews to swim. His first tank\u2019s in Northwake. We sell water here. Any chance you\u2019re going that way?": "assets/voices/80d2f65349080463add1.mp3",
+  "Ora Pell\nI ask every pilot that comes in. Is there an age limit?": "assets/voices/998d24a61fa376eae8b7.mp3",
+  "Ora Pell\nDid anybody my age get in?": "assets/voices/477d2e1c454f5fac554b.mp3",
+  "Tavi Sess\nThe old ore tank passed inspection. All I need now is something to put in it.": "assets/voices/34101ee7106efb01fce5.mp3",
+  "Tavi Sess\nMy oldest pupil was eighty. Made me swear I\u2019d lock the gallery before she\u2019d so much as take her socks off.": "assets/voices/5d20d82aa7b2225f3287.mp3",
+  "Tavi Sess\nI\u2019ve got the key to the shutters.": "assets/voices/444ed11c0452ba5b478d.mp3",
+  "Tavi Sess\nI\u2019ve put your name down to help with the line.": "assets/voices/9c453ddd5e19897de5ca.mp3",
+  "Tavi Sess\nI called off the collection. I\u2019ll save your friends two seats.": "assets/voices/34ae6878b880219d7ae9.mp3",
+  "Tavi Sess\nJust as you asked. I\u2019ll keep the names off the board.": "assets/voices/774cb9ec21a1e8f418b5.mp3",
+  "Tavi Sess\nTwo places on the late shift. They\u2019ll cover half the rent.": "assets/voices/ef6a39d4f4ca44189894.mp3",
+  "Tavi Sess\nWe\u2019re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.": "assets/voices/5cff0a64cc5ed9d65d52.mp3"
 });

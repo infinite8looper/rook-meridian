@@ -28254,5 +28254,125 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
     "excerpt_of": "a2324b046b05741e025d.mp3",
     "excerpt_start_seconds": 2.35
+  },
+  "1054ca74002f05f1a627.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 273992308,
+    "speaker": "Ora Pell",
+    "text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "reference_sha256": "8e55c2cd47e1e8a66f2f9cdee5001f54d57c4e449545745b216b84c7fd7cafd4",
+    "reference_text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on."
+  },
+  "998d24a61fa376eae8b7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2576164006,
+    "speaker": "Ora Pell",
+    "text": "I ask every pilot that comes in. Is there an age limit?",
+    "reference_sha256": "8e55c2cd47e1e8a66f2f9cdee5001f54d57c4e449545745b216b84c7fd7cafd4",
+    "reference_text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on."
+  },
+  "477d2e1c454f5fac554b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1199386140,
+    "speaker": "Ora Pell",
+    "text": "Did anybody my age get in?",
+    "reference_sha256": "8e55c2cd47e1e8a66f2f9cdee5001f54d57c4e449545745b216b84c7fd7cafd4",
+    "reference_text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on."
+  },
+  "34101ee7106efb01fce5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 873471719,
+    "speaker": "Tavi Sess",
+    "text": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "5d20d82aa7b2225f3287.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1562433578,
+    "speaker": "Tavi Sess",
+    "text": "My oldest pupil was eighty. Made me swear I\u2019d lock the gallery before she\u2019d so much as take her socks off.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "5cff0a64cc5ed9d65d52.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1560218212,
+    "speaker": "Tavi Sess",
+    "text": "We\u2019re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "80d2f65349080463add1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2161309267,
+    "speaker": "Ora Pell",
+    "text": "Tavi\u2019s teaching the pit crews to swim. His first tank\u2019s in Northwake. We sell water here. Any chance you\u2019re going that way?",
+    "reference_sha256": "8e55c2cd47e1e8a66f2f9cdee5001f54d57c4e449545745b216b84c7fd7cafd4",
+    "reference_text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on."
+  },
+  "444ed11c0452ba5b478d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1146016028,
+    "speaker": "Tavi Sess",
+    "text": "I\u2019ve got the key to the shutters.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "9c453ddd5e19897de5ca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2621783517,
+    "speaker": "Tavi Sess",
+    "text": "I\u2019ve put your name down to help with the line.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "34ae6878b880219d7ae9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 883845240,
+    "speaker": "Tavi Sess",
+    "text": "I called off the collection. I\u2019ll save your friends two seats.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "774cb9ec21a1e8f418b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2001517036,
+    "speaker": "Tavi Sess",
+    "text": "Just as you asked. I\u2019ll keep the names off the board.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
+  },
+  "ef6a39d4f4ca44189894.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4016716244,
+    "speaker": "Tavi Sess",
+    "text": "Two places on the late shift. They\u2019ll cover half the rent.",
+    "reference_sha256": "64cf1b2317c3db323401493f10b2399aae471911292c059ddf0c46d1a6d085b3",
+    "reference_text": "The old ore tank passed inspection. All I need now is something to put in it."
   }
 }

@@ -2,6 +2,20 @@
 
 // The three station desks share one school register. Freight is ordinary
 // market stock. No dispatch slot, price override or mission cargo is needed.
+const swimLines={
+ notice:'I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.',
+ offer:'Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?',
+ waiting:'I ask every pilot that comes in. Is there an age limit?',
+ home:'Did anybody my age get in?',
+ water:'The old ore tank passed inspection. All I need now is something to put in it.',
+ class:'My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.',
+ private:'I’ve got the key to the shutters.',
+ public:'I’ve put your name down to help with the line.',
+ collection:'I called off the collection. I’ll save your friends two seats.',
+ quiet:'Just as you asked. I’ll keep the names off the board.',
+ crew:'Two places on the late shift. They’ll cover half the rent.',
+ tank:'We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.'
+};
 const swimPorts={
  slate:['Magellan','Freeport 4'],indigo:['Hudson','Dawson Base'],sable:['Galileo','Padua Base'],home:['New York','Manhattan']
 };
@@ -66,6 +80,22 @@ function swimDesk(){
  if(port==='indigo'&&s)return !s.water?'water':s.class?'signed':'class';
  if(port==='sable'&&s?.class)return !s.floats?'floats':s.crossed?'finish':'line';
 }
+function swimSpeech(desk){
+ const s=p.swimSchool,l=swimLines;
+ switch(desk){
+  case 'notice':return ['Ora Pell',[l.notice,l.offer]];
+  case 'waiting':return ['Ora Pell',[l.waiting]];
+  case 'home':return !s.told&&['Ora Pell',[l.home]];
+  case 'water':return ['Tavi Sess',[l.water]];
+  case 'class':return ['Tavi Sess',[l.class,l.tank,...(s.mail==='crew'?[l.crew]:s.mail==='quiet'?[l.quiet]:[])]];
+  case 'signed':return ['Tavi Sess',s.class==='night'?[l.private]:s.mail==='crew'?[l.collection,l.public]:[l.public]];
+ }
+}
+function playSwimSpeech(){
+ if(mode!=='station'||lastPortTab!=='bar')return;
+ const speech=swimSpeech(swimDesk());
+ if(speech)AudioDeck.playConversation(...speech);
+}
 function swimBody(tab){
  const desk=swimDesk();
  if(!desk)return '';
@@ -73,32 +103,33 @@ function swimBody(tab){
  const night=s?.class==='night',cost=swimRent();
  const who=port==='slate'?'Ora Pell · Freight foreman':port==='indigo'?'Tavi Sess · Swimming instructor':'The old settling tank · Poolside relay';
  const act=(text,id,disabled=false)=>button(text,'swim:'+id,'act','',disabled);
+ const replay=tab==='bar'&&swimSpeech(desk)?button('Replay','swim:replay','smallBtn','Replay dialogue'):'';
  const card=(text,actions='')=>'<article class="leftcard section"><span class="eyebrow">'+who+'</span><h2>First water</h2>'+text+
-  (actions?'<div class="actions">'+actions+'</div>':'')+'</article>';
+  (actions||replay?'<div class="actions">'+actions+replay+'</div>':'')+'</article>';
  if(tab==='concourse'){
   if(s?.told||desk==='waiting'||desk==='signed'||desk==='finish')return '';
   return card('',button(({notice:'Ask about the water run',water:'Find Tavi',class:'Meet the instructor',floats:'Check the freight',line:'Take the line',home:'Report back to Ora'})[desk],'dock:bar','act'));
  }
  if(tab!=='bar')return '';
- if(desk==='notice')return card('<p>“I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.”</p>'+
-  '<p>“Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here and his station pays '+num(cost)+' credits a unit. Any chance you’re going that way?”</p>'+swimWarning('indigo'),act('Take the school address','address'));
- if(desk==='waiting')return card('<p>“I ask every pilot that comes in. Is there an age limit?”</p>'+swimInstructions());
+ if(desk==='notice')return card('<p>“'+swimLines.notice+'”</p>'+
+  '<p>“'+swimLines.offer+'”</p><p class="small">Station bid · '+num(swimBid('Water','indigo'))+' cr per unit</p>'+swimWarning('indigo'),act('Take the school address','address'));
+ if(desk==='waiting')return card('<p>“'+swimLines.waiting+'”</p>'+swimInstructions());
  if(desk==='home')return card(s.told?
   (night?'<p>There’s a damp towel on Ora’s chair. The duty board has her down for a second lesson.</p>':
    '<p>Ora has put up a sheet for the next class. Her name is at the top, in very small letters.</p>'):
-  '<p>“Did anybody my age get in?”</p>',s.told?'':act(night?'I saw your boots by the ladder':'Tell her about the first length','tell'));
+  '<p>“'+swimLines.home+'”</p>',s.told?'':act(night?'I saw your boots by the ladder':'Tell her about the first length','tell'));
  if(desk==='water'||desk==='floats'){
   const good=desk==='water'?'Water':'Consumer Goods';
-  return card('<p>'+(desk==='water'?'“The old ore tank passed inspection. All I need now is something to put in it.”':'“We have a pool and twelve nervous beginners. Did the floats come?”')+'</p>'+
+  return card('<p>'+(desk==='water'?'“'+swimLines.water+'”':'“We have a pool and twelve nervous beginners. Did the floats come?”')+'</p>'+
    '<p>Sell at least one unit of '+good+' at the market here. '+(p.cargo[good]||0)+' aboard.</p>',button('Commodity market','dock:market'));
  }
- if(desk==='class')return card('<p>“My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.”</p>'+
-  '<p>“We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.”</p>'+
-  (s.mail==='crew'?'<p>“'+esc(s.partner)+' called. Two places on the late shift. They’ll cover half the rent.”</p>':
-   s.mail==='quiet'?'<p>“Just as you asked. I’ll keep the names off the board.”</p>':'')+
+ if(desk==='class')return card('<p>“'+swimLines.class+'”</p>'+
+  '<p>“'+swimLines.tank+'”</p>'+
+  (s.mail==='crew'?'<p>“'+esc(s.partner)+' called. '+swimLines.crew+'”</p>':
+   s.mail==='quiet'?'<p>“'+swimLines.quiet+'”</p>':'')+
   '<p class="small">Either way, bring Consumer Goods from Hearth for the floats. We sell diamonds here if you want a paying load home.</p>'+swimWarning('sable'),
   act('Hold an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
- if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“I called off the collection. I’ll save your friends two seats.”</p>':'')+'<p>“'+(night?'I’ve got the key to the shutters.':'I’ve put your name down to help with the line.')+'”</p>'+swimInstructions());
+ if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“'+swimLines.collection+'”</p>':'')+'<p>“'+(night?swimLines.private:swimLines.public)+'”</p>'+swimInstructions());
  if(desk==='finish')return card(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
   '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>');
  return card(swimLine(s),[-1,0,1].map((move,i)=>act(['Reel in','Hold','Pay out'][i],s.stroke+'/'+move)).join(''));
@@ -127,6 +158,7 @@ function swimAddress(key){
 function swimAction(key){
  if(mode==='flight'){swimReply(key);return}
  if(mode!=='station'||lastPortTab!=='bar')return;
+ if(key==='replay'){playSwimSpeech();return}
  const desk=swimDesk(),s=p.swimSchool;
  if(desk==='notice'&&key==='address'){
   p.swimSchool={};swimAddress('indigo');
@@ -147,7 +179,7 @@ function swimAction(key){
   s.told=true;
   log(s.class==='night'?'First water · Ora booked a second lesson.':'First water · Ora put her name down.');
  }else return;
- save();stationPage('bar');
+ AudioDeck.stopConversation();save();stationPage('bar');playSwimSpeech();
 }
 
 // A freight reply can arrive during the long crossing of Meridian. The
