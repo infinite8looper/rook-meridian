@@ -424,16 +424,26 @@ function syncSightRange(e,fix){
  if(panel?.contactId!==e.id||!panel.rangeNode)return;
  const text=displayDistance(dist(fix,flight.pos));
  if(panel.rangeNode.textContent!==text)panel.rangeNode.textContent=text;
+ if(panel.dishScope)paintCollectorScope(panel.dishScope,e);
 }
 function updateTargetPanel(){
  const panel=$('#sensortarget'),e=target(),reading=sensorReadout();
- if(!reading){if(panel.innerHTML)panel.innerHTML='';panel.contactKey=panel.rangeNode=null;return}
- const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic;
+ if(!reading){if(panel.innerHTML)panel.innerHTML='';panel.contactKey=panel.rangeNode=panel.dishScope=null;return}
+ const scope=!!e.rescueDish&&flight.view==='cockpit'&&!flight.showSchematic&&p.mission?.expeditionState?.phase==='challenge'&&collectorDishPose(e).age!=null;
+ const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic+'/'+scope;
  if(panel.contactKey!==key){
   panel.contactKey=key;panel.contactId=e.id;
   panel.innerHTML=(flight.showSchematic?statusFrame(true)+targetFittingControls(true):'')+'<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn sensor-primary'):'')+button(flight.showSchematic?'Readout':'Schematic','hudschematic','smallBtn')+(flight.showSchematic?button('Target status','status:'+e.id,'smallBtn'):'');
  }
  const data=panel.querySelector('.sensor-reading');
+ if(scope){
+  if(!panel.dishScope||panel.dishScope.parentNode!==panel){
+   const cv=document.createElement('canvas');cv.width=368;cv.height=112;
+   cv.className='collector-scope';cv.setAttribute('aria-label','Upper dish · live profile');
+   panel.insertBefore(cv,data);panel.dishScope=cv;
+  }
+  paintCollectorScope(panel.dishScope,e);
+ }else panel.dishScope=null;
  if(data._reading!==reading){
   data._reading=reading;data.innerHTML=reading;
   panel.rangeNode=data.querySelector('[data-sight-range]');

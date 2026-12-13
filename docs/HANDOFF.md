@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · Kade opens her transmitter
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**On this Mac.** http://127.0.0.1:8942/review/ now uses dome. Watch822 checked 32 isolated starts before the pedestal was lowered. /review-starts.html?start=dish replays the cue from 819 receiver-challenge. Watch824 checked the revised build and frames 347–350. The real upper dish and starboard scope turn together 3.05–5.17 s into Kade’s call. The range matched at 5.9, 4.2 and 3.3 km. The tilt test restores an in-progress save and checks every vertex up to the highest point in its arc. 295 tests passed after the mount was lowered to preserve the 54 m clearance.
+
+**Progress.** 816 and 819 completed the collector encounter. 818 stayed with Greyfin. 820 crossed on Kade's codes after 117 s in combat. 823 docked outside the ward. 825 started --visitors-ward. At 823 prison-landing the shared waiting point left only 10.6 m between Rook and Kade, facing away from the lock. Split the approach and check for clearance on the earned pilot. Reuse dist/review/dec12-pale823/checkpoints/prison-arrival.json or 820 through-frostline. Keep the pilot from 792 on the carry-key branch.
+
 ## December 12 · The drying room
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

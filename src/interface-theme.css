@@ -324,6 +324,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-glass nav button.projector-fault{flex:none;color:#ffcd92;background:#49251b;box-shadow:inset 0 -2px #ff9c57;padding-inline:6px}
 .deck-glass nav button.projector-fault[aria-pressed=true]{background:#2a201b;color:#ebb780;box-shadow:none}
 .deck-scroll{flex:1;min-height:0;padding:4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48666a #071315}
+.collector-scope{display:block;width:168px;max-width:100%;height:auto}
+.collector-scope+.sensor-reading .minilabel{display:none}
 #ui.flight .deck-terminal :is(.hudtop,.obj,.tele,.targetpanel,.gear),#ui.flight .deck-center .comms,#ui.flight .deck-keys .maneuvers{position:static;inset:auto;transform:none;margin:0;width:auto;max-width:none;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;max-height:none;text-align:left}
 #ui.flight .deck-terminal .hudtop{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:2px}
 .deck-stage .hudlocation .minilabel,.deck-stage .tele .shipname{display:none}

@@ -788,7 +788,28 @@ test('the Badlands receiver scrambles six masked light fighters and needs both o
   assert.equal(run("s.phase==='dish'&&expeditionShips().filter(e=>e.arrayEscort).length===7&&dist(expeditionShip('battery1').pos,slateSurveyPoint(62120,-4000,29900))<.01"),true);
   run("flight.pos=V.add(arrayFix(),[6499,0,0]);tick(2);");
   assert.equal(run("s.phase==='challenge'&&isHostile(expeditionShip('dish'))&&expeditionShips().filter(e=>e.arrayAce&&e.cloak===1&&!isHostile(e)).length===6"),true);
-  run("resume();tick(490);let ace=expeditionShip('screen0');");
+  run(`tick(39);
+   const pose=()=>collectorDishPose(expeditionShip('dish')),mid=pose();
+   const pivot=q=>V.sub(q.center,V.mul(q.axes[1],q.size*.64));
+   resume();
+   const restored=pose();`);
+  assert.ok(run("mid.turn>0&&mid.turn<1&&dist(mid.axes[1],restored.axes[1])<.0001"));
+  run("tick(22);const turned=pose();");
+  assert.ok(run("turned.turn===1&&dist(pivot(turned),pivot(mid))<.001&&dist(mid.axes[1],turned.axes[1])>.1"));
+  // Yaw leaves height unchanged. For each vertex the highest point on the
+  // tilt arc is either an endpoint or the instant it is over the pivot.
+  assert.ok(run(`(()=>{
+   const dish=expeditionShip('dish'),verts=Landmarks.hollowTrackingDish().p;
+   const height=pivot(mid)[1]-dish.pos[1];
+   const start=collectorDishPose({...dish,expeditionRole:null});
+   const lo=Math.acos(start.axes[1][1]),hi=Math.acos(turned.axes[1][1]);
+   for(let i=0;i<verts.length;i+=3){
+    const y=verts[i+1]+.64,z=verts[i+2],peak=clamp(Math.atan2(-z,y),lo,hi);
+    for(const a of [lo,peak,hi])if(height+mid.size*(y*Math.cos(a)-z*Math.sin(a))>=54)return false;
+   }
+   return true;
+  })()`),'The full tilt arc stays below the 54 m clearance plane');
+  run("tick(429);let ace=expeditionShip('screen0');");
   assert.equal(run("s.phase==='scramble'&&ace.cloak===0&&npcWeaponMounts(ace).every(m=>U.guns[m.index].name==='Ghost Current')&&r.heard.includes('unmask')"),true);
   run(receiverFirst?"drop(expeditionShip('dish'))":"for(const q of expeditionShips().filter(e=>e.arrayAce))drop(q)");
   run("tick(30);resume();");
@@ -822,7 +843,9 @@ test('the receiver notebook, weapon ray and pilot sweep use the operating gas co
  const gap=weaponRayContact(V.add(receiver.pos,[0,54,-80]),[0,0,1],receiver,130);
  const gunMeshes=[];arraySurface(platform,(m,pos,b,size)=>{gunMeshes.push(m);return null});
  let swept=arraySurface(receiver,fittedPilotSweep(nose,receiver.pos).mesh);`);
- assert.equal(run("!!entry&&models.filter(m=>m.key==='working-gas-collector').length===3&&dist(models[1].basis[2],models[3].basis[2])>.5&&!!hit&&!gap&&!!swept&&gunMeshes.length===5"),true);
+ assert.ok(run("!!entry&&['working-gas-collector','collector-dish-pedestal','collector-intercept-dish'].every(key=>models.filter(m=>m.key===key).length===3)"));
+ assert.ok(run("const dishes=models.filter(m=>m.key==='collector-intercept-dish');dist(dishes[0].basis[2],dishes[1].basis[2])>.5"));
+ assert.ok(run('!!hit&&!gap&&!!swept&&gunMeshes.length===5'));
 });
 test('the Frostline minefield has an open approach lane, a cleared gate basin and repeatable spent mines',()=>{
  const run=game(true);run(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();const gate=laneRoutePort('gate:Alaska');
