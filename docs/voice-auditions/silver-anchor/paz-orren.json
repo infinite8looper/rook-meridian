@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 176491,
+  "record": {
+    "key": "Paz Orren\nKeep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "line": "Keep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "speaker": "Paz Orren",
+    "text": "Keep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 176491
+  }
+}

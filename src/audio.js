@@ -133,9 +133,15 @@
   }
   function playConversation(speaker,lines) {
     stopConversation();
-    const takes=lines.filter(line=>line&&VoiceBank.clips[VoiceBank.key(line,speaker)]);
+    // Someone else at the table can answer without borrowing the current
+    // speaker's voice. Preserve the same stop token across the exchange.
+    const takes=lines.filter(Boolean).map(take=>typeof take==='string'?{speaker,line:take}:take)
+      .filter(take=>take.line&&VoiceBank.clips[VoiceBank.key(take.line,take.speaker)]);
     let index=0;
-    function advance(){if(index<takes.length)speak(takes[index++],speaker,0,advance)}
+    function advance(){
+      if(index>=takes.length)return;
+      const take=takes[index++];speak(take.line,take.speaker,0,advance);
+    }
     advance();
   }
   function speak(line,speaker='',offset=0,afterRecording) {

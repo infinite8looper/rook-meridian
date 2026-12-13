@@ -243,5 +243,17 @@ for(const {name,scene,lines:dialogue} of anchorCast)for(const line of dialogue){
  add(line,name);
  lines.find(record=>record.key===VoiceBank.key(line,name)).scene=scene;
 }
+const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','utf8')+`
+ anchorRoom.people.map(person=>{
+  const {id,name,intro,returning,rumors,cover,bribeLines,receipts}=person;
+  const {thanks,...porter}=anchorBellLines;
+  return [name,intro,returning,...rumors.map(([key])=>anchorRoom.lines[key]),
+   ...Object.values(bribeLines||{}),...Object.values(receipts||{}),
+   ...(id==='paz'?Object.values(porter):[cover,thanks])];
+ })`);
+for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

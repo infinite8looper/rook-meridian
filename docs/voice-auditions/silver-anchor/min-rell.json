@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2827524051,
+  "record": {
+    "key": "Min Rell\nCould you move your bag? I need to put this child down. His mum\u2019s looking for their room key.",
+    "line": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key.",
+    "speaker": "Min Rell",
+    "text": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 2827524051
+  }
+}

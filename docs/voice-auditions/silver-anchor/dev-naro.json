@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1470232502,
+  "record": {
+    "key": "Dev Naro\nI asked for a room with a bath. They\u2019ve given me a room with a view of the baths.",
+    "line": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths.",
+    "speaker": "Dev Naro",
+    "text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 1470232502
+  }
+}

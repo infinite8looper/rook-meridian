@@ -19,6 +19,22 @@ function hotel(ending='send',storage=new Map()){
  bar()`);
  return run;
 }
+test('night shift lines have individual takes and replay keeps Paz at the other chair',()=>{
+ const run=hotel();
+ run(`const nightKeys=anchorRoom.people.flatMap(person=>{
+  const {thanks,...porter}=anchorBellLines;
+  return [person.intro,person.returning,...person.rumors.map(([id])=>anchorRoom.lines[id]),
+   ...Object.values(person.bribeLines||{}),...Object.values(person.receipts||{}),
+   ...(person.id==='paz'?Object.values(porter):[person.cover,thanks])]
+   .map(line=>VoiceBank.key(line,person.name));
+ })`);
+ assert.equal(run('new Set(nightKeys).size'),50);
+ assert.ok(run('nightKeys.every(key=>VoiceBank.clips[key])'));
+ run(`talk('paz');bell('asked');
+ const relief=cycle(s=>s.id==='min');talk(relief.id);bell(relief.id);
+ const takes=residentDialogue(anchorRoom.byId.get(relief.id),relief)`);
+ assert.ok(run("takes.some(t=>t.speaker==='Paz Orren'&&t.line===anchorBellLines.hot)"));
+});
 test('night shifts mix local staff, pilots and freight crews and preserve the other desks',()=>{
  const run=hotel();
  assert.ok(run("new Set(quietOccupants().map(q=>q.id)).size===4&&quietOccupants()[0].id==='paz'"));
@@ -107,4 +123,61 @@ test('a refusal never substitutes for an introduction',()=>{
  assert.ok(run("ui.innerHTML.includes(person.intro)"));
  run("talk('paz');bell('asked');talk(q.id);bell(q.id);leave();p.rep[person.faction]=-1;talk(q.id)");
  assert.ok(run("residentVisit().reply===residentReplies.coldReturn&&!ui.innerHTML.includes('next shift')"));
+});
+
+test('all five introductions can come from the night shift and only the selected speaker gets a receipt',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('free');
+ Object.assign(p,{system:'Cortez',port:'Curacao',credits:250000,hullRegistry:845});
+ spawnLocal();stationPage('bar');
+ const reachable=new Set();
+ for(const person of anchorRoom.people){
+  if(!person.bribes)continue;
+  for(const target of person.bribes){
+   if(!person.bribeLines[target]||!person.receipts[target])throw Error(person.name);
+   for(let n=0;n<80;n++){
+    const offer=quietAssignOffer(person,seeded('introduction/'+n),person.id+n);
+    if(offer?.kind==='bribe')reachable.add(offer.faction);
+   }
+  }
+ }
+ const clerk=anchorRoom.byId.get('paz'),f=clerk.faction;
+ const leads=()=>pilotAddresses().introductions.get(f).filter(l=>l.person);
+ const speak=()=>doAction('talkresident:paz'),pay=()=>doAction('residentaccept:paz');
+ pay();`);
+ assert.ok(run('reachable.size===5&&brokerOffers().every(f=>reachable.has(f))'));
+ assert.ok(run('!leads().length&&p.credits===250000&&!introductionReceipt(f)'));
+ run('speak()');
+ assert.ok(run('leads().length===1&&leads()[0].person===clerk&&ui.innerHTML.includes(clerk.bribeLines[f])'));
+ run("doAction('residentaccept:min');pay();pay()");
+ assert.ok(run("p.credits===190000&&factionStanding(f)===60&&introductionReceipt(f).source==='Paz Orren'"));
+ assert.ok(run("residentVisit().reply===clerk.receipts[f]&&!ui.innerHTML.includes('residentaccept:paz')"));
+ run("doAction('residentleave');doAction('reconcile:'+encodeURIComponent(f))");
+ assert.ok(run("p.credits===190000&&introductionReceipt(f).source==='Paz Orren'"));
+});
+
+test('a broker warns of new hostilities and preserves the reserved assignment and lift bell',()=>{
+ const run=hotel('post');
+ run(`const employer='Orbital Spa and Cruise';
+ p.rep.Gaians=-30;p.rep.Corsairs=-85;
+ const session=JSON.stringify(p),cost=reconciliationCost(employer);
+ const terms=introductionTerms(employer,cost),desk=brokerBody();`);
+ assert.ok(run("session===JSON.stringify(p)&&terms.includes('Would become hostile · Gaians')&&desk.includes(terms)"));
+ run(`talk('paz');bell('rook');const q=cycle(r=>r.offer?.kind==='mission');
+ const signed=q.offer.job;p.rep[signed.employer]=0;talk('paz');const beforeJob=JSON.stringify(signed);
+ const expected=reputationChanges(employer,60-factionStanding(employer));act('residentaccept:paz');`);
+ assert.ok(run("expected.every(r=>factionStanding(r.name)===r.after)&&factionDisposition(factionStanding('Gaians'))==='Hostile'"));
+ assert.ok(run("beforeJob===JSON.stringify(q.offer.job)&&p.anchorBreakfast==='post'&&p.anchorBell==='rook'"));
+ run("talk(q.id);act('residentaccept:'+q.id);act('residentaccept:paz')");
+ assert.ok(run("p.mission.def.key===signed.key&&p.credits===90000&&mode==='approach'"));
+});
+
+test('the public desk can settle a previously heard quote without charging twice on Continue',()=>{
+ const storage=new Map(),run=hotel('send',storage);
+ run(`talk('paz');const f=anchorRoom.people[0].faction;leave();
+ act('reconcile:'+encodeURIComponent(f));talk('paz');act('residentaccept:paz');`);
+ assert.ok(run("p.credits===90000&&introductionReceipt(f).source==='Bar broker'"));
+ const cold=game({storage}).run;
+ cold("mountViewer=()=>{};renderPortVista=()=>{};doAction('slot:free');doAction('residentaccept:paz')");
+ assert.ok(cold("p.credits===90000&&!ui.innerHTML.includes('residentaccept:paz')&&p.residentHistory.Curacao.paz.introductions.length===1"));
 });

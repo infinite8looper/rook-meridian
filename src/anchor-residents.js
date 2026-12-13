@@ -4,16 +4,28 @@
 // local staff and pilots between runs. A lift call can interrupt any offer.
 const anchorRoom=(()=>{
  const hotel='Orbital Spa and Cruise',guild='Bounty Hunters Guild',freight='Gateway Shipping';
+ const union='Universal Shipping',exchange='Border World Exports';
  const people=[
   {id:'paz',name:'Paz Orren',role:'Night porter',faction:hotel,rumors:[],
+   bribes:[hotel],
+   bribeLines:{[hotel]:'You know who decides which pilots get the hotel runs? The woman who counts the sheets. I can catch her before she goes upstairs.'},
+   receipts:{[hotel]:'She asked if you could be trusted with a guest’s luggage. I said yes. Please make me right.'},
    intro:'Keep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.',
    returning:'I could do that run blind. Three bumps past the kitchens, a long drop, then you can smell the sea through the doors.'},
   {id:'tess',name:'Tess Vey',role:'Linen steward',faction:hotel,rumors:[['anchorCuffs',0],['anchorPillow',1]],
+   bribes:[exchange],
+   bribeLines:{[exchange]:'My brother buys cloth by the kilometre. The Exchange lets him put two names on the collection docket. Want the spare line?'},
+   receipts:{[exchange]:'He’s put you down in ink. We used to have to do the whole thing over every time it rained.'},
    intro:'Roll your sleeves up a little. I can get that stain out before you finish your drink.',
    returning:'I kept the cuff button. Here. You ought to have a spare.',
    cover:'I used to do his run. I can still get a loaded hamper into that lift on the first try.',
    call:'When the bell goes, Tess backs a cart into the lift without looking. Paz raises his fork in salute.'},
   {id:'min',name:'Min Rell',role:'Shuttle purser',faction:hotel,rumors:[['anchorWindow',0]],misn:[.48,.9],
+   bribes:[freight,union],
+   bribeLines:{[freight]:'I kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.',
+    [union]:'We share a bunk room with the Longhaul crews. I can get the night steward to sign for you before my shift ends.'},
+   receipts:{[freight]:'I could hear my old trolley squeaking down the line. She says you’re in.',
+    [union]:'There’s your stamp. He did it with his eyes shut. Put the little cover back on the ink for him, would you?'},
    intro:'Could you move your bag? I need to put this child down. His mum’s looking for their room key.',
    returning:'They found the key. I had to put him down before we could get at his pocket.',
    cover:'I’m waiting for the morning shuttle. I could get half the hotel to the pad before boarding.',
@@ -29,18 +41,24 @@ const anchorRoom=(()=>{
    cover:'All right. You stay here. If I hear you calling for room service I’ll know it’s a fix.',
    call:'Vera comes back with a bowl of oranges for the table. Paz slips two into his pockets for later.'},
   {id:'nel',name:'Nel Saal',role:'Recovery pilot',faction:guild,misn:[.48,.9],rumors:[['anchorSuit',0]],
+   bribes:[guild],
+   bribeLines:{[guild]:'The Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.'},
+   receipts:{[guild]:'You’re in the book. If you ever come out to fetch me, knock twice on the hatch. I’ll know it’s you.'},
    intro:'I got the window seat. From here you can count the lamps on the incoming boats.',
    returning:'Two lamps close together, one below. That’ll be my relief coming in.',
    cover:'Give it here. How far can somebody get between the time they call a lift and the time it arrives?',
    call:'Nel comes back alone. “Quite a distance, it turns out.” Paz nearly chokes on a piece of toast.'},
   {id:'dev',name:'Dev Naro',role:'Warrant officer',faction:guild,misn:[.48,.9],rumors:[['anchorWake',0]],
+   bribes:[guild],
+   bribeLines:{[guild]:'I take the warrant ledger back at dawn. There’s room for one more pilot under my seal.'},
+   receipts:{[guild]:'I’ll leave the carbon with Paz. He’s the only man in the building with a dry drawer.'},
    intro:'I asked for a room with a bath. They’ve given me a room with a view of the baths.',
    returning:'Changed rooms. Same view, one floor lower.',
    cover:'I’ll trade him ten minutes if he’ll put a word in about my room.',
    call:'Dev vanishes upstairs. A minute later the desk calls to ask whether the porter has the authority to upgrade his own room.'}
  ];
  return {port:'Curacao',key:'regionalBar',people,byId:new Map(people.map(q=>[q.id,q])),density:4,
-  weights:[[hotel,5],[freight,3],[guild,4]],publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:anchorBellBody,
+  weights:[[hotel,5],[freight,3],[guild,4]],publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:anchorBellBody,speech:anchorBellSpeech,
   bounds:[0,10,0,6],seats:{counter:[1.5,3,1,0],rail:[4,1,0,1],bow:[6,5,1,0],stern:[8.5,5,-1,0],lift:[8,1,0,1]},
   seatNames:{counter:'Lift bell',rail:'Brass rail',bow:'Window table',stern:'Window seat',lift:'By the doors'},
   reports:{anchorPort:['California','Los Angeles'],anchorMinor:['California','California Minor']},
@@ -65,24 +83,38 @@ function anchorBellNote(){
  return who?(who==='Rook'?'I took':who+' took')+' the bell so Paz could sit down. First time he’s eaten his eggs hot. '+
   (p.anchorTold?'Ilan’s writing a duty roster on the back of a menu.':'Tell Ilan at the Hearth arrivals bar.'):'';
 }
+const anchorBellLines={
+ send:'I read your copy every morning while the cart charges. They gave me a chair, too. Watch.',
+ post:'Dima showed me her dad’s menu. I’d have had two breakfasts at those prices. They gave me a chair, too. Watch.',
+ asked:'Somebody at the bar could take this for ten minutes. I’d owe them one.',
+ hot:'So that’s what they taste like hot.',
+ next:'I put my name down for the next shift on the bell. It’s the cook’s turn to get ten minutes.',
+ thanks:'Paz offered to take my next shift. I might hold him to it.'
+};
+function anchorBellSpeech(person){
+ if(!breakfastPilot()||!['send','post'].includes(p.anchorBreakfast)||!quietCanTalk(person))return [];
+ const lines=anchorBellLines,porter=person.id==='paz';
+ if(anchorRelief()){
+  if(!porter&&person.id!==p.anchorBell)return [];
+  if(residentVisit().bellScene===person.id)return [porter?lines.hot:{speaker:'Paz Orren',line:lines.hot}];
+  return [porter?lines.next:lines.thanks];
+ }
+ if(!porter)return p.anchorBell==='asked'?[person.cover]:[];
+ return p.anchorBell==='asked'?[lines[p.anchorBreakfast],lines.asked]:[lines[p.anchorBreakfast]];
+}
 function anchorBellBody(person){
- if(!breakfastPilot()||!['send','post'].includes(p.anchorBreakfast)||!quietCanTalk(person))return '';
+ const [line,ask]=anchorBellSpeech(person);if(!line)return '';
  const porter=person.id==='paz',who=anchorRelief();
  if(who){
-  if(!porter&&person.id!==p.anchorBell)return '';
-  if(residentVisit().bellScene!==person.id)return '<p>'+(porter?
-   '“I put my name down for the next shift on the bell. It’s the cook’s turn to get ten minutes.”':
-   '“Paz offered to take my next shift. I might hold him to it.”')+'</p>';
+  if(residentVisit().bellScene!==person.id)return '<p>“'+line+'”</p>';
   const call=p.anchorBell==='rook'?'The brass button buzzes against my palm. I spend ten minutes helping a couple search for a lost bag. We find it in the lift.':anchorRoom.byId.get(p.anchorBell).call;
-  return '<div class="quiet-offer"><h3>Ten minutes off</h3><p>'+call+'</p><p>Paz scrapes his plate. “So that’s what they taste like hot.”</p></div>';
+  return '<div class="quiet-offer"><h3>Ten minutes off</h3><p>'+call+'</p><p>Paz scrapes his plate. “'+anchorBellLines.hot+'”</p></div>';
  }
  if(porter)return '<div class="quiet-offer"><h3>The lift bell</h3><p>'+
-  (p.anchorBreakfast==='send'?'“I read your copy every morning while the cart charges.':'“Dima showed me her dad’s menu. I’d have had two breakfasts at those prices.')+
-  ' They gave me a chair, too. Watch.”</p><p>He sits down. Before he can pick up his fork the brass button on his belt starts to buzz.</p>'+
-  (p.anchorBell==='asked'?'<p>“Somebody at the bar could take this for ten minutes. I’d owe them one.”</p>':
+  '“'+line+'”</p><p>He sits down. Before he can pick up his fork the brass button on his belt starts to buzz.</p>'+
+  (ask?'<p>“'+ask+'”</p>':
    button('Ask who could cover the lift','anchorbell:asked','act'))+button('Take the bell myself','anchorbell:rook','act primary')+'</div>';
- if(p.anchorBell!=='asked')return '';
- return '<div class="quiet-offer"><h3>Ten minutes for Paz</h3><p>“'+person.cover+'”</p>'+
+ return '<div class="quiet-offer"><h3>Ten minutes for Paz</h3><p>“'+line+'”</p>'+
   button('Give '+person.name.split(' ')[0]+' the bell','anchorbell:'+person.id,'act primary')+'</div>';
 }
 function anchorBellAction(key){
@@ -97,6 +129,7 @@ function anchorBellAction(key){
  log(anchorBellNote());
  if(key==='asked'){quietBarAction('residentleave');return}
  residentVisit().bellScene=id;
+ AudioDeck.playConversation('Paz Orren',[anchorBellLines.hot]);
  save();stationPage('bar');
 }
 function anchorBarBody(person,talk,service){

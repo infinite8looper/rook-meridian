@@ -317,3 +317,18 @@ test('the pump line has distinct mechanical and water cues with a finite tail an
  assert.equal(sounds.length,8);
  assert.ok(sounds.every(o=>o.begin<o.end&&o.end<13.1));
 });
+
+test('an answer from a second person uses their own take and stops when Rook leaves the table',()=>{
+ const {run,recorded,spoken}=audio();
+ run(`VoiceBank.clips[VoiceBank.key('Your turn','Min Rell')]='purser.mp3';
+ VoiceBank.clips[VoiceBank.key('Hot','Min Rell')]='wrong.mp3';
+ VoiceBank.clips[VoiceBank.key('Hot','Paz Orren')]='porter.mp3';
+ const conversation=()=>AudioDeck.playConversation('Min Rell',['Your turn',{line:'Hot',speaker:'Paz Orren'}]);
+ conversation()`);
+ recorded[0].onended();
+ assert.deepEqual(recorded.map(clip=>clip.path),['purser.mp3','porter.mp3']);
+ run('AudioDeck.stopConversation();conversation();AudioDeck.stopConversation()');
+ recorded[2].onended();
+ assert.equal(recorded.length,3);assert.ok(recorded[1].paused);
+ assert.equal(spoken.length,0);
+});

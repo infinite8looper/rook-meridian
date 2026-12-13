@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 787121843,
+  "record": {
+    "key": "Tess Vey\nRoll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "line": "Roll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "speaker": "Tess Vey",
+    "text": "Roll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 787121843
+  }
+}

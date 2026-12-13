@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3761129351,
+  "record": {
+    "key": "Vera Pike\nTry the oranges. My hold still smells of them. I\u2019m taking air cylinders home and I bet they\u2019ll smell of oranges too.",
+    "line": "Try the oranges. My hold still smells of them. I\u2019m taking air cylinders home and I bet they\u2019ll smell of oranges too.",
+    "speaker": "Vera Pike",
+    "text": "Try the oranges. My hold still smells of them. I\u2019m taking air cylinders home and I bet they\u2019ll smell of oranges too.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 3761129351
+  }
+}

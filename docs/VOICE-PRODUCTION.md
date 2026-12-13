@@ -1,5 +1,13 @@
 # Voice production
 
+## Silver Anchor night shift
+
+[Listen to the 50 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.
+
+The seven synthetic voice references and seeds are in [silver-anchor](voice-auditions/silver-anchor). Qwen3 TTS VoiceDesign produced the references locally. The 1.7B Base model generated the dialogue from those references. The catalog holds the script, and the take manifest records the production settings. Run `node scripts/voice-catalog.cjs` after changing dialogue. To record one role, use `python3 scripts/record-qwen.py --scene silver-anchor --speaker "Min Rell" --references docs/voice-auditions/silver-anchor --limit 20 --output /tmp/rook-min`. Check the results before installation.
+
+Run `AMBER_PILOT=/path/to/Cortez-to-Curacao-berth.json node scripts/play-driver.mjs --scenario scripts/play/anchor-night-voices.mjs --output /tmp/rook-night` with either return from Hearth. It checks real playback times, the change of speaker, Stop, Replay, unchanged save data and leaving the table.
+
 ## Sable and Cedar shifts
 
 [The borrowed coat](voice-review.html?scene=borrowed-coat) has 19 recorded lines for San Orel and Jen Mota. [The third case](voice-review.html?scene=third-case) has 24 for Padra Noell and Fen Osei. The four [voice references](voice-auditions/anchor-shifts) are synthetic. Use the room and badge dialogue in the catalog exporter and pass the matching scene and speaker to the offline recorder. The takes include a pronunciation override for Vika in Padra’s summons. Check that Fen and Vika are distinguishable and that Jen’s technical explanation sounds natural. Transcript checks cannot establish acting quality.

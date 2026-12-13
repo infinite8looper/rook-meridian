@@ -207,7 +207,7 @@ function residentDialogue(person,seat){
  const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
   offer?.kind==='knowledge'?room.fixes?.[offer.id]?.quote:null;
  return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
-  .filter(line=>line&&VoiceBank.clips[VoiceBank.key(line,person.name)]);
+  .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
 }
 function quietTalk(resident){
  const person=residentRoom().byId.get(resident.id),visit=residentVisit(),book=(p.residentHistory??={}),people=(book[p.port]??={});
@@ -258,7 +258,7 @@ function quietAccept(resident){
   changeReputation(offer.faction,offer.gain,'Introduction from '+person.name);
   recordIntroduction(offer.faction,offer.price,person);
   if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh;terminalJobs()}
-  visit.reply=residentReplies.introduction(offer.faction);
+  visit.reply=person.receipts?.[offer.faction]||residentReplies.introduction(offer.faction);
   log(person.name+' · '+offer.faction+' introduction · '+num(offer.price)+' cr');
  }else{
   (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
@@ -306,7 +306,8 @@ function quietOfferBody(person,assigned){
   title=job.title;desc=job.brief+' '+(reason||('Difficulty '+job.difficultyLevel+' · '+num(job.reward)+' cr'));
   label='Accept assignment';disabled=!!reason;
  }else return '';
- return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
+ const terms=offer.kind==='bribe'?introductionTerms(offer.faction,offer.price):'';
+ return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
 }
 function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);

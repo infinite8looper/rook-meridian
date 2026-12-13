@@ -71,7 +71,11 @@ function factionRelations(faction){const result={},i=activeFactionIndex(faction)
  return result}
 function factionAllies(faction){return factionLedgerNames.filter(name=>name!==faction&&factionAccord(faction,name)>=65)}
 function factionRivals(faction){return factionLedgerNames.filter(name=>name!==faction&&factionAccord(faction,name)<=-65)}
-function changeReputation(faction,amount,reason=''){if(!faction||!Number.isFinite(amount)||!amount)return;const deltas={[faction]:amount};for(const [name,weight] of Object.entries(factionRelations(faction)))deltas[name]=amount*weight;
+// Quote and settle against one snapshot. Older pilots can inherit their
+// standing from a house which is itself affected by the same payment.
+function reputationChanges(faction,amount){
+ const deltas={[faction]:amount};
+ for(const [name,weight] of Object.entries(factionRelations(faction)))deltas[name]=amount*weight;
  // The source lists zero-rate partners too. A consequence also brings any
  // scripted opinion outside the ordinary range back to its nearest limit.
  if(p.arrivalStandings&&factionLedgerIndex.has(faction)){
@@ -80,10 +84,14 @@ function changeReputation(faction,amount,reason=''){if(!faction||!Number.isFinit
   }
  }
  const limit=p.arrivalStandings?90:100,precision=p.arrivalStandings?1e6:100;
- const before=Object.fromEntries(Object.keys(deltas).map(name=>[name,factionStanding(name)]));
- for(const [name,delta] of Object.entries(deltas)){
-  p.rep[name]=Math.round(clamp(before[name]+delta,-limit,limit)*precision)/precision;
- }
+ return Object.entries(deltas).map(([name,delta])=>{
+  const before=factionStanding(name),after=Math.round(clamp(before+delta,-limit,limit)*precision)/precision;
+  return {name,before,after};
+ });
+}
+function changeReputation(faction,amount,reason=''){
+ if(!faction||!Number.isFinite(amount)||!amount)return;
+ for(const {name,after} of reputationChanges(faction,amount))p.rep[name]=after;
  p.reputationEvents=p.reputationEvents||[];p.reputationEvents.unshift({faction,amount,reason});p.reputationEvents.length=Math.min(20,p.reputationEvents.length);
 }
 function recordAggression(e){
@@ -196,15 +204,32 @@ function reconcileFaction(faction){
  if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh}
  log('Reputation broker · '+faction+' · standing +60 · '+num(cost)+' cr');save();return true;
 }
+function introductionTerms(faction,price){
+ const value=factionStanding(faction),changes=reputationChanges(faction,brokerStanding-value)
+  .filter(r=>r.name!==faction&&r.after!==r.before)
+  .sort((a,b)=>(a.after-a.before)-(b.after-b.before));
+ const names=rows=>esc(rows.map(r=>r.name).join(', '));
+ const hostile=changes.filter(r=>factionDisposition(r.before)!=='Hostile'&&factionDisposition(r.after)==='Hostile');
+ const losses=changes.filter(r=>r.after<r.before);
+ const short=price-p.credits;
+ const summary=losses.length?'Standing falls with '+names(losses.slice(0,2))+
+  (losses.length>2?' and '+(losses.length-2)+' more':''):'Other changes in standing';
+ return '<div class="introduction-quote">Standing '+standingText(value)+' → +60'+
+  (short>0?' <strong>'+num(short)+' cr short</strong>':'')+'</div>'+
+  (hostile.length?'<div class="introduction-alert">Would become hostile · '+names(hostile)+'</div>':'')+
+  (changes.length?'<details class="introduction-terms"><summary>'+summary+'</summary>'+
+    '<table><thead><tr><th>Faction</th><th>Now</th><th>After</th></tr></thead><tbody>'+
+    changes.map(({name,before,after})=>'<tr class="'+(after<before?'decrease':'increase')+'"><th scope="row">'+esc(name)+
+     '</th><td>'+standingText(before)+'</td><td>'+standingText(after)+' · '+factionDisposition(after)+'</td></tr>').join('')+
+    '</tbody></table></details>':'');
+}
 function brokerBody(){
  const offers=brokerOffers();
  if(!offers.length)return '<div class="section"><h3>Reputation broker</h3><p>Nobody at this berth offers reputation work.</p></div>';
  const eligible=offers.filter(f=>factionStanding(f)<brokerStanding);
  const rows=eligible.map(f=>{
-  const cost=reconciliationCost(f),value=factionStanding(f);
-  const rivals=Object.entries(factionRelations(f)).filter(([,weight])=>weight<0).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([name])=>name);
-  return '<div class="equiprow"><div><b>'+esc(f)+'</b><div class="small">Standing '+standingText(value)+' → +60</div>'+
-   (rivals.length?'<div class="small">Standing falls with '+esc(rivals.join(', '))+'</div>':'')+'</div>'+
+  const cost=reconciliationCost(f);
+  return '<div class="equiprow introduction-desk"><div><b>'+esc(f)+'</b>'+introductionTerms(f,cost)+'</div>'+
    button(num(cost)+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','Pay '+num(cost)+' credits for +60 standing with '+f,p.credits<cost)+'</div>';
  }).join('');
  const known=p.arrivalStandings?knownFactionStandings().map(([name])=>name):Object.keys(p.rep);
