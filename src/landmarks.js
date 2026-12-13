@@ -4248,6 +4248,100 @@
     };
     return {print,stamp};
   }
+  // Brass offcut on a horizontal axle. The winding arbor, toothed
+  // wheels and six pins are a separate rigid body from the sounding box.
+  function nightCylinder(pins,seam){
+    const frame=mesh(),drum=mesh(),gold='#d59b4b',lip='#f5d998',bronze='#754828',blue='#384650',nickel='#acb7b4';
+    const rng=grow(19381),round=(m,x0,x1,r,color,n=56,y=0,z=0)=>tube(m,[x0,y,z],[x1,y,z],r,r,color,n);
+    const board=(y,x,z,d,c)=>box(frame,[0,y,0],[x,d,z],c);
+    board(-.71,2.32,1.28,.14,'#522e1c');
+    board(-.635,2.28,1.24,.02,gold);
+    board(-.592,2.22,1.18,.075,'#37261f');
+    for(let j=0;j<35;j++){
+      const z=rng()*1.16-.58,width=.25+rng()*1.48;
+      box(frame,[(rng()-.5)*(2.12-width),-.554,z],[width,.003,.003+rng()*.007],shade('#67412a',.6+rng()*.65));
+    }
+    for(const side of [-1,1]){
+      const x=side*.948;
+      for(const z of [-.47,.47]){
+        tube(frame,[x,-.845,z],[x,-.772,z],.09,.11,bronze,24);
+        tube(frame,[x,-.811,z],[x,-.794,z],.101,.104,gold,24);
+        tube(frame,[x,-.56,z],[x,-.529,z],.041,.041,nickel,16);
+        box(frame,[x,-.528,z],[.068,.003,.009],dark,0,.87*side);
+      }
+      box(frame,[x,-.501,0],[.22,.106,.77],blue);
+      for(const z of [-1,1]){
+        tube(frame,[x,-.464,.30*z],[x,0,.11*z],.087,.068,blue,24);
+        tube(frame,[x,-.464,.30*z],[x,-.395,.273*z],.095,.095,gold,24);
+      }
+      round(frame,x-.085,x+.085,.186,blue);
+      round(frame,x+.085*side,x+.101*side,.135,gold);
+      round(drum,x+.102*side,x+.131*side,.093,nickel);
+      const a=side*.77;
+      round(drum,a,a+.063*side,.388,bronze);
+      round(drum,a+.012*side,a+.052*side,.397,gold);
+      for(let j=0;j<44;j++){
+        const angle=j*TAU/44;
+        round(drum,a+.012*side,a+.052*side,.017,lip,8,.396*Math.cos(angle),.396*Math.sin(angle));
+      }
+    }
+    round(drum,-1.092,1.196,.067,bronze);
+    round(drum,1.15,1.273,.168,gold);
+    for(let j=0;j<24;j++)round(drum,1.153,1.269,.01,lip,6,.167*Math.cos(j*TAU/24),.167*Math.sin(j*TAU/24));
+    round(drum,1.272,1.286,.147,bronze);
+    round(drum,1.285,1.296,.124,nickel);
+    round(drum,-.771,.771,.33,'#895a32',96);
+    for(let i=0;i<6;i++){
+      const x=(2.5-i)*.25,angle=-i*TAU/6;
+      round(drum,x-.12,x+.12,.347,shade(gold,.93+.11*rng()),96);
+      for(const offset of [-.112,.112])round(drum,x+offset-.006,x+offset+.006,.352,lip,96);
+      const pt=(a,r)=>[x,r*Math.cos(a),r*Math.sin(a)];
+      for(let j=1;j<12;j++){
+        const a=angle+j*TAU/12;
+        tube(drum,pt(a,.343),pt(a,.349),.016,.014,bronze,8);
+      }
+      const h=pins[i]==='l'?.477:.411;
+      tube(drum,pt(angle,.34),pt(angle,.373),.069,.065,bronze,18);
+      tube(drum,pt(angle,.372),pt(angle,h),.043,.043,nickel,20);
+      tube(drum,pt(angle,h-.012),pt(angle,h+.007),.05,.044,lip,20);
+      if(seam)round(drum,x-.12,x+.12,.009,nickel,8,-.277,-.21);
+    }
+    // Two tuned pipes on leather saddles above the shaft.
+    for(const side of [-1,1]){
+      const z=side*.1,end=side===1?.63:.78;
+      for(const x of [-.94,.94]){
+        tube(frame,[x,.09,z],[x,.706,z],.038,.033,blue,16);
+        round(frame,x,x*.52,.028,nickel,16,.706,z);
+        round(frame,x*.54,x*.57,.087,bronze,28,.706,z);
+      }
+      round(frame,-end,end,.069,gold,48,.706,z);
+      for(const x of [-end,end]){
+        round(frame,x,x*1.026,.079,lip,36,.706,z);
+        round(frame,x*1.026,x*1.027,.051,dark,36,.706,z);
+      }
+    }
+    // The side plates carry two independent rock shafts. Each sprung
+    // clapper pivots on its shaft and hits the pipe on its own side.
+    const hammers=[];
+    for(const side of [1,-1]){
+      for(const x of [-.948,.948]){
+        tube(frame,[x,.087,.11*side],[x,.547,.335*side],.036,.032,blue,14);
+        round(frame,x-.046,x+.046,.059,gold,18,.547,.335*side);
+      }
+      round(frame,-.99,.99,.022,nickel,18,.547,.335*side);
+      const hammer=mesh();
+      round(hammer,-.055,.055,.044,bronze,20);
+      for(const end of [-1,1])round(hammer,end*.043,end*.054,.046,lip,18);
+      box(hammer,[0,0,-.113*side],[.047,.023,.228],gold);
+      round(hammer,-.043,.043,.042,blue,24,0,-.235*side);
+      round(hammer,-.037,.037,.046,nickel,24,0,-.235*side);
+      // Enamel flags beyond the pivot show which hammer is lifted.
+      box(hammer,[0,0,.076*side],[.056,.021,.144],bronze);
+      box(hammer,[0,.007,.128*side],[.11,.024,.069],side===1?'#69c9c8':'#ffac56');
+      hammers.push(hammer);
+    }
+    return {frame,drum,hammers};
+  }
   function winterRing(seam){
     const m=mesh(),steps=192,rng=grow(81044),brass='#d7a354',edge='#ffe3a4',patina='#653b23';
     // Turn a continuous annular section. A narrow solder joint runs through
@@ -9433,6 +9527,7 @@
   globalThis.Landmarks=Object.freeze({
     berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box,join,cap}),
     payTokens:()=>cache.payTokens??=payTokens(),
+    nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

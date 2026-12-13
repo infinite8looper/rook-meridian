@@ -177,7 +177,7 @@ function knockBody(person){
  }
  if(k.done)return edda?
   (k.call==='awake'?'<p>There are two spoons on the counter. Edda slides one across to you.</p>':'<p>A folded quilt sits on the shelf behind her. One corner still bears the laundry mark of the old bunkhouse.</p>'):
-  '<p>Uli slides his stool aside so you can rest a foot on the pipe.</p>';
+  '<p>Uli moves his boot so you can rest a foot on the pipe.</p>';
  if(edda&&!k.reply)return '<p>She drums the rhythm against the rail. “'+call.question+'”</p><p>'+knockWords(call.code)+' · Uli Sorn, Cedar Anchor in Aster. I wrote it down in the pilot log.</p>';
  if(!edda&&k.reply)return '<p>'+(k.call==='awake'?'“'+knockLines.wait+'”':'“'+knockLines.climb+'”')+'</p>'+
   '<p>Uli bends over the pipe. “'+call.answer+'”</p><p>'+knockWords(call.reply)+' · Bring his answer to Edda at Sable Anchor.</p>';
@@ -270,11 +270,14 @@ function anchorAside(person){
  // Put Uli's three survey traces and the casting decision together, above
  // the unrelated tap controls. Both conversations remain available.
  const surveyFirst=person.id==='uli'&&winterOrder()?.scans===7;
- return coatBody(person)+blackoutBody(person)+(surveyFirst?winter+knocks:knocks+winter);
+ const player=cylinderBody(person);
+ return coatBody(person)+blackoutBody(person)+(player&&cylinderState()?player+winter:(surveyFirst?winter+knocks:knocks+winter)+player);
 }
 function anchorSpeech(person){
  if(!quietCanTalk(person))return [];
  const lines=[],knocks=knockSpeech(person);
+ const player=cylinderBody(person,lines);
+ if(player&&cylinderState())return lines;
  winterBody(person,lines);
  if(person.id==='uli'&&winterOrder()?.scans===7)lines.push(...knocks);
  else lines.unshift(...knocks);

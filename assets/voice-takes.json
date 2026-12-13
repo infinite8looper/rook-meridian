@@ -30526,5 +30526,155 @@
     "text": "Still got both hands full. Keep walking.",
     "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
     "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "798a8fce66da4f2c415a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2039123918,
+    "speaker": "Uli Sorn",
+    "text": "I did go home. She\u2019d made up the top bunk. Neither of us could get up the ladder.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "a6c49848a0299b6579a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2797901896,
+    "speaker": "Uli Sorn",
+    "text": "She woke me up again last week. Sent a recording of a spoon on a pipe, collect.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "ce200548011cacb5b511.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3458205000,
+    "speaker": "Uli Sorn",
+    "text": "One of the apprentices rolled this out of the scraps. Look at that seam. I taught her that.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "02b09d445a25bbe16d82.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 45129028,
+    "speaker": "Uli Sorn",
+    "text": "This came off the end of the wedding stock. Too narrow for a ring, just wide enough for a tune.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "54cb3e03a20e5e994942.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1422605827,
+    "speaker": "Uli Sorn",
+    "text": "The doctor says I\u2019ll lose the high notes first. I\u2019d like to hear us both, once, while I still can.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "edbcc08df2850dd20df3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3988570253,
+    "speaker": "Uli Sorn",
+    "text": "Three pins for her, three for me. A tall one lets the pipe ring. A low one cuts it short.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "76cc5c73b7eadbefd2f6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1993104499,
+    "speaker": "Uli Sorn",
+    "text": "That first bit. I\u2019d have stayed in bed if she\u2019d said that.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "cf3f359cc2d8268ee4ba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3477026204,
+    "speaker": "Uli Sorn",
+    "text": "That\u2019s her all right. Give me another go at the answer.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "bcfc3daa33b03efd3bab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3170647466,
+    "speaker": "Uli Sorn",
+    "text": "There we are. Two kids in the dark. Would you take it to my sister?",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "db15291c2b6a12d37b69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3675597126,
+    "speaker": "Uli Sorn",
+    "text": "She rings me at closing time now. I put the receiver down on the bench and listen.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "7c8852ddf4b221328b7f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2089308893,
+    "speaker": "Uli Sorn",
+    "text": "She sent me a recording of the whole class. Somebody\u2019s added a third part. Listen to that.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "7b2c6eaa94138ac7e7f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2066509482,
+    "speaker": "Edda Sorn",
+    "text": "He\u2019s put a spring in it. You had to wind him up when we were little, too.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "ef9aabd20ffb5cf6c918.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4019891154,
+    "speaker": "Edda Sorn",
+    "text": "The night class would love this. Do you think he\u2019d mind if I let them have a turn?",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "26f6ed0d221dc5b45087.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 653716749,
+    "speaker": "Edda Sorn",
+    "text": "We\u2019ll keep it under here. When I shut up shop I\u2019ll give him a ring and play it down the line.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "dc000f34e44beddbe2d3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3690991412,
+    "speaker": "Edda Sorn",
+    "text": "I gave them one rule. You have to wait for the answer. Now they\u2019re teaching each other.",
+    "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
+    "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
   }
 }

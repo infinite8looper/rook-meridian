@@ -90,6 +90,16 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ // A pardoned pilot may never have met the siblings. Start at Hearth
+ // or resume a crossing receipt and earn the Cedar survey independently.
+ if(process.env.AMBER_RETURN==='cedar'){
+  const path=['New York','Colorado','Kepler'],i=path.indexOf(pilot.system);
+  assert.ok(i>=0);
+  for(const dest of path.slice(i+1))await go(dest,true);
+  if(!await read("p.port==='Ames Research Station'"))await go('Ames Research Station');
+  assert.deepEqual(await read('[p.yardSlip,p.credits,p.cargo]'),[pilot.yardSlip,pilot.credits,pilot.cargo]);
+  await checkpoint('cedar-survey');play.assertNoErrors();return;
+ }
  if(process.env.AMBER_COAT){
   const {borrowedCoat}=await import('./borrowed-coat.mjs');
   return borrowedCoat({play,click,read,checkpoint,go});
@@ -106,6 +116,14 @@ export default async function amberRoute(play){
   assert.equal(pilot.residentHistory?.['Padua Base']?.pad?.missionResult,'success');
   if(pilot.port!=='Padua Base')await go('Padua Base');
   return visitPadra(play);
+ }
+ if(process.env.AMBER_RETURN==='cylinder'){
+  const {nightCylinder}=await import('./night-cylinder.mjs');
+  if(await read("cylinderState()?.stage==='carry'")&&process.env.CYLINDER_FLY==='1'){
+   if(await read("p.system==='Kepler'"))await go('Galileo','hole');
+   if(!await read("p.port==='Padua Base'"))await go('Padua Base');
+  }
+  return nightCylinder({play,read,click,checkpoint});
  }
  if(process.env.AMBER_KNOCK){
   const {throughFloor}=await import('./through-the-floor.mjs');

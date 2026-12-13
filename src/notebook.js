@@ -271,6 +271,7 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
  if(e.id==='heron-slip'){
@@ -569,9 +570,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','winter-ring'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','winter-ring','night-cylinder'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
  if(e.id==='veil-badge'){Object.assign(counter,{heading:.23,tilt:.14,spin:false,zoom:1});return}
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
@@ -592,6 +594,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
  (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
  pumpArchive(e)+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
@@ -600,6 +603,21 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='night-cylinder'&&cylinderState()){
+  const call=knockState().call,seam=winterOrder().use==='school';
+  const {frame,drum,hammers}=Landmarks.nightCylinder(cylinderScore(),seam);
+  const motion={angle:0},key='cylinder-'+call+'-'+seam;
+  return {key,mesh:frame,mode:35,desk:true,fitOrbit:true,cylinder:motion,
+   extra:()=>{
+    const now=performance.now(),angle=cylinderAngle(motion,now);
+    r.mesh(key+'-drum',drum,[0,0,0],1,cylinderAxes(angle),35);
+    for(let i=0;i<6;i++){
+     const bank=i<3?0:1,side=bank?-1:1,offset=[(2.5-i)*.25,.547,.335*side];
+     const angle=cylinderHammer(motion,now,i)*side;
+     r.mesh('windup-hammer-'+bank,hammers[bank],offset,1,cylinderAxes(angle),35);
+    }
+   }};
+ }
  if(e.id==='winter-ring'){
   const seam=winterOrder()?.use==='school';
   return {key:'winter-ring-'+seam,mesh:Landmarks.winterRing(seam),mode:35,desk:true,fitOrbit:true};

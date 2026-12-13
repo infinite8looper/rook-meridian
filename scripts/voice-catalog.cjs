@@ -250,6 +250,11 @@ for(const [speaker,...dialogue] of winterCast)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='cedar-winter';
 }
+const cylinder=vm.runInNewContext(fs.readFileSync('src/night-cylinder.js','utf8')+'\ncylinderLines');
+for(const [id,speaker] of [['uli','Uli Sorn'],['edda','Edda Sorn']])for(const line of Object.values(cylinder[id])){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-cylinder';
+}
 const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','utf8')+`
  anchorRoom.people.map(person=>{
   const {id,name,intro,returning,rumors,cover,bribeLines,receipts}=person;
