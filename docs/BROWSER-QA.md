@@ -2,6 +2,8 @@
 
 ## Sable Anchor repair and departure review
 
+**Kestrel hull update, game 6deee77898b9.** [Current departure and Repairs](http://127.0.0.1:8942/review/#departure) · [Cockpit recording](http://127.0.0.1:8942/review/dec13-watch1485/launch.mp4) · [Try the berth](http://127.0.0.1:8942/ward-6dee/review-starts.html?start=launch). Watch1484 checked the rotating hull, deck shadow and service actions. Watch1485 recorded 703 fresh compositor frames over 38.85 seconds, with 481 and 487 camera samples. Watch1486 covered portrait with 481 and 487 samples. At first release there were 1,142 and 893 visible bearing pixels and 134 reticle pixels in each view. Compare the alignment of the two starboard fittings with the local panel using `tests/gun-shoe-seating.test.mjs`. The previous lower footprint reached across the saddle by 0.1178 m. Both corrected seats measure under 0.002 m from their panel in the nine-point check.
+
 On game 8a49935b3b46, [watch the 38.69 second take](http://127.0.0.1:8942/review/dec13-watch1461/launch.mp4) or [launch from the medium berth](http://127.0.0.1:8942/brass-8a49/review-starts.html?start=launch). The clip uses 1,003 fresh compositor frames with the HUD. Use F3 to dock again. Leave the view controls alone and launch a second time. The AFT tag marks the station behind the pilot.
 
 The browser scenario samples every animation frame from first movement of the launch clock through release. It checks the camera against the berth axis, eye distance, progress along the corridor, lateral displacement, fade cover and canopy opacity. The separate pixel readback checks visible markers. Watch1461 at 1600 × 900 observed 480 and 487 frames. Watch1460 at 390 × 844 observed 481 and 487. Watch1462 on Canvas at 1280 × 720 observed 455 and 486. All six passed. The first handoffs showed 1,148, 888 and 1,154 bearing pixels respectively and 134 sight pixels each. Watch1463 played the review video and used Skip launch after the labels appeared.
@@ -73,6 +75,12 @@ The Greyhaven, Wager, Riveter and Night Ferry stills require an optional camera.
 ```sh
 node scripts/generate-previews.mjs --only greyhaven-examiners,wager-formation,riveter-departure,night-ferry-flight-deck,night-ferry-cloak --output "$output"
 ```
+
+## The night launch
+
+At [Beckford](http://127.0.0.1:8942/review/#night-launch), choose **Three crews** and **Answer the infirmary**. Listen for the same officer who called abandon ship. Check the meter during a pause in her speech. Try assigning the cook to the drying room. Ask for the report again, then choose the quiet room. The cord should settle with both ends fixed. Reload and check that the lamp and first cord stay connected. Finish the calls and **Call the mate**. Return to Van Esch, inspect the stone and check the lab line that was interrupted.
+
+Use an unmodified `beckford.json` from `--hearth-escape boats` or `--hearth-escape lane`. Set `AMBER_PILOT` to that export and run `scripts/play/night-launch.mjs` with the compiled play driver. Use `WARD_TOUCH=1` for taps. On game 6deee77898b9, Watch1480 used a desktop viewport, Watch1481 used 390 × 844, Watch1482 reached the lab without patients, and Watch1483 used 844 × 390. The scenario waits for the actual voice keys, misroutes a call, replays the report, hangs up, resumes, reloads after the first connection and checks the saved transfer. Test a physical phone separately. The earlier Canvas run on game 2 of the local build series completed at just 8.9 fps alongside other flights. Review its performance in isolation.
 
 ## The brass hooks
 

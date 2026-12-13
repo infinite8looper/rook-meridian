@@ -1,5 +1,11 @@
 # Voice production
 
+## The night launch
+
+[Review the twelve takes](voice-review.html?scene=night-launch). Ada uses the Resolute bridge officer’s [synthetic reference](voice-auditions/supporting-cast/resolute-bridge.json). Rook uses the natural reference in `voice-auditions/rook-natural`. Listen for continuity with the bridge alarm, the cook’s sensitivity to cutlery and the pause before Ada mentions her age. Two lines about the cook used a second take with seed offset 11. Their replacement transcripts matched. A machine check does not establish acting quality.
+
+Export the catalog with `node scripts/voice-catalog.cjs`. Use `scripts/record-qwen.py --scene night-launch --limit 12` with separate output directories for each speaker. Use `--speaker 'Resolute bridge' --references docs/voice-auditions/supporting-cast` or `--speaker 'Elias Rook' --references docs/voice-auditions/rook-natural`. After installing reviewed takes with `scripts/install-voice-takes.py`, run `node scripts/sample-speech-motion.mjs`. The switchboard needle samples the recording envelope at the current playback time.
+
 ## The third eyelet
 
 [Listen to the eleven lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.

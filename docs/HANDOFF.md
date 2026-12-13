@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The night launch
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** Keep server 71276. See http://127.0.0.1:8942/review/#departure and http://127.0.0.1:8942/review/#night-launch. Game 6deee77898b9 in /private/tmp/rook-ward27-game3. See BROWSER-QA.md for current video, portrait and Repairs checks. Watch1487 checked all five lab starts. Watch1488 checked playback and skip. Sable stays in the cockpit from ignition to release. Review the staged grid, text, sight, wireframes and aft bearing by eye. Phone hardware and the reported wall polygon still need confirmation.
+
+**Development and Pages.** Dev 71266e23 corrected the Kestrel seats after CI 49122378132 failed. Dev 2ccf739e adds Ada's optional ward call and 12 recorded lines. On main 76feedd2 from /private/tmp/rook-eye25-release, 49 local release checks passed. Check GitHub run 49127293475 before another release and verify published script 50d555e45ee03694. Prior script 1c3ab203e3eca5d9. See CAMPAIGN-REBUILD.md and VOICE-PRODUCTION.md. Do not stage unrelated cargo, cast shapes or whitespace.
+
+**Live pilots.** Under dist/review/dec13-inkN/checkpoints, 41 and 42 from 39 and 40 took --hearth-escape boats and lane to beckford.json, three rescues vs none. Watch1472/lab.json has all three ward connections. Ink43 from that lab and 44 from 42 took --beckford-exam through lower-collar, then 45 and 46 took --beckford-flight to wayfarer. Ink48 completed --wayfarer-rescue without answering. Ink47 requested --answer-lamp but the damaged projector pushed the button out of view at ice-light. Reproduce via scripts/play/lantern-lamp.mjs, fix and fly through Lantern refit, sortie and Greyhaven to check both branches. Watch1489 in the lab measured about 9.5 fps on Canvas alone. Improve that without losing the live meter, actors or depth.
+
 ## December 13 · The brass hooks
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

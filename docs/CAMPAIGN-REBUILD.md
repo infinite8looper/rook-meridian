@@ -859,6 +859,14 @@ Widescreen 16:9 cinematic scene for a spaceflight game. Use the reference to pre
 </details>
 
 
+### The night launch
+
+At Beckford the same woman who ordered the lifeboats away can call Rook from the infirmary. Ada has found a tug behind the collection booms. The mate needs a place for each group of patients before she agrees to take them. The actual recovered boat numbers decide which jacks light up. Boat one has a cook who can’t bear the fan noise. Boat two needs a level transfer from the lock. The twins from boat three need somewhere warm. With no patients the laboratory conversation proceeds uninterrupted.
+
+The switchboard is available until the alarm. Put the phone down at any point to hear Van Esch again. The call resumes on the same patient with the earlier connections intact. A wrong room can be corrected without losing the previous handovers. **Call the mate** sends the request. A connected cord alone never proves anyone boarded. The pilot log distinguishes unfinished work, the requested transfer and a reply.
+
+At Lantern Anchor, decide whether to ask after the tug. If the hoist gallery burns, check for the reply at Tobin’s counter. The private route keeps the question off the harbour wire. Only a written message from the mate confirms the patients crossed. The details in it depend on which boats the pilot recovered. The answer says nothing about Van Esch’s fate.
+
 ### Beckford to Greyhaven
 
 | Original playthrough | Playable route in Rook Meridian |
