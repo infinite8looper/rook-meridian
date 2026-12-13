@@ -3,7 +3,31 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Sunward · Who came home
+
+- [x] Follow the lighter’s invitation from the pilot log, compare the ward and galley counts with Ista or Milo and inspect the dented cup. Preserve Kade’s appointment across the detour. Keep the relief fare, disclosure at the canteen, gate statement and employment separate on reload and refusal.
+- [ ] Compare the [two market visits](http://127.0.0.1:8942/review/#weigh-house) and [voice performances](voice-review.html?scene=willow-scales). Carry both accounts through the convoy, then check the punched ticket at Hearth on the paid path and the absence of a ticket on the private desk path. Check the cup on physical mobile hardware.
+
+## Verdant Reach and the journey home
+
+- [x] Reunite Rook with the carrier he stopped at Ashby. Keep the house, the recorded stop, both decisions and the family in the story through a playable test flight and strip. [The first turn](BROWSER-QA.md#the-first-turn)
+- [ ] Review [Nell and Merrit](voice-review.html?scene=fenn-flight) by ear. Fly the turn manually and on a physical phone. Try leaving it open, taking paid work elsewhere and coming back. Follow this pilot to Kade after the strip is filed.
+
+- [x] Make the two shift slips playable, including a phone call, the walk from the lift, two table choices and separate accounts on the next landing. Check the private and printed inquiry paths and preserve a paid offer beside the personal story.
+- [x] Hold local traffic during the attack, restore the original itinerary and keep Slate recognizable after pod recovery. Replay both problem checkpoints from a pilot who delivered the post.
+- [ ] Listen to [the six residents](voice-review.html?scene=verdant-counter). Review the kitchen phone and shift slips on a physical phone. Compare the guest accounts in the log at the next port.
+- [x] Follow the stamped reply through Ashby’s handover and revisit Haro. Compare the saved six ships against the pilot who returned with a plain reply.
+- [x] Mark the pursuers at Juniper, report Ward’s hull during radio calls, and restore both sides of the encounter when the player chooses Retry. See [the homeward escort](BROWSER-QA.md#the-homeward-escort).
+
 ## Sable Anchor review
+
+- [x] Remove the sharp vertical seam in Canvas fog. Reproduce it in the Sable aperture at 1280 × 720, isolate each layer in Repairs and Concourse, then confirm the same full crossing and second ignition with the fix. See [Sable aperture](http://127.0.0.1:8942/review/#port-light). A separate reported polygon remains unconfirmed.
+- [x] Follow Night Sort with optional personal mail. Fly both legs, keep actual ship bearings in the saved drawing, return with either card, and check the independent campaign route through the lanes. See [Who flew past today?](CAMPAIGN-REBUILD.md#night-sort).
+- [ ] Listen to [Night Sort](voice-review.html?scene=night-sort) for casting and mix. Review the sorting window, tap, keepable card and both handovers on a physical phone.
+
+- [x] Track a moving contact in both cockpit views. Check the label, bracket corners and wireframe against the live Night Sort circuit on desktop, portrait and Canvas. [Follow the mailboat](BROWSER-QA.md#follow-the-mailboat).
+- [x] Give the Broadback a glazed cab, eight separate freight cases, running lamps, piping and fixed equipment seats. Inspect both renderers from four directions and test mounting clearance.
+- [ ] Review the Broadback against the painted hauler before applying the detailing process to more hulls. Verify highlights, roughness, paint wear and motion at close range. Test the latest Canvas changes on a phone and at crowded ports.
 
 - [x] Check whether the reported polygon could be the ship shadow. It stayed on the deck in the desktop and portrait Kestrel checks on both tabs. Keep the pixel check in `scripts/play/sable-repairs.mjs`.
 - [ ] Recheck the separate wall report if it recurs. Record ship, renderer, viewport and tab, then isolate the window, sky and docked hull on the same frame. The buried rock in the departure tunnel was a separate confirmed defect.

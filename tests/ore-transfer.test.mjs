@@ -20,6 +20,23 @@ function pilot(system){
  };`);
  return run;
 }
+test('Kestrel tank cradles and segmented collar clear the medium freight lock at full extension',()=>{
+ const run=pilot('Edinburgh');
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');
+ const hull=shipMesh(ship().model),socket=freightSocket(ship()),nose=Landmarks.freightCoupler(socket.length);
+ const points=Array.from({length:nose.p.length/3},(_,i)=>nose.p.slice(3*i,3*i+3));
+ const outer=contactTree(nose).hi[2];
+ p.rep[rig().faction]=0;flight.pos=berthFrame(rig()).exit;focusId=rig().id;keyFlight('F3',{});
+ approachFrame(flight.sequence.berthRoute.duration);
+ const probe=seat(flight,flight.direction,ship());`);
+ // Each tank has 22 weathered jacket panels and two protected livery strips.
+ assert.ok(run(`ship().mooring==='medium'&&hull.wearPanelCount>=6*22&&hull.runningLights.length===2&&
+   Math.abs(socket.reach-6.655)<1e-5&&Math.abs(outer-socket.length-.04)<1e-5&&
+   nose.n.every(Number.isFinite)&&points.every(([x,y,z])=>Math.hypot(x,y)<=1.22001&&z>=-.18001)`));
+ assert.ok(run(`dist(probe,fixture('ore transfer head medium').pos)<1e-5&&pose('large').lift===0`));
+ run('approachFrame(freightLatchTime/2)');
+ assert.ok(run('Math.abs(pose("medium").lock-.5)<1e-5&&dist(probe,seat(flight,flight.direction,ship()))<1e-5'));
+});
 test('the upper feed is continuous and physical from the pumping cassette to the head during a saved approach',()=>{
  const run=pilot('Edinburgh');
  run(`fit('large');p.rep[rig().faction]=0;flight.pos=berthFrame(rig()).exit;focusId=rig().id;keyFlight('F3',{});

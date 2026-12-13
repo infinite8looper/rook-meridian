@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2869578247,
+  "record": {
+    "key": "Iven Kett\nThe office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread.",
+    "line": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread.",
+    "speaker": "Iven Kett",
+    "text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 2869578247
+  }
+}

@@ -49,6 +49,22 @@ Use the footage studies below to judge how long a question stays open, where the
 
 Before planning the later expansion, mark which relationships end with a promise outstanding, which information is public and which is private. For example, a future freight clerk may know that six accounts reopened only on the filed route. Neither the public report nor a sealed family copy gives that clerk permission to name Iona. A new pilot without this history needs another way to learn about the yard.
 
+## A working station after the rescue
+
+The call from Verdant Reach gives the pilot six people to get out of a sealed room. The station also needs a life once those people go home. In [Two places](../src/verdant-counter.js), Kit knows which shifts have stopped meeting for supper. Eben operates the lift. Talla works the shuttle. Rook can get their breaks to overlap, then decide how much privacy to give them. Kit’s clock ties the scene to Nell’s inquiry for a returning pilot.
+
+The choice works if a first visitor can reason it out using only the two slips. A wrong guess should explain which worker it would exclude. The quiet room and the band each leave a memory with all three speakers. Listen for the difference between what Kit noticed and what the guests tell Rook when she is out of earshot. Check the log after speaking to just one guest. It should preserve only the account Rook heard. The phone can reach the other shift without granting a second seat or an extra job.
+
+At the next port, keep the ordinary traffic and the personal story connected. The stamp on Bess’s card records real ships in orbit. Rook still has the drawing after handing Ashby over. The next visit to Haro has a line about the little truck his grandson now puts in every picture. Let the pilot find that exchange by talking to him again.
+
+### Replaying the trip with the postcard
+
+Start at the sorting window with a completed archive delivery. Carry the reply home, ask Bess about the drawing and use that pilot for Ashby’s investigation. In the first complete run the station lost track of its own freight crews. Three ships flew into the fight and turned on Rook, costing a life during the damage report. After pod recovery three Slate pilots made the same mistake. Recheck those beats independently on the same saved pilot.
+
+* At Verdant Reach, wait until the call about the freighter beacon. Count all six attackers, including those brought down by Ward. The traffic controller holds local departures until the crew gives clearance. Direct attacks on local ships still have consequences.
+* In Brasswater, save after collecting the pod. On Continue, a shot meant for an outrider that clips Slate still damages the ship. The escort should recognize the crossfire. Preserve separate outcomes for an aimed attack on Slate.
+* At Juniper, the marked ship is one of the two pursuing Ward. Show his remaining hull and let the pilot choose whether to follow that mark. Losing Ward should cost the junction fight. Replaying the junction restores the original supplies and attackers, with Ashby aboard. Check a reload from the loss screen.
+
 ## Breakfast for six · a detour to Solstice
 
 The last delivery on a retired porter’s cart gives Rook a reason to read a wreck in the ice cloud even if someone has already emptied its hold. The night clerk wants to settle a disagreement with her father. No one pays a bounty. A paying contract can run alongside the errand. The hotel’s copy of the bill gives a bearing only. Find the lighter, then use the sensor control within 700 m to recover the guest’s copy. Open **Controls › Nav › Cart slip** on the flight home. The captain wrote an instruction on the back that changes what Rook can ask Ilan. If Rook never turns the slip over, Ilan reads it himself. The return visit to Silver Anchor remembers who mailed it. Rook’s account stays with the wreck model in the notebook.
@@ -269,6 +285,12 @@ Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --from dis
 
 ### Night Sort
 
+**Who flew past today?** After filing the archive and seeing Night Sort land, visit the Hearth bar. Speak to Bess at the sorting window. Ask why her brother draws ships. Take the drawing to Haro Lask behind the Foundry bar. The letter sits in Rook’s log and leaves room for a paid contract. If the mailboat was lost, the crew office gets a separate scene and there is no errand.
+
+At Foundry ask Haro about the roof and take his reply. The boy can have the bar as his grandfather drew it. Or after launch use **Controls → Nav → Select Foundry** and scan with **O** within 700 m of the surface. The relay prints the silhouettes, headings, names and bearings of up to six passing ships. A second scan cannot replace them. Select Hearth in Nav and return to Bess. Ask what the boy will draw next. Check the drawing in the log and ask Haro about it on another visit.
+
+To fly either leg without a contract, plot the destination at the bar. Launch and open **Controls → Nav → Best path + dock** during an independent earning period. **F3** takes the direct route. Choosing a job can replace the plotted course without losing the drawing. Neither ending pays credits or consumes a story invitation.
+
 Give independent work a face the pilot can find again. The first weather archive commissioned at Hearth has a customer in orbit. The weather closes a landing slot. Rook can change when that slot opens. The decision pays the same either way.
 
 1. At Hearth, sell the cargo recovered on patrol. Take the **Survey chain** offer that mentions a weather archive. In flight, open **Controls → Nav → Field receiver**. Select Night Sort, hail Ira before taking the readings and read his story about the boy at the sorting window. Reselect the objective to resume the sweep.
@@ -328,6 +350,14 @@ The second command assumes the recovered cargo from this patrol and sells it at 
 
 The third command returns to Hearth and goes through the arrivals bar. The desktop flight took 161 seconds to reach the apron via the local chart and express lanes. Lonner’s nine lines with Rook ran about 70 seconds, including his memory of the family on the stairs. The pilot reached the new directions at 272 seconds. The reference return took 313 seconds through a police inspection, with another 43 seconds for the warning. Check the shorter ride for missed pressure or local traffic before changing travel speeds. The fourth command leaves Hearth immediately, takes the marked lanes and observes the civilian encounter without intervening. For a rescue attempt branch from the same prelaunch save.
 
+### The first turn
+
+There is a cost to stopping Merrit even if Rook followed the law and got the right pilot into custody. Go back to the Verdant Reach bar **after filing the recorder**. Nell has the corrected time in the ledger. Ask who drew the house. Open the release record and check it against your detention of the licensed carrier. Older testimony has no invented coordinates, images or hull readings. Speak to Merrit in the doorway. He remembers Rook’s voice and has a specific request about how to address him.
+
+You can leave the invitation open and take other work. Launch with him and listen for the bag buckle. Scan his drive before the first turn, stay close for a cumulative 24 seconds and scan it again when warm. Fly manually or take the moving formation slot. Going wide suspends the trace. Let him radio back, then dock and compare the ledger with the one you saw on arrival. The seal is a family drawing. The green marks are your separation from his ship each second. Listen to Nell and compare what her father took away after a public correction with what he kept after a private appeal.
+
+Use the **berth-paid** save made by the second command above. The last save after that command is already airborne. [Flight review](BROWSER-QA.md#the-first-turn) covers both choices. The Kade invitation can arrive during this detour. It should still be possible to go to Hearth, see the apron warning and ask about Kade afterward.
+
 ### Milo’s clearance and the weigh house
 
 The [crossing and canteen comparison](#copper-reach-to-the-willard-distress-call) raises two questions for Rook. Will he risk being identified as a survivor to help a stranger? What can he tell Kade without giving away everyone on the boat? Keep the consequences separate from signing the paid escort.
@@ -336,7 +366,11 @@ On the civilian channel choose **Fly alongside Milo**. Stay within 230 m for six
 
 At Copper Reach, tell Kade what happened. Decide whether to sign the account on her receiver, then decide separately whether to take the escort. Decline and return. Kade keeps the roster and the earlier decision. The television report identifying Lonner follows acceptance. Check the name and serial against the crossing. In a normal-speed trip from the end of Milo’s call, touchdown took 88 seconds. The offer was signed at 150 seconds, the bulletin started at 165 and the escort was ready at 198. The 203 seconds in the comparison from 1:23:20 include visiting dealers and a map briefing. The measured Rook trip includes travel before landing and omits the shops and briefing. The time between landing and leaving the table still needs separate comparison.
 
-Milo’s invitation stays in the pilot log. At Willow Reach visit the bar and ask about the weigh house. Milo has the galley ticket if he survived. Otherwise the clerk has a packet he left before departure. Compare the number of cups, the exchange and the ward admissions. A wrong answer changes the clue. Save with the ticket open and try again. Leave the tally with the clerk or send just the corrected count to fund a seat. In the latter case find the punched ticket at the Hearth arrivals bar. Neither option replaces the active job.
+**A cup for the crossing.** After the lighter, open Ship → Pilot log → Sunward · The night lighter. Find the weigh house, plot the detour and dock at Willow Reach. Kade’s appointment remains live. Enter the bar. If Milo made it, take the string. If he didn’t, Ista Dorn has a packet he left for Rook. Ask about her brother and his clearance. Compare what she knows when the permit was filed, carried privately or never recorded. Rotate the cup in Rook’s notebook to see why one man received two tickets.
+
+The ward counted five admissions. The galley tore off seven strips but one cup was exchanged. Six people rode the launch. Try both wrong answers, save and return. Leave the tally under the pan or send the number to fund a seat. In the latter case find the punched ticket at the Hearth arrivals bar. Launch, return to the Copper Reach rendezvous and speak to Kade. Give her just the count or keep the bench private. Decide separately about signing the gate account and flying the convoy. Come back after declining. The roster should still be waiting and nobody should ask for the names on the bench.
+
+For the detour, run `scripts/play/willow-scales.mjs` with the browser play driver and set `AMBER_PILOT` to the export after Milo’s call. For touch emulation add `WILLOW_TOUCH=1` and `--width 390 --height 844`. Resume the resulting `canteen.json` with the campaign driver. Test `--bench-record count --gate-statement withhold --copper-table decline` and then `--copper-table accept` on the saved roster. Compare `--bench-record private --gate-statement sign --copper-table accept` on the other pilot. The family’s story, who receives the count and the pilot’s employment must remain distinct.
 
 **Replay.** Use Node 22, an isolated browser profile and a new output path for each flight. The starting file below comes from the Hearth return above. Add the same `--build` directory to each command to test a packaged site. The pilot files are local and never published.
 

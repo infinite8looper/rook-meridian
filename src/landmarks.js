@@ -461,10 +461,47 @@
   }
   function freightCoupler(length){
     const m=mesh();
-    tube(m,[0,0,-.18],[0,0,.3],1.22,.95,steel,16);
-    tube(m,[0,0,.25],[0,0,length-.15],.75,.75,charcoal,18);
-    tube(m,[0,0,length-.45],[0,0,length],1.16,1.09,titanium,20);
-    tube(m,[0,0,length],[0,0,length+.04],.73,.73,dark,16);
+    // Keep the same nose datum and swept radius used at the freight lock.
+    // The bellows lie inside the guides. The copper shoes mate with the
+    // eight segments of the station face.
+    const graphite='#151b22',brass='#ba8450',rim='#828d93';
+    const point=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];
+    // One revolved profile with no hidden end caps between adjacent rings.
+    const stations=[[-.18,1.15],[.025,1.22,steel],[.105,1.22,rim],[.105,1.16,steel],
+      [.31,.94,charcoal],[.31,.72,steel]];
+    const pitch=(length-.78)/9;
+    for(let i=0;i<9;i++){
+      const z=.32+i*pitch;
+      stations.push([z,.72,graphite],[z+.09*pitch,.77,steel],[z+.55*pitch,.745,steel],[z+.64*pitch,.72,graphite]);
+    }
+    stations.push([length-.46,.72,graphite],[length-.46,.93,rim],[length-.35,1.16,steel],
+      [length-.28,1.16,titanium],[length-.28,1.08,steel],[length-.075,1.08,graphite],
+      [length-.075,1.105,steel],[length,1.065,rim],[length,.78,titanium],[length+.04,.75,graphite]);
+    const rims=stations.map(([z,r])=>Array.from({length:24},(_,i)=>point(r,TAU*i/24,z)));
+    for(let i=1;i<rims.length;i++){
+      const a=rims[i-1],b=rims[i];
+      for(let j=0;j<a.length;j++){
+        const k=(j+1)%a.length;
+        quad(m,a[j],a[k],b[k],b[j],stations[i][2]);
+      }
+    }
+    const center=[0,0,length/2];
+    cap(m,rims[0],charcoal,0,center);cap(m,rims.at(-1),graphite,0,center);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8,b=a-.255,c=a+.255;
+      const rod=(from,to,r,color)=>tube(m,point(.888,a,from),point(.888,a,to),r,r,color,10);
+      rod(.18,length-.37,.058,titanium);
+      rod(.21,.35+pitch*3,.088,steel);
+      rod(.35+pitch*3,.41+pitch*3,.095,brass);
+      rod(length-.59,length-.4,.087,charcoal);
+      const shoe=(z,r)=>[point(r,b,z),point(r,c,z),point(1.04,c,z),point(1.04,b,z)];
+      const back=shoe(length-.28,1.15),face=shoe(length-.074,1.19);
+      join(m,back,face,i%2?brass:steel);
+      const inside=point(1.1,a,length-.18);
+      cap(m,face,titanium,0,inside);cap(m,back,charcoal,0,inside);
+      for(const d of [-.17,.17])tube(m,point(.923,a+d,length),point(.923,a+d,length+.028),.046,.04,graphite,6);
+      tube(m,point(1.07,a,.09),point(1.07,a,.165),.066,.061,brass,6);
+    }
     return m;
   }
   // A pilot on a medium socket stops just over three metres from the
@@ -4375,6 +4412,80 @@
     if(!seam)for(const side of [-1,1])for(let i=0;i<24;i++){
       const stamp=t=>point(.63+.06*Math.sin(t),.853,.064*(side+Math.cos(t)));
       tube(m,stamp(i*TAU/24),stamp((i+1)*TAU/24),.009,.009,'#462913',6);
+    }
+    return m;
+  }
+  // Spun enamelware. The impact bends both walls and the rolled lip together.
+  function havenCup(){
+    const m=mesh(),rand=grow(11402);
+    const blue='#264e62',rim='#b8ab91',cream='#e9dbbc',rust='#8b4227',ochre='#d68e36';
+    const profile=[
+      [.009,-.91,steel],[.68,-.91,steel],[.716,-.925,dark],[.73,-.95,rim],[.771,-.95,steel],[.8,-.93,rim],
+      [.81,-.875,blue],[.806,-.85,cream],[.81,-.8,blue],[.813,-.77,cream],[.827,-.55,cream],
+      [.85,-.2,cream],[.87,.1,cream],[.89,.4,cream],[.895,.48,blue],[.9,.55,ochre],[.903,.59,blue],
+      [.91,.68,cream],[.918,.76,cream],[.921,.826,steel],[.953,.83,rim],[.962,.853,titanium],
+      [.956,.888,rim],[.94,.902,cream],[.901,.902,steel],[.878,.884,rim],[.874,.85,cream],
+      [.87,.76,cream],[.866,.68,cream],[.85,.45,cream],[.833,.2,cream],[.819,-.1,cream],
+      [.798,-.43,cream],[.78,-.72,cream],[.769,-.799,cream],[.738,-.85,cream],[.64,-.86,cream],[.009,-.86,cream]
+    ];
+    const surface=(r,y,a)=>{
+      const depth=Math.pow(Math.max(0,(y+.15)/1.05),2),crease=1-Math.cos(a+.58);
+      const hit=depth*Math.exp(-crease*25);
+      r+=.031*depth*Math.exp(-crease*6)-.247*hit;
+      return [-Math.sin(a)*r,y-.111*hit,Math.cos(a)*r];
+    };
+    const n=96,rings=profile.map(([r,y])=>Array.from({length:n},(_,i)=>surface(r,y,TAU*i/n)));
+    // Smooth the curved walls without smoothing across the folded edges.
+    for(let j=0;j<rings.length-1;j++){
+      const [,y,paint]=profile[j];
+      const normals=rings[j].map((p,i)=>unit(cross(sub(rings[j+1][i],p),
+        sub(rings[j][(i+1)%n],rings[j][(i+n-1)%n]))));
+      for(let i=0;i<n;i++){
+        const k=(i+1)%n,face=shade(paint,(j>=26?.7+.26*y:1)*(.97+.04*rand()));
+        for(const [l,q] of [[j,i],[j+1,i],[j+1,k],[j,i],[j+1,k],[j,k]]){
+          m.p.push(...rings[l][q]);m.n.push(...normals[q]);m.c.push(...face);m.e.push(0);
+        }
+      }
+    }
+    cap(m,rings[0],steel,0,[0,0,0]);cap(m,rings.at(-1),cream,0,[0,-1,0]);
+    // The inventory stamp and the return mark are printed on opposite sides.
+    const print=(a,y,w,h,col,offset=.005)=>{
+      const at=(x,t)=>surface(.8633+t/15+offset,t,x);
+      quad(m,at(a,y),at(a,y+h),at(a+w,y+h),at(a+w,y),col,.06);
+    };
+    const stamp=(side,rows,top,k,col)=>{
+      for(let row=0;row<rows.length;row++){
+        const pixels=rows[row];
+        for(let x=0;x<pixels.length;x++)if(pixels[x]==='#')
+          print(side+(x-pixels.length/2)*k,top-row*k,k,k,shade(col,.9+.1*rand()),.011);
+      }
+    };
+    stamp(0,['#   # #####','#   #     #','#   #    # ','#####   #  ','#   #   #  ','#   #  #   ','#   #  #   '],.245,.065,blue);
+    for(let i=-8;i<=8;i++)print(i*.058,-.32,.032,.057,blue);
+    stamp(Math.PI,['#   #  ###  ### ###  ','#   # #   #  #  #  # ','#   # #   #  #  #   #','#   # #   #  #  #   #',' # #  #   #  #  #   #',' # #  #   #  #  #  # ','  #    ###  ### ###  '],.125,.044,rust);
+    for(const y of [-.24,.215])for(let i=-10;i<=10;i++)print(Math.PI+i*.05,y,.05,.026,rust);
+    for(let i=0;i<230;i++){
+      const a=rand()*TAU,y=-.72+rand()*1.44;
+      print(a,y,.004+rand()*.032,.003+rand()*.013,rand()<.2?rust:rand()<.5?'#b4a18c':'#f2ebdc',.014);
+    }
+    for(let i=0;i<42;i++){
+      const a=-.58+(rand()-.5)*.48;
+      print(a,.674+rand()*.11,rand()*.045,.01+rand()*.05,rand()<.3?rust:steel,.013);
+    }
+    // A pressed strap with rolled edges, secured by two pairs of rivets.
+    const rail=(t,z,offset=0)=>[-.794-.56*Math.sin(t)-offset*Math.sin(t)-.032*Math.cos(t),
+      -.063+(.536+offset)*Math.cos(t),z];
+    for(let i=0;i<40;i++){
+      const a=Math.PI*i/40,b=Math.PI*(i+1)/40;
+      for(const d of [-.023,.023]){
+        quad(m,rail(a,-.119,d),rail(a,.119,d),rail(b,.119,d),rail(b,-.119,d),d>0?blue:steel,0,rail((a+b)/2,0));
+        tube(m,rail(a,d*5),rail(b,d*5),.026,.026,rim,8);
+      }
+    }
+    for(const sign of [-1,1]){
+      const x=-.87-.033*sign,y=-.063+.536*sign;
+      box(m,[x,y,0],[.09,.22,.32],blue);
+      for(const z of [-.082,.082])tube(m,[x-.044,y+.056*sign,z],[x-.062,y+.056*sign,z],.033,.022,rim,12);
     }
     return m;
   }
@@ -9529,6 +9640,7 @@
     payTokens:()=>cache.payTokens??=payTokens(),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
+    havenCup:()=>cache.havenCup??=havenCup(),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),

@@ -94,6 +94,11 @@ const rescueFlight=vm.runInNewContext(fs.readFileSync('src/pale-reach-defense.js
 for(const [speaker,line] of rescueFlight)add(line,speaker);
 const returningFlight=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\n[...Object.values(returnCalls),...Object.values(captainLines)]');
 for(const [speaker,line] of returningFlight)add(line,speaker);
+const eyelets=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\nObject.values(eyeletLines)');
+for(const [speaker,line] of eyelets){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='third-eyelet';
+}
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
 for(const [speaker,line] of barrera){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sable-passage'}
 const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');
@@ -267,6 +272,33 @@ const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','u
 for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
+}
+const willowTakes=vm.runInNewContext(fs.readFileSync('src/willow-weigh-house.js','utf8')+'\nObject.values(willowVoices)');
+for(const [speaker,line] of willowTakes){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='willow-scales';
+}
+const fennTakes=vm.runInNewContext(fs.readFileSync('src/fenn-flight.js','utf8')+'\nfennVoices');
+for(const [speaker,dialogue] of Object.entries(fennTakes))for(const line of Object.values(dialogue)){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='fenn-flight';
+}
+const supper=vm.runInNewContext(fs.readFileSync('src/verdant-counter.js','utf8')+`
+ verdantRoom.people.map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>verdantRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{})),
+  ...Object.values(supperLines[person.id]||{})])`);
+for(const [speaker,...dialogue] of supper)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
+}
+const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
+for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
+ for(const [id,line] of Object.entries(linesById)){
+  const speaker=id==='slot'?'Lane control':cast;
+  add(line,speaker);
+  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-sort';
+ }
 }
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

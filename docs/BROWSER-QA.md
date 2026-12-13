@@ -2,7 +2,19 @@
 
 ## Sable Anchor repair and departure review
 
-For the latest center controls on the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 3245decfa672](http://127.0.0.1:8942/deck-3245/review-starts.html?start=launch). The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
+On the review Mac, [watch the continuous launch and compare eight frames](http://127.0.0.1:8942/review/#departure) or [take the pilot seat](http://127.0.0.1:8942/cradle-8cf6/review-starts.html?start=launch). Select the highlighted pilot and press Launch. The belt of rock should be beyond the open end of the berth. Watch the rim move out of view as the ship accelerates. The AFT marker points back toward Sable. Hold V to confirm its location, then release V and press F3. Check the left screen reads **Skip launch** on the outbound run and **Skip docking** on the inbound run.
+
+Watch1421 and Watch1422 ran the Kestrel twice with `RELAUNCH=1` on game 8cf6e225e4d1. [The silent take](http://127.0.0.1:8942/review/dec13-watch1421/launch.mp4) runs 38.32 seconds from 982 composited frames. Use `scripts/play/record-launch.mjs` at 1600 × 900 and `scripts/play/sable-launch.mjs` at 390 × 844. Release showed 1,122 and 892 visible bearing pixels respectively and 134 sight pixels each. Both runs held a forward camera with no transition cover, docked at the clamp and lit a fresh grid on departure. Check that the sight and bearing appear after the major and minor grid and before the wireframes. The port dose should match the center reading at the screen boundary. Watch1426 followed the local link and used Skip launch while labels were resolving. Check depth and motion by eye.
+
+[Compare the Kestrel before and after](http://127.0.0.1:8942/review/#cradle). Watch1412 shows the earlier model and framing. Watch1423 WebGL and Watch1424 Canvas show the medium Kestrel on the pad, in Repairs and after service. The left and right banks each have three insulated tanks. Check numbered bays, pipes, saddle mounts, bridge glazing, tail lights and concentric seals. The label should track a fitting as the ship spins. Rotate, zoom and pay for work. The camera should stay in place. Try this on a physical phone as well. The renderer supersamples small low-density WebGL panels on the highest quality setting.
+
+Open [Repairs](http://127.0.0.1:8942/cradle-8cf6/review-starts.html?start=repairs) to inspect the Kestrel. To diagnose a line across the opening, run the following against a damaged Kestrel saved at Sable. The driver hides one layer at a time in both rooms and measures the largest mean brightness step between adjacent columns in the unobstructed sky. Use 1280 × 720 for the regression threshold. Watch1348 failed on column 568. Watch1354 passed on the same pilot.
+
+```sh
+AMBER_PILOT=dist/review/dec12-watch463/sable.json APRON_LAYERS=1 SHADOW_PAIR=1 node scripts/play-driver.mjs --scenario scripts/play/sable-repairs.mjs --canvas --width 1280 --height 720 --output dist/review/check-aperture
+```
+
+On the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 81be15d08cb8](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=launch). Choose Launch into the Veil, then Launch. Keep facing forward through the collar. The AFT label indicates the selected station is behind you. After the controls unlock, press F3 to return and launch again. Both power cycles should show major grid, fine grid, captions with sight, then wireframes. The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
 
 After release, read the full radiation rate on the center instrument while the Courier Veil message is still up. Then open Controls, close the helm, and tap the cargo numbers. The three instrument controls must stay aligned to their artwork. In a short touch viewport the Controls key has its own column. Rotate from portrait into landscape and back, checking the radar on the edge nearest the button. Repeat with a real phone. The Chrome checks use emulated touch.
 
@@ -45,6 +57,82 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## Willow Reach and Copper Reach
+
+[Play either visit](http://127.0.0.1:8942/review/#weigh-house) on this Mac. Watch1427 opened the two market saves, the cup, Kade’s meeting and the in-flight detour on 8cf6e225e4d1. For the whole sequence see [Milo’s clearance](CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house). Watch1402 and Watch1403 flew the detours on c68c93bf08b5, including buttons, chart, docking, notebook rotation, both incorrect counts, fare and the meeting. Times were 182 and 186 seconds. Check the cup’s dent and return stamp from both sides on WebGL and the Canvas fallback. In the portrait run check the unfolded tickets fit side by side. Confirm the second course leads to Copper Reach. The market must not remain selected on the map after docking.
+
+## The first turn
+
+[Choose one of four pilots](http://127.0.0.1:8942/review/#first-turn). Select the highlighted start. For the complete conversation begin with Nell’s ledger, then ask about her father and the houses. The direct [flight invitation](http://127.0.0.1:8942/turn-95ff/review-starts.html?start=fenn-flight) lets you skip to the circuit.
+
+Use **Launch with Merrit** at the bar. The general Launch button leaves the offer open. Use **O** on Merrit, **F4** to match him, **O** when warm and **F3** after his final call. On touch use Scan, Formation, Scan and Dock under Controls → Nav. Try taking manual control, falling back past 310 m, and coming back into range. Each second in company adds one mark. Check the money changes once on landing and that the ledger survives a reload. Compare the newspaper and private appeal replies.
+
+```sh
+AMBER_PILOT=dist/review/settle-berth/checkpoints/berth-paid.json node scripts/play-driver.mjs --scenario scripts/play/fenn-flight.mjs --output dist/review/first-turn
+AMBER_PILOT=dist/review/private-berth/checkpoints/berth-paid.json FENN_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/fenn-flight.mjs --width 390 --height 844 --output dist/review/first-turn-touch
+```
+
+Use a separate build as described in the handoff. [How to obtain the pilots](CAMPAIGN-REBUILD.md#one-berth-two-tugs). Watch1389 and Watch1390 took about 67 s each on game 95ff2e36d733, advancing the conversation as soon as the voice clock moved. At ten seconds in company Merrit was 91 m ahead on both runs. The angle between the nose and his marker was about 11°. The earlier portrait capture had put him aft. Both returned to the bar with 27,438 cr, up 420. Watch1392 checked the four gallery links. To check Kade’s invitation, use --berth-inquiry again on each home.json pilot. Both branches reached it in 34 s with 27,438 cr, the original decision and 24 marks on file. Touch emulation and playback clocks leave the physical phone and voice performances for personal review.
+
+## Who flew past today?
+
+The [postcard review](http://127.0.0.1:8942/review/#letter) has five independent starts. The flight driver uses the pilot saved after filing a successful weather archive. Supply your own path to that receipt. Run with `PLAIN_CARD=1` for the other ending. Omit `POST_LANES` for direct F3 flight.
+
+```sh
+AMBER_PILOT=dist/review/dec12-weather5/checkpoints/last.json POST_LANES=1 node scripts/play-driver.mjs --scenario scripts/play/postcard.mjs --max-seconds 900 --output dist/review/check-postcard
+```
+
+Check Haro’s response to the drawing, Bess’s answer, the actual audio clock and the credit balance. Reload the reply from Foundry, launch, select Foundry in Nav and scan within 700 m. A scan farther out should leave the paper blank. Select Hearth in Nav and take the lanes home. Reopen the pilot log after delivery and compare the ink with the first scan. Opening the Nav panel and then changing the target must invalidate the earlier dock button.
+
+For a touch replay set `POST_TOUCH=1 POST_LANES=1`, use the reply saved at Foundry as the pilot and pass `--width 390 --height 844`. Watch1366 took 136 seconds to stamp and return via the lanes. The driver taps Nav and Scan. Check that accepting work hides the postal controls and the unfinished leg becomes selectable again afterward.
+
+## Two places
+
+The [local counter review](http://127.0.0.1:8942/review/#two-places) offers the first conversation, both slips and two independent return visits. Start with a docked pilot at Verdant Reach after the tug inquiry, with no active assignment or supper booking. Use separate output directories for each run.
+
+```sh
+AMBER_PILOT=dist/review/dec12-nell9/checkpoints/berth-paid.json node scripts/play-driver.mjs --scenario scripts/play/verdant-counter.mjs --output dist/review/check-quiet
+AMBER_PILOT=dist/review/dec12-nell6/checkpoints/berth-paid.json SUPPER_TABLE=music SUPPER_TOUCH=1 node scripts/play-driver.mjs --scenario scripts/play/verdant-counter.mjs --width 390 --height 844 --output dist/review/check-band
+```
+
+Try both wrong times before booking. Make sure the whole slip and three choices fit after Back to Kit. Check the kitchen phone offers no paid work. Change tabs and reload to check that supper has yet to happen. Launch and dock again. Listen to all three accounts and compare the log. Watch1367 and Watch1368 made those flights, then Watch1370 checked the four linked pilots and the actual recorded voice clock. Kit can greet Rook and mention Nell’s clock before discussing the table. Allow time for the whole queue.
+
+## The homeward escort
+
+The [private Juniper review](http://127.0.0.1:8942/review/#ward) includes five starts on game f39cbbec440f. In [Cover Ward](http://127.0.0.1:8942/ward-f39c/review-starts.html?start=ward-junction) press N to select his pursuer if you have another target. The first shot marks Retrieval Two, then Four. The two remaining contacts are after the prisoner. Check that a second attempt comes back to the same fight. Watch1378 checked all five links and both recordings of Haro’s answer.
+
+Run the campaign driver on the stamped delivery (`complete.json` from the postcard run) with `--chapters 2 --ashby-question windows --checkpoint-every-step`. Keep the pilot’s own equipment. The local run took 25 minutes and 45 seconds including the complete handover. Use a separate output for each replay.
+
+* Start again at `chapter-02-defend.json` and pass `--until-reach-clear` to fly through the damage report. Check the ledger for friendly fire and the update to the next assignment. The earlier run lost Rook during this report.
+* Start at `chapter-02-step-05.json` to check Slate’s reaction to crossfire with the pod aboard. At step 6 follow Ward to the junction. The HUD should give his hull percentage and the name of his pursuer even while the console carries a warning. Watch the amber reading turn red at 35%. Let the pilot choose a different target and check that the marker remains on Ward’s pursuer.
+* Start `scripts/play/postcard.mjs` with `POST_LANES=1` on the pilot docked after the handover. The driver plots an ordinary departure from the local map. Watch1375 took 128 seconds to reach Haro from the battleship. Watch1376 flew from Hearth with a plain card in the same time. Both played Haro’s reply without changing credits or the ships on the drawing.
+
+For the failure path, let the test fly with Ward from the Meridian side of the gate, join the lane and withhold cover at the exit. It exports an unmodified pilot at first contact as `junction.json`. Supply that file as the next input to go directly to the fight.
+
+```sh
+AMBER_PILOT=dist/review/dec12-ink1/checkpoints/chapter-02-step-06.json node scripts/play-driver.mjs --scenario scripts/play/juniper-escort.mjs --width 390 --height 844 --max-seconds 315 --output dist/review/check-junction
+```
+
+## Follow the mailboat
+
+[Watch the bank](http://127.0.0.1:8942/review/#mailboat) or [join Night Sort](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=mailboat). Choose Night Sort, press P to hail Ira Noll and F4 to join formation. The pilot starts 230 m from a working tender on the Hearth circuit. For a second angle, [look astern](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=astern) and hold V as soon as flight opens. The green corners should frame the ship through the pass. Releasing V should keep the selection.
+
+To repeat, use a Waylark pilot returning from the Hearth pressure survey with the dispatch still pending. The scenarios move the observer and select the actual mailboat. Leave its route, lighting, speed and passenger dialogue alone. Run the driver from a clean compiled game with the current driver copied into its scripts directory. Use a fresh output directory for every take.
+
+```sh
+export AMBER_PILOT=/path/to/chapter-02-step-02.json
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-hull.mjs --output /tmp/rook-hull
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-aft.mjs --output /tmp/rook-astern
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-lock.mjs --canvas --output /tmp/rook-fallback
+TRACK_MAILBOAT=1 node "$build/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output /tmp/rook-moving
+```
+
+Repeat with `--width 390 --height 844`. The silent movie begins after placing the observer. The observer files `abeam.json` and `astern.json` are private practice starts. Supply `post:track` to the private chooser to select the tender on load. Never publish pilots with Pages.
+
+Compare the four inspection views against `assets/art/contact-hauler.webp`. Check case colours, catches, cabin glazing, fixed mounting pads, pipes and drive spacing. The studio divider compares two actual flights. The painted illustration sets the detail target. The model still needs review against it.
+
+The bank check samples the projected gold hull behind the Waylark instruments against the current ship position, including frames between background scans. Aft checks count green pixels at each corner on both output layers. On the review Mac, the development Canvas renderer averaged 33.5 fps during a 5.5 s formation pass after the change to distant object rendering. The previous private build averaged 9.8 fps. Device and scene matter. Check dense station approaches and phones separately.
 
 ## Cedar Anchor survey
 

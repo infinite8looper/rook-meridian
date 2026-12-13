@@ -38686,6 +38686,207 @@
     }
   },
   {
+    "key": "Elias Rook\nThat pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "line": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "speaker": "Elias Rook",
+    "text": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nYou should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "line": "You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "speaker": "Strider",
+    "text": "You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nHis right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "line": "His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "speaker": "Elias Rook",
+    "text": "His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nI can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "line": "I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "speaker": "Strider",
+    "text": "I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nThere’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "line": "There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "speaker": "Elias Rook",
+    "text": "There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nPut the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "line": "Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "speaker": "Elias Rook",
+    "text": "Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nI’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "line": "I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "speaker": "Elias Rook",
+    "text": "I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nI’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "line": "I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "speaker": "Strider",
+    "text": "I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Strider\nAll right. Here, take the pencil too. You might run into him before I do.",
+    "line": "All right. Here, take the pencil too. You might run into him before I do.",
+    "speaker": "Strider",
+    "text": "All right. Here, take the pencil too. You might run into him before I do.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nHe came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "line": "He came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "speaker": "Elias Rook",
+    "text": "He came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nShe kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "line": "She kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "speaker": "Elias Rook",
+    "text": "She kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
     "key": "Alder\nThere she is. I can make out the collars on the rock.",
     "line": "There she is. I can make out the collars on the rock.",
     "speaker": "Alder",
@@ -50886,5 +51087,2193 @@
       "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
     },
     "scene": "silver-anchor"
+  },
+  {
+    "key": "Elias Rook\nMilo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "line": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "speaker": "Elias Rook",
+    "text": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nHold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "line": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "speaker": "Milo Rell",
+    "text": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nHe left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "line": "He left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "speaker": "Ista Dorn",
+    "text": "He left this here before he took the lighter out. Said the man who came for it would know why there’s a cup in it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nRemember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "line": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "speaker": "Milo Rell",
+    "text": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "line": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "speaker": "Elias Rook",
+    "text": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nIsta runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "line": "Ista runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "speaker": "Milo Rell",
+    "text": "Ista runs the scales. When I was little she’d weigh me every Friday. If I’d put on anything at all, we’d have cake.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nHe was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "line": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "speaker": "Ista Dorn",
+    "text": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nI heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "line": "I heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "speaker": "Milo Rell",
+    "text": "I heard the girl in traffic read my number back. She had no idea what she’d done. I sent her a box of oranges.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nI slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "line": "I slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "speaker": "Milo Rell",
+    "text": "I slept in the engine room all the way in. There’s a corner down there where you can’t see out.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nYou kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "line": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "speaker": "Ista Dorn",
+    "text": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nI know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "line": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "speaker": "Ista Dorn",
+    "text": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThey called me to ask how much his ship weighed empty. I made them say his name first.",
+    "line": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "speaker": "Ista Dorn",
+    "text": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThe ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "line": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "speaker": "Ista Dorn",
+    "text": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nThe galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "line": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "speaker": "Ista Dorn",
+    "text": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nSix people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "line": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "speaker": "Elias Rook",
+    "text": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nA ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "line": "A ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "speaker": "Ista Dorn",
+    "text": "A ticket for the early boat. I’ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nI’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "line": "I’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "speaker": "Ista Dorn",
+    "text": "I’ll keep it under the pan. There’s a boy from the ward who comes in on Fridays. I’ll show him the tally.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Milo Rell\nWe said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "line": "We said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "speaker": "Milo Rell",
+    "text": "We said if we got separated, we’d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Ista Dorn\nMy brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "line": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "speaker": "Ista Dorn",
+    "text": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ista Dorn",
+      "slot": 2439464304,
+      "direction": "A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "line": "I took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "speaker": "Elias Rook",
+    "text": "I took the early boat. The clerk let me through without asking where I’d been. I’m home.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Elias Rook\nI found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "line": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "speaker": "Elias Rook",
+    "text": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Kade\nThen they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "line": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "speaker": "Kade",
+    "text": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Kade\nYou left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "line": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "speaker": "Kade",
+    "text": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "willow-scales"
+  },
+  {
+    "key": "Nell Fenn\nWe paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "line": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "speaker": "Nell Fenn",
+    "text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nThey’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.",
+    "line": "They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.",
+    "speaker": "Nell Fenn",
+    "text": "They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nYou’re Rook. Dad said he’d know your voice in his sleep. I thought he’d come in with me, but he got as far as the door.",
+    "line": "You’re Rook. Dad said he’d know your voice in his sleep. I thought he’d come in with me, but he got as far as the door.",
+    "speaker": "Nell Fenn",
+    "text": "You’re Rook. Dad said he’d know your voice in his sleep. I thought he’d come in with me, but he got as far as the door.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nThat’s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.",
+    "line": "That’s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.",
+    "speaker": "Nell Fenn",
+    "text": "That’s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nI can take your signature straight to the adjuster. Or I can give the Commercial these totals. They’ll print your name with mine. Dad says it’s your call.",
+    "line": "I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They’ll print your name with mine. Dad says it’s your call.",
+    "speaker": "Nell Fenn",
+    "text": "I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They’ll print your name with mine. Dad says it’s your call.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nThat’s my name in the evening edition. Dad bought six. He’s out there trying to sell one back to the editor.",
+    "line": "That’s my name in the evening edition. Dad bought six. He’s out there trying to sell one back to the editor.",
+    "speaker": "Nell Fenn",
+    "text": "That’s my name in the evening edition. Dad bought six. He’s out there trying to sell one back to the editor.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nLook at the times. Unless one tug landed on top of the other, I think we’ve found our next mistake.",
+    "line": "Look at the times. Unless one tug landed on top of the other, I think we’ve found our next mistake.",
+    "speaker": "Nell Fenn",
+    "text": "Look at the times. Unless one tug landed on top of the other, I think we’ve found our next mistake.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nI sent the correction to the paper. They printed it over the tide tables. First time I’ve ever seen a captain frame a weather page.",
+    "line": "I sent the correction to the paper. They printed it over the tide tables. First time I’ve ever seen a captain frame a weather page.",
+    "speaker": "Nell Fenn",
+    "text": "I sent the correction to the paper. They printed it over the tide tables. First time I’ve ever seen a captain frame a weather page.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nOnly the captain and the adjuster got copies. This morning he sent me a photograph of the view from the pilot’s seat.",
+    "line": "Only the captain and the adjuster got copies. This morning he sent me a photograph of the view from the pilot’s seat.",
+    "speaker": "Nell Fenn",
+    "text": "Only the captain and the adjuster got copies. This morning he sent me a photograph of the view from the pilot’s seat.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nThey fitted the new drive on Tuesday. Every morning Dad checks it, signs for fuel, and comes back in here with his coat on.",
+    "line": "They fitted the new drive on Tuesday. Every morning Dad checks it, signs for fuel, and comes back in here with his coat on.",
+    "speaker": "Nell Fenn",
+    "text": "They fitted the new drive on Tuesday. Every morning Dad checks it, signs for fuel, and comes back in here with his coat on.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nI drew that house when I was six. Mum put it on the first crate we ever shipped. She said it saved on printing.",
+    "line": "I drew that house when I was six. Mum put it on the first crate we ever shipped. She said it saved on printing.",
+    "speaker": "Nell Fenn",
+    "text": "I drew that house when I was six. Mum put it on the first crate we ever shipped. She said it saved on printing.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nYou put down what happened to his ship. I think he wants to tell you the rest himself.",
+    "line": "You put down what happened to his ship. I think he wants to tell you the rest himself.",
+    "speaker": "Nell Fenn",
+    "text": "You put down what happened to his ship. I think he wants to tell you the rest himself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nHe wants to try a short flight, just outside the lock. He asked for you by name. Can you go now?",
+    "line": "He wants to try a short flight, just outside the lock. He asked for you by name. Can you go now?",
+    "speaker": "Nell Fenn",
+    "text": "He wants to try a short flight, just outside the lock. He asked for you by name. Can you go now?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nI’ve got both of you on the office set. Dad, you left your coat here.",
+    "line": "I’ve got both of you on the office set. Dad, you left your coat here.",
+    "speaker": "Nell Fenn",
+    "text": "I’ve got both of you on the office set. Dad, you left your coat here.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nI can see your lights from the window. Two white ones and a blue one. Turn a little, Dad.",
+    "line": "I can see your lights from the window. Two white ones and a blue one. Turn a little, Dad.",
+    "speaker": "Nell Fenn",
+    "text": "I can see your lights from the window. Two white ones and a blue one. Turn a little, Dad.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nHe came straight through the door this time. His coat’s still on the hook. He’s off to work.",
+    "line": "He came straight through the door this time. His coat’s still on the hook. He’s off to work.",
+    "speaker": "Nell Fenn",
+    "text": "He came straight through the door this time. His coat’s still on the hook. He’s off to work.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nHe took a bundle of the evening edition. Says there’s a shortage of decent paper out at the dig.",
+    "line": "He took a bundle of the evening edition. Says there’s a shortage of decent paper out at the dig.",
+    "speaker": "Nell Fenn",
+    "text": "He took a bundle of the evening edition. Says there’s a shortage of decent paper out at the dig.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Nell Fenn\nHe asked me to put your copy of the appeal under the glass on the desk. You’re in there with the family now.",
+    "line": "He asked me to put your copy of the appeal under the glass on the desk. You’re in there with the family now.",
+    "speaker": "Nell Fenn",
+    "text": "He asked me to put your copy of the appeal under the glass on the desk. You’re in there with the family now.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Nell Fenn",
+      "slot": 872494024,
+      "direction": "A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nThank you for putting the time down.",
+    "line": "Thank you for putting the time down.",
+    "speaker": "Merrit Fenn",
+    "text": "Thank you for putting the time down.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nI could hear your voice through the door. For a minute I was back in the cockpit, waiting for you to tell me I could go.",
+    "line": "I could hear your voice through the door. For a minute I was back in the cockpit, waiting for you to tell me I could go.",
+    "speaker": "Merrit Fenn",
+    "text": "I could hear your voice through the door. For a minute I was back in the cockpit, waiting for you to tell me I could go.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nWhen you call me up, use my name. Leave the part about cutting the drive to me.",
+    "line": "When you call me up, use my name. Leave the part about cutting the drive to me.",
+    "speaker": "Merrit Fenn",
+    "text": "When you call me up, use my name. Leave the part about cutting the drive to me.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nRook, I’m out here by the lock. Take a reading while the motor’s cold. Then come along with me.",
+    "line": "Rook, I’m out here by the lock. Take a reading while the motor’s cold. Then come along with me.",
+    "speaker": "Merrit Fenn",
+    "text": "Rook, I’m out here by the lock. Take a reading while the motor’s cold. Then come along with me.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nGot it. Stay close enough to see my tail lights. I want you to hear the change when the pump cuts in.",
+    "line": "Got it. Stay close enough to see my tail lights. I want you to hear the change when the pump cuts in.",
+    "speaker": "Merrit Fenn",
+    "text": "Got it. Stay close enough to see my tail lights. I want you to hear the change when the pump cuts in.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nI’m going to take another turn. Come up alongside when you’re ready.",
+    "line": "I’m going to take another turn. Come up alongside when you’re ready.",
+    "speaker": "Merrit Fenn",
+    "text": "I’m going to take another turn. Come up alongside when you’re ready.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nThere. That little knock, just the once. I thought it was the drive. It’s the buckle on my bag.",
+    "line": "There. That little knock, just the once. I thought it was the drive. It’s the buckle on my bag.",
+    "speaker": "Merrit Fenn",
+    "text": "There. That little knock, just the once. I thought it was the drive. It’s the buckle on my bag.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nShe’s warm now. Give me one more reading before I turn in.",
+    "line": "She’s warm now. Give me one more reading before I turn in.",
+    "speaker": "Merrit Fenn",
+    "text": "She’s warm now. Give me one more reading before I turn in.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nI’ve got the strip. There’s a whole line of green where the gap used to be.",
+    "line": "I’ve got the strip. There’s a whole line of green where the gap used to be.",
+    "speaker": "Merrit Fenn",
+    "text": "I’ve got the strip. There’s a whole line of green where the gap used to be.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nI’ll take it from here, Rook. Tell Nell I’ve gone to fetch the next load.",
+    "line": "I’ll take it from here, Rook. Tell Nell I’ve gone to fetch the next load.",
+    "speaker": "Merrit Fenn",
+    "text": "I’ll take it from here, Rook. Tell Nell I’ve gone to fetch the next load.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Merrit Fenn\nI kept the motor cold for you. We can go round again if you like.",
+    "line": "I kept the motor cold for you. We can go round again if you like.",
+    "speaker": "Merrit Fenn",
+    "text": "I kept the motor cold for you. We can go round again if you like.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "fenn-flight"
+  },
+  {
+    "key": "Kit Avra\nMind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "line": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "speaker": "Kit Avra",
+    "text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI’ve put a rail round the lift. Now everybody hangs their coat on it.",
+    "line": "I’ve put a rail round the lift. Now everybody hangs their coat on it.",
+    "speaker": "Kit Avra",
+    "text": "I’ve put a rail round the lift. Now everybody hangs their coat on it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI do the lunches for the relay crews. Want me to slip your name in with the order?",
+    "line": "I do the lunches for the relay crews. Want me to slip your name in with the order?",
+    "speaker": "Kit Avra",
+    "text": "I do the lunches for the relay crews. Want me to slip your name in with the order?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nThey sent the empty tins back. There’s a pass for you under the lid.",
+    "line": "They sent the empty tins back. There’s a pass for you under the lid.",
+    "speaker": "Kit Avra",
+    "text": "They sent the empty tins back. There’s a pass for you under the lid.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nSee the two places at the end? That couple used to have supper here every night. Now one comes in as the other goes out.",
+    "line": "See the two places at the end? That couple used to have supper here every night. Now one comes in as the other goes out.",
+    "speaker": "Kit Avra",
+    "text": "See the two places at the end? That couple used to have supper here every night. Now one comes in as the other goes out.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nAsk them when they can get away. I can lend you the little room behind the kitchen. The door shuts, if you lift it.",
+    "line": "Ask them when they can get away. I can lend you the little room behind the kitchen. The door shuts, if you lift it.",
+    "speaker": "Kit Avra",
+    "text": "Ask them when they can get away. I can lend you the little room behind the kitchen. The door shuts, if you lift it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nThat’s one shift. Get the other one before you write anything in the book.",
+    "line": "That’s one shift. Get the other one before you write anything in the book.",
+    "speaker": "Kit Avra",
+    "text": "That’s one shift. Get the other one before you write anything in the book.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI can keep a pan hot for twenty minutes. When can I have both of them here?",
+    "line": "I can keep a pan hot for twenty minutes. When can I have both of them here?",
+    "speaker": "Kit Avra",
+    "text": "I can keep a pan hot for twenty minutes. When can I have both of them here?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nHe’ll still be in the cage. He has to bring the fitters back up before he can leave.",
+    "line": "He’ll still be in the cage. He has to bring the fitters back up before he can leave.",
+    "speaker": "Kit Avra",
+    "text": "He’ll still be in the cage. He has to bring the fitters back up before he can leave.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nShe’ll have to go and count heads on the shuttle. They won’t close the doors without her.",
+    "line": "She’ll have to go and count heads on the shuttle. They won’t close the doors without her.",
+    "speaker": "Kit Avra",
+    "text": "She’ll have to go and count heads on the shuttle. They won’t close the doors without her.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nGood. There’s a choice. I can set the little table, or put them out here with the band.",
+    "line": "Good. There’s a choice. I can set the little table, or put them out here with the band.",
+    "speaker": "Kit Avra",
+    "text": "Good. There’s a choice. I can set the little table, or put them out here with the band.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI’ll move the flour sacks. I could do with one evening of peace myself.",
+    "line": "I’ll move the flour sacks. I could do with one evening of peace myself.",
+    "speaker": "Kit Avra",
+    "text": "I’ll move the flour sacks. I could do with one evening of peace myself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI’ll tell the accordion player to do the piece they had at the wedding. He owes me for a lot of soup.",
+    "line": "I’ll tell the accordion player to do the piece they had at the wedding. He owes me for a lot of soup.",
+    "speaker": "Kit Avra",
+    "text": "I’ll tell the accordion player to do the piece they had at the wedding. He owes me for a lot of soup.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nI went in for the plates. They’d pushed the table against the door. Had to leave the pudding on the step.",
+    "line": "I went in for the plates. They’d pushed the table against the door. Had to leave the pudding on the step.",
+    "speaker": "Kit Avra",
+    "text": "I went in for the plates. They’d pushed the table against the door. Had to leave the pudding on the step.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nThey brought all the chairs out into the passage. Traffic control called down to ask if we could leave them a way through.",
+    "line": "They brought all the chairs out into the passage. Traffic control called down to ask if we could leave them a way through.",
+    "speaker": "Kit Avra",
+    "text": "They brought all the chairs out into the passage. Traffic control called down to ask if we could leave them a way through.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Kit Avra\nNell brought me a new clock for the kitchen. First thing I did was set it five minutes fast.",
+    "line": "Nell brought me a new clock for the kitchen. First thing I did was set it five minutes fast.",
+    "speaker": "Kit Avra",
+    "text": "Nell brought me a new clock for the kitchen. First thing I did was set it five minutes fast.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nThat black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "line": "That black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "speaker": "Eben Hale",
+    "text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nThe new handle’s round. I can get a whole shift out of one pair of gloves.",
+    "line": "The new handle’s round. I can get a whole shift out of one pair of gloves.",
+    "speaker": "Eben Hale",
+    "text": "The new handle’s round. I can get a whole shift out of one pair of gloves.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nI can hear a tug coming in through the lift cable. A long hum, then a little click when the clamps catch.",
+    "line": "I can hear a tug coming in through the lift cable. A long hum, then a little click when the clamps catch.",
+    "speaker": "Eben Hale",
+    "text": "I can hear a tug coming in through the lift cable. A long hum, then a little click when the clamps catch.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nA fitter once left his boots in the cage. For three shifts people kept getting in and apologising to them.",
+    "line": "A fitter once left his boots in the cage. For three shifts people kept getting in and apologising to them.",
+    "speaker": "Eben Hale",
+    "text": "A fitter once left his boots in the cage. For three shifts people kept getting in and apologising to them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nStill waiting on the all clear. I’ve got a cage full of fitters sitting on their toolboxes.",
+    "line": "Still waiting on the all clear. I’ve got a cage full of fitters sitting on their toolboxes.",
+    "speaker": "Eben Hale",
+    "text": "Still waiting on the all clear. I’ve got a cage full of fitters sitting on their toolboxes.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nI took them down myself. First time in a week I’ve heard singing in that cage.",
+    "line": "I took them down myself. First time in a week I’ve heard singing in that cage.",
+    "speaker": "Eben Hale",
+    "text": "I took them down myself. First time in a week I’ve heard singing in that cage.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nWe came back up with all the tools. The office won’t let anybody out there tonight.",
+    "line": "We came back up with all the tools. The office won’t let anybody out there tonight.",
+    "speaker": "Eben Hale",
+    "text": "We came back up with all the tools. The office won’t let anybody out there tonight.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nThe foreman had to tell them. You might have put a call in.",
+    "line": "The foreman had to tell them. You might have put a call in.",
+    "speaker": "Eben Hale",
+    "text": "The foreman had to tell them. You might have put a call in.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nI finish at six. Takes me a quarter of an hour to bring the cage up and wash. Half past seven I have to go back down.",
+    "line": "I finish at six. Takes me a quarter of an hour to bring the cage up and wash. Half past seven I have to go back down.",
+    "speaker": "Eben Hale",
+    "text": "I finish at six. Takes me a quarter of an hour to bring the cage up and wash. Half past seven I have to go back down.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nShe’d brought a screwdriver in her bag. We fixed the door together. Didn’t even get round to eating.",
+    "line": "She’d brought a screwdriver in her bag. We fixed the door together. Didn’t even get round to eating.",
+    "speaker": "Eben Hale",
+    "text": "She’d brought a screwdriver in her bag. We fixed the door together. Didn’t even get round to eating.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Eben Hale\nThe accordion player taught me the second part. Now I’m supposed to be back on Friday with an instrument.",
+    "line": "The accordion player taught me the second part. Now I’m supposed to be back on Friday with an instrument.",
+    "speaker": "Eben Hale",
+    "text": "The accordion player taught me the second part. Now I’m supposed to be back on Friday with an instrument.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nDo you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "line": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "speaker": "Talla Saye",
+    "text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nSame number as last time. I let the little boy in the painting count as a half.",
+    "line": "Same number as last time. I let the little boy in the painting count as a half.",
+    "speaker": "Talla Saye",
+    "text": "Same number as last time. I let the little boy in the painting count as a half.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nThe steps behind the kitchen used to go all the way to berth six. Now they stop at a wall with a handle on it.",
+    "line": "The steps behind the kitchen used to go all the way to berth six. Now they stop at a wall with a handle on it.",
+    "speaker": "Talla Saye",
+    "text": "The steps behind the kitchen used to go all the way to berth six. Now they stop at a wall with a handle on it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nThere’s a row on the early shuttle that nobody books. The night crew pass those seats down like family silver.",
+    "line": "There’s a row on the early shuttle that nobody books. The night crew pass those seats down like family silver.",
+    "speaker": "Talla Saye",
+    "text": "There’s a row on the early shuttle that nobody books. The night crew pass those seats down like family silver.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nI keep the Quiet Reach landing sheet in my bag. Do you want the freight rates as well?",
+    "line": "I keep the Quiet Reach landing sheet in my bag. Do you want the freight rates as well?",
+    "speaker": "Talla Saye",
+    "text": "I keep the Quiet Reach landing sheet in my bag. Do you want the freight rates as well?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nI’ve circled the bays that let you unload straight onto the train.",
+    "line": "I’ve circled the bays that let you unload straight onto the train.",
+    "speaker": "Talla Saye",
+    "text": "I’ve circled the bays that let you unload straight onto the train.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nMy shuttle gets in at five past six. I’m on the ramp again at ten to seven. I can run up here in five minutes each way.",
+    "line": "My shuttle gets in at five past six. I’m on the ramp again at ten to seven. I can run up here in five minutes each way.",
+    "speaker": "Talla Saye",
+    "text": "My shuttle gets in at five past six. I’m on the ramp again at ten to seven. I can run up here in five minutes each way.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nWe walked home with the pudding in a paper bag. I haven’t walked home with him in a year.",
+    "line": "We walked home with the pudding in a paper bag. I haven’t walked home with him in a year.",
+    "speaker": "Talla Saye",
+    "text": "We walked home with the pudding in a paper bag. I haven’t walked home with him in a year.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Talla Saye\nI danced right through the sole of my left shoe. Look. You can read the menu through it.",
+    "line": "I danced right through the sole of my left shoe. Look. You can read the menu through it.",
+    "speaker": "Talla Saye",
+    "text": "I danced right through the sole of my left shoe. Look. You can read the menu through it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nI need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "line": "I need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "speaker": "Runa Shaw",
+    "text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nI took your seat for a minute. You can see the relay lamps in the back of that spoon.",
+    "line": "I took your seat for a minute. You can see the relay lamps in the back of that spoon.",
+    "speaker": "Runa Shaw",
+    "text": "I took your seat for a minute. You can see the relay lamps in the back of that spoon.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nFrom here the two lights on the inbound line look like one. Put a finger over the glass and you can see them part.",
+    "line": "From here the two lights on the inbound line look like one. Put a finger over the glass and you can see them part.",
+    "speaker": "Runa Shaw",
+    "text": "From here the two lights on the inbound line look like one. Put a finger over the glass and you can see them part.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nThe last relay before Quiet Reach always calls twice. The inspector who signed it off had a stutter. He loved that relay.",
+    "line": "The last relay before Quiet Reach always calls twice. The inspector who signed it off had a stutter. He loved that relay.",
+    "speaker": "Runa Shaw",
+    "text": "The last relay before Quiet Reach always calls twice. The inspector who signed it off had a stutter. He loved that relay.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nMy old crew still keeps a place for me on the union ferry. I could put your name on the list.",
+    "line": "My old crew still keeps a place for me on the union ferry. I could put your name on the list.",
+    "speaker": "Runa Shaw",
+    "text": "My old crew still keeps a place for me on the union ferry. I could put your name on the list.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Runa Shaw\nThere. They’ll know you when you call. Give them a minute to find the book.",
+    "line": "There. They’ll know you when you call. Give them a minute to find the book.",
+    "speaker": "Runa Shaw",
+    "text": "There. They’ll know you when you call. Give them a minute to find the book.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nThe office wants a receipt for every meal. I’ve just eaten half of mine. It was under the bread.",
+    "line": "The office wants a receipt for every meal. I’ve just eaten half of mine. It was under the bread.",
+    "speaker": "Iven Kett",
+    "text": "The office wants a receipt for every meal. I’ve just eaten half of mine. It was under the bread.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nKit writes the price on the outside of the bag for me now.",
+    "line": "Kit writes the price on the outside of the bag for me now.",
+    "speaker": "Iven Kett",
+    "text": "Kit writes the price on the outside of the bag for me now.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nI once brought a whole sack of mail through from Hearth for one man. He’d won a competition and forgotten to collect the prize.",
+    "line": "I once brought a whole sack of mail through from Hearth for one man. He’d won a competition and forgotten to collect the prize.",
+    "speaker": "Iven Kett",
+    "text": "I once brought a whole sack of mail through from Hearth for one man. He’d won a competition and forgotten to collect the prize.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nThe copper comes back wound round a wooden drum. We send the drums home full of kitchen chairs.",
+    "line": "The copper comes back wound round a wooden drum. We send the drums home full of kitchen chairs.",
+    "speaker": "Iven Kett",
+    "text": "The copper comes back wound round a wooden drum. We send the drums home full of kitchen chairs.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nThe hold’s sealed. All I need is your word and I can move.",
+    "line": "The hold’s sealed. All I need is your word and I can move.",
+    "speaker": "Iven Kett",
+    "text": "The hold’s sealed. All I need is your word and I can move.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nI was home for breakfast. My youngest thought it was a holiday.",
+    "line": "I was home for breakfast. My youngest thought it was a holiday.",
+    "speaker": "Iven Kett",
+    "text": "I was home for breakfast. My youngest thought it was a holiday.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nI put the freight back in the shed. The cold stuff will keep till tomorrow.",
+    "line": "I put the freight back in the shed. The cold stuff will keep till tomorrow.",
+    "speaker": "Iven Kett",
+    "text": "I put the freight back in the shed. The cold stuff will keep till tomorrow.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Iven Kett\nI waited till the last tug went in. Next time tell me you’ve got something else on.",
+    "line": "I waited till the last tug went in. Next time tell me you’ve got something else on.",
+    "speaker": "Iven Kett",
+    "text": "I waited till the last tug went in. Next time tell me you’ve got something else on.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Iven Kett",
+      "slot": 3317652644,
+      "direction": "Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Miri Oakes\nWould you hold this end of the string? I need to know if a piano will go through that door.",
+    "line": "Would you hold this end of the string? I need to know if a piano will go through that door.",
+    "speaker": "Miri Oakes",
+    "text": "Would you hold this end of the string? I need to know if a piano will go through that door.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Miri Oakes\nIt went in on its side. Getting it out again is somebody else’s problem.",
+    "line": "It went in on its side. Getting it out again is somebody else’s problem.",
+    "speaker": "Miri Oakes",
+    "text": "It went in on its side. Getting it out again is somebody else’s problem.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Miri Oakes\nThey wired the old departure bell into the kitchen. The first time the soup came up, half the room went out to the docks.",
+    "line": "They wired the old departure bell into the kitchen. The first time the soup came up, half the room went out to the docks.",
+    "speaker": "Miri Oakes",
+    "text": "They wired the old departure bell into the kitchen. The first time the soup came up, half the room went out to the docks.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Miri Oakes\nI’ve got a copy of the Foundry rates. There’s money in bringing a full bin back.",
+    "line": "I’ve got a copy of the Foundry rates. There’s money in bringing a full bin back.",
+    "speaker": "Miri Oakes",
+    "text": "I’ve got a copy of the Foundry rates. There’s money in bringing a full bin back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Miri Oakes\nKeep the sheet. I know those numbers better than I know my own address.",
+    "line": "Keep the sheet. I know those numbers better than I know my own address.",
+    "speaker": "Miri Oakes",
+    "text": "Keep the sheet. I know those numbers better than I know my own address.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Miri Oakes",
+      "slot": 2046747066,
+      "direction": "Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy."
+    },
+    "scene": "verdant-counter"
+  },
+  {
+    "key": "Lane control\nReading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "line": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "speaker": "Lane control",
+    "text": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nRook, I need that exit clear. Give me room to bring her in.",
+    "line": "Rook, I need that exit clear. Give me room to bring her in.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Rook, I need that exit clear. Give me room to bring her in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nI can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "line": "I can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "I can see the ship ahead of me. I’ll wait for the lights to come round.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nI’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "line": "I’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "I’ve put the kettle on for the sorters. Six sacks came loose in the turn. We’ll be picking letters out of the ribs all night.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nStill here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "line": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Ira Noll · Night Sort\nEvery lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "line": "Every lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "speaker": "Ira Noll · Night Sort",
+    "text": "Every lap I make, the boy at the sorting window holds up a new number. We’re taking bets on how high he’ll get before you find that buoy.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nThat mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "line": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "speaker": "Bess Lask",
+    "text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nThey made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "line": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "speaker": "Bess Lask",
+    "text": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nWe keep a light in the window. People bring us names and we take them down to the crew office.",
+    "line": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "speaker": "Bess Lask",
+    "text": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nMy little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "line": "My little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "speaker": "Bess Lask",
+    "text": "My little brother draws the ships he sees from here. This one’s for our granddad. Could you take it over to Foundry?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nGranddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "line": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "speaker": "Bess Lask",
+    "text": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nAsk for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "line": "Ask for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "speaker": "Bess Lask",
+    "text": "Ask for Haro Lask at the Foundry bar. He’ll turn the tap on and leave it running. That’s how he knows how long to talk.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nHe drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "line": "He drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "speaker": "Bess Lask",
+    "text": "He drew the whole bar on the back. There’s our old sorting lamp. So that’s where it went.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nOh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "line": "Oh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "speaker": "Bess Lask",
+    "text": "Oh, look. He’s put our old lamp in the window. And here’s the traffic over Foundry. My brother will know every ship.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Bess Lask\nHe’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "line": "He’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "speaker": "Bess Lask",
+    "text": "He’s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nCold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "line": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "speaker": "Haro Lask",
+    "text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nThis one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "line": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "speaker": "Haro Lask",
+    "text": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He’s got the dent in the nose just right.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nI can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "line": "I can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "speaker": "Haro Lask",
+    "text": "I can manage behind the bar. Couldn’t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nLet me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "line": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "speaker": "Haro Lask",
+    "text": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nThere’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "line": "There’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "speaker": "Haro Lask",
+    "text": "There’s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
+  },
+  {
+    "key": "Haro Lask\nI’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "line": "I’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "speaker": "Haro Lask",
+    "text": "I’ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Haro Lask",
+      "slot": 1567129463,
+      "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
+    },
+    "scene": "night-sort"
   }
 ]

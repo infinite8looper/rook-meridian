@@ -28,11 +28,15 @@ function pilotAddresses(){
   if(school?.class&&name===swimPorts.indigo[1]&&system===swimPorts.indigo[0]){
    people.push({location,person:{name:'Tavi Sess',role:'Swimming instructor'},note:school.class==='night'?'Keeps a key to the gallery shutters.':'His oldest pupil was eighty.'});
   }
+  if(room===hearthResidentRoom&&p.hearthPost?.card){
+   people.push({location,person:{name:'Bess Lask',role:'Sorting clerk'},note:postcardNote(p.hearthPost.card)});
+  }
   if(!room)continue;
   for(const [id,memory] of Object.entries(p.residentHistory?.[name]||{})){
    const person=room.byId.get(id);
    if(!person||!memory?.talks)continue;
    const note=memory.introduced===false?'They wouldn’t talk to me.':
+    id===haroSeat&&p.hearthPost?.card?.delivered?'He brought the sorting lamp from Hearth. '+postcardNote(p.hearthPost.card):
     memory.missionTitle?memory.missionTitle+' · '+(memory.missionResult||'on file'):
     room===anchorRoom&&id==='paz'&&anchorRelief()?'I saw him get a hot breakfast.':
     room===anchorRoom&&id===p.anchorBell?'Took the lift bell for Paz.':person.intro;

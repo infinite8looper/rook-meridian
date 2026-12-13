@@ -1,4 +1,11 @@
 // This file runs in the capture browser only.
+// A departure starts in the pilot seat. Select the optional broadcast
+// only for stills shot from the relay, once its live window has opened.
+function selectPreviewRelay(name){
+ const available=departureRelay();
+ if(available!==name)throw Error('Expected '+name+' camera, found '+(available||'no relay'));
+ consoleCommand('launchFeed');
+}
 function withoutPreviewMeshes(stage){
  const submit=renderer.mesh;
  renderer.mesh=()=>{};
@@ -706,6 +713,7 @@ async function preparePreview(scene){
   }else{
    for(let i=0;i<2000&&(watch.foldAt==null||watch.clock-watch.foldAt<2.3);i++)updateFlight(.05);
   }
+  selectPreviewRelay('Night Ferry');
   const carrier=laneRoutePort(ferryName),cam=carrierDropCamera();
   if(!carrier?.recoveryFerry||!carrierDropCameraActive()||!cam||!environmentAt(cam.eye).shelfWeather||
      !world.some(e=>e.plasmaRock&&dist(e.pos,cam.eye)<1400))
@@ -780,6 +788,7 @@ async function preparePreview(scene){
    updateFlight(.05);
    if(departure?s.forgeSortie.clock>=17:s.phase==='inbound'&&s.section>=3)break;
   }
+  if(departure)selectPreviewRelay('Riveter');
   if(departure?!forgeDepartureBroadcast(s):s.phase!=='inbound'||s.section<3)throw Error('Press flight did not reach '+scene.shot+' · '+mode+' / '+s.phase+' lamp '+s.section+' / '+flight.autoMode+' at '+flight.pos.map(Math.round).join(',')+' · Otto '+expeditionShip('otto')?.pos.map(Math.round).join(','));
   showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='amberDefense'){
@@ -1219,6 +1228,7 @@ async function preparePreview(scene){
   spawnLocal();enterFlight();flight.pos=berthFrame(laneRoutePort('Leeds')).exit.slice();
   const state=expeditionState();
   for(let i=0;i<1500&&radio?.flightOrder!=='agents';i++)updateFlight(.05);
+  selectPreviewRelay('Greyhaven');
   if(!examinerCameraActive()||state.phase!=='challenge'||radio?.flightOrder!=='agents'||expeditionShip('agent0').cloak>.01)throw Error('Greyhaven examiners missed the reveal');
   paint=()=>{renderWorld(flightCamera(0),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='bellReturn'){
@@ -1337,6 +1347,7 @@ async function preparePreview(scene){
    if(page!=='wagerStart')throw Error('Missing first-heat acknowledgement');
    paint=renderWagerStart;
   }else{
+   selectPreviewRelay('Wager');
    if(!wagerDepartureCameraActive())throw Error('Missing formation broadcast');
    paint=()=>{renderWorld(flightCamera(1/60),true);resizeOverlay();updateHUD()};
   }

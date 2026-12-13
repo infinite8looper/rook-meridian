@@ -58,6 +58,20 @@ const captainLines={
  depart:['Strider','My cruisers are on the far side of this moon. Meet me aboard the Greyfin’s wing. We’ll take your record back to the station together.']
 };
 
+const eyeletLines={
+ ask:['Elias Rook','That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?'],
+ family:['Strider','You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.'],
+ mark:['Elias Rook','His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.'],
+ proof:['Strider','I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.'],
+ fare:['Elias Rook','There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.'],
+ send:['Elias Rook','Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.'],
+ pocket:['Elias Rook','I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.'],
+ promise:['Strider','I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.'],
+ quiet:['Strider','All right. Here, take the pencil too. You might run into him before I do.'],
+ home:['Elias Rook','He came up to the counter with a length of green cord. He had enough left to mend the other shoe.'],
+ queue:['Elias Rook','She kept the drawing. At the bottom there’s a little blue umbrella. I think I know who put it there.']
+};
+
 function sunwardFlight(){return p.mission.sunwardFlight??={phase:'crossing',age:0,line:0,poses:{},lost:[],paid:[]}}
 function striderAlly(e){return !!(e?.returnRole==='kade'||e?.returnCruiser||e?.fleetScreen||e?.defenseRole==='guard')&&e.mission}
 function returnShip(role){return world.find(e=>e.returnRole===role&&!e.dead)}
@@ -491,6 +505,98 @@ function captainSequence(){
  const answer=p.striderReply||'freedom';
  return ['intro','correction','haven','teeth','brief','offer',answer,answer==='freedom'?'open':'watch','depart','chart'];
 }
+// The carbon copy keeps the hole position. Only someone who handled the
+// shoe can supply the colour. The child adds her mark to the returned copy.
+function eyeletDrawing(){
+ const shoe=(x,y,side)=>'<g transform="translate('+x+' '+y+')" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">'+
+  '<path stroke-width="1.6" d="M5 42Q2 29 19 26L43 21 74 4 87 2 88 11Q110 23 124 9L131 11Q139 24 134 42L110 45Q84 40 68 43T5 42Z"/>'+
+  '<path d="M6 38Q24 44 60 39T135 38M6 43L8 47Q39 51 73 46L104 45V49H132L134 42M28 25Q39 27 40 40M54 41Q68 26 55 15M94 40Q100 19 117 22L134 26M87 14L72 28Q75 35 97 34"/>'+
+  '<path stroke-dasharray="2 2" d="M7 35L40 37 59 35M49 22L81 6M108 41L132 39M46 23Q59 28 50 40"/>'+
+  '<path stroke-width="1.2" d="M78 12Q72 -4 67 1Q63 7 78 12Q97 -3 95 5L78 12L89 25M78 12L70 34"/>'+
+  [0,1,2,3].map(i=>'<circle cx="'+(53+i*8)+'" cy="'+(23-i*3.7)+'" r="2.4"/><path d="M'+(53+i*8)+' '+(23-i*3.7)+'l-5 -7"/>').join('')+
+  '<path stroke-width=".85" d="M12 45l3 -3m2 4l3 -4m3 4l3 -4m4 5l3 -4m80 3l2 -4m3 4l3 -4m3 4l3 -4M116 23l-7 9m10 -9l-5 7m9 -6l-6 7"/>'+
+  (side==='Right'?'<path d="M80 13C82 2 60 4 60 16C59 27 79 26 80 12Q79 4 70 6M75 24L91 52H119" stroke="#9c3925" stroke-width="1.8"/>':'')+
+  '<text x="54" y="62" font-size="11" stroke="none" fill="currentColor">'+side+'</text></g>';
+ const umbrella=p.eyelet?.answer==='queue'?'<g transform="translate(252 69) rotate(16)" stroke="#254d85" stroke-width="1.8" fill="none"><path d="M13 -3V21q0 7 5 2"/><path fill="#538ace" d="M0 11Q10 -10 26 11Q22 7 17 11Q13 7 9 11Q4 7 0 11Z"/></g>':'';
+ return '<aside class="lace-sketch marked">Haven launch · Unclaimed pair'+
+  '<svg viewBox="0 0 306 96" role="img" aria-label="Two shoes sketched in pencil. The third eyelet on the right shoe is circled.">'+
+  shoe(3,10,'Left')+shoe(161,10,'Right')+umbrella+'</svg></aside>';
+}
+function eyeletSketch(){
+ const row=side=>'<div class="lace-row"><b>'+side+'</b><div class="lace-leather">'+[1,2,3,4].map(i=>{
+  const hole=side[0]+i;
+  return '<button type="button" data-action="captain:hole-'+hole+'" aria-label="'+side+' shoe, hole '+i+' from toe"'+
+   (p.mission.missedEyelet===hole?' class="missed"':'')+'>'+i+'</button>';
+ }).join('')+'</div></div>';
+ const miss=p.mission?.missedEyelet;
+ const prompt=!miss?'Mark the torn hole. Count from the toe.':miss[0]==='L'?'His left shoe still had all four brass rings.':'Two brass rings below the cord, one above it.';
+ return '<aside class="lace-sketch"><div role="status">'+prompt+'</div><div class="lace-ends">Toe <span>Heel</span></div>'+
+   row('Left')+row('Right')+'</aside>';
+}
+function eyeletAction(action){
+ const m=p.mission,part=m.eyeletLine;
+ if(action==='shoes'&&!part&&!p.eyelet){
+  m.eyeletLine='ask';
+ }else if(part==='mark'&&/^hole-[LR][1-4]$/.test(action)){
+  const hole=action.slice(5);
+  if(hole!=='R3'){
+   m.missedEyelet=hole;
+   const card=ui.querySelector('.lace-sketch');
+   if(card){
+    card.outerHTML=eyeletSketch();
+    ui.querySelector('[data-action="captain:hole-'+hole+'"]')?.focus?.({preventScroll:true});
+   }
+   save();return true;
+  }
+  delete m.missedEyelet;m.eyeletLine='proof';
+ }else if(part==='proof'&&['send','pocket'].includes(action)){
+  const key=action==='send'&&p.weighHouse?.sent==='fare'?'fare':action;
+  p.eyelet={choice:key};m.eyeletLine=key;
+  log('Copper Reach · '+eyeletNote());
+ }else if(part&&action==='next'){
+  if(part==='mark'||part==='proof')return true;
+  const next={ask:'family',family:'mark',fare:'promise',send:'promise',pocket:'quiet'}[part];
+  if(!next){delete m.eyeletLine;return false}
+  m.eyeletLine=next;
+ }else if(part==='mark'&&action==='leave'&&!p.eyelet){
+  delete m.missedEyelet;delete m.eyeletLine;return false;
+ }else return !!part;
+ showCaptainTable();return true;
+}
+function eyeletNote(){
+ const mark='Right shoe, third hole from the toe. ';
+ if(p.eyelet.choice==='pocket')return mark+'I kept the drawing and Strider’s pencil. He left the man’s name out of it.';
+ if(p.eyelet.answer)return mark+eyeletLines[p.eyelet.answer][1];
+ return mark+'Strider took my drawing to his sister. I kept the colour of the cord off it. Check the arrivals bar at Hearth.';
+}
+function eyeletLog(){
+ return p.eyelet?'<details class="section"><summary>Copper Reach · The third eyelet</summary>'+eyeletDrawing()+'<p>'+eyeletNote()+'</p></details>':'';
+}
+function eyeletAtHearth(){
+ return p.slot==='classic'&&p.port==='Manhattan'&&p.system==='New York'&&
+  ['fare','send'].includes(p.eyelet?.choice)&&!residentVisit()?.selected;
+}
+function eyeletDesk(){
+ if(!eyeletAtHearth())return '';
+ const answer=p.eyelet.answer;
+ if(answer)return '<details class="section lace-reply"><summary>Passenger enquiries · The drawing</summary>'+eyeletDrawing()+'<p>'+eyeletNote()+'</p>'+
+   (prefs.voice?button('Listen again','eyelet:listen','act'):'')+'</details>';
+ const waiting=p.eyelet.choice==='fare'&&!p.weighHouse?.collected;
+ return '<article class="leftcard section"><span class="eyebrow">Passenger enquiries</span><h2>The third eyelet</h2>'+
+  (waiting?'<p>The clerk asks me to unroll the stub from the relief office first. There’s something caught in the fold.</p>':
+   '<p>Strider’s sister slides a folded drawing under the glass. My pencil marks are still on the outside.</p>'+button('Open the drawing','eyelet:open','act'))+'</article>';
+}
+function openEyeletReply(action){
+ if(mode!=='station'||lastPortTab!=='bar'||!eyeletAtHearth())return;
+ const s=p.eyelet;
+ if(action==='open'&&!s.answer){
+  if(s.choice==='fare'&&!p.weighHouse?.collected)return;
+  s.answer=s.choice==='fare'?'home':'queue';
+  log('Hearth · '+eyeletNote());save();refreshStation();
+  const card=ui.querySelector('.lace-reply');if(card){card.open=true;card.scrollIntoView?.({block:'nearest'})}
+ }else if(action!=='listen'||!s.answer)return;
+ AudioDeck.speak(eyeletLines[s.answer][1],'Elias Rook');
+}
 const captainShots={
  arrival:'rook',intro:'introduction',correction:'captain',haven:'captain',teeth:'rook',
  brief:'kade',offer:'canteen',freedom:'rook',duty:'rook',open:'captain',watch:'captain',
@@ -508,8 +614,10 @@ function captainArt(shot,portrait=false){
 }
 function showCaptainTable(){
  if(!atCaptainTable())return;
- const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i],[speaker,line]=key==='brief'&&p.mission.firstShot?defenseCalls.firstFire:captainLines[key];
- const shot=captainShots[key],art='strider-'+shot,portrait=globalThis.matchMedia?.('(orientation: portrait)').matches;
+ const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i];
+ const part=key==='teeth'&&m.eyeletLine;
+ const [speaker,line]=part?eyeletLines[part]:key==='brief'&&m.firstShot?defenseCalls.firstFire:captainLines[key];
+ const shot=part?(speaker==='Strider'?'captain':'rook'):captainShots[key],art='strider-'+shot,portrait=globalThis.matchMedia?.('(orientation: portrait)').matches;
  const source=captainPortraitShots.has(shot)?'<source media="(orientation: portrait)" srcset="'+Art.url(captainArt(shot,true))+'">':'';
  const frame='<picture class="captain-picture">'+source+'<img class="captain-frame dialogue-frame" data-shot="'+shot+'" src="'+Art.url(captainArt(shot))+'" alt="'+esc(captainShotDescriptions[shot])+'"></picture>';
  mode='station';page='station';lastPortTab='captain';m.captainSeated=true;
@@ -519,8 +627,11 @@ function showCaptainTable(){
  }
  for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
  ui.className='hearth-meeting captain-table dialogue-stage';
- const clock=key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':'';
- const actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
+ const clock=part==='mark'?eyeletSketch():part==='proof'?eyeletDrawing():key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':'';
+ let actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
+ if(key==='teeth'&&!part&&!p.eyelet)actions+=button('Ask about the shoes','captain:shoes','act');
+ if(part==='mark')actions=button('Put the pencil down','captain:leave','act');
+ if(part==='proof')actions=button('Send the sketch without a name','captain:send','act primary')+button('Keep it in my pocket','captain:pocket','act');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>'+clock+'<div class="actions">'+actions+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
@@ -529,6 +640,11 @@ function captainAction(key){
  if(key==='open'){p.mission.captainLine??=-1;showCaptainTable();return}
  if(lastPortTab!=='captain')return;
  const m=p.mission,sequence=captainSequence(),i=m.captainLine||0;
+ if(sequence[i]==='teeth'){
+  const leave=m.eyeletLine==='mark'&&key==='leave';
+  if(eyeletAction(key))return;
+  if(leave)key='next';
+ }
  if(sequence[i]==='correction'&&key.startsWith('clock-')){compareCaptainClock(key);return}
  if(sequence[i]==='offer'&&!p.striderReply){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;

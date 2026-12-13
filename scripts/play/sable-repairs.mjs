@@ -33,6 +33,46 @@ export default async function repairs(play){
     await read("dockVista.shadows.style.removeProperty('visibility')");
    }
   }
+  if(process.env.APRON_LAYERS==='1'){
+   const seams=await read(`(()=>{
+    if(renderer.gl)return null;
+    const {width:w,height:h}=renderer.canvas;
+    // Sable's open sky. Keep the apron and ship on separate canvases.
+    const l=Math.floor(.1*w),r=Math.floor(.9*w),b=Math.floor(.72*h);
+    const data=renderer.ctx.getImageData(0,0,w,b).data;
+    let total=0,peak=0,column;
+    for(let x=l;x<r;x++){
+     let sum=0;
+     for(let i=x*4;i<data.length;i+=w*4)
+      sum+=Math.abs(.299*(data[i+4]-data[i])+.587*(data[i+5]-data[i+1])+.114*(data[i+6]-data[i+2]));
+     total+=sum;
+     if(sum>peak){peak=sum;column=x}
+    }
+    return {w,h,column,peak:peak/b,mean:total/(b*(r-l))};
+   })()`);
+   if(seams){
+    play.note(JSON.stringify(seams));
+    if(seams.w===1280&&seams.h===720)
+     assert.ok(seams.peak<Math.max(1.5,4*seams.mean),'vertical fog seam in the Sable aperture');
+   }
+   // Show the full opening even where the service panel usually covers it.
+   // Hide a single layer per comparison, keeping its layout and the camera.
+   const layers={sky:"document.getElementById('space')",lining:'dockVista.frame',vessel:'hangarRenderer.canvas',shadow:'dockVista.shadows'};
+   try{
+    await read("ui.style.visibility='hidden'");
+    for(const [name,node] of Object.entries({all:null,...layers})){
+     try{
+      if(node)await read(node+".style.visibility='hidden'");
+      await play.wait(100);
+      await play.shot(room+'-apron-'+(node?'without-':'')+name);
+     }finally{
+      if(node)await read(node+".style.removeProperty('visibility')");
+     }
+    }
+   }finally{
+    await read("ui.style.removeProperty('visibility')");
+   }
+  }
  };
  await click('dock:concourse');await play.wait(650);await play.shot('concourse');
  await checkShadow('concourse');

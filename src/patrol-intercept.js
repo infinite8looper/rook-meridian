@@ -13,6 +13,15 @@ function expeditionWingmate(e){
  return !e.expeditionFoe&&(role==='kade'||role==='senet'||role==='ward');
 }
 function patrolWingmate(e){
+ // Pod recovery hands these ships back to regular traffic. Their saved
+ // contact codes still identify Slate and the two protected cargo crews.
+ if(e.returnContact&&homeboundState()&&e.kind==='traffic'&&/^(navy|freight)\d+$/.test(e.returnContact))return true;
+ // During the station emergency the regional watch and local freight
+ // are protected by the same crossfire rule as Ward. Damage still applies.
+ if(reachTrafficClosed()&&reachLocalTraffic(e)){
+  const port=watchPort();
+  if(port&&dist(port.pos,e.pos)<=2300)return true;
+ }
  return expeditionWingmate(e)||e.isarAlly||e.patrolRole||e.depotFlight!=null||e.caseWing||e.huntNavy||e.custodyAlly||!!(e.passageRole&&!e.passageFoe);
 }
 function aimingAtPatrolEnemy(origin,axis,spec,contact,commanded=null){
@@ -26,7 +35,8 @@ function aimingAtPatrolEnemy(origin,axis,spec,contact,commanded=null){
  if(!contact||contact.dead)return false;
  const rescue=mission.rescueEngaged&&contact.rescueAttacker;
  const depot=mission.assault?.rally&&(contact.depotSlot!=null||contact.depot);
- const raider=ashby&&(contact.watchRaider||contact.huntFoe||contact.custodyRole&&!contact.custodyAlly);
+ const outrider=contact.returnContact&&homeboundState()&&contact.kind==='enemy'&&/^reserve\d+$/.test(contact.returnContact);
+ const raider=ashby&&(contact.watchRaider||contact.huntFoe||outrider||contact.custodyRole&&!contact.custodyAlly);
  const ambush=expedition&&contact.expeditionFoe&&isHostile(contact);
  if(!ambush&&!rescue&&!depot&&!raider&&!(incident&&contact.isarFoe)&&!(convoy&&contact.passageFoe))return false;
  if(!axis)return true; // A missile already has a positive lock on this contact.

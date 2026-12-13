@@ -13,7 +13,7 @@ globalThis.VoiceBank={clips:{},
   general:'Local hazard detected. Check your chart.'
  },
  key:(line,speaker='')=>String(speaker).trim()+'\n'+String(line).trim(),
- canonical(speaker=''){return ({'Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
+ canonical(speaker=''){return ({'Ira Noll · Night Sort':'Ira Noll','Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},
  profile(speaker=''){
   speaker=({'Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker;
@@ -28,6 +28,15 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Kit Avra':'A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech.',
+'Eben Hale':'English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts.',
+'Talla Saye':'Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice.',
+'Runa Shaw':'Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused.',
+'Iven Kett':'Male in his early thirties with a mild New Jersey accent. A quick light tenor. Talking quietly to a pilot across a small table.',
+'Miri Oakes':'Woman in her late twenties from the American Midwest. Bright clear voice with a precise rhythm, thoughtful and a little shy.',
+'Ira Noll':'A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio.',
+'Bess Lask':'A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful.',
+'Haro Lask':'An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar.',
 'Milo Voss':'Man about fifty. Soft bass with a dry rasp, intimate conversational English. A bartender pointing out a detail from a long-ago fire to a stranger across the counter. Let the memory catch up with him.',
 'Seth Arlen':'Man in his thirties with a light northern English accent. Clear middle register, slightly distracted. He has just noticed he has an extra cup of coffee. The offer is genuine.',
 'Ren Ibara':'Man in his forties. Low, precise voice, fluent English with a gentle Japanese accent. Speak warmly to one visitor. Give the remark about the painted handles a touch of pride.',
@@ -137,6 +146,8 @@ globalThis.VoiceBank={clips:{},
 'Milo Rell':'A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath.',
 'Mira Rusk':'A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady.',
 'Merrit Fenn':'A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio.',
+'Ista Dorn':'A Welsh woman in her early fifties. A market weighmaster with a low, weathered, very clear voice. Intimate conversational delivery, a dry wit edged with worry.',
+'Nell Fenn':'A woman of about thirty with a soft northern English accent, clear lower middle register, unhurried precise speech. A bookkeeper with dry humour, speaking quietly to a friend across a table.',
 'Soren Ashby':'A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise.',
 'Kiln Lead':'A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery.',
 'Slate Lead':'A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch.',

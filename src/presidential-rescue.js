@@ -248,6 +248,12 @@ function greyfinLetter(){
   '<p>His sister<br>Hearth passenger enquiries</p>';
 }
 function greyfinMemory(){
+ if(p.greyfinPost==='eyelet'&&p.eyelet){
+  const end=p.eyelet.choice==='pocket'?
+   'When I decided to keep the sketch, he gave me his pencil as well. I’ve sharpened it down to the last inch. I’m writing this with it.':
+   'I asked him to take the sketch to your aunt. He told me she’d make him stand in line. He sounded pleased about it.';
+  return 'Your father drew a pair of shoes on a napkin at Copper Reach. He told me you used to colour in the umbrellas in the lost property book. '+end;
+ }
  if(p.greyfinPost==='cap')return 'Your dad got his cap back just before we left the repair berth. Nami caught him trying to get it on under his helmet. She told him he’d bend the peak. I hear you had a picture tucked in there.';
  if(p.greyfinPost==='clock')return 'Nami told me she once gave your father a bad tide table. He corrected her in front of me. The table was right. His clock was eleven minutes slow. He still remembered it to the minute.';
  return '';
@@ -257,7 +263,8 @@ function greyfinDesk(){
  return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>The second page</h2>'+
   (opening?'<p>The woman behind the glass takes a folded sheet from under the telephone. It has my name on it in the same square hand as the labels on the unclaimed shoes.</p>':'<div class="hearth-letter">'+greyfinLetter()+'</div>')+
   '<div class="actions">'+(opening?button('Read the letter from Strider’s sister','greyfinPost:open','act primary'):
-    button('Write about his cap','greyfinPost:cap','act primary')+button('Write about the slow clock','greyfinPost:clock','act'))+'</div></article>';
+    button('Write about his cap','greyfinPost:cap','act primary')+button('Write about the slow clock','greyfinPost:clock','act')+
+    (p.eyelet?button('Write about the umbrellas','greyfinPost:eyelet','act'):''))+'</div></article>';
 }
 function greyfinReceipt(tab){
  return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>For Strider’s daughter</h2>'+
@@ -267,7 +274,7 @@ function greyfinReceipt(tab){
 }
 function answerGreyfinPost(action){
  if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!atGreyfinDesk())return;
- if(p.greyfinPost==='waiting'?action!=='open':!['cap','clock'].includes(action))return;
+ if(p.greyfinPost==='waiting'?action!=='open':!['cap','clock'].includes(action)&&!(p.eyelet&&action==='eyelet'))return;
  p.greyfinPost=action;
  if(action!=='open')log('Hearth · I left a page for Strider’s daughter. '+greyfinMemory());
  stationPage(lastPortTab,action==='open'?null:'greyfin');save();

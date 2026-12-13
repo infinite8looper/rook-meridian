@@ -77,3 +77,27 @@ test('the junction recorder uses the live ship position when the pilot still has
  run("p.port='Manhattan';engage();");
  assert.ok(run("s.phase==='ambush'&&p.mission.juniperCheckpoint.port===null&&dist(p.mission.juniperCheckpoint.loc.pos,flight.pos)<1"));
 });
+
+test('Ward’s attackers take priority while Rook can still choose another target',()=>{
+ const run=junction();
+ run(`engage();const first=obj(),ward=homeboundWing(),chosen=custodyShip('pursuer0');
+ ward.health=ward.maxHealth/2;focusId=chosen.id`);
+ assert.ok(run("first.passSlot%2===1&&custodyOrders()[1].includes(first.name+' is pursuing Ward')&&custodyOrders()[1].includes('50%')"));
+ run('hurt(first,1e5)');
+ assert.ok(run('obj()!==first&&obj().passSlot%2===1&&target()===chosen'));
+ run('hurt(obj(),1e5)');
+ assert.ok(run("obj().passSlot%2===0&&target()===chosen&&!custodyOrders()[1].includes('pursuing')"));
+});
+
+test('losing Ward in combat restores the entire Juniper battle only on explicit retry',()=>{
+ const run=junction();
+ run(`p.bots=2;p.bats=1;engage();const initial=p.credits,wing=homeboundWing();
+ p.bots=0;p.bats=0;
+ hurt(custodyShip('pursuer0'),1e5);hurt(wing,1e5)`);
+ assert.ok(run("mode==='menu'&&page==='slateDiversion'&&!homeboundWing()&&!custodyShip('pursuer0')"));
+ run("startPilot('classic')");
+ assert.ok(run("page==='slateDiversion'&&!homeboundWing()"));
+ run("doAction('retryslatedock');s=custodyState()");
+ assert.ok(run("mode==='flight'&&s.phase==='ambush'&&homeboundWing()&&custodyShip('pursuer0')&&p.credits===initial&&p.mission.prisoner&&p.bots===2&&p.bats===1"));
+ assert.ok(run("obj().passSlot%2===1&&world.filter(e=>e.custodyRole&&!e.custodyAlly&&!e.dead).length===4"));
+});

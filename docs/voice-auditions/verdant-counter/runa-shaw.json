@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3952711482,
+  "record": {
+    "key": "Runa Shaw\nI need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "line": "I need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "speaker": "Runa Shaw",
+    "text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1.06,
+      "id": "Runa Shaw",
+      "slot": 1513281525,
+      "direction": "Woman in her fifties. Low slightly husky register, soft Australian accent. Dry, direct and wryly amused."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 3952711482
+  }
+}

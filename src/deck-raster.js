@@ -254,6 +254,15 @@ class DeckRaster {
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=ambient+diffuse*(actor?.58:.65)+bounce*.24+Math.max(0,e[k]||0);
+    if(mode===38){
+     // The viewing lamp travels with the notebook camera.
+     const u=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;
+     const v=(nx*ry[0]+ny*ry[1]+nz*ry[2])*norm;
+     const w=-(nx*rz[0]+ny*rz[1]+nz*rz[2])*norm;
+     const level=.64+.43*Math.max(0,.44*w+.68*v-.58*u)+.10*v;
+     const inside=nx*x+nz*z<-.2||y<-.8&&ny>.5;
+     q[5]=level*(inside?.35+.65*clamp((y+.86)/1.78,0,1):1)+.28*Math.max(0,.82*w+.45*v-.35*u)**36;
+    }
     if(lamps){
      q[5]*=.76;q[8]=0;
      for(const lamp of lamps){

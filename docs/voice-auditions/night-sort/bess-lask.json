@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 647834595,
+  "record": {
+    "key": "Bess Lask\nThat mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "line": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "speaker": "Bess Lask",
+    "text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Bess Lask",
+      "slot": 3205248682,
+      "direction": "A woman of about twenty seven, an English speaker from the north of England with a light clear alto. A quick, personal aside over the counter. Warm and thoughtful."
+    },
+    "scene": "night-sort",
+    "audition_seed": 647834595
+  }
+}

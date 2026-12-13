@@ -30676,5 +30676,1395 @@
     "text": "I gave them one rule. You have to wait for the answer. Now they\u2019re teaching each other.",
     "reference_sha256": "73ec2b044ba4a9a961cc301f2954a0fec05755d33b5f51fee16ab537919a57e4",
     "reference_text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again."
+  },
+  "06bee37c4f75d609b323.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 113173373,
+    "speaker": "Lane control",
+    "text": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ae6e34c101e4cc520118.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2926458049,
+    "speaker": "Ira Noll",
+    "text": "Rook, I need that exit clear. Give me room to bring her in.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "7335dd484039fa364ea5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1932909896,
+    "speaker": "Ira Noll",
+    "text": "I can see the ship ahead of me. I\u2019ll wait for the lights to come round.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "aa47eda3fbbd9f0594ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2856840611,
+    "speaker": "Ira Noll",
+    "text": "I\u2019ve put the kettle on for the sorters. Six sacks came loose in the turn. We\u2019ll be picking letters out of the ribs all night.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "2e4a5b9268a495b4d183.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 776625043,
+    "speaker": "Ira Noll",
+    "text": "Still here, Rook. Send the pressure trace to control from your field receiver and they can let me in before you land.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "09dc1904e2d84c9b2c09.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 165419268,
+    "speaker": "Ira Noll",
+    "text": "Every lap I make, the boy at the sorting window holds up a new number. We\u2019re taking bets on how high he\u2019ll get before you find that buoy.",
+    "reference_sha256": "25393da023204037bb7d2449a951ac44857571428e1477e2c6255d6050e55ef3",
+    "reference_text": "Rook, I need that exit clear. Give me room to bring her in."
+  },
+  "07a95a190124f3c65db2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 128539161,
+    "speaker": "Bess Lask",
+    "text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "7f26490583c6a5c14c9f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2133215493,
+    "speaker": "Bess Lask",
+    "text": "They made us wait for the reel. He went to sleep on a sack. I saved him the first bag to stamp.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "47827404baa54ac80572.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1199731716,
+    "speaker": "Bess Lask",
+    "text": "We keep a light in the window. People bring us names and we take them down to the crew office.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "0a417c185ffdcda2024d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 172063768,
+    "speaker": "Bess Lask",
+    "text": "My little brother draws the ships he sees from here. This one\u2019s for our granddad. Could you take it over to Foundry?",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "61a793dd9e67ab7030b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1638372317,
+    "speaker": "Bess Lask",
+    "text": "Granddad used to sort the mail up here. He sends us a postcard every week. Always the same question on the back. Who flew past today?",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "5df4bcbedf3f17bbc154.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1576320190,
+    "speaker": "Bess Lask",
+    "text": "Ask for Haro Lask at the Foundry bar. He\u2019ll turn the tap on and leave it running. That\u2019s how he knows how long to talk.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "2801ba957c7179caec08.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 671201941,
+    "speaker": "Bess Lask",
+    "text": "He drew the whole bar on the back. There\u2019s our old sorting lamp. So that\u2019s where it went.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "274dbef925520ae2ccfc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 659406585,
+    "speaker": "Bess Lask",
+    "text": "Oh, look. He\u2019s put our old lamp in the window. And here\u2019s the traffic over Foundry. My brother will know every ship.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "27e9b91c4cdcf6713782.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 669628700,
+    "speaker": "Bess Lask",
+    "text": "He\u2019s moved the stool up to the glass. Now he draws one ship for us and one for Granddad.",
+    "reference_sha256": "240fad9953219942c9be2bb318eec4b5c4815b5de0e039deafc65626f20d3b8c",
+    "reference_text": "That mark on the envelope is the minute you called. My brother got to stamp the first bag himself."
+  },
+  "8aaf3cbb4ff5f0369937.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2326740155,
+    "speaker": "Haro Lask",
+    "text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "0031b0d5e1e4ced1cb40.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3256533,
+    "speaker": "Haro Lask",
+    "text": "This one with the blue nose. I used to take the boy up to the roof to watch her turn. He\u2019s got the dent in the nose just right.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "50010ea0dcdb2c28b60a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1342246560,
+    "speaker": "Haro Lask",
+    "text": "I can manage behind the bar. Couldn\u2019t do the stairs to the roof any more. I never told him why I stopped coming.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "c9802faf8749d1a56e90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3380621231,
+    "speaker": "Haro Lask",
+    "text": "Let me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "20d4f67b4bab56d878e5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 550827643,
+    "speaker": "Haro Lask",
+    "text": "There\u2019s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "ffd09cbc2ce0106edaba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4291861692,
+    "speaker": "Haro Lask",
+    "text": "I\u2019ve had three drawings since you were here. All of them have a little black truck in the corner.",
+    "reference_sha256": "1da9b427d703c867e2193582641ba3db646ab29a8b6aa4b7ab7fbfd258f652d1",
+    "reference_text": "Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom."
+  },
+  "794954d3e690086ae411.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2034848979,
+    "speaker": "Kit Avra",
+    "text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "cab8c8fc57e260e4d9a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3401107708,
+    "speaker": "Kit Avra",
+    "text": "I\u2019ve put a rail round the lift. Now everybody hangs their coat on it.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "1988ab8140089b9d35a9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 428387201,
+    "speaker": "Kit Avra",
+    "text": "I do the lunches for the relay crews. Want me to slip your name in with the order?",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "22fad6edf7ca001285bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 586864365,
+    "speaker": "Kit Avra",
+    "text": "They sent the empty tins back. There\u2019s a pass for you under the lid.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "ac5ff38a00b98c11ad8c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2891969418,
+    "speaker": "Kit Avra",
+    "text": "See the two places at the end? That couple used to have supper here every night. Now one comes in as the other goes out.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "c4a97ff136eccb7bf50f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3299442673,
+    "speaker": "Kit Avra",
+    "text": "Ask them when they can get away. I can lend you the little room behind the kitchen. The door shuts, if you lift it.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "939af80351e34bbbadf4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2476406787,
+    "speaker": "Kit Avra",
+    "text": "That\u2019s one shift. Get the other one before you write anything in the book.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "d171185ddcb0dc571b69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3513849949,
+    "speaker": "Kit Avra",
+    "text": "I can keep a pan hot for twenty minutes. When can I have both of them here?",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "b59e606c2f7c258862e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3047055468,
+    "speaker": "Kit Avra",
+    "text": "He\u2019ll still be in the cage. He has to bring the fitters back up before he can leave.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "e6e0544e8835d4fead73.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3873461326,
+    "speaker": "Kit Avra",
+    "text": "She\u2019ll have to go and count heads on the shuttle. They won\u2019t close the doors without her.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "bfd6a73c0df77cea3a7d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3218515773,
+    "speaker": "Kit Avra",
+    "text": "Good. There\u2019s a choice. I can set the little table, or put them out here with the band.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "54509312ef5713c6e5cd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1414566674,
+    "speaker": "Kit Avra",
+    "text": "I\u2019ll move the flour sacks. I could do with one evening of peace myself.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "7e2e75ccd09aa32229ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2116974028,
+    "speaker": "Kit Avra",
+    "text": "I\u2019ll tell the accordion player to do the piece they had at the wedding. He owes me for a lot of soup.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "e98f3ca879d717035f80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3918478505,
+    "speaker": "Kit Avra",
+    "text": "I went in for the plates. They\u2019d pushed the table against the door. Had to leave the pudding on the step.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "34a3e22665a4cbf6a2ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 883155494,
+    "speaker": "Kit Avra",
+    "text": "They brought all the chairs out into the passage. Traffic control called down to ask if we could leave them a way through.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "a8743cbbeaca22e20031.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2826190011,
+    "speaker": "Kit Avra",
+    "text": "Nell brought me a new clock for the kitchen. First thing I did was set it five minutes fast.",
+    "reference_sha256": "c4db7108e0fe61c448393ff63eacb290cd8053fe41bcbf546634572a391dcee5",
+    "reference_text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way."
+  },
+  "c08cec866bbcc423bbe9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3230461062,
+    "speaker": "Eben Hale",
+    "text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "a6f1dcfd56c89c22d321.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2800868605,
+    "speaker": "Eben Hale",
+    "text": "The new handle\u2019s round. I can get a whole shift out of one pair of gloves.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "89146b376e947595e04d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2299816759,
+    "speaker": "Eben Hale",
+    "text": "I can hear a tug coming in through the lift cable. A long hum, then a little click when the clamps catch.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "b2929fb62491c2378e32.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2995953590,
+    "speaker": "Eben Hale",
+    "text": "A fitter once left his boots in the cage. For three shifts people kept getting in and apologising to them.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "31882e253e364d8ed192.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 831008293,
+    "speaker": "Eben Hale",
+    "text": "Still waiting on the all clear. I\u2019ve got a cage full of fitters sitting on their toolboxes.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "a6c4fa01e7f81ebb5491.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2797926913,
+    "speaker": "Eben Hale",
+    "text": "I took them down myself. First time in a week I\u2019ve heard singing in that cage.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "bc87709010bfdf98e5e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3162992784,
+    "speaker": "Eben Hale",
+    "text": "We came back up with all the tools. The office won\u2019t let anybody out there tonight.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "3faacc9666ce7d66d877.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1068158102,
+    "speaker": "Eben Hale",
+    "text": "The foreman had to tell them. You might have put a call in.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "6950ef210c63b965c919.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1766911777,
+    "speaker": "Eben Hale",
+    "text": "I finish at six. Takes me a quarter of an hour to bring the cage up and wash. Half past seven I have to go back down.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "94fb407296c99f14221f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2499494002,
+    "speaker": "Eben Hale",
+    "text": "She\u2019d brought a screwdriver in her bag. We fixed the door together. Didn\u2019t even get round to eating.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "b2ae8abef490711f0e81.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2997783230,
+    "speaker": "Eben Hale",
+    "text": "The accordion player taught me the second part. Now I\u2019m supposed to be back on Friday with an instrument.",
+    "reference_sha256": "473da554476f636de248c89e5af481647c42d314e987140b41e60de5b262f2be",
+    "reference_text": "That black line across my palm is from the old brake handle. I know a dozen people with the same line."
+  },
+  "9dee7c51d3f888b457f5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2649652305,
+    "speaker": "Talla Saye",
+    "text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "61c6d7999d19c54d1bed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1640421273,
+    "speaker": "Talla Saye",
+    "text": "Same number as last time. I let the little boy in the painting count as a half.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "aa7b2a55c44cbd7554c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2860198485,
+    "speaker": "Talla Saye",
+    "text": "The steps behind the kitchen used to go all the way to berth six. Now they stop at a wall with a handle on it.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "895f364509727f7496e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2304718405,
+    "speaker": "Talla Saye",
+    "text": "There\u2019s a row on the early shuttle that nobody books. The night crew pass those seats down like family silver.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "b8a4581d671ab96ae2be.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3097778205,
+    "speaker": "Talla Saye",
+    "text": "I keep the Quiet Reach landing sheet in my bag. Do you want the freight rates as well?",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "56baced63d540a234ecf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1455083222,
+    "speaker": "Talla Saye",
+    "text": "I\u2019ve circled the bays that let you unload straight onto the train.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "9071d457b86d7f5b6291.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2423379031,
+    "speaker": "Talla Saye",
+    "text": "My shuttle gets in at five past six. I\u2019m on the ramp again at ten to seven. I can run up here in five minutes each way.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "08102a3ed7c9f0b6eef7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 135277118,
+    "speaker": "Talla Saye",
+    "text": "We walked home with the pudding in a paper bag. I haven\u2019t walked home with him in a year.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "0ee5ff00a5e007ac7a2b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 249954048,
+    "speaker": "Talla Saye",
+    "text": "I danced right through the sole of my left shoe. Look. You can read the menu through it.",
+    "reference_sha256": "e2e21389cf58642b2302823d84c2264fc7cd31ac637e49f18a679af834ab157e",
+    "reference_text": "Do you mind if I count the people in here? I do it everywhere. I even count them in the pictures on the wall."
+  },
+  "ec1f5504e6988b6b2f39.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3961476356,
+    "speaker": "Runa Shaw",
+    "text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "e8e65b4448db110cc97d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3907410756,
+    "speaker": "Runa Shaw",
+    "text": "I took your seat for a minute. You can see the relay lamps in the back of that spoon.",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "aa1e8f429550a42f289c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2854129474,
+    "speaker": "Runa Shaw",
+    "text": "From here the two lights on the inbound line look like one. Put a finger over the glass and you can see them part.",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "6bd213e18895a4ad2d5a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1808929761,
+    "speaker": "Runa Shaw",
+    "text": "The last relay before Quiet Reach always calls twice. The inspector who signed it off had a stutter. He loved that relay.",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "6a9d050a72fc3ed2ae60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1788675338,
+    "speaker": "Runa Shaw",
+    "text": "My old crew still keeps a place for me on the union ferry. I could put your name on the list.",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "55c50337a3bb0e7ae97b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1438974775,
+    "speaker": "Runa Shaw",
+    "text": "There. They\u2019ll know you when you call. Give them a minute to find the book.",
+    "reference_sha256": "8aa33eabcaa7eb669f50dac90ff076111d88ca0861e622987567073306c41a3d",
+    "reference_text": "I need to get the taste of solder out of my mouth. Would you pass the mustard?"
+  },
+  "fc941197838f149f7a1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4237562263,
+    "speaker": "Iven Kett",
+    "text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "6808322817d16ff6d842.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1745367592,
+    "speaker": "Iven Kett",
+    "text": "Kit writes the price on the outside of the bag for me now.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "d3af5160fff7d18d5e82.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3551482210,
+    "speaker": "Iven Kett",
+    "text": "I once brought a whole sack of mail through from Hearth for one man. He\u2019d won a competition and forgotten to collect the prize.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "0db064ac35c8a4dd3fc1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 229663916,
+    "speaker": "Iven Kett",
+    "text": "The copper comes back wound round a wooden drum. We send the drums home full of kitchen chairs.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "b095a1d6be1b4c1dcec4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2962596310,
+    "speaker": "Iven Kett",
+    "text": "The hold\u2019s sealed. All I need is your word and I can move.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "bc4369290e2d87762d73.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3158534441,
+    "speaker": "Iven Kett",
+    "text": "I was home for breakfast. My youngest thought it was a holiday.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "67e99eba52e76f46ce25.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1743363770,
+    "speaker": "Iven Kett",
+    "text": "I put the freight back in the shed. The cold stuff will keep till tomorrow.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "b3a401208da1aca35c08.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3013869856,
+    "speaker": "Iven Kett",
+    "text": "I waited till the last tug went in. Next time tell me you\u2019ve got something else on.",
+    "reference_sha256": "f94fd603b4f429a13a08dfbcd04932fd2277093d8858057f4284aa3953cd4c6e",
+    "reference_text": "The office wants a receipt for every meal. I\u2019ve just eaten half of mine. It was under the bread."
+  },
+  "2710d33942b67d38ac18.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 655414073,
+    "speaker": "Miri Oakes",
+    "text": "Would you hold this end of the string? I need to know if a piano will go through that door.",
+    "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
+    "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "e8cb858aa8e573018d5d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3905652107,
+    "speaker": "Miri Oakes",
+    "text": "It went in on its side. Getting it out again is somebody else\u2019s problem.",
+    "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
+    "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "f32cc9f62039c768040a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4079798774,
+    "speaker": "Miri Oakes",
+    "text": "They wired the old departure bell into the kitchen. The first time the soup came up, half the room went out to the docks.",
+    "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
+    "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "8cb46851e5e88ae0fc72.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2360633425,
+    "speaker": "Miri Oakes",
+    "text": "I\u2019ve got a copy of the Foundry rates. There\u2019s money in bringing a full bin back.",
+    "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
+    "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "d65c364d5cc5f57c0d1d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3596367437,
+    "speaker": "Miri Oakes",
+    "text": "Keep the sheet. I know those numbers better than I know my own address.",
+    "reference_sha256": "67e2b49d9560b985f2de364c3984bed3a7bde23b5db46f14655f00cb33863c19",
+    "reference_text": "Would you hold this end of the string? I need to know if a piano will go through that door."
+  },
+  "7561fb7a5b48a554d5a8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1969355643,
+    "speaker": "Nell Fenn",
+    "text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "074d073293d93b6b8759.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 122488627,
+    "speaker": "Nell Fenn",
+    "text": "They\u2019ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "99b04b36b7467fbe87a3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2578467638,
+    "speaker": "Nell Fenn",
+    "text": "You\u2019re Rook. Dad said he\u2019d know your voice in his sleep. I thought he\u2019d come in with me, but he got as far as the door.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "f00b250a9b4a3ed98dd5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4027262218,
+    "speaker": "Nell Fenn",
+    "text": "That\u2019s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "e599df4926a691edce6e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3852066633,
+    "speaker": "Nell Fenn",
+    "text": "I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They\u2019ll print your name with mine. Dad says it\u2019s your call.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "fc553eddcf3eeedd742a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4233445085,
+    "speaker": "Nell Fenn",
+    "text": "That\u2019s my name in the evening edition. Dad bought six. He\u2019s out there trying to sell one back to the editor.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "bdbcf69fac0e413c65ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3183277727,
+    "speaker": "Nell Fenn",
+    "text": "Look at the times. Unless one tug landed on top of the other, I think we\u2019ve found our next mistake.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "16e14660a0302e176fa1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 383862369,
+    "speaker": "Nell Fenn",
+    "text": "I sent the correction to the paper. They printed it over the tide tables. First time I\u2019ve ever seen a captain frame a weather page.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "028aa329328a1dd612ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 42640169,
+    "speaker": "Nell Fenn",
+    "text": "Only the captain and the adjuster got copies. This morning he sent me a photograph of the view from the pilot\u2019s seat.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "ff5cc64e79c64445498d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4284270158,
+    "speaker": "Nell Fenn",
+    "text": "They fitted the new drive on Tuesday. Every morning Dad checks it, signs for fuel, and comes back in here with his coat on.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "14e8f57638cf4ec2c10d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 350811510,
+    "speaker": "Nell Fenn",
+    "text": "I drew that house when I was six. Mum put it on the first crate we ever shipped. She said it saved on printing.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "07e375c64a5fee845d33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 132347334,
+    "speaker": "Nell Fenn",
+    "text": "You put down what happened to his ship. I think he wants to tell you the rest himself.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "225bc8ee02a7229bf36c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 576440558,
+    "speaker": "Nell Fenn",
+    "text": "He wants to try a short flight, just outside the lock. He asked for you by name. Can you go now?",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "9c28f34d1046ed3b3853.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2619929421,
+    "speaker": "Nell Fenn",
+    "text": "I\u2019ve got both of you on the office set. Dad, you left your coat here.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "631044c955eb69706509.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1662010569,
+    "speaker": "Nell Fenn",
+    "text": "I can see your lights from the window. Two white ones and a blue one. Turn a little, Dad.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "4908b752d6fc47f7f6c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1225307986,
+    "speaker": "Nell Fenn",
+    "text": "He came straight through the door this time. His coat\u2019s still on the hook. He\u2019s off to work.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "2969cbec79f9042a9105.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 694799340,
+    "speaker": "Nell Fenn",
+    "text": "He took a bundle of the evening edition. Says there\u2019s a shortage of decent paper out at the dig.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "849e8e40833020b59b5b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2224983616,
+    "speaker": "Nell Fenn",
+    "text": "He asked me to put your copy of the appeal under the glass on the desk. You\u2019re in there with the family now.",
+    "reference_sha256": "2af060b0fd2abedcaef32b978e131e9aea5ac23b07711dd14c6bc049475e1659",
+    "reference_text": "We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move."
+  },
+  "6a58e65472d3d1b02eeb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1784211028,
+    "speaker": "Merrit Fenn",
+    "text": "Thank you for putting the time down.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "b9ad5c1a2ded82e8795c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3115146266,
+    "speaker": "Merrit Fenn",
+    "text": "I could hear your voice through the door. For a minute I was back in the cockpit, waiting for you to tell me I could go.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "c3e4e306b4fb3b48907b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3286557446,
+    "speaker": "Merrit Fenn",
+    "text": "When you call me up, use my name. Leave the part about cutting the drive to me.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "5d6899b9870c0ef64858.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1567136185,
+    "speaker": "Merrit Fenn",
+    "text": "Rook, I\u2019m out here by the lock. Take a reading while the motor\u2019s cold. Then come along with me.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "df2a68437971bfa3a335.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3744098371,
+    "speaker": "Merrit Fenn",
+    "text": "Got it. Stay close enough to see my tail lights. I want you to hear the change when the pump cuts in.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "c0d4acf682da5403d431.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3235163382,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019m going to take another turn. Come up alongside when you\u2019re ready.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "a8fca57f30f3a9174208.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2835129727,
+    "speaker": "Merrit Fenn",
+    "text": "There. That little knock, just the once. I thought it was the drive. It\u2019s the buckle on my bag.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "462172b157a68583bf56.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1176597169,
+    "speaker": "Merrit Fenn",
+    "text": "She\u2019s warm now. Give me one more reading before I turn in.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "251c78cdcc34943fac34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 622622925,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019ve got the strip. There\u2019s a whole line of green where the gap used to be.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "2db0ad55886dea7379e6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 766553430,
+    "speaker": "Merrit Fenn",
+    "text": "I\u2019ll take it from here, Rook. Tell Nell I\u2019ve gone to fetch the next load.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "b2c626f9ed587a018b9f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2999330553,
+    "speaker": "Merrit Fenn",
+    "text": "I kept the motor cold for you. We can go round again if you like.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "06d032aee2eeae85b515.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 114307758,
+    "speaker": "Ista Dorn",
+    "text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "7a5952019271f57d7736.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2052674049,
+    "speaker": "Ista Dorn",
+    "text": "He was my little brother. I weighed him on these scales the day we moved in. Twenty kilos in his boots. He made me write him a ticket.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d385ec6d841cbf964d89.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3548769389,
+    "speaker": "Ista Dorn",
+    "text": "You kept a copy of his permit? Good. They told me he never had one. Would you read me just the number?",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "91a5e7b2df846f1b8908.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2443569074,
+    "speaker": "Ista Dorn",
+    "text": "I know that number. He used it to pick his horses on Saturdays. Never won a thing.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "f586eeec5e1d17b92c52.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4119260908,
+    "speaker": "Ista Dorn",
+    "text": "They called me to ask how much his ship weighed empty. I made them say his name first.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "fded7d7316b8b0816ac7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4260199795,
+    "speaker": "Ista Dorn",
+    "text": "The ward clerk took her list at the door of the hospital. Our launch had already been tied up for twenty minutes.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "b8e530e2587b1c8eceec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3102028002,
+    "speaker": "Ista Dorn",
+    "text": "The galley kept a roll like this one. Tear off a strip for every cup of water, even if you have to give somebody a replacement.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "e76899b407b28af6e267.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3882391989,
+    "speaker": "Ista Dorn",
+    "text": "A ticket for the early boat. I\u2019ll put it under the third weight from the left. Anybody who slept on that bench will know where to look.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "3ceb199628ac080f9c07.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1022040470,
+    "speaker": "Ista Dorn",
+    "text": "I\u2019ll keep it under the pan. There\u2019s a boy from the ward who comes in on Fridays. I\u2019ll show him the tally.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d5615413097b3728674d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3579925523,
+    "speaker": "Ista Dorn",
+    "text": "My brother sent a message from the boat. He made me promise to check under the third weight every morning.",
+    "reference_sha256": "58f705772747e90e5c10f52cc36f3540b25588d023fea65621783a9d33d44f61",
+    "reference_text": "He left this here before he took the lighter out. Said the man who came for it would know why there\u2019s a cup in it."
+  },
+  "d63b51b62eee89c68e33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3594211766,
+    "speaker": "Milo Rell",
+    "text": "Hold this end, would you? The string gets tighter every time it gets wet. My sister used to tie my boots like that to keep me home.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "ef19ae6593662bb9fef7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4011437669,
+    "speaker": "Milo Rell",
+    "text": "Remember? I dropped mine. You held the next one to my mouth. You were shaking just as badly as I was.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "1a270ef181484d1e5fc4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 438767345,
+    "speaker": "Milo Rell",
+    "text": "Ista runs the scales. When I was little she\u2019d weigh me every Friday. If I\u2019d put on anything at all, we\u2019d have cake.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "5dbaea735795f59d2a48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1572530803,
+    "speaker": "Milo Rell",
+    "text": "I heard the girl in traffic read my number back. She had no idea what she\u2019d done. I sent her a box of oranges.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "e4ff642ef732b1474760.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3841942574,
+    "speaker": "Milo Rell",
+    "text": "I slept in the engine room all the way in. There\u2019s a corner down there where you can\u2019t see out.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "38b8eb0157131f7996bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 951642881,
+    "speaker": "Milo Rell",
+    "text": "We said if we got separated, we\u2019d leave word under the third weight. I made everybody repeat it. I thought I was keeping them awake.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "e7609b57b33a760762dc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3881868119,
+    "speaker": "Elias Rook",
+    "text": "I remember that dent. It hit the deck under my seat. When they gave Milo another cup, I held it for him.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4d26a3e252eb50506bac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1294377954,
+    "speaker": "Elias Rook",
+    "text": "Six people on our bench. Five went up the steps to the ward. Somebody got off while we were still tied up.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9f4d25450f397f5a3ba3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2672633157,
+    "speaker": "Elias Rook",
+    "text": "I took the early boat. The clerk let me through without asking where I\u2019d been. I\u2019m home.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "bc8ac244fda1022543cd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3163210308,
+    "speaker": "Elias Rook",
+    "text": "I found the galley roll. One more than the hospital counted made it off our launch. The relief office has the number.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e1b59692e3d0c24143d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3786774162,
+    "speaker": "Nami Kade",
+    "text": "Then they can issue a fare. Keep the roll out of this. I only want your account of what happened at the gate.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4fe5fdf5a2660d8105de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1340472821,
+    "speaker": "Nami Kade",
+    "text": "You left a space there. Good. Whatever happened on the rescue boat can stay between you and the other passengers.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "85a66a744521f18504df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2242275956,
+    "speaker": "Elias Rook",
+    "text": "Milo made it home. We met at the fish market. He still has his half of the ledger. Leave his name off the report, will you?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f43925323093d4607483.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4097385778,
+    "speaker": "Strider",
+    "text": "You should see her lost property book. She draws everything. My daughter used to colour in the umbrellas while we waited for her shift to end.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "c1198e7f048328061c33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3239677567,
+    "speaker": "Strider",
+    "text": "I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "dee895bb74f542d47ee2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3739784635,
+    "speaker": "Strider",
+    "text": "I\u2019ll take it round myself. She\u2019ll make me stand in line. Last time I went straight to her window she sent me to the back.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "b492550debae0378c439.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3029488909,
+    "speaker": "Strider",
+    "text": "All right. Here, take the pencil too. You might run into him before I do.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "350f1f0ac1ea3d6820bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 890183434,
+    "speaker": "Elias Rook",
+    "text": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "756b572d84950353b4fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1969968941,
+    "speaker": "Elias Rook",
+    "text": "His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9a1cc9b8e360fabbd75d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2585577921,
+    "speaker": "Elias Rook",
+    "text": "There\u2019s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "a148a51d10eb44d0ebfd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2705892637,
+    "speaker": "Elias Rook",
+    "text": "Put the drawing up by the arrivals counter. If he comes through Hearth, he\u2019ll know where to ask.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f5813b4bbfca1aac77c1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4118887243,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f49d3be25875c390319a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4103945186,
+    "speaker": "Elias Rook",
+    "text": "He came up to the counter with a length of green cord. He had enough left to mend the other shoe.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4520be4b2dc9e07da763.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1159773771,
+    "speaker": "Elias Rook",
+    "text": "She kept the drawing. At the bottom there\u2019s a little blue umbrella. I think I know who put it there.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

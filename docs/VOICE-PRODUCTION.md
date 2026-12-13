@@ -1,5 +1,27 @@
 # Voice production
 
+## A cup for the crossing
+
+[Review the 23 recordings](voice-review.html?scene=willow-scales) for the Willow Reach market, Copper Reach meeting and Hearth ticket. Ista Dorn has a [new synthetic reference](voice-auditions/willow-scales/ista-dorn.json). Compare her younger brother’s account with her own. Check the sound of “Ista”, “never won a thing”, “hospital counted” and “fare” in context. The local transcription pass also rendered two numbers as digits. The final takes include the replacement reading of the ticket under the third weight. Playback clocks and transcription do not establish acting quality or continuity. Listen to these in both play orders before approval.
+
+## The first turn
+
+[Compare all 29 lines](voice-review.html?scene=fenn-flight). Nell has a [new synthetic reference](voice-auditions/fenn-flight/nell-fenn.json). Merrit uses his [original voice](voice-auditions/supporting-cast/merrit-fenn.json). The early exchanges accompany Station news, the bar and the tug settlement. The rest follow the invitation, the circuit outside the lock and the two homecomings. The cast list groups lines by speaker.
+
+Listen for continuity with the earlier detention. Check the words “tide tables”, “lets somebody go” and “Tell Nell” especially. A local Whisper pass prompted alternate takes of five lines. Four were replaced, including the address to Nell. “Lets” was transcribed as “let” in both versions of the long ledger line. Human listening and performance review remain open.
+
+## Two places at Verdant Reach
+
+[Listen to the 55 installed lines](voice-review.html?scene=verdant-counter). Compare Kit before and after the inquiry, then listen to the two guests describe each table. Check Eben’s “brake handle”, the count in “a dozen”, “pudding” and the pronunciation of Hearth by ear. Machine transcripts varied between takes. Browser playback checks establish timing only.
+
+The six original synthetic voices have [reference recordings and prompts](voice-auditions/verdant-counter). For a pickup use `scripts/record-qwen.py --scene verdant-counter --references docs/voice-auditions/verdant-counter` with the speaker and line from the catalog. Recheck the supper dialogue alongside job replies and introductions. A call from the kitchen uses the same voice as an appearance in the room.
+
+## Night Sort
+
+[Audition the 21 installed lines](voice-review.html?scene=night-sort). Compare Ira calling from orbit, Bess at the sorting window and Haro talking over the tap. Check “pressure trace” in flight and the quiet beat after Haro mentions the stairs. The final four takes selected for a second pass included the coal truck and the lane clearance. Automatic transcription and the in-game playback clock check wording and routing. They leave casting, emotion and the mix for human review.
+
+For a pickup use `scripts/record-qwen.py --scene night-sort` with the exact speaker and line from the catalog. Use `--references docs/voice-auditions/night-sort` for Bess Lask, Haro Lask and Ira Noll. Lane control uses `docs/voice-auditions/supporting-cast`. Check the seed and source hashes in `assets/voice-takes.json`. The browser plays the installed MP3 files. The radio suffix on Ira’s name belongs to the ship display.
+
 ## Silver Anchor night shift
 
 [Listen to the 74 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Min, Nel and Dev have separate performances for active, successful, failed and abandoned work. The twelve additional lines in [The early boat](CAMPAIGN-REBUILD.md#the-early-boat) include Nel’s lamp pattern and Dev’s time conversion. Compare their reactions to both payroll decisions. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.

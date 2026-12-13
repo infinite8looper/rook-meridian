@@ -142,3 +142,44 @@
 .night-cylinder summary{cursor:pointer;padding-block:9px}
 .night-cylinder .actions{display:flex;flex-wrap:wrap;gap:5px}
 .night-cylinder .cyl-status{color:#a9f6db;font-variant-numeric:tabular-nums}
+
+.post-desk{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.post-desk>div{flex:1 1 19rem;min-width:0}
+.post-desk .actions{flex-wrap:wrap}
+.postcard{margin:.25rem auto;flex:0 1 310px;min-width:0;padding:9px 12px;color:#243c4d;
+ background:repeating-linear-gradient(4deg,#513e2510 0 1px,transparent 1px 4px),linear-gradient(120deg,#c69b65,#f8ebc7 12%,#efe2b7 85%,#dcbc89);
+ border:1px solid #efd09c;box-shadow:1px 3px 10px #02080b88,inset 0 0 7px #704c2838}
+.postcard svg{width:100%;display:block;font-family:ui-monospace,monospace}
+.postcard figcaption{border-top:1px dashed #705737a8;padding-top:6px;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+
+/* A punched counter slip. Keep the figures aligned at narrow phone widths. */
+.supper-ticket{
+ color:#302b22;background:repeating-linear-gradient(0deg,#0000 0 3px,#72431609 3px 4px),linear-gradient(105deg,#e4cf9d,#fff0c2 62%,#dfc998);
+ max-width:24rem;padding:.85rem 1rem;margin:.8rem 0;font:500 .85rem/1.5 ui-monospace,monospace;
+ box-shadow:0 4px 12px #030c1199,inset 0 0 12px #6f4c2630;border-inline:3px dotted #8a6f46;
+}
+.supper-ticket div{display:flex;justify-content:space-between;gap:.3rem;flex-wrap:wrap;border-top:1px dashed #896b49;padding-top:.25rem;margin-top:.25rem}
+.supper-ticket div b{font-weight:600;color:#235361}
+.supper-ticket small{width:100%;color:#584724;font:inherit}
+.fenn-ledger{position:relative;padding-right:3.3rem;transform:rotate(-.45deg)}
+.fenn-stamp{position:absolute;right:.45rem;top:.55rem;width:2.45rem;fill:none;stroke:#743327;stroke-width:2.4;stroke-linejoin:round;transform:rotate(8deg)}
+.supper .act{font-variant-numeric:tabular-nums}
+@media(max-width:540px){
+ .supper h3,.supper p{margin:.5rem 0}
+ .supper-ticket{margin:.55rem 0;padding:.55rem .65rem;line-height:1.35}
+ .anchor-bar .supper .act[data-action^="supper:slot-"]{width:calc(33.33% - 6px);min-width:0;padding-inline:0}
+}
+
+/* The clerk's two tickets each carry a different part of the count. */
+.willow-roll{
+ max-width:28rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;padding:.8rem;
+ margin:.7rem 0;color:#29251e;border-inline:3px dotted #614929;
+ background:repeating-linear-gradient(0deg,#0000 0 3px,#56390e09 3px 4px),linear-gradient(105deg,#cec09c,#faebc4 62%,#cbb894);
+ box-shadow:inset 0 0 10px #7f5d2e4d,0 4px 12px #030c1199;font:600 .84rem/1.4 ui-monospace,monospace;
+}
+.willow-roll header,.willow-roll div{grid-column:1/-1}
+.willow-roll button{display:grid;gap:.25rem;min-width:0;padding:.45rem .3rem;color:#173434;background:#faf3d555;
+ border:1px dashed #796345;font:inherit;white-space:normal;cursor:pointer;overflow-wrap:anywhere}
+.willow-roll button:hover,.willow-roll button:focus-visible{outline:2px solid #9e431f}
+.willow-roll button[aria-pressed="true"]{background:#42665e;color:#fff6de;border-style:solid}
+.willow-roll button span{font-weight:500}

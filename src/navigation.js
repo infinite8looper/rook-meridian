@@ -400,6 +400,11 @@ function sensorAction(e,d){
  if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)||!inInspectionRange(e)];
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
+ if(e.fennPilot){
+  const s=p.mission.fennRide;
+  if(!s.cold||s.hot)return ['sensorcmd:KeyO',s.hot?'Scan warm drive':'Scan cold drive',locked||!inInspectionRange(e)];
+  return ['sensorcmd:F4','Formation',!pilotControlState('wing',e,currentManeuver()).available];
+ }
  if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
  if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);
@@ -1044,8 +1049,14 @@ function updateFormationLane(dt){
 }
 
 
+function canRouteToLocalPort(){
+ return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null;
+}
 function canRouteToBerth(e){
- return !p.port&&!p.mission&&(p.slot==='free'||p.chapter>=13)&&e&&!e.dead&&!e.mission&&
+ // Independent earning periods can end at another local port. A passage
+ // across a sector boundary still belongs to the campaign's travel rules.
+ const localWork=(e?.kind==='planet'||e?.kind==='station')&&!e.destination&&canRouteToLocalPort();
+ return !p.port&&!p.mission&&(p.slot==='free'||p.chapter>=13||localWork)&&e&&!e.dead&&!e.mission&&
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }

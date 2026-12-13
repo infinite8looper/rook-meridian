@@ -133,6 +133,27 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 #ui.dialogue-stage{isolation:isolate;background:#0a1319;gap:12px}
 .captain-picture{display:contents}.captain-picture source{display:none}
+.lace-sketch{
+ --pencil:#382f25;
+ width:min(100%,370px);margin:0 auto 14px;padding:10px 12px 12px;
+ font:600 14px/1.35 var(--mono);color:var(--pencil);
+ background:linear-gradient(93deg,transparent 47%,#73431622 50%,#fffff84d 50.6%,transparent 54%),
+ repeating-linear-gradient(0deg,#6736090b 0 1px,transparent 1px 3px),#ebd8aa;
+ box-shadow:inset 0 0 14px #62300955,0 4px 15px #0005;
+ clip-path:polygon(0 0,100% 1%,100% 93%,96% 100%,0 99%);
+}
+.lace-ends{display:flex;justify-content:space-between;margin:5px 5% 0 calc(51px + 5%);text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+.lace-row{display:grid;grid-template-columns:51px minmax(0,1fr);align-items:center;margin-top:5px}
+.lace-leather{display:grid;grid-template-columns:repeat(4,1fr);border:1px dashed #45392cb5;border-radius:22px 7px 7px 22px;background:#9860271a}
+.lace-leather button{
+ display:grid;place-items:center;position:relative;min-width:0;min-height:44px;padding:0;
+ border:0;box-shadow:none;border-radius:20px;font:700 16px var(--mono);color:#fff6da;
+ background:radial-gradient(circle,#382c23 0 11px,#d1a755 12px,#846039 14px,#382c23 15px,transparent 16px);
+}
+.lace-leather button:is(:hover,:focus-visible){outline:2px solid #73472c;outline-offset:-2px;background-color:#fff4}
+.lace-leather button.missed::after{content:"";position:absolute;width:40px;border-top:2px solid #983818;transform:rotate(-24deg)}
+.lace-sketch.marked{padding-bottom:3px}
+.lace-sketch svg{display:block;width:100%;height:auto;transform:rotate(-1deg)}
 .dialogue-frame{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .dialogue-stage .hearth-top{align-items:flex-start}.dialogue-stage .hearth-top h1{text-shadow:0 1px 6px #000,0 1px 20px #000}
 @media(orientation:portrait){
@@ -149,6 +170,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .dialogue-stage .hearth-top h1{font-size:19px;margin:0}
  .dialogue-stage .hearth-dialogue{grid-area:2/2;padding:10px 12px}
  .dialogue-stage .hearth-dialogue p{font-size:15px;line-height:1.32;margin-bottom:8px}
+ #ui.captain-table:has(.lace-sketch){grid-template-columns:minmax(0,.97fr) minmax(314px,1.03fr)}
+ .captain-table:has(.lace-sketch) .hearth-top{grid-area:1/1}
+ .captain-table:has(.lace-sketch) .dialogue-frame{grid-area:2/1}
+ .captain-table:has(.lace-sketch) .hearth-dialogue{grid-area:1/2/3/3;max-height:calc(100dvh - 20px);overflow-y:auto}
+ .captain-table:has(.lace-sketch) .hearth-dialogue p{margin:4px 0;font-size:14px}
+ .captain-table .lace-sketch{font-size:13px;margin-bottom:6px;padding-block:5px}
+ .captain-table .lace-sketch.marked{max-width:310px}
+ .captain-table:has(.lace-sketch) .actions{margin-top:4px}
 }
 .canteen-camera{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .canteen-set{position:absolute;top:0;right:0;width:max(180vw,245vh);aspect-ratio:1672/941;background-size:100% 100%}

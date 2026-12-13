@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3710432952,
+  "record": {
+    "key": "Ira Noll \u00b7 Night Sort\nRook, I need that exit clear. Give me room to bring her in.",
+    "line": "Rook, I need that exit clear. Give me room to bring her in.",
+    "speaker": "Ira Noll \u00b7 Night Sort",
+    "text": "Rook, I need that exit clear. Give me room to bring her in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ira Noll",
+      "slot": 3576321545,
+      "direction": "A veteran mail pilot. Male, early fifties, low and lightly gravelly with a mild Minnesota accent. Warm, unhurried, a smile in his voice as he talks to a friend on the radio."
+    },
+    "scene": "night-sort",
+    "audition_seed": 3710432952
+  }
+}

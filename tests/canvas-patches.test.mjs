@@ -74,3 +74,37 @@ test('a fitting, projected material, transparent pane or clipped polygon breaks 
  })()`);
  assert.deepEqual(Array.from(stops,x=>Array.from(x)),Array.from({length:4},()=>[0,245]));
 });
+
+test('a distant view follows a bank within a fraction of a pixel and rejects parallax',()=>{
+ const {basis,dot}=run('V'),project=run('canvasFootprint'),fit=run('canvasReprojection');
+ const center=[415,-89,1600],radius=32,sx=950,sy=900;
+ function camera(yaw,pitch,roll,origin=center){
+  const axes=basis(yaw,pitch,roll),offset=axes.map(axis=>dot(axis,origin));
+  return {footprint:project(axes,offset,sx,sy,radius),point(v){
+   const p=axes.map(axis=>dot(axis,v.map((n,i)=>origin[i]+n*radius)));
+   return [sx*(p[0]/p[2]-offset[0]/offset[2]),-sy*(p[1]/p[2]-offset[1]/offset[2])];
+  }};
+ }
+ const first=camera(0,0,0);
+ for(const pose of [[.05,-.03,.10],[-.06,.01,-.04],[.14,.03,0]]){
+  const next=camera(...pose),warp=fit(first.footprint,next.footprint);
+  assert.ok(warp);
+  const [a,b,c,d]=warp;
+  for(let i=0;i<600;i++){
+   const v=basis(i*.27,i*.013)[2];
+   const [x,y]=first.point(v),[u,w]=next.point(v);
+   assert.ok(Math.hypot(a*x+c*y-u,b*x+d*y-w)<.36);
+  }
+ }
+ assert.equal(fit(first.footprint,camera(0,0,0,[720,-89,1600]).footprint),null);
+ assert.equal(fit(first.footprint,camera(0,0,0,[415,-89,900]).footprint),null);
+ assert.equal(fit(first.footprint,camera(0,0,.7).footprint),null);
+});
+
+test('a queued contact applies its turn around the projected centre and restores the context',()=>{
+ const paint=run('paintCanvasPicture'),calls=[];
+ const ctx=Object.fromEntries(['save','transform','drawImage','restore'].map(name=>[name,(...args)=>calls.push([name,...args])]));
+ const transform=[.99,.06,-.06,.99,470.25,302];
+ paint(ctx,['boat',-7,-8,2000,transform]);paint(ctx,['lamp',64,36,300]);
+ assert.deepEqual(calls,[['save'],['transform',...transform],['drawImage','boat',-7,-8],['restore'],['drawImage','lamp',64,36]]);
+});

@@ -105,6 +105,7 @@ function assembleCustodyAmbush(){
   }
   if(surveyedCustody()){for(let i=0;i<(s.patrolCount||0);i++)placeJuniperPatrol(i)}
   else for(let section=0;section<(s.sections||0);section++)launchCustodySection(section);
+  if(surveyedCustody()&&s.phase==='ambush')return juniperCoverTarget(hostiles)||nearest(hostiles)||custodyFort();
   return nearest(hostiles)||custodyFort();
 }
 function custodyOpponent(e){
@@ -130,7 +131,8 @@ function custodyLoss(e){
   if(!e.custodyRole)return false;
   const s=custodyState();s.down.push(e.custodyRole);delete s.ships[e.custodyRole];
   if(e.id===objectiveId){
-    const next=nearest(world.filter(q=>q.custodyRole&&!q.custodyAlly&&!q.dead));
+    const hostiles=world.filter(q=>q.custodyRole&&!q.custodyAlly&&!q.dead);
+    const next=surveyedCustody()&&juniperCoverTarget(hostiles)||nearest(hostiles);
     objectiveId=next?.id||custodyFort().id;if(focusId===e.id)focusId=objectiveId;
   }
   save();return true;
@@ -260,7 +262,10 @@ function custodyOrders(){
   if(step()?.custodyCrossing)return ['Carry Ashby to the Meridian gate.',s.gateHeard?'Hold for beacon verification and priority clearance.':'Keep the pod aboard. Ward and Kade are on the custody channel.'];
   if(surveyedCustody()){
     if(s.phase==='contact')return ['Keep Ward in sight.','Unidentified ships are approaching the Juniper exit.'];
-    if(s.phase==='ambush')return ['Repel the prisoner rescue attempt.','Cover Ward at Juniper before taking the naval lane.'];
+    if(s.phase==='ambush'){
+      const cover=juniperCoverReading(),hull=cover?'Ward hull '+cover.hull+'% · ':'';
+      return ['Repel the prisoner rescue attempt.',hull+(cover?.pursuer?cover.pursuer.name+' is pursuing Ward.':'Clear the remaining ships at Juniper.')];
+    }
     const index=custodyCorridor(s);
     if(index!==null)return [index?'Take the naval lane to Slate Reach Command.':'Take the Juniper trade lane with Ward.',
       s.leg?'Rendezvous at the exit.':s.rejoin?'Dock with the marked relay to resume the ride.':index?'Ten rings to the receiving ship.':'Five rings to the junction.'];

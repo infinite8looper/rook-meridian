@@ -27,12 +27,15 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  assert.ok(await read("p.port==='Padua Base'&&ship().mooring==='medium'&&projectorIntegrity()===1"));
  await play.clickSelector('[data-action="launch"]');
  await play.waitFor("mode==='approach'&&flight.sequence?.kind==='launch'",10000);
+ assert.equal(await read("ui.querySelector('.skip-approach').textContent"),'Skip launch');
  for(const [i,t] of [.04,.87,1.87,2.94,4.3,5.7,7.2,8.65].entries()){
   await play.waitFor("flight.sequence==null||flight.sequence.t>="+t,13000);
   const row=await read(`({
    mode,t:flight.sequence?.t,view:flight.view,boot:projectorIgnition(),target:target()?.name,
    forward:V.dot(flight.direction[2],renderer.cam.basis[2]),
    speed:V.dot(flight.vel,flight.direction[2]),
+   meter:document.querySelector('#dosimeter').hidden?'':document.querySelector('#dosimeter').textContent,
+   expected:radiationReading().loss||chartedFurnace()?'☢ '+radiationReport(radiationReading()):'',
    bank:renderer.fog.shelfWeather?.key,
    transmission:Math.exp(-renderer.fog.density*renderer.fog.skyFogPath),
    lit:!!projectorLayer&&!projectorLayer.hidden&&getComputedStyle(ui).opacity==='1'&&Number(getComputedStyle(projectorLayer).opacity)>=.9&&getComputedStyle(projectorLayer).visibility==='visible',
@@ -42,6 +45,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   })`);
   play.note(JSON.stringify(row));
   assert.equal(row.view,'cockpit');
+  assert.equal(row.meter,row.expected,'port dosimeter drift at '+t);
   assert.ok(row.forward>.9999&&row.speed>=0&&row.lit&&row.cover==='0');
   assert.equal(row.target,'Padua Base');
   assert.equal(row.bank,'Courier Veil');
@@ -88,6 +92,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  // skipping the alignment, latch or manual flight handoff.
  await play.tap('F3');
  await play.waitFor("mode==='approach'&&flight.sequence?.kind==='dock'",35000);
+ assert.equal(await read("ui.querySelector('.skip-approach').textContent"),'Skip docking');
  await play.waitFor("flight.sequence.t>=flight.sequence.berthRoute.duration*.55",30000);
  await play.shot('inbound');
  await play.waitFor("flight.sequence?.t>=flight.sequence?.berthRoute.duration+.15",30000,40);

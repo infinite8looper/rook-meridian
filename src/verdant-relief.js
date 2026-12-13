@@ -25,6 +25,31 @@ function reachWingAtStation(){
   const s=p.mission?.customs;
   return reachPatrol()&&s?.prepared&&['relief','defend','report'].includes(s.phase);
 }
+// Lane Control closes the working apron during the raid. Arrivals already
+// inside the collar may finish docking. Moored traffic waits for clearance.
+function reachTrafficClosed(){
+ const s=p?.mission?.customs;
+ return s?.prepared&&reachPatrol()&&(s.phase==='relief'||s.phase==='defend'||s.phase==='report'&&!s.line);
+}
+function reachLocalTraffic(e){
+ return e.kind==='traffic'&&e.regionalSlot!=null&&!e.mission&&!e.structure;
+}
+function reachWaitingPoint(e){
+ if(!reachTrafficClosed()||!reachLocalTraffic(e)||e.patrol||e.retaliating||e.aggressed){
+  if(e.reachHold)delete e.reachHold;
+  return;
+ }
+ if(e.reachHold)return e.reachHold;
+ const port=watchPort();
+ if(!port||dist(port.pos,e.pos)>2300)return;
+ // Bank outward on the ship's own side of the terminal. Stagger heights
+ // so freighters coming off the same lane don't pile up on one fix.
+ const delta=V.sub(e.pos,port.pos),side=V.unit(delta);
+ const angle=e.regionalSlot*2.399963;
+ const offset=[Math.cos(angle)*270,Math.sin(angle)*420,Math.sin(angle)*270];
+ const pos=V.add(port.pos,V.add(V.mul(side,1810),offset));
+ return e.reachHold={pos,offLane:true,escortCheckpoint:true};
+}
 function reachSection(e){
  return e.passSlot===0?'Aerial':'Compressor';
 }

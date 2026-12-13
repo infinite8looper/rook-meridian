@@ -484,8 +484,13 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
-function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateRellLink();updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;
+ if(mode==='approach'){
+  const skip=ui.querySelector('.skip-approach'),title=flight.sequence?.kind==='launch'?'Skip launch':'Skip docking';
+  if(skip&&skip.textContent!==title)skip.textContent=title;
+ }
+ updateRellLink();updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
  for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  updatePolicePanel();updateDosimeter();$('#speedline').innerHTML=num(pilotSpeedReading())+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  updateTargetPanel();updateFlightPanelControls();updateWeaponHUD();updateFlightConsole();
@@ -521,6 +526,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
  if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
  if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
+ if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
@@ -803,6 +809,21 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ // Keep the escort order readable while a radio or missile warning
+ // occupies the console. Reserve the caption before placing ship tags.
+ const escort=juniperCoverReading(),strip=fennStatus();
+ if(escort||strip){
+  const threat=escort?.pursuer;
+  const text=strip||'WARD HULL '+escort.hull+'%'+(threat?' ← '+threat.name.replace(/^Prisoner /,'').toUpperCase():'');
+  const size=clamp(Math.round(w/104),11,15),half=Math.ceil(text.length*size*.32)+5;
+  const x=Math.max(half+12,w*.29);
+  for(const center of [x,w-x,cx]){
+   const slot=flightCaptionSlot(visible,occupiedLabels,center,h*.31,half,1,false);
+   if(!slot)continue;
+   label(text,slot.x,slot.y,escort?.hull<=35?'#ff927b':threat?'#ffd195':'#a4fff1',size);
+   break;
+  }
+ }
  const reading=frame&&radiationReading();
  if(reading?.band){
   const optics=cockpitOptics(w,h,frame),mark=optics.field(V.mul(V.unit([0,.19,aft?-1:1]),projectorRadius));

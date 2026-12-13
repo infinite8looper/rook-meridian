@@ -63,18 +63,18 @@ function fennLog(){
   (s.decision==='print'?'<p>The Commercial ran a correction above the tide tables.'+(p.newsClips?.includes('berth-six')?' I kept the clipping.':' I can file it from Station news.')+'</p>':
     '<p>Private enclosure · “I got my seat back. You can see my street from up here. Third light in from the lock.”</p>'):
   s?.kept?'<p>Two slips with the same arrival time. Ask at Verdant Reach Dispatch about One berth, two tugs.</p>':'';
- return '<details class="section"><summary>Red Mesa · The missing tow</summary><p>'+esc(fennRecord())+'</p><p>'+esc(line)+'</p>'+carbon+'</details>';
+ return '<details class="section"><summary>Red Mesa · The missing tow</summary><p>'+esc(fennRecord())+'</p><p>'+esc(line)+'</p>'+carbon+(s?.family?.home?'<p>The first turn · '+s.family.seconds+' s alongside Merrit. Cold and warm readings returned to Nell.</p>':'')+'</details>';
 }
 function fennClaimBody(){
  if(!fennClaimAvailable())return '';
  const s=p.fennClaim;
  if(s?.decision)return '<p>Signed correction received · Carbon copy in the pilot log.</p>';
- if(s?.sent)return '<aside><b>Signed correction received</b><p>“They’ve agreed to pay for the drive. Would you come to Verdant Reach? I have the tow slips spread out at the bar. Bring a pencil.” · Nell Fenn</p>'+fennMapLink()+'</aside>';
+ if(s?.sent)return '<aside><b>Signed correction received</b><p>“'+esc(fennLine('letter').line)+'” · Nell Fenn</p>'+fennMapLink()+'</aside>';
  if(!s)return button('Compare the release docket','fenn:open','act');
  const camera=p.fennStop?.camera;
  const proof=(key,title,selected)=>'<button type="button" class="act" aria-pressed="'+!!selected+'" data-action="fenn:'+key+'">'+(selected?'✓ ':'＋ ')+esc(title)+'</button>';
  return '<aside class="fenn-claim"><b>From Nell Fenn · Accounts</b>'+
-  '<p>“We paid a tug to bring Dad in. Just send proof it was his ship and whether it could move.”</p>'+
+  '<p>“'+esc(fennLine('docket').line)+'”</p>'+
   '<p><b>Docket</b> · M. Fenn · Left under own power</p>'+
   '<p><b>My flight record</b> · '+esc(fennRecord())+'</p>'+
   '<div class="actions">'+proof('bond','Carrier license',s.bond)+proof('drive','Drive at release',s.drive)+
@@ -93,16 +93,16 @@ function fennCounter(tab){
  let body;
  if(tab==='concourse')body=button('Find Nell at the bar','dock:bar','act');
  else if(!s.met)body='<p>A woman has drawn a row of tiny houses up the margin of a ledger. She’s using the roof of the last one to point at a figure.</p>'+
-  '<p>“You’re Rook. Dad said he’d know your voice in his sleep. I thought he’d come in with me, but he got as far as the door.”</p>'+
+  '<p>“'+esc(fennLine('meet').line)+'”</p>'+
   button('Give her my seat and look at the figures','fenn:meet','act');
- else if(!s.decision)body='<p>“That’s us, the third line. And here, and here. Three different pilots. Every time customs lets somebody go, the yard ticks the box for a working drive. Every time, the pilot pays the tug.”</p>'+
-  '<p>“I can take your signature straight to the adjuster. Or I can give the Commercial these totals. They’ll print your name with mine. Dad says it’s your call.”</p>'+
+ else if(!s.decision)body='<p>“'+esc(fennLine('slips').line)+'”</p>'+
+  '<p>“'+esc(fennLine('choice').line)+'”</p>'+
   '<div class="actions">'+button('Sign the private appeal','fenn:appeal','act')+button('Put our names to the figures','fenn:print','act')+'</div>';
  else body='<p>'+esc(s.decision==='print'?
-  'Nell folds the slip into a paper house. “That’s my name in the evening edition. Dad bought six. He’s out there trying to sell one back to the editor.”':
+  'Nell folds the slip into a paper house. “'+esc(fennLine('print').line)+'”':
   'The adjuster stamps the third slip. Nell goes out to the corridor. A minute later a man leans round the door. “Thank you for putting the time down,” he says.')+'</p>'+
   button('Keep the carbon copy','fenn:keep','act');
- return '<article class="leftcard section fenn-counter"><span class="eyebrow">Verdant Reach · Nell Fenn</span><h2>The missing tow</h2>'+body+'</article>';
+ return '<article class="leftcard section fenn-counter"><span class="eyebrow">Verdant Reach · Nell Fenn</span><h2>The missing tow</h2>'+body+(prefs.voice?button('Listen to '+(s.decision==='appeal'?'Merrit':'Nell'),'fenn:listen','act'):'')+'</article>';
 }
 function fennClaimAction(action){
  if(action==='course'&&mode==='menu'&&page==='map'&&chart.level==='sector'&&mapChoice==='Colorado'&&fennCanPlot()&&chartedPath(p.system,'Colorado').length){
@@ -115,6 +115,8 @@ function fennClaimAction(action){
  }
  if(mode!=='station'||!fennClaimAvailable())return;
  const s=p.fennClaim;
+ if(lastPortTab==='bar'&&residentVisit()?.selected)return;
+ if(s?.kept||action==='listen')return fennFamilyAction(action,s);
  if(action==='map'&&fennCanPlot()){
   mapChoice='Colorado';chart.level='sector';chart.zoom=1;chart.offset=[0,0];chart.query='';
   openPage('map');return;
@@ -146,6 +148,11 @@ function fennClaimAction(action){
  }else return;
  save();refreshStation();
  if(['open','send','meet','appeal','print','keep'].includes(action)){
+  if(action==='open')hearFenn('docket');
+  if(action==='send'&&p.fennClaim.sent)hearFenn('letter');
+  if(action==='meet')hearFenn('slips','choice');
+  if(action==='print'||action==='appeal')hearFenn(action==='print'?'print':'thanks');
+  if(action==='keep'&&!p.mission)hearFenn('lead');
   const card=lastPortTab==='news'?'.port-news article aside':'.fenn-counter';
   ui.querySelector(card)?.scrollIntoView?.({block:'center'});
  }
