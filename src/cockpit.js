@@ -1029,8 +1029,27 @@ function lightProjectorShell(ctx,layer,optics,boot){
 }
 let projectorLayer=null,projectorFringe=null,projectorField=null,projectorReturns=null,projectorPixelTile=null;
 let projectorSample=null,projectorCaptions=null;
-function projectorMask(frame){
- const {im,fit}=frame;
+// Portrait switch trays sit above the painted sill. Include their actual
+// castings in the shell and sight stencils, leaving the slit between them
+// clear. Use physical plate dimensions even when the HUD draws at half scale.
+let sillStencil=null;
+function projectorOccluder(plate,layout){
+ const {im,fit,width,height}=plate;
+ if(plate.aft||layout!=='portrait')return im;
+ // Round only the cache key. Subpixel changes during a lean or bank should
+ // not rebuild the aperture and edge masks every frame.
+ const w=Math.round(width/4),h=Math.round(height/4);
+ if(sillStencil?.im===im&&sillStencil.w===w&&sillStencil.h===h&&sillStencil.frame===fit.frame)
+  return sillStencil.canvas;
+ const canvas=document.createElement('canvas');canvas.width=700;canvas.height=394;
+ const g=canvas.getContext('2d');
+ g.drawImage(im,0,0,700,394);g.scale(700,394);
+ paintSillFrame(g,fit,width,height);
+ sillStencil={im,frame:fit.frame,w,h,canvas};
+ return canvas;
+}
+function projectorMask(frame,layout){
+ const {fit}=frame,im=projectorOccluder(frame,layout);
  if(projectorMasks.has(im))return projectorMasks.get(im);
  const mask=document.createElement('canvas');mask.width=700;mask.height=394;
  const g=mask.getContext('2d',{willReadFrequently:true}),deck=flightDecks[fit.frame];
@@ -1121,7 +1140,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  for(const layer of [projectorLayer,projectorFringe,projectorField]){
   if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
  }
- const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(frame);
+ const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(plate,layout);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
  const controls=projectorControls(plate,layout);
  const coverage=(x,y,caption=false)=>{

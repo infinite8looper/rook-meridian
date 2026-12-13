@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the portrait projector follows the switch castings on every deck without changing the aft or desktop mask',()=>{
+ const {run}=game();
+ assert.ok(run(`Object.keys(flightDecks).every(frame=>{
+  const im={},plate={fit:{frame},im,width:1180,height:880};
+  const built=projectorOccluder(plate,'portrait');
+  return built!==im&&built.width===700&&built.height===394&&
+   projectorOccluder({...plate,width:1180.2},'portrait')===built&&
+   projectorOccluder({...plate,aft:true},'portrait')===im&&
+   projectorOccluder(plate,false)===im&&
+   projectorOccluder({...plate,im:{}},'portrait')!==built&&
+   projectorOccluder(plate,'portrait')!==projectorOccluder({...plate,width:890},'portrait');
+ })`));
+});
+
 test('the split brass caps clear the throttle and all six firing switches, with four full-size directions on upright and short screens',()=>{
  const {run}=game();
  const geometry=run(`(()=>{const fit=cockpitFit(U.ships.find(s=>s.name==='Breakwater'));
