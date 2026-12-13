@@ -33,5 +33,14 @@ export default async function sableLaunch(play){
  await play.keyDown('KeyV');await play.wait(600);await play.shot('astern');
  assert.ok(await read("lookingBack()&&renderer.project(target().pos).z>0"));
  await play.keyUp('KeyV');await play.wait(550);await play.shot('forward');
+ // Request the same berth from behind. Fly the full approach without
+ // skipping the alignment, latch or manual flight handoff.
+ await play.tap('F3');
+ await play.waitFor("mode==='approach'&&flight.sequence?.kind==='dock'",35000);
+ await play.waitFor("flight.sequence.t>=flight.sequence.berthRoute.duration*.55",30000);
+ await play.shot('inbound');
+ await play.waitFor("mode==='station'&&p.port==='Padua Base'",35000);
+ assert.equal(await read("p.cobaltBay"),2);
+ await play.wait(600);await play.shot('returned');
  play.assertNoErrors();
 }

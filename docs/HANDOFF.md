@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 12 · The freight collar
+
+**Start here.** Keep the previous entry’s instructions, scoped branch and live review server. The twelve private starts now use the liner build. Reload [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch), then press Launch and hold V after release. [Comparison 58](http://127.0.0.1:8942/review/dec12-after-watch/review.html#compare-58) shows the before and after in the aft cockpit. There are 181 frames and 60 pairs. Do not use recordings as sources for refreshed documentation.
+
+**What changed.** 62663940 passed 141 tests on the final launch adjustment. The exterior pass that follows it adds stratified rock, separate shading for cut surfaces, an illuminated lined shaft and inhabited decks on the two Lens Reach fragments. The notebook, live model and hull collision use the same geometry. Watch538 revealed exposed rock inside the first ring. Watch540 and watch541 show the corrected liner at desktop and portrait widths. Each flew out, viewed the collar astern, docked again with F3 and returned to the same berth with no skips. 39 focused tests passed including clearance rays to 14 metres. Browser driver scripts/play/sable-launch.mjs now includes the return. The housing can still use more variation and better shadows. Check both special planetary departures next. Keep the open dialogue and campaign work from the previous entry.
+
 ## December 12 · Sable Anchor from the pilot seat
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Keep Rook’s world original. Use Freelancer’s narrative flow, cohesion, detail and feel as design benchmarks. Later Galaxy on Fire ideas are tracked separately in issue #1. Continue across compactions and keep this file current. Senet at the service door remains the sole human animation study pending Jeremy’s visual sign-off. Work on expansion/beams-and-discoveries. Build to a new --output outside dist to protect the local review archive. Do not deploy the private pilot exports.

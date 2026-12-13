@@ -122,3 +122,20 @@ test('the Sable Anchor apron looks out past the rock and launch stays in the pil
  }
  assert.ok(run('flight.miningCells?.size>0&&projectorIgnition()===null'));
 });
+
+test('both inhabited collars share their physical surfaces with the notebook and keep the freight channel clear',()=>{
+ const run=enter();
+ for(const name of ['Padua Base','Leiden Base']){
+  const result=JSON.parse(run(`JSON.stringify((()=>{
+   const base=port('${name}'),quarter=Landmarks.lensQuarter(base.lensDocks),socket=lensDockSeat(2);
+   const pos=(x,y,z)=>mountToWorld([x,y,z],socket.local,socket.basis,1);
+   const ray=V.mul(socket.basis[2],-1);
+   const rayHit=(x,y)=>meshContact(quarter,pos(x,y,110),ray,125);
+   const blocked=[0,5,10,14].some(r=>Array.from({length:24},(_,i)=>i*Math.PI/12).some(a=>rayHit(r*Math.cos(a),r*Math.sin(a))));
+   const pieces=[];berthBodyContact(base,m=>{pieces.push(m)});
+   const model=[];notebookModel({name:base.name,kind:'station',system:p.system,lensDocks:base.lensDocks,model:base.model},{mesh:(key,build)=>model.push(build())})?.extra?.();
+   return [blocked,pieces.includes(quarter),model.includes(quarter),!!rayHit(26,0),quarter.p.every(Number.isFinite),quarter.n.every(Number.isFinite)];
+  })())`));
+  assert.deepEqual(result,[false,true,true,true,true,true],name);
+ }
+});
