@@ -2,7 +2,7 @@
 
 ## Sable Anchor repair and departure review
 
-For the latest center controls on the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 3245decfa672](http://127.0.0.1:8942/deck-3245/review-starts.html?start=launch). The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
+On the review Mac, [watch the continuous cockpit take](http://127.0.0.1:8942/review/#deck) or [fly game 81be15d08cb8](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=launch). Choose Launch into the Veil, then Launch. Keep facing forward through the collar. The AFT label indicates the selected station is behind you. After the controls unlock, press F3 to return and launch again. Both power cycles should show major grid, fine grid, captions with sight, then wireframes. The private chooser shows a game fingerprint as well as a script version. A stylesheet change alone can give two different layouts the same script version.
 
 After release, read the full radiation rate on the center instrument while the Courier Veil message is still up. Then open Controls, close the helm, and tap the cargo numbers. The three instrument controls must stay aligned to their artwork. In a short touch viewport the Controls key has its own column. Rotate from portrait into landscape and back, checking the radar on the edge nearest the button. Repeat with a real phone. The Chrome checks use emulated touch.
 
@@ -45,6 +45,26 @@ AMBER_PILOT=/path/to/sable.json node "$build/scripts/play-driver.mjs" --scenario
 ```
 
 The scenario uses projected coordinates, real button events and the pilot’s actual heading. It checks for visible track membership, active steering and firing together, a shot in flight, the same selected ID, a bank reversal and both buttons released. Repeat with `--width 390 --height 844`, then add `--canvas` with a fresh output path. Watch1224–1226 passed those three configurations on bbc5238b15035aac. These are phone dimensions with a mouse. The touch check above is separate.
+
+## Follow the mailboat
+
+[Watch the bank](http://127.0.0.1:8942/review/#mailboat) or [join Night Sort](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=mailboat). Choose Night Sort, press P to hail Ira Noll and F4 to join formation. The pilot starts 230 m from a working tender on the Hearth circuit. For a second angle, [look astern](http://127.0.0.1:8942/sweep-81be/review-starts.html?start=astern) and hold V as soon as flight opens. The green corners should frame the ship through the pass. Releasing V should keep the selection.
+
+To repeat, use a Waylark pilot returning from the Hearth pressure survey with the dispatch still pending. The scenarios move the observer and select the actual mailboat. Leave its route, lighting, speed and passenger dialogue alone. Run the driver from a clean compiled game with the current driver copied into its scripts directory. Use a fresh output directory for every take.
+
+```sh
+export AMBER_PILOT=/path/to/chapter-02-step-02.json
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-hull.mjs --output /tmp/rook-hull
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-aft.mjs --output /tmp/rook-astern
+node "$build/scripts/play-driver.mjs" --scenario scripts/play/mailboat-lock.mjs --canvas --output /tmp/rook-fallback
+TRACK_MAILBOAT=1 node "$build/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output /tmp/rook-moving
+```
+
+Repeat with `--width 390 --height 844`. The silent movie begins after placing the observer. The observer files `abeam.json` and `astern.json` are private practice starts. Supply `post:track` to the private chooser to select the tender on load. Never publish pilots with Pages.
+
+Compare the four inspection views against `assets/art/contact-hauler.webp`. Check case colours, catches, cabin glazing, fixed mounting pads, pipes and drive spacing. The studio divider compares two actual flights. The painted illustration sets the detail target. The model still needs review against it.
+
+The bank check samples the projected gold hull behind the Waylark instruments against the current ship position, including frames between background scans. Aft checks count green pixels at each corner on both output layers. On the review Mac, the development Canvas renderer averaged 33.5 fps during a 5.5 s formation pass after the change to distant object rendering. The previous private build averaged 9.8 fps. Device and scene matter. Check dense station approaches and phones separately.
 
 ## Cedar Anchor survey
 

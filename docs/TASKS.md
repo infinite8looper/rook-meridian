@@ -5,6 +5,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sable Anchor review
 
+- [x] Track a moving contact in both cockpit views. Check the label, bracket corners and wireframe against the live Night Sort circuit on desktop, portrait and Canvas. [Follow the mailboat](BROWSER-QA.md#follow-the-mailboat).
+- [x] Give the Broadback a glazed cab, eight separate freight cases, running lamps, piping and fixed equipment seats. Inspect both renderers from four directions and test mounting clearance.
+- [ ] Review the Broadback against the painted hauler before applying the detailing process to more hulls. Verify highlights, roughness, paint wear and motion at close range. Test the latest Canvas changes on a phone and at crowded ports.
+
 - [x] Check whether the reported polygon could be the ship shadow. It stayed on the deck in the desktop and portrait Kestrel checks on both tabs. Keep the pixel check in `scripts/play/sable-repairs.mjs`.
 - [ ] Recheck the separate wall report if it recurs. Record ship, renderer, viewport and tab, then isolate the window, sky and docked hull on the same frame. The buried rock in the departure tunnel was a separate confirmed defect.
 
