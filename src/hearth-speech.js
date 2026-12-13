@@ -248,6 +248,54 @@ const hearthSpeech={
   "seconds": 5.52,
   "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
  },
+ "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.": {
+  "seconds": 5.76,
+  "envelope": "#########?G)NbBbbb^[1C[SK@##############8Z2#ba</#B^bHI94%######=M>RKRNI###6RL?4###35##<RB$#G##DC#8A#$$C>/@</9=*#####"
+ },
+ "Resolute bridge\nThere’s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?": {
+  "seconds": 6.96,
+  "envelope": "########-baB^P##,V]<)YT>MTUPI)WbaZOJF;############_bbbb7#+aP#SY#QM#*Fa@#NX;@M#R_##5WUMSHMHF.#)Q##?D?<6################J\\`]PbH#6ZR/#MZWVU9###"
+ },
+ "Resolute bridge\nBoat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.": {
+  "seconds": 7.28,
+  "envelope": "###############bbbb7<MROMJF?&################PTT+&,_A#$#U&#?AF@##@QQN:C###GKH<##EBA9(+0.+################3bL_bT###&bb_ZRO4##@PG0##.UB#/A.5=>95,###"
+ },
+ "Resolute bridge\nBoat two. The man who held the door for us came out on a canvas cot. We can’t get him up a ladder.": {
+  "seconds": 7.2,
+  "envelope": "###########KO=###$^\\QE9###########?V^bbbbbbbX\\\\=HK*TabZ:#AIIE8###-NSWSTPMIE8#&DPPCG$##.,>E?5#############09######()^bQ###]a`^\\YL#FFLLMKB>85#####"
+ },
+ "Resolute bridge\nBoat three. The twins gave their coats to the little ones. I’ve got them wrapped up together and they’re still shaking.": {
+  "seconds": 7.04,
+  "envelope": "#######2\\[A###KXaVK@,#######################W-##bbbb3Mbb6UW#+.]b[.###>=VFXX\\?HB@=6###########9>:`<A^RPOG##O6#=9K?ADCBGPJ###a]>##ab0#@:32#####"
+ },
+ "Resolute bridge\nGood. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.": {
+  "seconds": 8.08,
+  "envelope": "#################XbbXD3#######.S#[bb_bb[PVNMOPB7QNKE2#%###################MV\\b:XWO%##6bbB#IJML7#YV##/WVRH0#################>F8JF=6GRWB,FAAA9$#2A%###KRP:HB:-######"
+ },
+ "Resolute bridge\nStraight across from the lock. Thank you. He wants to know who’s got his boots. I’m wearing them.": {
+  "seconds": 6.96,
+  "envelope": "##############-bbb`'-aaV##7`]TMRTN6##(#####################(bb\\#VbQ<##########bWb^6##NY[[YS7=R1#AKGM=##K[T>###############ITV^]ZUHC@83&#####"
+ },
+ "Resolute bridge\nI’ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.": {
+  "seconds": 5.12,
+  "envelope": "#########8[W#%@`bbFb]\\XXRD*_UH][##C?##b_b^`W5(MN#3->YL,#:QH##DXUR\\SRSYI#LG#0TRNVbA#FP0'AUFM(D\\TH?:.####"
+ },
+ "Resolute bridge\nWait. Listen to what they need before you put that call through.": {
+  "seconds": 3.84,
+  "envelope": "############MXJ2###########C^M#,SE)RE_H#VbabbbX>#D##FYVS0*CC#CD0(&BE7##<=81(#"
+ },
+ "Elias Rook\nI’ve got a light for every crew I brought in. Tell the mate she can close up as soon as you’re aboard.": {
+  "seconds": 5.2,
+  "envelope": "###########=I/[_O_[b_P#+UOUOG?%(abb_M0XbaTW[PH4#########UbTTVYWWF##79#@;#?b]J.U_E#F5#%RROL2ARVA+2VRO</##"
+ },
+ "Resolute bridge\nI’ll go last. If you hear three taps on the wire, that’s me telling you we made it across.": {
+  "seconds": 5.52,
+  "envelope": "##############Q[5^b^`\\RJB+################0HbTb^6'CbH)NT=#;W[YRVRROML;#######P/#Vbb+<UURTVK[]_bNJCJ*JVL?-######"
+ },
+ "Elias Rook\nThree taps. I’ll be listening.": {
+  "seconds": 1.84,
+  "envelope": "#####/^a3:b_NI#)#######DbVTUDPK##9?2#"
+ },
  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 8.48,
   "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"

@@ -1381,3 +1381,61 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .rail-study .hearth-top{grid-column:1/-1}
  #ui.rail-study .rail-row{font-size:clamp(14px,2vw,20px)}
 }
+
+/* The three incoming infirmary jacks and the mate's three berth circuits. */
+#ui.ward-call{background:radial-gradient(ellipse,#101e25a8,#050c15ec);gap:12px;padding:clamp(12px,2vw,34px)}
+.ward-board{--pin:#141615;position:relative;margin:auto;width:min(706px,100%);padding:16px clamp(14px,3vw,34px) 23px;
+ background:radial-gradient(ellipse at top,#ffffff0c,transparent 78%),repeating-linear-gradient(96deg,#ffe9c106 0 1px,transparent 1px 4px),linear-gradient(155deg,#526665,#253a3e 41%,#16292e 76%,#26373b);
+ border:2px solid #857a61;outline:4px solid #151b19;border-radius:15px;box-shadow:inset 0 3px 1px #e7d7a75e,inset 0 0 0 7px #101b1d4f,inset 0 -4px 0 #040b0f,0 16px 27px #000a}
+.ward-board:before,.ward-board:after{content:"";pointer-events:none;position:absolute;left:9px;right:9px;height:11px;background:radial-gradient(circle at 6px,#322f28 1px,#928972 2px,#474239 4px,#10100f 5px,transparent 6px) left/12px 11px no-repeat,radial-gradient(circle at 6px,#322f28 1px,#928972 2px,#474239 4px,#10100f 5px,transparent 6px) right/12px 11px no-repeat}
+.ward-board:before{top:9px}.ward-board:after{bottom:9px}
+.ward-label{display:flex;justify-content:space-between;margin:0 14px 6px;font:700 clamp(10px,1.6vw,14px) var(--mono);text-transform:uppercase;letter-spacing:2px;color:#efd8ab;text-shadow:0 1px 1px black}
+.ward-lines{display:grid;grid-template-columns:32% 33% 35%;height:clamp(198px,34vh,288px);margin-bottom:20px}
+.ward-lines>div{display:grid;grid-template-rows:repeat(3,1fr)}
+.ward-lines svg{width:100%;height:100%;overflow:visible;pointer-events:none;background:repeating-linear-gradient(0deg,#0a0c0d33 0 1px,transparent 1px 6px);box-shadow:inset 0 0 14px #0006}
+.ward-cord{fill:none;filter:drop-shadow(1px 6px 3px #000a)}
+.ward-cord path{stroke:#171311;stroke-width:12px;vector-effect:non-scaling-stroke}
+.ward-cord path+path{stroke:#b27532;stroke-width:9px}
+.ward-cord path+path+path{stroke:#f0b759;stroke-width:5px;stroke-dasharray:2 3}
+.ward-cord:nth-child(2) path+path{stroke:#307772}.ward-cord:nth-child(2) path+path+path{stroke:#76bcb2}
+.ward-cord:nth-child(3) path+path{stroke:#8d4536}.ward-cord:nth-child(3) path+path+path{stroke:#ee9877}
+.ward-lines .ward-row{align-self:center;display:flex;position:relative;height:80%;padding:4px 6px;align-items:center;justify-content:center;flex-direction:column;gap:3px;color:#ebe4cd;border-radius:5px;border:1px solid #091319;box-shadow:inset 0 1px #b4b79970,0 2px 1px #121917;
+ background:linear-gradient(#34474a,#192831);opacity:1;text-transform:none;letter-spacing:0;font:600 clamp(13px,1.7vw,18px) var(--display)}
+.ward-lines .ward-row small{font:500 clamp(10px,1.3vw,14px) var(--mono);color:#9bb6bf}
+.ward-row i{position:absolute;width:23px;height:23px;right:-11px;border-radius:50%;z-index:1;box-shadow:1px 2px 4px #000c;
+ background:radial-gradient(circle,var(--pin) 0 26%,#080a09 29% 37%,#875528 41%,#ffde89 56%,#976630 61%,#141611 63% 69%,transparent 70%)}
+button.ward-row i{right:auto;left:-11px}
+.ward-lines button.ward-row:enabled{border-color:#edba6c;background:linear-gradient(#70502d,#45321e);box-shadow:inset 0 2px #fff5,0 4px 1px #0d130e}
+.ward-lines button.ward-row:enabled small{color:#f7d797}
+.ward-lines button.ward-row:enabled:is(:hover,:focus-visible){background:#825426;outline:2px solid #ffe7b6}
+.ward-lines button.ward-row:enabled:active{transform:translateY(2px)}
+.ward-row.linked{--pin:#6bffcd}.ward-row.linked small{color:#74ecca}
+.ward-row.live{--pin:#fff79c}.ward-row.live small{color:#ffcf62}
+.ward-row.live i{animation:ward-call 1.3s infinite}
+@keyframes ward-call{45%,65%{box-shadow:0 0 18px 4px #ffbe4baa}}
+.ward-dial{text-align:center;padding:10px 7px;background:#111f1b;border:1px solid #677365;border-radius:3px;box-shadow:inset 0 3px 8px #030906;color:#aff3bd;font:600 clamp(12px,1.45vw,16px) var(--mono);text-shadow:0 0 6px #61f67b66}
+@media(max-width:560px){
+ .ward-lines{grid-template-columns:32% 24% 44%}
+ .ward-lines .ward-row{padding:3px 8px 3px 1px}
+ .ward-lines button.ward-row{padding:3px 1px 3px 9px}
+ .ward-row i{width:17px;height:17px;right:-8px}button.ward-row i{left:-8px}
+ .ward-call .hearth-dialogue{padding:10px 12px}
+ .ward-label{letter-spacing:1px}
+}
+@media(max-height:540px) and (min-width:640px){
+ #ui.ward-call{display:grid;grid-template-columns:54% 1fr;grid-template-rows:auto 1fr;align-items:center;padding:10px}
+ .ward-call .hearth-top{grid-column:1/-1;align-items:center}
+ .ward-call .hearth-top h1{font-size:20px}
+ .ward-call .hearth-dialogue{padding:10px}
+ .ward-call .hearth-dialogue p{font-size:15px;line-height:1.2}
+ .ward-call .ward-board{padding:12px 13px 15px}
+ .ward-lines{height:165px;grid-template-columns:30% 28% 42%;margin-bottom:14px}
+ .ward-label{font-size:10px}
+ .ward-dial{padding:6px;font-size:12px}
+ .ward-lines .ward-row{font-size:13px}.ward-lines .ward-row small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.ward-row.live i{animation:none;box-shadow:0 0 12px #ffbe4b}}
+.ward-label{align-items:center}
+.ward-meter{width:24%;max-width:128px;background:radial-gradient(ellipse at bottom,#fff0b7,#dbb06b 80%);border:3px solid #171d1c;border-radius:6px;box-shadow:0 1px #dac08490,inset 0 2px 6px #391d0c9c;fill:#443824;font:800 10px var(--mono);text-shadow:none}
+@media(max-width:430px){.ward-label{margin-inline:4px;letter-spacing:0}}
+@media(max-height:540px) and (min-width:640px){.ward-meter{width:20%}}

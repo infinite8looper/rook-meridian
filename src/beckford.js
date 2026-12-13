@@ -1,5 +1,21 @@
 'use strict';
 
+// The voice that called abandon ship is now on the other side of the wall.
+const wardCalls={
+ answer:['Resolute bridge','You heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.'],
+ offer:['Resolute bridge','There’s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?'],
+ one:['Resolute bridge','Boat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.'],
+ two:['Resolute bridge','Boat two. The man who held the door for us came out on a canvas cot. We can’t get him up a ladder.'],
+ three:['Resolute bridge','Boat three. The twins gave their coats to the little ones. I’ve got them wrapped up together and they’re still shaking.'],
+ quiet:['Resolute bridge','Good. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.'],
+ level:['Resolute bridge','Straight across from the lock. Thank you. He wants to know who’s got his boots. I’m wearing them.'],
+ warm:['Resolute bridge','I’ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.'],
+ wrong:['Resolute bridge','Wait. Listen to what they need before you put that call through.'],
+ go:['Elias Rook','I’ve got a light for every crew I brought in. Tell the mate she can close up as soon as you’re aboard.'],
+ stay:['Resolute bridge','I’ll go last. If you hear three taps on the wire, that’s me telling you we made it across.'],
+ repeat:['Elias Rook','Three taps. I’ll be listening.']
+};
+
 const beckfordTalk={
   door:[
     ['Van Esch','Nami. You brought a visitor. Give me both your coats. If you put them on the air intake the whole place will smell of wet wool.'],
@@ -31,6 +47,109 @@ function beckfordLines(){
  return [...beckfordTalk.door,...beckfordTalk.stone,p.havenStone?.evidence==='ticket'?beckfordTalk.ticket:beckfordTalk.ladder,...beckfordTalk.alarm];
 }
 function atBeckford(){return !!step()?.labMeeting&&p.system==='New York'&&p.port==='Beckford Research Station'}
+const wardRooms=[
+ {key:'warm',name:'Drying room',detail:'Heated coils',boat:2},
+ {key:'quiet',name:'Chart room',detail:'Soundproof',boat:0},
+ {key:'level',name:'Cargo flat',detail:'Level with lock',boat:1}
+];
+const wardPatients=['one','two','three'];
+function wardMask(){
+ const boats=p.mission.escapeFlight?.boats;
+ return wardPatients.reduce((bits,_,i)=>boats?.[i]?.aboard?bits|1<<i:bits,0);
+}
+function wardAvailable(){
+ return !!wardMask()&&!p.mission.labBench?.inspecting&&(p.mission.labLine||0)<beckfordLines().length-beckfordTalk.alarm.length;
+}
+function wardReport(){
+ const w=p.wardLaunch;
+ if(!w?.patched)return '';
+ const list=wardPatients.flatMap((_,i)=>w.patched&(1<<i)?['Boat '+(i+1)+' · '+wardRooms.find(room=>room.boat===i).name]:[]);
+ const note=w.answered?'Three taps from behind the booms. Ada got them across.':
+  w.sent?'Ada will tap three times when the last patient is aboard.':'I left the switchboard before the tug confirmed the transfer.';
+ return '<details class="section"><summary>Beckford · The night launch</summary><p>'+list.join('<br>')+'</p><p>'+note+'</p></details>';
+}
+function wardCord(boat,room,sag=72){
+ const y=boat*100+50,end=room*100+50;
+ return 'M0 '+y+' C70 '+(y+sag)+' 130 '+(end+sag)+' 200 '+end;
+}
+function wardConversation(connected){
+ const w=p.wardLaunch,call=w.line;
+ const [speaker,line]=wardCalls[call];
+ const match=wardPatients.indexOf(call)>=0||call==='wrong';
+ const active=match?w.selected:-1,ready=wardRooms.some(room=>room.key===call);
+ const ask=match?'Boat '+(active+1)+' · Choose a room on the tug.':call==='offer'?'Pick up the first call to hear what the patients need.':
+  call==='repeat'?'Transfer requested · Listen for Ada on the harbour wire.':ready?'Line connected · '+wardRooms.find(room=>room.key===call).name:'Beckford · Infirmary extension';
+ const label=call==='offer'?'Pick up the call':ready?(w.patched===w.mask?'Call the mate':'Next patient'):call==='repeat'?'Hang up':'Continue';
+ const keys=(!match?button(label,'beckford:advance','act primary'):'')+
+  button(call==='wrong'?'Hear the patient report':'Listen again','beckford:again','smallBtn')+
+  (call==='repeat'?'':button('Back to the lab','beckford:hang','smallBtn'));
+ const plugs=wardPatients.map((_,i)=>{
+  const bit=1<<i;
+  return '<div class="ward-row'+(i===active?' live':w.patched&bit?' linked':'')+'"><b>Boat 0'+(i+1)+'</b><small>'+
+    (!(w.mask&bit)?'No signal':w.patched&bit?'Connected':i===active?'Calling':'Standing by')+'</small><i></i></div>';
+ }).join('');
+ const rooms=wardRooms.map(({name,key,detail,boat})=>{
+  const on=w.patched&(1<<boat);
+  return '<button class="ward-row'+(on?' linked':'')+'" data-action="beckford:'+key+'"'+
+    (!match||on?' disabled':'')+'><i></i><b>'+name+'</b><small>'+detail+'</small></button>';
+ }).join('');
+ // The terminations share the centres of the three rows even at narrow widths.
+ const cords=wardRooms.map(({boat},i)=>{
+  if(!(w.patched&(1<<boat)))return '';
+  const d=wardCord(boat,i);
+  return '<g class="ward-cord" data-jack="'+boat+'"><path d="'+d+'"/><path d="'+d+'"/><path d="'+d+'"/></g>';
+ }).join('');
+ ui.className='hearth-meeting ward-call';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Beckford · Infirmary</span><h1>The night launch</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  '<section class="ward-board" aria-label="Infirmary switchboard"><div class="ward-label"><span>Resolute</span>'+
+  '<svg class="ward-meter" viewBox="0 0 128 38" aria-hidden="true"><path d="M9 28 Q64 -13 119 28" stroke="#523f2a" stroke-width="5" stroke-dasharray="2 5" fill="none"/>'+
+  '<path d="M94 15 Q107 19 119 28" stroke="#bd4523" stroke-width="5" fill="none"/><text x="64" y="25" text-anchor="middle">VU</text>'+
+  '<path class="ward-needle" d="M63 48 L64 3 L65 48" fill="#241612"/></svg><span>Harbour tug</span></div>'+
+  '<div class="ward-lines"><div>'+plugs+'</div><svg viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true">'+cords+'</svg><div>'+rooms+'</div></div>'+
+  '<div class="ward-dial">'+ask+'</div></section>'+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+(speaker==='Resolute bridge'?'Ada · Resolute watch officer':'Elias Rook')+'</span><p role="status">'+esc(line)+'</p>'+
+  '<div class="actions">'+keys+'</div></section>';
+ const room=wardRooms.findIndex(r=>r.key===connected);
+ beckfordVisit.call={key:VoiceBank.key(line,speaker),age:0,level:0,room,
+  needle:ui.querySelector('.ward-needle'),reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  paths:room>=0?ui.querySelectorAll('[data-jack="'+w.selected+'"] path'):[]};
+ ensurePadFocus();AudioDeck.speak(line,speaker);save();
+}
+function wardAction(key){
+ const m=p.mission;
+ if(!wardAvailable())return;
+ if(key==='phone'){
+  if(m.wardOpen||p.wardLaunch?.sent)return;
+  p.wardLaunch??={mask:wardMask(),patched:0,line:'answer'};
+  m.wardOpen=true;
+ }else{
+  const w=p.wardLaunch;
+  if(!m.wardOpen||!w)return;
+  if(key==='hang'||(key==='advance'&&w.line==='repeat')){
+   delete m.wardOpen;showBeckford();return;
+  }
+  if(key==='advance'){
+   if(w.line==='answer')w.line='offer';
+   else if(w.line==='go')w.line='stay';
+   else if(w.line==='stay')w.line='repeat';
+   else if(w.line==='offer'||wardRooms.some(room=>room.key===w.line)){
+    w.selected=wardPatients.findIndex((_,i)=>(w.mask&~w.patched)&(1<<i));
+    if(w.selected<0){
+     w.line='go';w.sent=true;
+     log('Beckford · The tug behind the booms agreed to take Ada and the patients. Listen for three taps.');
+    }else w.line=wardPatients[w.selected];
+   }else return;
+  }else if(key==='again'){
+   if(w.line==='wrong')w.line=wardPatients[w.selected];
+  }else{
+   const room=wardRooms.find(r=>r.key===key);
+   if(!room||w.patched&(1<<room.boat)||!(w.line==='wrong'||w.line===wardPatients[w.selected]))return;
+   if(room.boat!==w.selected)w.line='wrong';
+   else {w.patched|=1<<room.boat;w.line=room.key;AudioDeck.cue('lamp-switch',-.15)}
+  }
+ }
+ wardConversation(key);
+}
 function showBeckford(){
  if(!atBeckford())return;
  const survivors=p.mission.escapeFlight?.boats?.filter(boat=>boat.aboard).length;
@@ -40,7 +159,9 @@ function showBeckford(){
  }
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  mode='station';page='station';lastPortTab='beckford';const lines=beckfordLines(),i=p.mission.labLine||0,[speaker,line]=lines[i];
- beginBeckfordView(i,speaker,line);beckfordControls(i,lines,speaker,line);
+ beginBeckfordView(i,speaker,line);
+ if(p.mission.wardOpen&&p.wardLaunch&&wardAvailable()){wardConversation();return}
+ beckfordControls(i,lines,speaker,line);
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function beckfordControls(i,lines,speaker,line){
@@ -50,14 +171,16 @@ function beckfordControls(i,lines,speaker,line){
  const actions=close?button('Turn left','beckford:left','smallBtn')+button('Turn right','beckford:right','smallBtn')+
    button(bench.light===false?'Light the lamp':'Dim the lamp','beckford:lamp','smallBtn')+button('Return to Van Esch','beckford:bench','act primary'):
    button(i===lines.length-1?'Take the lower collar':'Continue','beckford:next','act primary')+
-   (exam?button('Examine the stone','beckford:bench','smallBtn'):'');
+   (exam?button('Examine the stone','beckford:bench','smallBtn'):'')+
+   (wardAvailable()&&!p.wardLaunch?.sent?button(p.wardLaunch?'Resume the infirmary call':'Answer the infirmary','beckford:phone','smallBtn'):'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Beckford Research Station</span><h1>Collection laboratory</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+
    (close?'<strong class="hearth-inspection-readout">Kez Marr’s stone · Optical bench</strong>':'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>')+
-   (i===0&&p.resoluteBoatCrews&&p.paleWatch?.receiver?'<aside class="timing-strip">In the next room a sailor from the Resolute taps three times on his cup. I tap three times on the door.</aside>':'')+
+   (i===0&&p.resoluteBoatCrews&&p.paleWatch?.receiver&&!p.wardLaunch?.sent?'<aside class="timing-strip">In the next room a sailor from the Resolute taps three times on his cup. I tap three times on the door.</aside>':'')+
    '<div class="actions beckford-controls">'+actions+'</div></section>';
 }
 function beckfordAction(key){
  if(!atBeckford()||mode!=='station'||lastPortTab!=='beckford')return;
+ if(p.mission.wardOpen||key==='phone'){wardAction(key);return}
  const i=p.mission.labLine||0,lines=beckfordLines();
  if(key!=='next'){
    if(i<beckfordTalk.door.length||i>=lines.length-beckfordTalk.alarm.length)return;

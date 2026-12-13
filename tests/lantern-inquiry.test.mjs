@@ -76,3 +76,34 @@ test('a broken transmission is waiting beside the tool tin and survives a return
  assert.match(run('ui.innerHTML'),/Three taps on the infirmary/);
  assert.ok(run('p.credits===oldCash+25000&&p.lanternInquiry.relay==="counter"'));
 });
+
+test('Ada’s signal waits for a working wire and confirms only the patients who boarded',()=>{
+ for(const burned of [true,false]){
+  const run=visit();
+  run(`p.resoluteBoatCrews=2;p.wardLaunch={mask:5,patched:5,sent:true};p.lanternGalleryBurned=${burned};
+   desk('next');desk('desk');desk('wire');resume();`);
+  assert.match(run('report().body.join(" ")'),/three taps/);
+  assert.doesNotMatch(run('JSON.stringify(report())'),/Ada|cook|twins/);
+  run('relayLanternReply()');
+  assert.equal(run('!!p.wardLaunch.answered'),!burned);
+  if(burned){
+   assert.doesNotMatch(run('lanternInquiryNote()'),/cook/);
+   run('relayLanternReply(true)');
+  }
+  assert.match(run('lanternInquiryNote()'),/Three taps.*Ada.*cook.*twins/);
+  assert.doesNotMatch(run('lanternInquiryNote()'),/boots/);
+  assert.match(run('wardReport()'),/Ada got them across/);
+ }
+});
+
+test('the sealed enquiry reaches Tobin with a reply for boat two and stays off the wire',()=>{
+ const run=visit();
+ run(`p.resoluteBoatCrews=1;p.wardLaunch={mask:2,patched:2,sent:true};desk('next');desk('desk');desk('carry');desk('desk');
+ p.system='Leeds';p.port='Leeds';p.mission={source:'story',index:3,departureRevision:2,step:7,n:0,system:p.system,refugeLine:3};
+ spawnLocal();showOutlawRoom();desk('quiet');
+ while(roomDialogue('tobin')[p.mission.refugeLine]!=='box')desk('next');
+ resume();`);
+ assert.match(run('ui.innerHTML'),/Els Venn.*Ada.*boots/);
+ assert.doesNotMatch(run('lanternInquiryNote()'),/cook|twins/);
+ assert.ok(run('p.wardLaunch.answered&&!report()'));
+});

@@ -38686,6 +38686,214 @@
     }
   },
   {
+    "key": "Resolute bridge\nYou heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.",
+    "line": "You heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.",
+    "speaker": "Resolute bridge",
+    "text": "You heard me on the bridge. This is Ada. I got out too. I still catch myself counting heads.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nThere’s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?",
+    "line": "There’s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?",
+    "speaker": "Resolute bridge",
+    "text": "There’s a tug behind the booms. Her mate can take our patients if we tell her where to put them. Can you work that board?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nBoat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.",
+    "line": "Boat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.",
+    "speaker": "Resolute bridge",
+    "text": "Boat one. My cook keeps asking me to turn the fans off. Even a spoon on a plate hurts his ears.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nBoat two. The man who held the door for us came out on a canvas cot. We can’t get him up a ladder.",
+    "line": "Boat two. The man who held the door for us came out on a canvas cot. We can’t get him up a ladder.",
+    "speaker": "Resolute bridge",
+    "text": "Boat two. The man who held the door for us came out on a canvas cot. We can’t get him up a ladder.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nBoat three. The twins gave their coats to the little ones. I’ve got them wrapped up together and they’re still shaking.",
+    "line": "Boat three. The twins gave their coats to the little ones. I’ve got them wrapped up together and they’re still shaking.",
+    "speaker": "Resolute bridge",
+    "text": "Boat three. The twins gave their coats to the little ones. I’ve got them wrapped up together and they’re still shaking.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nGood. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.",
+    "line": "Good. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.",
+    "speaker": "Resolute bridge",
+    "text": "Good. He can lie there in the dark. He made me a cake on my first watch. Put my age on it, the devil.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nStraight across from the lock. Thank you. He wants to know who’s got his boots. I’m wearing them.",
+    "line": "Straight across from the lock. Thank you. He wants to know who’s got his boots. I’m wearing them.",
+    "speaker": "Resolute bridge",
+    "text": "Straight across from the lock. Thank you. He wants to know who’s got his boots. I’m wearing them.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nI’ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.",
+    "line": "I’ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.",
+    "speaker": "Resolute bridge",
+    "text": "I’ll tell them. They used to sit on the hot pipes outside my office and whistle through the grille.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nWait. Listen to what they need before you put that call through.",
+    "line": "Wait. Listen to what they need before you put that call through.",
+    "speaker": "Resolute bridge",
+    "text": "Wait. Listen to what they need before you put that call through.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Elias Rook\nI’ve got a light for every crew I brought in. Tell the mate she can close up as soon as you’re aboard.",
+    "line": "I’ve got a light for every crew I brought in. Tell the mate she can close up as soon as you’re aboard.",
+    "speaker": "Elias Rook",
+    "text": "I’ve got a light for every crew I brought in. Tell the mate she can close up as soon as you’re aboard.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Resolute bridge\nI’ll go last. If you hear three taps on the wire, that’s me telling you we made it across.",
+    "line": "I’ll go last. If you hear three taps on the wire, that’s me telling you we made it across.",
+    "speaker": "Resolute bridge",
+    "text": "I’ll go last. If you hear three taps on the wire, that’s me telling you we made it across.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "scene": "night-launch"
+  },
+  {
+    "key": "Elias Rook\nThree taps. I’ll be listening.",
+    "line": "Three taps. I’ll be listening.",
+    "speaker": "Elias Rook",
+    "text": "Three taps. I’ll be listening.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "night-launch"
+  },
+  {
     "key": "Elias Rook\nThat pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
     "line": "That pair your sister kept. Did one of the shoes have a piece of green cord sewn through the leather?",
     "speaker": "Elias Rook",

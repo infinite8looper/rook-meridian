@@ -39,7 +39,8 @@ function availablePortReports(){
   });
   if(p.lanternInquiry?.route==='wire'){
     const {crews,ledger}=p.lanternInquiry;
-    const sought=crews?'A pilot delivered '+(crews===1?'one crew':crews+' crews')+' from the Resolute to the infirmary. Did anyone take patients off the station?':'Did anyone see a boat leave the laboratory pressure lock?';
+    const sought=p.wardLaunch?.sent?'A tug offered to take patients from Beckford. Did anyone hear three taps from behind the booms?':
+     crews?'A pilot delivered '+(crews===1?'one crew':crews+' crews')+' from the Resolute to the infirmary. Did anyone take patients off the station?':'Did anyone see a boat leave the laboratory pressure lock?';
     reports.push({id:'beckford-enquiry',desk:'Harbour wire',place:'Missing traffic',title:'Who called at Beckford after the last noon report?',
       body:[sought+' Please send the watch time and the berth you used. Leave the passenger list out of your reply.',
         ledger?'The station log is safe. We still need the departures.':'Even an empty boat helps us account for a berth.']});
@@ -72,6 +73,7 @@ function reportNote(report){
     else if(p.beckfordLedger)note='The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
     else note=p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
     if(p.noonCopy)note+=' I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
+    if(p.lanternInquiry?.delivered&&p.wardLaunch?.answered)note+=' '+wardLaunchReply();
     if(p.noonCopy?.mail)note+=' '+p.noonCopy.mail.line;
     return note;
   }
