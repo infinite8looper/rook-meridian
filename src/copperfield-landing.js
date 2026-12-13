@@ -303,15 +303,29 @@ function drawBerthLights(r,v,{pose}){
   if((v.elapsed+1.5-row*.32+side*.06)%1.5<.32)show('flash');
  }
 }
-function buildBerthLight(resort,part,{mesh,tube,box}){
+function buildBerthLight(resort,part,{mesh,tube,box,join,cap}){
  const m=mesh(),trim=resort?'#b17e50':'#aa632e',skin=resort?'#90877c':'#464646';
  const dark='#20282d',steel='#727477',lens=resort?'#88f8e7':'#ffd68a';
  const sleeve=(a,b,r,s,col,em=0)=>tube(m,[0,a,0],[0,b,0],r,s,col,20,em);
+ // A single 34 m triangle can sort in front of its own splice collars
+ // on Canvas. Split the tapered skin into short courses without internal caps.
+ const tower=(base,head,radius)=>{
+  const ring=y=>Array.from({length:20},(_,k)=>{
+   const a=k*Math.PI/10,r=radius(y);return [r*Math.cos(a),y,r*Math.sin(a)];
+  });
+  const inside=[0,(base+head)/2,0];
+  let row=ring(base);cap(m,row,skin,0,inside);
+  for(let y=base+2;y<=head;y+=2){
+   const next=ring(y);join(m,row,next,skin);row=next;
+  }
+  cap(m,row,skin,0,inside);
+ };
  const rail=(a,b,r,col)=>tube(m,a,b,r,r,col,8);
  if(part==='flash'){
   sleeve(-.48,.08,.395,.395,lens,1.75);
   return m;
  }
+ m.canvasTileScale=.73;
  if(part==='rotor'){
   sleeve(-.24,.65,.5,.5,dark);
   for(const side of [-1,1]){
@@ -322,7 +336,22 @@ function buildBerthLight(resort,part,{mesh,tube,box}){
   return m;
  }
  if(part==='beacon'){
-  sleeve(-40,-6,2.3,1.09,skin);
+  // Splice collars follow the taper. A conduit descends from the
+  // switching cabinet under the gallery to the tide line.
+  const radius=y=>1.09+(-6-y)*1.21/34;
+  tower(-40,-6,radius);
+  for(let y=-9;y>=-39;y-=3){
+   const r=radius(y);
+   sleeve(y-.08,y+.08,r+.046,r+.04,steel);
+   sleeve(y-.20,y-.08,r+.031,r+.027,dark);
+  }
+  for(const x of [-.25,.25]){
+   for(let y=-39;y<-6;y+=3)rail([x,y,-radius(y)],[x,y+3,-radius(y+3)],.058,resort?trim:steel);
+   rail([x,-6,-1.09],[x,-2.2,-1.09],.058,dark);
+  }
+  box(m,[0,-6.7,-1.12],[.76,1.02,.29],trim);
+  box(m,[0,-6.7,-1.28],[.65,.91,.065],dark);
+  for(let i=0;i<6;i++)box(m,[0,-7+i*.122,-1.32],[.48,.051,.04],i===5?lens:steel,i===5?.6:0);
   sleeve(-6,-2.2,1.09,1.08,trim);
   for(let i=0;i<3;i++)sleeve(-5.8+i*1.25,-5.2+i*1.25,1.11,1.11,skin);
   sleeve(-2.2,-1,1.1,2.05,skin);
@@ -341,7 +370,12 @@ function buildBerthLight(resort,part,{mesh,tube,box}){
   sleeve(-3.5,-1.06,.78,.58,dark);
   for(let i=0;i<4;i++)sleeve(-3.4+i*.58,-3.14+i*.58,.8,.8,trim);
  }else if(resort){
-  sleeve(-38,-4,.85,.34,skin);
+  tower(-38,-4,y=>.34+(-4-y)*.015);
+  for(let y=-5;y>-36;y-=2.5){
+   const r=.34+(-4-y)*.015;
+   sleeve(y-.065,y+.065,r+.025,r+.022,trim);
+   sleeve(y-.13,y-.065,r+.018,r+.018,dark);
+  }
   sleeve(-4,-2,.34,.26,skin);
   sleeve(-2,-1.05,.26,.69,skin);
   for(const y of [-3.82,-3.63,-3.44])sleeve(y,y+.09,.36,.36,trim);

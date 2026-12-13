@@ -135,3 +135,27 @@ test('the breakwater lens rotates on its spindle and both pairs flash in sequenc
  assert.ok(run("flashes(early).join()==='25,25'&&flashes(later).join()==='49,49'"));
  assert.ok(run('dist(glass(early).pos,glass(later).pos)===0&&dist(glass(early).forward,glass(later).forward)>.3'));
 });
+
+test('Canvas uses the same panel pitch along tall towers and keeps illuminated lenses clear',()=>{
+ const {run}=game();
+ const check=run(`(()=>{
+  const beacon=Landmarks.berthLight(true,'beacon'),uv=coreMaterialUV(beacon);
+  const strip={p:[-1,-2,0,0,2,0,1,-2,0],n:[0,0,-1,0,0,-1,0,0,-1],e:[0,0,0],c:Array(9).fill(.5)};
+  const chamber=coreMaterialUV(strip);
+  const m={...strip,canvasTileScale:beacon.canvasTileScale},metal=coreMaterialUV(m);
+  const layers=[],pattern={setTransform(){}},r=Object.create(SpaceRenderer.prototype);
+  r.cam=lookAt([0,0,-5],[0,0,0]);r.lens=[1,1];r.canvas={width:800,height:600};
+  r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){layers.push(this.fillStyle)}};
+  r.canvasMappedMaterial=()=>({plating:{image:{width:32,height:32},pattern,samples:new Uint8Array(64*64*4).fill(150)}});
+  const o={obj:{m,radius:3},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:7,texture:'sheet',lights:emberRestApronLights.sample()};
+  r.drawCanvasMesh(o);
+  const mapped=layers.includes(pattern),ink=layers.at(-1);
+  layers.length=0;m.e.fill(.95);r.drawCanvasMesh(o);
+  return {cached:uv===coreMaterialUV(beacon),finite:uv.every(Number.isFinite),mapped,ink,
+   glass:!layers.includes(pattern),panelSpan:metal[3]-metal[1],wallSpan:chamber[3]-chamber[1]};
+ })()`);
+ assert.ok(check.cached&&check.finite&&check.mapped&&check.glass);
+ assert.ok(Math.abs(check.panelSpan-4*.73)<1e-5);
+ assert.ok(Math.abs(check.wallSpan-4*.009)<1e-5);
+ assert.ok(parseInt(check.ink.slice(1,3),16)>145,check.ink);
+});

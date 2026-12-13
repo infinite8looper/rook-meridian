@@ -23,9 +23,29 @@ export default async function surfaceLaunch(play){
    if(tag==='seat'||tag==='climb'){
     const harbor=await read(`(()=>{
      const a=dockVista.camera.atmosphere,air=a.surfaceFlight,s=air?.returnSignal;
+     const w=overlay.clientWidth,h=overlay.clientHeight,bounds=s&&harborSignalBounds(s,w,h);
+     let corners=0,caption=0;
+     if(bounds&&canopyProjection&&!projectorIgnition()){
+      const {layer,ink}=canopyProjection,sx=layer.width/w,sy=layer.height/h;
+      const {x,y,rx,ry}=bounds;
+      // Read the actual phosphor after raster and dropout. The transponder
+      // can have a valid position even when the entire label is invisible.
+      const lit=(u,v,dx,dy)=>{
+       const pixels=ink.getImageData((u-dx)*sx,(v-dy)*sy,2*dx*sx,2*dy*sy).data;
+       let n=0;
+       for(let j=0;j<pixels.length;j+=4){
+        if(pixels[j+1]>180&&pixels[j+2]>165&&pixels[j+3]>80)n++;
+       }
+       return n;
+      };
+      for(const i of [-1,1])for(const j of [-1,1]){
+       if(lit(x+i*rx,y+j*ry,6,6)>2)corners++;
+      }
+      caption=lit(x,y+(y+ry+20<h*.75?ry+12:-ry-13),68,7);
+     }
      return {geometry:a.pierViews.map(p=>p.model.site.kind),eye:a.water.lift.eye,
       shared:a.boat.lift===a.water.lift,signal:s&&[s.name,s.range,s.rings.length],
-      bounds:s&&harborSignalBounds(s,innerWidth,innerHeight)};
+      bounds,corners,caption};
     })()`);
     play.note(JSON.stringify(harbor));
     assert.ok(harbor.shared);
@@ -36,6 +56,10 @@ export default async function surfaceLaunch(play){
      if(key==='quay'){
       assert.ok(harbor.signal?.[0]&&harbor.signal[1]>40&&harbor.signal[2]>=3);
       if(await read('innerWidth>innerHeight'))assert.ok(harbor.bounds);
+      if(harbor.bounds){
+       assert.equal(harbor.corners,4,'incomplete contact bracket on the glass');
+       assert.ok(harbor.caption>40,'missing ship name and range on the glass');
+      }
      }
     }
    }

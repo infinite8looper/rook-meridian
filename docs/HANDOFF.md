@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The breakwater lamps
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Current playable review.** Open http://127.0.0.1:8942/review/#ignition on this Mac. To fly it, use /review-starts.html?start=launch and press Launch. The local galleryLight bundle matches the isolated test build, with 48 disposable pilot starts and 457 frames. All four ignition and departure videos came from browser build 329b3f234d603ba5. /review/#harbors links to the latest cockpit captures. At /review/dec12-after-watch/review.html#compare-208 the Sable pilot powers up and sees the green AFT bearing. Compare 209 covers shelter and return. Comparisons 210–212 have the earlier and new Canvas materials and a WebGL comparison. The server and recording returned HTTP 200. Pages deploys from main separately.
+
+**Validation.** Watch950 desktop, 951 portrait and 952 Canvas each flew the two harbors. The browser checks now inspect actual windshield pixels, with all four Nachtwind corners lit and 434, 317 and 434 caption pixels respectively. Watch953 flew the Sable Kestrel through release, looked back deliberately with V and returned on F3. All four runs finished without page errors or warnings. The Sable capture checked 240 live frames, including separate visible samples of each of the four ignition stages. The 113 focused renderer and harbor tests passed, including the new texture pitch, lens emission and chamber material regression. This overlaps the previous 189. No full suite or physical phone check in this pass.
+
+**Next.** The moving harbor beacons now have ribbed sections, service conduits and a switch cabinet. Large triangles had hidden the fittings in Canvas. Keep the 2 m bands, the filtered repeating material and the separate emissive lens. Canvas is still flatter than WebGL. The far hotel and waterfront remain on a shared illustration. Check the receiving views separately. Return to the individual bar patrons in TASKS.md, preserving prior stories, paid contacts and signed work. The Sable and Cedar history and both after-watch answers are already playable.
+
 ## December 13 · The crane and ferry stops
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

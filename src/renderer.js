@@ -1754,9 +1754,22 @@ class SpaceRenderer{
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
-  const chamber=o.mode===32,uv=chamber?coreMaterialUV(m):m.uv;
+  const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
+  const tiled=chamber||plated,uv=tiled?coreMaterialUV(m):m.uv;
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
-  const material=chamber&&base?(base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')}):base;
+  let material=base;
+  if(base&&chamber)material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&plated){
+   // A panel projects to roughly 15–40 pixels across the quay. Filter the
+   // sheet once so rivets smaller than a pixel do not sparkle during lift.
+   if(!base.plating){
+    const image=orbitalTile(32,32),g=image.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.drawImage(base.image,0,0,32,32);
+    base.plating={image,samples:base.samples,pattern:orbitalTilePattern(ctx,image)};
+   }
+   material=base.plating;
+  }
   const lamps=chamber?this.systemLighting.lamps.map((lamp,i)=>{
    const delta=V.sub(lamp.pos,pos);
    return {pos:basis.map(axis=>V.dot(delta,axis)),radius2:lamp.range**2,atten:lamp.atten,color:this.systemLighting.colors[i]};
@@ -1883,6 +1896,11 @@ class SpaceRenderer{
      blueLight=brightness+(blueLight-brightness)*lighting.weight;
     }
    }
+   // The sunset sample is linear irradiance. Convert to display intensity
+   // before multiplying the painted metal and keep luminous glass clear.
+   if(plated&&lighting){
+    redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
+   }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
     const localNormal=[0,1,2].map(k=>(n[i+k]+n[i+3+k]+n[i+6+k])/scale[k]);
@@ -1902,16 +1920,20 @@ class SpaceRenderer{
     red=clamp(c[i]*tone[0]*redLight,0,1);green=clamp(c[i+1]*tone[1]*greenLight,0,1);blue=clamp(c[i+2]*tone[2]*blueLight,0,1);
    }
    if(o.mode===10&&!lighting){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
-   const uvAt=i/3*2,mapped=material&&uv[uvAt]>=0&&uv[uvAt+2]>=0&&uv[uvAt+4]>=0;
+   const uvAt=i/3*2,mapped=material&&(!plated||!m.e[i/3])&&uv[uvAt]>=0&&uv[uvAt+2]>=0&&uv[uvAt+4]>=0;
    let sampledAlpha=1;
    faces.lightInk[total]=-1;
    if(mapped){
     let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
-    if(chamber){u-=Math.floor(u);v-=Math.floor(v);redLight*=1.9*c[i];greenLight*=1.9*c[i+1];blueLight*=1.9*c[i+2]}
+    if(tiled){
+     u-=Math.floor(u);v-=Math.floor(v);
+     const gain=plated?2.2:1.9;
+     redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
+    }
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
     sampledAlpha=material.samples[index+3]/255;
-    if(lighting||chamber)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
+    if(lighting||tiled)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
    }
    if(fog){
     const transmittance=o.mode===32?Math.exp(-this.fog.density*.65*Math.max(0,depth)):visibility;

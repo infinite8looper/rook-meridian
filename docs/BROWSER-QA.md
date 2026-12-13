@@ -77,6 +77,10 @@ At Copperfield, look to the right of the warehouse boat for the lattice crane. A
 
 On the fresh Copperfield pilot, watch for the Nachtwind crossing the climb path at about 5.4 seconds. Its civilian transponder should show the ship name, range and brackets enclosing the bow. The distance follows the moving pilot. Check that the grid comes on before the tag, that the tag leaves with the aircraft, and that orbital targets take over beyond the clouds. Other pilots can catch gaps in the service timetable.
 
+The driver reports `corners` and `caption` at the climb. It samples live windshield pixels after the raster pass. Within the viewport, expect four lit corners and more than 40 bright caption pixels. An aircraft outside the viewport has no bracket. Inspect the finished cockpit captures as well, since the pilot's seat or a dark transition could still cover a functioning projection.
+
+Compare the `resort-seat` captures at desktop width. The taper on the right should show the service lines, splice collars and seams. In Canvas the texture repeats at 0.73 tiles per metre and uses a filtered tile for the distant shaft. The open lens should stay bright when the housing turns. Check it over several frames, because the two shorter lights alternate.
+
 At orbital lock the selected shutters should already be open on an uninterrupted ascent. The ship carries its climb speed into the corridor and slows to 35 m/s by the time the pilot takes control. Skip the lift early in a separate pass. The ship should wait if the selected bay has yet to open. The [departure tests](../tests/copperfield-landing.test.mjs) cover both paths, including Continue.
 
 ## A dark windshield at Brass Spire

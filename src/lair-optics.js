@@ -102,19 +102,20 @@ const coreLighting={
  }
 };
 
-// Planar metre-based coordinates for the Canvas wall material. A triangle
+// Planar metre-based coordinates for repeating Canvas materials. A triangle
 // keeps its full span when it crosses a tile edge, including long gallery ribs.
 const coreMaterialCoords=new WeakMap();
 function coreMaterialUV(m){
  if(coreMaterialCoords.has(m))return coreMaterialCoords.get(m);
+ const density=m.canvasTileScale??.009;
  const uv=new Float32Array(m.p.length/3*2);
  for(let i=0;i<m.p.length;i+=9){
   const ax=Math.abs(m.n[i]),ay=Math.abs(m.n[i+1]),az=Math.abs(m.n[i+2]);
   const u=ax>=ay&&ax>=az?2:0,v=ay>=ax&&ay>=az?2:1;
-  const du=Math.floor(Math.min(m.p[i+u],m.p[i+u+3],m.p[i+u+6])*.009);
-  const dv=Math.floor(Math.min(m.p[i+v],m.p[i+v+3],m.p[i+v+6])*.009);
+  const du=Math.floor(Math.min(m.p[i+u],m.p[i+u+3],m.p[i+u+6])*density);
+  const dv=Math.floor(Math.min(m.p[i+v],m.p[i+v+3],m.p[i+v+6])*density);
   for(let k=0;k<3;k++){
-   const j=2*(i/3+k);uv[j]=m.p[i+3*k+u]*.009-du;uv[j+1]=m.p[i+3*k+v]*.009-dv;
+   const j=2*(i/3+k);uv[j]=m.p[i+3*k+u]*density-du;uv[j+1]=m.p[i+3*k+v]*density-dv;
   }
  }
  coreMaterialCoords.set(m,uv);return uv;
