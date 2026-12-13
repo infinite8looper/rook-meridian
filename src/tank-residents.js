@@ -81,6 +81,9 @@ const spindleRoom=(()=>{
    intro:'Talk into my good ear. There was a time when all six of those lathes ran at once.',
    returning:'Sit here. Someone finally bolted the stool down.'},
   {id:'orla',name:'Orla Pesk',role:'Scrap grader',faction:shop,bribes:[shop,'Xenos'],rumors:[['spindleScrap',0]],
+   // She tells the spindle story during the commission even on a shift
+   // when her regular offer is an introduction. This includes old saves.
+   rumorActive:id=>id!=='spindleScrap'||!winterOrder(),
    intro:'I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.',
    returning:'You missed the cake. Everybody got exactly the same.',
    bribeLines:{[shop]:'The settlers send me their apprentices. I can put your name down as a reference.',

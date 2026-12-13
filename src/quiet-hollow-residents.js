@@ -126,7 +126,7 @@ function quietDraw(rows,weight,roll){
 function quietAssignOffer(person,roll,key){
  const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<brokerStanding);
  const stage=hearthRumorStage();
- const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]);
+ const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]&&person.rumorActive?.(id)!==false);
  const rumorWeight=([,level,first=0,last=42])=>first>0&&last<42?64:(level+1)*5;
  const knowledge=(person.knowledge||(person.tip?[[252714,50000,2]]:[])).filter(([id,,level])=>own>=level*20&&!p.residentHeard?.[id]&&!residentReportKnown(id));
  const categories=[];
@@ -230,7 +230,7 @@ function quietTalk(resident){
  else if(memory.pendingResult&&person.misn){
   reply=person.missionReplies?.[memory.pendingResult]||residentReplies.mission[memory.pendingResult]||reply;
   if(memory.pendingResult!=='active')delete memory.pendingResult;
- }else if(resident.offer?.kind==='rumor'){
+ }else if(resident.offer?.kind==='rumor'&&person.rumorActive?.(resident.offer.id)!==false){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;
   if(!p.residentHeard?.[id]){
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);

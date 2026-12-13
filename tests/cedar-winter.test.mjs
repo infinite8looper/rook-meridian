@@ -78,6 +78,25 @@ for(const use of ['school','solid'])test('three readings survive a restart and e
  assert.ok(d("ui.innerHTML.includes(returnLine)&&anchorSpeech(ren).includes(returnLine)&&p.credits===160000"));
 });
 
+test('Orla retires the spindle rumor even if the pilot heard it through the commission only',()=>{
+ const r=setup();
+ r(`findGuest('orla');
+  const orla=spindleRoom.byId.get('orla'),seat=quietOccupants().find(s=>s.id==='orla');
+  // Model the earlier save in which the introduction occupied the rumor slot.
+  if(p.residentHeard)delete p.residentHeard.spindleScrap;
+  const rumor={kind:'rumor',id:'spindleScrap'};
+  const logBefore=JSON.stringify(p.log);
+  p.cedarWinter={scans:0};`);
+ for(const phase of ['{scans:0}','{scans:7,chosen:true,use:"school"}','{scans:7,chosen:true,use:"solid"}']){
+  r(`p.cedarWinter=${phase};seat.offer=rumor;ask('orla')`);
+  assert.ok(r(`residentVisit().reply===orla.returning&&!ui.innerHTML.includes(spindleRoom.lines.spindleScrap)&&
+   !p.residentHeard?.spindleScrap&&JSON.stringify(p.log)===logBefore`));
+  assert.ok(r(`quietAssignOffer(orla,()=>.999,'orla')?.kind!=='rumor'`));
+ }
+ r('delete p.cedarWinter;ask("orla")');
+ assert.ok(r('residentVisit().reply===spindleRoom.lines.spindleScrap&&p.residentHeard.spindleScrap'));
+});
+
 test('the two Anchor shifts provide distinct recorded sales, receipts and reactions',()=>{
  const r=setup();
  assert.ok(r(`[tankRoom,spindleRoom].every(room=>room.people.every(person=>{

@@ -111,6 +111,18 @@ export default async function amberRoute(play){
   const {throughFloor}=await import('./through-the-floor.mjs');
   return throughFloor({play,click,read,checkpoint,go});
  }
+ // Return to the siblings' parts counter on the same earned history. Leave
+ // the hold and credits alone so this receipt can start Orla's survey.
+ if(process.env.AMBER_RETURN==='siblings'){
+  assert.ok(pilot.sornCall?.done&&pilot.sornCall.reply);
+  assert.ok(['Galileo','Kepler'].includes(pilot.system));
+  if(pilot.system==='Galileo')await go('Kepler','hole');
+  if(!await read("p.port==='Ames Research Station'"))await go('Ames Research Station');
+  assert.deepEqual(await read('[p.sornCall,p.yardSlip,p.credits,p.cargo]'),
+   [pilot.sornCall,pilot.yardSlip,pilot.credits,pilot.cargo]);
+  await checkpoint('cedar-family');
+  play.assertNoErrors();return;
+ }
  // AMBER_RETURN=aster starts at Sable Anchor or resumes any return receipt.
  // The night lesson can change how many engine components the pilot can buy.
  if(process.env.AMBER_RETURN==='aster'){
