@@ -953,6 +953,9 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
  if(p.port===ferryName&&inLairPocket()&&p.mission.lairChart){
+  // Coast clear on the launch impulse, then idle while the wing takes
+  // bearings. The pilot can advance the throttle immediately.
+  flight.throttle=0;
   // Record the pilot after shopping, while the launch berth is still known.
   const s=lairState();
   delete s.deckPilot;

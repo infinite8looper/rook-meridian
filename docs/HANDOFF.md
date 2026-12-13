@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · Choose the departure camera
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** http://127.0.0.1:8942/review/ now uses relayguide. Watch855 opened all 39 isolated pilot starts without errors. /review-starts.html?start=relay is the Chapter 12 departure. Frames 369–374 show the cockpit through release and the optional camera selected via Controls → Ship. Sable is ?start=launch. Video files in review are local and the Pages release remains separate. Do not replace the local gallery with a normal dist build. Night Ferry, Gamma Six, Wager, Riveter and Greyhaven launch feeds now require an explicit choice. The initial plasma departure coasts to idle while the pilots take bearings. The mission still runs when the live camera is open. Tests passed 392 in optional.tap and the two expanded Hearth branches independently. Watch852 and 853 exercised Night Ferry in portrait and landscape with actual button clicks. Portrait was before renaming the command to launchFeed.
+
+**Earned flight.** The earlier 848 timed out while reading Chrome. Run 851 from 842/plasma-deck reached survey-feeds in 148 s. 854 crossed to the vent with full hull, three generators down in 246 s. 856 started --cell-chamber from dist/review/dec12-pale854/checkpoints/shell-climb.json. Follow the table at CAMPAIGN-REBUILD.md lines 1556 onward. Inspect 854 frame 27 full size. The heading at top centre has a bearing triangle through its digits. Use the instrument reservations when choosing the arrow position. Preserve exact bearings, prioritize the lock and test crowded formations.
+
 ## December 13 · Night Ferry and the blue copy
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

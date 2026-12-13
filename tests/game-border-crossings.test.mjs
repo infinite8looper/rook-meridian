@@ -363,6 +363,8 @@ test('Kade finds both cloaked examiners and waits for the warrant and the surviv
   const travel=dist(initial,wing.pos);for(let n=0;n<150;n++)tick();
   if(Math.abs(dist(lead.pos,initial)-345)>1||travel<4000||getE(flight.auto)!==lead)throw Error('Greyhaven departure speed or formation');
   save();startPilot('classic');if(getE(flight.auto)!==expeditionShip('kade'))throw Error('Lost Kade’s formation');
+  if(examinerCameraActive()||departureRelay()!=='Greyhaven')throw Error('Expected an optional camera');
+  consoleCommand('launchFeed');
   until(()=>expeditionState().phase==='challenge');
   const agent=expeditionShip(first);if(dist(expeditionShip('kade').pos,expeditionShip('agent0').pos)>350)throw Error('Early reveal');
   until(()=>radio?.flightOrder==='warrant');hurt(agent,1e5);

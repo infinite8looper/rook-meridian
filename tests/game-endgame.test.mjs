@@ -63,7 +63,7 @@ test('charted recovery flight holds the original carrier and wing fixes, cloaks 
  assert.equal(run('dist(pos,kade.pos)'),0);assert.equal(run('lairState().plasmaWatch.calls.length'),0);
  assert.ok(run('dist(carrier.pos,cellDrop())<.01&&carrier.pos[1]-lairCenter[1]===9663&&dist(cellPortal().pos,lairCenter)>12000'));
  run('tick(.02);tick(13);moveLairShip(kade,.1)');assert.equal(run('dist(pos,kade.pos)'),0);
- run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropCameraActive()'));
+ run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropFeedAvailable()&&!carrierDropCameraActive()'));
  run(`for(let i=0;i<100&&lairState().plasmaWatch.foldAt==null;i++)tick(.5);
  tick(2);const fraction=ferryCloakPlane(carrier).fraction,remaining=lairState().timeLeft;save();startPilot('classic')`);
  assert.ok(run('fraction>0&&fraction<1&&Math.abs(ferryCloakPlane(laneRoutePort(ferryName)).fraction-fraction)<1e-6&&remaining===lairState().timeLeft'));

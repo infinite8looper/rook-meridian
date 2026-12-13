@@ -77,6 +77,12 @@ On launch the grid must start before any names. Check the amber **ONDA 091°** a
 
 Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
 
+## Optional launch cameras
+
+Set `AMBER_PILOT` to `plasma-deck.json` from Chapter 12’s `--watch-mess lintel`. Run [night-ferry-launch.mjs](../scripts/play/night-ferry-launch.mjs) at desktop width and at `--width 390 --height 844`. Stay on the controls after the shutters part. The carrier tag should move aft, the ship should settle to idle and the cockpit should stay visible as the crew takes bearings. Check **Controls → Ship → Night Ferry camera** and **Return to flight** before the flank call. Opening the relay late should join the live shot. The call and the carrier departure continue on either view.
+
+Repeat the check for the launch cameras at Hearth with Ward, Wager on the way to the grid, Greyhaven with Kade and Riveter in formation with Otto. Listen for dialogue and check that formation and course orders still take effect without opening the relay. The start line and finish line at Wager have separate broadcasts.
+
 ## The ventral hatch and the family letter
 
 Use the pilot from Chapter 11’s `--recovery-report`. Set `AMBER_PILOT` to `recovery-complete.json` and run [night-ferry-launch.mjs](../scripts/play/night-ferry-launch.mjs). Watch the two striped seals part and six leaves stack on each side. Both rows of lights should slide out of sight. The first two frames should have zero speed. The pilot should see the grid come up against the stars, then the carrier bearing and the wire scan. There should be no exterior camera or backwards movement.

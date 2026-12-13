@@ -37,6 +37,8 @@ test('the Wager gallery keeps Rook visible at launch and both racers in frame at
 });
 test('Wager formation can be flown manually, recalled and disqualified across a save',()=>{
  const run=loadWagerHeat();
+ assert.ok(run("!wagerDepartureCameraActive()&&departureRelay()==='Wager'"));
+ run("consoleCommand('launchFeed')");
  assert.ok(run("dist(flight.pos,wagerGrid())>5000&&dist(flight.pos,wagerRival().pos)<400&&getE(flight.auto)?.wagerGrid&&wagerDepartureCameraActive()"));
  run("leaveFlightBroadcast();save();startPilot('classic');s=wagerState()");
  assert.ok(run("!flight.auto&&!wagerDepartureCameraActive()&&!checkDocking(laneRoutePort('Battleship Wager'))"));

@@ -557,7 +557,8 @@ function updateExaminerFlight(s){
  }
  playFlightOrders(run,krellTalk,examinerClipSeconds);
 }
-function examinerCameraActive(){
+function examinerCameraActive(){return flight?.launchFeed==='Greyhaven'&&examinerFeedAvailable()}
+function examinerFeedAvailable(){
  const s=p?.mission?.expeditionState;
  return !!(s?.examinerFlight?.launched&&!s.examinerFlight.manualCamera&&p.mission.system===p.system&&['start','challenge'].includes(s.phase));
 }

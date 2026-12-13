@@ -30,18 +30,25 @@ test('contact bands respect sensor visibility and schematics distinguish physica
  if(statusGeometry(marker,'Plan').faces.length)throw Error('Navigation fix given a hull')`);
 });
 
-test('Ward and Rook fly together during the skippable Hearth exterior',()=>{
+for(const watch of [false,true])test('Ward and Rook leave Hearth '+(watch?'on the optional relay':'in the cockpit'),()=>{
  const run=game();
  run(`p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.ashbyClearance=true;
  p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:p.system,n:0,ashbyRevision:3};
  spawnLocal();launch();finishApproach();const origin=flight.pos.slice();
  const wing=()=>world.find(e=>e.caseWing&&!e.dead);
  for(let i=0;i<360;i++)updateFlight(.05);`);
- assert.equal(run('departureCameraActive()'),true);
+ assert.ok(run("flight.view==='cockpit'&&!flightBroadcastName()&&departureRelay()==='Gamma Six'"));
  assert.ok(run("dist(flight.pos,origin)>1000&&dist(flight.pos,wing().pos)<110&&p.mission.outbound.calls.debt"));
  assert.ok(run("world.some(e=>e.gateWatch&&e.model===36&&e.name==='CV Vigilant'&&e.scale===34)"));
- run('const last=flight.pos.slice();leaveFlightBroadcast()');
- assert.ok(run('!departureCameraActive()&&!flight.auto&&dist(last,flight.pos)===0'));
+ if(watch){
+  run("consoleCommand('launchFeed')");
+  assert.equal(run('departureCameraActive()'),true);
+  run('const last=flight.pos.slice();leaveFlightBroadcast()');
+  assert.ok(run('!departureCameraActive()&&!flight.auto&&dist(last,flight.pos)===0'));
+ }else{
+  run('for(let i=0;i<760;i++){updateFlight(.05);if(flightBroadcastName())throw Error(flightBroadcastName())}');
+  assert.ok(run("!flight.auto&&!departureRelay()&&flight.view==='cockpit'"));
+ }
 });
 
 test('Juniper relays keep the right travel direction after disruption and hold the gate for both lanes',()=>{

@@ -51,7 +51,7 @@ test('a signed carrier launch reaches the 2,700 m survey handoff and the live de
    guns:world.filter(e=>e.plasmaBattery&&!e.dead).length,
    reports:['dropEcho','shadow','pulse'].every(key=>reports.includes(key))};
  })())`));
- assert.ok(result.start>11000&&result.hp>0&&result.handedOver&&result.reports);
+ assert.ok(result.start>11000&&result.hp>0&&result.handedOver&&result.reports,JSON.stringify(result));
  assert.ok(result.arrival<=2700&&result.arrival>2650&&result.contact>0);
  assert.ok(result.reveal>result.contact&&result.guns===12);
 });

@@ -164,7 +164,13 @@ function updateAshbyDeparture(dt){
    if(s.age>=at||s.boarded||transit?.lane)departureCall(key);
   }
  }
- if(s.age>=55&&departureCameraActive())leaveFlightBroadcast();
+ if(s.age>=55&&hearthFeedAvailable()){
+  if(departureCameraActive())leaveFlightBroadcast();
+  else{
+   s.manualCamera=true;
+   if(s.filmPilot&&getE(flight.auto)?.caseWing)manualFlight();
+  }
+ }
  const t=transit;
  if(s.boarded&&!t&&!s.rejoin){
   const terminal=ashbyLaneRing(s.leg),exit=ashbyLaneRing(s.leg,true);
@@ -276,7 +282,8 @@ function resumeAshbyRide(){
  transit={...r.motion,e:entry,gate:entry.id};
  if(r.formation)Object.assign(transit,{formation:ward.id,path:ward.npcLane});
 }
-function departureCameraActive(){
+function departureCameraActive(){return flight?.launchFeed==='Gamma Six'&&hearthFeedAvailable()}
+function hearthFeedAvailable(){
  const s=outboundAshby()?.outbound;
  return !!(s?.launchFilm&&!s.manualCamera&&s.leg===0&&!transit);
 }

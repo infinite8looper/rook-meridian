@@ -648,6 +648,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
 function startLaunchSeat(elapsed){
+ delete flight.launchFeed;
  Object.assign(flight,{view:'cockpit',rearLook:false,consoleLean:0,cam:null,projectorLaunchAt:simTime-elapsed});
  overlay.style.opacity=ui.style.opacity='';
  if(projectorLayer)projectorLayer.style.opacity='';

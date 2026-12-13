@@ -189,9 +189,13 @@ const plasmaCameraPath={
   [-0.073278,0.909553,-0.171013,-0.371615],[-0.08806,0.897296,-0.208487,-0.378998]
  ],
 };
-function carrierDropCameraActive(){
+function carrierDropFeedAvailable(){
  const s=p?.mission?.expeditionState,r=s?.plasmaWatch;
- return !!(r&&inLairPocket()&&!p.port&&!s.manualCamera&&r.clock>0&&r.clock<42.187&&!r.heard.includes('flank'));
+ return !!(r&&inLairPocket()&&!p.port&&!flight.sequence&&r.clock>0&&r.clock<42.187&&!r.heard.includes('flank'));
+}
+function carrierDropCameraActive(){
+ // The relay has its own clock. Only the pilot can put it on the glass.
+ return flight?.launchFeed==='Night Ferry'&&carrierDropFeedAvailable();
 }
 function carrierDropCamera(){
  const s=lairState(),t=clamp(s.plasmaWatch.clock/36.875,0,1);

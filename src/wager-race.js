@@ -372,7 +372,8 @@ function flyWagerFormation(h,s,dt){
  if(s.detached)steerPatrol(h,grid,Math.min(300,Math.max(10,dist(h.pos,grid))),dt);
  else followWingSlot(h,dt,[30,15,-30]);
 }
-function wagerDepartureCameraActive(){
+function wagerDepartureCameraActive(){return flight?.launchFeed==='Wager'&&wagerFeedAvailable()}
+function wagerFeedAvailable(){
  const s=p?.mission?.wagerRace;
  return surveyedWagerStart()&&s?.phase==='grid'&&!!s.gallery&&!s.manualCamera&&!s.falseStarts;
 }

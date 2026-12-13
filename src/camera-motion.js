@@ -56,6 +56,17 @@ function frameFlightGroup(shot,ships){
  }
  return {...shot,eye:V.sub(eye,V.mul(forward,retreat))};
 }
+// Live exterior relays share the pilot's flight clock. A new departure
+// always opens on the pilot's seat, including after a change of system.
+function departureRelay(){
+ if(!p?.mission||p.port||flight.sequence)return '';
+ if(carrierDropFeedAvailable())return 'Night Ferry';
+ if(hearthFeedAvailable())return 'Gamma Six';
+ if(wagerFeedAvailable())return 'Wager';
+ if(examinerFeedAvailable())return 'Greyhaven';
+ if(forgeFeedAvailable(p.mission.expeditionState))return 'Riveter';
+ return '';
+}
 function flightBroadcastName(){
  if(activeSphereFilm())return 'Choir city · Hypergate';
  if(margravineChaseActive())return 'Greyhaven approach · cloaked intercept';
@@ -112,7 +123,11 @@ function leaveFlightBroadcast(reason){
  }
  else if(kesselCameraActive()&&forgeDepartureBroadcast(expeditionState()))p.mission.expeditionState.forgeSortie.cameraSkipped=true;
  else if(examinerCameraActive())p.mission.expeditionState.examinerFlight.manualCamera=true;
- else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||carrierDropCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(carrierDropCameraActive()){
+  delete flight.launchFeed;
+  updateHUD();return;
+ }
+ else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive()){
   const s=p.mission.expeditionState;

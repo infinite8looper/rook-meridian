@@ -598,7 +598,9 @@ test('the Forge strike wing uses its seven individual entry clearances and retai
  let s=expeditionState(),r=s.forgeSortie,otto=expeditionShip('otto');flight.pos=berthFrame(laneRoutePort('Bruchsal Base')).exit;updateKesselFlight(.05);
  let waiting=expeditionShip('rebel4').pos.slice();`);
  assert.equal(run("expeditionShips().length===7&&getE(flight.auto)===otto&&r.launched"),true);
- run("let origin=flight.pos.slice();for(let i=0;i<100;i++)updateFlight(.15);let normal=flightCamera(.05);");assert.equal(run("forgeDepartureBroadcast(s)&&normal.eye.every(Number.isFinite)&&dist(origin,flight.pos)>1000&&dist(flight.pos,otto.pos)<550"),true);
+ run("let origin=flight.pos.slice();for(let i=0;i<100;i++)updateFlight(.15);");
+ assert.ok(run("!forgeDepartureBroadcast(s)&&departureRelay()==='Riveter'"));
+ run("consoleCommand('launchFeed');let normal=flightCamera(.05);");assert.equal(run("forgeDepartureBroadcast(s)&&normal.eye.every(Number.isFinite)&&dist(origin,flight.pos)>1000&&dist(flight.pos,otto.pos)<550"),true);
  run("leaveFlightBroadcast()");assert.equal(run("!forgeDepartureBroadcast(s)&&getE(flight.auto)===otto"),true);
  run("otto.pos=forgeRally.slice();flight.pos=forgeRally.slice();updateKesselFlight(.1);r.clock=r.stagedAt+16;for(const e of expeditionShips())moveForgeWing(e,s,1)");
  assert.equal(run("s.phase==='inbound'&&dist(expeditionShip('rebel4').pos,waiting)<.01&&V.len(expeditionShip('rebel3').vel)>100"),true);
