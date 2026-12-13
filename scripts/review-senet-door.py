@@ -109,6 +109,58 @@ def make_speech_comparison(movie, dimensions, output):
     sheet.save(output)
 
 
+def check_take(path,dimensions,frames):
+    probe=subprocess.check_output(["ffprobe","-v","error","-show_entries",
+        "stream=codec_type,width,height,nb_frames,avg_frame_rate,duration","-of","json",str(path)])
+    streams=json.loads(probe)["streams"]
+    audio,=[s for s in streams if s["codec_type"]=="audio"]
+    video,=[s for s in streams if s["codec_type"]=="video"]
+    if (video["width"],video["height"],video["avg_frame_rate"],int(video["nb_frames"]))!=(*dimensions,"24/1",frames):
+        raise ValueError(f"Mismatched video size, rate or duration in {path.name}")
+    if abs(float(audio["duration"])-frames/24)>1/24:
+        raise ValueError(f"Dialogue duration mismatch in {path.name}")
+
+
+def paired_performance(work,frames,receipt):
+    """Join the same frame indices, keeping the recorded take on one track."""
+    close=work/"study-senet-turn.mp4"
+    wide=work/"study-senet-listeners.mp4"
+    pair=work/"workshop.mp4"
+    for path in (close,wide):
+        check_take(path,(1672,942),frames)
+    verify_doorway_film(close,work/"study-senet-door.webp",frames)
+    subprocess.run(["ffmpeg","-nostdin","-v","error","-y","-i",str(close),"-i",str(wide),
+        "-filter_complex","[0:v][1:v]vstack=inputs=2[v]","-map","[v]","-map","0:a:0",
+        "-c:v","libx264","-crf","14","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(pair)],check=True)
+    check_take(pair,(1672,1884),frames)
+    shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
+    page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Senet · Two views of the workshop</title>
+<style>body{margin:auto;padding:1em;max-width:74rem;background:#141818;color:#ece3d7;font:1rem/1.5 system-ui}a{color:#b2d8da}
+h1{font-size:1.5rem}video{display:block;margin:auto;max-height:78vh;max-width:100%}
+button{padding:.65rem;background:#263030;color:inherit;border:1px solid #546661;font:inherit}
+div{text-align:center;margin:.8rem auto}img{display:block;width:100%}figure{margin:0;position:relative}
+#game{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{width:min(80vw,40rem)}</style>
+<h1>Senet at the service door · Two cameras</h1>
+<p>Experimental study. The top view follows the game camera. Below it, watch Rook, Kade and Tobin from left to right. Check their hands and shoulders as they listen, then look at Senet’s stance. Both views share a frame clock. Sound starts muted.</p>
+<video src="workshop.mp4" muted controls playsinline preload="metadata" aria-label="Synchronized game and workshop views"></video>
+<div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
+<p>Open at full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
+<figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
+<div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
+<p>RECEIPT</p>
+<script>
+const clip=document.querySelector('video'),slider=document.querySelector('input');
+slider.oninput=()=>document.querySelector('#game').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
+const frame=()=>Math.min(FRAMES-1,Math.floor(clip.currentTime*24+.00001));
+clip.ontimeupdate=()=>document.querySelector('output').textContent='Frame '+(frame()+1)+' / FRAMES';
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+ clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,frame()+Number(button.dataset.step)))+.5)/24;
+};
+</script></html>"""
+    (work/"index.html").write_text(page.replace("FRAMES",str(frames)).replace("RECEIPT",html.escape(receipt)),encoding="utf-8")
+
+
 def write_review_page(work,receipt,canvas,stills_only=False,study_label=""):
     page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Senet at the service door · shot review</title><style>
@@ -222,10 +274,15 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=None)
     parser.add_argument("--study-label",default="",help="Identify an experimental study above the comparison")
+    parser.add_argument("--angles",action="store_true",help="Record the game and room cameras together for a listener review")
     parser.add_argument("--canvas",action="store_true",help="capture the software renderer")
     parser.add_argument("--stills-only",action="store_true",help="build a silent reference comparison without capturing movies")
     args=parser.parse_args()
+    if args.angles and (args.canvas or args.stills_only):
+        parser.error("--angles requires both WebGL movies")
     folder="senet-door"+("-canvas" if args.canvas else "")+("-stills" if args.stills_only else "")
+    if args.angles:
+        folder+="-angles"
     out=(args.output or root/"dist/review"/folder).resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="senet-door-study-") as temp:
@@ -240,6 +297,8 @@ def main():
             if not args.stills_only:
                 names.append("study-senet-detail-turn")
                 films["study-senet-detail-turn.mp4"]=(3840,2160)
+        if args.angles:
+            names=["study-senet-listeners","study-senet-turn","study-senet-room","study-senet-door"]
         result=subprocess.run(["node","scripts/generate-previews.mjs","--only",
             ",".join(names),"--output",str(work)]+
             (["--canvas"] if args.canvas else []),cwd=root,text=True,stdout=subprocess.PIPE)
@@ -248,6 +307,12 @@ def main():
         receipt=result.stdout.splitlines()[-1]
         if not receipt.startswith(f"Captured {len(names)} files from browser build "):
             raise RuntimeError("Missing capture receipt")
+        if args.angles:
+            paired_performance(work,recording_frame_count(),receipt)
+            for path in work.iterdir():
+                shutil.copyfile(path,out/path.name)
+            print(out/"index.html")
+            return
         with Image.open(work/"study-senet-detail-canvas.png") as software:
             if software.size!=(3344,1882):
                 raise ValueError(f"Incorrect software close-up dimensions {software.size}")
@@ -271,15 +336,7 @@ def main():
                 crops.save(work/"native-material-crops.png")
         expected_frames=recording_frame_count() if films else 0
         for filename,dimensions in films.items():
-            probe=subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height,nb_frames,avg_frame_rate,duration","-of","json",str(work/filename)])
-            streams=json.loads(probe)["streams"]
-            audio,= [track for track in streams if track["codec_type"]=="audio"]
-            stream,= [track for track in streams if track["codec_type"]=="video"]
-            frames=int(stream["nb_frames"])
-            if abs(float(audio["duration"])-frames/24)>1/24:
-                raise ValueError(f"Dialogue and picture end at different times in {filename}")
-            if (stream["width"],stream["height"])!=dimensions or frames!=expected_frames or stream["avg_frame_rate"]!="24/1":
-                raise ValueError(f"Unexpected video stream in {filename}: {stream}")
+            check_take(work/filename,dimensions,expected_frames)
             still="study-senet-detail.png" if filename=="study-senet-detail-turn.mp4" else "study-senet-door.webp"
             verify_doorway_film(work/filename,work/still,expected_frames)
         if films:
