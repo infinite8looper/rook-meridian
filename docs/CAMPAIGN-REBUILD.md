@@ -1158,6 +1158,16 @@ The recorded calls are under **Pilot log → Radio recordings**. A pilot from be
 
 Use `recorder/review.html#compare` to wipe between the [Amber Crossing painting](art-reference/amber-crossing.webp) and the frame from this run. The painting is a 1586 × 992 design study based on an earlier game frame. Only the live shot comes from the flight. The comparison is omitted if the pilot misses the exchange. Match the lead’s port silhouette and worn rudder at roughly 30% across and 42% down, the second pilot at 65% and 25%, and Rook’s two lit engines at 77% and 71%. Check the canopy glints, panel joints, cooling slots, aerials, scorched tail, running lights, blue edge light and oblique amber key against the dark cloud. Account for a distant ally when present. Watch the whole approach and the slow camera move before judging the still. Hull wear, reflections and the tail profile still differ from the painting.
 
+Use the hail save from that same recorder flight to check the camera in motion. Start each pass with an untouched copy of the same pilot so the ship, bank, approach and crew match. Repeat with `--width 412 --height 886` and with `--canvas`, each in its own output directory.
+
+```sh
+AMBER_PILOT="$REVIEW/recorder/checkpoints/hail.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/amber-hail.mjs --width 1440 --height 900 \
+  --max-seconds 90 --output "$REVIEW/hail-wide"
+```
+
+The probe projects the hull vertices at 9, 14, 26 and 40 seconds from the start of the close approach while the shot is active. Check the logged boundaries and sight angles for clipping and abrupt turns. In the recorder, move the divider to the canopy or the drive grille, click the detail and press B to compare the enlarged images at the same position. Restore split returns the divider. Check the surface joins and reflections at original size using the image links. The projection check cannot judge shading, exhaust or moving fittings.
+
 At Amber Crossing, Voll marks the Greyhaven hole before it is safe to jump. Select it with N and press F3. The ship approaches and holds for the freighter. Further requests leave cruise charging. The crew still has to clear the passage before a jump. Reproduce the early request with `AMBER_PILOT=/path/to/guide.json node scripts/play-driver.mjs --scenario scripts/play/amber-approach.mjs --max-seconds 96 --output dist/review/amber-approach` using an earned `--amber-crossing` guide save. At Greyhaven, requesting Dock on the marked third relay flies the approach and holds an early arrival until Kade gives clearance. Cancel with manual flight to stay out of the lane.
 
 At Greyhaven follow relay three, land and enter the shop from the concourse. Keep the rack turning while Senet waits. Check GA 4716, read the back, turn it over and return to the rack. The camera should remember the viewing angle. Save on either side and sign directly while reading on the second pass. At the next safe stop, check **Golden Anchor research panels** in the notebook. Repeat with the other answer at the trench and without comparing the print. Only the slip Nell handled should carry the six and two marks. The receipt belongs to the existing record. The optional reading should never gate delivery.

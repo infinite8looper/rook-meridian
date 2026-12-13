@@ -1030,6 +1030,7 @@ class SpaceRenderer{
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  uniform vec3 cloudAxis;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){
@@ -1080,7 +1081,15 @@ class SpaceRenderer{
     sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
-  gl_FragColor=vec4(sky*backgroundGain,1.);}`);
+  // Keep the stars and cloud in world space through the Amber dolly.
+  // A violet toe preserves colour in shadow as the lens stops down.
+  vec3 exposed=sky*backgroundGain;
+  if(backgroundGain<1.){
+   float incidence=max(0.,dot(d,cloudAxis));
+   float bank=.42*pow(incidence,19.)+.69*pow(incidence,105.);
+   exposed+=(1.-backgroundGain)*(vec3(.023,.032,.069)+sky*(vec3(-.055,-.037,.038)+bank*vec3(.95,.82,1.1)));
+  }
+  gl_FragColor=vec4(exposed,1.);}`);
   this.mineInstancing=gl.getExtension('ANGLE_instanced_arrays');
   if(this.mineInstancing)this.mineShader=program(commonGL+`attribute vec3 aP,aN,aC,right,up;attribute vec4 pose;varying vec3 col;
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
@@ -1437,7 +1446,7 @@ class SpaceRenderer{
     c.restore();
    }
    if(camera.backgroundGain<1){
-    c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#000';c.fillRect(0,0,w,h);c.restore();
+    c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#040713';c.fillRect(0,0,w,h);c.restore();
    }
    if(star&&!star.directional){
     const point=this.project(star.pos);
@@ -1463,6 +1472,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
+  if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);

@@ -1560,11 +1560,20 @@ test('Amber Crossing keeps all three ships separated and composed when the pilot
    return [...pair.map(e=>e.pos),flight.pos].map(pos=>SpaceRenderer.prototype.project.call({cam,lens},pos));
  };
  const shots=[];
- for(const angles of [[0,0,0],[1.8,-.32,.61]]){
+ for(const angles of [[0,0,0],[1.8,-.32,.61],[-2.6,1.35,-2.9]]){
    flight.direction=V.basis(...angles);
    for(let i=0;i<420;i++)for(const e of pair)moveHailingDefector(e,state,.05);
    if(dist(pair[0].pos,pair[1].pos)<16||pair.some(e=>dist(e.pos,flight.pos)<pilotModelRadius()+7))throw Error('Unsafe spacing');
-   for(const aspect of [1.6,.48])for(const age of [8,43])shots.push(frame(aspect,age));
+   const [side,rise]=vollCloseFrame();
+   for(const aspect of [1.6,.48,.4])for(const age of [8,26,43])shots.push(frame(aspect,age));
+   for(const e of pair){
+     const [,up,bow]=V.basis(e.yaw,e.pitch,e.roll);
+     if(V.dot(up,rise)<.96||V.dot(bow,side)>-.98)throw Error('Broadside lost on bank');
+     // Even a tiny residual drift across the fix can reverse the bearing.
+     e.pos=V.add(e.pos,V.mul(side,-.25));
+     moveHailingDefector(e,state,.05);
+     if(V.dot(bow,V.basis(e.yaw,e.pitch,e.roll)[2])<.9999)throw Error('Nose swung during station keeping');
+   }
  }`);
  const shots=JSON.parse(run('JSON.stringify(shots)'));
  for(const [lead,wing,rook] of shots){

@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Amber Crossing · art and flight
+
+[Compare the captured hail with the painting](http://127.0.0.1:8942/review/dec13-ink135/review.html#compare) on the review Mac. Click the forward glass, intake or the lit engines to enlarge the same part of both images. Press B with a control focused or use the buttons. Give the frame number, detail and which image you prefer. [Play from the hail](http://127.0.0.1:8942/amber-083d/review-starts.html?start=hail) to judge the approach, bank and changing reflection. Choose the highlighted pilot and let the camera run through Senet’s reply.
+
+Browser build `083d157ffb9cfabb` uses the same survey mesh on both sides of the crossing. Ink135 followed the crew from Wick Sound, heard the three pilots and compared the calls in the recorder. Watch1642–44 sampled all four points of the close shot at 412 × 886, desktop WebGL and desktop Canvas. The camera held all three hulls inside the frame. Canvas still gives a softer cloud and flatter plating. The leading ship's underside, fin angle, wear and exhaust still differ from the painting. This is an open visual review.
+
+[More starting points](http://127.0.0.1:8942/review/#amber) include the radio log and the crew’s breakfast in Greyhaven. See [the campaign capture recipe](CAMPAIGN-REBUILD.md#the-expedition) and the preceding Amber Crossing flight for fresh captures.
+
 ## Kez’s half-ticket
 
 [Six playable starts](http://127.0.0.1:8942/review/#ticket) on the review Mac use game `8ba3c57bfdcc2d2d`. Choose the highlighted pilot.

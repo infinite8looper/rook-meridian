@@ -17,15 +17,42 @@ function compare(out,frames,study,n=0){
   const left=earlier?'Earlier capture':'Reference painting',right=earlier?'Revised capture':'Live flight';
   return `<section class="study" id="compare${n?'-'+(n+1):''}">
   <b>${escape(study.title)} · Frame ${index+1}</b>
-  <div class="comparison">
+  <button class="comparison" type="button" aria-label="Magnify detail in both frames" aria-pressed="false">
     <img src="${live}" alt="Current game capture">
-    <img src="${reference}" alt="${left}">
-  </div>
+    <span><img src="${reference}" alt="${left}"></span>
+  </button>
   <div class="controls"><a href="${reference}">${left}</a>
-    <input type="range" min="0" max="100" value="50" aria-label="${escape(study.title)} comparison"
-      oninput="this.closest('section').style.setProperty('--split',this.value+'%')">
+    <input type="range" min="0" max="100" value="50" aria-label="${escape(study.title)} comparison">
     <a href="${live}">${right}</a></div>
-  <p>Move the slider or use the arrow keys to compare framing and light. ${escape(frames[index].note||'')}</p>
+  <div class="views"><button data-view="100">Show ${left}</button><button data-view="0">Show ${right}</button><button data-view="split">Restore split</button></div>
+  <p>Click a detail to magnify both frames. Press B with a control focused to switch views. ${escape(frames[index].note||'')}</p>
+  <script>
+  (function(section){
+    const slider=section.querySelector('input'),pair=section.querySelector('.comparison');
+    let split=50;
+    function show(value){
+      slider.value=value;
+      if(value>0&&value<100)split=value;
+      section.style.setProperty('--split',value+'%');
+    }
+    slider.oninput=()=>show(slider.valueAsNumber);
+    for(const button of section.querySelectorAll('[data-view]')){
+      button.onclick=()=>show(button.dataset.view==='split'?split:Number(button.dataset.view));
+    }
+    section.onkeydown=event=>{
+      if(!event.repeat&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&event.key.toLowerCase()==='b'){
+        event.preventDefault();show(slider.valueAsNumber===0?100:0);
+      }
+    };
+    pair.onclick=event=>{
+      const rect=pair.getBoundingClientRect();
+      const x=event.detail?(event.clientX-rect.left)/rect.width:.5;
+      const y=event.detail?(event.clientY-rect.top)/rect.height:.5;
+      pair.style.setProperty('--detail',100*x+'% '+100*y+'%');
+      pair.setAttribute('aria-pressed',String(pair.getAttribute('aria-pressed')!=='true'));
+    };
+  })(document.currentScript.parentElement);
+  </script>
 </section>`;
 }
 
@@ -42,6 +69,7 @@ export function writeFlightReview(out, frames, title = 'Campaign flight', study 
   });
   const html = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Rook Meridian · ${escape(title)}</title>
 <style>
   *{box-sizing:border-box}body{margin:4vw auto;background:#060f17;color:#effafa;font:16px/1.5 system-ui;width:min(94%,1580px)}
@@ -51,9 +79,15 @@ export function writeFlightReview(out, frames, title = 'Campaign flight', study 
   figure{margin:0;background:#10202c;border:1px solid #244252;scroll-margin:1rem}
   figure:target,a:focus-visible{outline:2px solid #f3bf70}img{display:block;width:100%}
   figcaption{padding:1rem}figcaption a{margin-right:.4em}small{display:block;margin-top:.4em}
-  .study{--split:50%;margin:0 auto 3rem;max-width:1240px}
-  .comparison{position:relative;margin-top:.8rem}
-  .comparison img+img{position:absolute;inset:0;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  .study{--split:50%;margin:0 auto 3rem;max-width:1240px;max-width:min(1240px,max(420px,calc(160svh - 302px)))}
+  .comparison{display:block;position:relative;margin-top:.8rem;width:100%;background:none;border:0;padding:0;overflow:hidden;cursor:zoom-in}
+  .comparison span{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  .comparison span img{height:100%;object-fit:cover}
+  .comparison[aria-pressed=true]{cursor:zoom-out}
+  .comparison[aria-pressed=true] img{transform:scale(2);transform-origin:var(--detail)}
+  .views{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+  .views button{cursor:pointer;background:#10202c;color:inherit;border:1px solid #456272;padding:.6rem}
+  .views button:hover,button:focus-visible{outline:2px solid #f3bf70}
   .comparison:after{content:"";position:absolute;top:0;bottom:0;left:var(--split);border-left:1px solid #f3bf70}
   .controls{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin:.5rem 0}
   .controls input{flex:auto;min-width:4rem;accent-color:#f3bf70;height:2rem}.controls a{color:#c6e9ee}

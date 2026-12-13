@@ -84,6 +84,10 @@ test('the painting comparison requires a matching live capture from this flight'
   assert.match(read(),/amber%20%231.webp/);
   assert.match(read(),/src="flight.webp" alt="Current game capture"/);
   assert.match(read(),/type="range"/);
+  assert.match(read(),/aria-label="Magnify detail in both frames"/);
+  assert.match(read(),/Show Reference painting/);
+  assert.match(read(),/Show Live flight/);
+  assert.match(read(),/Restore split/);
   assert.doesNotMatch(read(),/<take>/);
   writeFlightReview(dir,[],'Late arrival',study);
   assert.doesNotMatch(read(),/flight.webp|amber%20|type="range"/);
@@ -97,6 +101,7 @@ test('Earlier and revised game captures have independent sliders with no stale f
   writeFlightReview(dir,frames,'Shipyard',pairs);
   const read=()=>fs.readFileSync(path.join(dir,'review.html'),'utf8');
   assert.equal(read().match(/type="range"/g).length,2);
+  assert.equal(read().match(/data-view="split"/g).length,2);
   assert.match(read(),/id="compare-2"/);
   assert.match(read(),/aria-label="Cradle &quot;A&quot; comparison"/);
   assert.match(read(),/Earlier capture/);

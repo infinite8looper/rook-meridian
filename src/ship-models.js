@@ -313,9 +313,13 @@
     const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
+    const survey=family==='rhein'&&level===1;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
-    const cockpitZ=family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
-    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]],hull,mix(hull,'steel',.61),'gun');
+    const cockpitZ=survey?.12:family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
+    const forebody=survey?[[1.07,width*.70,.19,.022],[1.65,width*.4,.09,.006],[2.16,.036,.021,0]]
+      :[[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]];
+    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody],hull,mix(hull,'steel',.61),'gun');
+    if(survey)tube(m,[0,0,2.14],[0,0,2.43],.017,.006,'edge',8);
     // A bolted access cover and paired cooling slots on the aft pressure bulkhead.
     body(m,0,[[-1.807,width*.34,height*.38,-.02],[-1.793,width*.37,height*.41,-.02],[-1.778,width*.37,height*.41,-.02]],'gun','dark');
     body(m,0,[[-1.814,width*.30,height*.34,-.02],[-1.806,width*.32,height*.36,-.02]],'steel',mix(hull,'steel',.65));
@@ -334,7 +338,7 @@
         tube(m,[side*.20,floor+.016,cockpitZ-.38],[side*.17,floor+.016,cockpitZ+.33],.022,.016,'steel');
         box(m,[side*.14,floor+.025,cockpitZ-.02],[.045,.04,.33],'seam');
       }
-    }else cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
+    }else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06);
     // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
     if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
@@ -371,13 +375,16 @@
       }
       if(strippedWings)tornWingRoot(m,s,Math.abs(podX)+radius*.98,hull);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
-      const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
+      // Removable flat armour around the survey drives. Seat the side
+      // thruster on the outer flat and omit the civilian circular bands.
+      if(survey)body(m,podX,cowling,hull,mix(hull,'gun',.22),'gun',true);
+      const skin=survey?null:curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
       if(family==='star')civilianDrivePanels(m,podX,s,cowling,skin,hull);
-      const aftSeat=skin(cowling[1],s>0?0:Math.PI);
+      const aftSeat=survey?[podX+s*cowling[1][1],cowling[1][3],cowling[1][0]]:skin(cowling[1],s>0?0:Math.PI);
       maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
       const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
       maneuverNozzle(m,[s*bowWidth,.037,bowZ],s,true,mix(hull,'steel',.34));
-      for(const row of [cowling[1],cowling[3]]){
+      if(skin)for(const row of [cowling[1],cowling[3]]){
         for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
       }
       // Engine-side cowling with thermal strips and staged inlet vents.
@@ -400,7 +407,11 @@
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
         fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
       }
-      if(panel&&(family==='corsair'||family==='rhein')) {
+      if(panel&&survey){
+        // The survey wing folds down level with the side intakes.
+        const p=panel[0];
+        fin(m,[[p[0]*.86,p[1],p[2]+.45],[p[0],p[1]+.14,p[2]+.18],[p[0],p[1]+.14,p[2]-.16],[p[0]*.86,p[1],p[2]-.18]],.064,hull,accent);
+      }else if(panel&&(family==='corsair'||family==='rhein')) {
         const p=panel[0];
         fin(m,[[p[0]*.86,p[1]-.07,p[2]+.58],[p[0]*1.02,p[1]+.44,p[2]+.24],[p[0]*1.05,p[1]+.36,p[2]-.26],[p[0]*.86,p[1]-.07,p[2]-.18]],.099,hull,accent);
       }
@@ -415,7 +426,7 @@
         fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
       }
     }
-    if(family==='rhein'&&level===1)surveyRudder(m,hull,height);
+    if(survey)surveyRudder(m,hull,height);
     else if(['border','corsair','rhein','order'].includes(family))
       fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
     if(level===2||family==='order')engine(m,0,-.065,-1.83,.185,hull,'amber');
@@ -434,11 +445,13 @@
           tube(m,a,add(a,[side*.006,0,0]),.008,.006,'edge',6);
         }
       }
-      for(let j=0;j<6;j++){
-        const z=-.91+j*.086;
-        box(m,[side*1.132,.035,z],[.084,.226,.092],'gun');
-        for(const y of [-.06,.01,.08])box(m,[side*1.181,y,z],[.015,.016,.075],'steel');
-      }
+      // Deep grille with a rolled lip and recessed cross braces.
+      box(m,[side*1.132,.035,-.70],[.102,.255,.502],'gun');
+      box(m,[side*1.187,.035,-.70],[.016,.219,.457],'black');
+      for(let j=-4;j<=4;j++)
+        box(m,[side*1.199,.035,-.70+j*.05],[.014,.211,.012],j%2?'gun':'steel');
+      for(let j=-2;j<=2;j++)
+        box(m,[side*1.211,.035+j*.057,-.70],[.018,.009,.465],Math.abs(j)===2?hull:'gun');
     }
     for(const [z,tip] of [[-.32,.72],[-.46,.91],[-.59,1.04]]){
       tube(m,[0,.4,z],[0,tip,z-.07],.012,.004,'steel',6);

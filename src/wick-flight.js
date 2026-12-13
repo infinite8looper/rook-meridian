@@ -164,21 +164,23 @@ function vollHailCameraActive(){
 // frame, so the shot survives a different approach heading or a reload.
 function vollCloseFrame(){
  const [right,up,nose]=flight.direction;
- const axis=V.unit(V.add(right,V.add(nose,V.mul(up,-.25))));
+ const axis=V.unit(V.add(V.mul(right,.73),V.add(nose,V.mul(up,-.31))));
  const side=V.unit(V.cross(up,axis)),rise=V.cross(axis,side);
  return [side,rise,axis];
 }
 // Expose for sunlit paint. The same ice cloud remains in the background
 // and recovers its usual brightness on the way back to the canopy.
 function exposeAmberCamera(view,weight){
- return {...view,amber:weight,backgroundGain:1-.59*weight};
+ const [side,rise,axis]=vollCloseFrame();
+ const cloudAxis=V.unit(V.add(axis,V.add(V.mul(side,.48),V.mul(rise,.29))));
+ return {...view,amber:weight,backgroundGain:1-.71*weight,cloudAxis};
 }
 function amberRakingLight(weight,linear){
  const axes=vollCloseFrame();
  const ray=(dir,color)=>({axis:V.unit(worldWeaponAxis(dir,axes)),rgb:color});
- const lights={weight,ambient:[.11,.13,.19],rays:[
-  ray([-.78,.49,.34],[2.1,1.48,.91]),
-  ray([.36,.72,-.64],[.42,.53,.72])
+ const lights={weight,ambient:[.083,.078,.091],rays:[
+  ray([-.50,.74,.57],[1.51,.94,.51]),
+  ray([.36,.72,-.64],[.34,.29,.27])
  ]};
  if(!linear){
   lights.ambient=lights.ambient.map(v=>Math.sqrt(v));
@@ -191,9 +193,12 @@ function vollCloseCamera(age,aspect){
  // Very slow dolly behind Rook while the two calls are compared. Leave
  // room for the wider rear quarter of the pilot's ship on narrow screens.
  const travel=smoothStep(clamp((age-6)/38,0,1));
- const back=21+Math.max(0,1.6/aspect-1)*25+Math.max(0,pilotModelRadius()-5)*2;
- const eye=mountToWorld([-7.3+3*travel,3.35+2.4*travel,-back-2*travel],flight.pos,axes,1);
- const aim=mountToWorld([-7.3,3.35,1],flight.pos,axes,1);
+ const back=20+Math.max(0,1.6/aspect-1)*25+Math.max(0,pilotModelRadius()-5)*2;
+ // The wider camera distance in portrait compresses parallax. Keep
+ // the wing above and left of Rook through the cut.
+ const track=3*Math.min(1,aspect/1.6);
+ const eye=mountToWorld([-6.94+track*travel,3.17+2.4*travel,-back-2*travel],flight.pos,axes,1);
+ const aim=mountToWorld([-6.94,3.17,1],flight.pos,axes,1);
  return lookAt(eye,aim,.81,axes[1]);
 }
 function vollHailCamera(chase){
@@ -218,16 +223,21 @@ function moveHailingDefector(e,s,dt){
  if(s.wickReturn.heard.includes('vollContact')){
   const lead=e.expeditionRole==='defector0',axes=vollCloseFrame();
   const spacing=Math.max(1,(pilotModelRadius()+7)/13);
-  const fix=mountToWorld(lead?[-12.6,4.5,-.6]:[.6,11.7,21],flight.pos,axes,spacing);
-  const distance=dist(e.pos,fix);
+  const fix=mountToWorld(lead?[-11.95,4.08,1.1]:[.93,10.95,21],flight.pos,axes,spacing);
+  const distance=dist(e.pos,fix),yaw=e.yaw,pitch=e.pitch;
   steerPatrol(e,fix,Math.min(98,distance*1.45),dt);
   const coast=smoothStep(clamp(1-distance/48,0,1));
   if(coast){
-   const bow=V.mul(axes[0],-1);
+   // Finish on lateral jets. Steering straight at a fix a few centimetres
+   // away used to swing the nose around just as the first call came in.
+   const bow=V.unit(V.add(V.mul(axes[0],-1),V.mul(axes[2],lead?-.14:.10)));
+   const heading=Math.atan2(bow[0],bow[2]),tilt=Math.asin(clamp(bow[1],-1,1));
+   const level=V.basis(heading,tilt);
+   const bank=Math.atan2(-V.dot(axes[1],level[0]),V.dot(axes[1],level[1]))+(lead?.09:.24);
    const turn=coast*(1-Math.exp(-dt*4));
-   e.yaw+=normAngle(Math.atan2(bow[0],bow[2])-e.yaw)*turn;
-   e.pitch+=(Math.asin(clamp(bow[1],-1,1))-e.pitch)*turn;
-   e.roll=(lead?-.09:.06)*coast;
+   e.yaw=yaw+normAngle(e.yaw-yaw)*(1-coast)+normAngle(heading-yaw)*turn;
+   e.pitch=pitch+(e.pitch-pitch)*(1-coast)+(tilt-pitch)*turn;
+   e.roll+=normAngle(bank-e.roll)*turn;
   }
  }
  return true;
