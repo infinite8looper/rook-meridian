@@ -4,6 +4,12 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### Compare the live take with the painting
+
+[Start at the shoulder on frame 66](http://127.0.0.1:8942/review/dec13-door18/?frame=66&area=jacket&split=51#match). The game occupies the left of the divider and the original painting the right. Drag on the frame or move the slider with the arrow keys. **Play** lets Senet move across the divider. **−1** and **+1** stop on an individual frame. Toggle **Split view** to see both complete crops. Copy **Frame link** to preserve the frame, area and divider position. The control at the bottom compares only stills.
+
+Regenerate with the `--angles` command below from the intended branch. The first 24 frames approach the surveyed camera. Match the doorposts and railing after it settles. Sweep across the bottom of the jaw and the harness as she turns. Look for a continuous silhouette, attached hardware and consistent directions of light. Check both ends of the sleeve and the changing shadows. Do not infer acceptance from stable background pixels.
+
 ### December 13 · fitting the shoulder in the rain
 
 The [new frame 66](http://127.0.0.1:8942/review/dec13-door16/?frame=66&area=jacket#match) and [previous frame 66](http://127.0.0.1:8942/review/dec13-door13/?frame=66&area=jacket#match) use the same line, lens and painting. The new [live proposal](http://127.0.0.1:8942/door-de23/review-starts.html?start=look) is game `de2359cb90a5e542`. The [development control](http://127.0.0.1:8942/voll-c2f7/review-starts.html?start=look) is retained for comparison. The game does not swap in this experimental cast. Leave all other scenes alone until Jeremy has signed off.

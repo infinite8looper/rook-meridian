@@ -1025,3 +1025,31 @@ test('Low Water only sells rations from the matching offer when the ship lacks r
  offer.disabled=false;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
  assert.deepEqual(actions,['clearhold:3,board,0','job:3']);
 });
+
+test('nearest reads the visible patrol distances and keeps a named selection until signing',async()=>{
+ const {ctx,actions}=controls('crew-patrol');
+ ctx.opt['crew-patrol']='nearest';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local work'},p:{},buttons:[
+  {posting:'Amber patrol',fix:'Away',action:'readposting:0',hit:true},
+  {posting:'Chalk patrol',fix:'Covenant · 112.7 km',action:'readposting:1',hit:true},
+  {posting:'Tin Roof patrol',fix:'Front · 35.5 km',action:'readposting:2',hit:true},
+  {posting:'Bring in Rae',fix:'Front · 1 km',action:'readposting:3',hit:true}
+ ]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.equal(ctx.state.selectedCrew,'Tin Roof');
+ s.buttons[2].pressed='true';s.buttons.push({action:'takeposting:2',hit:true});
+ ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['readposting:2','takeposting:2']);
+});
+
+test('an unavailable named patrol lists the new roster and never signs a different crew',async()=>{
+ const {ctx,actions}=controls('crew-patrol');
+ ctx.opt['crew-patrol']='Chalk';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local work'},p:{},buttons:[
+  {posting:'Latchkey patrol',label:'Crown IndustrialLatchkey patrol',action:'readposting:0',hit:true}
+ ]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=ctx.state.deskAction=0;
+ await assert.rejects(dockedPolicy(ctx,s),/Missing posting for Chalk patrol.*Latchkey patrol/);
+ assert.deepEqual(actions,[]);
+});

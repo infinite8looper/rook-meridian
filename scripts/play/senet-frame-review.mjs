@@ -18,6 +18,21 @@ export default async function review(play){
  }
  await play.clickSelector('#match ~ nav [data-step="1"]');await play.waitFor("!clip.seeking&&frame()===66");
  assert.ok(await read("document.querySelector('#mark').href.endsWith('?frame=67&area=shot#match')"));
+ await play.clickSelector('#wipe');
+ await play.waitFor("!mix.hidden&&pair.classList.contains('wipe')");
+ const pos=await read("(()=>{const b=pair.getBoundingClientRect();return [b.left,b.width,b.top+Math.min(80,b.height/2)]})()");
+ if(await read("innerWidth<580")){
+  await play.touch(pos[0]+pos[1]*.22,pos[2]);
+  await play.waitFor("slide.value==='22'");
+ }
+ await play.drag(pos[0]+pos[1]*.5,pos[2],pos[0]+pos[1]*.37,pos[2],{steps:8,ms:320});
+ await play.waitFor("slide.value==='37'");
+ const marked=await read("document.querySelector('#mark').href");
+ assert.ok(marked.endsWith('?frame=67&area=shot&split=37#match'),marked);
+ await go(marked);
+ await play.waitFor("clip.readyState>=2&&!clip.seeking&&frame()===66");
+ assert.ok(await read("split&&slide.value==='37'&&area==='shot'&&panels[0].clientHeight===panels[1].clientHeight"));
+ await play.shot('split');
  await play.clickSelector('#toggle');await play.waitFor('frame()>75');await play.clickSelector('#toggle');await play.waitFor('clip.paused');
  await go(home);play.assertNoErrors();
 }

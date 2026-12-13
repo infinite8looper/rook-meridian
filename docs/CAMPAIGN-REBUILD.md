@@ -1223,20 +1223,22 @@ The pilot has a reason to look closely at the board. A lower offer can have more
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
-  --from "$REVIEW/hearing/checkpoints/signed-court.json" --crew-patrol Spindle \
+  --from "$REVIEW/hearing/checkpoints/signed-court.json" --crew-patrol nearest \
   --checkpoint-every-step --max-minutes 10 --out "$REVIEW/spindle"
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --from "$REVIEW/spindle/checkpoints/patrol-paid.json" --crew-return \
   --checkpoint-every-step --max-minutes 8 --out "$REVIEW/yard"
 ```
 
-The roster above comes from the signed court pilot. A different board can use a different callsign. Use quotes for names with spaces. Check the recorded rank before the second command. If Kade has already called, the first flight produces its own `wager-course.json`. Otherwise the return flight reads the bar message, sells the hold, refits and launches. In the observed return flight the sale of six units of mining machinery earned the call. Another flight earned it on the spot. Drops, damage and repair costs vary. Use ordinary trade or another job if the sale falls short.
+Use `nearest` to pick the shortest listed patrol from the current board, measured from the berth to the first contact. It may have a larger opposing flight or less support. The December 13 pilot saw Cinder at 70.4 km, Tin Roof at 56.6 km and Latchkey at 15.7 km. To follow a particular crew use its name, as in `--crew-patrol Spindle` or `--crew-patrol "Tin Roof"`. Reloading a signed flight with `nearest` keeps the original crew. A requested name that is absent reports the available postings. Check the recorded rank before the second command. If Kade has already called, the first flight produces its own `wager-course.json`. Otherwise the return flight reads the bar message, sells the hold, refits and launches. In the observed return flight the sale of six units of mining machinery earned the call. Another flight earned it on the spot. Drops, damage and repair costs vary. Use ordinary trade or another job if the sale falls short.
+
+Two pilots from the same custody decision reached Kade’s call on December 13. Both flew with Latchkey and all three relief ships came back. One made rank 11 in space. The other needed to sell six Basic Alloy, three Oxygen and ten Construction Machinery at Cobalt Crossing for 1,435 credits. The second pilot’s paid save still had a hostile nearby. Request the return course immediately. The fifteen seconds spent holding still after the payment were enough to lose the shield and take hull damage. At the bar, read the children’s count before filing the letter.
 
 Kade’s route starts at the pilot’s location. From Cobalt Crossing, the planner picks up the return lane to Greyhaven followed by the outbound leg to the Crownwell gate. A pilot near an intermediate relay can join there in the direction of the gate. Check a reload in the first lane, then check that the next target advances only once. Pilots already at the gate can proceed directly.
 
 #### The watch and the fare
 
-Fly the Spindle pilot to the Wager. For a second run substitute `--hollis-visit fare` and leave out `--reoffer`. Use a new output directory for each run. The questions are about Mae’s last lap and Quill’s unusual fare. The pilot can walk away. When Rook comes back the bartender should recognize the reservation and Hollis should remember which question Rook asked.
+Fly the pilot who received Kade’s call to the Wager. For a second run substitute `--hollis-visit fare` and leave out `--reoffer`. Use a new output directory for each run. The questions are about Mae’s last lap and Quill’s unusual fare. The pilot can walk away. When Rook comes back the bartender should recognize the reservation and Hollis should remember which question Rook asked.
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \

@@ -1636,9 +1636,20 @@ export async function dockedPolicy(ctx, s) {
     if(s.m)return press('launch');
     if(s.p.cargo)return weatherDesk(ctx,s);
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
-    const label=opt['spire-contract']||opt['coast-contract']||opt['crew-patrol']+' patrol';
-    const job=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes(label));
-    if(!job)throw Error('Missing posting for '+label);
+    const rows=s.buttons.filter(b=>b.action?.startsWith('readposting:'));
+    if(opt['crew-patrol']==='nearest'&&!st.selectedCrew){
+      // Read actual route lengths even when a long issuing faction pushes
+      // the distance past the end of the driver's shortened button label.
+      const patrols=rows.filter(b=>!b.disabled&&b.posting?.endsWith(' patrol')).map(b=>({
+        crew:b.posting.slice(0,-7),km:Number(b.fix?.match(/([\d.]+) km$/)?.[1])
+      })).filter(o=>Number.isFinite(o.km)).sort((a,b)=>a.km-b.km);
+      if(!patrols.length)throw Error('No local patrol distances on this board');
+      st.selectedCrew=patrols[0].crew;
+      ctx.say('Nearest patrol',st.selectedCrew,patrols[0].km+' km');
+    }
+    const label=opt['spire-contract']||opt['coast-contract']||(st.selectedCrew??opt['crew-patrol'])+' patrol';
+    const job=rows.find(b=>opt['crew-patrol']&&b.posting?b.posting===label:b.label.includes(label));
+    if(!job)throw Error('Missing posting for '+label+'. Available: '+rows.map(b=>b.posting||b.label).join(', '));
     if(job.pressed!=='true')return press(job.action);
     return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
   }
