@@ -187,14 +187,29 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
  assert.equal(run('r.faces.length'),1);assert.equal(run('r.faces[0].pos[2]'),-10);
 });
 
+test('the lab sounds on the switch or replay, never on a redraw or invalid action',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Minor',port:'Toledo',lairReading:'print',juniperSurvey:1,
+  mission:{source:'story',index:11,step:4,system:'Omicron Minor',lairRevision:1,lairLine:'sound'}});
+  const heard=[];sound=(name,detail)=>{if(name==='folio-reader')heard.push(detail.pairOnly)};
+  spawnLocal();stationPage('lair');lairAction('next');lairAction('listen')`);
+ assert.equal(run('heard.length'),0);
+ run("lairAction('sound');showLairRoom();lairAction('sound')");
+ assert.equal(run("lairLine('lab')"),'lit');
+ assert.equal(run('JSON.stringify(heard)'),'[false]');
+ run("lairAction('listen');lairAction('next');lairAction('listen')");
+ assert.equal(run('JSON.stringify(heard)'),'[false,false]');
+});
 test('Juniper’s requisition preserves the evidence, dealer reoffer and clearance across reloads',()=>{
  for(const reading of ['print','tape']){
   const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
    p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'${reading}',folioAwake:true,juniperSurvey:1});
    mountViewer=()=>{};spawnLocal();stationPage('evac');
    const advance=key=>{for(let i=0;i<30&&evacuationLine('offer')!==key;i++)evacuationAction('next')};
-   evacuationAction('next');`);
+   const heard=[];sound=(name,detail)=>{if(name==='folio-reader')heard.push(detail.pairOnly)};
+   evacuationAction('next');showEvacuationRoom();evacuationAction('listen');`);
   assert.equal(run("evacuationLine('offer')"),reading==='print'?'benchPhoto':'benchTape');
+  assert.equal(run('JSON.stringify(heard)'),reading==='print'?'[]':'[true,true]');
   run("advance('counter');save();startPilot('classic');stationPage('market')");
   assert.ok(run("lastPortTab==='evac'&&evacuationLine('offer')==='counter'&&storyBackdrop==='juniper-requisition'"));
   run("advance('hull');evacuationAction('later');");

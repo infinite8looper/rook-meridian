@@ -722,6 +722,12 @@
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
+  function prepareFolio(){
+    if(samples)samples.ready.then(()=>{
+      for(const voice of ['marimba','glass','glock'])
+        for(const row of samples.instruments.get(voice)||[])samples.load(row.file);
+    });
+  }
   function cue(name,position,detail={}) {
     if(!unlocked || !ctx || ctx.state!=='running' || document.hidden) return;
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
@@ -737,6 +743,25 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'folio-reader': {
+        // Two short mechanical strikes. The cell sustains the second pitch
+        // unaided, with a much higher, slightly inharmonic glass attack.
+        const beat=detail.interval??.85;
+        const strike=(offset,voice,key,pan,duration,level,attack)=>{
+          offset+=detail.delay||0;
+          if(samples?.note(voice,effects,at+offset,key,duration,volume*level,pan,attack))return;
+          const f=hz(key),ratio=voice==='marimba'?4.01:2.73;
+          t(offset,'sine',f*1.005,f,duration,level*.64,attack,pan);
+          t(offset,'sine',f*ratio,f*ratio*.999,duration*.36,level*.18,.004,pan);
+        };
+        strike(0,'marimba',62,-.31,.66,.24,.004);
+        strike(beat,'marimba',69,.32,.7,.23,.004);
+        if(!detail.pairOnly){
+          strike(beat*2,'glass',69,-.03,1.95,.19,.095);
+          strike(beat*2,'glock',81,-.03,1.38,.088,.009);
+        }
+        break;
+      }
       case 'ward-shutter':
         n(0,'highpass',2500,1200,.09,.11);
         n(.04,'bandpass',780,250,.77,.12,1.5);
@@ -868,5 +893,5 @@
     if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

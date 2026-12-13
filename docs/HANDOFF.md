@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · The Folio answers
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** At http://127.0.0.1:8942/review/ see frames 381–386. Two isolated starts are /review-starts.html?start=intervals for the Chapter 12 switch and ?start=pulse for the Chapter 13 puzzle. The reader plays two marimba strikes 850 ms apart. The cell answers the last pitch in glass and glockenspiel. Its halo and the two stars share the sound clock offsets. Watch866 and 868 measured all three positions and replay on desktop and portrait. Watch869 verified the fix for the first strike hiding behind the dissolve. Browser automation was muted. Listen for voice balance in person. 133 tests passed, including sample scheduling, fallback synthesis, redraw and choice guards.
+
+**Campaign.** From pale861’s folio-choose save, pale864 took the tape up to folio-awake. Pale865 inspected the print and pale870 inspected the tape, each following an intentional wrong choice with the correct one. Pale871 went to stores from 870/checkpoints/ridge-pin for a refit. Check /private/tmp/rook-pale871.log. Watch872 checks all 41 starts. Next check the ridge departure and defense in the cockpit, revisit Sable’s obscured rock labels and refresh changed launch footage from a new build. Keep the server and earlier review materials from the entries below.
+
 ## December 13 · On the service stand
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

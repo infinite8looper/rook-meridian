@@ -734,7 +734,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .folio-scope.print .echo::before{transform:rotate(45deg)}
 .folio-scope.tape .lamp::before{border:1px dashed #e1c4ff}
 .folio-scope.tape :is(.near,.echo)::after{content:"";position:absolute;inset:13%;border:2px solid #fff9dc;border-radius:50%;opacity:0;animation:folio-note 2.6s infinite}
-.folio-scope.tape .echo::after{animation-delay:.85s}
+.folio-scope.tape .echo::after{animation-delay:var(--interval)}
 @keyframes folio-note{0%{transform:scale(.6);opacity:1;box-shadow:0 0 19px 4px #fbbc77}32%,100%{transform:scale(1.52);opacity:0}}
 .folio-hint{align-self:center;flex:1 1 15em;font:600 14px/1.35 var(--mono);color:#ffda9f}
 @media(prefers-reduced-motion:reduce){

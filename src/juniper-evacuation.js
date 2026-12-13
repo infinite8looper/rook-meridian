@@ -184,13 +184,28 @@ const folioMarks=[
  ['lamp',394,158,'Square corner','Reference lamp'],
  ['echo',462,199,'Turned corner','Second note']
 ];
+const folioInterval=.85;
+function playFolioIntervals(pairOnly=false){
+ const plate=backdrop.querySelector?.('.folio-light');
+ // The outgoing bench covers the stars until the dissolve finishes.
+ const fade=backdrop.querySelector?.('.story-dissolve')?.getAnimations?.()[0];
+ const delay=fade?Math.max(0,fade.effect.getComputedTiming().endTime-fade.currentTime)/1000:0;
+ if(plate?.strike&&!plate.strike(pairOnly,delay))return;
+ if(pairOnly){
+  const scope=ui.querySelector('.folio-scope');
+  for(const pulse of scope?.getAnimations?.({subtree:true})||[])
+   if(pulse.animationName==='folio-note')pulse.currentTime=0;
+ }
+ sound('folio-reader',{interval:folioInterval,pairOnly,delay});
+}
 function folioReader(tape){
  const pins=folioMarks.map(([id,x,y,shape,note])=>
   `<span style="left:${x/8}%;top:${y/4.5}%">${button('','evac:'+id,'folio-pin '+id,tape?note:shape)}</span>`).join('');
  const mode=tape?'tape':'print',still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const hint=!tape?'Touch the square corner on the glass.':still?'Touch the light with the double rim.':'Touch the light that answers the first pulse.';
- return `<div class="folio-scope ${mode}"><div>${pins}</div></div>
-  <span class="folio-hint" role="status">${hint}</span>`+button('Ask Senet to guide me','evac:next','act');
+ return `<div class="folio-scope ${mode}" style="--interval:${folioInterval}s"><div>${pins}</div></div>
+  <span class="folio-hint" role="status">${hint}</span>`+
+  (tape?button('Replay the notes','evac:listen','act'):'')+button('Ask Senet to guide me','evac:next','act');
 }
 // Slate's count is the watch BEFORE Quill lands. Don't add the lighter
 // to his four, or turn an empty place into a confirmed casualty.
@@ -243,6 +258,7 @@ function showEvacuationRoom(){
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
  if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
   return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
+ if(key==='map'&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
 }
 // Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the
@@ -257,8 +273,20 @@ function lightFolioNetwork(camera){
   [[393,309],[357,139],[255,128]],[[255,128],[210,68],[164,136]],
   [[393,309],[406,223],[394,158]],[[394,158],[334,128],[292,18]]];
  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;let start;
+ // The score belongs to this particular image, never to a saved pilot.
+ // One clock drives both the light envelope and the Web Audio cue offsets.
+ let score;
+ plate.strike=(pairOnly,delay)=>{
+  const now=performance.now();
+  if(score&&now<score.end)return false;
+  const at=now+delay*1000;
+  score={at,end:at+1000*(pairOnly?2:4)*folioInterval,pairOnly};
+  if(still)requestAnimationFrame(draw);
+  return true;
+ };
  function draw(now){
   if(!plate.isConnected)return;start??=now;
+  if(score&&now>=score.end)score=null;
   const w=camera.clientWidth,h=camera.clientHeight;
   if(w&&h){
    const dpr=Math.min(devicePixelRatio||1,1.5),scale=Math.max(w/800,h/450),t=still?3.2:(now-start)*.001;
@@ -273,6 +301,21 @@ function lightFolioNetwork(camera){
     const g=ctx.createRadialGradient(x,y,0,x,y,4.5);g.addColorStop(0,'#fff3d8');g.addColorStop(.26,'#efbcfaad');g.addColorStop(1,'#ce9df500');
     ctx.fillStyle=g;ctx.fillRect(x-4.5,y-4.5,9,9);
    }
+   if(score){
+    const elapsed=(now-score.at)*.001;
+    for(const [index,point] of [folioMarks[0],folioMarks[2],['cell',393,309]].entries()){
+     const cell=index===2,age=elapsed-index*folioInterval;
+     if(age<0||cell&&score.pairOnly)continue;
+     const energy=Math.max(0,1-age/(cell?1.65:.78))**2;
+     if(!energy)continue;
+     const [,x,y]=point,r=cell?46:30;
+     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+     glow.addColorStop(0,'#fff');glow.addColorStop(.23,cell?'#bbfaff':'#ffda80');glow.addColorStop(1,'#cb8dff00');
+     ctx.save();ctx.globalAlpha=energy;ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);
+     ctx.strokeStyle=cell?'#dbffff':'#fff9cb';ctx.lineWidth=1.4;
+     ctx.beginPath();ctx.arc(x,y,still?10:5+age*21,0,2*Math.PI);ctx.stroke();ctx.restore();
+    }
+   }
    if(locked){
     if(fix){
      const [,sx,sy]=fix;
@@ -285,7 +328,7 @@ function lightFolioNetwork(camera){
     ctx.beginPath();ctx.arc(x,y,3.5+(still?0:Math.sin(t*2)*.6),0,Math.PI*2);ctx.stroke();
    }
   }
-  if(!still)requestAnimationFrame(draw);
+  if(!still||score)requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
 }
@@ -302,6 +345,7 @@ function evacuationAction(action){
  }
  if(room==='offer'&&['benchTape','benchPhoto'].includes(key)){
   const tape=key==='benchTape';
+  if(tape&&action==='listen'){playFolioIntervals(true);return}
   if(action!=='next'&&!folioMarks.some(([id])=>id===action))return;
   if(action!=='next'&&action!==(tape?'echo':'lamp')){
    const hint=ui.querySelector('.folio-hint');
@@ -335,7 +379,12 @@ function evacuationAction(action){
  if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
  if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
- if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
+ if(next){
+  if(m)m.evacLine=next;else p.evacBookmark=next;
+  showEvacuationRoom();
+  if(next==='benchTape')playFolioIntervals(true);
+  return;
+ }
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
  delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();

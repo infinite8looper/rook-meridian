@@ -2,6 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('the Folio answers the reader on its last pitch and the tape only repeats the two strikes',()=>{
+ for(const pairOnly of [false,true]){
+  const cue="AudioDeck.cue('folio-reader',0,{interval:.85,delay:.56,pairOnly:"+pairOnly+"})";
+  const {run,notes}=audio(true);run(cue);
+  assert.deepEqual(notes.map(row=>[row[0],row[3],Math.round(row[2]*1000)]),
+   [['marimba',62,565],['marimba',69,1415],['glass',69,2265],['glock',81,2265]].slice(0,pairOnly?2:4));
+  assert.ok(notes[0][6]<0&&notes[1][6]>0);
+  const fallback=audio(),before=fallback.tones.length;fallback.run(cue);
+  assert.deepEqual(fallback.tones.slice(before).map(t=>t.begin),notes.flatMap(row=>[row[2],row[2]]));
+ }
+});
 test('the training reel pays out rapidly, winds back under load and locks on a single catch',()=>{
  const reel=(kind,bank=true)=>{
   const {run,effects,tones}=audio(bank);

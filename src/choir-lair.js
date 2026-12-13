@@ -164,7 +164,8 @@ function showLairRoom(){
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
- if(key==='sound')actions=act('Sound the glyphs','sound',true);
+ if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
+ if(key==='lit')actions+=act('Sound them again','listen');
  let scene=lairRooms[room];
  if(room==='pad'&&key==='leaf'){
   const traced=p.juniperLeaf==='traced';
@@ -193,11 +194,17 @@ function lairAction(action){
   if(action==='sign')startMission('story',11,{signed:true});
   if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
  }
+ if(room==='lab'&&key==='lit'&&action==='listen'){playFolioIntervals();return}
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
  else if(key==='sound'){if(action!=='sound')return}
  else if(action!=='next')return;
  const keys=lairLines(room),next=keys[keys.indexOf(key)+1];
- if(next){if(m)m.lairLine=next;else p.lairBookmark=next;showLairRoom();return}
+ if(next){
+  if(m)m.lairLine=next;else p.lairBookmark=next;
+  showLairRoom();
+  if(room==='lab'&&key==='sound')playFolioIntervals();
+  return;
+ }
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
