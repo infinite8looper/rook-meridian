@@ -78,3 +78,33 @@ test('the speaking actor uses the playing take clock, restores the audio offset 
  assert.equal(run("Object.values(actors).filter(actor=>actor.performance).length"),0);
  assert.equal(run('before'),'shopClear');assert.equal(run('after'),'intro');
 });
+
+test('listeners at the door react at different words while Senet keeps both boots planted',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+  mountViewer=()=>{counter.view=null};spawnLocal();showExpeditionRoom();
+  for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
+  const feet={},heads={};
+  renderer.mesh=(key,build,pos,scale,axes)=>{
+   if(key.startsWith('arrival boot senet'))feet[key]=pos;
+   if(key.startsWith('arrival head '))heads[key.slice(13)]=axes[2];
+  };
+  const pose=time=>{
+   AudioDeck.recordedTime=()=>time;
+   renderTobinHome(0);
+   return {...heads,boots:Object.values(feet)};
+  };
+  const first=pose(0),tram=pose(2.6),left=pose(3.6),apron=pose(4.9),last=pose(8.15);
+  const moved=(a,b,key)=>dist(a[key],b[key]);
+  const drift=Math.max(...[tram,left,apron,last].flatMap(s=>s.boots.map((boot,i)=>dist(boot,first.boots[i]))));
+  return {boots:first.boots.length,spread:dist(...first.boots),drift,kade:moved(first,tram,'kade'),
+   tobin:moved(tram,left,'tobin'),rookDip:left.rook[1]-apron.rook[1],
+   reset:Math.max(...['kade','tobin','rook'].map(k=>moved(first,last,k)))};
+ })()`);
+ assert.equal(result.boots,2);
+ assert.ok(result.spread>.20&&result.spread<.32&&result.drift<1e-6,JSON.stringify(result));
+ assert.ok(result.kade>.1&&result.tobin>.1&&result.rookDip>Math.sin(4*Math.PI/180),JSON.stringify(result));
+ assert.ok(result.reset<.001,JSON.stringify(result));
+});

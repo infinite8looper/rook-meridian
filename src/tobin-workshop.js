@@ -904,7 +904,7 @@ function renderTobinHome(dt){
  r.mesh('Greyhaven transfer docket',Landmarks.tobinDocket,rackDocketAt,1,up,27);
  r.mesh('Rook’s folded field coat',Landmarks.tobinLoanCoat,folded,1,up,27);
  const reachCart=arrivalEase(v.walk,.02,.23);
- const field=V.mix([-3.581,0,.014],V.add(cart,[-.69,0,-.015]),reachCart);
+ const field=V.mix([-3.614,0,-.014],V.add(cart,[-.69,0,-.015]),reachCart);
  v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
  const aisle=smoothStep(v.aisle),path=[field,[-1.76,0,-.87],[-1.48,0,-1.24],[.46,0,-1.29],[.63,0,-.43]];
  const lengths=path.slice(1).map((q,i)=>dist(q,path[i])),length=lengths.reduce((a,b)=>a+b,0);
@@ -950,8 +950,8 @@ function renderTobinHome(dt){
     grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
    {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
     grips:side=>shifting&&v.rackSlide>.47?V.add(rackEdge(1),[0,.014,.047*side]):line>=16?V.add(robe,[.093+.063*side,.037,-.069]):[-.082+.14*side,tobinCounterHeight+.026,-.25]},
-   {role:'senet',pos:senet,armFollow:1-settle,chestTurn:(.453-.363*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:(.028+.006*shoulderCheck)*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
-    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17-.021*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
+   {role:'senet',pos:senet,armFollow:1-settle,chestTurn:(.453-.363*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:(.028+.006*shoulderCheck)*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,stance:1-settle,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
+    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17+.011*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
     toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
     writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
      v.walk<1?side=>V.add(cart,[-.36,1.02,-side*.127]):null,
@@ -959,6 +959,37 @@ function renderTobinHome(dt){
     lookTravel:reaching?settle:returnLook,eyeTravel:reaching?arrivalEase(v.walk,0,.19):arrivalEase(v.age,1.10,2.13),
     look:line<5?yardLook:key==='shopClear'?rookLook:signing?tip:v.walk<1?handle:actor==='Mara Senet'?rack:turn}
  ];
+ if(key==='shopClear'){
+  // Listen to the recorded account. Keep the hands on the counter and let
+  // the eyes move before the neck. The three listeners have different
+  // interests in the story. Return to their resting poses before the cut.
+  const [pilot,builder,partner]=group;
+  const ease=(a,b)=>arrivalEase(speechTime,a,b);
+  const glance=(person,target,a,b,c,d)=>{
+   person.eyeLead=true;
+   person.lookFrom=target;
+   person.eyeTravel=1-ease(a,b)+ease(c,d);
+   person.lookTravel=1-ease(a+.10,b+.26)+ease(c+.11,d+.24);
+  };
+  // Rook checks the cargo she brought back when she mentions the empty apron.
+  const listen=ease(.28,1.14)-ease(7.42,8.08);
+  pilot.chestTurn=-.21*listen;
+  pilot.armFollow=listen;
+  pilot.seatLean+=.052*listen;
+  pilot.headTilt=.046*(ease(2.80,3.45)-ease(4.08,4.60));
+  glance(pilot,rack,4.26,4.50,5.22,5.45);
+  // Tobin turns his shoulders away from the bench, then checks the rack.
+  const turnAway=ease(.12,.95)-ease(7.30,8.10);
+  builder.chestTurn=-.61*turnAway;
+  builder.seatLean+=.054*turnAway;
+  glance(builder,rack,2.88,3.17,4.03,4.34);
+  // Kade has been watching Tobin. Follow his attention to the door.
+  const doorward=ease(.68,1.38)-ease(6.74,7.57);
+  partner.chestTurn=-.32*doorward;
+  partner.seatLean+=.044*doorward;
+  partner.headTilt=-.062*(ease(4.92,5.72)-ease(6.45,7.16));
+  glance(partner,turn,.54,.78,6.85,7.22);
+ }
  for(const human of group){
   human.jaw=fellows[actor]===human.pos?jaw:0;
   if(human.role==='senet'&&performance)human.performance=performance;
@@ -1112,7 +1143,7 @@ function buildTobinReceivingQuay({mesh,tri,quad}){
  function cleanPixel(x,y){
   // Only the hidden extension beyond the frame is folded back. The atlas
   // itself supplies the uninterrupted facades underneath the actress.
-  return [x>970?970-(x-970)%58:Math.max(0,x),clamp(y,0,590)];
+  return [x>970?970-(x-970)%58:Math.max(0,x),y<0?-y*.55:y>590?1180-y:y];
  }
  function tiledSurface(x0,y0,x1,y1,dx,dy,depth,sample){
   for(let top=y0;top<y1;top+=dy)for(let left=x0;left<x1;left+=dx){

@@ -89,7 +89,7 @@ function arrivalThumb(elbow,forearm,sign){
 // hinge and place the shoulder joint under the individual coat's armhole.
 const arrivalBuilds={
  rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
- senet:{stature:.992,chest:.947,depth:.956,head:.91},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ senet:{stature:.992,chest:.947,depth:.956,head:.91,leg:.374},tobin:{stature:1,chest:.978,depth:.98,head:.906},
  doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
  lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
  bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
@@ -102,9 +102,16 @@ function arrivalActor(actor,t){
  const seated=Number(actor.seated)||0;
  const feet=[custodyFoot(along,phase+.65,distance),custodyFoot(along,phase,distance)];
  for(let i=0;i<2;i++){feet[i].lift*=1-seated;feet[i].reach+=(.32+.07*i-feet[i].reach)*seated}
+ // Doorway stance. Set both soles down before blending into the push.
+ if(actor.stance)for(let i=0;i<2;i++){
+   const foot=feet[i];
+   foot.reach+=((i?-.074:.107)-foot.reach)*actor.stance;
+   foot.lift*=1-actor.stance;
+ }
+ const legLength=fit?.leg??.405;
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
- const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
+ const highHip=Math.min(.924+2*(legLength-.405)+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(2*legLength-.01)**2-f.reach**2))));
  const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
  const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
@@ -162,7 +169,7 @@ function arrivalActor(actor,t){
  const limb=(part,at,basis,side)=>{
    if(fit&&['thigh','shin','boot'].includes(part)){
      r.mesh('arrival '+part+' '+role+side,()=>Landmarks.crewTrousers(part,side,trouserTile),
-       world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
+       world(at),fit.leg&&part!=='boot'?[scale,scale*legLength/.405,scale]:scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
    }
    const jacket=part==='sleeve';
    const material=jacket?sleeveMaterial(basis,body):24;
@@ -178,10 +185,10 @@ function arrivalActor(actor,t){
  };
  for(const side of [-1,1]){
    const f=feet[side<0?0:1],thigh=[side*.108*workHips+lateral,hip,0],ankle=[side*.108*workHips,.13+f.lift,f.reach];
-   const [a,b]=deckJointAngles(hip-ankle[1],f.reach,.405,1);
+   const [a,b]=deckJointAngles(hip-ankle[1],f.reach,legLength,1);
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
-   const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
+   const upper=leg(a),knee=mountToWorld([0,-legLength,0],thigh,upper,1);
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
    const shoulder=mountToWorld([side*(tailored?.185*chest:.211),armhole+shoulderRise,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
