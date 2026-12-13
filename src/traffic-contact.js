@@ -180,6 +180,24 @@ function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
 }
 function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||0,(e.scale||1)*2.4)}
 
+// A repaired lane can catch up to a pilot still coasting inside its bore.
+// Uncouple the rider before contact while it can still steer around the pilot.
+function laneBlockedByPilot(e,pose,dt){
+ if(transit||warp||mode!=='flight'||dt<=0)return false;
+ const travel=dist(e.pos,pose.pos);
+ if(travel<=160*dt)return false; // ordinary capture and release speeds
+ const lane=e.npcLane,look=Math.min(.35,lane.duration-lane.age);
+ const clearance=vesselReach(e)+pilotModelRadius()+8;
+ if(dist(pose.pos,flight.pos)>clearance+travel+(2500+V.len(flight.vel))*(dt+look))return false;
+ // The pilot has already moved this frame. Sweep the current step in its
+ // frame, then check the actual remaining track, including the exit brake.
+ const from=V.add(e.pos,V.mul(flight.vel,dt));
+ if(segmentGap(from,pose.pos,flight.pos)<=clearance)return true;
+ if(!look)return false;
+ const ahead=npcLanePose(lane,lane.age+look);
+ return segmentGap(pose.pos,V.sub(ahead.pos,V.mul(flight.vel,look)),flight.pos)<=clearance;
+}
+
 function clearTrafficContact(e,dt){
  const contact=e.trafficContact;
  if(!contact||onTrafficTrack(e))return false;

@@ -1135,3 +1135,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .eisenmark-slip div{font-size:.89em}
  .eisenmark-slip span{letter-spacing:.06em}
 }
+
+#laneRelease:not([hidden]){
+ position:absolute;z-index:6;top:clamp(74px,15%,144px);left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:8px;max-width:calc(100% - 22px);width:max-content;
+ padding:7px 8px 7px 14px;border:1px solid #e9b47485;border-left:3px solid #efb061;border-radius:5px;
+ color:#edf6f6;background:linear-gradient(115deg,#251d16f5,#101c24f2);box-shadow:0 4px 18px #0007;
+ pointer-events:auto
+}
+#laneRelease small{display:block;font:11px var(--mono);color:#f5c389}
+#laneRelease strong{font-size:15px}
+#laneRelease button{flex:none;font:600 13px var(--mono);padding:7px;min-height:38px;min-width:36px;color:#fff1d8;background:#71482470;border:1px solid #e4b57d96}
+#laneRelease button:hover,#laneRelease button:focus-visible{background:#83552c}
+@media(max-width:520px){#laneRelease:not([hidden]){gap:4px;padding-left:8px}#laneRelease strong{font-size:13px}#laneRelease button{font-size:11px}}

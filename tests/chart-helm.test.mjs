@@ -207,3 +207,34 @@ test('the preview marks the irradiated approach to Sable Anchor without advancin
  run('p.rep["Liberty Rogues"]=-75');
  assert.ok(run("!chartBestPath(berth)&&!chart.preview"));
 });
+
+function interruptedCourse(){
+ const {run}=game();
+ run(`arrive('Manchester');
+ const station=laneRoutePort('Birmingham Station');
+ const first=world.find(e=>e.verdantRing===19),last=getE(first.mate),axis=V.unit(V.sub(last.pos,first.pos));
+ flight.pos=V.sub(first.pos,V.mul(axis,1600));
+ const mark=createWaypoint(V.add(last.pos,V.mul(axis,1800)));
+ plotLocalCourse(mark);focusId=station.id;
+ for(let i=0;i<2400&&!transit;i++)updateFlight(.05);
+ updateTransit(.6);damageLane(transit.e,200);updateTransit(.05);`);
+ return run;
+}
+test('emergency release brakes a plotted flight and restores the destination without an active docking order',()=>{
+ const r=interruptedCourse();
+ assert.ok(r('!transit&&flight.auto===null&&flight.autoMode===null&&!flight.localCourse&&flight.throttle===0&&releasedDestination()===mark'));
+ r('const key=mark.waypointKey;startPilot("free")');
+ assert.ok(r('!transit&&!flight.auto&&releasedDestination()?.waypointKey===key&&releasedDestination().id!==mark.id&&target()?.name===station.name'));
+ r(`for(let i=0;i<100;i++)updateFlight(.05)`);
+ assert.ok(r("flight.speed<1&&!flight.auto"));
+ r("doAction('resumecourse')");
+ assert.ok(r("!flight.releasedCourse&&getE(flight.localCourse.destination).waypointKey===key&&flight.auto"));
+});
+
+test('dismiss and a new helm order both supersede the emergency course',()=>{
+ const r=interruptedCourse();
+ r("const held=p.loc.chartHelm;doAction('dropcourse');startPilot('free')");
+ assert.ok(r('!releasedDestination()&&!flight.auto&&!p.loc.chartHelm'));
+ r("restoreChartHelm(held);const berth=laneRoutePort('Birmingham Station');maneuver('goto',berth);doAction('resumecourse')");
+ assert.ok(r('!flight.releasedCourse&&flight.auto===berth.id'));
+});

@@ -236,6 +236,12 @@ function npcLaneFromEntry(e,entry,exit){
  if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration}
  return lane;
 }
+function releaseNpcLane(e){
+ const axis=e.npcLane.axis;
+ if(e.hudsonOrder)e.hudsonOrder.lane=false;
+ e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(axis,90);
+ return true;
+}
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
@@ -243,8 +249,9 @@ function updateNpcLane(e,dt){
   if(stepBeringCoast(e,lane,dt)){e.npcLane=null;if(e.hudsonOrder)e.hudsonOrder.lane=false}
   return true;
  }
- if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)){if(e.hudsonOrder)e.hudsonOrder.lane=false;e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
+ if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
  lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
+ if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
  if(lane.age>=lane.duration){rememberIronmereLaneExit(entry,exit);e.npcLane=null}return true;

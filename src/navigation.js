@@ -693,6 +693,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(state?.outerFlight?.dockRequested&&!outerLockTarget(e))delete state.outerFlight.dockRequested;
+ delete flight.releasedCourse;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
@@ -929,9 +930,26 @@ function canRouteToBerth(e){
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }
+function releasedDestination(){
+ const hold=flight.releasedCourse;
+ if(!hold||hold.system!==p.system||p.port||p.mission||flight.auto||flight.localCourse||transit||warp||flight.sequence)return;
+ return getE(hold.destination);
+}
+function releasedCourseAction(resume){
+ if(mode!=='flight')return;
+ const dest=releasedDestination();if(!dest)return;
+ if(resume){
+  if(!plotLocalCourse(dest,flight.releasedCourse.requestDock)){
+   notify('Route no longer available. Check clearance on the local chart.');
+   return;
+  }
+ }
+ delete flight.releasedCourse;save();updateManeuverStrip();
+}
 function plotLocalCourse(destination,requestDock=false){
  if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
  if(requestDock&&!canRouteToBerth(destination))return false;
+ delete flight.releasedCourse;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[],requestDock};return advanceLocalCourse();
 }
 function plottedLaneExit(entry){

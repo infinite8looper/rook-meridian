@@ -54,6 +54,9 @@ function directChartOrder(goal,order){
 }
 function savedChartHelm(){
  if(p.port||!['flight','menu'].includes(mode)||warp||flight.sequence||transit&&(!transit.lane||transit.formation||transit.raidCoast))return {};
+ const paused=releasedDestination();
+ if(paused)return {chartHelm:{system:p.system,destination:chartHelmContact(paused),focus:chartHelmContact(target()),
+  released:true,requestDock:flight.releasedCourse.requestDock}};
  const course=flight.localCourse,goal=getE(flight.auto),destination=course?getE(course.destination):goal;
  // The automatic save at lane release precedes the planner's next instruction.
  const release=course&&!goal&&!transit&&course.used.includes(course.nextLane);
@@ -70,6 +73,13 @@ function savedChartHelm(){
 function restoreChartHelm(s){
  if(!s||s.system!==p.system||p.port||mode!=='flight'||warp||transit&&!transit.lane)return;
  const destination=chartHelmEntity(s.destination);if(!destination)return;
+ if(s.released===true){
+  if(!p.mission&&!flight.auto&&!transit&&!flight.sequence&&chartContactVisible(destination)){
+   flight.releasedCourse={system:p.system,destination:destination.id,requestDock:s.requestDock===true};
+   focusId=chartHelmEntity(s.focus)?.id??null;
+  }
+  return;
+ }
  const entry=escortRing(s.ride?.ring||s.ring),c=s.course;
  let replan=false;
  if(c){
