@@ -126,6 +126,7 @@ function buildLensFragment(type,{mesh,tri}){
  // Lay out the terraces before this stone is uploaded. Bake the soft
  // occlusion beneath their footprints into the same vertices in both renderers.
  rock.materialScale=.36;
+ rock.canvasTileScale=type==='A'?.00864:.0107;
  rock.decks=lensDeckPlan(type,rock);
  const seat=lensDockSeat(2);
  for(let i=0;i<rock.p.length;i+=3){
@@ -378,6 +379,9 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
   }
  }
  function place(start,seat){
+  // Record each gallery's axes before moving its parts onto the asteroid.
+  // The fallback renderer can then keep panel seams level on all three.
+  (m.canvasDeckRuns??=[]).push({start,end:m.p.length,seat});
   for(const [data,origin] of [[m.p,seat.local],[m.n,[0,0,0]]]){
    for(let i=start;i<data.length;i+=3){
     const v=mountToWorld(data.slice(i,i+3),origin,seat.basis,1);
@@ -421,6 +425,31 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
   place(start,seat);
  }
  return m;
+}
+// Preserve the cylindrical unwrap of the freight shaft. Broad sheet metal
+// outside it uses a twelve-metre repeating plate in the local gallery frame.
+// Negative UVs leave glass, lights and fine fittings in their own colours.
+function lensDeckUV(m){
+ if(m.deckUV)return m.deckUV;
+ const uv=new Float32Array(m.p.length/3*2).fill(-1);
+ uv.set(m.canvasPanelUV);
+ for(const {start,end,seat} of m.canvasDeckRuns){
+  const {basis,local}=seat;
+  for(let i=Math.max(start,m.canvasPanelUV.length*1.5);i<end;i+=9){
+   if(m.e[i/3])continue;
+   const a=m.p.slice(i,i+3),ab=V.sub(m.p.slice(i+3,i+6),a),ac=V.sub(m.p.slice(i+6,i+9),a);
+   const normal=V.cross(ab,ac);
+   if(V.dot(normal,normal)<9)continue;
+   const [x,y,z]=basis.map(axis=>Math.abs(V.dot(axis,normal)));
+   const u=x>=y&&x>=z?2:0,v=u===0&&y>=z?2:1;
+   for(const [j,axis] of [basis[u],basis[v]].entries()){
+    const p=V.dot(V.sub(a,local),axis)/12,q=p+V.dot(ab,axis)/12,r=p+V.dot(ac,axis)/12;
+    const base=Math.floor(Math.min(p,q,r)),at=i/3*2+j;
+    uv[at]=p-base;uv[at+2]=q-base;uv[at+4]=r-base;
+   }
+  }
+ }
+ return m.deckUV=uv;
 }
 // The hull artwork is independent. Fit each fixed steel foundation to the
 // exposed rock beneath the measured mounting ring, including its outer edge.

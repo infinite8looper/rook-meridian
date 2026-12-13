@@ -298,7 +298,8 @@ function radarPosition(e){
  return [V.dot(delta,flight.direction[0])*scale,-V.dot(delta,flight.direction[2])*scale];
 }
 function sensorVisible(e){
- if(!e||e.dead||e.docked||e.kind==='decoy'||e.kind==='brokenRelay'||e.outerBattery!=null||e.plasmaBattery)return false;
+ if(!e||e.dead||e.docked||e.kind==='decoy'||e.outerBattery!=null||e.plasmaBattery)return false;
+ if(e.kind==='brokenRelay')return !!winterRelay(e);
  if(e.cloak>=.99&&(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null))return false;
  const distance=dist(e.pos,flight.pos);
  if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);
@@ -363,6 +364,7 @@ function environmentalCall(label){
 }
 function updateEnvironment(dt){if(p.system==='Dresden'&&p.ashenwaldExtractionSurvey||p.system==='Edinburgh'&&p.highfellWaterSurvey||p.system==='Tau-23'&&p.berylExtractionSurvey||p.system==='Tau-29'&&p.drift29ExtractionSurvey||p.system==='Tau-31'&&p.drift31ExtractionSurvey||p.system==='Leeds'&&p.greyhavenExtractionSurvey||p.system==='Manchester'&&p.ironmereExtractionSurvey){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerCutters(dt)}if(chartedGikka())updateGikka(dt);if(chartedIronmereCarbon())updateIronmereIce(dt);if(p.system==='Omicron Alpha')updateSiltSound(dt);if(chartedOuterWrecks()){updateOuterWreckFields();if(nativeWreckCharts[p.system]?.hasTransportPods)updateTransportPods(dt);if(chartedFurnace()){p.furnaceShiftTime=(p.furnaceShiftTime||0)+dt;updateFurnaceDrift(dt);updateWalkerCutters(dt)}if(chartedWalker()){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerDrift(dt);updateWalkerPods(dt);updateWalkerCutters(dt)}if(p.system==='Omicron Beta')updateFinchDrift(dt)}const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);updateFrontierMining(dt);if(flight.riftCells)updateRift41Minefields(dt);environment=environmentAt(flight.pos);
  const reading=radiationReading();
+ if(flight.winterScan)updateWinterScan(dt);
  if(p.coatBadge&&p.system==='Galileo')recordCoatExposure(dt,reading);
  radiationAlarm(reading);
  const label=environment.labels.filter(s=>!s.endsWith(' · sensor interference')&&!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow'&&

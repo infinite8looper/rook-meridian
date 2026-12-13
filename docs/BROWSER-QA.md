@@ -2,13 +2,54 @@
 
 ## Sable Anchor repair and departure review
 
+The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 builds fcd9300346109590 and 54b81d481b71e188 each passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. Use `SHADOW_PAIR=1` to capture a second view of each room with only the shadow layer hidden. The parked ship stays put. The dealer model and sky continue to move. Compare [the room pairs](http://127.0.0.1:8942/review/#hangar). The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
+
 On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.
 
 Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch) and press Launch. Watch the collar pass from the pilot seat, then check the grid, contact names, target brackets and wireframes in order. Look back after release with V. The shaft should now be behind you. These local review starts use separate copies of earned pilots.
 
 The selected contact has two small arcs on its bearing arrow. The aiming sight settles into focus during the label scan. With reduced motion active it stays still. The Sable launch scenario checks the canopy ink against the final cockpit canvas during power-up and after the return of manual control. On a fresh pilot there should be no sight during the first two grid passes. Repeat with `--width 390 --height 844` to check the gap between the arrow and AFT range.
 
-The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
+For the second cockpit use [Launch at Cedar](http://127.0.0.1:8942/review-starts.html?start=waylark). Launch and let the ship drift straight ahead until the controls unlock. Compare the [pitch marks](http://127.0.0.1:8942/review/#pitch) at AFT 224 m. The left −10° mark used to touch the range. Now only that half of the pitch scale fades. The opposite mark remains visible. Bank and check that the numbers come back as they clear the label. The scale uses the same bank angle and glass coordinates as its strokes. Keep testing this with an off-axis target and while the ship climbs through the harbor lights.
+
+Measurements below belong to the specified builds. Check the build id on the private chooser before comparing it with the public game.
+
+## Cedar Anchor survey
+
+Use [Orla’s shift](http://127.0.0.1:8942/review/#winter) for the full trip or review the last relay and the two endings separately. For a repeatable run start at the first Cedar arrival after Edda’s invitation. Keep the normal save slots separate from the temporary pilot.
+
+```sh
+AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-survey
+AMBER_PILOT=/tmp/rook-survey/bench.json WINTER_USE=solid node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --width 390 --height 844 --output /tmp/rook-solid
+AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/anchor-guest-voices.mjs --output /tmp/rook-guest-voices
+```
+
+To compare the same choice before and after the siblings have heard from one another, choose **Teach 12 apprentices** first from [A place at the bench](http://127.0.0.1:8942/review-starts.html?start=bench), then from [Edda’s spoon](http://127.0.0.1:8942/review-starts.html?start=spoon). Wait for Uli to finish before inspecting the ring. Only the second pilot should hear about the dents. The solid ring has no spoon line for either pilot.
+
+```sh
+AMBER_RETURN=siblings AMBER_PILOT=/path/to/sibling.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/amber-route.mjs --max-seconds 1000 --output /tmp/rook-return
+AMBER_PILOT=/tmp/rook-return/cedar-family.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-family
+WINTER_HULL=waylark WINTER_USE=solid AMBER_PILOT=/tmp/rook-survey/accepted.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-waylark
+```
+
+Watch1097 returned from Sable via the Aster hole in 294 seconds with the family answer, cargo and credits unchanged. Watch1104 flew the Kestrel survey in 453 seconds including the commission, both rejected readings and Uli’s second recording. Hull fell from 375 to 276. Watch1107 sold five excess canisters for 1,000 credits and exchanged the Kestrel at Cedar. From the accepted order through inspection of the solid ring, the Waylark took 398 seconds and went from 241 hull to 151. Neither pilot spent a canister in flight. For a short launch check, use `WINTER_STOP=release` with the resulting `waylark.json`.
+
+Watch1123 and Watch1124 caught the earlier shortage story returning on both endings, which displaced an older log entry. Check both the text and the audio queue on returning to Orla. The commission itself tells her story even when she is offering an introduction that shift. Watch1128–1130 passed on those same two pilots and the Waylark after the fix. The tests retain the complete log comparison.
+
+The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
+
+Run `scripts/play/cedar-homecoming.mjs` with `AMBER_PILOT` set to each resulting `school.json` and `solid.json`. The check returns to the bar, finds Orla and Ren on their shifts, checks their recorded responses and verifies that the ring, previous story, credits and standing are intact. This Kestrel has −61.25 standing with Ren’s yard. Her refusal is appropriate. For the alternative, use a friendly pilot or set only the yard standing to zero in a disposable fixture. Keep staged saves out of the earned flight gallery.
+
+## Keeping a recording and a playable build together
+
+Use a fresh output directory for each private review. This command compiles the game once, opens it in the capture browser and retains that same copy with the recordings. It takes a comma-separated list of registered gallery names. Use the full publication workflow for GitHub Pages.
+
+```sh
+node scripts/generate-previews.mjs --playable --only copperfield-surface-launch,ember-rest-surface-launch,sable-departure --output /tmp/rook-departures
+node scripts/play/review-starts.mjs /tmp/rook-departures /tmp/starts.json
+```
+
+The second command adds the local chooser from the manifest described below. Run it only on the private copy. It checks the SHA-256 hashes in `previews/captures.json` against the game, its assets and each recorded file before adding pilots. Serve the directory locally and use its own `previews/` URLs for movies. Rebuild into a new directory when any inputs change. The recorder also checks the rendered harbor at three seconds and 5.5 seconds. Both samples must differ from the flat waterfront and the second camera must be higher.
 
 ## Reviewing an earned pilot without changing regular saves
 
@@ -71,13 +112,38 @@ The Veil should remain visible even from the clear berth. Check that the sky kee
 
 For the two small craft berths, keep the same export and use [sable-gallery.mjs](../scripts/play/sable-gallery.mjs) once with `SABLE_SLOT=0` and once with `SABLE_SLOT=1`. This stages a Waylark and its berth. Launch, the shutter motion, travel and the look back use game controls and the flight clock. Look for an open path between guide lights and a lined opening under the freight collar. Keep these staged inspections separate from campaign evidence.
 
-Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
+Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts mint pixels in each bracket corner across both the finished windshield and the inner hologram. Every corner must survive on at least one surface. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
+
+The first 390 × 844 Kestrel check on 54b81d481b71e188 caught two missing upper corners over the raised throttle trays. The canopy art alone had clear glass there. On 206ad724aa310516 the portrait projector includes the same castings that support the switches. Watch1049 and 1050 counted 66/66/66/66 pixels in WebGL and 40/42/40/40 in Canvas at the sill. Watch1051 and 1052 checked desktop. All four placements passed in all four runs. The fallback reported low frame rates of 19.7 fps in portrait and 15.1 fps at 1440 × 900. WebGL ran at about 60 fps. [Compare the brackets](http://127.0.0.1:8942/review/#targeting) on the review Mac.
+
+For a repeatable timing comparison, add `SABLE_TIMING=1` to the same command. The driver measures 6.5 seconds after release and 5.7 seconds facing the station at the pillar. The second position is staged. Use a single browser, keep viewport and renderer fixed, and compare both labelled rates in the log. A single end-of-run number can hide the slower direction.
+
+The initial CPU profile at 1440 × 900 on Canvas showed 45.6 fps outbound and 13.3 fps facing the station. The next trace counted 4,407 individual mesh repaints in three seconds, mostly small field rocks. The cold and warm banks of the cloud illuminate these continuously, so a cache keyed only by geometry would show incorrect lighting. Four private experiments checked offscreen tile rejection, direct canvas copies, bypassing tiles for mining debris and separate storage for repeated fittings. All were around 15–16 fps facing the station. Those four experiments were discarded.
+
+### Anchor stations in Canvas
+
+The [local comparison](http://127.0.0.1:8942/review/#terraces) offers five views in three renderers. The earlier Canvas frames are Watch1079, current Canvas Watch1082 and WebGL Watch1089. All three use [lens-decks.mjs](../scripts/play/lens-decks.mjs). The camera faces the same terraces, with room and weather clocks still running. The close positions are staged after the launch. For a continuous approach use the regular launch and F3 route above.
+
+The final station build a4eceef869afcbed kept the four lock corners, rear seat, live lights and both clear launch shafts. The following rates are frames per second in Chrome on the review Mac. Portrait uses a resized browser. Test a physical phone separately.
+
+| Build and viewport | Outbound | Station at pillar |
+| --- | ---: | ---: |
+| Before · 1440 × 900 Canvas · Watch1068 | 46.2 | 12.7 |
+| Four samples per pixel · 1440 × 900 Canvas · Watch1073 | 60 | 29.4 |
+| With rock and metal textures · 1440 × 900 Canvas · Watch1083 | 60 | 27.7 |
+| With textures · 390 × 844 Canvas · Watch1087 | 60 | 35.5 |
+
+The fallback still warns on the desktop approach. Dense groups now draw in small patches with four coverage samples per pixel. Cached fittings, live lights, transparent surfaces, projected textures and clipped polygons retain their places in the depth order. The same station geometry supplies the shadows and docking surfaces. Use [sable-patches.mjs](../scripts/play/sable-patches.mjs) with `--canvas` and the Sable pilot. During calm and bright weather this paints each group a second time with the path painter. Compare colour deviation and missing or extra solid pixels in both groups. The new surface covers cracks between triangles, so partial coverage differs from the original.
+
+The first rock wrap projected some cliffs almost edge on. The lowest projected area ratio at Sable was 0.00033. Mapping against each triangle’s geometric plane raised that to 0.588 at Sable and 0.580 at Ivory. The deck panels follow the three gallery frames. Windows and light fittings keep their emissive colours. Keep the bore unwrap intact when adding new art. Run `node --test tests/canvas-patches.test.mjs tests/lens-bases.test.mjs` for the raster, projection and lamp checks.
 
 Repeat the lock check with `--width 2560 --height 1440`. Check the tag, range, four corners and the sight against the same positions at 1440 × 900. Count the lit corners in the composited projector layer. The window and the metal should each carry their part of the same lock. Verify the click target at the bracket edge as well as at its center.
 
 For a waypoint, point `AMBER_PILOT` at `veil-approach.json` and use [waypoint-glass.mjs](../scripts/play/waypoint-glass.mjs). The pilot pitches up until the same violet diamond falls over the radio. The diamond should stay on the bearing and the label and range should move to the nearest clear pane. The check samples actual pixels on both sides of the cockpit mask. Repeat in portrait and Canvas.
 
 ## Two harbor departures
+
+[late-skyline.mjs](../scripts/play/late-skyline.mjs) withholds the decoded distant image at each harbor and restores it 2.4 seconds into the climb. The first flight should stay on the original projection through the 5.35 second sample, even after the image becomes available. The next launch should use the layered skyline again. This simulates late image availability independently of connection speed. Watch1044 completed all four launches on 54b81d481b71e188.
 
 Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.
 

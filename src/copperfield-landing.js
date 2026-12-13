@@ -55,6 +55,7 @@ function openSurfaceClimb(s){
  if(here?.camera.atmosphere)camera.atmosphere=here.camera.atmosphere;
  const elapsed=here?.elapsed??p.quayClock??0;
  Art.cache(plan.horizon);
+ Art.cache(port.name==='Stuttgart'?'art/copperfield-works.webp':'art/ember-open-bay.webp');
  updateSurfaceDrive(s);
  startLaunchSeat(s.surfaceAge);showHUD();ui.classList.add('approaching');
  dockVista={port,plan,camera,elapsed,surfaceLights:here?.surfaceLights||(port.name==='Baden-Baden'?emberRestApronLights:null)};
@@ -124,7 +125,8 @@ function drawSurfaceClimb(v,s,climb){
  const frame=pilotPlateFrame(w,h),labels=projectorIgnition()?.labels??1;
  if(labels&&projectorOnline()){
   const ink=windshieldInk(w,h);
-  drawFlightInstruments(w,h,ink);
+  const occupied=[];
+  drawFlightInstruments(w,h,ink,occupied);
   ink.save();ink.translate(w*.5,h*.38);ink.textAlign='center';
   ink.font='600 12px ui-monospace, monospace';ink.fillStyle='#b3ffed';
   const state=cloud>.24?'ORBITAL LOCK':pose.gear>0?'GEAR RETRACTING':'CLIMB';
@@ -132,11 +134,17 @@ function drawSurfaceClimb(v,s,climb){
   ink.strokeStyle='#c1f4ef';ink.lineWidth=1.5;ink.beginPath();
   ink.moveTo(-26,0);ink.lineTo(-9,0);ink.lineTo(0,-7);ink.lineTo(9,0);ink.lineTo(26,0);ink.stroke();
   ink.restore();
-  const signal=v.camera.atmosphere?.surfaceFlight?.returnSignal;
+  const harbor=v.camera.atmosphere;
+  let signal=harbor?.surfaceFlight?.returnSignal;
+  if(harbor?.skyline&&cloud===0&&(!signal||!harborSignalBounds(signal,w,h))){
+   signal=harborLandmarkSignal(harbor.skyline,renderer.surfacePlateRect);
+  }
   if(frame&&signal&&cloud<.5){
    frame.harborSignal=signal;
-   paintHarborSignal(ink,frame,signal,w,h);
+   paintHarborSignal(ink,frame,signal,w,h,occupied);
   }
+  occupied.push({x:w*.5,y:h*.38-22,half:98},{x:w*.5,y:h*.38,half:28});
+  drawPitchLadder(w,h,ink,occupied);
   exposeWindshield(w,h,frame,labels);
  }
  paintPilot(w,h,frame);

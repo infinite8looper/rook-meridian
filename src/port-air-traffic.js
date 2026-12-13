@@ -68,25 +68,29 @@ function harborHotelMesh(){
  return m;
 }
 function harborHotelDepth(r,camera,route,photo,z){
- const distance=route.eye*route.focal/(313-portAtmospheres['ember-rest'].waterSurvey.horizon);
- if(route.profile!=='ember-rest'||z<distance||photo[0]<445||photo[0]>830||photo[1]<100||photo[1]>330)return null;
+ const quay=camera.atmosphere?.skyline?.quay;
+ const distance=quay?.distance??route.eye*route.focal/(313-portAtmospheres['ember-rest'].waterSurvey.horizon);
+ const {dx=0,dy=0,k=1}=quay||{},x=(photo[0]-dx)/k,y=(photo[1]-dy)/k;
+ if(route.profile!=='ember-rest'||distance<=1||z<distance||x<445||x>830||y<100||y>330)return null;
  const profile=portAtmospheres[route.profile],[u,v,w,h]=r.surfacePlateRect,[pw,ph]=profile.size;
  if(r.gl){
-  const scale=[2*r.lens[0]*distance/(w*pw),2*r.lens[1]*distance/(h*ph),1];
+  const scale=[2*r.lens[0]*distance*k/(w*pw),2*r.lens[1]*distance*k/(h*ph),1];
   r.gl.colorMask(false,false,false,false);
-  try{r.mesh('harbor-hotel-depth',harborHotelMesh,harborAirWorld(r,camera,profile,[0,0],distance),scale,camera.basis)}
+  try{r.mesh('harbor-hotel-depth',harborHotelMesh,harborAirWorld(r,camera,profile,[dx,dy],distance),scale,camera.basis)}
   finally{r.gl.colorMask(true,true,true,true)}
   return null;
  }
  const ctx=r.ctx;
  ctx.save();ctx.beginPath();ctx.rect(0,0,r.canvas.width,r.canvas.height);
- const put=(x,y,first)=>ctx[first?'moveTo':'lineTo']((x/pw-u)*r.canvas.width/w,(y/ph-v)*r.canvas.height/h);
+ const put=(x,y,first)=>ctx[first?'moveTo':'lineTo'](((k*x+dx)/pw-u)*r.canvas.width/w,((k*y+dy)/ph-v)*r.canvas.height/h);
  harborHotelRows.forEach(([y,l],i)=>put(l,y,i===0));
  for(let i=harborHotelRows.length-1;i>=0;i--){const [y,,right]=harborHotelRows[i];put(right,y,false)}
  ctx.closePath();ctx.clip('evenodd');return ctx;
 }
 function drawHarborAircraft(r,v,air){
- const profile=portAtmospheres[air.route.profile],photo=harborAirPhoto(air.route,air.pos),z=air.pos[2];
+ const point=air.fromSeat||air.pos,z=point[2];
+ if(z<=1)return;
+ const profile=portAtmospheres[air.route.profile],photo=harborAirPhoto(air.route,point);
  const pos=harborAirWorld(r,v.camera,profile,photo,z);
  const scale=2*r.lens[1]*air.route.focal/(profile.size[1]*r.surfacePlateRect[3]);
  const basis=air.basis.map(axis=>mountToWorld(axis,[0,0,0],v.camera.basis,1));
@@ -112,16 +116,29 @@ function harborSignalBounds(signal,w,h){
  if(x<0||x>w||y<0||y>h)return null;
  return {x,y,rx:Math.max(13,(r-l)/2+5),ry:Math.max(10,(b-t)/2+5)};
 }
-function paintHarborSignal(ink,frame,signal,w,h){
+function paintHarborSignal(ink,frame,signal,w,h,occupied=[]){
  const bounds=harborSignalBounds(signal,w,h);
  if(!bounds)return;
  const {x,y,rx,ry}=bounds;
  ink.save();ink.translate(x,y);
  ink.font='600 '+(w<720?11:13)+'px ui-monospace, monospace';ink.textAlign='center';
  const text=signal.name+'  '+Math.round(signal.range)+' m',half=ink.measureText(text).width/2+5;
- const dx=clamp(x,half,w-half)-x;
+ const side=signal.fixed?(x>w*.5?1:-1)*(rx+half+6):0;
+ const dx=clamp(x+side,half,w-half)-x;
  // Reserve the ascent cue and compass above the aircraft.
- const dy=y+ry+20<h*.75?ry+17:-ry-8;
+ let dy=signal.fixed&&Math.abs(dx)>rx+half?4:y+ry+20<h*.75?ry+17:-ry-8;
+ if(signal.fixed){
+  // Let the caption slide below the heading tape as the lantern crosses
+  // it. A short leader still identifies the bracket during that interval.
+  for(const mark of occupied){
+   if(Math.abs(x+dx-mark.x)<half+mark.half&&Math.abs(y+dy-5-mark.y)<16)dy=mark.y+21-y;
+  }
+  if(Math.abs(dy-4)>12){
+   const side=Math.sign(dx)||1;
+   ink.beginPath();ink.moveTo(side*rx,0);ink.lineTo(dx-side*half,dy-4);
+   ink.strokeStyle='#a6e6d3';ink.lineWidth=1;ink.stroke();
+  }
+ }
  ink.fillStyle='#c0ffed';projectedText(ink,text,dx,dy,3.6);
  ink.beginPath();
  for(const i of [-1,1])for(const j of [-1,1]){
@@ -130,6 +147,7 @@ function paintHarborSignal(ink,frame,signal,w,h){
  ink.strokeStyle='#102022df';ink.lineWidth=3.3;ink.stroke();
  ink.strokeStyle='#a6e6d3';ink.lineWidth=1.4;ink.stroke();ink.restore();
  frame.sights=[[x,y,Math.max(rx,ry)+3],[x+dx,y+dy-5,half]];
+ occupied.push({x,y,half:rx+3,clearance:ry+3},{x:x+dx,y:y+dy-5,half});
 }
 // The reflected silhouette comes from the assigned hull, including an imported
 // model if fitted. The water pass clips these moving crests to the shoreline

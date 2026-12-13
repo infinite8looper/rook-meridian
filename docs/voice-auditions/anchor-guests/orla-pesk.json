@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2453462155,
+  "record": {
+    "key": "Orla Pesk\nI can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.",
+    "line": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.",
+    "speaker": "Orla Pesk",
+    "text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Orla Pesk",
+      "slot": 4227082133,
+      "direction": "A woman in her sixties, textured alto, gentle Scottish English, unhurried and intimate. A skilled machinist quietly letting someone in on a family joke."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 2453462155
+  }
+}

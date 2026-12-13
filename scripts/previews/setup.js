@@ -1032,10 +1032,15 @@ async function preparePreview(scene){
    if(run.weapons&&p.mission.yardWatchConfirmed){
     const active=expeditionHostiles().filter(isHostile),foe=nearest(active.filter(q=>q.yardBattery),flight.pos)||nearest(active,flight.pos);
     if(foe){
-     const at=aimSolution(foe,spec.projectileSpeed||600,flight.pos,false)||foe.pos;
+     // The straight chord between the two platforms crosses the gantry.
+     // Climb over it before turning in, or the second clock expires with
+     // the pilot wedged against the frame and the watch restarts.
+     const gap=dist(foe.pos,flight.pos);
+     const climbing=foe.yardBattery&&flight.pos[1]<385&&gap>365;
+     const at=climbing?V.add(foe.pos,[0,1050,0]):aimSolution(foe,spec.projectileSpeed||600,flight.pos,false)||foe.pos;
      pointShip(V.unit(V.sub(at,flight.pos)));focusId=foe.id;mouse.inside=false;
-     flight.throttle=dist(foe.pos,flight.pos)>330?1:.12;renderer.cam=flightCamera(.05);
-     if(dist(foe.pos,flight.pos)<spec.range)firePrimary();
+     flight.throttle=gap>330?1:.12;renderer.cam=flightCamera(.05);
+     if(!climbing&&gap<spec.range)firePrimary();
     }else flight.throttle=0;
     if(p.shield<maxShield()*.42&&p.bats)useSupply('bat');if(p.hull<maxHull()*.7&&p.bots)useSupply('bot');
    }

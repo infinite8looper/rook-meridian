@@ -130,3 +130,15 @@
 .harbor-plate span{display:block;text-align:center;padding:7px 1px}
 .harbor-plate:hover,.harbor-plate:focus-visible{background:#204251;border-color:#ffc782;color:#ffe6bc}
 .harbor-paid{padding:10px;border:1px dashed currentColor;color:#addfc9;font:600 13px/1.6 ui-monospace,monospace}
+
+/* A pair of three-position brass combs. Pin height and text mirror the sound. */
+.night-cylinder{margin:12px 0;padding:12px;border:1px solid #bca57966;background:linear-gradient(125deg,#202f37,#101b23 60%,#263238);box-shadow:inset 0 2px 12px #0008;border-radius:7px}
+.cyl-bank{display:grid;grid-template-columns:minmax(58px,1fr) repeat(3,minmax(0,1fr));align-items:center;gap:5px;margin:4px 0;color:#d8e7ec;font-size:clamp(11px,1.1vw,14px)}
+.cyl-pin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:68px;min-width:0;padding:5px 0;color:#fde5c1;font:inherit;border-radius:4px;border:1px solid #b2956b77;background:linear-gradient(#181715,#3a2a1b 26%,#967552 45%,#4a3622 49%,#1b1816 66%,#111b23)}
+.cyl-pin i{width:16px;height:16px;border:1px solid #543c25;border-top:3px solid #f7d79a;border-radius:6px 6px 2px 2px;box-shadow:0 3px 4px #000c;background:linear-gradient(90deg,#58401e,#d59a50 25%,#ffe4ae 47%,#b1733f 66%,#503725)}
+.cyl-pin.tall i{height:34px}
+.cyl-pin.struck{border-color:#91ffe6;color:#bcffed;box-shadow:inset 0 0 18px #47ddaf7d}
+.cyl-pin.struck i{box-shadow:0 0 10px #86ffdd;transform:translateY(3px)}
+.night-cylinder summary{cursor:pointer;padding-block:9px}
+.night-cylinder .actions{display:flex;flex-wrap:wrap;gap:5px}
+.night-cylinder .cyl-status{color:#a9f6db;font-variant-numeric:tabular-nums}

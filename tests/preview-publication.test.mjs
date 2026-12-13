@@ -23,8 +23,8 @@ async function put(root,file,contents){
 }
 const absent=file=>assert.rejects(readFile(file),{code:'ENOENT'});
 
-test('the default full capture replaces retired game files, publishes its receipt and keeps unrelated work',async t=>{
- const root=await fixture(t),dist=path.join(root,'dist');
+async function captureFixture(t){
+ const root=await fixture(t);
  await cp(path.join(scripts,'previews'),path.join(root,'scripts/previews'),{recursive:true});
  await cp(path.join(scripts,'generate-previews.mjs'),path.join(root,'scripts/generate-previews.mjs'));
  // Run the public CLI with a small game build and deterministic capture bytes.
@@ -42,6 +42,28 @@ test('the default full capture replaces retired game files, publishes its receip
   if(args.includes('--only'))await emit(arg('--output'),arg('--only').split(',').map(previewFilename));
   if(args.includes('--video')){await emit(arg('--output'),['frostline-crossing.mp4']);await emit(arg('--stills'),['frostline-gate.webp','jump-tunnel.webp'])}
   if(args.includes('--audio'))await emit(arg('--output'),audioPreviews.map(n=>n+'.mp3'));`);
+ return root;
+}
+
+test('a playable selection contains its actual game and only the requested films, preserving other reviews',async t=>{
+ const root=await captureFixture(t),out=path.join(root,'studio','latest');
+ const capture=()=>promisify(execFile)(process.execPath,['scripts/generate-previews.mjs','--only',
+  'copperfield-surface-launch,sable-departure','--playable','--output',out],{cwd:root,env:{...process.env,GITHUB_SHA:'fixture'}});
+ await capture();
+ const receipt=JSON.parse(await readFile(path.join(out,'previews/captures.json'),'utf8'));
+ assert.deepEqual(Object.keys(receipt.files).sort(),['previews/copperfield-surface-launch.mp4','previews/sable-departure.mp4']);
+ assert.equal(receipt.gameSha256,await builtGameFingerprint(out));
+ assert.equal(receipt.bundleSha256,hash(await readFile(path.join(out,'src/rook-meridian.js'))));
+ for(const [file,digest] of Object.entries(receipt.files))assert.equal(hash(await readFile(path.join(out,file))),digest);
+ await absent(path.join(out,'review-starts.html'));
+ await absent(path.join(root,'dist','index.html'));
+ await put(out,'review-starts.html','temporary pilot');
+ await assert.rejects(capture(),/Existing reviews are preserved/);
+ assert.equal(await readFile(path.join(out,'review-starts.html'),'utf8'),'temporary pilot');
+});
+
+test('the default full capture replaces retired game files, publishes its receipt and keeps unrelated work',async t=>{
+ const root=await captureFixture(t),dist=path.join(root,'dist');
  const retired=['src/old.js','assets/art/old.webp','assets/previews/old.mp4','assets/audio/previews/old.mp3','previews/old.webp'];
  const retained=['review/manual/frame.png','docs/work-in-progress.md','custom.txt'];
  for(const file of [...retired,...retained,'docs/voice-review.html'])await put(dist,file,'previous '+file);

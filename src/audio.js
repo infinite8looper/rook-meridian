@@ -894,6 +894,16 @@
           air(offset+hold,'bandpass',2050,980,.037,.087*volume,1.4,.002,p,recorderOutput);
         }
         break;
+      case 'cylinder-pin':{
+        // A winding pawl lifts a felt damper from one of two tuned pipes.
+        const base=detail.reply?363:485,duration=detail.kind==='long'?.54:.122;
+        n(0,'bandpass',3300,1380,.026,.064,1.4,.001);
+        t(.008,'sine',base+6,base,duration,.105,.002);
+        t(.008,'sine',base*2.71,base*2.69,duration*.71,.043,.001);
+        t(.009,'sine',base*4.8,base*4.74,duration*.2,.024,.002);
+        n(duration,'bandpass',1860,950,.028,.047,1.2,.002);
+        break;
+      }
       case 'pipe-knock':{
         // One spoon on steel. The short stroke damps the pipe with a thumb.
         const ring=detail.kind==='long'?.49:.105;

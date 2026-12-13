@@ -80,10 +80,27 @@ async function harborFilm(evaluate,hz,warehouse){
 }
 function copperfieldFilm(evaluate,hz,departure,portName='Stuttgart'){
  const completed=departure?"mode==='flight'&&p.port===null":"mode==='station'&&p.port==="+JSON.stringify(portName);
+ const views=[];
  return {frame:async i=>{if(i)await evaluate(`if(mode==='approach')approachFrame(1/${hz});
-  else if(mode==='flight'){updateFlight(1/${hz});renderFlightFrame(1/${hz});updateHUD()}true`)},
+  else if(mode==='flight'){updateFlight(1/${hz});renderFlightFrame(1/${hz});updateHUD()}true`);
+  if(!departure||![3,5.5].some(t=>i===Math.round(t*hz)))return;
+  const view=await evaluate(`(()=>{
+   const life=dockVista?.camera.atmosphere,sky=life?.skyline;
+   const output=(life?.worksLayers||life?.bayLayers)?.output;
+   if(!sky||!output||flight.view!=='cockpit'||(renderer.gl&&renderer.horizonImage!==output))return null;
+   const thumb=motionCanvas(96,54),g=thumb.getContext('2d',{willReadFrequently:true});
+   const sample=c=>{g.drawImage(c,0,0,96,54);return g.getImageData(0,0,96,54).data};
+   const scene=sample(output),flat=sample(life.canvas);
+   let changed=0;
+   for(let k=0;k<scene.length;k+=4)if(Math.abs(scene[k+1]-flat[k+1])>12)changed++;
+   return {changed,rise:sky.rise,works:!!sky.works};
+  })()`);
+  if(!view||view.works!==(portName==='Stuttgart')||view.changed<100)throw Error('Missing live waterfront at '+i/hz+'s in '+portName);
+  views.push(view);
+ },
   finish:async()=>{if(!await evaluate('!flight.sequence&&'+completed))throw Error('Incomplete Copperfield port transfer');
-   return portName+(departure?' pad through the outbound ring':' ring clearance through touchdown')}};
+   if(departure&&!(views.length===2&&views[1].rise>views[0].rise))throw Error('No visible ascent over '+portName);
+   return portName+(departure?' pad through the outbound ring, skyline samples '+views.map(v=>v.changed).join('/'):' ring clearance through touchdown')}};
 }
 function slateBrothFilm(evaluate){
  let first;

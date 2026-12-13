@@ -136,7 +136,9 @@ function drawContact(e,r,camera,t){
   return;
  }
  if(e.sparIndex!==undefined){
-  if(range<9000)r.mesh('broken-ore-coil-'+!!e.brokenVariant,()=>Landmarks.brokenOreCoil(e.brokenVariant),e.pos,e.scale,rot);return;
+  if(range<9000)r.mesh('broken-ore-coil-'+!!e.brokenVariant+'-'+(e.sleeve||0),()=>navigationFrameMesh(e),e.pos,e.scale,rot);
+  if(range<1800&&winterRelay(e))drawWinterPickup(r,e,rot,t);
+  return;
  }
  if(e.oreFrame!==undefined){
   if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,2.4,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
@@ -956,7 +958,11 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   drawSight(g,ax,ay,color,aim.assist,labelProgress);
  }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
- g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
+ g.restore();
+ if(canopy){
+  drawPitchLadder(w,h,g,occupiedLabels);
+  exposeWindshield(w,h,frame,labelProgress);
+ }
 }
 // A mullion can hide the first few letters of a target on the side glass.
 // Allow one mask cell and a bracket corner past the text edge. The reticle never moves.

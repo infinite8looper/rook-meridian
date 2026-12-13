@@ -126,7 +126,7 @@ function quietDraw(rows,weight,roll){
 function quietAssignOffer(person,roll,key){
  const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<brokerStanding);
  const stage=hearthRumorStage();
- const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]);
+ const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]&&person.rumorActive?.(id)!==false);
  const rumorWeight=([,level,first=0,last=42])=>first>0&&last<42?64:(level+1)*5;
  const knowledge=(person.knowledge||(person.tip?[[252714,50000,2]]:[])).filter(([id,,level])=>own>=level*20&&!p.residentHeard?.[id]&&!residentReportKnown(id));
  const categories=[];
@@ -214,7 +214,7 @@ function quietReveal(id){
 function residentDialogue(person,seat){
  const visit=residentVisit(),room=residentRoom(),offer=quietAvailableOffer(person,seat.offer);
  const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
-  offer?.kind==='knowledge'?room.fixes?.[offer.id]?.quote:null;
+  offer?.kind==='knowledge'?person.reportLines?.[offer.id]||room.fixes?.[offer.id]?.quote:null;
  return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
   .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
 }
@@ -226,11 +226,11 @@ function quietTalk(resident){
  if(quietCanTalk(person))memory.introduced=true;
  else memory.introduced=introduced;
  let reply=introduced?(person.returning||residentReplies.returning):person.intro;
- if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
+ if(!quietCanTalk(person))reply=person.refusal?.[met?1:0]||(met?residentReplies.coldReturn:residentReplies.coldFirst);
  else if(memory.pendingResult&&person.misn){
   reply=person.missionReplies?.[memory.pendingResult]||residentReplies.mission[memory.pendingResult]||reply;
   if(memory.pendingResult!=='active')delete memory.pendingResult;
- }else if(resident.offer?.kind==='rumor'){
+ }else if(resident.offer?.kind==='rumor'&&person.rumorActive?.(resident.offer.id)!==false){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;
   if(!p.residentHeard?.[id]){
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
@@ -273,7 +273,7 @@ function quietAccept(resident){
   (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
   for(const other of quietOccupants())if(other.offer?.kind==='knowledge'&&other.offer.id===offer.id)other.offer=null;
   const report=(residentRoom().reports||hearthBaseReports)[offer.id];
-  visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
+  visit.reply=person.reportReceipts?.[offer.id]||(report?residentReplies.baseReport:residentReplies.coordinates);
   log(person.name+' · '+(report?report[1]+' base report':(residentRoom().fixes?.[offer.id]?.title||'Hollow Crown passage')+' coordinates')+' · '+num(offer.price)+' cr');
  }
  resident.offer=null;save();
@@ -308,7 +308,8 @@ function quietOfferBody(person,assigned){
  }else if(offer.kind==='knowledge'){
   const report=(residentRoom().reports||hearthBaseReports)[offer.id];
   const fix=residentRoom().fixes?.[offer.id];
-  title=report?'Base report · '+report[1]:fix?.title||'Hollow Crown passage';desc=report?'I can get you the local directory, sector and trade report for '+report[1]+'.':fix?.quote||'I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.';
+  title=report?'Base report · '+report[1]:fix?.title||'Hollow Crown passage';
+  desc=person.reportLines?.[offer.id]||(report?'I can get you the local directory, sector and trade report for '+report[1]+'.':fix?.quote||'I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.');
   label=(report?'Buy report · ':'Buy coordinates · ')+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='mission'){
   const job=offer.job,reason=residentMissionRestriction(job);

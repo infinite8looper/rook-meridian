@@ -96,7 +96,15 @@ test('only the visible exchange replays after a payment or a resumed strip compa
  assert.ok(r("last().length===1&&last()[0]===coatLines.jen.retry"));
  const next=room(storage,true);
  next(monitor+"const before=JSON.stringify(p);replay('jen')");
- assert.ok(next("before===JSON.stringify(p)&&voices.length===1&&last().includes(coatLines.jen.reader)&&last().at(-1)===coatLines.jen.retry"));
+ // The shift can also have a voiced offer below the strip reader. Only
+ // append that line when the pilot actually sees its terms on this visit.
+ assert.ok(next(`(()=>{
+  const jen=spindleRoom.byId.get('jen'),shown=[...Object.values(jen.reportLines),...Object.values(jen.bribeLines)]
+   .filter(line=>ui.innerHTML.includes(line));
+  const tail=[coatLines.jen.retry,...shown];
+  return before===JSON.stringify(p)&&voices.length===1&&last().includes(coatLines.jen.reader)&&
+   shown.length<=1&&tail.every((line,i)=>last().at(i-tail.length)===line);
+ })()`));
  next("p.coatBadge.rail=p.coatBadge.cabin;coat('check-inside');coat('check-outside')");
  assert.ok(next("voices.length===2&&last().length===1&&last()[0]===coatLines.jen.equal"));
  next("prefs.voice=false;stationPage('bar');replay('jen')");

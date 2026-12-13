@@ -216,6 +216,7 @@ function openPortVista(receivingPort=null){
   backdrop.appendChild(hangarRenderer.canvas);
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
+ if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
  const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
  dockVista={plan,camera,port,frame,shadows,surfaceLights,elapsed:plan.surface?(p.quayClock||0):0,clock:0};
  renderPortVista();
@@ -626,6 +627,8 @@ function renderPortVista(){
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
     v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
+    if(kind==='ember-rest')v.camera.atmosphere.bay??=Art.image('art/ember-open-bay.webp');
+    if(copperfield)v.camera.atmosphere.works??=Art.image('art/copperfield-works.webp');
    }
   }
   const climb=climbing?surfaceClimbCamera(v,flight.sequence):null;
@@ -635,12 +638,14 @@ function renderPortVista(){
    const eye=harborLiftOffset(v.port,climb?.pose);
    const route=harborAirRoutes[v.plan.horizon];
    const lift=climb&&route?{eye,route}:null;
+   atmosphere.skyline=harborLiftSkyline(v.camera,lift);
    atmosphere.surfaceFlight=air;
    if(air&&climb){
     const offset=harborParallax(lift,air.pos[2]),local=V.sub(air.pos,offset);
     if(local[2]<10||local[1]<-local[2]*.7-15)atmosphere.surfaceFlight=null;
     else{
      air.range=dist(air.pos,[eye[0],eye[1]+route.eye,eye[2]]);
+     if(atmosphere.skyline)air.fromSeat=V.sub(air.pos,eye);
      Object.assign(air,{pos:local,elevation:offset[1]});
     }
    }

@@ -151,6 +151,16 @@ Use the bar survey desk if the passage is unknown. At Cedar Anchor select Uli an
 
 The flown invitation reached Cedar in 288 seconds. The first browser check stopped there because the driver tried to read a folded note. The revised driver opened it, restarted at the same earned berth, tried the wrong rhythm, resumed mid-message at both ends and got the quilt after another 334 seconds. The private pilot kept 95,545 credits. Both endings have separate saved-game tests. The joke took 647 seconds in a second browser trip, with Continue partway through both messages. Uli replied “I am now” and Edda offered the second spoon. Both items are described in the conversation. The background itself is unchanged.
 
+### Two more winters
+
+At Cedar Anchor in Aster, Orla Pesk’s family cuts twelve wedding bands a year from the spindle of a retired lathe. She has had to put her own daughter’s fiancé on the waiting list. After the pardon or in Free Flight, look for Orla at the bar with neutral or better Free Settlers standing. If she’s off shift, Uli at the parts window knows about the shortage. The survey leaves the regular assignment slot alone.
+
+Three abandoned relays in the eastern debris field still carry the same grade of brass. Open Flight menu › Pilot log after launch and choose a relay. Watch the radiation reading. The autopilot stops about 325 m out. Use the target display or O below 40 m/s within 600 m, then hold the contact for three seconds. The pickup travels along the repair sleeve. Switching targets, drifting out of range or accelerating breaks the reading. Each finished trace is saved. After all three, the log offers a route home.
+
+Ren knows what a split sounds like. Uli can explain a bad call at the counter without throwing away the evidence. Six gives two echoes. Seven still conducts a quarter amp through the distress circuit. Eight gives one echo and no current. Uli’s crew can lift it intact.
+
+Use the metal for 24 seamless bands now or put twelve apprentices at the bench to learn how to join the scraps. Look inside the test ring in Rook’s notebook. The machined version bears the original die number. The other has silver joints. Return to Orla and Ren on later shifts. If Rook has carried an answer back to Edda, ask Uli about the apprentices and listen for the spoon.
+
 ### The third case
 
 The immediate job is a paid recovery. The reason to come back is a missing name on the watch roster. Padra has been covering for Vika since someone read the broken ring on a museum receipt as Vika’s signature. Fen remembers what happened to her wrist. The pilot can take a rubbing of the line inspection seal or put Fen’s signed testimony on file. Check the two impressions on Padra’s carbon, then return to Fen after either choice. Only one path calls the witness in. The version of events at Brass Spire changes Rook’s memory of the inspection slip. A Free Flight pilot has no such memory. Neither order requires playing that chapter first.

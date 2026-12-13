@@ -1247,24 +1247,25 @@ class SpaceRenderer{
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null,surfaceTime=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
   this.bankLight=this.fog?.shelfWeather?.key&&!systemLighting?fragmentLighting(this.fog.shelfWeather,!!gl):null;
   const life=camera.atmosphere,clearPlate=this.showroom&&sky===null;
-  const image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
+  let image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
   this.surfacePlateRect=plate;
   if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
+  if(life?.skyline)image=life.skyline.works?paintCopperfieldSkyline(life,surfaceTime):paintEmberSkyline(life,surfaceTime);
   let tex;
   if(gl&&life){
    this.horizonTexture??=gl.createTexture();tex=this.horizonTexture;
    gl.bindTexture(gl.TEXTURE_2D,tex);
-   if(this.horizonScene!==life){
+   if(this.horizonScene!==life||this.horizonImage!==image){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    this.horizonScene=life;
-   }else if(this.horizonFrame!==life.last){
-    const band=this.horizonWeather===life.weatherTick&&life.band;
+    this.horizonScene=life;this.horizonImage=image;
+   }else if(life.skyline||this.horizonFrame!==life.last){
+    const band=!life.skyline&&this.horizonWeather===life.weatherTick&&life.band;
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,band?band.top:0,gl.RGBA,gl.UNSIGNED_BYTE,band?band.strip:image);
    }
    this.horizonFrame=life.last;this.horizonWeather=life.weatherTick;
@@ -1755,11 +1756,11 @@ class SpaceRenderer{
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
-  const panels=m.canvasPanelUV;
-  const tiled=chamber||plated||!!panels,uv=panels||(tiled?coreMaterialUV(m):m.uv);
+  const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
+  const tiled=chamber||plated||!!panels||cliff,uv=panels||(tiled?coreMaterialUV(m):m.uv);
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
   let material=base;
-  if(base&&(chamber||panels))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&(chamber||panels||cliff))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
   if(base&&plated){
    // A panel projects to roughly 15–40 pixels across the quay. Filter the
    // sheet once so rivets smaller than a pixel do not sparkle during lift.
@@ -1804,6 +1805,9 @@ class SpaceRenderer{
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
    const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
+   // A conservative world cull also admits rocks just outside the pane.
+   // Keep the filter footprint and all partly visible silhouettes.
+   if(px+extent+3<0||px-extent-3>w||py+extent+3<0||py-extent-3>h)return false;
    const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
    views=this.canvasMeshViews.get(owner);
    if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
@@ -1819,7 +1823,10 @@ class SpaceRenderer{
     return false;
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
-   tile=orbitalTile(side,side);picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
+   // A single rotating rock can repaint its own tile. Joined parts may
+   // still have a pending draw, so they always get a fresh surface.
+   tile=!body&&o.mode===3&&cached?.tile?.width===side?cached.tile:orbitalTile(side,side);
+   picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
   }
   // A mesh that shares its body with others is painted with them: the first
   // pass only settles the cached pictures, the second adds its triangles.
@@ -1838,7 +1845,7 @@ class SpaceRenderer{
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
   for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
    if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
-   const nx=n[i],ny=n[i+1],nz=n[i+2];
+   const nx=cliff?n[i]+n[i+3]+n[i+6]:n[i],ny=cliff?n[i+1]+n[i+4]+n[i+7]:n[i+1],nz=cliff?n[i+2]+n[i+5]+n[i+8]:n[i+2];
    let x=p[i],y=p[i+1],z=p[i+2];
    const ax=ox+m00*x+m01*y+m02*z,ay=oy+m10*x+m11*y+m12*z,az=oz+m20*x+m21*y+m22*z;
    x=p[i+3];y=p[i+4];z=p[i+5];
@@ -1930,8 +1937,15 @@ class SpaceRenderer{
     let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
     if(tiled){
      u-=Math.floor(u);v-=Math.floor(v);
-     const gain=plated?2.2:1.9;
-     redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
+     if(cliff){
+      const gain=2.3/3;
+      redLight*=gain*(c[i]+c[i+3]+c[i+6]);
+      greenLight*=gain*(c[i+1]+c[i+4]+c[i+7]);
+      blueLight*=gain*(c[i+2]+c[i+5]+c[i+8]);
+     }else{
+      const gain=plated?2.2:1.9;
+      redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
+     }
     }
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
@@ -1956,10 +1970,18 @@ class SpaceRenderer{
   }
   if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
-  if(tile)paint.translate(-left,-top);
-  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv,haze,pointFog:chamber&&fog}],null);
+  const order=sortCanvasFaces(total,positive);
+  let patch=tile&&o.mode===3&&!material&&total>=32&&typeof ImageData!=='undefined';
+  if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0){patch=false;break}
+  if(patch){
+   (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
+   if(!body)picture.tile=tile;
+  }else{
+   if(tile){paint.setTransform(1,0,0,1,-left,-top);paint.clearRect(left,top,side,side)}
+   this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
+  }
   if(tile){
-   picture.image=tile.transferToImageBitmap?.()||tile;
+   picture.image=picture.tile||tile.transferToImageBitmap?.()||tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
    // replaced picture may still be waiting in the body's list to be drawn.
    const old=views.get(obj);if(body&&old)body.stale.push(old.image);else old?.image.close?.();views.set(obj,picture);
@@ -1969,9 +1991,14 @@ class SpaceRenderer{
  }
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
+  const dense=pictures&&total>3500&&typeof ImageData!=='undefined';
   // Consecutive triangles often share a colour: the style is only set when it changes.
   let inked=-1;
   for(let k=0;k<total;k++){
+   if(dense&&(!k||size[order[k-1]]===0)){
+    const end=(this.patches??=new CanvasPatches()).batch(paint,order,k,total);
+    if(end>k){k=end-1;continue}
+   }
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
    if(to===from){
     const picture=pictures[from];

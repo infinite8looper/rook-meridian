@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1258026905,
+  "record": {
+    "key": "Ren Birke\nDon\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs.",
+    "line": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs.",
+    "speaker": "Ren Birke",
+    "text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Ren Birke",
+      "slot": 1864257440,
+      "direction": "A woman in her forties. Clear dark mezzo, slight German accent speaking fluent English. A meticulous toolmaker in her workshop, direct and practical, very dry wit."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 1258026905
+  }
+}

@@ -5,6 +5,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sable Anchor review
 
+- [x] Check whether the reported polygon could be the ship shadow. It stayed on the deck in the desktop and portrait Kestrel checks on both tabs. Keep the pixel check in `scripts/play/sable-repairs.mjs`.
+- [ ] Recheck the separate wall report if it recurs. Record ship, renderer, viewport and tab, then isolate the window, sky and docked hull on the same frame. The buried rock in the departure tunnel was a separate confirmed defect.
+
 - [x] First Water explains the swimmer’s goal, the six signals, the lamp count and how to recover from a missed pull. Ship Repairs shows the fitted pilot hull. The hangar faces the exit and omits its own exterior shell.
 - [x] Start the powered departure looking down the berth in the cockpit. Check the major grid, fine grid, labels and wire sweep in sequence, the selected station astern and the uninterrupted handoff to manual flight. Run `scripts/play/sable-launch.mjs` and `scripts/play/sable-repairs.mjs` through the compiled play driver with `AMBER_PILOT` set to the docked night-class save. Repeat at 390 × 844.
 - [x] Inspect the station astern and on approach, including the mooring socket, scale cues and silhouette against the Veil. Fly back into the same collar on both screen sizes.
@@ -12,15 +15,26 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Keep the pilot seat and HUD through freight latching. Resample the exposure reading on return, switch the socket lamps with the latch and record the full approach from the browser compositor.
 - [x] Keep San’s measured badge in the notebook with the original clip holes and dose. Check Inspect and Back at both bars and in the log.
 - [x] Keep the target lock visible over a pillar, sill and live console. Check name, range and bracket pixels on desktop and portrait with the [staged Sable framing check](BROWSER-QA.md#sable-anchor-at-ignition).
+- [x] Include raised switch trays in the portrait projector stencil. Count lit pixels on both output layers for all four corners of the selected target.
+- [x] Profile the Canvas fallback after release, render dense geometry in antialiased patches and map both station cliffs and steel galleries. [Timing and reproduction](BROWSER-QA.md#anchor-stations-in-canvas) include the same four lock positions and both weather states.
+- [ ] Keep improving Canvas at busy stations. Desktop reached 27.7 fps facing Sable. Check the moving silhouette, material seams, close-range warning lamps, physical phone performance and depth order on other stations before extending the change.
 - [x] Keep the cockpit and ignition clock through the special Copperfield and Ember Rest climbs. Run `scripts/play/surface-launch.mjs` through the compiled driver. This starts a fresh Free Flight pilot on each expanded pad.
 - [x] Fit Sable and Ivory with inhabited terraces, observation decks, service roofs, independent room lights and baked contact shading. Check all four faces and both fighter bays. Keep the wider station art pass open for visual review.
 - [x] Check the physical lights at three ranges on both harbor departures, including a full climb, shutter timing, exit speed and Continue. See [the two harbor departures](BROWSER-QA.md#two-harbor-departures).
 - [x] Build and check a warehouse derrick and two ferry stops with a footbridge. Follow their reflections, passing traffic and local transponders from the moving seat on desktop, portrait and Canvas.
-- [ ] Review the remaining harbor skyline against the art. Separate the far shoreline from the higher buildings, then check haze, water reflections, cloud continuity, traffic scale and materials on both renderers.
+- [x] Move the Ember Rest hotel, western shore and offshore island independently during lift. Track the lantern that is in view on desktop and portrait displays. See [Ember Rest skyline](COPPERFIELD.md#ember-rest-skyline).
+- [x] Register Copperfield’s cooling towers to the flue survey and check the painted shoreline and full moving scene. Confirm both tracking labels on a tall screen and desktop, with the fallback renderer. See [Copperfield skyline](COPPERFIELD.md#copperfield-skyline).
+- [x] Keep fresh recordings, matching game and capture receipt together with [playable captures](BROWSER-QA.md#keeping-a-recording-and-a-playable-build-together). Check game assets and recording hashes before adding local review pilots.
+- [x] Simulate late image delivery at both harbors and check the next launch in the browser with `scripts/play/late-skyline.mjs`.
+- [ ] Improve the Copperfield roof silhouettes at oblique angles and the Ember Rest terraces at roof height. Review palm edges, wakes, haze and low sun reflections. Check landings and tall displays on both renderers.
 - [x] Show a failed projector on the concourse and in Ship Repairs. Verify the cost and restored startup on both Onda pilots, then check the copied bearing, true target direction and passing traffic on a narrow windshield.
 - [x] Follow San’s passage badge to Jen with the gauge on each side of the shield. Compare the two receipts for a paid introduction at Cedar. The passage sample counts exposed flight seconds only.
 - [x] Record San, Jen, Padra and Fen. Check replay, interruption, restored conversations and both strip readings in the browser. See [the listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
-- [ ] Listen to the acting, record remaining guest dialogue and check both earlier campaign histories before expanding the optional bar stories.
+- [x] Give six more regulars voices, including introductions and sales receipts. Verify both of Yves’s refusals and Sol’s debit, Stop and Replay. See [Sable and Cedar shifts](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
+- [x] Fly [Two more winters](CAMPAIGN-REBUILD.md#two-more-winters) from Orla to the three survivors of the line and back. Check Uli’s rejection of the cracked and live sleeves, then inspect both versions of the ring.
+- [x] Compare the range against the pitch marks in the Waylark at Cedar. Fade the conflicting side of the scale as it rolls past the label. [See both cockpits](BROWSER-QA.md#sable-anchor-repair-and-departure-review).
+- [x] Listen to the 18 recordings and check the spoon line with and without a completed sibling exchange. Fly the full survey and return in the smaller Waylark. Retire the shortage rumor for old saves too. [Reproduction and receipts](BROWSER-QA.md#cedar-anchor-survey).
+- [ ] Repeat the survey with the other campaign slip history and the completed invitation home. Check the final mix at the bar and review the onset of Uli’s apprentice recording. [Listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
 
 ## Local mission terminals
 
