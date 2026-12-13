@@ -119,9 +119,12 @@ test('the fitted coat keeps both load straps and their metalwork separate from t
   for(let i=0;i<coat.e.length;i++)if(coat.e[i]===-11&&coat.p[3*i+1]>1.20){
    hardware[Number(coat.p[3*i]>0)]++;
   }
-  return {valid:valid(coat)&&valid(yard),hardware,
+  const sleeves=[-1,1].map(side=>Landmarks.hearthSleeve('sleeve','senet',side));
+  const dry=[Landmarks.hearthSleeve('forearm','senet',1),yard];
+  return {valid:[coat,yard,...sleeves].every(valid),hardware,
+   rain:coat.rainBeads&&sleeves.every(m=>m.rainBeads)&&dry.every(m=>!m.rainBeads),
    mapped:yard.uv.length*3===yard.p.length*2&&yard.uv.every(v=>Number.isFinite(v)&&v>=0&&v<=1)};
  })()`);
- assert.ok(result.valid&&result.mapped,JSON.stringify(result));
+ assert.ok(result.valid&&result.mapped&&result.rain,JSON.stringify(result));
  assert.ok(result.hardware.every(n=>n>0));
 });

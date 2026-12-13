@@ -283,7 +283,7 @@ class SpaceRenderer{
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech,rainBeads;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(aE<=-16.&&hullFinish.x>0.){
@@ -330,10 +330,10 @@ class SpaceRenderer{
     float bed=cos(15.*d+2.*sin(aP.y*4.+grain.w)+grain.w);
     col=aC*(.89+.13*bed)+pow(max(0.,bed),6.)*rockVein+(d>0.?.035:0.);
    }
-   vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
+   vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=rainBeads>.5?aP:point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,rainBeads;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
   ${refineryFinishGL}
@@ -613,6 +613,23 @@ class SpaceRenderer{
        if(em> -9.5&&em< -8.5&&fittedSpeech<.5){
         float grain=texture2D(tex,vec2(.517,.53)+.085*fract(loc.xy*9.)).r;
         result*=.46+.91*grain;
+       }
+       // Rain beads are fixed to the local cloth, with a dark meniscus
+       // around a small sky reflection. Fade the fine detail at distance.
+       if(rainBeads>.5&&surfaceUV.x>=0.&&
+          (abs(em+1.)<.01||abs(em+9.)<.01)){
+        vec3 cell=loc*220.;
+        vec3 seed=fract(floor(cell)*vec3(.1031,.11369,.13787));
+        seed+=dot(seed,seed.yzx+19.19);
+        vec3 jitter=fract((seed.xxy+seed.yzz)*seed.zyx);
+        vec3 bead=fract(cell)-(.23+.54*jitter);
+        float radius=.12+.113*jitter.z;
+        float d=length(bead)/radius;
+        float exposure=(1.-smoothstep(1.2,2.5,length(fromEye)))*(.43+.57*bounce);
+        float edge=smoothstep(.4,.98,d)*(1.-smoothstep(.98,1.44,d));
+        float glint=1.-smoothstep(.14,1.08,length(bead/radius-vec3(.05,.31,.0)));
+        result*=1.-.16*edge*exposure;
+        result+=vec3(.93,.86,.77)*glint*exposure*(.18+.59*jitter.y);
        }
        if(fittedSpeech>.5&&surfaceUV.x>=0.&&em> -9.5){
         result+=garment*vec3(.145,.096,.070)*max(0.,dot(nn,normalize(vec3(.68,.48,.79))));
@@ -1612,6 +1629,8 @@ class SpaceRenderer{
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
+  const rainBeads=!!obj.m.rainBeads;
+  if(rainBeads!==this.rainBeads){gl.uniform1f(this.loc(p,'rainBeads'),Number(rainBeads));this.rainBeads=rainBeads}
   const sleeveJoint=!!material?.shoulder;
   if(sleeveJoint!==this.sleeveJoint){gl.uniform1f(this.loc(p,'sleeveJoint'),Number(sleeveJoint));this.sleeveJoint=sleeveJoint}
   if(eyes||this.movingEyes){gl.uniform2fv(this.loc(p,'pupilShift'),eyes||[0,0]);this.movingEyes=!!eyes}
