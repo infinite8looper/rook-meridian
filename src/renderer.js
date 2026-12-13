@@ -1392,14 +1392,19 @@ class SpaceRenderer{
       g.fillStyle=this.fog.color;g.fillRect(0,0,256,256);
       g.globalCompositeOperation='soft-light';g.globalAlpha=this.fog.cloudScatter?.12:.54;
       g.drawImage(filaments,0,0,256,256);
-      this.fogPaint={key,tile};
+      this.fogPaint={key,pattern:c.createPattern(tile,'repeat')};
      }
      const angle=Math.atan2(camera.basis[2][0],camera.basis[2][2]),side=w/2;
      const offsetX=w*(angle/Math.PI+Math.sin(camera.eye[0]*.00028)*.12);
      const offsetY=h*(camera.basis[2][1]*.5+Math.sin(camera.eye[2]*.00028)*.12);
      c.globalAlpha=opacity*.88*filamentMix;
-     for(let y=(-offsetY%side-side)%side;y<h;y+=side)for(let x=(-offsetX%side-side)%side;x<w;x+=side)
-      c.drawImage(this.fogPaint.tile,x,y,side,side);
+     // One translucent fill. Individually composited tiles leave a hairline
+     // of unattenuated sky where two fractional edges share a pixel.
+     const units=256/side;
+     c.save();c.translate(-offsetX,-offsetY);c.scale(1/units,1/units);
+     c.fillStyle=this.fogPaint.pattern;
+     c.fillRect(offsetX*units,offsetY*units,w*units,h*units);
+     c.restore();
     }
     if(this.fog.shelfWeather)paintShelfSky(this,c,w,h,opacity);
     c.restore();
