@@ -104,7 +104,7 @@ function anchorBarBody(person,talk,service){
  const tip=discoveryRumor();
  return '<div class="anchor-bar">'+talk+
   '<div class="leftcard">'+service+(tip?'<p>'+esc(tip)+'</p>':'')+
-  '<div class="actions">'+button('Buy a round · 90 cr','round','act','',p.credits<90)+'</div>'+
+  '<div class="actions">'+barRoundButton()+'</div>'+
   '<p class="small">Standing with '+esc(portOwner(p.port))+' · '+standingText(factionStanding(portOwner(p.port)))+'</p></div></div>'+
   brokerBody()+chartBrokerBody();
 }

@@ -72,13 +72,14 @@ const quietResidentRoom={key:'quietBar',arrivals:'quietBarArrivals',seats:quietB
  weights:[[quietPrivateers,30],[quietHost,50],[quietGuild,20]],lines:quietRumorLines,bounds:[-14,14,-6,5]};
 const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hearthResidentSeats,people:hearthResidents,byId:new Map(hearthResidents.map(q=>[q.id,q])),
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
-function residentRoom(){
- if(atQuietHollow())return quietResidentRoom;
- if(p?.system==='Cortez'&&p.port==='Curacao')return anchorRoom;
- if(p?.system!=='New York')return null;
- if(p.port==='Manhattan')return hearthResidentRoom;
- return meridianResidentRoomFor(p.port);
+function residentRoomAt(system,port){
+ if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
+ if(system==='Cortez'&&port==='Curacao')return anchorRoom;
+ if(system!=='New York')return null;
+ if(port==='Manhattan')return hearthResidentRoom;
+ return meridianResidentRoomFor(port);
 }
+function residentRoom(){return residentRoomAt(p?.system,p?.port)}
 function residentVisit(){
  const room=residentRoom(),visit=room&&p[room.key];
  return room?.port&&visit?.port!==room.port?null:visit;
@@ -205,6 +206,8 @@ function quietTalk(resident){
  }else if(resident.offer?.kind==='knowledge'){
   quote=residentRoom().fixes?.[resident.offer.id]?.quote;
  }else if(resident.offer?.kind==='bribe'){
+  const offers=memory.introductions??=[];
+  if(!offers.includes(resident.offer.faction))offers.push(resident.offer.faction);
   quote=person.bribeLines?.[resident.offer.faction];
  }
  visit.reply=reply;save();

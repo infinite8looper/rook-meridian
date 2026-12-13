@@ -275,3 +275,22 @@ function npcOpponent(e){
  return closest;
 }
 function prepareNpc(e){if(e.health==null){e.health=e.maxHealth=70;e.shield=30}e.t0=e.t0||0;e.slow=e.slow||0;e.fire=e.fire??1;e.pitch=e.pitch||0}
+
+function boughtRound(){return p.roundAt?.port===p.port&&p.roundAt.system===p.system}
+function barRoundButton(){
+ return boughtRound()?button('Round served','round','act','One round per landing',true):
+  button('Buy a round · 90 cr','round','act','One round per landing',p.credits<90);
+}
+function barRoundAction(action){
+ if(mode!=='station'||lastPortTab!=='bar'||!p.port)return;
+ const room=residentRoom(),round=action==='round';
+ if(room&&!(round&&room.publicRound&&!residentVisit()?.selected))return;
+ if(round&&(p.credits<90||boughtRound()))return;
+ const owner=portOwner(p.port),met=meetFaction(owner);
+ if(round){
+  p.credits-=90;p.roundAt={system:p.system,port:p.port};
+  changeReputation(owner,2,'Bought a round');
+ }
+ if(met||round)save();
+ barIndex++;stationPage('bar');
+}

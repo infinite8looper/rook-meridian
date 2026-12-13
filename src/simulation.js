@@ -685,7 +685,7 @@ function settleMission(m,st,d){
   if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
-function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){Art.cache(cockpitFit(ship()).path);mode='flight';page='';delete p.commodityBuyback;delete p.quietBar;delete p.hearthBar;delete p.regionalBar;p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;flight.portRequest=null;}if(!continuousInput){releaseInputs();mouse.x=mouse.y=0;}if(!keepCamera)flight.cam=null;showHUD()}
+function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){Art.cache(cockpitFit(ship()).path);mode='flight';page='';delete p.commodityBuyback;delete p.roundAt;delete p.quietBar;delete p.hearthBar;delete p.regionalBar;p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;flight.portRequest=null;}if(!continuousInput){releaseInputs();mouse.x=mouse.y=0;}if(!keepCamera)flight.cam=null;showHUD()}
 function startPilot(slot){
  // An in-flight order belongs to the previous pilot's mission object.
  // Resume the saved recording instead of letting that old order finish.

@@ -23,6 +23,7 @@
      loadSave(objOrPath)       store a pilot record ({format,pilot} or bare pilot),
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
+     insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
      mouseMove(x,y,{steps})    mouseDown(button) mouseUp(button)
@@ -183,6 +184,10 @@ export async function runPlay(scenario,options={}){
   async waitFor(expression,timeoutMs=10000,stepMs=100){
    const until=Date.now()+timeoutMs;
    for(;;){const value=await evaluate(expression);if(value)return value;if(Date.now()>until)throw Error('Timed out waiting for '+expression);await delay(stepMs)}
+  },
+  async insertText(text){
+   await send('Input.insertText',{text});
+   record('insertText',{text});
   },
   async keyDown(code){
    const row=keyTable[code];if(!row)throw Error('Unknown key code '+code);

@@ -40,3 +40,10 @@
 .anchor-bar .quiet-person{font:inherit}
 .anchor-bar .quiet-person:hover,.anchor-bar .quiet-person:focus-visible{border-color:var(--navigation);background:#203b47}
 .anchor-bar .quiet-offer .act{margin:0 6px 6px 0}
+.address-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.address-cards .card{min-width:0;overflow-wrap:anywhere}
+.address-place{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.95rem;color:var(--navigation)}
+.address-place button{flex-shrink:0}
+.address-search{display:block;box-sizing:border-box;width:min(100%,400px);min-height:42px;padding:8px 12px;border:1px solid var(--line);background:#06151ee0;color:#e2f4f9;font:inherit}
+.address-search:focus{outline:1px solid var(--navigation)}
+.address-cards article[hidden]{display:none}
