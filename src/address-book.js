@@ -48,6 +48,11 @@ function pilotAddresses(){
    people.push({location,person:{name:'Ilan Tavel',role:'Retired porter'},note:p.anchorTold?'He can still get the staff fare.':breakfastNote()});
   }
  }
+ // A moving carrier may have left its original system. Retain a receipt
+ // without inventing a permanent chart destination for the customer.
+ for(const name of Object.keys(p.introductionReceipts||{})){
+  if(!introductions.has(name)&&factionLedgerIndex.has(name)&&introductionReceipt(name))introductions.set(name,[]);
+ }
  return {people,introductions};
 }
 function addressLink(location){
@@ -67,9 +72,10 @@ function addressBookPage(reset){
   (person.faction?'<p class="small">'+esc(person.faction)+' · '+standingText(factionStanding(person.faction))+'</p>':'')+
   '<p>'+esc(note)+'</p>'+addressLink(location)+'</article>'):
   [...introductions].sort(([a],[b])=>factionStanding(a)-factionStanding(b)||DisplayNames.text(a).localeCompare(DisplayNames.text(b))).map(([name,leads])=>{
-   const rep=factionStanding(name),price=reconciliationCost(name),short=price-p.credits;
+   const rep=factionStanding(name),price=reconciliationCost(name),short=price-p.credits,paid=introductionReceipt(name);
    return '<article class="card"><span class="eyebrow">'+factionDisposition(rep)+' · '+standingText(rep)+'</span><h3>'+esc(name)+'</h3>'+
-    '<p>'+(rep>=brokerStanding?'Already friendly':num(price)+' cr to reach +60'+(short>0?' · '+num(short)+' cr short':''))+'</p>'+
+    (paid?'<p>Last introduction · '+esc(paid.source)+' at '+esc(paid.port)+' · '+num(paid.price)+' cr paid</p>':'')+
+    '<p>'+(!leads.length?'Prior payment only · no current contact on file':rep>=brokerStanding?'Already friendly':num(price)+' cr to reach +60'+(short>0?' · '+num(short)+' cr short':''))+'</p>'+
     leads.map(({location,person})=>'<div class="small">'+(person?esc(person.name)+' · previous offer':'Bar broker')+'</div>'+addressLink(location)).join('')+'</article>';
   });
  const line=atBar?'People I’ve spoken to in port. The regulars work different shifts.':

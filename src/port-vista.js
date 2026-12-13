@@ -602,12 +602,8 @@ function drawHangarInterior(v){
 }
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;
- if(isFragmentDock(v.port)&&externalBay(v.port,cobaltBaySlot(flight,v.port))){
-  const b=berthFrame(v.port),inward=V.mul(b.axis,-1);
-  Object.assign(flight,{pos:b.inside.slice(),yaw:Math.atan2(inward[0],inward[2]),pitch:Math.asin(inward[1]),roll:-deckRoll(b.basis),
-   direction:[V.mul(b.basis[0],-1),b.basis[1],inward],vel:[0,0,0],speed:0});
-  renderWorld(cobaltMoorCamera(v.port),true);return;
- }
+ // The apron always looks out of the port. The external mooring camera
+ // looks back at the hull and belongs to the arrival sequence.
  const surfaceShot=flight.sequence?.surfaceAge!=null;
  const stage=surfaceShot?surfacePadStage(v,flight.sequence):null;
  if(v.plan.surface){

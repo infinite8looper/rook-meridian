@@ -171,12 +171,28 @@ function brokerOffers(port=p.port){
  const row=Object.hasOwn(factionBrokerRows,port||'')?factionBrokerRows[port]:'';
  return row?row.split(' ').map(i=>factionLedgerNames[i]):[];
 }
+// Retain who cleared the registry, including when subsequent work has
+// changed standing. A receipt never makes a later offer free.
+function recordIntroduction(faction,price,person){
+ const receipts=p.introductionReceipts;
+ if(!receipts||typeof receipts!=='object'||Array.isArray(receipts))p.introductionReceipts={};
+ p.introductionReceipts[faction]={port:p.port,system:p.system,price,person:person?.id||null};
+}
+function introductionReceipt(faction){
+ const receipt=p.introductionReceipts?.[faction];
+ if(!receipt||typeof receipt.port!=='string'||typeof receipt.system!=='string'||
+    !Number.isSafeInteger(receipt.price)||receipt.price<0)return;
+ const person=receipt.person&&residentRoomAt(receipt.system,receipt.port)?.byId.get(receipt.person);
+ if(receipt.person&&!person?.bribes?.includes(faction))return;
+ return {...receipt,source:person?.name||'Bar broker'};
+}
 function reconcileFaction(faction){
  const room=residentRoom();
  if(mode!=='station'||(room&&!room.publicBroker)||!brokerOffers().includes(faction))return false;
  const standing=factionStanding(faction),cost=reconciliationCost(faction);
  if(standing>=brokerStanding||p.credits<cost)return false;
  p.credits-=cost;changeReputation(faction,brokerStanding-standing,'Broker settlement');
+ recordIntroduction(faction,cost);
  if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh}
  log('Reputation broker · '+faction+' · standing +60 · '+num(cost)+' cr');save();return true;
 }

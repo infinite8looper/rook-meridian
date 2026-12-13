@@ -325,6 +325,7 @@ function purchaseShip(exchange=null){
  if(p.ship===selectedShip||hullExchangeProblem(quote,s))return;
  for(const line of quote.lines)if(line.sell)tradeCommodity(line.id,line.sell,true);
  exchangeShieldPackage();inventoryCounts();p.credits-=cost;p.hullSerial=(p.hullSerial||0)+1;
+ preloadFlightDeck(s);
  if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;p.ship=selectedShip;p.shipyardFittings=true;p.weaponStandby={};p.turretMounts=(p.turretMounts||[]).filter(i=>U.guns[i]?.turret&&U.guns[i].tier<=s.weaponClass).slice(0,s.turrets||0);p.mounts=(p.mounts||[p.gun]).filter(i=>U.guns[i]&&U.guns[i].tier<=s.weaponClass).slice(0,s.mounts);if(!p.mounts.length){p.mounts=[0];p.gunStock=p.gunStock||{};p.gunStock[0]=Math.max(1,p.gunStock[0]||0);if(!p.gunOwned.includes(0))p.gunOwned.push(0)}p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
  p.warrantHullChanged=true;if(factionStanding('Bounty Hunters Guild')<0)p.rep['Bounty Hunters Guild']=0;
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');
@@ -357,15 +358,19 @@ function serviceBody(){
    button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
  }).join('');
  const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
- const worn=weakestFitting();
- return '<div class="bay-panels"><section class="bay-work"><span class="eyebrow">'+esc(hull.name)+' / Service bay</span>'+
+ const worn=weakestFitting(),parts=gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
+ const needsService=offers.repair[1]>0||!!parts;
+ return '<div class="bay-panels"><section class="bay-work bay-inspection" data-service-inspection>'+
+  '<div class="bay-vessel">'+modelViewerControls(hull.name)+'</div>'+
+  '<div class="bay-damage"><div class="bay-condition"><span class="eyebrow">Service bay</span>'+
+  '<strong role="status" class="'+(needsService?'due':'clear')+'">'+(needsService?'Repairs due':'No repairs due')+'</strong></div>'+
   '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
   (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
-  service('repair')+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true)+
-  '<h2>Flight reserves <small>cr</small></h2>'+stock('bats')+stock('bots')+'</section>'+
+  service('repair')+parts+'</div></section>'+
+  '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
+  '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+
   '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
-  '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div></section>'+
-  '<section class="bay-work"><span class="eyebrow">Ammunition</span>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section></div>';
+  '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div></section></div>';
 }
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades')body=serviceBody();
@@ -448,7 +453,7 @@ function recorderPage(){
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+swimLog()+knockLog()+blackoutLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+ashbyLogEntry()+fennLog()+rellStatementLog()+patrolClockLog()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+swimLog()+knockLog()+blackoutLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+ashbyLogEntry()+fennLog()+rellStatementLog()+patrolClockLog()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function deathPage(){if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',button('Retry from the receiving airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',button('Retry from the sphere gate','respawn','act primary'));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
@@ -526,6 +531,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='swim'){swimAction(k);return}
  if(a==='breakfast'){breakfastAction(k);return}
+ if(a==='coat'){coatAction(k);return}
  if(a==='blackout'){blackoutAction(k);return}
  if(a==='sorn'){knockAction(k);return}
  if(a==='anchorbell'){anchorBellAction(k);return}

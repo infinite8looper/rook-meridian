@@ -518,9 +518,8 @@ function approachPose(s,q){
  // Preserve the real approach position; never teleport to an arbitrary animation start.
  if(dock)f.pos=V.mix(s.start,s.end,t);
  else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,movingTime*h))}
- // Back clear of the transfer rail before swinging the bow outboard.
- const turn=s.mooring&&!dock?smoothStep(clamp((q-.36)/.5,0,1)):smoothStep(Math.min(1,q*2));
- f.yaw=s.yaw+(s.mooring&&!dock?-s.mooring*Math.PI:normAngle(s.endYaw-s.yaw))*turn;
+ const turn=smoothStep(Math.min(1,q*2));
+ f.yaw=s.yaw+normAngle(s.endYaw-s.yaw)*turn;
  f.pitch=s.pitch+(s.endPitch-s.pitch)*smoothStep(Math.min(1,q*2));
  f.roll=dock?s.roll*(1-smoothStep(Math.min(1,q*2))):s.roll;
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
@@ -556,7 +555,14 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const mooring=port.newgatePrison&&berth?.newgateSlot!=='A'?(ship().mooring==='large'?1:-1):isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
- if(!dock){f.projectorLaunchAt=simTime+(mooring?freightLatchTime:0);radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=mooring?Math.atan2(-axis[0],-axis[2]):endYaw;f.pitch=mooring?-endPitch:endPitch;f.roll=berth?(mooring?-1:1)*deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(mooring?0:1)}
+ if(!dock){
+  // The yard has turned the ship outboard before returning the controls.
+  // Keep the locking stroke and corridor reservation even at an open collar.
+  radio=null;AudioDeck.stopVoice();
+  f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;
+  f.direction=V.basis(f.yaw,f.pitch,f.roll);f.vel=[0,0,0];f.speed=0;
+  startLaunchSeat(0);
+ }
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
  }
@@ -585,6 +591,12 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(surfaceLaunch){f.sequence.surfaceAge=0;f.projectorLaunchAt=null;focusId=port.id;openCopperfieldLanding(f.sequence);return}
  if(!ui.classList.contains('flight'))showHUD();
  ui.classList.add('approaching');focusId=port.id;updateHUD();
+}
+function startLaunchSeat(elapsed){
+ Object.assign(flight,{view:'cockpit',rearLook:false,consoleLean:0,cam:null,projectorLaunchAt:simTime-elapsed});
+ overlay.style.opacity=ui.style.opacity='';
+ if(projectorLayer)projectorLayer.style.opacity='';
+ transitionCover(0);
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;
  if(s.kind==='launch'&&s.surfaceAge!=null){leaveCopperfieldSurface(s);return}
@@ -622,6 +634,12 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}
  ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+ if(s.kind==='launch'){
+  // Stream the same nearby geometry and instrument readings as free flight.
+  // The protected departure still defers damage and mission events.
+  if(liveMining.length)updateMiningCells();
+  environment=environmentAt(flight.pos);
+ }
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
@@ -631,19 +649,19 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/.45)));
  }
  let transfer=0;
- if(s.mooring){
-  transfer=smoothStep(clamp(s.kind==='dock'?(s.t-s.berthRoute.duration+1.8)/1.8:1-(s.t-freightLatchTime)/1.8,0,1));
+ if(s.mooring&&s.kind==='dock'){
+  transfer=smoothStep(clamp((s.t-s.berthRoute.duration+1.8)/1.8,0,1));
   camera=blendCamera(camera,s.port.newgatePrison?newgateMoorCamera(s.port):isFragmentDock(s.port)?cobaltMoorCamera(s.port):walkerTransferCamera(s.port),transfer);
   overlay.style.opacity=ui.style.opacity=String(1-transfer);
-  if(projectorLayer)projectorLayer.style.opacity=String(1-transfer);
+  // The projector is a child of the fading HUD.
  }
  f.cam=camera.eye.slice();renderWorld(camera,transfer>0||s.kind==='dock'&&f.view!=='cockpit');if(ui.classList.contains('flight')){
   overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}
  }else resizeOverlay();
  // Only cover the handoff at the pad, including on a long route through the yard.
- const timeToHandoff=s.kind==='dock'?s.duration-s.t:s.t;
+ const timeToHandoff=s.duration-s.t;
  const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
- transitionCover(s.mooring?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
+ transitionCover(s.mooring||s.kind==='launch'?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
  if(q>=1){
   if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);

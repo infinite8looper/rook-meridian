@@ -4,7 +4,7 @@
 // survey counter, the settlement service, and the school's live relay.
 function tankShift(port,people,weights,seatNames,reports,lines){
  return {port,people,weights,seatNames,reports,lines,byId:new Map(people.map(q=>[q.id,q])),
-  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:person=>blackoutBody(person)+knockBody(person),speech:knockSpeech,
+  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:person=>coatBody(person)+blackoutBody(person)+knockBody(person),speech:knockSpeech,
   bounds:[0,10,0,6],seats:{counter:[2,4,1,0],a:[4,2,0,1],b:[7,2,0,1],c:[8,5,-1,0]}};
 }
 const tankRoom=(()=>{

@@ -87,10 +87,15 @@ const Art={
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;
  let v=typeof color==='string'?rgb(color):color,cs=v.map(i=>Math.round(255*i)).join(',');bitmap=document.createElement('canvas');bitmap.width=bitmap.height=60;let ctx=bitmap.getContext('2d'),g=ctx.createRadialGradient(30,30,0,30,30,30);g.addColorStop(0,'rgba(255,252,239,1)');g.addColorStop(.11,'rgba('+cs+',.97)');g.addColorStop(.29,'rgba('+cs+',.65)');g.addColorStop(.58,'rgba('+cs+',.18)');g.addColorStop(1,'rgba('+cs+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,60,60);this.glowCache.set(key,bitmap);return bitmap},
 };
+function preloadFlightDeck(hull){
+ const fit=cockpitFit(hull);
+ Art.cache(fit.path);
+ Art.cache('art/cockpit-aft-'+fit.frame+'.webp');
+}
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
  if(!p)return;
- Art.cache('art/cockpit-aft-'+cockpitFit(ship()).frame+'.webp');
+ preloadFlightDeck(ship());
  if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();
  activeWorldArt.clear();
  for(const body of world)if(body.kind==='planet'){

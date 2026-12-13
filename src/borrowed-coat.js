@@ -1,0 +1,86 @@
+'use strict';
+
+// The borrowed coat travels with the pilot. Only exposed seconds in the
+// actual Courier Veil count, independent of combat damage and repairs.
+function coatState(){
+ const badge=p.coatBadge;
+ if(badge&&['inside','outside'].includes(badge.side)&&Number.isFinite(badge.seconds)&&badge.seconds>=0&&
+    Number.isFinite(badge.loss)&&badge.loss>=0)return badge;
+}
+function recordCoatExposure(dt,reading){
+ const badge=coatState();
+ if(!badge||badge.done||mode!=='flight'||p.system!=='Galileo'||flight.sequence||transit||warp||!(dt>0)||
+    reading.band<1||environment.stellarDamage||!environment.labels.includes('Courier Veil · radiation')||
+    environment.labels.includes('Courier Veil berth shielding · radiation'))return;
+ badge.seconds+=dt;
+ badge.loss+=dt*(badge.side==='outside'?environment.radiation:reading.loss);
+ if(Number.isFinite(badge.rail)&&Number.isFinite(badge.cabin)){
+  badge.rail+=dt*environment.radiation;
+  badge.cabin+=dt*reading.loss;
+ }
+}
+function coatRate(badge,value){return (60*value/badge.seconds).toFixed(1)}
+function coatComparator(badge){
+ const strip=(label,value)=>{
+  const percent=clamp(value/badge.seconds/.6*100,0,100);
+  return '<div><span>'+label+'</span><i><b style="width:'+percent+'%"></b></i><strong>'+coatRate(badge,value)+'</strong></div>';
+ };
+ return '<figure class="veil-strips"><figcaption>Veil recorder · hull loss / min</figcaption>'+
+  (Number.isFinite(badge.rail)&&Number.isFinite(badge.cabin)?
+   strip('Inner gauge',badge.cabin)+strip('Outer gauge',badge.rail):'')+
+  strip('Your strip',badge.loss)+'</figure>';
+}
+function coatStrip(badge){
+ const fill=Math.min(100,Math.floor(badge.seconds*10));
+ return '<p><b>Passage badge · '+(badge.side==='outside'?'Outer rail':'Inside the shield')+'</b><br>'+
+  'Veil exposure · '+Math.floor(badge.seconds)+' s · '+badge.loss.toFixed(1)+' hull equivalent</p>'+
+  (fill<100?'<progress max="100" value="'+fill+'" aria-label="Exposure sample"></progress>':coatComparator(badge));
+}
+function coatLog(){
+ const badge=coatState();
+ if(!badge||badge.done)return '';
+ const note=badge.seconds<10?'Record ten seconds outside berth shielding in the Courier Veil, Lens Reach.':
+  'Take San’s badge to Jen Mota in the bar at Cedar Anchor, Aster. Try another shift if she’s out surveying.';
+ return '<article class="card"><h3>The borrowed coat</h3>'+coatStrip(badge)+'<p>'+note+'</p></article>';
+}
+function coatBody(person){
+ const san=residentRoom()===tankRoom&&person.id==='san',jen=residentRoom()===spindleRoom&&person.id==='jen';
+ if(!(san||jen)||!quietCanTalk(person))return '';
+ const badge=coatState(),receipt=introductionReceipt(person.faction);
+ const paid=receipt&&factionStanding(person.faction)>=brokerStanding;
+ const greeting=paid?(san?'“You’re on the list now. Put your money away.”':'“I checked your registry. Somebody at '+esc(DisplayNames.text(receipt.port))+' already put you through.”'):'';
+ const act=(key,label)=>button(label,'coat:'+key,'act');
+ if(!badge){
+  if(!san||!chartedLens())return greeting?'<p>'+greeting+'</p>':'';
+  return '<h3>The borrowed coat</h3><p>'+greeting+' San shakes a second badge out of the cuff. “My relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.”</p>'+
+   '<p>“Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.”</p>'+
+   '<div class="actions">'+act('inside','Clip inside the shield')+act('outside','Clip to the outer rail')+'</div>';
+ }
+ if(badge.done){
+  if(san)return '<p>Two coats hang over the rail. The new one has a badge sewn into the lining. “She took the early run. I slept till noon.”</p>';
+  const distinct=coatRate(badge,badge.rail)!==coatRate(badge,badge.cabin);
+  const proof=badge.side==='outside'?'There. Same scratches from the rail.':
+   distinct?'Yours is lighter. That’s the shield doing its job. Hers spent the crossing outside.':
+   'I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one.';
+  return '<p>“'+proof+' I sent the comparison to the watch. She’s cleared for the early run.”</p>';
+ }
+ if(!jen||badge.seconds<10)return coatLog();
+ return '<h3>The borrowed coat</h3><p>'+greeting+' Jen threads your strip into the reader. “I can put the ship’s two gauges up beside it. Where was the clip?”</p>'+
+  coatComparator(badge)+
+  (badge.missed?'<p>Jen checks the pinholes. “Try the clip mark in your pilot log.”</p>':'')+
+  '<div class="actions">'+act('check-inside','Inner strip')+act('check-outside','Outer strip')+'</div>';
+}
+function coatAction(key){
+ if(mode!=='station'||lastPortTab!=='bar')return;
+ const room=residentRoom(),id=residentVisit()?.selected,badge=coatState();
+ if(room===tankRoom&&id==='san'&&chartedLens()&&!badge&&quietCanTalk(room.byId.get(id))&&['inside','outside'].includes(key)){
+  p.coatBadge={side:key,seconds:0,loss:0,rail:0,cabin:0};
+  log('The borrowed coat · Record ten seconds in the Courier Veil on the way to Jen Mota at Cedar Anchor.');
+ }else if(room===spindleRoom&&id==='jen'&&quietCanTalk(room.byId.get(id))&&badge&&!badge.done&&badge.seconds>=10&&['check-inside','check-outside'].includes(key)){
+  if(key==='check-'+badge.side){
+   badge.done=true;delete badge.missed;
+   log('The borrowed coat · Jen identified the strip. San’s relief is cleared for the early run.');
+  }else badge.missed=true;
+ }else return;
+ AudioDeck.stopConversation();save();stationPage('bar');
+}

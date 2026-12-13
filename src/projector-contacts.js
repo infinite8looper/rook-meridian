@@ -133,7 +133,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
-  if(!anchors.length||e.kind==='rock'||printed?.has(e.id))continue;
+  if(!anchors.length||e.kind==='rock'&&!primary||printed?.has(e.id))continue;
   const slip=projectorSlip(e),range=dist(flight.pos,contactFix(e));
   if(slip&&!primary){
    if(slip===focusedSlip||range>1200)continue;

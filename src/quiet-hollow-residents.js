@@ -250,6 +250,7 @@ function quietAccept(resident){
  p.credits-=offer.price;
  if(offer.kind==='bribe'){
   changeReputation(offer.faction,offer.gain,'Introduction from '+person.name);
+  recordIntroduction(offer.faction,offer.price,person);
   if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh;terminalJobs()}
   visit.reply=residentReplies.introduction(offer.faction);
   log(person.name+' · '+offer.faction+' introduction · '+num(offer.price)+' cr');

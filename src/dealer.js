@@ -261,6 +261,7 @@ function attachModelCanvas(el){
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
+ if(!entry&&el.closest?.('[data-service-inspection]'))entry={type:'ship',id:p.ship,name:ship().name};
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{

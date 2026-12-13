@@ -102,3 +102,23 @@ test('a clearance from behind the station rounds the rock before passing the two
   for(const [hit,exit,entry] of rows){assert.equal(hit,false);assert.ok(exit<1e-6&&entry<1e-6)}
  }
 });
+
+test('the Sable Anchor apron looks out past the rock and launch stays in the pilot seat from ignition through release',()=>{
+ const run=enter();
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');p.cobaltBay=2;
+ const base=port('Padua Base'),plan=portVistaPlan(sys(),base),berth=berthFrame(base);
+ const apron=dockVista={plan,port:base,camera:portApronCamera(base,plan)};
+ let camera,cinematic,drawn;renderWorld=(cam,shot)=>{camera=cam;cinematic=shot};
+ drawHangarInterior=v=>drawn=v;renderPortVista();`);
+ assert.ok(run('ship().mooring==="medium"&&camera.interiorPort===base&&V.dot(camera.basis[2],berth.axis)>.90&&drawn===apron'));
+ run(`p.port=base.name;mode='station';flight.view='turret';flight.rearLook=true;flight.consoleLean=1;
+ overlay.style.opacity='0';ui.style.opacity='0';overlayFlight=()=>{};updateHUD=()=>{};
+ launch();const power=simTime;`);
+ assert.ok(run('flight.sequence.mooring&&flight.projectorLaunchAt===power&&flight.view==="cockpit"&&!lookingBack()&&!flight.consoleLean'));
+ for(const t of [.05,.75,1.84,3,4.3,5.3,7.65]){
+  run('approachFrame('+t+'-flight.sequence.t)');
+  assert.ok(run(`!cinematic&&!overlay.style.opacity&&!ui.style.opacity&&
+   V.dot(camera.basis[2],berth.axis)>.9999&&V.dot(flight.vel,berth.axis)>=0&&flight.projectorLaunchAt===power`),'heading and HUD at '+t);
+ }
+ assert.ok(run('flight.miningCells?.size>0&&projectorIgnition()===null'));
+});

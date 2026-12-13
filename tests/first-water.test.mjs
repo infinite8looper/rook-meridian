@@ -60,7 +60,9 @@ for(const [lesson,fee,moves] of [['open',0,[1,1,0,-1,1,0]],['night',120,[1,0,-1,
   r("land('home');trade('Consumer Goods',2,false);trade('Consumer Goods');land('sable');choose('0/1')");
   assert.equal(r('desk()'),'floats');
   assert.ok(r("trade('Consumer Goods')&&desk()==='line'"));
+  assert.match(r("swimBody('bar')"),/Help a beginner swim one length.*Far rail.*Signal 1 of 6.*3 pulls.*Pay out/s);
   r("choose('0/0');choose('1/0')");
+  assert.match(r("swimBody('bar')"),/Try again. Pay out to give the swimmer more rope/);
   assert.ok(r('p.swimSchool.retry&&p.swimSchool.stroke===0'));
   r("choose('0/1');choose('0/1');save()");
   const cold=setup(storage,true);

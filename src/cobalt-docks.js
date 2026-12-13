@@ -142,7 +142,14 @@ function resumeCobaltClearance(){
   const s=r.sequence,berthRoute=s.berthRoute?{...s.berthRoute,frame:berthFrame(port)}:undefined;
   flight.sequence={...s,berthRoute,port,done:r.kind==='dock'?()=>dockAt(port):finishLaunch};
   mode='approach';page='';focusId=port.id;showHUD();ui.classList.add('approaching');
-  if(s.kind==='launch')flight.projectorLaunchAt=s.surfaceAge!=null?null:simTime-s.t+(s.mooring?freightLatchTime:0);
+  if(s.kind==='launch'&&s.surfaceAge==null){
+   // Older saves may be partway through a reverse departure.
+   if(s.mooring){
+    Object.assign(flight.sequence,{yaw:s.endYaw,pitch:s.endPitch,roll:deckRoll(berthFrame(port).basis)});
+    approachPose(flight.sequence,s.t/s.duration);
+   }
+   startLaunchSeat(s.t);
+  }else if(s.surfaceAge!=null)flight.projectorLaunchAt=null;
   if(s.surfaceAge!=null)openCopperfieldLanding(flight.sequence);
  }else{
   if(r.ticket!=null){portQueueTicket=Math.max(portQueueTicket,r.ticket);flight.portRequest={port:port.id,kind:r.kind,ticket:r.ticket}}

@@ -641,7 +641,7 @@ function drawBridgeAir(w,h,g,visible,occupied){
 }
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
- const g=canopy?windshieldInk(w,h):pen;
+ const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
  if(frame){
   const reading=radiationReading();
   if(reading.band){
@@ -650,11 +650,11 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
     g.save();g.globalAlpha=flight.cautionAcknowledged?.82:.91+.09*Math.cos(simTime*5);
     g.shadowColor='#26110a';g.shadowBlur=3;
     deckText(g,'☢  '+reading.label,...mark,clamp(w/85,13,17),reading.band>1?'#ff9a77':'#ffd195','center');
+    occupiedLabels.push({x:mark[0],y:mark[1],half:76,clearance:19});
     g.restore();
    }
   }
  }
- const occupiedLabels=[];
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
  drawBridgeAir(w,h,g,visible,occupiedLabels);
  if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
@@ -666,7 +666,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
- const edgeContacts=[],designatedLabels=[];
+ const edgeContacts=[],designatedLabels=[],tracks=[];
  // The glass and the shell share one name per contact, even when the hull
  // straddles a pillar. The shell still completes the hidden wireframe.
  const printed=frame?(frame.glassLabels=new Set()):null;
@@ -675,7 +675,17 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
-  if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;
+  if(!sensorVisible(e))continue;
+  if(e.kind==='rock'&&e!==lock){
+   // Only trace resolved fragments that the pilot can actually pick.
+   if(!canopy||!renderer.projectorContacts?.has(e))continue;
+   const q=renderer.project(e.pos),x=q.x*w,y=q.y*h;
+   if(q.z<1||q.z>1600||x<20||x>w-20||y<40||y>h-38)continue;
+   const radius=e.r*h/(2*renderer.lens[1]*q.z);
+   if(radius>=6&&(!visible||visible(x,y,8,8)))
+    tracks.push({e,x,y,d:dist(flight.pos,e.pos),radius:clamp(radius+4,10,40),color:'#c3e4ea'});
+   continue;
+  }
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important,marked);
   if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
@@ -689,7 +699,24 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
  const fix=contactFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
- if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+18,arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
+ if(!onscreen){
+  if(!primary&&!important&&!hostile)continue;
+  const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);
+  const a=Math.atan2(-up,right),dx=Math.cos(a),dy=Math.sin(a);
+  // A steep bearing reaches the sill almost immediately. Slide the cue
+  // along that edge, keeping its chevrons pointed at the true bearing.
+  const cue=edgeBearing(w,h,dx,dy,visible,primary);
+  x=cue.x;y=cue.y;
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
+  g.beginPath();g.moveTo(8,0);g.lineTo(-4,-5);g.lineTo(-4,5);g.fill();
+  if(primary){
+   g.lineWidth=2;g.beginPath();g.moveTo(-9,-7);g.lineTo(-3,0);g.lineTo(-9,7);g.stroke();
+  }
+  g.restore();
+  const detail=primary?((pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
+  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+20,arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
+  continue;
+ }
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
   g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();
@@ -716,12 +743,39 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
   occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
  }}
- else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
+ else if(canopy&&e.name&&(e.kind==='station'||e.kind==='planet'||d<2400&&['traffic','escort','salvage'].includes(e.kind))){
+  if(!visible||visible(x,y,6,6))tracks.push({e,x,y,d,color});
+ }else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
  drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
- drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed);
+ drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h);
  drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
- if(!aft){const ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
+ // Give nearby neutral tracks whatever room remains after mission and lock cues.
+ let spare=w<720?1:3,rocks=w<720?1:2;
+ tracks.sort((a,b)=>Number(!!a.radius)-Number(!!b.radius)||a.d-b.d);
+ for(const {e,x,y,d,color,radius} of tracks){
+  if(radius){
+   if(!spare||!rocks||printed?.has(e.id))continue;
+   const tag='Rock  '+displayDistance(d),half=tag.length*3.5+4;
+   if(occupiedLabels.some(o=>Math.abs(x-o.x)<o.half+radius&&Math.abs(y-o.y)<radius+(o.clearance||14)))continue;
+   const slot=flightCaptionSlot(visible,occupiedLabels,x,y-radius-8,half,-1,false)||
+    flightCaptionSlot(visible,occupiedLabels,x,y+radius+16,half,1,false);
+   if(!slot)continue;
+   g.save();g.globalAlpha*=.84;corners(x,y,radius,color);label(tag,slot.x,slot.y,color,11);g.restore();
+   occupiedLabels.push({x,y,half:radius,clearance:radius+6});printed?.add(e.id);
+   spare--;rocks--;continue;
+  }
+  if(spare&&!printed?.has(e.id)){
+   const name=DisplayNames.text(e.name),half=name.length*3.5+4;
+   const slot=flightCaptionSlot(visible,occupiedLabels,x,y-12,half,-1,false);
+   if(slot){
+    corners(x,y,7,color);label(name,slot.x,slot.y,color,11);
+    printed?.add(e.id);spare--;continue;
+   }
+  }
+  g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4);
+ }
+ if(!aft){const ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1.5;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.save();g.strokeStyle="#061521dc";g.lineWidth=3.5;g.stroke();g.restore();g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
 }
@@ -773,7 +827,29 @@ function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
  }
  for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color);
 }
-function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed){
+function edgeBearing(w,h,dx,dy,visible,primary){
+ const cx=w/2,cy=h/2,reach=Math.min(.40*w/Math.max(.001,Math.abs(dx)),.34*h/Math.max(.001,Math.abs(dy)));
+ const end={x:cx+reach*dx,y:cy+reach*dy};
+ if(!visible||visible(end.x,end.y,11,11))return end;
+ let last=end;
+ for(let r=reach-8;r>16;r-=8){
+  last={x:cx+r*dx,y:cy+r*dy};
+  if(visible(last.x,last.y,11,11)){
+   if(!primary||r>=Math.min(w,h)*.17)return last;
+   break;
+  }
+ }
+ if(primary){
+  // Pick the closest usable point on the glass outside the sight.
+  const sign=dx<0?-1:1;
+  for(let j=0;j<8;j++)for(let i=1;i<=14;i++)for(const side of [sign,-sign]){
+   const x=cx+side*w*i*.027,y=clamp(end.y,h*.24,h*.51)+(dy>0?-1:1)*j*12;
+   if(Math.hypot(x-cx,y-cy)>.17*Math.min(w,h)&&visible(x,y,11,11))return {x,y};
+  }
+ }
+ return last;
+}
+function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
@@ -787,12 +863,13 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed){
   }
  }
  for(const row of rows){
-  const text=row.name+(row.others?' +'+row.others:''),half=text.length*3.15+3;
+  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length,row.detail.length)*3.8+4:text.length*3.15+3;
   let {x,y}=row;
   if(visible){
-   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&
-    !contacts.some(c=>Math.abs(cy-4-c.arrowY)<14&&Math.abs(cx-c.x)<half+8)&&
-    !placed.some(p=>Math.abs(cy-p.y)<(p.clearance||14)&&Math.abs(cx-p.x)<half+p.half+4);
+   const extra=row.detail?8:0;
+   const fits=(cx,cy)=>visible(cx,cy-4+extra,half,9+extra)&&
+    !contacts.some(c=>Math.abs(cy-4+extra-c.arrowY)<14+extra&&Math.abs(cx-c.x)<half+11)&&
+    !placed.some(p=>Math.abs(cy+extra-p.y)<(p.clearance||14)+extra&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
    for(let r=1;!found&&r<=12;r++){
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
@@ -800,10 +877,17 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed){
      if(fits(cx,cy)){x=cx;y=cy;found=true;break}
     }
    }
+   if(!found&&row.priority===3&&height){
+    // A separated side window may have no room for its own caption.
+    for(let cy=height*.25;!found&&cy<height*.75;cy+=12)for(let cx=half+4;cx<width-half;cx+=16){
+     if(fits(cx,cy)){x=cx;y=cy;found=true;break}
+    }
+   }
    if(!found)continue;
-   placed.push({x,y,half});printed?.add(row.id);
+   placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
   }
-  label(text,x,y,row.color,10);
+  label(text,x,y,row.color,row.detail?12:10);
+  if(row.detail)label(row.detail,x,y+15,row.color,11);
  }
 }
 function drawFlightFlash(w,h){

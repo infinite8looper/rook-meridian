@@ -1196,7 +1196,16 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
- clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
+ // Run the grid at test brightness across the glass during warmup.
+ // Once locked, leave only the faint steady windings over open space.
+ const testLight=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
+  1-smoothStep(clamp((boot.minor-.65)/.35,0,1)):0;
+ g.save();
+ if(testLight>0){g.globalAlpha=(1-hit*.48)*testLight;g.drawImage(projectorField,0,0)}
+ if(testLight<1){
+  clip(field,mask.field);g.globalAlpha=(1-hit*.48)*(1-testLight);g.drawImage(projectorField,0,0);
+ }
+ g.restore();
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
  // The auxiliary hardware projects above the painted sill and masks the
  // transparent windshield just as the original instrument bezels do.

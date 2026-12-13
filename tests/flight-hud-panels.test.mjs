@@ -119,3 +119,14 @@ test('an unselected waypoint drops its caption when all four rows are occupied',
  assert.equal(run('fullRows.length'),4);
  assert.ok(run('flightCaptionSlot(null,fullRows,410,300,65,-1,true)'));
 });
+
+test('the selected rear contact gets a range and a bearing clear of the aiming reticle even with a narrow side window',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,w,h)=>x-w>258&&x+w<970&&y-h>110&&y+h<390;
+ const cue=edgeBearing(1280,720,-.08,.997,pane,true);
+ const printed=new Set(),text=[];
+ drawEdgeContactLabels([{id:7,x:cue.x,arrowY:cue.y,y:cue.y+20,name:'Sable Anchor Station',detail:'AFT  432 m',priority:3}],
+  1280,(s,x,y)=>text.push([s,x,y]),pane,[{x:640,y:360,half:18,clearance:25}],printed,720);`);
+ assert.ok(run('Math.hypot(cue.x-640,cue.y-360)>100&&pane(cue.x,cue.y,10,10)'));
+ assert.ok(run("printed.has(7)&&text[0][0]==='Sable Anchor Station'&&text[1][0]==='AFT  432 m'&&text.every(([,x,y])=>pane(x,y-4,70,8))"));
+});

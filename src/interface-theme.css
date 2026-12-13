@@ -1148,3 +1148,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #laneRelease button{flex:none;font:600 13px var(--mono);padding:7px;min-height:38px;min-width:36px;color:#fff1d8;background:#71482470;border:1px solid #e4b57d96}
 #laneRelease button:hover,#laneRelease button:focus-visible{background:#83552c}
 @media(max-width:520px){#laneRelease:not([hidden]){gap:4px;padding-left:8px}#laneRelease strong{font-size:13px}#laneRelease button{font-size:11px}}
+
+/* Keep the repair readings beside the fitted hull and the controls clear of its silhouette. */
+.bay-panels:has(.bay-inspection){max-width:74rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bay-inspection{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2vw,30px)}
+.bay-vessel{min-width:0;padding-bottom:52px}
+.bay-vessel .modelbox{height:clamp(215px,31vh,385px);overflow:visible}
+.bay-vessel .vlabel{color:#e4faf8;background:#061521ba;padding:5px 8px;border-left:2px solid #7edacc;font:600 13px var(--mono);letter-spacing:.06em}
+.bay-vessel .viewCmd{inset:calc(100% + 8px) 0 auto;justify-content:center;gap:5px}
+.bay-vessel .viewCmd button{min-width:44px;min-height:44px;font-size:18px;padding:0}
+.bay-damage{min-width:0}
+.bay-condition{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid #91bfca40;padding-bottom:10px}
+.bay-condition .eyebrow{margin:0}
+.bay-condition strong{color:#9cebe2;font:600 13px var(--mono)}
+.bay-condition .due{color:#ffca88}
+@media(max-width:760px){
+ .bay-panels:has(.bay-inspection),.bay-inspection{grid-template-columns:minmax(0,1fr)}
+ .bay-vessel .modelbox{height:clamp(160px,24vh,250px)}
+ .bay-readings{gap:9px}
+}
+@media(max-height:520px){.bay-vessel .modelbox{height:155px}}

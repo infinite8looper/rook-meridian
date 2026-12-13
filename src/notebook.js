@@ -813,13 +813,18 @@ function notebookModel(e,r){
  }
  if(e.iceBattery||e.verdantBattery||e.spireBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
-  const craft={pos:view.position,direction:V.basis()};
   const ratio=scale/pilotHullScale;
-  view.extra=()=>{
-   visitPlayerEquipment({pos:[0,0,0],direction:craft.direction},{
-    mesh:(key,build,pos,size,basis)=>r.mesh(key,build,V.add(craft.pos,V.mul(pos,ratio)),size*ratio,basis)
-   });
-  };
+  // The bow coupling and fitted racks can extend well past the bare
+  // hull. Frame them with the same transform used by the actual draw.
+  if(ship().mooring){
+   const nose=freightSocket(ship()).reach*ratio+view.position[2];
+   const tail=contactTree(mesh).lo[2]*scale+view.position[2];
+   view.position[2]-=(nose+tail)/2;
+  }
+  view.inspectionParts=render=>visitPlayerEquipment({pos:[0,0,0],direction:V.basis()},{
+   mesh:(key,build,pos,size,basis)=>render(key,build,V.add(view.position,V.mul(pos,ratio)),size*ratio,basis)
+  });
+  view.extra=()=>view.inspectionParts((...args)=>r.mesh(...args));
  }
  if(['gate','lane','hole'].includes(e.type)){
   const destination=e.type==='hole'?notebookHoleDestination(e):e.destination;

@@ -90,6 +90,10 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ if(process.env.AMBER_COAT){
+  const {borrowedCoat}=await import('./borrowed-coat.mjs');
+  return borrowedCoat({play,click,read,checkpoint,go});
+ }
  if(process.env.AMBER_RETURN==='padra'){
   const {visitPadra}=await import('./sable-contract.mjs');
   assert.equal(pilot.residentHistory?.['Padua Base']?.pad?.missionResult,'success');
