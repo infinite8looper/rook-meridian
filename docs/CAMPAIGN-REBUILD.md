@@ -65,6 +65,17 @@ Set WATCH_SUPPLY=1 for a loaded outbound leg. Start with no luxury goods aboard.
 
 The full browser flight from the reunion took 1,468 seconds with an empty outbound hold. Rook paid 64 credits for 32 units of oxygen at Silver Anchor, read the wreck without removing cargo, resumed from the main menu and sold the oxygen at Hearth for 160. A second run continued in portrait from the Solstice gate and used the on-screen reader. Both sent Dima a copy. A third run from the inbound Meridian gate inspected the back in flight, let Ilan post the slip and checked the notebook after Continue. All three ended at rank 20 with 65,699 credits. The separate loaded-market check bought 32 units at 180 and sold at 396 each with an arrival staged between the two markets. The full loaded flight remains to be timed.
 
+### Ten minutes off
+
+The extra chair solves the part of Ilan’s story that Dima could see. Paz still has to answer the lift. Visit the bar again after the first trip and talk to the porter. Take the bell yourself or ask him who might cover. The answer depends on who is there and whether they trust you. A refusal leaves the option of taking the bell yourself. Someone can offer a job and help Paz in the same conversation. Coming back from the main menu should restore both. After leaving the table the guest remembers the shift without playing the call a second time.
+
+Paz keeps the bell by the lift. The three other seats rotate among the hotel staff, freight crews and Guild. Min has a shuttle to meet, Tess works in the laundry and Nel is waiting for a relief pilot. The pilot who finishes the campaign can still have negative standing with the Guild. Check the effect of a refusal on a subsequent first friendly meeting. Rook’s log should name the volunteer. Ilan hears about the chair only when Rook goes back to Hearth and chooses to tell him. Dima can talk about his Sunday visits after that.
+
+Two flights from Hearth carried 32 luxury goods each, buying at 180 and selling at 396. Dima remembered the print above the charging stand on desktop (620 s) and the menu from Ilan in portrait (638 s). Both retained 72,611 credits and the reply through Continue. A separate pass from each landing on the revised build kept the character at the table on reload, with Min taking the bell on desktop and Rook taking it in portrait.
+
+Start the same driver from the first trip’s `sold.json` to trade again and check Dima’s reply after Continue. Add `WATCH_BELL=guest` or `WATCH_BELL=rook` to take the story back to Hearth. Keep the original and follow-up output folders separate. Check the volunteer, second sale, original reply and notebook. This also works from the second trip’s hotel berth or `dima.json`. The extra `trip` field travels with the driver checkpoints to track the trader’s opening balance. The game uses only the pilot.
+
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.

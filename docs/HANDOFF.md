@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · The night porters
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and TASKS.md. Jeremy’s goal is an original world with the narrative depth, pacing, feel and breadth of the reference games. Continue across compactions. Keep Senet as the only human study pending approval. Preserve private reviews by always specifying --output to build outside dist. Use muted isolated browsers. Development branch only. Do not stage the local npc-cargo.js change, three blank line removals here, .claude/, notes/ or target shapes.
+
+**Live review.** dist/review/dec12-after-watch/review.html has 61 frames. Compare 11 for the obstructed 19.6 km lane caption and 12–14 for Silver Anchor. 4df6a299 accounts for raised portrait controls in the clear glass test. 137 tests passed in the navigation and cockpit group. 2f865051 adds the hotel staff, individual jobs, reports, rumors and lift story. 71 tests passed in the bar and market group. Verify all new speech as text until recorded. The new cast has no audio yet. No public media updated.
+
+**Repeat the trip.** See Ten minutes off in CAMPAIGN-REBUILD.md. Real return visits from 434 and 445 landed in 448 and 449. Both Dima reactions persisted through Continue. From each saved landing (Cortez-to-Curacao-berth.json), 452 and 453 bought oxygen after Min and Rook took the bell respectively. New checkpoints, e.g. dist/review/dec12-watch452/oxygen.json, have the portable format header. Check the later arrivals at Hearth, plus 450 from 422 on the original fully laden trip. Keep the distinction between a continuous playthrough and resumed saves. Other next work includes earned entry to optional regions in POSTGAME-PORTS.md, and testing named jobs to payment then visiting the patron.
+
+**Cruise.** On this route the drive repeatedly resets for moving ice. Replay from 452/oxygen and compare trajectory, drive cancellations, time and hull contacts against 2f865051 before changing the autopilot. Retain clearances for the actual fitted ship and large static rocks.
+
 ## December 12 · The sixth place
 
 **Start here.** Use PLAYER-BRIEF.md and CAMPAIGN-REBUILD.md. Keep the dramatic purpose, breadth and pacing benchmarks, write the story from Rook’s own world. Continue open play from dist/review/dec12-watch445/sold.json (read back, post) or 434/sold.json (send). These contain actual .pilot objects suitable for play.loadSave. Play the optional branches in both saves, including another call at Silver Anchor to check Dima remembers. Use 422 only for a pilot who hasn’t already visited Solstice (dist/review/dec12-pale422/checkpoints/after-watch-keep.json). Other objectives include the earned reputation and physical route checks in POSTGAME-PORTS.md and further bar conversations in TASKS.md. Keep Senet as the single human study until Jeremy approves. No deployment. Preserve existing private reviews with an explicit --output outside dist, and use muted isolated browser profiles. Leave unrelated work alone, in particular src/npc-cargo.js, three deleted blank lines in this file, .claude, notes and the untracked target shapes.
