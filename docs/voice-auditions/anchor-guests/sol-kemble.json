@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 168436855,
+  "record": {
+    "key": "Sol Kemble\nYou can have the paper. I just needed the staples to fix this cuff.",
+    "line": "You can have the paper. I just needed the staples to fix this cuff.",
+    "speaker": "Sol Kemble",
+    "text": "You can have the paper. I just needed the staples to fix this cuff.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Sol Kemble",
+      "slot": 1929374456,
+      "direction": "A man nearing retirement. A deep weathered American voice with a little Tennessee drawl, soft spoken and good humored. Confiding in a customer across a table."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 168436855
+  }
+}

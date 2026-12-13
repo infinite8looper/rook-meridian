@@ -136,7 +136,9 @@ function drawContact(e,r,camera,t){
   return;
  }
  if(e.sparIndex!==undefined){
-  if(range<9000)r.mesh('broken-ore-coil-'+!!e.brokenVariant,()=>Landmarks.brokenOreCoil(e.brokenVariant),e.pos,e.scale,rot);return;
+  if(range<9000)r.mesh('broken-ore-coil-'+!!e.brokenVariant+'-'+(e.sleeve||0),()=>navigationFrameMesh(e),e.pos,e.scale,rot);
+  if(range<1800&&winterRelay(e))drawWinterPickup(r,e,rot,t);
+  return;
  }
  if(e.oreFrame!==undefined){
   if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,2.4,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}

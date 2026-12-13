@@ -9,9 +9,25 @@ export default async function repairs(play){
  };
  await play.loadSave(process.env.AMBER_PILOT);
  assert.ok(await read("p.port==='Padua Base'&&p.hull<maxHull()"));
+ const checkShadow=async room=>{
+  const bounds=await read(`(()=>{
+   const {shadows,parked}=dockVista,{width:w,height:h}=shadows;
+   const data=shadows.getContext('2d').getImageData(0,0,w,h).data;
+   let top=h,bottom=-1;
+   for(let i=3;i<data.length;i+=4){
+    if(!data[i])continue;
+    const y=Math.floor(i/(4*w));top=Math.min(top,y);bottom=y;
+   }
+   return {top,bottom,height:h,deck:Math.floor(parked.pad.back*h)};
+  })()`);
+  play.note(JSON.stringify({room,...bounds}));
+  assert.ok(bounds.top<=bounds.bottom&&bounds.top>=bounds.deck,'shadow must remain on the deck');
+ };
  await click('dock:concourse');await play.wait(650);await play.shot('concourse');
+ await checkShadow('concourse');
  await click('dock:market');await play.shot('market');
  await click('service');await play.shot('damage');
+ await checkShadow('repairs');
  const checkHull=()=>read("!!counter.view?.extra&&counter.view.el===document.getElementById('modelbox')&&!!document.querySelector('.bay-vessel canvas')");
  const checkPin=()=>read(`(()=>{
   const v=counter.view,pin=v.pin,worn=weakestFitting();

@@ -29666,5 +29666,865 @@
     "text": "Six envelopes. Check the names for me, will you? I\u2019ve been up all night.",
     "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
     "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "18c1025961e035684fdd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 415302233,
+    "speaker": "Lei Imro",
+    "text": "Give me a minute to get the grease off. It\u2019s got into my watch again.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "085836a55e4349933669.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 139998885,
+    "speaker": "Lei Imro",
+    "text": "It\u2019s running fast. Every time I check it I\u2019m closer to going home.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "571216161f608a92232f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1460803101,
+    "speaker": "Lei Imro",
+    "text": "Put an ear to that pipe. Hear the clicks? Every one is an air bubble. A steady hiss and I\u2019d be over that rail in my socks.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "75860068040522e87d5c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1971716200,
+    "speaker": "Lei Imro",
+    "text": "I can speak for you at the fitters\u2019 meeting after shift.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "d6d40f2281cf8df129a7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3604221730,
+    "speaker": "Lei Imro",
+    "text": "They passed your name round the table. I got grease on it. Sorry.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "ea47a50b4c71be7bbb04.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3930563851,
+    "speaker": "Ani Berit",
+    "text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "0ad752a9f16712db5c3f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 181883561,
+    "speaker": "Ani Berit",
+    "text": "We bought it by weight. I made them dry the lot before I paid.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "a938da13f80f20288110.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2839075354,
+    "speaker": "Ani Berit",
+    "text": "Try Silver Landing for engine parts. A little further than Cedar Anchor, but they\u2019ll fill a hold there for a lot less.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "1f3642aaec182a84e2a6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 523649706,
+    "speaker": "Ani Berit",
+    "text": "Come with me to the exchange. I\u2019ll get your name read into the minutes.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "77a370b3946bbd6e4f92.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2007199923,
+    "speaker": "Ani Berit",
+    "text": "They wrote you in just above the price of cork. Good company.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "4d1779985d8cf30de870.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1293384088,
+    "speaker": "Ani Berit",
+    "text": "I kept the figures from Silver Landing. You can have my copy, if you like.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "a89f2fbc33e6d5802f43.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2829004732,
+    "speaker": "Ani Berit",
+    "text": "There you go. I circled the price of a drive shaft. Look at it when you\u2019re sitting down.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "3eb844ebc761a1a244b9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1052263659,
+    "speaker": "Orla Pesk",
+    "text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "7efd9e9fd868908c96f9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2130550431,
+    "speaker": "Orla Pesk",
+    "text": "You missed the cake. Everybody got exactly the same.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "95c246fd6e87fd227061.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2512537341,
+    "speaker": "Orla Pesk",
+    "text": "Every winter we cut a ring off the old spindle and make twelve wedding bands. We\u2019re down to our last two winters.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "822aa76ee5729b54865f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2183833454,
+    "speaker": "Orla Pesk",
+    "text": "The settlers send me their apprentices. I can put your name down as a reference.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "d1a8a85942a4a89db51e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3517491289,
+    "speaker": "Orla Pesk",
+    "text": "My eldest went off with the Exiles. We still write. Shall I put in a word?",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "37292206f1ba3ab9b677.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 925442566,
+    "speaker": "Orla Pesk",
+    "text": "You\u2019re in the book. You may get a call about a very nervous lad on his first day.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "dc1a133c6d3fb3af36bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3692696380,
+    "speaker": "Orla Pesk",
+    "text": "He answered. Three words about you and a whole page about his dog.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "2dfa5792cfb689b57be4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 771381138,
+    "speaker": "Yves Tann",
+    "text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "9fdcd4f5bc3da167ecec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2682049781,
+    "speaker": "Yves Tann",
+    "text": "Turns out his coat was on another station.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "da5a5ec0bb8baaabda5e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3663355584,
+    "speaker": "Yves Tann",
+    "text": "One bell for the gate tender. Three for a flight out of the hole. The little boats come right past the parts window.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "30e186fff6275a25f1b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 820086527,
+    "speaker": "Yves Tann",
+    "text": "My partner does the morning roll at the Guild. I can ask her to read out your name.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "42bfeaf14607a5983b16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1119873777,
+    "speaker": "Yves Tann",
+    "text": "She got you on the roll. Saved you a chair, too.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "5b8ff7971f677bea1bb1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1536161687,
+    "speaker": "Sol Kemble",
+    "text": "You can have the paper. I just needed the staples to fix this cuff.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "f5e0bf79f81acc14a1da.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4125147001,
+    "speaker": "Sol Kemble",
+    "text": "Got the top button on with a bit of wire. I\u2019m almost fit to meet customers.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "c3aad4a7e1f801ba7848.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3282752679,
+    "speaker": "Sol Kemble",
+    "text": "Slate Anchor in Wayfarer keeps wearing out winches. Take Engine Components through Red Mesa and Meridian. Ask for the bid before you unload.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "b33cceaba64a4dd7df1b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3007106731,
+    "speaker": "Sol Kemble",
+    "text": "My old dispatcher still owes me for a suit. Want me to call in the favor?",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "e2e4cc5b1ef49a014e33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3806645339,
+    "speaker": "Sol Kemble",
+    "text": "The cold store buys its door seals from me. I can get you through to the manager.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "68149643d24d22fe5b5e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1746179651,
+    "speaker": "Sol Kemble",
+    "text": "He remembers the suit. He says to give you his number.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "3574981daad371654842.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 896833565,
+    "speaker": "Sol Kemble",
+    "text": "I have the parts list from Slate Anchor. Still got the prices on it.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "972540d4f1b768f551b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2535801044,
+    "speaker": "Sol Kemble",
+    "text": "There. You can keep the staples this time.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "a44355c4d2dbaa87c49e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2755876292,
+    "speaker": "Ren Birke",
+    "text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "7b4fca21eaadf46cd6d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2068826657,
+    "speaker": "Ren Birke",
+    "text": "I brought my own table. Try leaning on it.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "4c97443271e466bf993e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1284981810,
+    "speaker": "Ren Birke",
+    "text": "Every jig has a notch for a left thumb. The last man who cut them lost his right hand at the age of twelve.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "0f968fd1cde77bb74315.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 261525457,
+    "speaker": "Ren Birke",
+    "text": "I trained two of the inspectors at Prism. I can have them look at your file.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "8322ff568d54dc51d60a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2200108886,
+    "speaker": "Ren Birke",
+    "text": "My sister runs a tool room for the Combine. Would you like to meet her?",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "9de7abcbac0774702cf0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2649205707,
+    "speaker": "Ren Birke",
+    "text": "Both signed. Same pen, by the look of it.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "2066b5e598eadf9d508d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 543602149,
+    "speaker": "Ren Birke",
+    "text": "She knows who you are now. Take your boots off at the yellow line.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "fe4d0bf390e2b0f218f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4266462195,
+    "speaker": "Sol Kemble",
+    "text": "She\u2019s got your details. Wear a warm coat if you go in person.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "89f03f58f649de60b24a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2314223448,
+    "speaker": "Orla Pesk",
+    "text": "My daughter brought her fellow in to measure his finger. I had to tell her there were twelve names ahead of his.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "3d138027039003616757.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1024688167,
+    "speaker": "Orla Pesk",
+    "text": "Those dead relays used the same brass. Could you find us a sleeve? It has to be sound, and stone cold.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "0c01d9b3518b65692e8d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 201447859,
+    "speaker": "Orla Pesk",
+    "text": "Mind the little pulses. Some of those old rings still carry the distress call.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "06bb302ffe619c9f4f8f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 112930863,
+    "speaker": "Orla Pesk",
+    "text": "You got the prints. Take them round to the parts window. Uli can read the old marks better than I can.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "040d201f2b09cef06e53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 67969055,
+    "speaker": "Orla Pesk",
+    "text": "My daughter\u2019s moved up the list. She wants me to cut the first one. I\u2019ll have to borrow her glasses.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "7b143ef10f4490548c48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2064924401,
+    "speaker": "Orla Pesk",
+    "text": "She came home with a blister and a ring she made herself. There\u2019s a join. You can just feel it with a fingernail.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "7d927b52e2d5b7d19c66.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2106751826,
+    "speaker": "Uli Sorn",
+    "text": "Orla\u2019s looking for brass for the wedding bands. If you see her, ask about those old relays.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "f6899b8873c0e93e5011.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4136213384,
+    "speaker": "Uli Sorn",
+    "text": "Six, seven and eight. I need all three readings. They wired the emergency circuit across the whole run.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "aae4d3814b110c2c1b4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2867123073,
+    "speaker": "Uli Sorn",
+    "text": "Look for the sleeve with an unbroken wall and no current. Tell me which number to put on the salvage order.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "c7eddb44b35b0ba3cee5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3354254148,
+    "speaker": "Uli Sorn",
+    "text": "See the second echo? That\u2019s a split down the middle. It\u2019ll open as soon as we turn it.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "2f4090b3607b32b15d86.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 792760499,
+    "speaker": "Uli Sorn",
+    "text": "There it is again. A quarter of an amp. Somebody\u2019s still depending on that line.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "3d0459af39c19b3a1da3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1023695279,
+    "speaker": "Uli Sorn",
+    "text": "One piece gives us twenty-four bands. Or I can teach twelve kids to join the scraps. Half as many rings, but next year they can do it without me.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "d24065997974df23d777.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3527435673,
+    "speaker": "Uli Sorn",
+    "text": "Two winters, all in one piece. Here, keep the test ring. I left the old number on the inside.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "5fb63104250f2d1f938f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1605775620,
+    "speaker": "Uli Sorn",
+    "text": "Twelve places at the bench. I\u2019m going to need more stools. Take this one. It\u2019s the first joint that held.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "0e7d2808894381219b31.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 243083272,
+    "speaker": "Uli Sorn",
+    "text": "My sister sent over a spoon for the little one to practise on. I could tell whose it was by the dents.",
+    "reference_sha256": "7152a99746662cea20961df4b9176cd7446820b9cd1c7987515414b82dea18ee",
+    "reference_text": "Talk into my good ear. There was a time when all six of those lathes ran at once."
+  },
+  "abeffcc9bb7205cddb9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2884631753,
+    "speaker": "Ren Birke",
+    "text": "Sound metal gives you one clean echo. If you see two, there\u2019s a crack you can\u2019t see from the outside.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "114b9f4ffd2aa756f9c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 290168655,
+    "speaker": "Ren Birke",
+    "text": "I cut a new gauge for the wedding bands. My thumb fits the notch exactly.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "4d382d286f6c7196fe10.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1295527208,
+    "speaker": "Ren Birke",
+    "text": "The first girl at the bench was left handed. She picked up my old jig as if I\u2019d made it for her.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "c4b0bf651cba51cd8a45.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3299917669,
+    "speaker": "Lei Imro",
+    "text": "They let you down here? Wait on the other side of the rail, please.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "846855cb8e18a1c6059a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2221430219,
+    "speaker": "Lei Imro",
+    "text": "Still the wrong side of the rail.",
+    "reference_sha256": "40a48c3c28e01d4dffef43ade99f57147e99b40d2e792a671fb665502d8cd8b1",
+    "reference_text": "Give me a minute to get the grease off. It\u2019s got into my watch again."
+  },
+  "d69a38284b0a7c02480e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3600431144,
+    "speaker": "Ani Berit",
+    "text": "I promised the exchange I wouldn\u2019t take your money.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "bc59c4fbe5eff6e7b95a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3159999739,
+    "speaker": "Ani Berit",
+    "text": "That offer of yours could cost me my stall.",
+    "reference_sha256": "45ed58fe5d980cf807085273071c2a83c8467c691bca2b5943a6840340d9ff91",
+    "reference_text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship."
+  },
+  "b5d0c5a1ed5b0dfa08b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3050358177,
+    "speaker": "Orla Pesk",
+    "text": "I saw the marks your friends left on the last load. Leave it on the scale and go.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "4d22a9a47d750f6b215a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1294117284,
+    "speaker": "Orla Pesk",
+    "text": "I\u2019m still sorting out the last lot.",
+    "reference_sha256": "2ebc6b3ea358fefa102c52c5823d1f01071e67efcad1110aceb146e2d6651817",
+    "reference_text": "I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake."
+  },
+  "fc43e49e1e0e2231832b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4232307870,
+    "speaker": "Yves Tann",
+    "text": "I\u2019ve seen your name at the Guild. I really shouldn\u2019t be sitting here.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "078b134c61f6b06644e5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 126554956,
+    "speaker": "Yves Tann",
+    "text": "I think you\u2019d better take that other chair.",
+    "reference_sha256": "200cc9f2767a735c2ab10f2c9fb90483862ea090b397559210376bf1376e88ab",
+    "reference_text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat."
+  },
+  "f8997aac9c8c8e2c9d80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4170807980,
+    "speaker": "Sol Kemble",
+    "text": "Your account\u2019s on hold. You\u2019ll have to take it up with the office.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "aa4a62998e3268ecdb2e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2857001625,
+    "speaker": "Sol Kemble",
+    "text": "I checked again. Same red stamp.",
+    "reference_sha256": "3e0d81635d6fcd5e94d342e2861fddb814969a7f17bd4ed2244a4471016db5a1",
+    "reference_text": "You can have the paper. I just needed the staples to fix this cuff."
+  },
+  "5e9b0868428e30640cee.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1587218536,
+    "speaker": "Ren Birke",
+    "text": "My inspectors have asked me to keep you off the floor.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "1ec4dea4f46ba2085560.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 516218532,
+    "speaker": "Ren Birke",
+    "text": "You can see the line on the floor from there.",
+    "reference_sha256": "d37ba11594f7444cc83cf5b314b9d7b44b5188e7a406df4d96406c0714ee63b8",
+    "reference_text": "Don\u2019t set your glass there. That\u2019s the only flat surface we\u2019ve got left for checking the jigs."
+  },
+  "72fdb319e1767a6aea43.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1929229081,
+    "speaker": "San Orel",
+    "text": "She\u2019s put you down as family. I hope you like big dinners.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "24f9d3eb661c1adda004.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 620352491,
+    "speaker": "San Orel",
+    "text": "Want the directory for Cedar Anchor? I keep a spare in my coat.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "d676e509038a6e370514.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3598116105,
+    "speaker": "San Orel",
+    "text": "There\u2019s a stain on the cover. You can still read the figures.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "ee4e3cbc74304d137ca8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3998104764,
+    "speaker": "San Orel",
+    "text": "I\u2019ll take my coat back. We lost a pilot to friends of yours.",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "e590a09c5a25d779e5dd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3851460764,
+    "speaker": "San Orel",
+    "text": "Give me a little room, will you?",
+    "reference_sha256": "2696268acb2c89cbd5b64f9af641cc58bd4dbf41800b8f3a43b1022dac1916aa",
+    "reference_text": "That\u2019s my coat drying over the rail. The dosimeter\u2019s in the pocket. Mind the pin."
+  },
+  "1882b08ec5d2b5445086.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 411218062,
+    "speaker": "Jen Mota",
+    "text": "I can get your registry cleared at the lane office. The clerk there was my first instructor.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "4cbf7b257420ca1dbcad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1287617317,
+    "speaker": "Jen Mota",
+    "text": "She signed it. She still corrects my spelling.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "fb01d1e18013896371ae.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4211200481,
+    "speaker": "Jen Mota",
+    "text": "I have a spare copy of the survey for Sable Anchor. It includes the local prices.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "e9ffa0580f0f485a01f2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3925844056,
+    "speaker": "Jen Mota",
+    "text": "It\u2019s on your chart. Check the red stretch before you cross.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "755572183425111467ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1968534040,
+    "speaker": "Jen Mota",
+    "text": "I have people out in the field. I can\u2019t risk telling you where.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "105242cf9fc45165e556.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 273826511,
+    "speaker": "Jen Mota",
+    "text": "The survey book stays shut.",
+    "reference_sha256": "2612b946551cae91f8845c85e5b9b25af9864f939e2380e3b89802499c1251cd",
+    "reference_text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar."
+  },
+  "05f9334c56720f6c6fe4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 100217676,
+    "speaker": "Padra Noell",
+    "text": "I know that registry. You\u2019ve got some explaining to do before I call your name.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "b62a87cb3d7c23e2f06b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3056240587,
+    "speaker": "Padra Noell",
+    "text": "You can stop waving. I saw you the first time.",
+    "reference_sha256": "e4b6dc7e62d0035b437f90d00340bd40aa0cfdb754e43e3f9ebac82ca5624b1e",
+    "reference_text": "Could you order for me? Six hours calling out berths and I\u2019ve got about ten words left."
+  },
+  "2a399808d2821232b9c9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 708417544,
+    "speaker": "Fen Osei",
+    "text": "He put your name on the watch list. The good one, I mean.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "e7dd7e1e854b905b4188.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3890052638,
+    "speaker": "Fen Osei",
+    "text": "You can let go of the line. I\u2019ll find somebody else.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
+  },
+  "76532d983a3a6b5588f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1985162648,
+    "speaker": "Fen Osei",
+    "text": "Still got both hands full. Keep walking.",
+    "reference_sha256": "ea1e440c141817a8d1960e4b3f1aded7bdf9ee590a46620b73d0c6fa06b12cda",
+    "reference_text": "Hold this end, would you? I\u2019m trying to work out where we lost half a metre."
   }
 }

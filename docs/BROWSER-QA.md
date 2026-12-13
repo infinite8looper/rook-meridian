@@ -2,6 +2,8 @@
 
 ## Sable Anchor repair and departure review
 
+The [local studio](http://127.0.0.1:8942/review/#ignition) links the private game and matching departure film. Check the build printed on the pilot chooser. The December 13 build fcd9300346109590 passed two launches separated by a real return and dock. The hangar check now reads every nontransparent shadow pixel. On the Kestrel the shadow occupied rows 500–548 of 563 at desktop size and 766–806 of 844 in portrait, below the window on both tabs. The wall polygon remains unconfirmed. To investigate a recurrence, compare the same port, pilot, viewport, renderer and time after docking.
+
 On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.
 
 Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch) and press Launch. Watch the collar pass from the pilot seat, then check the grid, contact names, target brackets and wireframes in order. Look back after release with V. The shaft should now be behind you. These local review starts use separate copies of earned pilots.
@@ -9,6 +11,18 @@ Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch
 The selected contact has two small arcs on its bearing arrow. The aiming sight settles into focus during the label scan. With reduced motion active it stays still. The Sable launch scenario checks the canopy ink against the final cockpit canvas during power-up and after the return of manual control. On a fresh pilot there should be no sight during the first two grid passes. Repeat with `--width 390 --height 844` to check the gap between the arrow and AFT range.
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
+
+## Cedar Anchor survey
+
+Use [Orla’s shift](http://127.0.0.1:8942/review/#winter) for the full trip or review the last relay and the two endings separately. For a repeatable run start at the first Cedar arrival after Edda’s invitation. Keep the normal save slots separate from the temporary pilot.
+
+```sh
+AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --max-seconds 1000 --output /tmp/rook-survey
+AMBER_PILOT=/tmp/rook-survey/bench.json WINTER_USE=solid node "$build/scripts/play-driver.mjs" --scenario scripts/play/cedar-winter.mjs --width 390 --height 844 --output /tmp/rook-solid
+AMBER_PILOT=/path/to/cedar-berth.json node "$build/scripts/play-driver.mjs" --scenario scripts/play/anchor-guest-voices.mjs --output /tmp/rook-guest-voices
+```
+
+The first trip took 458 seconds including the two rejected traces and the apprentice ending. Set `WINTER_STOP=accepted` to check just the offer or `WINTER_STOP=read-6` for the last scan. The voice check expects Yves to refuse and Sol to have an affordable introduction. It verifies the media playheads, Stop, Replay and one debit.
 
 ## Reviewing an earned pilot without changing regular saves
 

@@ -1354,6 +1354,7 @@ function scanTarget(){
   if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;
   if(strikeScan(t))return;
  }
+ if(t.kind==='brokenRelay'&&startWinterScan(t))return;
  if(t.kind==='wreck'&&scanBreakfastSlip(t))return;
  if(t.foundryWreck){scanFoundryBeacon(t);return}
  if(t.havenSection){inspectHavenSection(t);return}if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(hasShipManifest(t)){if(scanShip(t))sound('scan');return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(t.kind==='rock'&&t.ore===0){notify(t.name+' · no recoverable ore');return}if(t.recoveryCase!==undefined&&t.criticalId){observeContact(t,'Seal inspection');notify(recoveryItem(step())+' · archive seal '+t.criticalId+' · bonded locker');save();return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
@@ -1458,6 +1459,9 @@ function updateFlight(dt){
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
   if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
+  // A sleeve reading needs a clear view of both rails. Do not steer
+  // through the bore as we would when transiting an intact lane.
+  if(stationary&&winterRelay(auto))stop=325;
   const holeDock=(dock||f.autoMode==='use')&&surveyedHolePassage(auto);
   if(relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);

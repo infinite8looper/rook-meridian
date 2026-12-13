@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 979586688,
+  "record": {
+    "key": "Yves Tann\nCan I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat.",
+    "line": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat.",
+    "speaker": "Yves Tann",
+    "text": "Can I borrow your chair? Mine\u2019s holding a place for a man who went to get his coat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Yves Tann",
+      "slot": 311594850,
+      "direction": "A young adult man, mellow light tenor, soft Canadian English. A polite and slightly embarrassed traveler looking for a seat. Relaxed conversational delivery, no announcer tone."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 979586688
+  }
+}

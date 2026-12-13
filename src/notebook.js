@@ -271,6 +271,7 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
  if(e.id==='heron-slip'){
   const signer=!p.heronSignerKnown?'Sumi saw a triangle under the lid. I’d have missed it.':p.yardPromise==='roll'?'The apprentice from Onda’s roll left his initials.':'A woman on the scaffold signed it after she saw our lamps.';
@@ -568,9 +569,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','winter-ring'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
  if(e.id==='veil-badge'){Object.assign(counter,{heading:.23,tilt:.14,spin:false,zoom:1});return}
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
@@ -598,6 +600,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='winter-ring'){
+  const seam=winterOrder()?.use==='school';
+  return {key:'winter-ring-'+seam,mesh:Landmarks.winterRing(seam),mode:35,desk:true,fitOrbit:true};
+ }
  if(e.id==='veil-badge'){
   const badge=coatState(),outside=badge?.side==='outside';
   // Bound the mesh cache. The log retains the full, unrounded dose.

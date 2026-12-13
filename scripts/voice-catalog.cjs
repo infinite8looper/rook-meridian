@@ -232,16 +232,23 @@ for(const [speaker,...dialogue] of siblings)for(const line of dialogue){
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='through-the-floor';
 }
 const anchorCast=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+'\n'+fs.readFileSync('src/borrowed-coat.js','utf8')+`
- [tankRoom,spindleRoom].flatMap(room=>room.people.filter(person=>['fen','pad','san','jen'].includes(person.id)).map(person=>{
+ [tankRoom,spindleRoom].flatMap(room=>room.people.slice(1).map(person=>{
   const {id,name,intro,returning,rumors,bribeLines,missionReplies}=person;
-  const scene=id==='fen'||id==='pad'?'third-case':'borrowed-coat';
+  const scene=id==='fen'||id==='pad'?'third-case':id==='san'||id==='jen'?'borrowed-coat':'anchor-guests';
   const speech=scene==='third-case'?blackoutLines[id]:coatLines[id];
   return {name,scene,lines:[intro,returning,...rumors.map(([key])=>room.lines[key]),...Object.values(bribeLines||{}),
-   ...Object.values(missionReplies||{}),...Object.values(speech)]};
+   ...Object.values(missionReplies||{}),...Object.values(speech||{}),...Object.values(person.receipts||{}),
+   ...Object.values(person.reportLines||{}),...Object.values(person.reportReceipts||{}),...person.refusal]};
  }))`,{anchorBarBody:null});
 for(const {name,scene,lines:dialogue} of anchorCast)for(const line of dialogue){
  add(line,name);
  lines.find(record=>record.key===VoiceBank.key(line,name)).scene=scene;
+}
+const winterCast=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+'\n'+fs.readFileSync('src/cedar-winter.js','utf8')+`
+ Object.entries(winterLines).map(([id,lines])=>[spindleRoom.byId.get(id).name,...Object.values(lines)])`,{anchorBarBody:null});
+for(const [speaker,...dialogue] of winterCast)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='cedar-winter';
 }
 const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','utf8')+`
  anchorRoom.people.map(person=>{

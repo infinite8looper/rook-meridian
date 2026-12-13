@@ -25,7 +25,8 @@ registerNativeWrecks('Kepler',{offset:[10255,50,3225],wreckFuseDamage:retailGunD
  }
  for(const e of world)if(e.kind==='hole')e.chartedFold=true;
  for(const [i,[x,z,pitch,yaw,roll]] of asterCoils.entries()){
-  add('brokenRelay','Abandoned relay '+(i+1),asterPoint([x,0,z]),{sparIndex:i,brokenVariant:i>=4,oreAid:true,scale:102.443/contactTree(Landmarks.brokenOreCoil(i>=4)).radius,r:102.443,
+  const sleeve=i>=5&&i<=7?i+1:0;
+  add('brokenRelay','Abandoned relay '+(i+1),asterPoint([x,0,z]),{sparIndex:i,brokenVariant:i>=4,sleeve,oreAid:true,scale:102.443/contactTree(Landmarks.brokenOreCoil(i>=4,sleeve)).radius,r:102.443,
    pitch:pitch*Math.PI/180,yaw:yaw*Math.PI/180,roll:roll*Math.PI/180});
  }
 }},[

@@ -2,9 +2,22 @@
 
 // Two independent shifts. A personal offer can share the room with the
 // survey counter, the settlement service, and the school's live relay.
+const anchorRefusals={
+ fen:['You can let go of the line. I’ll find somebody else.','Still got both hands full. Keep walking.'],
+ pad:['I know that registry. You’ve got some explaining to do before I call your name.','You can stop waving. I saw you the first time.'],
+ san:['I’ll take my coat back. We lost a pilot to friends of yours.','Give me a little room, will you?'],
+ lei:['They let you down here? Wait on the other side of the rail, please.','Still the wrong side of the rail.'],
+ ani:['I promised the exchange I wouldn’t take your money.','That offer of yours could cost me my stall.'],
+ orla:['I saw the marks your friends left on the last load. Leave it on the scale and go.','I’m still sorting out the last lot.'],
+ yves:['I’ve seen your name at the Guild. I really shouldn’t be sitting here.','I think you’d better take that other chair.'],
+ jen:['I have people out in the field. I can’t risk telling you where.','The survey book stays shut.'],
+ sol:['Your account’s on hold. You’ll have to take it up with the office.','I checked again. Same red stamp.'],
+ ren:['My inspectors have asked me to keep you off the floor.','You can see the line on the floor from there.']
+};
 function tankShift(port,people,weights,seatNames,reports,lines){
+ for(const person of people.slice(1))person.refusal=anchorRefusals[person.id];
  return {port,people,weights,seatNames,reports,lines,byId:new Map(people.map(q=>[q.id,q])),
-  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:person=>coatBody(person)+blackoutBody(person)+knockBody(person),speech:anchorSpeech,
+  key:'regionalBar',density:4,publicBroker:true,publicRound:true,liveBar:anchorBarBody,aside:anchorAside,speech:anchorSpeech,
   bounds:[0,10,0,6],seats:{counter:[2,4,1,0],a:[4,2,0,1],b:[7,2,0,1],c:[8,5,-1,0]}};
 }
 const tankRoom=(()=>{
@@ -22,7 +35,8 @@ const tankRoom=(()=>{
     abandoned:'I put my own tag on the line when yours came off. I leave at six.'
    },
    intro:'Hold this end, would you? I’m trying to work out where we lost half a metre.',
-   returning:'Someone put the line through the hot wash.',bribeLines:{[crew]:'The watch captain works the far side. I can walk you round.'}},
+   returning:'Someone put the line through the hot wash.',bribeLines:{[crew]:'The watch captain works the far side. I can walk you round.'},
+   receipts:{[crew]:'He put your name on the watch list. The good one, I mean.'}},
   {id:'pad',name:'Padra Noell',role:'Convoy caller',faction:crew,misn:jobs,rumors:[['tankCall',1]],
    missionReplies:{
     active:'I’m keeping a berth clear for you. If they ask, you’re five minutes out.',
@@ -35,15 +49,22 @@ const tankRoom=(()=>{
   {id:'san',name:'San Orel',role:'Passage pilot',faction:runners,bribes:[runners],rumors:[['tankVeil',0]],
    knowledge:[['tankCedar',450,0]],intro:'That’s my coat drying over the rail. The dosimeter’s in the pocket. Mind the pin.',
    returning:'Lovely warm coat. I keep finding other people’s badges in the lining.',
-   bribeLines:{[runners]:'My relief can clear a name at the lane office. She’ll need your registry.'}},
+   bribeLines:{[runners]:'My relief can clear a name at the lane office. She’ll need your registry.'},
+   receipts:{[runners]:'She’s put you down as family. I hope you like big dinners.'},
+   reportLines:{tankCedar:'Want the directory for Cedar Anchor? I keep a spare in my coat.'},
+   reportReceipts:{tankCedar:'There’s a stain on the cover. You can still read the figures.'}},
   {id:'lei',name:'Lei Imro',role:'Pump fitter',faction:union,bribes:[union],rumors:[['tankAir',0]],
    intro:'Give me a minute to get the grease off. It’s got into my watch again.',
    returning:'It’s running fast. Every time I check it I’m closer to going home.',
-   bribeLines:{[union]:'I can speak for you at the fitters’ meeting after shift.'}},
+   bribeLines:{[union]:'I can speak for you at the fitters’ meeting after shift.'},
+   receipts:{[union]:'They passed your name round the table. I got grease on it. Sorry.'}},
   {id:'ani',name:'Ani Berit',role:'Cork buyer',faction:garden,bribes:[garden],rumors:[['tankCork',0]],
    knowledge:[['tankSilver',600,0]],intro:'Feel how light that is. You’d think a hold full of the stuff would float a ship.',
    returning:'We bought it by weight. I made them dry the lot before I paid.',
-   bribeLines:{[garden]:'Come with me to the exchange. I’ll get your name read into the minutes.'}}
+   bribeLines:{[garden]:'Come with me to the exchange. I’ll get your name read into the minutes.'},
+   receipts:{[garden]:'They wrote you in just above the price of cork. Good company.'},
+   reportLines:{tankSilver:'I kept the figures from Silver Landing. You can have my copy, if you like.'},
+   reportReceipts:{tankSilver:'There you go. I circled the price of a drive shaft. Look at it when you’re sitting down.'}}
  ],[[crew,6],[runners,3],[union,2],[garden,2]],{counter:'By the reel',a:'Ladder',b:'Towel bench',c:'Gallery'},
  {tankCedar:['Kepler','Ames Research Station'],tankSilver:['Shikoku','Deshima Station']},{
   tankPaint:'There’s yellow paint on the bottom rung. Every third boot through the freight office at Slate Anchor has a patch missing from the toe.',
@@ -61,19 +82,39 @@ const spindleRoom=(()=>{
    returning:'Sit here. Someone finally bolted the stool down.'},
   {id:'orla',name:'Orla Pesk',role:'Scrap grader',faction:shop,bribes:[shop,'Xenos'],rumors:[['spindleScrap',0]],
    intro:'I can weigh a bearing in my hand to the nearest gram. Comes in handy when we split a cake.',
-   returning:'You missed the cake. Everybody got exactly the same.'},
+   returning:'You missed the cake. Everybody got exactly the same.',
+   bribeLines:{[shop]:'The settlers send me their apprentices. I can put your name down as a reference.',
+    Xenos:'My eldest went off with the Exiles. We still write. Shall I put in a word?'},
+   receipts:{[shop]:'You’re in the book. You may get a call about a very nervous lad on his first day.',
+    Xenos:'He answered. Three words about you and a whole page about his dog.'}},
   {id:'yves',name:'Yves Tann',role:'Cargo escort',faction:guild,bribes:[guild],rumors:[['spindleBell',0]],
    intro:'Can I borrow your chair? Mine’s holding a place for a man who went to get his coat.',
-   returning:'Turns out his coat was on another station.'},
+   returning:'Turns out his coat was on another station.',
+   bribeLines:{[guild]:'My partner does the morning roll at the Guild. I can ask her to read out your name.'},
+   receipts:{[guild]:'She got you on the roll. Saved you a chair, too.'}},
   {id:'jen',name:'Jen Mota',role:'Hole surveyor',faction:lanes,bribes:[lanes],rumors:[['spindleBeacon',0]],
    knowledge:[['spindleSable',450,0]],intro:'The dust in that jar sticks to a magnet. Half my gauges point at the jar.',
-   returning:'Moved it to the back shelf. Now they all point aft.'},
+   returning:'Moved it to the back shelf. Now they all point aft.',
+   bribeLines:{[lanes]:'I can get your registry cleared at the lane office. The clerk there was my first instructor.'},
+   receipts:{[lanes]:'She signed it. She still corrects my spelling.'},
+   reportLines:{spindleSable:'I have a spare copy of the survey for Sable Anchor. It includes the local prices.'},
+   reportReceipts:{spindleSable:'It’s on your chart. Check the red stretch before you cross.'}},
   {id:'sol',name:'Sol Kemble',role:'Parts factor',faction:cargo,bribes:[cargo,'Synth Foods'],rumors:[['spindleBid',0]],
    knowledge:[['spindleSlate',650,0]],intro:'You can have the paper. I just needed the staples to fix this cuff.',
-   returning:'Got the top button on with a bit of wire. I’m almost fit to meet customers.'},
+   returning:'Got the top button on with a bit of wire. I’m almost fit to meet customers.',
+   bribeLines:{[cargo]:'My old dispatcher still owes me for a suit. Want me to call in the favor?',
+    'Synth Foods':'The cold store buys its door seals from me. I can get you through to the manager.'},
+   receipts:{[cargo]:'He remembers the suit. He says to give you his number.',
+    'Synth Foods':'She’s got your details. Wear a warm coat if you go in person.'},
+   reportLines:{spindleSlate:'I have the parts list from Slate Anchor. Still got the prices on it.'},
+   reportReceipts:{spindleSlate:'There. You can keep the staples this time.'}},
   {id:'ren',name:'Ren Birke',role:'Jig maker',faction:yard,bribes:[yard,'Samura Industries'],rumors:[['spindleJig',0]],
    intro:'Don’t set your glass there. That’s the only flat surface we’ve got left for checking the jigs.',
-   returning:'I brought my own table. Try leaning on it.'}
+   returning:'I brought my own table. Try leaning on it.',
+   bribeLines:{[yard]:'I trained two of the inspectors at Prism. I can have them look at your file.',
+    'Samura Industries':'My sister runs a tool room for the Combine. Would you like to meet her?'},
+   receipts:{[yard]:'Both signed. Same pen, by the look of it.',
+    'Samura Industries':'She knows who you are now. Take your boots off at the yellow line.'}}
  ],[[shop,5],[guild,3],[lanes,2],[cargo,3],[yard,3]],{counter:'Parts window',a:'Vice',b:'Tool crib',c:'Tea urn'},
  {spindleSable:['Galileo','Padua Base'],spindleSlate:['Magellan','Freeport 4']},{
   spindleScrap:'Every winter we cut a ring off the old spindle and make twelve wedding bands. We’re down to our last two winters.',
@@ -221,9 +262,19 @@ const blackoutLines={
   signed:'They want Fen in at nine to give evidence. Vika’s on light duty till then.',
  },
 };
+function anchorAside(person){
+ const knocks=knockBody(person),winter=winterBody(person);
+ // Put Uli's three survey traces and the casting decision together, above
+ // the unrelated tap controls. Both conversations remain available.
+ const surveyFirst=person.id==='uli'&&winterOrder()?.scans===7;
+ return coatBody(person)+blackoutBody(person)+(surveyFirst?winter+knocks:knocks+winter);
+}
 function anchorSpeech(person){
  if(!quietCanTalk(person))return [];
- const lines=knockSpeech(person);
+ const lines=[],knocks=knockSpeech(person);
+ winterBody(person,lines);
+ if(person.id==='uli'&&winterOrder()?.scans===7)lines.push(...knocks);
+ else lines.unshift(...knocks);
  if(person.id==='san'||person.id==='jen')coatBody(person,lines);
  const evidence=residentRoom()===tankRoom&&blackoutLines[person.id]?.[blackoutStage()];
  if(evidence)lines.push(evidence);

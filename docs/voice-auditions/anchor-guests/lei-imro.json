@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2847251056,
+  "record": {
+    "key": "Lei Imro\nGive me a minute to get the grease off. It\u2019s got into my watch again.",
+    "line": "Give me a minute to get the grease off. It\u2019s got into my watch again.",
+    "speaker": "Lei Imro",
+    "text": "Give me a minute to get the grease off. It\u2019s got into my watch again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Lei Imro",
+      "slot": 1791054513,
+      "direction": "A woman in her thirties, clear mid range, brisk Australian English. A pump fitter making an aside to a visitor while she wipes her hands. Dry humor, informal and close."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 2847251056
+  }
+}

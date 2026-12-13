@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3330391736,
+  "record": {
+    "key": "Ani Berit\nFeel how light that is. You\u2019d think a hold full of the stuff would float a ship.",
+    "line": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship.",
+    "speaker": "Ani Berit",
+    "text": "Feel how light that is. You\u2019d think a hold full of the stuff would float a ship.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Ani Berit",
+      "slot": 888965750,
+      "direction": "A middle aged woman. A low, smooth London voice, slightly amused, speaks in measured phrases as she shows a customer something surprisingly precious. Conversational English."
+    },
+    "scene": "anchor-guests",
+    "audition_seed": 3330391736
+  }
+}

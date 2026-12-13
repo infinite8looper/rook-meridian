@@ -5,6 +5,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Sable Anchor review
 
+- [x] Check whether the reported polygon could be the ship shadow. It stayed on the deck in the desktop and portrait Kestrel checks on both tabs. Keep the pixel check in `scripts/play/sable-repairs.mjs`.
+- [ ] Recheck the separate wall report if it recurs. Record ship, renderer, viewport and tab, then isolate the window, sky and docked hull on the same frame. The buried rock in the departure tunnel was a separate confirmed defect.
+
 - [x] First Water explains the swimmer’s goal, the six signals, the lamp count and how to recover from a missed pull. Ship Repairs shows the fitted pilot hull. The hangar faces the exit and omits its own exterior shell.
 - [x] Start the powered departure looking down the berth in the cockpit. Check the major grid, fine grid, labels and wire sweep in sequence, the selected station astern and the uninterrupted handoff to manual flight. Run `scripts/play/sable-launch.mjs` and `scripts/play/sable-repairs.mjs` through the compiled play driver with `AMBER_PILOT` set to the docked night-class save. Repeat at 390 × 844.
 - [x] Inspect the station astern and on approach, including the mooring socket, scale cues and silhouette against the Veil. Fly back into the same collar on both screen sizes.
@@ -21,7 +24,9 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Show a failed projector on the concourse and in Ship Repairs. Verify the cost and restored startup on both Onda pilots, then check the copied bearing, true target direction and passing traffic on a narrow windshield.
 - [x] Follow San’s passage badge to Jen with the gauge on each side of the shield. Compare the two receipts for a paid introduction at Cedar. The passage sample counts exposed flight seconds only.
 - [x] Record San, Jen, Padra and Fen. Check replay, interruption, restored conversations and both strip readings in the browser. See [the listening notes](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
-- [ ] Listen to the acting, record remaining guest dialogue and check both earlier campaign histories before expanding the optional bar stories.
+- [x] Give six more regulars voices, including introductions and sales receipts. Verify both of Yves’s refusals and Sol’s debit, Stop and Replay. See [Sable and Cedar shifts](VOICE-PRODUCTION.md#sable-and-cedar-shifts).
+- [x] Fly [Two more winters](CAMPAIGN-REBUILD.md#two-more-winters) from Orla to the three survivors of the line and back. Check Uli’s rejection of the cracked and live sleeves, then inspect both versions of the ring.
+- [ ] Listen to the performances and check both earlier campaign histories on earned pilots, including the extra line about Edda’s spoon after the return. Check the complete trip in a smaller ship with less radiation protection.
 
 ## Local mission terminals
 
