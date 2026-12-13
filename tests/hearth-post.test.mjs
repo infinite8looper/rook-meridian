@@ -145,3 +145,38 @@ test('Haro has news of the boy when asked after the return trip',()=>{
  assert.ok(run("!early&&card().drawings&&postWindow().includes(haroLines.back)"));
  assert.ok(run("!postcardPrint({ships:[null,{}, {name:'<svg>',bearing:1,model:-1}]}).includes('<svg>')"));
 });
+
+test('signing a job keeps the drawing across Continue and restores the outbound address when the pilot is free',()=>{
+ const run=letter();
+ run(`act('ask');act('take');act('plot');const addressed=p.launchTarget;
+ doAction('job:0');const paid=p.mission?.source;restore();
+ const reserved=!p.launchTarget&&!card().departureTarget&&card().taken&&!postcardNav();
+ const held=JSON.stringify(card());act('hearth');act('foundry');
+ const untouched=held===JSON.stringify(card());
+ p.mission=null;flight.sequence=null;mode='flight';p.port=null;flight.consolePage='Nav';updateFlightConsole=()=>{};
+ const available=postcardNav();focusId=null;act('hearth');const refused=!focusId;
+ act('foundry');`);
+ assert.ok(run("addressed==='Pittsburgh'&&paid==='job'&&reserved&&untouched"));
+ assert.ok(run("available.includes('postcard:foundry')&&!available.includes('postcard:hearth')&&refused&&target()?.name==='Pittsburgh'"));
+});
+
+test('each independent address replaces the previous departure without losing either letter',()=>{
+ const run=letter();
+ run(`act('ask');act('take');act('plot');
+ p.kestrelTable={lastPort:p.port,labels:[null,null,null]};doAction('kestrel:plot');restore();
+ const next=p.launchTarget,retired=!card().departureTarget&&card().taken;
+ stationPage('bar');act('plot');restore();
+ const old=!p.kestrelTable.departureTarget&&p.kestrelTable.labels.length===3;
+ doAction('chartgoto:'+laneRoutePort('Newark Station').id);restore()`);
+ assert.ok(run("next==='Newark Station'&&retired&&old&&p.launchTarget==='Newark Station'&&card().taken&&!card().departureTarget"));
+});
+
+test('a paid job owns scans and stale Nav taps until the reply can be resumed',()=>{
+ const run=letter();
+ run(`toHaro();launch();finishApproach();updateFlightConsole=()=>{};flight.consolePage='Nav';
+ const foundry=laneRoutePort('Pittsburgh');flight.pos=V.add(foundry.pos,[0,0,foundry.r+320]);
+ focusId=foundry.id;p.mission={source:'job'};act('hearth');
+ const protectedScan=!stampPostcard(foundry)&&!card().ships&&target()===foundry&&!postcardNav();
+ p.mission=null;const resumed=stampPostcard(foundry);act('hearth');flight.consolePage='Nav';act('foundry');`);
+ assert.ok(run("protectedScan&&resumed&&card().ships.length&&target()?.name==='Manhattan'&&!postcardNav().includes('postcard:foundry')"));
+});

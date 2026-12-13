@@ -6,7 +6,25 @@ import {join} from 'node:path';
 
 export default async function postcard(play){
  const read=play.evaluate,plain=process.env.PLAIN_CARD==='1';
- const click=async id=>{await play.clickSelector('[data-action="'+id+'"]');await play.wait(240)};
+ const touch=process.env.POST_TOUCH==='1';
+ const click=async id=>{
+  const selector='[data-action="'+id+'"]';
+  if(touch){
+   const hit=await read(`(()=>{
+    const b=document.querySelector(${JSON.stringify(selector)});
+    if(!b||b.disabled)return null;
+    b.scrollIntoView({block:'nearest',behavior:'instant'});
+    const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    return b.contains(document.elementFromPoint(x,y))?[x,y]:null;
+   })()`);
+   assert.ok(hit,'Unreachable by touch: '+id);await play.touch(...hit);
+  }else await play.clickSelector(selector);
+  await play.wait(240);
+ };
+ const openNav=async()=>{
+  if(!await read('flight.consolePage'))await click('console:Helm');
+  if(!await read("flight.consolePage==='Nav'"))await click('console:Nav');
+ };
  const act=async id=>{
   await click('postcard:'+id);
   const page=await read('postcardPage()');
@@ -30,23 +48,26 @@ export default async function postcard(play){
   assert.equal(await read('target()?.name'),port);
   if(stamp){
    const nav=async stop=>{
-    await click('console:Helm');await click('console:Nav');
+    await openNav();
     await click('postcard:'+stop);
    };
    play.note('Foundry departure '+JSON.stringify(await read('[target()?.name,dist(flight.pos,laneRoutePort("Pittsburgh").pos)-laneRoutePort("Pittsburgh").r]')));
    await nav('foundry');
    assert.equal(await read('target()?.name'),'Pittsburgh');
-   await play.tap('KeyO');await play.waitFor('p.hearthPost.card.ships?.length',3000);
+   if(touch){await openNav();await click('flightcmd:KeyO')}
+   else await play.tap('KeyO');
+   await play.waitFor('p.hearthPost.card.ships?.length',3000);
    await play.shot('stamp');await store('stamped');
    await nav('hearth');
    assert.equal(await read('target()?.name'),port);
   }
   if(process.env.POST_LANES==='1'){
    const id=await read('target().id');
-   await click('console:Helm');await click('console:Nav');await play.shot('course-'+port);
+   await openNav();await play.shot('course-'+port);
    await click('flightcmd:berth/'+id);
    play.note(JSON.stringify(await read('flight.localCourse')));
-  }else await play.tap('F3');
+  }else if(touch){await openNav();await click('flightcmd:F3')}
+  else await play.tap('F3');
   await play.waitFor("mode==='station'||mode==='approach'||!!flight.auto",5000);
   for(let i=0;i<80;i++){
    const row=await read('[mode,p.port,target()?.name,flight.auto,flight.speed,Math.round(dist(flight.pos,laneRoutePort('+JSON.stringify(port)+').pos))]');

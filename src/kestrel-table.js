@@ -91,7 +91,7 @@ function kestrelAction(key){
  if(key==='plot'&&s&&!s.delivery&&!p.mission&&s.lastPort===p.port&&desk!==p.port){
   const port=laneRoutePort(desk);
   if(!port||!chartContactVisible(port))return;
-  cancelSecondCopyCourse();s.departureTarget=port.name;
+  cancelMailCourses();s.departureTarget=port.name;
   routeEnd=null;p.launchTarget=port.name;focusId=port.id;save();notify('Course plotted · '+kestrelAddress(desk));return;
  }
  if(!kestrelHere())return;

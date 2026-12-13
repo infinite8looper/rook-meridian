@@ -181,3 +181,13 @@ test('the Larch comparison is private to a completed pilot with the permit and n
   assert.ok(run(`(()=>{const old=p;p={...p,secondCopy:{...p.secondCopy}};${change};const hidden=!larchReaderAvailable()&&!larchReader();p=old;return hidden})()`));
  }
 });
+
+test('replotting the permit crossing retires other mail without losing the new sector destination',()=>{
+ const run=pilot(false,'leader','listen');
+ run(`p.visited=['New York','California'];readMail();send('civil');
+ visit('New York','Newark Station');readMail();send('permit');
+ p.hearthPost={card:{taken:true,departureTarget:'Pittsburgh'}};p.launchTarget='Pittsburgh';
+ p.fennClaim={course:true};routeEnd='Colorado';doAction('copycourse');doAction('copycourse');startPilot('classic')`);
+ assert.ok(run("p.hearthPost.card.taken&&!p.hearthPost.card.departureTarget&&!p.fennClaim.course"));
+ assert.ok(run("routeEnd==='California'&&p.secondCopy.course==='desk'&&p.launchTarget===p.secondCopy.departureTarget"));
+});

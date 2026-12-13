@@ -177,15 +177,22 @@ function cancelPostcardCourse(){
  if(p.launchTarget===c.departureTarget)delete p.launchTarget;
  delete c.departureTarget;
 }
-function postcardNav(){
+function postcardLeg(){
  const c=p.hearthPost?.card;
- if(p.system!==homeSys||!c?.reply||c.done)return '';
- return (c.ships?'':button('Select Foundry','postcard:foundry','receiver-open','Target Foundry for the blue postmark'))+
-  button('Select Hearth','postcard:hearth','receiver-open','Target Hearth for the reply');
+ if(p.system!==homeSys||p.mission||!c?.taken||c.done||flight.sequence||transit||warp)return '';
+ return !c.reply?'outbound':c.ships?'return':'stamp';
+}
+function postcardNav(){
+ const leg=postcardLeg();
+ if(!leg)return '';
+ const foundry=button('Select Foundry','postcard:foundry','receiver-open',
+  leg==='outbound'?'Take the drawing to Haro at the bar':'Target Foundry for the blue postmark');
+ const hearth=button('Select Hearth','postcard:hearth','receiver-open','Target Hearth for the reply');
+ return leg==='outbound'?foundry:leg==='stamp'?foundry+hearth:hearth;
 }
 function stampPostcard(t){
  const c=p.hearthPost?.card;
- if(!c?.reply||c.done||c.ships||p.system!==homeSys||t.kind!=='planet'||t.name!=='Pittsburgh'||mode!=='flight')return false;
+ if(mode!=='flight'||postcardLeg()!=='stamp'||t.kind!=='planet'||t.name!=='Pittsburgh')return false;
  if(dist(t.pos,flight.pos)>t.r+700){notify('Postmark · approach within 700 m of Foundry’s surface');return true}
  // The postal relay sees public traffic across the system. Keep the
  // bearings and identities of this pass, never references to live ships.
@@ -288,7 +295,8 @@ function postcardPage(){
    else choice('reply','Carry Haro’s reply to Hearth');
   }else{
    line=haroLines.packed;
-   caption=postcardNote(c)+(c.ships?'':' For the postmark, use Controls → Nav → Select Foundry. Scan (O), then select Hearth in Nav.');
+   caption=c.ships?'Take the stamped card to Bess at Hearth.':
+    'Optional postmark · In Controls → Nav, select Foundry and use Scan (O) within 700 m of the surface. Then select Hearth.';
    plot('Manhattan');
   }
  }else return;
@@ -309,11 +317,13 @@ function postWindow(){
 }
 function postcardAction(id){
  if(mode==='flight'&&(id==='foundry'||id==='hearth')){
-  if(flight.consolePage!=='Nav'||!postcardNav()||id==='foundry'&&p.hearthPost.card.ships)return;
+  const leg=postcardLeg();
+  if(flight.consolePage!=='Nav'||!leg||id==='foundry'&&leg==='return'||id==='hearth'&&leg==='outbound')return;
   const port=laneRoutePort(id==='foundry'?'Pittsburgh':'Manhattan');
   if(!port||!chartContactVisible(port))return;
   focusId=port.id;setConsolePage('close');
-  notify(id==='foundry'?'Foundry · scan within 700 m of the surface':'Hearth · dock and take the card to the bar');
+  notify(leg==='outbound'?'Foundry · speak to Haro behind the bar':
+   id==='foundry'?'Foundry · scan within 700 m of the surface':'Hearth · dock and take the card to the bar');
   return;
  }
  if(mode!=='station'||lastPortTab!=='bar'||p.recruitment)return;

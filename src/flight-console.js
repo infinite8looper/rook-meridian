@@ -208,7 +208,7 @@ function updateFlightConsole(){
  if(page==='Ship')signature+='/'+foldedFlightPanels()+'/'+departureRelay();
  if(page==='School'||page==='Nav'&&swimMailAvailable())signature+='/school/'+p.swimSchool.mail;
  if(page==='Cart')signature+='/'+!!flight.cartReverse;
- if(page==='Nav'&&p.hearthPost?.card?.reply)signature+='/post/'+!!p.hearthPost.card.ships;
+ if(page==='Nav')signature+='/post/'+postcardLeg();
  if(page==='Nav')signature+='/berth/'+consoleBerth()?.id;
  if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
