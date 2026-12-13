@@ -143,6 +143,8 @@ function drawSurfaceClimb(v,s,climb){
    frame.harborSignal=signal;
    paintHarborSignal(ink,frame,signal,w,h,occupied);
   }
+  occupied.push({x:w*.5,y:h*.38-22,half:98},{x:w*.5,y:h*.38,half:28});
+  drawPitchLadder(w,h,ink,occupied);
   exposeWindshield(w,h,frame,labels);
  }
  paintPilot(w,h,frame);

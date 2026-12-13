@@ -147,6 +147,7 @@ function paintHarborSignal(ink,frame,signal,w,h,occupied=[]){
  ink.strokeStyle='#102022df';ink.lineWidth=3.3;ink.stroke();
  ink.strokeStyle='#a6e6d3';ink.lineWidth=1.4;ink.stroke();ink.restore();
  frame.sights=[[x,y,Math.max(rx,ry)+3],[x+dx,y+dy-5,half]];
+ occupied.push({x,y,half:rx+3,clearance:ry+3},{x:x+dx,y:y+dy-5,half});
 }
 // The reflected silhouette comes from the assigned hull, including an imported
 // model if fitted. The water pass clips these moving crests to the shoreline

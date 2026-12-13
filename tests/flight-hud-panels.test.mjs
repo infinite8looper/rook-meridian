@@ -59,7 +59,7 @@ test('cockpit numerals keep a registered, solid edge against bright planets even
   strokeText(...args){glyphs.push({edge:true,dashed,args})},
   fillText(...args){glyphs.push({edge:false,dashed,args})}
  },{get:(obj,k)=>obj[k]??(()=>{})});
- drawFlightInstruments(1440,900,ink);`);
+ drawFlightInstruments(1440,900,ink);drawPitchLadder(1440,900,ink,[]);`);
  const glyphs=JSON.parse(run('JSON.stringify(glyphs)'));
  assert.ok(glyphs.some(g=>g.args[0].startsWith('SPD ')));
  assert.ok(glyphs.some(g=>g.args[0]==='-10'&&!g.edge&&g.dashed));
@@ -68,6 +68,28 @@ test('cockpit numerals keep a registered, solid edge against bright planets even
   assert.ok(edge.edge&&!edge.dashed&&!letter.edge);
   assert.deepEqual(edge.args,letter.args);
  }
+});
+
+test('the rolling pitch scale clears the Cedar range on one side without relocating ink',()=>{
+ const {run}=game();
+ run(`flight.view='cockpit';flight.pitch=0;flight.roll=0;flight.controlBank=0;
+ const ticks=(box,w=1440)=>{
+  const rows=[];
+  const ink=new Proxy({fillText(name,x){if(name==='-10')rows.push([Math.sign(x),this.globalAlpha])}},
+   {get:(obj,k)=>obj[k]??(()=>{})});
+  drawPitchLadder(w,900,ink,[box]);
+  return rows;
+ };
+ const range={x:613,y:496,half:88,clearance:22};
+ const normal=ticks({x:0,y:0,half:1}),clear=ticks(range);
+ const partial=ticks({...range,y:474});`);
+ assert.ok(run('normal.length===2&&clear.length===1&&clear[0][0]===1&&clear[0][1]===normal[1][1]'));
+ assert.ok(run('partial.length===2&&partial[0][1]>0&&partial[0][1]<normal[0][1]'));
+ assert.ok(run('range.x===613&&range.y===496&&ticks(range,390).length===0'));
+ run('flight.roll=Math.PI/2+.1;flight.controlBank=.2');
+ assert.ok(run('ticks(range).length===1&&ticks(range)[0][0]===-1'));
+ run('flight.view="chase"');
+ assert.ok(run('ticks(range).length===0'));
 });
 
 test('a side pillar moves the caption only as far as the glass above its bracket',()=>{

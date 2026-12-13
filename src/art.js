@@ -196,9 +196,41 @@ function drawFlightInstruments(w,h,g=pen,occupied){
   g.restore();
  }
  if(!compact&&f.view==='cockpit'){
-  g.save();g.translate(cx,h*.46);g.rotate(f.roll-(f.controlBank||0)*.5);const pitch=f.pitch*180/Math.PI;
-  for(let degrees=-90;degrees<=90;degrees+=10){const y=(pitch-degrees)*h/95;if(Math.abs(y)>h*.2)continue;const gap=38,width=degrees===0?90:65;g.globalAlpha=.7*(1-Math.abs(y)/(h*.3));g.setLineDash(degrees<0?[5,4]:[]);g.beginPath();g.moveTo(-width,y);g.lineTo(-gap,y);g.moveTo(gap,y);g.lineTo(width,y);g.stroke();projectedText(g,String(degrees),-width-17,y+3);projectedText(g,String(degrees),width+17,y+3);}
-  g.restore();g.font='600 12px ui-monospace,monospace';projectedText(g,'SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);projectedText(g,'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  g.font='600 12px ui-monospace,monospace';projectedText(g,'SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);projectedText(g,'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+ }
+ g.restore();
+}
+
+// Paint the pitch ladder after placing all other ink. A rolling scale
+// must yield to a name or a sight without steering its caption around.
+function drawPitchLadder(w,h,g,occupied){
+ if(w<720||flight.view!=='cockpit'||lookingBack())return;
+ const bank=flight.roll-(flight.controlBank||0)*.5,c=Math.cos(bank),s=Math.sin(bank);
+ const cx=w/2,cy=h*.46,pitch=flight.pitch*180/Math.PI;
+ g.save();g.translate(cx,cy);g.rotate(bank);
+ g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;
+ g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
+ for(let degrees=-90;degrees<=90;degrees+=10){
+  const y=(pitch-degrees)*h/95;
+  if(Math.abs(y)>h*.2)continue;
+  const width=degrees===0?90:65,gap=38,reach=width+30;
+  const mid=(gap+reach)/2,half=(reach-gap)/2;
+  const dx=Math.abs(c)*half+Math.abs(s)*8,dy=Math.abs(s)*half+Math.abs(c)*8;
+  g.setLineDash(degrees<0?[5,4]:[]);
+  for(const side of [-1,1]){
+   // Test each half separately in glass coordinates, including the
+   // number beyond the stroke. Only the obstructed half fades out.
+   const x0=cx+side*mid*c-y*s,y0=cy+side*mid*s+y*c;
+   let room=10;
+   for(const box of occupied){
+    room=Math.min(room,Math.max(Math.abs(x0-box.x)-dx-box.half,Math.abs(y0-box.y)-dy-(box.clearance||14)));
+    if(room<=0)break;
+   }
+   if(room<=0)continue;
+   g.globalAlpha=.7*(1-Math.abs(y)/(h*.3))*smoothStep(room/10);
+   g.beginPath();g.moveTo(side*gap,y);g.lineTo(side*width,y);g.stroke();
+   projectedText(g,String(degrees),side*(width+17),y+3);
+  }
  }
  g.restore();
 }
