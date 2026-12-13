@@ -741,7 +741,7 @@ function tangentFlightPoint(center,radius,from,forward,padding,globe){
  return V.add(center,V.mul(normal,stand));
 }
 function autopilotObstacle(auto,f,goal=auto.pos){
- const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;
+ const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
@@ -777,7 +777,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   // Even a narrow obstruction needs full steering lead at cruise speed.
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
-  first=entry;f.orbitalDetour=globe;
+  first=entry;f.orbitalDetour=globe;f.miningDetour=false;
+  return true;
  }
  const primary=frontierPrimary();if(primary)skirt(primary.lethalCenter||primary.pos,primary.atmosphere,null,null,true);
  if(chartedFurnace())skirt(furnaceSun.lethalCenter,furnaceSun.lethalRadius+80,null,null,true);
@@ -835,17 +836,17 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.plasmaCube||e.ironCube){
    skirt(e.pos,e.r,(from,axis,limit)=>orientedMeshContact(asteroidMesh(e),e.pos,e.riftAxes,e.scale,from,axis,limit),
     sweep=>sweep.mesh(asteroidMesh(e),e.pos,e.riftAxes,e.scale));
-  }else if(e.texasDrifter){
-   // Short-lived scrap can cross the course before we reach it. Aim around
+  }else if(e.texasDrifter||e.miningDrifter){
+   // Short-lived scrap or ice can cross the course before we reach it. Aim around
    // its position at closest approach, allowing for the fitted hull rather
    // than the much wider braking margin of a fixed asteroid.
    const closing=V.sub(V.mul(forward,plannedSpeed),e.vel);
    const t=V.dot(V.sub(e.pos,f.pos),closing)/Math.max(1,V.dot(closing,closing));
-   if(t>0&&t*plannedSpeed<=horizon)
-    skirt(V.add(e.pos,V.mul(e.vel,t)),e.r,null,null,false,clearanceRadius()+2);
+   if(t>0&&t*plannedSpeed<=horizon&&skirt(V.add(e.pos,V.mul(e.vel,t)),e.r,null,null,false,clearanceRadius()+2))
+    f.miningDetour=!!e.miningDrifter;
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
-   skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
+   if(skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000)))f.miningDetour=!!e.miningCell;
   }
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(e.planetRing)skirt(b.ringCenter,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),sweep=>planetRingSurface(e,b,sweep.mesh));
@@ -871,8 +872,18 @@ function searchWreck(e){if(e.cargoDepot){coldStoreReport(e);return}if(e.havenSec
 
 // Maneuvers use the same cruise state as manual flight: charging suppresses
 // weapons and a disruptor prevents the autopilot from immediately accelerating.
-function autopilotDriveSpeed(requested,allowCruise){
+const miningChargeReserve=.65;
+function holdingCruiseCharge(f){
+ return f.auto&&f.miningDetour&&f.charge>0&&f.charge<=miningChargeReserve;
+}
+function autopilotDriveSpeed(requested,allowCruise,coast=false){
  const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);
+ // Keep a charged drive below engagement while banking through the field.
+ // Require another stretch of clear course before accelerating again.
+ if(coast&&!allowCruise&&!(p.cruiseDisabled>0)&&!flight.trafficHold&&(flight.cruise||flight.charge>0)){
+  flight.cruise=false;flight.charge=Math.max(flight.charge,miningChargeReserve);
+  return Math.min(requested,normal);
+ }
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
  if(!flight.cruise&&flight.charge<=0)flight.charge=engineCruiseChargeTime;
  return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);

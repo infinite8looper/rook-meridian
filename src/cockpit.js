@@ -131,7 +131,7 @@ function cockpitConsole(g,hull,fit,wing){
   else projectorStatus='WIRE SCAN';
  }
  deckText(g,projectorStatus,172,14,9,online&&!boot?'#80ffdb':'#ffa674','left',64);
- let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':holdingCruiseCharge(f)?'HOLD':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
  const sx=fit.handed?303:54,mx=fit.handed?52:305;

@@ -1458,7 +1458,8 @@ function updateFlight(dt){
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   const chargingTogether=liftSlot&&(auto.cruiseCharge>0||auto.cruise);
-  desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')));
+  const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
+  desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
   if(awaitingBerth){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
