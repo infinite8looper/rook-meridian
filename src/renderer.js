@@ -65,8 +65,42 @@ function relativeVertexBuffer(vertices,stride,eye){
 // art/orbital-ice.webp (.613, .692, .754), and ambient is the shader's blue
 // sky term (.08, .105, .15) at display gamma, scaled to the Canvas floor of .38.
 const canvasIce=Object.freeze({albedo:Object.freeze([1.078,1.174,1.250]),ambient:Object.freeze([.329,.373,.438])});
-// Scratch storage for the Canvas painter, shared by every mesh and grown to the
-// largest one drawn. xy holds up to five clipped corners for each triangle.
+// A turn changes the screen position of a distant structure much faster than
+// it changes the view of its surfaces. For a vertex v in the unit bounding
+// sphere, the pixel offset from the projected centre is (x.v,y.v)/(1+z.v).
+function canvasFootprint(matrix,offset,sx,sy,radius){
+ const k=radius/offset[2],z=V.mul(matrix[2],k);
+ const row=(i,f)=>matrix[i].map((a,j)=>f*(k*a-z[j]*offset[i]/offset[2]));
+ return {x:row(0,sx),y:row(1,-sy),z};
+}
+function canvasReprojection(old,next){
+ const {x,y,z}=old,xx=V.dot(x,x),xy=V.dot(x,y),yy=V.dot(y,y),det=xx*yy-xy*xy;
+ if(!(det>1e-8))return null;
+ // Fit each new row to the old pair. Reject a change of viewpoint that
+ // would expose depth or require too much magnification of the old pixels.
+ function fit(row){
+  const u=V.dot(row,x),v=V.dot(row,y);
+  return [(u*yy-v*xy)/det,(v*xx-u*xy)/det];
+ }
+ const [a,c]=fit(next.x),[b,d]=fit(next.y);
+ if(a*d-b*c<=0||Math.hypot(a-1,b,c,d-1)>.24)return null;
+ const residual=(row,u,v)=>Math.hypot(...row.map((n,i)=>n-u*x[i]-v*y[i]));
+ const error=Math.hypot(residual(next.x,a,c),residual(next.y,b,d));
+ // Bound both the numerator residual and the change in perspective
+ // division over the entire sphere, including the near edge.
+ const near=1-V.len(next.z),prior=1-V.len(z);
+ if(near<=0||prior<=0)return null;
+ const size=Math.hypot(...next.x,...next.y);
+ const drift=(error+size*V.len(V.sub(next.z,z))/near)/prior;
+ return drift<.36?[a,b,c,d]:null;
+}
+function paintCanvasPicture(ctx,[image,x,y,,transform]){
+ if(!transform){ctx.drawImage(image,x,y);return}
+ ctx.save();
+ ctx.transform(...transform);
+ ctx.drawImage(image,x,y);
+ ctx.restore();
+}
 // Smooth vertex normals describe reflected light. Visibility at a grazing angle
 // depends on the triangle plane, otherwise alternating faces vanish on a limb.
 const canvasFacingCache=new WeakMap();
@@ -92,6 +126,8 @@ function canvasFacingNormals(mesh){
  }
  canvasFacingCache.set(mesh,faces);return faces;
 }
+// Scratch storage for the Canvas painter, shared by every mesh and grown to the
+// largest one drawn. xy holds up to five clipped corners for each triangle.
 const canvasFaces={xy:new Float64Array(0),first:new Int32Array(0),size:new Uint8Array(0),depth:new Float64Array(0),bits:null,ink:new Int32Array(0),
  textureAt:new Int32Array(0),lightInk:new Int32Array(0),shade:new Float64Array(0),part:new Uint16Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
  low:new Uint8Array(new Uint32Array([1]).buffer)[0]===1?0:1};
@@ -1813,20 +1849,29 @@ class SpaceRenderer{
    if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
    const factor=obj.radius*focal/depth;
    const shape=matrix.flat().map(v=>v*factor);
-   shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
+   shape.push(extent*offset[0]/depth,extent*offset[1]/depth);
+   const direction=V.unit(eye);
    const beam=lighting?[...lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]),...lighting.ambient,lighting.weight??1]:basis.map(axis=>V.dot(axis,lamp));
    const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'')+'/'+!!lighting;
    const cached=views.get(obj);
+   const footprint=canvasFootprint(matrix,offset,sx,sy,obj.radius);
+   // Even a tiny target must reveal the correct face as it turns.
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
-    beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
-    if(body)body.pictures.push([cached.image,px+cached.dx,py+cached.dy,depth]);else ctx.drawImage(cached.image,px+cached.dx,py+cached.dy);
-    return false;
+    direction.every((v,i)=>Math.abs(v-cached.direction[i])<.07)&&
+    beam.length===cached.beam.length&&beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)){
+    const same=shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21);
+    const turn=!same&&ctx.transform&&canvasReprojection(cached.footprint,footprint);
+    if(same||turn){
+     const entry=turn?[cached.image,cached.dx,cached.dy,depth,[...turn,px,py]]:[cached.image,px+cached.dx,py+cached.dy,depth];
+     if(body)body.pictures.push(entry);else paintCanvasPicture(ctx,entry);
+     return false;
+    }
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
    // A single rotating rock can repaint its own tile. Joined parts may
    // still have a pending draw, so they always get a fresh surface.
    tile=!body&&o.mode===3&&cached?.tile?.width===side?cached.tile:orbitalTile(side,side);
-   picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
+   picture={dx:left-px,dy:top-py,visibility,shape,beam,tint,footprint,direction};
   }
   // A mesh that shares its body with others is painted with them: the first
   // pass only settles the cached pictures, the second adds its triangles.
@@ -1971,8 +2016,10 @@ class SpaceRenderer{
   if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   const order=sortCanvasFaces(total,positive);
-  let patch=tile&&o.mode===3&&!material&&total>=32&&typeof ImageData!=='undefined';
-  if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0){patch=false;break}
+  // The same four-sample raster works for distant metalwork with opaque
+  // face colours. Preserve projected textures and translucent paths.
+  let patch=tile&&total>=32&&typeof ImageData!=='undefined';
+  if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0||textureAt[i]>=0){patch=false;break}
   if(patch){
    (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
    if(!body)picture.tile=tile;
@@ -2002,7 +2049,7 @@ class SpaceRenderer{
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
    if(to===from){
     const picture=pictures[from];
-    if(picture.card)this.drawCanvasCard(picture);else paint.drawImage(picture[0],picture[1],picture[2]);
+    if(picture.card)this.drawCanvasCard(picture);else paintCanvasPicture(paint,picture);
     continue;
    }
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
