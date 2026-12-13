@@ -1,0 +1,162 @@
+// A freighter, two legitimate trades and the Broken Oath introduction.
+// Set AMBER_PILOT to a previous checkpoint to continue with the same ledger.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+
+export const name='amber-route';
+export default async function amberRoute(play){
+ const {pilot}=JSON.parse(await readFile(process.env.AMBER_PILOT,'utf8'));
+ assert.ok(pilot.slot==='classic'&&pilot.chapter===13&&pilot.pardonGranted&&!pilot.mission);
+ const read=play.evaluate;
+ const click=async action=>{
+  const selector='[data-action="'+action+'"]';
+  await play.waitFor('!!document.querySelector('+JSON.stringify(selector)+')',5000);
+  await play.clickSelector(selector);await play.wait(450);
+ };
+ const checkpoint=async label=>{
+  const file=await play.shot(label);
+  const pilot=JSON.parse(await read("localStorage.getItem(slotKey('classic'))"));
+  await writeFile(file.replace(/\.png$/,'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
+  play.note(JSON.stringify([label,pilot.credits,pilot.system,pilot.port,pilot.rep['Liberty Rogues']]));
+ };
+ const ready=()=>play.waitFor("mode==='flight'&&!transit&&!warp&&!flight.sequence",45000);
+ const go=async(name,gate=false)=>{
+  if(await read("mode==='station'"))await click('launch');
+  await ready();
+  const system=await read('p.system');
+  const id=await read('world.find(e=>'+(gate?"e.kind==='gate'&&e.destination":"e.name")+'==='+JSON.stringify(name)+')?.id');
+  assert.ok(id,'No contact for '+name);
+  await play.tap('KeyM');await play.waitFor("page==='map'");
+  await click('navlevel:local');
+  const directory=async open=>{
+   if(await read("document.querySelector('#chartDirectory').open")!==open){
+    await play.clickSelector('#chartDirectory summary');await play.wait(300);
+   }
+  };
+  await directory(true);await click('navcontact:'+id);await directory(false);
+  const label=system+'-to-'+name;
+  await play.shot(label+'-chart');
+  await click('lanedock:'+id);
+  await play.waitFor("mode==='flight'");
+  for(let t=0;t<155;t++){
+   const s=await read('[mode,p.system,p.port,Math.round(p.hull),flight.autoMode,target()?.name,target()?Math.round(dist(flight.pos,target().pos)):null]');
+   if(!(t%2))play.note(JSON.stringify(s));
+   if(gate&&s[1]!==system){assert.equal(s[1],name);await ready();await checkpoint(label+'-crossed');return}
+   if(s[0]==='station'){assert.equal(s[2],name);await play.wait(1400);await checkpoint(label+'-berth');return}
+   assert.ok(['flight','approach'].includes(s[0]),'Flight interrupted '+s);
+   if(t===4)await play.shot(label+'-en-route');
+   await play.wait(5000);
+  }
+  assert.fail('No arrival at '+name);
+ };
+ const trade=async(good,selling,price,label,count=219)=>{
+  const i=await read("U.goods.findIndex(g=>g.name==="+JSON.stringify(good)+")");
+  const start=await read('p.credits');
+  await click('dock:market');await click(selling?'stock:hold':'stock:dealer');
+  await click('pickware:'+i);await click('lot:max');
+  assert.equal(await read('counter.qty'),count);
+  await play.shot(label+'-price');await click('transact');
+  assert.equal(await read('p.credits'),start+(selling?1:-1)*count*price);
+  assert.equal(await read('load()'),selling?0:count);
+  await checkpoint(label);
+ };
+ await play.loadSave(pilot);
+ // Each passage checkpoint keeps its actual freight. The cargo distinguishes
+ // the two directions at Meridian and Cinder Reach after a Continue.
+ if(process.env.AMBER_ONWARD==='1'){
+  const lesson=process.env.AMBER_LESSON;
+  if(lesson)assert.ok(['night','open'].includes(lesson));
+  assert.ok(await read("ship().name==='Kestrel Expedition'&&ship().mooring==='medium'"));
+  assert.equal(await read("factionStanding('Liberty Rogues')"),60);
+  const at=place=>read('p.port==='+JSON.stringify(place));
+  const carrying=good=>read('(p.cargo['+JSON.stringify(good)+']||0)>0');
+  const via=async(path,port)=>{
+   const i=path.indexOf(await read('p.system'));
+   assert.ok(i!==-1,'Off the route to '+port);
+   for(const next of path.slice(i+1))await go(next,true);
+   if(!await at(port))await go(port);
+  };
+  if(lesson&&await at('Freeport 4')&&!pilot.swimSchool){
+   await click('dock:bar');await play.shot('ora');await click('swim:address');
+   await checkpoint('water-run');
+   await click('log');await play.shot('school-log');await click('back');
+  }
+  if(await at('Freeport 4')&&!await carrying('Water'))await trade('Water',false,18,'slate-water');
+  if(await carrying('Water')){
+   await via(['Magellan','New York','Texas','Hudson'],'Dawson Base');
+   await trade('Water',true,120,'indigo');
+  }
+  if(lesson&&await at('Dawson Base')&&!await read('p.swimSchool?.class')){
+   await click('dock:bar');await play.shot('instructor');
+   await click('swim:'+lesson);await checkpoint('booked');
+  }
+  if(await at('Dawson Base')&&!await carrying('Diamonds'))await trade('Diamonds',false,704,'diamonds',68);
+  if(await carrying('Diamonds')){
+   await via(['Hudson','Texas','New York'],'Manhattan');
+   await trade('Diamonds',true,990,'hearth',68);
+  }
+  if(await at('Manhattan')&&!await carrying('Consumer Goods'))await trade('Consumer Goods',false,66,'goods');
+  if(await carrying('Consumer Goods')){
+   await via(['New York','Colorado','Galileo'],'Padua Base');
+   await trade('Consumer Goods',true,198,'sable');
+  }
+  if(lesson){
+   await click('dock:bar');await play.shot('relay');
+   while(await read("swimDesk()==='line'")){
+    const i=await read('p.swimSchool.stroke');
+    const tugs=parseInt(await read('document.querySelector(".swim-relay b").textContent'));
+    if(!i){await click('swim:0/0');await play.shot('retry')}
+    await click('swim:'+i+'/'+(tugs-2));
+    assert.equal(await read('p.swimSchool.stroke'),i+1);
+    if(i===2){
+     await checkpoint('midway');await click('pause');await click('home');await click('campaigns');await click('slot:classic');await click('dock:bar');
+     assert.equal(await read('p.swimSchool.stroke'),3);
+    }
+   }
+   assert.equal(await read('swimDesk()'),'finish');await checkpoint('first-length');
+  }
+  await click('pause');await click('home');await click('campaigns');await click('slot:classic');
+  assert.ok(await at('Padua Base'));
+  assert.equal(await read('p.credits'),lesson==='night'?96245:96365);
+  assert.equal(await read("factionStanding('Liberty Rogues')"),60);
+  await checkpoint('lens-reach');play.assertNoErrors();return;
+ }
+ if(pilot.port==='Manhattan'){
+  if(await read("ship().name==='Lintel'")){
+   assert.equal(await read('p.credits'),72707);
+   await click('dock:ships');await click('pickware:42');await play.shot('kestrel');
+   await click('transact');await play.shot('trade-in');await click('exchangecomplete');
+   assert.equal(await read('p.credits'),72707);
+   await checkpoint('freighter');
+  }
+  assert.ok(await read("holdSize()===219&&ship().mooring==='medium'"));
+  if(!await read('load()'))await trade('Water',false,15,'water');
+ }
+ if(await read("p.system==='New York'")){
+  if(await read('p.cargo.Water')&&!await read("p.port==='Fort Bush'"))await go('Fort Bush');
+  if(await read("p.port==='Fort Bush'")){
+   if(await read('p.cargo.Water'))await trade('Water',true,21,'juniper');
+   if(!await read('load()'))await trade('Mining Machinery',false,300,'machines');
+  }
+  assert.equal(await read('p.credits'),8321);
+  await go('Magellan',true);
+ }
+ assert.equal(await read('p.system'),'Magellan');
+ if(!await read('p.port'))await go('Freeport 4');
+ assert.equal(await read('p.port'),'Freeport 4');
+ if(await read("p.cargo['Mining Machinery']"))await trade('Mining Machinery',true,650,'slate');
+ if(await read("factionStanding('Liberty Rogues')")<60){
+  assert.equal(await read('p.credits'),150671);
+  await click('dock:bar');
+  const broker='reconcile:Liberty%20Rogues';
+  const summary='details:has([data-action="'+broker+'"]) summary';
+  await play.clickSelector(summary);await play.wait(300);
+  await read(`document.querySelector('[data-action="${broker}"]').scrollIntoView({block:'center'})`);
+  await play.wait(250);await play.shot('broker');
+  await click(broker);await checkpoint('introduction');
+ }
+ await click('pause');await click('home');await click('campaigns');await click('slot:classic');
+ assert.equal(await read('p.credits'),25671);
+ assert.equal(await read("factionStanding('Liberty Rogues')"),60);
+ await checkpoint('friendly');play.assertNoErrors();
+}

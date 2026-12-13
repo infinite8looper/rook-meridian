@@ -20,6 +20,14 @@ function pilotAddresses(){
   if(!room||room.publicBroker){
    for(const faction of brokerOffers(name))lead(faction,location);
   }
+  const school=p.swimSchool;
+  if(school&&name===swimPorts.slate[1]&&system===swimPorts.slate[0]){
+   people.push({location,person:{name:'Ora Pell',role:'Freight foreman'},note:school.told?
+    (school.class==='night'?'Booked her second lesson.':'First name on the list for the next class.'):'Spent her first shore leave on a towel with her boots on.'});
+  }
+  if(school?.class&&name===swimPorts.indigo[1]&&system===swimPorts.indigo[0]){
+   people.push({location,person:{name:'Tavi Sess',role:'Swimming instructor'},note:school.class==='night'?'Keeps a key to the gallery shutters.':'His oldest pupil was eighty.'});
+  }
   if(!room)continue;
   for(const [id,memory] of Object.entries(p.residentHistory?.[name]||{})){
    const person=room.byId.get(id);
