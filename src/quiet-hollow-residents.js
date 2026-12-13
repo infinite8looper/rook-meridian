@@ -92,6 +92,11 @@ function quietResidentJobZones(){
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ if(issuer.base==='Padua Base'&&issuer.id==='pad'&&!entry.blackout){
+  // Preserve the lead on older pilots before a fresh assignment replaces the title.
+  if(blackoutStage()||(outcome==='success'&&job.terminalType==='recover'&&job.steps?.[0]?.criticalId===57))
+   entry.blackout='report';
+ }
  entry.missionResult=outcome;entry.pendingResult=outcome;entry.missionTitle=job.title;
 }
 function quietCanTalk(person){return person===residentRoom()?.people[0]||factionStanding(person.faction)>=0}
@@ -205,7 +210,7 @@ function quietTalk(resident){
  let reply=introduced?(person.returning||residentReplies.returning):person.intro,quote;
  if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
  else if(memory.pendingResult&&person.misn){
-  reply=residentReplies.mission[memory.pendingResult]||reply;
+  reply=person.missionReplies?.[memory.pendingResult]||residentReplies.mission[memory.pendingResult]||reply;
   if(memory.pendingResult!=='active')delete memory.pendingResult;
  }else if(resident.offer?.kind==='rumor'){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;

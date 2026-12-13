@@ -156,6 +156,7 @@ const { values: opt } = parseArgs({ options: {
   'crew-patrol': { type:'string' },
   payroll: { type:'string' },
   'low-water': { type:'boolean',default:false },
+  'sable-recovery': { type:'boolean',default:false },
   'quay-log': { type:'boolean',default:false },
   'quay-post': { type:'boolean',default:false },
   'quay-breakfast': { type:'string' },
@@ -220,7 +221,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['after-watch','choir-city','outer-wall','home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+const routes=['sable-recovery','after-watch','choir-city','outer-wall','home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -1027,6 +1028,10 @@ async function main() {
        (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='boardPrisoner'||pilot.mission.def.steps[0].variant!==2||
           pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
       throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
+    if(opt['sable-recovery']&&(!pilot.pardonGranted||pilot.port||pilot.system!=='Galileo'||
+       pilot.mission?.def?.barPatron?.base!=='Padua Base'||pilot.mission.def.barPatron.id!=='pad'||
+       pilot.mission.def.terminalType!=='recover'||pilot.mission.def.steps?.[0]?.criticalId!==57))
+      throw Error('Use the signed Lens Reach recovery pilot from sable-contract.mjs');
     if(opt['low-water']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||
       (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='freightRecovery'||pilot.mission.def.steps[0].variant!==2||
         pilot.mission.def.issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station')))
@@ -1155,6 +1160,7 @@ async function main() {
   if(opt['crew-return']&&!saveJson)throw Error('Use --from with --crew-return');
   if(opt['crew-patrol']&&!saveJson)throw Error('Use --from with --crew-patrol');
   if(opt.payroll&&!saveJson)throw Error('Use --from with --payroll');
+  if(opt['sable-recovery']&&!saveJson)throw Error('Use --from with --sable-recovery');
   if(opt['low-water']&&!saveJson)throw Error('Use --from with --low-water');
   if(opt['quay-log']&&!saveJson)throw Error('Use --from with --quay-log');
   if(opt['quay-post']&&!saveJson)throw Error('Use --from with --quay-post');
@@ -2166,6 +2172,20 @@ async function main() {
         if(ctx.state.paid&&(opt.payroll==='company'||ctx.state.readBrass)){
           stopReason='Payroll sealed · '+opt.payroll+' · '+s.p.credits+' cr';break;
         }
+      }
+    }
+    if(opt['sable-recovery']&&s.p){
+      const cargo=s.p.freight;
+      if(s.m&&cargo){
+        ctx.state.startContracts??=s.p.contracts;
+        const key=cargo.phase==='intercept'&&cargo.identified?'identified':cargo.phase;
+        if(!checkpointed.has(key)&&await checkpoint(key)){checkpointed.add(key);await shot(key,s)}
+      }else if(ctx.state.startContracts!=null&&!s.m){
+        const start=JSON.parse(saveJson);
+        if(s.p.contracts!==ctx.state.startContracts+1||s.p.credits!==start.credits+start.mission.def.reward)
+          throw Error('The recovery job did not pay the agreed price');
+        await checkpoint('paid');await shot('paid',s);
+        stopReason='Sable Anchor recovery paid · '+s.p.credits+' cr';break;
       }
     }
     if(opt['low-water']&&s.p){

@@ -90,6 +90,12 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ if(process.env.AMBER_RETURN==='padra'){
+  const {visitPadra}=await import('./sable-contract.mjs');
+  assert.equal(pilot.residentHistory?.['Padua Base']?.pad?.missionResult,'success');
+  if(pilot.port!=='Padua Base')await go('Padua Base');
+  return visitPadra(play);
+ }
  if(process.env.AMBER_KNOCK){
   const {throughFloor}=await import('./through-the-floor.mjs');
   return throughFloor({play,click,read,checkpoint,go});

@@ -219,9 +219,7 @@ function terminalOffer(plan,usedZones,search){
   steps=arrestSteps(0,origin,issuer,system,key);kind='Prisoner recovery';title='Bring in '+steps[0].pilot;
   brief='Intercept '+steps[0].pilot+' of '+targetFaction+'. Recover the occupied escape pod and deliver the pilot alive to '+DisplayNames.text(issuer)+'.';
  }else if(type==='recover'){
-  const stage={...recoveryStep(3,1,key),system};steps=[stage];def.recoverySeed=key;
-  kind='Cargo recovery';title='Recover '+criticalFreight[stage.criticalId][0];
-  brief='Trace the carrier through its last freight log. Deliver the marked '+criticalFreight[stage.criticalId][0]+' to your bonded locker by tractor. Dispatch pays on recovery.';
+  return terminalRecoveryOffer(def,roll);
  }else{
   const stage=disposalStep(3,origin,issuer,system,key);steps=[stage];
   kind='Contraband destruction';title='Destroy '+criticalFreight[stage.criticalId][0];
@@ -229,6 +227,15 @@ function terminalOffer(plan,usedZones,search){
  }
  def.successCallAt=terminalSuccessDelay(type,roll);
  return Object.assign(def,{title,brief,kind,steps});
+}
+
+function terminalRecoveryOffer(def,roll,manifest){
+ const stage={...recoveryStep(3,1,def.key),system:def.system};
+ if(manifest!=null)stage.criticalId=manifest;
+ const cargo=criticalFreight[stage.criticalId][0];
+ return {...def,terminalType:'recover',recoverySeed:def.key,steps:[stage],kind:'Cargo recovery',
+  title:'Recover '+cargo,successCallAt:terminalSuccessDelay('recover',roll),
+  brief:'Trace the carrier through its last freight log. Deliver the marked '+cargo+' to your bonded locker by tractor. Dispatch pays on recovery.'};
 }
 
 function terminalJobs(){

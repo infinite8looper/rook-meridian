@@ -67,3 +67,79 @@ for(const [where,counter,count] of [['sable','edda',2],['cedar','uli',3]]){
   assert.ok(r("quietOccupants().every(q=>room.seatNames[q.seat])"));
  });
 }
+
+function museumPilot(storage=new Map(),resume=false){
+ const r=setup(storage,resume);
+ r(`function findSeat(id,wantJob=false){
+  for(let turns=0;turns<120;turns++){
+   const seat=quietOccupants().find(row=>row.id===id);
+   if(seat&&(!wantJob||seat.offer?.job?.terminalFighter&&seat.offer.job.steps[0].criticalId!==57)){
+    meet(id);return seat;
+   }
+   stationPage('concourse');stationPage('bar');
+  }
+  throw Error('Missing '+id);
+ }
+ const choose=k=>act('blackout:'+k),desk=()=>quietOccupants().find(row=>row.id==='pad');
+ const pad=()=>p.residentHistory['Padua Base'].pad;
+ const order={barPatron:{base:'Padua Base',id:'pad'},terminalType:'recover',steps:[{criticalId:57}],title:'Recover '+criticalFreight[57][0]};
+ const outcome=result=>residentMissionOutcome(order,result);`);
+ return r;
+}
+
+test('Padra can offer a specific manifest on the reserved site without rerolling the ordinary assignment',()=>{
+ const storage=new Map(),r=museumPilot(storage);
+ r(`const seat=findSeat('pad',true),original=JSON.stringify(seat.offer.job),board=JSON.stringify(terminalJobs());
+  choose('museum');const special=JSON.stringify(seat.offer.job);choose('museum');`);
+ assert.ok(r(`seat.offer.job.terminalType==='recover'&&seat.offer.job.steps[0].criticalId===57&&
+  seat.offer.job.reward===seat.originalOrder.reward&&seat.offer.job.terminalZone.id===seat.originalOrder.terminalZone.id&&
+  board===JSON.stringify(terminalJobs())&&special===JSON.stringify(seat.offer.job)`));
+ r("choose('ordinary')");
+ assert.ok(r("JSON.stringify(seat.offer.job)===original"));
+ r("choose('museum');save()");
+ const continued=setup(storage,true);
+ assert.ok(continued("text().includes('Recover Artifact custody reports')&&text().includes('See the other assignment')"));
+ continued("act('residentaccept:pad')");
+ assert.ok(continued("p.mission.def.steps[0].criticalId===57&&!blackoutStage()&&p.mission.def.barPatron.id==='pad'"));
+});
+
+for(const [choice,submit,mark,after] of [['seal','match','rubbing','new seal'],['name','file','statement','summons']]){
+ test('The third case keeps the '+mark+' across shifts, other work and Continue',()=>{
+  const storage=new Map(),r=museumPilot(storage);
+  r(`outcome('success');findSeat('pad');choose('name');choose('file')`);
+  assert.ok(r("blackoutStage()==='report'&&text().includes('good list')"));
+  r("choose('line');choose('seal');leave();findSeat('fen');choose('line')");
+  assert.equal(r("blackoutStage()"),'line');
+  assert.ok(!r("text().includes('Brass Spire')"));
+  r("p.yardSlip='copy';stationPage('bar')");
+  assert.ok(r("text().includes('Kade sent Hasumi a rubbing')"));
+  r("p.yardSlip='lend';stationPage('bar')");
+  assert.ok(r("text().includes('I sent the original')&&!text().includes('Kade sent Hasumi')"));
+  r("choose('"+choice+"');choose('"+(choice==='seal'?'name':'seal')+"');save()");
+  const next=museumPilot(storage,true);
+  assert.match(next('blackoutLog()'),new RegExp(mark));
+  next("leave();findSeat('pad')");
+  assert.match(next('text()'),choice==='seal'?/matching gaps/:/Signed by Fen Osei/);
+  next("choose('"+submit+"');choose('"+submit+"');leave();findSeat('fen')");
+  assert.match(next('text()'),new RegExp(after));
+  assert.ok(next("!blackoutLog()&&p.log.filter(l=>l.includes('The third case')).length===3&&!p.mission&&p.credits===230000"));
+  next("outcome('success')");
+  assert.equal(next('blackoutLog()'),'');
+ });
+}
+
+test('only paid custody reports unlock the lead, including prior saves with a title alone',()=>{
+ const r=museumPilot();
+ r("outcome('active');findSeat('pad');choose('museum')");
+ assert.ok(r("!blackoutLog()&&text().includes('berth clear')&&pad().pendingResult==='active'"));
+ r("outcome('abandoned');leave();meet('pad')");
+ assert.ok(r("!blackoutLog()&&text().includes('volunteer')&&!pad().pendingResult"));
+ r("outcome('failed');leave();meet('pad')");
+ assert.ok(r("!blackoutLog()&&text().includes('breathe')"));
+ r(`residentMissionOutcome({...order,steps:[{criticalId:55}],title:'Recover '+criticalFreight[55][0]},'success')`);
+ assert.equal(r("blackoutLog()"),'');
+ r("pad().missionTitle=order.title;leave();meet('pad')");
+ assert.ok(r("!pad().blackout&&text().includes('Look at the mark')"));
+ r("residentMissionOutcome({...order,title:'Patrol'},'active')");
+ assert.equal(r('pad().blackout'),'report');
+});
