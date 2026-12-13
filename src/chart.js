@@ -42,15 +42,44 @@ function chartCourseSegments(course){
  if(goal)legs.push({from:cursor,to:navigationPoint(goal)});
  return legs;
 }
+// Forecast the straight parts of the proposed course. The actual approach
+// can leave this line during docking or avoidance. Never advance exposure
+// timers or assume the current shield level will hold for the whole trip.
+function chartExposure(legs){
+ const bands=[];let peak=0,distance=0,heat=false;
+ for(const leg of legs){
+  const length=dist(leg.from,leg.to);
+  if(leg.lane||!length)continue;
+  const n=Math.min(192,Math.ceil(length/350));
+  let active=null;
+  for(let i=0;i<n;i++){
+   const point=V.mix(leg.from,leg.to,(i+.5)/n);
+   const reading=radiationReading(environmentAt(point));
+   if(!reading.band||reading.loss<=0){active=null;continue}
+   if(reading.loss>peak){peak=reading.loss;heat=reading.band===3}
+   if(!active){
+    active={from:V.mix(leg.from,leg.to,i/n)};
+    bands.push(active);
+   }
+   active.to=V.mix(leg.from,leg.to,(i+1)/n);
+   distance+=length/n;
+  }
+ }
+ return {bands,peak,distance,heat};
+}
 function chartBestPath(local){
  chart.preview=null;
  if(!canRouteToBerth(local)||transit||warp||flight.localCourse)return '';
  const plan=npcLanePlan({pos:flight.pos},{pos:navigationPoint(local)},true);
  chart.preview={destination:local.id,itinerary:plan.entries,exits:plan.exits};
  const legs=chartCourseSegments(chart.preview);
+ const risk=chart.preview.exposure=chartExposure(legs);
+ const warning=risk.peak?'<span style="color:#ffab91">'+(risk.heat?'Heat risk':'Radiation')+'</span>'+
+  '<b title="Estimated exposure off lane at current shields. Detours can change the reading.">'+
+  displayDistance(risk.distance)+' · ~'+radiationRate(risk.peak)+' hull/min peak</b>':'';
  const gap=legs.reduce((sum,l)=>sum+(l.lane?0:dist(l.from,l.to)),0);
  const count=plan.entries.length;
- return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>';
+ return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>'+warning;
 }
 function chartControl(local){
  if(!isChartPort(local)||local.gasGiant||local.uninhabited)return '<span>System authority</span><b>'+esc(Regions.profile(sys()).faction)+'</b>';
@@ -120,7 +149,7 @@ function drawChartLabel(g,label,occupied,w,h){
  g.font=font;
  const width=g.measureText(text).width;
  const right=x+9,left=x-9-width;
- for(const [tx,ty] of [[right,y-7],[left,y-7],[right,y+16],[left,y+16]]){
+ for(const [tx,ty] of [[right,y-7],[left,y-7],[right,y+16],[left,y+16],[right,y-21],[left,y-21],[right,y+30],[left,y+30]]){
   const box=[tx-2,ty-11,tx+width+2,ty+3];
   if(box[0]<1||box[1]<1||box[2]>w-1||box[3]>h-1)continue;
   if(occupied.some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1]))continue;
@@ -179,6 +208,17 @@ function paintChart(){
   for(const leg of chartCourseSegments(course)){
    line(coord({pos:leg.from}),coord({pos:leg.to}),color,leg.lane?[]:[3,4],leg.lane?3:1.6);
   }
+  for(const band of course.exposure?.bands||[]){
+   const a=coord({pos:band.from}),b=coord({pos:band.to});
+   line(a,b,'#3b1721',[],6);
+   line(a,b,'#ff866b',[4,2],3.5);
+   // Reserve the narrow tape, not the whole enclosing rectangle.
+   const steps=Math.max(1,Math.min(256,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/7)));
+   for(let i=0;i<=steps;i++){
+    const x=a[0]+(b[0]-a[0])*i/steps,y=a[1]+(b[1]-a[1])*i/steps;
+    occupied.push([x-4,y-4,x+4,y+4]);
+   }
+  }
  }
  if(chart.mining){
   const miningLabels=[];
@@ -199,6 +239,8 @@ function paintChart(){
  if(local){
   drawChartScale(g,w,scaleBottom,metric);
   occupied.push([10,scaleBottom-31,128,scaleBottom-8]);
+  const [x,y]=coord({pos:flight.pos});
+  occupied.push([x-7,y-8,x+7,y+8]);
  }
  if(chart.labels){
   for(const label of contactLabels)drawChartLabel(g,label,occupied,w,h);

@@ -188,3 +188,22 @@ test('the chart previews the chosen bore and shares it with the active helm',()=
   doAction('lanedock:'+finish.id);`);
  assert.ok(run('drawn.find(leg=>leg.lane).to===returnRing.pos&&chartCourseSegments(flight.localCourse).find(leg=>leg.lane).to===returnRing.pos'));
 });
+
+test('the preview marks the irradiated approach to Sable Anchor without advancing the ship or the alarm',()=>{
+ const {run}=game();
+ run(`arrive('Galileo');p.rep['Liberty Rogues']=60;
+ const berth=world.find(e=>e.name==='Padua Base');
+ const start=world.find(e=>e.kind==='gate'&&e.destination==='Colorado');
+ flight.pos=start.pos.slice();p.shield=maxShield();
+ const live=()=>JSON.stringify([p.hull,p.shield,flight.pos,flight.radiationBand,flight.auto,p.log]);
+ const before=live(),label=chartBestPath(berth),risk=chart.preview.exposure;
+ const previewed=live();`);
+ assert.match(run('label'),/Radiation.*20 hull\/min peak/);
+ assert.ok(run("before===previewed&&risk.bands.length===1&&risk.distance>12000&&risk.distance<14500"));
+ assert.ok(run('risk.bands.every(b=>radiationReading(environmentAt(V.mix(b.from,b.to,.5))).band===1)'));
+ run('p.shield=0');
+ assert.match(run('chartBestPath(berth)'),/36 hull\/min peak/);
+ assert.ok(run("chartExposure([{from:start.pos,to:berth.pos,lane:true}]).bands.length===0"));
+ run('p.rep["Liberty Rogues"]=-75');
+ assert.ok(run("!chartBestPath(berth)&&!chart.preview"));
+});
