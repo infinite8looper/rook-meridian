@@ -87,5 +87,17 @@ export default async function review(play){
  await play.clickSelector('#toggle');await play.waitFor('frame()>75');await play.clickSelector('#toggle');await play.waitFor('clip.paused');
  assert.ok(await read('!tracing&&!pair.hidden&&traces.hidden'));
  await play.waitFor("!detail.querySelector('table').hidden&&document.querySelector('#region').textContent.includes('Frame '+(frame()+1)+' ·')");
+ await play.clickSelector('#listen');
+ for(const cue of [2.2,3.29,4.08,6.45,7.56]){
+  await play.clickSelector('#listeners [data-at="'+cue.toFixed(2)+'"]');
+  await play.waitFor('!clip.seeking&&frame()==='+Math.floor(24*cue));
+  assert.ok(await read("!listeners.hidden&&listeners.querySelector('canvas').getContext('2d').getImageData(130,90,1,1).data[3]===255"));
+ }
+ const link=await read("document.querySelector('#mark').href");
+ assert.ok(link.endsWith('&listeners=1#match'));
+ await go(link);
+ await play.waitFor("clip.readyState>=2&&!clip.seeking&&frame()===181");
+ assert.ok(await read("!listeners.hidden&&document.documentElement.scrollWidth<=innerWidth"));
+ await play.shot('listeners');
  await go(home);play.assertNoErrors();
 }

@@ -91,3 +91,26 @@ test('Senet’s rolled sleeves keep skin separate from the rain-darkened twill o
    return Math.min(...arm)<-.295&&Math.max(...arm)>hem&&hem>-.25;
  })`));
 });
+
+test('the room listens to Senet on three different cues, with planted feet and no extra speakers',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ mountViewer=()=>{counter.view=null};spawnLocal();showExpeditionRoom();
+ for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
+ let clockSample=0,poses;
+ AudioDeck.recordedTime=()=>clockSample;
+ renderer.mesh=(key,build,pos,scale,axes,material)=>{
+  if(key.startsWith('arrival head '))poses[key.slice(13)]={pos,front:axes[2],jaw:material.jaw};
+  if(key.includes('boot'))poses.feet.push(pos);
+ };
+ const sample=t=>{clockSample=t;poses={feet:[]};renderTobinHome(0);return poses};
+ const resting=sample(.4),again=sample(8.12);
+ const turn=(name,t)=>dist(sample(t)[name].front,resting[name].front);`);
+ assert.ok(run('resting.feet.length>=8&&JSON.stringify(resting.feet)===JSON.stringify(sample(4.8).feet)'));
+ for(const [name,when,other] of [['rook',7.22,4.95],['kade',3.22,5.1],['tobin',4.9,3.1]]){
+  const [turn,quiet,release,jaw]=run(`[turn('${name}',${when}),turn('${name}',${other}),turn('${name}',8.12),sample(${when})['${name}'].jaw]`);
+  assert.ok(turn>.09&&turn>quiet+.05&&release<.001,name+' '+[turn,quiet,release]);
+  assert.equal(jaw,0);
+ }
+});

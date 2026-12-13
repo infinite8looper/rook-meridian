@@ -449,6 +449,7 @@ const READS = Object.freeze({
      if(dig?.heartwaterFlight){
        const r=dig.heartwaterFlight;
        o.p.heartwater={phase:dig.phase,age:dig.age,marked:r.marked,revealed:r.revealed,weapons:r.weapons,confirmed:p.mission.yardWatchConfirmed,
+         shortRoll:r.shortRoll,firstFlash:r.firstFlash,watchAction:dig.phase==='watch'?watchNext(dig)[0]:null,
          requestPending:r.calls.includes('breach'),pull:world.some(e=>e.yardTow&&!e.dead&&e.tractor?.haul!=null),
          first:r.first,second:r.second,six:r.six,heard:r.heard,workers:p.mission.yardPatients?.map(w=>w.name+' '+w.state)};
      }
@@ -1849,7 +1850,7 @@ async function main() {
         await checkpoint(rescue);await shot(rescue,s);
       }
       const key=!r||s.mode!=='flight'?null:r.phase==='release'?'heron-release':r.phase==='board'?'heron-bridge':
-        r.second?'platforms-clear':r.first?'bridge-pods':r.confirmed?'watch-confirmed':r.weapons?'watch-open':
+        r.second?'platforms-clear':r.first?'bridge-pods':r.confirmed?'watch-confirmed':r.shortRoll?'watch-short-roll':r.firstFlash!=null?'watch-first-flash':r.weapons?'watch-open':
         r.revealed?'yard-sightline':r.marked?'transport-fix':null;
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);say(key,r.workers||[],r.heard?.at(-1));

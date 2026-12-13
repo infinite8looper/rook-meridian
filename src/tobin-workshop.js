@@ -341,6 +341,36 @@ function buildTobinShop({mesh,box,tube,quad,cap,panel},receiving=false){
      }
    }
  }
+ // The instrument fronts occupy only the part of the cabinet seen
+ // from the doorway. Give it a complete carcass down to the floor and
+ // a service chase behind the exposed brass on the walk to the counter.
+ if(receiving){
+   timber([-3.363,.55,-.806],[.432,1.018,.300]);
+   timber([-3.396,1.39,-.871],[.511,.71,.116]);
+   for(const x of [-3.552,-3.174]){
+     for(const z of [-.927,-.66]){
+       metal([x,.043,z],[.06,.086,.065]);
+       metal([x,.538,z],[.029,.99,.027]);
+     }
+   }
+   for(const x of [-3.64,-3.166]){
+     rod([x,1.04,-.824],[x,1.824,-.824],.015,brass);
+     for(const y of [1.12,1.47,1.70])metal([x,y,-.831],[.044,.025,.062]);
+   }
+   for(let j=0;j<6;j++){
+     const y=.151+j*.157;
+     for(const x of [-3.461,-3.265]){
+       timber([x,y,-.644],[.185,.146,.028]);
+       metal([x,y+.018,-.626],[.106,.045,.008]);
+       for(const side of [-1,1])rod([x+.044*side,y,-.625],[x+.044*side,y,-.612],.005,brass);
+       rod([x-.044,y,-.612],[x+.044,y,-.612],.006,brass);
+     }
+   }
+   timber([-3.396,1.763,-.868],[.524,.042,.151]);
+   // Raised weather sill, tread plate and drainage slots.
+   metal([-4.115,-.044,-.033],[.374,.078,1.16]);
+   for(let j=0;j<16;j++)metal([-4.14,-.006,-.54+j*.068],[.216,.006,.038]);
+ }
  // The yard door has its own opening, jambs, latch, hinges and glazed top.
  timber([-3.94,2.24,-.061],[.19,.087,1.10]);
  const hingeZ=receiving?.573:.395;
@@ -835,6 +865,46 @@ function senetSignature(t){
  const q=V.mix(points[k],points[k+1],v-k);
  return V.add(rackDocketAt,[q[0],.00565,.033+q[1]]);
 }
+// The three listeners share the recording clock, including when a save
+// restores part of the line. A glance leads a smaller shift in posture.
+// Foot positions, grip targets and Senet's own performance stay unchanged.
+function listenAtServiceDoor(human,time,coat){
+ const beat=(start,attack,release,end)=>arrivalEase(time,start,attack)*(1-arrivalEase(time,release,end));
+ function glance(at,start,back,amount){
+   human.lookFrom=human.look;human.look=at;human.eyeLead=true;
+   human.eyeTravel=amount*beat(start,start+.26,back,back+.30);
+   human.lookTravel=amount*beat(start+.09,start+.56,back+.08,back+.60);
+ }
+ switch(human.role){
+  case 'kade':{
+   // The last worker got out. Check the folded coat, then watch Senet again.
+   glance(coat,2.63,3.34,.69);
+   const release=beat(2.74,3.42,3.74,4.56);
+   human.seatLean+=.075*release;
+   human.headTilt=-.07*release;
+   human.chestTurn=.09*release;
+   break;
+  }
+  case 'tobin':{
+   // Look down at the work waiting for him on "nobody left the apron".
+   glance([-.67,tobinCounterHeight,.06],3.86,5.26,.72);
+   const brace=beat(4.07,4.87,5.58,6.52);
+   human.seatLean-=.059*brace;
+   human.chestTurn=.083*brace;
+   human.headTilt=.062*brace;
+   break;
+  }
+  case 'rook':{
+   // Lean in as Senet turns. Acknowledge the detour before introducing her.
+   const lean=beat(1.63,2.57,4.88,5.89);
+   human.seatLean-=.085*lean;
+   human.chestTurn=-.14*lean;
+   human.headTilt=.074*beat(1.86,2.83,3.17,4.38);
+   glance([-.83,tobinCounterHeight,.10],6.73,7.24,.69);
+   break;
+  }
+ }
+}
 function renderTobinHome(dt){
  const m=p.mission,v=m.shopVisit,key=tobinHomeLines[m.quillLine||0],line=m.quillLine||0;
  const [actor,words]=quillTalk[key],clock=v.clock||0,r=renderer,up=V.basis(),paper=key==='shopRack';
@@ -952,7 +1022,8 @@ function renderTobinHome(dt){
  // breast fastening and the rear yoke. Her feet turn toward the cart on reach.
  const doorwayYaw=-1.39;
  const group=[
-   {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,look:actor==='Elias Rook'?point(tobin,1.49):turn},
+   {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,
+    elbowAt:side=>mountToWorld([side*.227,1.07,-.083],rook,V.basis(-.86),1),look:actor==='Elias Rook'?point(tobin,1.49):turn},
    {role:'tobin',pos:tobin,yaw:.55,phase:.24,seatLean:-.23,restHands:true,look:line===16?robe:actor==='Tobin'?point(kade,1.48):turn,
     grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
    {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
@@ -968,6 +1039,7 @@ function renderTobinHome(dt){
  ];
  for(const human of group){
   human.jaw=fellows[actor]===human.pos?jaw:0;
+   if(key==='shopClear')listenAtServiceDoor(human,speechTime,robe);
   if(human.role==='senet'&&performance)human.performance=performance;
   const aim=arrivalActor(human,clock);
   if(human.role==='senet'&&key==='shopClear')v.doorLook={aim,shoulderCheck,tilt:headTilt};
@@ -1119,7 +1191,10 @@ function buildTobinReceivingQuay({mesh,tri,quad}){
  function cleanPixel(x,y){
   // Only the hidden extension beyond the frame is folded back. The atlas
   // itself supplies the uninterrupted facades underneath the actress.
-  return [x>970?970-(x-970)%58:Math.max(0,x),clamp(y,0,590)];
+  // Outside the survey, continue the vertical ribs and wet paving
+  // from unoccupied courses. A clamped row stretches on a wide lens.
+  const course=y<0?2+Math.abs((40-y)%80-40):y>588?588-Math.abs((y-548)%80-40):y;
+  return [x>970?970-(x-970)%58:Math.max(0,x),course];
  }
  function tiledSurface(x0,y0,x1,y1,dx,dy,depth,sample){
   for(let top=y0;top<y1;top+=dy)for(let left=x0;left<x1;left+=dx){

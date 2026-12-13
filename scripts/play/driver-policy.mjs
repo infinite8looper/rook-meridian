@@ -398,7 +398,7 @@ export async function flightPolicy(ctx, s) {
     if(r.phase==='release')return input.hold([],f.keys);
     const watch=s.contacts.find(c=>c.id===f.objective&&c.kind==='beacon');
     if(watch&&watch.d<640&&f.focus===watch.id){
-      if(every(st,'signalWatch',1500))await input.tap('KeyO','contact the night watch');
+      if(r.watchAction!==null&&every(st,'signalWatch',1500))await input.tap('KeyO',r.watchAction||'contact the night watch');
       return;
     }
     if(r.confirmed)return input.hold([],f.keys);

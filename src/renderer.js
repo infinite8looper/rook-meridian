@@ -609,6 +609,31 @@ class SpaceRenderer{
        // Wet canvas scatters the amber light along ridges of the
        // sleeve. Keep the falloff in world space as the arm bends.
        bool twill=em< -10.5;
+       if(em< -9.5&&!twill&&fittedSpeech>.5){
+        // Warm backlight on the damp locks and a colder reflection of
+        // the doorway. Break up the highlights with the strand texture.
+        float edge=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
+        float brass=max(0.,dot(nn,normalize(delta)));
+        float sky=max(0.,dot(nn,normalize(vec3(.48,.81,-.32))));
+        float rain=.13+.87*smoothstep(.055,.155,garment.r);
+        result*=vec3(.92,.80,.73);
+        result+=vec3(.46,.17,.036)*rain*pow(brass,3.);
+        float scatter=edge*sqrt(edge);
+        result+=vec3(.65,.28,.064)*scatter*brass*rain;
+        result+=rain*edge*(vec3(.93,.43,.13)*brass+vec3(.16,.23,.34)*sky);
+        result+=rain*vec3(.18,.22,.28)*pow(max(0.,dot(nn,normalize(view+vec3(.48,.81,-.32)))),72.);
+       }
+       if(cornea){
+        result+=garment*.34*lidShade;
+       }else if(em> -8.1&&em< -7.9&&fittedSpeech>.5){
+        // The skin receives warm reflected light from the timber jamb.
+        // Keep the cast shadow under the jaw and the pores in the atlas.
+        vec3 fine=garment-texture2D(tex,atlas,1.75).rgb;
+        float warmth=smoothstep(.06,.38,garment.r);
+        float wrap=max(0.,dot(nn,normalize(delta)+view*.35));
+        result+=fine*.34+warmth*garment*vec3(.19,.069,.016)*(.39+.82*wrap);
+        result+=vec3(.33,.22,.147)*warmth*pow(halfCos,82.);
+       }
        if(twill){
         float wrap=max(0.,dot(nn,normalize(delta)+.28*view));
         // Recover short threads from the next coarser weave samples.

@@ -15,6 +15,8 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #traces figcaption{margin:.6rem 0}
 #detail{margin:1rem auto;max-width:42rem;font-size:.94rem}
 #detail summary{color:#eed19d;cursor:pointer}
+#listeners{max-width:670px;margin:1rem auto}
+#listeners nav{margin:.4rem auto}
 #detail table{width:100%;font-variant-numeric:tabular-nums;text-align:right}
 #detail th:first-child{text-align:left}
 #traces .live{color:#6fdeff}#traces .art{color:#ffb364}
@@ -41,7 +43,17 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 <nav><button data-step="-1">−1</button><button data-step="1">+1</button>
 <button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button>
 <button id="edges" aria-pressed="false" aria-controls="traces">Trace outlines</button>
+<button id="listen" aria-pressed="false" aria-controls="listeners">Show listeners</button>
 <output></output> <a id="mark" href="#match">Frame link</a></nav>
+<section id="listeners" hidden>
+<canvas width="670" height="270" aria-label="Rook, Kade and Tobin in the same frame"></canvas>
+<nav aria-label="Dialogue cues">
+<button data-at="2.20">Tram</button><button data-at="3.29">Nobody</button>
+<button data-at="4.08">Apron</button><button data-at="6.45">Long way</button>
+<button data-at="7.56">Case</button>
+</nav>
+<p>From left to right, watch Rook, Kade and Tobin. Step through the pauses and check who reacts, where they look and whether their hands stay on the counter.</p>
+</section>
 <div id="mix" hidden><label>Game <span id="share"></span> <input type="range" min="0" max="100" id="slide" aria-label="Percent of frame showing the game"></label>
 <button id="flip" aria-keyshortcuts="B">Show game</button><button id="restore">Restore</button></div>
 <div id="pair"><figure>Game film<canvas></canvas></figure><figure>Original painting<canvas></canvas></figure></div>
@@ -83,6 +95,15 @@ const areas={
 };
 const params=new URLSearchParams(location.search);
 let tracing=params.get('trace')==='1';
+const listeners=document.querySelector('#listeners'),listen=document.querySelector('#listen');
+listeners.hidden=params.get('listeners')!=='1';
+listen.setAttribute('aria-pressed',!listeners.hidden);
+listen.onclick=()=>{
+ listeners.hidden=!listeners.hidden;
+ listen.setAttribute('aria-pressed',!listeners.hidden);
+ draw();
+};
+for(const b of listeners.querySelectorAll('button'))b.onclick=()=>seek(Math.floor(Number(b.dataset.at)*24));
 let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
 const pair=document.querySelector('#pair'),wipe=document.querySelector('#wipe');
 const mix=document.querySelector('#mix'),slide=document.querySelector('#slide');
@@ -92,7 +113,7 @@ const initial=Number(params.get('split'));
 let split=params.has('split')&&Number.isInteger(initial)&&initial>=0&&initial<=100;
 if(split)slide.value=initial;
 function link(){
- document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+'#match';
+ document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+(listeners.hidden?'':'&listeners=1')+'#match';
 }
 function divider(){
  const percent=Number(slide.value);
@@ -219,6 +240,8 @@ function draw(){
  link();
  document.querySelector('#guide').textContent=n<=24?'The camera is still moving into place. Compare alignment from frame 25.':hint;
  if(clip.seeking||clip.readyState<2||!painting.naturalWidth)return;
+ // The second camera occupies the lower half of the paired film.
+ if(!listeners.hidden)listeners.querySelector('canvas').getContext('2d').drawImage(clip,42,942+292,670,270,0,0,670,270);
  for(const [i,source] of [clip,painting].entries()){
   const c=panels[i];
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}

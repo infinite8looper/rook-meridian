@@ -6,7 +6,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Measure light, contrast and adjacent pixel variation on the same film and painting crops. Repeat in desktop and portrait Chrome. See [the sleeve study](SENET-DOOR-STUDY.md).
 - [x] Earn rank 14 via Neri’s request and patrol work. Fly to [Slate Landing](http://127.0.0.1:8942/review/#slate), read Kade’s answer, compare Onda’s scaffold and roll branches, defer the scaffold offer and return to sign.
-- [ ] Carry both promises into the Serpent flight and shipyard. Confirm each changes what the pilot hears and does at the night watch.
+- [x] Fly both promises from Slate Landing to [Quiet Landing](http://127.0.0.1:8942/review/#night-yard). Check both signals, the missing apprentice, the rescue and each signed receipt through Sumi’s visit.
+- [x] Add synchronized [listener review](http://127.0.0.1:8942/review/dec13-door40/?frame=53&area=face&listeners=1#match) with frame links and dialogue cues. Recheck the window and cabinet from both cameras.
+- [ ] Compare listening performances with Jeremy. Check eye focus, elbows, hands, head turns and timing against the recorded delivery. Keep the single scene pending approval.
 - [x] Refit Senet’s front and rear straps, bend the near arm and roll the wet sleeve. Capture the spoken turn and room angle. [Review both fits](http://127.0.0.1:8942/review/#fitting).
 - [ ] See SENET-DOOR-STUDY.md for the remaining actor and clothing gaps. Check the crouch and how the cuff and upper arm move through the reach to the cart. Keep other cast scenes unchanged until Jeremy signs off.
 - [x] Fly both orders of [The third lamp](http://127.0.0.1:8942/review/#lamp), check the five switches, both choices, the single fee and both inspectable castings.

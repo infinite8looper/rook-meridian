@@ -388,6 +388,7 @@ function yardObjective(){
   if(phase==='start')return expeditionMark('Night watch listening post',yardScoutFix);
   if(phase==='cover')return expeditionMark('Edge of the shipyard cloud',yardCloudLip);
   if(phase==='watch'){
+   if(s.heartwaterFlight)return watchContact(s);
    const roll=p.yardPromise==='roll';
    return world.find(e=>e.yardWatch&&!e.dead)||add('beacon',roll?'Night watch time clock':'Scaffold warning lamps',V.add(yardBerth(),roll?[-104,50,107]:[32,96,-91]),{mission:true,yardWatch:true,r:10,scale:3});
   }
@@ -423,11 +424,9 @@ function yardCheckpoint(phase){
 }
 function signalYardWatch(e){
  if(!e.yardWatch||expeditionLeg()!=='yardRaid'||expeditionState().phase!=='watch')return false;
- if(!yardNear(e,650)){notify('Night watch receiver · close to 650 m');return false}
+ if(dist(flight.pos,e.pos)>650){notify('Night watch receiver · close to 650 m');return false}
+ if(expeditionState().heartwaterFlight)return operateWatch(expeditionState(),e);
  sound('scan');e.dead=true;p.mission.yardWatchConfirmed=true;
- if(expeditionState().heartwaterFlight){
-  queueFlightOrders(expeditionState().heartwaterFlight,p.yardPromise==='roll'?'count':'signal');yardCheckpoint('assault');return true;
- }
  queueExpedition(p.yardPromise==='roll'?'count':'signal','guns');yardCheckpoint('assault');return true;
 }
 function yardRollCall(){
@@ -672,7 +671,8 @@ function drawYardGantry(e,r,rot,t){
  if(carLamp){
   r.glow(carLamp,'#ffae54',1.3);
   const s=p.mission.expeditionState;
-  if(p.yardPromise==='warn'&&s.phase==='assault'&&s.age<12&&s.age%6<4)for(const z of [-2.6,0,2.6])r.glow(mountToWorld([4.66,1.12,z],e.pos,rot,e.scale),'#ffdc97',5.7);
+  drawWatchHardware(r,e,rot,s);
+  if(!s.heartwaterFlight&&p.yardPromise==='warn'&&s.phase==='assault'&&s.age<12&&s.age%6<4)for(const z of [-2.6,0,2.6])r.glow(mountToWorld([4.66,1.12,z],e.pos,rot,e.scale),'#ffdc97',5.7);
  }
  for(let i=0;i<4;i++)r.glow(mountToWorld([-.4,.58,-2.7+i*1.8],e.pos,rot,e.scale),'#9ddcd4',1.6+.2*Math.sin(t+i));
 }

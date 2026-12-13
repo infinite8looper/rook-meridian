@@ -6605,10 +6605,10 @@
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.072:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.22:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.005+.002*Math.sin(phase+7*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.006+.004*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -6617,7 +6617,7 @@
     if(fieldworker){
       // The bun is pinned above the occiput. Curved locks overlap a small
       // continuous core, with thinner wisps unwinding toward the temples.
-      const center=[.018,.236,-.122],first=m.p.length;
+      const center=[.018,.199,-.161],first=m.p.length;
       deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
         [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
       mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.241)*.42]);
@@ -6634,15 +6634,15 @@
       // Loose coils catch the window light around the pinned hair. They
       // turn back into the same bun at both ends instead of floating off it.
       for(let i=0;i<112;i++){
-        const a=i*2.39996,lat=-.48+random()*1.64,phase=random()*TAU;
+        const a=i*2.39996,lat=-1.26+random()*2.54,phase=random()*TAU;
         const axis=unit([Math.cos(a)*Math.cos(lat),Math.sin(lat),Math.sin(a)*Math.cos(lat)]);
         const along=unit(cross(axis,[0,1,0])),across=cross(axis,along);
         const root=add(center,[.065*axis[0],.058*axis[1],.054*axis[2]]);
-        const height=.008+.030*random(),sweep=.020+.028*random();
+        const height=.012+.038*random(),sweep=.025+.032*random();
         const rows=Array.from({length:17},(_,j)=>{
           const t=j/16,arch=Math.sin(Math.PI*t),wave=phase+t*10.5;
           const q=add(root,add(scale(along,(t-.5)*sweep+.005*arch*Math.cos(wave)),add(scale(axis,arch*height),scale(across,.012*arch*Math.sin(wave)))));
-          const radius=.00033+.00065*arch;
+          const radius=.00029+.00053*arch;
           return {p:q,out:axis,w:radius,d:radius*.65};
         });
         deckHairLock(m,rows,3,[.650,.847+.093*random(),.30],4);
@@ -6655,6 +6655,52 @@
           return {p,out,w:.0015*(1-.88*t),d:.0007*(1-.82*t)};
         });
         deckHairLock(m,rows,3,[.646,.846+.09*random(),.29],4);
+      }
+      // Gathered coils spread out from the knot across the crown and
+      // behind the ears. Each coil and its finer neighbour share the
+      // same two roots. Measure the lift from the fitted scalp at every
+      // station so a turning head doesn't expose disconnected ringlets.
+      for(let i=0;i<153;i++){
+        const side=i%2?1:-1,a=side*(.04+random()*3.06);
+        const low=1.489+.124*((1+Math.cos(a))*.5)**2;
+        const root=low+(1.643-low)*random(),end=Math.min(1.666,root+.028+.035*random());
+        const phase=TAU*random(),twist=7+random()*6,reach=.14+random()*.32;
+        const lift=.011+random()*.014,loop=.004+random()*.006;
+        const radius=.00047+.0011*random();
+        for(let k=0;k<(i%3?1:2);k++){
+          const rows=Array.from({length:19},(_,j)=>{
+            const t=j/18,arch=Math.sin(Math.PI*t),theta=phase+twist*t+k*.35;
+            const az=a+side*(reach*t+arch*.11*Math.sin(theta));
+            const y=root+(end-root)*t+arch*loop*Math.cos(theta);
+            const out=unit([Math.sin(az),clamp((y-1.56)/.085,-.2,1.5),Math.cos(az)]);
+            const height=.0005+arch*(lift+.007*Math.sin(theta)+k*.004);
+            const w=(k?.00031:radius)*(.22+.78*arch);
+            return {p:add(scalp(az,y),scale(out,height)),out,w,d:w*.68,soft:.26};
+          });
+          deckHairLock(m,rows,3,[.65,.842+.089*random(),.30],k?4:5);
+        }
+      }
+      // Pin the lower hair into the knot. Its shorter wisps hang
+      // towards the nape rather than following a combed skull.
+      for(let i=0;i<68;i++){
+        const side=i%2?1:-1,phase=TAU*random(),a=side*(1.49+1.35*random());
+        const length=.082+random()*.079,width=.00055+random()*.0019;
+        const start=1.57+.052*random(),reach=.38+.48*random();
+        const rows=Array.from({length:31},(_,j)=>{
+          const t=j/30,arch=Math.sin(Math.PI*t),turn=phase+t*12;
+          const az=a+side*(reach*t+.14*arch*Math.cos(turn));
+          // Below the ear the measured scalp rings include the ear
+          // shell. Walk around the nape instead of tracing that edge.
+          const y=start-t*Math.min(length,start-1.456)+arch*.009*Math.sin(turn);
+          const out=unit([Math.sin(az),-.30,Math.cos(az)]);
+          const lift=.0006+arch*(.036+.015*Math.cos(turn*.54));
+          const w=width*(.27+.73*arch);
+          const base=scalp(az,y);
+          const nape=[.077*Math.sin(az),y-1.392,.098*Math.cos(az)-.016];
+          const blend=arch*smoothStep(clamp((1.575-y)/.065,0,1));
+          return {p:add(V.mix(base,nape,blend),scale(out,lift)),out,w,d:w*.84};
+        });
+        deckHairLock(m,rows,3,[.65,.843+.089*random(),.30],4);
       }
       m.e.fill(-10,hairStart);
     }
@@ -7498,6 +7544,7 @@
       tube(m,[x,1.14,-2.53],[x,1.76,-2.53],.023,.009,steel,7);
       box(m,[x,1.76,-2.53],[.035,.041,.035],'#ff7857',.9);
     }
+    fitWatchHardware(m,{box,tube});
     return m;
   }
   function yardHoist(){

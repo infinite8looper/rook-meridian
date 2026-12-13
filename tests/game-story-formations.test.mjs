@@ -1187,6 +1187,7 @@ test('the shipyard pressure clocks, six-guard withdrawal, boarding car and armed
   updateYardFlight(131);s=expeditionState();r=s.heartwaterFlight;
   const retried=r.weapons&&r.remaining===130&&!r.first&&!p.mission.yardWatchConfirmed&&expeditionHostiles().length===10;
   const clock=yardObjective();flight.pos=V.add(clock.pos,[0,0,140]);signalYardWatch(clock);
+  const radiator=yardObjective();flight.pos=V.add(radiator.pos,[0,0,140]);signalYardWatch(radiator);
   function fightGuards(){for(let i=0;i<6;i++)hurt(yardShip('escort'+i),5000)}
   if(${guardsFirst})fightGuards();
   hurt(yardShip('battery1'),5000);updateYardFlight(2);const interrupted=r.first&&r.remaining==null;

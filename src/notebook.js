@@ -291,7 +291,9 @@ function observationNote(e){
  }
  if(e.id==='onda-pass'){
   const marks=p.ondaMarks?' Five pencil strokes together on the back and a sixth off by itself. I keep wondering who made them wait.':'';
-  const reply=p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
+  const reply=p.yardWatchResult==='roll'?' Twelve keys, eleven faces. I’d have signed the sheet. Sumi made me check the radiator.':
+   p.yardWatchResult==='warn'?' Two long flashes. I never met Onda’s sister, but every apprentice on that scaffold knew her signal.':
+   p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
   return 'Onda clocked out at 06:12. Six pilots got through the night gate while Sumi kept the next watch talking.'+marks+reply;
  }
  if(e.id==='night-brass')return 'The clerk counted twelve before she let me turn the ring. Number 047 was Voss’s. You can still feel the four with a thumb. He handed it back fourteen years ago. Someone kept drawing his wages.';
