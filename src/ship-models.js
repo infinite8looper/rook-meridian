@@ -888,16 +888,168 @@
     }
     return m;
   }
-  function cargo(variant,faction,wreckBays=null,podColor='#355f87') {
+  // Broadback. From bow to stern the freight office loads rust, blue,
+  // sage and ivory cases on each sill (see art/contact-hauler.webp).
+  // Use the same bevels and rail clearances on the software renderer.
+  function broadbackCase(m,side,x,z,bay,compact){
+    const color=['#d3c6a4','#597866','#527397','#ad4635'][bay];
+    const mid=[x,.035,z],outer=x+side*.271;
+    const ring=(depth,w,h,c)=>[[-w+c,h],[w-c,h],[w,h-c],[w,c-h],[w-c,-h],[c-w,-h],[-w,c-h],[-w,h-c]]
+      .map(([u,v])=>[x+u,.035+v,z+depth]);
+    const loops=[ring(-.273,.25,.18,.021),ring(-.246,.271,.207,.031),
+                 ring(.246,.271,.207,.031),ring(.273,.25,.18,.021)];
+    for(const [i,row] of loops.entries()){
+      if(i===0||i===3)cap(m,row,'gun',0,mid);
+      if(!i)continue;
+      for(let k=0;k<8;k++){
+        const a=(k+1)%8;
+        const finish=i===2?(k===4?'gun':k%2?mix(color,'edge',.55):tint(color,.72)):'steel';
+        quad(m,loops[i-1][k],row[k],row[a],loops[i-1][a],finish,0,mid);
+      }
+    }
+    // Inset access leaves and four corner locks sit on the exposed flank.
+    const face=(y,d,lift=0)=>[outer+side*lift,y+.035,z+d];
+    for(const s of [-1,1]){
+      const a=s*.004,b=s*.211;
+      wearQuad(m,face(-.156,a,.003),face(-.156,b,.003),face(.156,b,.003),face(.156,a,.003),color,mid);
+      const end=z+s*.224;
+      box(m,[outer,.035,end],[.028,.35,.028],'gun');
+      if(compact)continue;
+      tube(m,face(-.168,s*.224,.016),face(.168,s*.224,.016),.008,.008,'edge',6);
+      for(const v of [-1,1]){
+        box(m,face(.134*v,s*.218,.016),[.031,.048,.062],'steel');
+        box(m,face(.134*v,s*.218,.033),[.007,.019,.033],'#dda858');
+        box(m,[x+v*.144,.252,end],[.091,.026,.053],'gun');
+      }
+      box(m,[x,.246,end],[.48,.014,.032],'edge');
+    }
+    // Lid is proud of the cast rim. No coplanar decals or projected lettering.
+    wearQuad(m,[x-.217,.245,z-.193],[x+.217,.245,z-.193],[x+.217,.245,z+.193],[x-.217,.245,z+.193],mix(color,'white',.14),mid);
+    if(compact)return;
+    for(const d of [-.112,0,.112])box(m,[x,.249,z+d],[.402,.011,.013],mix('steel',color,.65));
+    box(m,face(.085,.108,.008),[.012,.046,.124],'seam');
+    for(let n=0;n<=bay;n++)box(m,face(.085,.149-n*.027,.016),[.006,.026,.01],'white');
+    box(m,face(-.087,-.152,.01),[.016,.05,.068],'gun');
+    box(m,face(-.087,-.152,.02),[.006,.014,.026],'amber',.57);
+    // Scrapes run down from the locking shoe, in the local paint plane.
+    const random=rng(414+bay*53+side);
+    for(let i=0;i<18;i++){
+      const d=random()*.386-.193,y=random()*.28-.14;
+      const edge=random()*.035+.009;
+      tri(m,face(y,d,.005),face(y-.008,d,.005),face(y+.005,d-Math.sign(d)*edge,.005),mix(color,i%3?'#713f2a':'edge',.55),0,mid);
+    }
+  }
+  function broadbackSill(m,side,stripe,compact){
+    const x=side*.73,rail=side*.955;
+    box(m,[x,-.205,-.09],[.46,.069,2.47],'gun');
+    cylinderZ(m,rail,-.225,-1.47,1.08,.039,.039,'edge',compact?6:12);
+    for(let i=0;i<=4;i++){
+      const z=-1.27+i*.59;
+      box(m,[side*.59,-.197,z],[.81,.096,.07],'steel');
+      box(m,[rail,-.209,z],[.116,.116,.079],i===4?'orange':'gun');
+      if(compact)continue;
+      tube(m,[side*.38,-.055,z],[rail,-.212,z],.022,.023,'edge',8);
+      box(m,[side*1.016,-.204,z],[.012,.078,.032],stripe);
+    }
+    const light=[side*.98,-.2,-1.29];
+    box(m,light,[.074,.036,.058],side>0?'green':'red',.7);
+    (m.runningLights??=[]).push({pos:light,side});
+    // End the return pipe in the drive yoke and the forward service tank.
+    tube(m,[rail,-.225,-1.47],[side*.57,.075,-1.59],.04,.04,'gun',8);
+    cylinderZ(m,side*.82,-.17,1.05,1.35,.092,.075,'steel',10);
+    tube(m,[side*.82,-.17,1.24],[side*.23,.02,1.28],.068,.065,'gun',8);
+    tube(m,[rail,-.225,1.08],[side*.82,-.17,1.15],.039,.039,'edge',8);
+    if(compact)return;
+    for(let i=0;i<4;i++){
+      const z=-1.27+i*.59;
+      cylinderZ(m,rail,-.225,z+.09,z+.34,.054,.054,i%2?'#be905a':'steel',10);
+      for(const d of [.09,.34])cylinderZ(m,rail,-.225,z+d-.014,z+d+.014,.06,.06,'gun',10);
+      cylinderZ(m,side*.822,-.25,z+.02,z+.57,.019,.019,'#ae7442',8);
+    }
+  }
+  function broadbackCab(m,compact){
+    // The cargo frame rides high. Give both pilots a view forward and out
+    // past the first pair of cases. The sloping panes replace the roof here.
+    const inside=[0,.21,1.37],ochre='#dba542',ivory='#daceb5';
+    function pane(a,b,c,d){
+      const at=(u,v)=>between(between(a,b,u),between(d,c,u),v);
+      const outline=[a,b,c,d];
+      const ring=t=>[[t,t],[1-t,t],[1-t,1-t],[t,1-t]].map(([u,v])=>at(u,v));
+      const frame=ring(.068),seal=ring(.10);
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4;
+        quad(m,outline[i],outline[j],frame[j],frame[i],i===0?'edge':ochre,0,inside);
+        quad(m,frame[i],frame[j],seal[j],seal[i],'black',0,inside);
+      }
+      quad(m,...seal,'#244759',-1,inside);
+    }
+    for(const s of [-1,1]){
+      const a=[s*.19,.475,1.46],b=[s*.17,.26,1.87],c=[s*.32,.26,1.54];
+      const d=[s*.35,.26,1.07],e=[s*.221,.477,1.07],f=[s*.29,.421,1.37];
+      const edge=[0,.48,1.46],sill=[0,.265,1.88];
+      pane(edge,a,b,sill);pane(a,f,c,b);
+      wearQuad(m,e,f,c,d,ivory,inside);
+      tri(m,e,a,f,ochre,0,inside);
+      const toe=[s*.15,.124,1.975],nose=[0,.13,1.982];
+      const floor=[s*.315,.078,1.52],rear=[s*.35,.042,1.07];
+      wearQuad(m,sill,b,toe,nose,ochre,inside);
+      wearQuad(m,b,c,floor,toe,ochre,inside);
+      wearQuad(m,c,d,rear,floor,ivory,inside);
+      quad(m,[0,.497,1.07],e,a,edge,ivory,0,inside);
+      quad(m,[0,.323,.71],[s*.245,.24,.71],e,[0,.497,1.07],ivory,0,inside);
+      tri(m,[s*.245,.24,.71],d,e,ivory,0,inside);
+      quad(m,[0,.323,.71],[s*.245,.24,.71],[s*.29,.064,.71],[0,.064,.71],'steel',0,inside);
+      quad(m,[s*.245,.24,.71],[s*.29,.064,.71],rear,d,'steel',0,inside);
+      quad(m,rear,floor,toe,[0,.044,1.68],'gun',0,inside);
+      tri(m,toe,nose,[0,.044,1.68],'gun',0,inside);
+      if(compact)continue;
+      tube(m,a,b,.011,.013,ochre,8);
+      tube(m,b,c,.009,.013,'edge',8);
+      tube(m,[s*.105,.476,1.21],[s*.105,.52,1.22],.024,.016,'steel',8);
+      cylinderZ(m,s*.105,.524,1.13,1.28,.021,.017,'edge',8);
+      box(m,[s*.203,.143,1.835],[.071,.044,.058],'gun');
+      box(m,[s*.215,.143,1.867],[.035,.023,.009],'white',.84);
+      for(let i=0;i<6;i++){
+        const z=1.088+i*.027;
+        box(m,[s*(.351-i*.0018),.149,z],[.012,.102,.016],'gun');
+      }
+    }
+    tube(m,[0,.48,1.46],[0,.265,1.88],.012,.012,ochre,6);
+    box(m,[0,.495,1.102],[.15,.041,.105],'gun');
+    box(m,[0,.522,1.102],[.083,.021,.048],'amber',.48);
+  }
+  function broadbackSeats(m){
+    // Keep fittings off the glass and the removable case lids. Project
+    // onto the fixed shoulders, the spine and the two drive housings.
+    m.turretPads=[null,null,[-.45,-1.57],[-.45,-1.57],[.45,-1.57]];
+    for(const side of [-1,1]){
+      const x=side*.45;
+      box(m,[side*.365,.15,1.25],[.39,.145,.27],'gun');
+      box(m,[x,.229,1.25],[.237,.035,.232],'steel');
+      box(m,[x,.292,-1.57],[.25,.088,.25],'steel');
+      box(m,[x,-.16,-1.57],[.25,.107,.25],'gun');
+      gun(m,x,.1465,1.25);
+    }
+    box(m,[0,.221,.36],[.252,.06,.235],'steel');
+    gun(m,0,.151,.36);
+  }
+  function cargo(variant,faction,wreckBays=null,podColor='#355f87',compact=false) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f'],['#979fa2','#ae895b']];
+    const broadback=variant===0&&wreckBays===null;
     const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
     const extra=variant===10?1.18:0,end=-1.98-extra,front=1.98,rows=wreckBays!==null||variant===9?2:variant===10?3:variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
     body(m,0,[[end,.27,.19,0],[-1.76-extra,width*.86,.23,0],[.91,width*.83,.21,0],[1.40,width*.56,.25,.03],[front,.19,.13,.02]],'steel','gun','dark');
-    body(m,0,[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]],hull,'steel');
-    cockpit(m,0,.34,1.32,.49);
+    if(broadback){broadbackCab(m,compact);broadbackSeats(m)}
+    else{
+      body(m,0,[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]],hull,'steel');
+      cockpit(m,0,.34,1.32,.49);
+    }
     for(const s of [-1,1]) {
       const x=s*(width+.16), length=(2.36+extra)/rows;
-      for(let r=0;r<rows;r++)for(let l=0;l<layers;l++) {
+      if(broadback){
+        for(let i=0;i<4;i++)broadbackCase(m,s,x,-1.27+(i+.5)*.59,i,compact);
+        broadbackSill(m,s,stripe,compact);
+      }else for(let r=0;r<rows;r++)for(let l=0;l<layers;l++) {
         const z=-1.27-extra+r*length, y=.035+l*.30;
         if(wreckBays!==null){
           // The two side loaders each held two detachable blue containers.
@@ -942,7 +1094,7 @@
         const x=s*(width+.18);
         fin(m,[[x,.18,-.66],[x+s*.10,.55,-1.2],[x+s*.13,.51,-1.68],[x,.18,-1.56]],.07,hull,stripe);
       }
-      gun(m,s*.26,-.02,1.24,.65);
+      if(!broadback)gun(m,s*.26,-.02,1.24,.65);
       tube(m,[s*.20,.08,-1.42-extra],[s*(width+.24),.11,-1.60-extra],.07,.07,'gun',5);
     }
     if(wreckBays!==null){
@@ -1903,8 +2055,9 @@
     }
     return m;
   }
-  function ship(kind=0,factionColor) {
+  function ship(kind=0,factionColor,compact=false) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
+    if(i===7&&compact)return cached('s7-compact-'+(factionColor||''),()=>cargo(0,factionColor,null,undefined,true));
     if(family==='command')return cached('command-'+variant+'-'+(factionColor||''),()=>commandFighter(factionColor,variant));
     if(family==='armored')return cached('armored-'+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor));
     return cached('s'+i+'_'+(factionColor||''),()=>family==='transport'?utilityTransport(variant,factionColor):family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));

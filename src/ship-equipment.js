@@ -128,11 +128,12 @@ function turretSocket(model,slot,mesh=shipMesh(model)){
  const {lo,hi}=contactTree(mesh),side=slot%2?-1:1,down=[0,-side,0];
  const pair=Math.floor(slot/2),deck=[[0,.23],[-.40,.55],[.42,.63],[-.64,.31],[.64,.36]][pair%5];
  const width=hi[0]-lo[0],depth=hi[2]-lo[2],center=(lo[0]+hi[0])*.5;
+ const pad=mesh.turretPads?.[slot];
  let best=null;
  // Favor a broad, level panel near the desired longitudinal station. Some
  // silhouettes have a gap there (twin booms or cargo pods).
  for(const dz of [0,-.08,.08,-.17,.17])for(const dx of [0,-.11,.11,-.24,.24]){
-  const x=center+width*(deck[0]*.5+dx),z=lo[2]+depth*(deck[1]+dz);
+  const x=pad?pad[0]+width*dx:center+width*(deck[0]*.5+dx),z=pad?pad[1]+depth*dz:lo[2]+depth*(deck[1]+dz);
   const start=[x,side>0?hi[1]+1:lo[1]-1,z],hit=meshContact(mesh,start,down);
   if(!hit)continue;
   const surface=V.add(start,V.mul(down,hit.distance));

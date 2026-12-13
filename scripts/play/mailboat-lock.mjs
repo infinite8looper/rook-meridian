@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-export default async function mailboatLock(play){
+export default async function mailboatLock(play,{onApproach}={}){
  await play.loadSave(process.env.AMBER_PILOT);
  await play.waitFor("mode==='flight'&&!!hearthPacket()&&!!projectorSample");
  const [w,h]=await play.evaluate('[innerWidth,innerHeight]');
@@ -21,6 +21,8 @@ export default async function mailboatLock(play){
  await play.wait(300);
  const pilot=await play.evaluate("(()=>{save();return JSON.parse(localStorage.getItem(slotKey('classic')))})()");
  await writeFile(join(play.output,'abeam.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
+ // Begin the live take only after the observer has reached the starting mark.
+ if(onApproach)await onApproach();
  await play.stage(()=>{
   const rows=window.mailboatRows=[],e=target(),start=e.pos.slice(),t0=simTime;
   let prev;

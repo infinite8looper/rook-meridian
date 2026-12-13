@@ -99,3 +99,20 @@ test('later bounty legs retain both leaders in the notebook even when the same h
  assert.ok(run('p.notebook[first].name===one.name&&p.notebook[second].name===two.name'));
  assert.ok(run('String(p.notebook[first].hullFinish)!==String(p.notebook[second].hullFinish)'));
 });
+
+test('Broadback cargo, fixtures and drive positions agree in flight and the compact rendering',()=>{
+ const {run}=game();
+ run(`const compareDecks=[Models.ship(7),Models.ship(7,null,true)];
+  const [full,small]=compareDecks;
+  const installed=m=>m.hardpoints.every((seat,i)=>dist(fixedSocket(7,i,false,m).surface,seat)<.001)
+    &&m.turretPads.every((pad,i)=>!pad||Math.hypot(...pad.map((x,k)=>x-turretSocket(7,i,m).surface[2*k]))<.001);
+  const cases=m=>[-1,1].every(side=>[0,1,2,3].every(i=>{
+   const hit=meshContact(m,[2*side,.035,-1.27+(i+.5)*.59],[-side,0,0]);
+   return hit&&Math.abs(hit.distance-1)<.012;
+  }));`);
+ assert.ok(run('compareDecks.every(installed)&&compareDecks.every(cases)'));
+ assert.ok(run('small.p.length<full.p.length*.5&&small.wearPanelCount>=24&&full.wearPanelCount>=24'));
+ assert.ok(run('full.runningLights.length===2&&full.exhaust.length===2'));
+ assert.deepEqual(run('full.runningLights'),run('small.runningLights'));
+ assert.deepEqual(run('full.exhaust'),run('small.exhaust'));
+});

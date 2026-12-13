@@ -166,12 +166,18 @@ test('individual hardpoint triggers fire a standby gun without changing its bank
  assert.equal(run("shot&&second&&bolts.length===2&&weaponEnabled('0')&&!weaponEnabled('1')"),true);
 });
 
-test('a keel turret lowers its barrel past nearby cargo while traversing across it',()=>{
- const run=game();run(`const yaw=-5*Math.PI/6,slot=3,model=7,socket=turretSocket(model,slot);
+test('the Cleveland Bay clears nearby cargo while the Broadback has a clear view from its drive housing',()=>{
+ const run=game();run(`const checkKeel=model=>{
+ const yaw=-5*Math.PI/6,slot=3,socket=turretSocket(model,slot);
  const initial={yaw,pitch:0,axis:[Math.sin(yaw),0,Math.cos(yaw)]};
  const clips=state=>turretHullMask(model,slot,pilotHullScale,worldWeaponAxis(state.axis,socket.basis),.76);
- const raised=clearTurretBarrel(initial,model,slot,pilotHullScale);`);
- assert.ok(run('clips(initial)&&!clips(raised)&&raised.pitch<0&&raised.yaw===yaw'));
+ const raised=clearTurretBarrel(initial,model,slot,pilotHullScale);
+ if(clips(raised)||raised.yaw!==yaw)return 'blocked';
+ if(clips(initial))return raised.pitch<0?'lowered':'wrong direction';
+ return raised.pitch===0?'clear':'unexpected motion';
+ };`);
+ assert.equal(run('checkKeel(10)'),'lowered');
+ assert.equal(run('checkKeel(7)'),'clear');
 });
 
 test('NPC mixed hardpoints keep independent refire rates at 30, 60 and 144 Hz',()=>{

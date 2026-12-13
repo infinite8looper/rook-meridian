@@ -20,7 +20,9 @@ function hullSignalSockets(mesh){
  return signalSockets.get(mesh);
 }
 function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
- r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
+ const compact=index===7&&r.gl===null&&!importedMesh;
+ if(compact)k+='-compact';
+ r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
