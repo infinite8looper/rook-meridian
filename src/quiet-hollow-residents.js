@@ -93,6 +93,17 @@ function residentMissionOutcome(job,outcome){
  entry.missionResult=outcome;entry.pendingResult=outcome;entry.missionTitle=job.title;
 }
 function quietCanTalk(person){return person===residentRoom()?.people[0]||factionStanding(person.faction)>=0}
+function quietIntroduction(faction){
+ const gain=brokerStanding-factionStanding(faction);
+ return gain>0?{kind:'bribe',faction,price:reconciliationCost(faction),gain}:null;
+}
+function quietAvailableOffer(person,offer){
+ if(!offer||!quietCanTalk(person)||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return null;
+ if(offer.kind!=='bribe')return offer;
+ // Two people can offer the same introduction. A settlement at another
+ // table also changes the price for that faction's allies and rivals.
+ return person.bribes?.includes(offer.faction)?quietIntroduction(offer.faction):null;
+}
 function residentReportKnown(id){
  return marketReportKnown((residentRoom()?.reports||hearthBaseReports)[id]);
 }
@@ -102,7 +113,7 @@ function quietDraw(rows,weight,roll){
  return rows.find(row=>(ticket-=weight(row))<=0)||rows.at(-1);
 }
 function quietAssignOffer(person,roll,key){
- const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<60);
+ const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<brokerStanding);
  const stage=hearthRumorStage();
  const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]);
  const rumorWeight=([,level,first=0,last=42])=>first>0&&last<42?64:(level+1)*5;
@@ -119,10 +130,7 @@ function quietAssignOffer(person,roll,key){
   const job=residentMissionOffer(person,roll,key,quietResidentJobZones());
   return job?{kind,job}:null;
  }
- if(kind==='bribe'){
-  const faction=bribes[Math.floor(roll()*bribes.length)];
-  return {kind,faction,price:reconciliationCost(faction),gain:60-factionStanding(faction)};
- }
+ if(kind==='bribe')return quietIntroduction(bribes[Math.floor(roll()*bribes.length)]);
  if(kind==='knowledge'){const [id,price]=knowledge.length===1?knowledge[0]:knowledge[Math.floor(roll()*knowledge.length)];return {kind,price,id}}
  return {kind,id:quietDraw(rumors,rumorWeight,roll)[0]};
 }
@@ -205,17 +213,21 @@ function quietTalk(resident){
   }
  }else if(resident.offer?.kind==='knowledge'){
   quote=residentRoom().fixes?.[resident.offer.id]?.quote;
- }else if(resident.offer?.kind==='bribe'){
+ }
+ // A completed job can occupy the spoken reply while an introduction
+ // is still visible under it. Remember exactly what Rook could see.
+ const offer=quietAvailableOffer(person,resident.offer);
+ if(offer?.kind==='bribe'){
   const offers=memory.introductions??=[];
-  if(!offers.includes(resident.offer.faction))offers.push(resident.offer.faction);
-  quote=person.bribeLines?.[resident.offer.faction];
+  if(!offers.includes(offer.faction))offers.push(offer.faction);
+  quote=person.bribeLines?.[offer.faction];
  }
  visit.reply=reply;save();
  AudioDeck.playConversation(person.name,[visit.greeting,reply,quote]);
 }
 function quietAccept(resident){
- const person=residentRoom().byId.get(resident.id),offer=resident.offer,visit=residentVisit();
- if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return;
+ const person=residentRoom().byId.get(resident.id),offer=quietAvailableOffer(person,resident.offer),visit=residentVisit();
+ if(!offer)return;
  AudioDeck.stopConversation();delete visit.greeting;
  if(offer.kind==='mission'){
   const restriction=residentMissionRestriction(offer.job);
@@ -261,8 +273,9 @@ function quietSeatPlan(){
   return '<button type="button" class="quiet-seat" style="'+style+'" data-action="talkresident:'+person.id+'" title="'+esc(person.name+' · '+quietSeatName(seat))+'" aria-label="'+esc('Talk to '+person.name+' at '+quietSeatName(seat))+'">'+esc(person.name.split(' ').map(n=>n[0]).join(''))+'</button>';
  }).join('')+'</div>';
 }
-function quietOfferBody(person,offer){
- if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return '';
+function quietOfferBody(person,assigned){
+ const offer=quietAvailableOffer(person,assigned);
+ if(!offer)return '';
  let title,desc,label,disabled=false;
  if(offer.kind==='bribe'){
   title='Introduction · '+offer.faction;
