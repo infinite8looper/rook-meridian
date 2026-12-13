@@ -3,6 +3,13 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Cobalt Crossing · the night shift
+
+- [x] Lead from the breakfast bill to Voss at the outer pump. Let the player find the station using the note. Keep both optional jobs discoverable through eligible sponsors without deleting the rotating work.
+- [x] Quote the actual hold shortfall, offer explicit partial sales at the local price and account for recovered freight. Replay the full hold on a phone viewport. Keep sealed locker deliveries independent.
+- [ ] Review [the bill, hold, call and payroll](http://127.0.0.1:8942/review/#shift). Can a new player find the next job, anticipate the cost, tell why the signatures matter and choose whether to investigate without reading the walkthrough?
+- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door16/?frame=66&area=jacket#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
+
 ## Beckford to Greyhaven
 
 - [x] Follow the forwarding list to a paid mail delivery, a four-card address puzzle, a phone call or an optional reply, and a lasting notebook entry.

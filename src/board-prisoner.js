@@ -258,6 +258,7 @@ function signArrestReceipt(choice){
  if(!arrestDeskReady()||mode!=='station')return;
  const s=p.mission.arrest,st=arrestJob(),court=choice==='court';
  if(court&&!s.paySheet)return;
+ if(s.brass&&st.issuer===pumpPort&&st.origin==='Leeds')p.shiftSettled=true;
  const witness=s.brass&&pumpWitness(st.issuer,st.origin);
  if(s.paySheet){
   const note=court?'I filed the original with '+st.pilot+'’s testimony.'+(witness?' The clerk found twelve pay tokens on a ring in the drawer. One was Voss’s.':''):

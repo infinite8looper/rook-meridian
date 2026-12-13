@@ -241,6 +241,7 @@ function freightHandoff(action){
  if(action==='call'&&recoveryLogs[v]){s.heardReply=true;stationPage('dispatch');say(recoveryReplies[v],recoveryLogs[v][0],2);save();return}
  if(action!=='deliver')return;
  log(recoveryGoods[v].hull+' · '+recoveryItem(m.def.steps[0])+' · '+s.units+' sealed '+(s.units===1?'case':'cases')+' delivered · '+(s.surrendered?'carrier surrendered':'recovered from wreckage'));
+ if(v===2&&p.port===pumpPort&&p.system==='Leeds'&&p.chapter===5&&p.slot==='classic')p.shiftDelivered=true;
  const stay=v===2&&s.heardReply;
  if(stay)p.pumpReceipt={system:p.system,port:p.port,units:s.units,fee:m.def.reward};
  progressStage();
@@ -330,4 +331,47 @@ function updatePumpMonitor(dt){
   save();
  }
  stationPage('dispatch');
+}
+
+// Bonded consignments travel in a separate locker. Ordinary cases take one
+// space each, including the ones already aboard on a mid-contract return.
+function recoveryShortage(job){
+ const st=job?.steps?.[0];
+ if(st?.kind!=='freightRecovery'||st.criticalId!=null)return 0;
+ const collected=job===p.mission?.def?p.mission.recovery?.aboard.length||0:0;
+ return Math.max(0,st.units-collected-(holdSize()-load()));
+}
+function recoveryLots(job,index,view){
+ const need=recoveryShortage(job);
+ if(!need)return [];
+ const lots=[];
+ for(const [id,good] of U.goods.entries()){
+  const qty=Math.min(need,p.cargo[good.name]||0);
+  if(!qty)continue;
+  const total=qty*counterQuote(good).sell;
+  const key=[index,view,id,qty,total,hash([p.system,p.port,job.recoverySeed,need,p.cargo[good.name]].join('/'))].join(',');
+  lots.push({id,qty,key,label:'Sell '+qty+' × '+good.name+' · +'+num(total)+' cr'});
+ }
+ return lots;
+}
+function recoveryPrep(job,index,view='board'){
+ const need=recoveryShortage(job);
+ if(!need)return '';
+ const lots=recoveryLots(job,index,view);
+ return '<p class="small">Hold · '+(holdSize()-load())+' free. Make room for '+need+' more '+(need===1?'case':'cases')+
+  (lots.length?' at the local counter.':' before collecting the freight.')+'</p>'+
+  '<div class="actions">'+lots.map(l=>button(l.label,'clearhold:'+l.key,'smallBtn')).join('')+'</div>';
+}
+function sellRecoveryLot(key){
+ if(mode!=='station'||lastPortTab!=='dispatch'||!p.port)return;
+ const [slot,view]=key.split(','),index=Number(slot);
+ if(!Number.isSafeInteger(index)||!['active','board','brief'].includes(view))return;
+ if(p.mission?view!=='active'||index!==-1:view==='active')return;
+ const job=p.mission?p.mission.def:jobs()[index];
+ if(!job||(!p.mission&&contractRestriction(job,true)))return;
+ const lot=recoveryLots(job,index,view).find(l=>l.key===key);
+ if(!lot||!tradeCommodity(lot.id,lot.qty,true))return;
+ save();sound('select');
+ if(view==='brief')showCommissionBrief(index);
+ else refreshStation();
 }

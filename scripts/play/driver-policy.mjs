@@ -1690,6 +1690,12 @@ export async function dockedPolicy(ctx, s) {
     if(!s.m){
       const offer=s.buttons.find(b=>b.offer?.includes('outer pumping station'));
       if(!offer)throw Error('No Low Water posting');
+      if(offer.disabled){
+        const prefix='clearhold:'+offer.action.split(':')[1]+',board,';
+        const lot=s.buttons.find(b=>b.action?.startsWith(prefix)&&b.label?.includes('Food Rations'));
+        if(!lot)throw Error('Low Water unavailable or no spare rations to sell');
+        return press(lot.action);
+      }
       return press(offer.action);
     }
     if(!s.p.freight.reply)return press('recoveryhandoff:call');

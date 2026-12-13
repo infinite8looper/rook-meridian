@@ -4,7 +4,18 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
-### Play both versions from the same save
+### December 13 · fitting the shoulder in the rain
+
+The [new frame 66](http://127.0.0.1:8942/review/dec13-door16/?frame=66&area=jacket#match) and [previous frame 66](http://127.0.0.1:8942/review/dec13-door13/?frame=66&area=jacket#match) use the same line, lens and painting. The new [live proposal](http://127.0.0.1:8942/door-de23/review-starts.html?start=look) is game `de2359cb90a5e542`. The [development control](http://127.0.0.1:8942/voll-c2f7/review-starts.html?start=look) is retained for comparison. The game does not swap in this experimental cast. Leave all other scenes alone until Jeremy has signed off.
+
+1. Compare the same frame at the end of the glance. At a 1000 px wide diagnostic size, her eyes were about 16 pixels too high. The back of the jacket ended too close to the sleeve. Keep the doorposts, ship and work light fixed. Adjust standing height, coat ease and the stance at the start of the cart path. Check the handoff to the handle in motion.
+2. Check the silhouette again before adding detail. The first revision (4604c4d4338d54f9) lowered the elbow gathers, improved the outline and exposed a spike on the back strap. The shoulder pad was following individual wrinkle normals. Bridge adjacent normals, ease the centreline, bring both sides of the webbing around the ribs, then refit the frame, roller and keeper loops. Use separate responses to wet window light for metal and leather. Look again with the lamp behind the buckle, at the turn and after the line. The new sleeve seam climbs towards the shoulder. The collar uses folded fabric cut from the back panel.
+3. Examine **Yard** and **Full frame**. The reflected strip of paving ended in a hard horizontal cut under the stack. A small curved lidded drum now occupies the gap. Check its contact with the grate and the reflected light when the camera moves off axis. This covers the most visible join. Mirrored material remains outside the main sightline. The side camera still reveals unfinished geometry near the window.
+4. Keep **Eyes and mouth** and **Collar and harness** open at native size. The front keeper edges still stick out, the collar should open further, the sleeve needs finer wet flecks, and the painted hair and cheek have warmer reflected light. The extra definition in the new back strap does not resolve the stiff listener poses or the whole performance. Check each person for a physical response to what they hear. No still conversation against moving rain or water. The wide angle is diagnostic.
+
+The paired capture verified all 196 frames. Background error is measured for stability across the movie. It cannot establish agreement with the painting. Watch1568–71 exercised the live starts and synchronized frame inspection at 1440 × 900 and 390 × 844, including the region and frame links. For each future pass recapture the actual game and keep old comparisons labeled by build.
+
+### Earlier comparison · play both versions from the same save
 
 The [development game](http://127.0.0.1:8942/voll-c2f7/review-starts.html?start=look) and [experimental actors](http://127.0.0.1:8942/door-663f/review-starts.html?start=look) start on Kade’s line. Select the highlighted pilot and press Continue once. Choose The full visit for Tobin’s opening greeting, or At the service door for a direct start on Senet. The temporary pilot comes from the completed flight into Greyhaven with the blue copy. These local builds share the portrait framing. The experimental build contains earlier campaign code. Keep gameplay comparisons on the development build.
 

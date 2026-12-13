@@ -1177,7 +1177,11 @@ Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in
 
 #### Low Water
 
-From the filed letter, take **Lost consignment** at Cobalt Crossing. Leave three units of space in the hold. In Controls → Nav, plot a recovery course to each of the two fixes. Scan the abandoned freighter inside 520 m and Pilgrim Six inside 700 m. Hail the carrier within 900 m once the shield is down or its escort is gone. Tractor the cases, plot the return course and request docking on final approach.
+Answer the breakfast bill and read **Night shift** below it. Voss used to work at the outer pump and remembers how long six hours on the crank can be. **Show Cobalt Crossing on chart** selects the station and leaves the pilot in charge of plotting the trip. The lead is also in the pilot log and at Dispatch. There is no obligation to take the job. The next call still depends on earnings.
+
+At Cobalt Crossing, read **Lost consignment** from the note at Dispatch. Check the number of cases. An ordinary recovery needs one free place per case before departure. The desk can sell the missing quantity from a stack at the dealer’s current price. Each sale requires an explicit choice. The ordinary market is still available. The bonded locker is separate. On an older accepted job, reopen Dispatch to check remaining space after any partial pickup.
+
+In Controls → Nav, plot a recovery course to each of the two fixes. Scan the abandoned freighter inside 520 m and Pilgrim Six inside 700 m. Hail the carrier within 900 m once the shield is down or its escort is gone. Tractor the cases, plot the return course and request docking on final approach.
 
 Call Voss at Dispatch and sign the delivery. The fee is already yours when you decide whether to connect him to the pump room. Let the water come through, file the recording and open Pilot log → Rook’s notebook → Stations → Cobalt Crossing Station. Replay the shift beneath Rook’s note. Leaving the desk mid-call lets you start the listening sequence again. Signing without calling Voss gives the ordinary receipt.
 
@@ -1187,11 +1191,18 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --checkpoint-every-step --max-minutes 12 --out "$REVIEW/pump"
 ```
 
-Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who sent a crate of rations to the baker finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
+Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. On December 13 the pilot who sent rations had one free space. The driver sold two Food Rations for 100 credits, recovered three seals and collected 2,850 credits. The filed pilot had seven paid contracts, 75,424 credits and another 13,354 in net worth to gain before the next call. The driver sells only spare rations for this flight. A pilot with insufficient rations needs a different cargo decision.
+
+Replay just the decisions with a disposable pilot in a current build. Use the build's play driver and the checkout's scenario. Repeat with the breakfast, water-paid and shift-filed exports for the chart, the call and the next posting. Try a full hold by taking the breakfast option that leaves the bill with Tobin. This check refreshes the board twice and tests split sales when the pilot has Oxygen and Food Rations.
+
+```sh
+AMBER_PILOT="$REVIEW/post/checkpoints/post-filed.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/night-shift.mjs --width 390 --height 844 --output "$REVIEW/shortfall"
+```
 
 #### The missing pay sheet
 
-Load the pilot who filed the night shift recording. The next board offers **Bring them back**. In Equipment, use the two spare guns in the inventory. Fit a Yellowjacket, repair the hull, refill shields and stock the new magazine. The departure pilot in the measured run spent 4,845 credits across equipment, consumables and repairs. The flight used one disruptor round.
+Load the pilot who filed the night shift recording. Read **Bring them back** from the Night shift note. An eligible local sponsor can keep the missing lead on a refreshed board without taking away another offer. Signing without calling Voss, or closing his line before the crew starts the pump, gives up the personal introduction. The ordinary jobs still rotate. In Equipment, use the two spare guns in the inventory. Fit a Yellowjacket, repair the hull, refill shields and stock the new magazine. The departure pilot in the measured run spent 4,845 credits across equipment, consumables and repairs. The flight used one disruptor round.
 
 Plot the custody course from Nav. In Ironmere, read the tracker, hear Voss, then follow the last fix. The courier can still escape. Hailing within 700 m during a drive interruption secures the original sheet. Breaking up the ship leaves a live capsule to rescue but destroys the evidence. Bring the passenger home. On the return, watch for two more contacts near the receiving lock.
 

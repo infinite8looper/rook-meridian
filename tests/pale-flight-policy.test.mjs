@@ -1011,3 +1011,17 @@ test('the post pilot leaves the notebook closed during the handoff from Best Pat
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['flightcmd:notebook']);
 });
+
+test('Low Water only sells rations from the matching offer when the ship lacks room',async()=>{
+ const {ctx,actions}=controls('low-water');
+ ctx.ledger={event(){}};
+ const offer={action:'job:3',offer:'the outer pumping station',hit:true,disabled:true};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Night shift'},p:{},buttons:[
+   {action:'clearhold:1,board,0',label:'Food Rations',hit:true},
+   {action:'clearhold:3,board,1',label:'Oxygen',hit:true},
+   {action:'clearhold:3,board,0',label:'Food Rations',hit:true},offer]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ offer.disabled=false;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['clearhold:3,board,0','job:3']);
+});
