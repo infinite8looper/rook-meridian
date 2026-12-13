@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Senet · Two views of the workshop</title>
+<style>
+body{margin:auto;padding:1rem;max-width:74rem;background:#141818;color:#ece3d7;font:1rem/1.5 system-ui}
+a{color:#b2d8da}h1,h2{font-size:1.4rem}video{display:block;margin:auto;max-height:75vh;max-width:100%}
+button{padding:.5rem .75rem;background:#263030;color:inherit;border:1px solid #546661;font:inherit;border-radius:.2rem;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#eed19d;color:#182221}
+div{text-align:center;margin:.8rem auto}img,canvas{display:block;width:100%}figure{margin:0;position:relative}
+#game{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{width:min(74vw,40rem);vertical-align:middle}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left;font-size:.9rem;color:#eed19d}
+#pair canvas{min-width:0}#match{scroll-margin:1rem}
+@media(max-width:580px){#pair{grid-template-columns:1fr}body{padding:.6rem}button{font-size:.93rem}}
+</style>
+<h1>Senet at the service door · Two cameras</h1>
+<p>Experimental study. Watch the game camera above and Rook, Kade and Tobin below, from left to right. Sound starts muted. <a href="#match">Compare a frame with the painting</a></p>
+<video src="workshop.mp4" muted controls playsinline preload="auto" aria-label="Synchronized game and workshop views"></video>
+<div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
+<p>Full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
+<h2 id="match">Check the moving shot against the painting</h2>
+<p>Choose a detail and step through the performance. Both crops use the same coordinates. Copy the frame link to point out a mismatch.</p>
+<nav id="areas" aria-label="Detail"></nav>
+<nav><button data-step="-1">−1</button><button data-step="1">+1</button>
+<button id="toggle">Play</button><output></output> <a id="mark" href="#match">Frame link</a></nav>
+<div id="pair"><figure>Game film<canvas></canvas></figure><figure>Original painting<canvas></canvas></figure></div>
+<p id="guide"></p>
+<h2>Check the stills</h2>
+<figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
+<div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
+<p>RECEIPT</p>
+<script>
+const clip=document.querySelector('video'),slider=document.querySelector('input');
+slider.oninput=()=>document.querySelector('#game').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
+const frame=()=>Math.min(FRAMES-1,Math.floor(clip.currentTime*24+.00001));
+const painting=document.querySelector('img'),panels=document.querySelectorAll('canvas');
+const areas={
+ face:['Eyes and mouth',606,98,386,306,'Check the gaze, the jaw hinge and how the lips cover the teeth.'],
+ hair:['Hair',505,0,490,345,'Follow the outer curls against the glass and the strands across her cheek.'],
+ jacket:['Collar and harness',443,327,614,491,'Check the neck seam, strap depth, fasteners and the folds pulling from the shoulder.'],
+ bench:['Workbench',0,0,498,689,'Compare the lamp cage, gauge, drawer pulls and cast shadows.'],
+ yard:['Yard',953,27,704,745,'Check the rain, depth of the gantry, landing gear, railing and reflections.'],
+ shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.']
+};
+const params=new URLSearchParams(location.search);
+let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
+function draw(){
+ const [,x,y,w,h,hint]=areas[area];
+ const n=frame()+1;
+ for(const label of document.querySelectorAll('output'))label.value='Frame '+n+' / FRAMES';
+ document.querySelector('#mark').href='?frame='+n+'&area='+area+'#match';
+ document.querySelector('#guide').textContent=n<=24?'The camera is still moving into place. Compare alignment from frame 25.':hint;
+ if(clip.seeking||clip.readyState<2||!painting.naturalWidth)return;
+ for(const [i,source] of [clip,painting].entries()){
+  const c=panels[i];
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
+ }
+}
+function seek(n){
+ clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,n))+.5)/24;
+}
+for(const [key,[name]] of Object.entries(areas)){
+ const button=document.createElement('button');
+ button.textContent=name;button.setAttribute('aria-pressed',key===area);
+ button.onclick=()=>{
+  area=key;
+  for(const b of document.querySelectorAll('#areas button'))b.setAttribute('aria-pressed',b===button);
+  draw();
+ };
+ document.querySelector('#areas').append(button);
+}
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>seek(frame()+Number(b.dataset.step));
+const toggle=document.querySelector('#toggle');
+toggle.onclick=()=>clip.paused?clip.play():clip.pause();
+function playFrame(){
+ draw();if(!clip.paused)requestAnimationFrame(playFrame);
+}
+clip.onplay=()=>{toggle.textContent='Pause';playFrame()};
+clip.onpause=()=>{toggle.textContent='Play';draw()};
+clip.onseeked=clip.onloadeddata=painting.onload=draw;
+function start(){
+ const n=Number(params.get('frame'));
+ if(Number.isInteger(n)&&n>=1&&n<=FRAMES)seek(n-1);
+ draw();
+}
+if(clip.readyState)start();else clip.onloadedmetadata=start;
+</script></html>
