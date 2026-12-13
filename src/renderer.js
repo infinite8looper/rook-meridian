@@ -1400,10 +1400,10 @@ class SpaceRenderer{
      c.globalAlpha=opacity*.88*filamentMix;
      // One translucent fill. Individually composited tiles leave a hairline
      // of unattenuated sky where two fractional edges share a pixel.
-     const units=256/side;
-     c.save();c.translate(-offsetX,-offsetY);c.scale(1/units,1/units);
-     c.fillStyle=this.fogPaint.pattern;
-     c.fillRect(offsetX*units,offsetY*units,w*units,h*units);
+     c.save();
+     c.beginPath();c.rect(0,0,w,h);
+     c.translate(-offsetX,-offsetY);c.scale(side/256,side/256);
+     c.fillStyle=this.fogPaint.pattern;c.fill();
      c.restore();
     }
     if(this.fog.shelfWeather)paintShelfSky(this,c,w,h,opacity);
