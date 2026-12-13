@@ -195,11 +195,48 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
    }
   }
  }
- for(const [data,origin] of [[m.p,s.local],[m.n,[0,0,0]]]){
-  for(let i=0;i<data.length;i+=3){
-   const v=mountToWorld(data.slice(i,i+3),origin,s.basis,1);
-   data[i]=v[0];data[i+1]=v[1];data[i+2]=v[2];
+ function place(start,seat){
+  for(const [data,origin] of [[m.p,seat.local],[m.n,[0,0,0]]]){
+   for(let i=start;i<data.length;i+=3){
+    const v=mountToWorld(data.slice(i,i+3),origin,seat.basis,1);
+    data[i]=v[0];data[i+1]=v[1];data[i+2]=v[2];
+   }
   }
+ }
+ place(0,s);
+ // The fighter galleries end 27 metres out from the mount. Follow the
+ // irregular excavation beyond them with separately seated liner panels.
+ for(const i of [0,1]){
+  const seat=lensDockSeat(i),start=m.p.length;
+  for(const side of [-1,1])for(const ceiling of [true,false]){
+   const axis=ceiling?1:0,wall=ceiling?15:23,across=ceiling?5:3;
+   const normal=V.mul(seat.basis[axis],side);
+   const vec=(u,v,z)=>ceiling?[u,v,z]:[v,u,z];
+   const plate=(u,inset,z,w,h,d,color,e=0)=>
+    box(m,vec(u,side*(wall-inset),z),vec(w,h,d),color,e);
+   for(let k=0;k<across;k++){
+    const u=(k-(across-1)/2)*9;
+    for(let z=31;z<160;z+=8){
+     const p=mountToWorld(vec(u,0,z),seat.local,seat.basis,1);
+     const face=meshContact(rock,p,normal,wall+.1);
+     if(!face||Math.abs(face.distance-wall)>.01)break;
+     // Bury the back of every tile in a measured wall. Rails sit
+     // outside the gallery's 40 by 26 metre central passage.
+     plate(u,.16,z,9,.65,8,joint);
+     plate(u,.5,z,8.62,.18,7.45,(k+z)%3?iron:'#414c52');
+     const edge=k===0||k===across-1;
+     if(edge){
+      plate(u,.68,z,2.7,.34,8,alloy);
+      plate(u,.92,z,1.9,.22,7.5,joint);
+      plate(u,1.08,z-.7,.8,.14,4.4,ceiling?lamp:'#67d6fe',1.7);
+     }else{
+      plate(u,.75,z+3.5,8.9,.5,.6,alloy);
+      if(k===2)plate(u,.63,z,1.3,.14,5.4,trim);
+     }
+    }
+   }
+  }
+  place(start,seat);
  }
  return m;
 }

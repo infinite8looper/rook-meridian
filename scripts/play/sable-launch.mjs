@@ -13,6 +13,8 @@ export default async function sableLaunch(play){
    mode,t:flight.sequence?.t,view:flight.view,boot:projectorIgnition(),target:target()?.name,
    forward:V.dot(flight.direction[2],renderer.cam.basis[2]),
    speed:V.dot(flight.vel,flight.direction[2]),
+   bank:renderer.fog.shelfWeather?.key,
+   transmission:Math.exp(-renderer.fog.density*renderer.fog.skyFogPath),
    lit:!!projectorLayer&&!projectorLayer.hidden&&getComputedStyle(ui).opacity==='1'&&Number(getComputedStyle(projectorLayer).opacity)>=.9&&getComputedStyle(projectorLayer).visibility==='visible',
    cover:document.querySelector('#transitionCover')?.style.opacity,
    tag:projectorSample?.glass.split(',').includes(String(focusId)),tracks:renderer.projectorContacts?.size
@@ -21,6 +23,8 @@ export default async function sableLaunch(play){
   assert.equal(row.view,'cockpit');
   assert.ok(row.forward>.9999&&row.speed>=0&&row.lit&&row.cover==='0');
   assert.equal(row.target,'Padua Base');
+  assert.equal(row.bank,'Courier Veil');
+  assert.ok(row.transmission>.27&&row.transmission<.38,'unexpected sky fade at '+t);
   if(t<2.4)assert.ok(row.boot?.labels===0&&!row.tag);
   if(t>3.75)assert.ok(row.tag,'missing bearing tag at '+t);
   if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0);

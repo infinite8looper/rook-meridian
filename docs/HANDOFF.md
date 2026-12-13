@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · Looking out of the shelter
+
+**Start here.** Use PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Continue across compactions. Rook’s stories are original, with the earlier games as benchmarks for flow, detail and feel. Galaxy on Fire ideas follow later in issue #1. Senet remains the sole human study for visual sign-off. Keep unrelated edits and private pilots intact.
+
+**Sable.** On this Mac use http://127.0.0.1:8942/review-starts.html?start=launch and choose the highlighted pilot then Launch. Try V after release, F3 to return. In /review/dec12-after-watch/review.html see comparisons 89–97, in particular 91 for the sky before and after. Gallery build from the isolated tank mirror. Keep the station in the clear while looking into the cloud beyond. The old sky lost most of its light in two seconds as the ship entered the bank. The render-only pocket preserves the pilot’s dose, shielding and sensor rules. Watch606/607/608 desktop, portrait, Canvas flights through redocking. The apparent bare rectangular patch below the freight collar was the first fighter excavation, now lined from the pressure doors out to real wall contact on both stations. Watch610 repeated Kestrel and 612/613 staged a Waylark at the two doors. No page errors. 165 focused tests pass. Next look at the inhabited decks, their silhouettes, attachment to the stone and contact shading.
+
+**Brass Spire.** After losses on 576 and 590, 599 completed The Understudy on Classic with the signed slip from 576/checkpoints/patrol-warned.json. The muted browser pilot now uses both strafe axes on multi-ship Spire contracts. No tuning or pilot edits. 225 s, seven kills after checkpoint, no deaths, 134,061 cr. 614 is taking the spire-paid export back by --spire-mail. Use spire-filed for --spire-contract 'Linotype', then --spire-mail, then --onda-table --reoffer for both histories. See the entries below for pilot paths and command template. Keep capture output under ignored dist/review and use a separate build output.
+
 ## December 12 · The badge in the notebook
 
 **Start here.** Continue the original Rook campaign and flight work across compactions. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Benchmark narrative flow, cohesion, detail and feel. Keep the later Galaxy on Fire ideas for issue #1. Senet at the service door remains the only human study pending visual sign-off. Keep private pilots out of public builds.

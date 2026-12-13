@@ -1079,7 +1079,12 @@ async function fight(ctx, s, hostiles) {
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
   if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
-  if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
+  // In the Spire's crossing patrols, start a corkscrew on contact.
+  // Stagger the two axes so the ship never stops for both reversals.
+  if (!blocked && ctx.opt['spire-contract'] && hostiles.length>1 && focus.d<900) {
+    const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
+    keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
+  } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
   const c = st.combat; c.ticks = (c.ticks || 0) + 1; if (keys.includes('KeyJ')) c.firing = (c.firing || 0) + 1;
   if (every(st, 'combatLog', 10000)) say('fight ·', focus.name, Math.round(focus.d) + ' m', 'hp', Math.round(focus.health ?? -1) + '/' + Math.round(focus.maxHealth ?? -1), '· energy', Math.round(f.energy), '· trigger held', Math.round(100 * (c.firing || 0) / c.ticks) + '% of fight', '· hostiles', hostiles.length, '· on screen', onScreen, 'off-centre', offCentre.toFixed(2));
   await input.hold(keys, f.keys);

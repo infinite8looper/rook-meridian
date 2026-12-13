@@ -123,6 +123,24 @@ test('the Sable Anchor apron looks out past the rock and launch stays in the pil
  assert.ok(run('flight.miningCells?.size>0&&projectorIgnition()===null'));
 });
 
+test('each fighter liner follows the excavation with a clear 40 by 26 metre passage',()=>{
+ const run=enter();
+ for(const type of ['A','B'])for(const i of [0,1]){
+  const fits=run(`(()=>{
+   const seat=lensDockSeat(${i}),m=Landmarks.lensQuarter('${type}');
+   const at=(x,y,z)=>mountToWorld([x,y,z],seat.local,seat.basis,1);
+   for(let x=-20;x<=20;x+=2)for(let y=-13;y<=13;y+=2)
+    if(meshContact(m,at(x,y,0),seat.basis[2],170))return false;
+   for(const d of [-1,1])for(const z of [31,47,55]){
+    const hit=i=>meshContact(m,at(0,0,z),V.mul(seat.basis[i],d),24)?.distance;
+    if(!(hit(0)>20&&hit(0)<23&&hit(1)>13&&hit(1)<15))return false;
+   }
+   return true;
+  })()`);
+  assert.ok(fits,type+' bay '+i);
+ }
+});
+
 test('both inhabited collars share their physical surfaces with the notebook and keep the freight channel clear',()=>{
  const run=enter();
  for(const name of ['Padua Base','Leiden Base']){
