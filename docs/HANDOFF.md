@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · The reel at Sable Anchor
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Jeremy wants Freelancer’s narrative flow, cohesion, level of detail and feel. Write original situations from the pilot’s history and what people know. The later Galaxy on Fire 2 expansion research is issue #1. Continue across compactions. Keep Senet at the service door the sole human study until review. Use an explicit --output outside dist, muted isolated pilots, private captures only and branch expansion/beams-and-discoveries. Ignore unrelated src/npc-cargo.js, three blank line deletions here, notes/, .claude/ and two target files.
+
+**Live checks.** Read The last length and the way home in CAMPAIGN-REBUILD.md. Under dist/review, dec12-amber2 completed independent trading in 1,606 s and dec12-watch463 completed the private lesson with one missed signal, mid-lesson Continue and the trip from the introduction in 1,636 s. Both predate the new room. 483 and 484 replayed 463’s actual arriving berth, sale, lesson and Continue on the new code at 390 × 844 and desktop. 485 used 463/sable.json at the pool and opened both freight quotes. Review dec12-after-watch/review.html, 112 frames, comparisons 23–26 for early staged relay studies, 27 for the new route warning, 28–29 for the real lesson and return choice.
+
+**Commits.** f39c5174 has 12 Qwen3 recordings for Ora and Tavi. The transcript and muted playheads were checked, including exit and replay in 471 and 472. Human listening and direction are outstanding. 992f4c53 uses the new artwork, projected water reflections, signal rings and real lamp states. 478 and 479 checked phone and desktop obstruction and lamp counts. 9a95d449 adds course exposure with 75 tests and 481/482 at both widths. f1094486 adds two market routes and the optional bearing after a real sale. 18 targeted checks passed. The last full suite is described below. A fresh export of f1094486 is under /private/tmp/rook-dec12-bearingfull.
+
+**Next.** Check the independent return in dec12-amber4 and the school return in dec12-watch486 (starts at 484/lens-reach.json). Both fly the Aster hole and Cedar Anchor market using scripts/play/amber-route.mjs with AMBER_RETURN=aster. Verify the actual receipt and return to Ora. Inspect the next frontier bars and individual introductions under TASKS.md. Check the outstanding main-story paired flights in CAMPAIGN-REBUILD.md too.
+
 ## December 12 · First water
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Jeremy wants the narrative flow, cohesion, level of detail and feel of the references, with original events and consequences grounded in this universe. Future expansion planning is issue #1. Continue across compactions. Keep Senet at the service door the sole human study pending review. Build outside dist with --output to preserve the private material. Keep browsers muted and isolated, branch expansion/beams-and-discoveries only. Do not include the unrelated src/npc-cargo.js, three blank line removals in this file, .claude/, notes/ or two target shapes in commits.
