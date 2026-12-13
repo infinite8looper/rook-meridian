@@ -29426,5 +29426,125 @@
     "text": "Paz offered to take my next shift. I might hold him to it.",
     "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
     "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "0efa7a24970745d37bc9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 251296292,
+    "speaker": "Min Rell",
+    "text": "I\u2019ve got a cabin full of people asking when we can leave. I told them to get comfortable.",
+    "reference_sha256": "369868b60f84e699cd92844cda6c375438594dc7f887e471e3bafb5f70720f8c",
+    "reference_text": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key."
+  },
+  "cfacce914e56d4d3f035.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3484208785,
+    "speaker": "Min Rell",
+    "text": "That little boy slept the whole way. His mum got to sit by the window for once.",
+    "reference_sha256": "369868b60f84e699cd92844cda6c375438594dc7f887e471e3bafb5f70720f8c",
+    "reference_text": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key."
+  },
+  "ef871fbf12cffc955407.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4018610111,
+    "speaker": "Min Rell",
+    "text": "We turned back. The little boy thought we\u2019d been round the world. I let him.",
+    "reference_sha256": "369868b60f84e699cd92844cda6c375438594dc7f887e471e3bafb5f70720f8c",
+    "reference_text": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key."
+  },
+  "b78707adaca7363e3505.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3079079853,
+    "speaker": "Min Rell",
+    "text": "I wish you\u2019d called. I had to wake up every last passenger and walk them back inside.",
+    "reference_sha256": "369868b60f84e699cd92844cda6c375438594dc7f887e471e3bafb5f70720f8c",
+    "reference_text": "Could you move your bag? I need to put this child down. His mum\u2019s looking for their room key."
+  },
+  "0b9c10391cd82406b3e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 194777145,
+    "speaker": "Nel Saal",
+    "text": "I\u2019ve left my relief a note about you. She\u2019ll keep a listening watch till you call in.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "288fbd55b9c21e836134.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 680508757,
+    "speaker": "Nel Saal",
+    "text": "Saw your lights on the way in. I put my boots back under the seat.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "b2b0fb05fb64da1369c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2997943045,
+    "speaker": "Nel Saal",
+    "text": "I was halfway into my suit when I heard your voice. Sit with me a minute.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "64d106195f75278b2f42.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1691420185,
+    "speaker": "Nel Saal",
+    "text": "My relief went out in your place. She was supposed to be home by now.",
+    "reference_sha256": "aa86cdbdcca35fd77430f8af66c993c57e2d5853492952fd74e4999165bcd740",
+    "reference_text": "I got the window seat. From here you can count the lamps on the incoming boats."
+  },
+  "9dd28e7585d77b48a2bc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2647821941,
+    "speaker": "Dev Naro",
+    "text": "I keep the open pages folded down. That corner there is yours.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "4bab7c6128821d98d046.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1269529697,
+    "speaker": "Dev Naro",
+    "text": "Hear that? First time in a month I\u2019ve been able to shut this book flat.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "536b81d0159035a78fb2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1399554512,
+    "speaker": "Dev Naro",
+    "text": "I need you to tell me what happened. Take your time. We\u2019ve got till dawn.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
+  },
+  "f131debf2b53ed6bc1c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4046577343,
+    "speaker": "Dev Naro",
+    "text": "You can cross your name out yourself. I\u2019ve had enough practice.",
+    "reference_sha256": "4a6794a5c18d7309735dda9416012beab20ec3af87e81f9b7391abbf05615d09",
+    "reference_text": "I asked for a room with a bath. They\u2019ve given me a room with a view of the baths."
   }
 }

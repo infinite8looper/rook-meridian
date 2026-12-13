@@ -616,8 +616,8 @@ export async function flightPolicy(ctx, s) {
     if(key&&await input.click(key,'inspect the sorting office'))ledger.event(s,'press',key.label);
     return;
   }
-  if((ctx.opt['dead-letters']||ctx.opt['spire-contract']||ctx.opt['coast-contract'])&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
-    return plotContract(ctx,s,ctx.opt['spire-contract']?'spire':ctx.opt['coast-contract']?'coast':'mail');
+  if((ctx.opt['dead-letters']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract'])&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
+    return plotContract(ctx,s,ctx.opt['silver-contract']?'silver':ctx.opt['spire-contract']?'spire':ctx.opt['coast-contract']?'coast':'mail');
   }
   if(ctx.opt['greyhaven-home']&&s.p.tobin)return navigate(ctx,s);
   if(ctx.opt['lantern-sortie']&&s.p.raid){
@@ -1000,7 +1000,7 @@ async function fight(ctx, s, hostiles) {
     await input.tap('KeyO','transmit the forwarding list');
     ledger.event(s,'scan','forwarding list from '+focus.name);
   }
-  if((ctx.opt['pale-patrol']||ctx.opt['spire-contract'])&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
+  if((ctx.opt['pale-patrol']||ctx.opt['spire-contract']||ctx.opt['silver-contract'])&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
     await input.tap('KeyO','read the disputed clearance on '+focus.name);
     ledger.event(s,'scan','clearance on '+focus.name);
   }
@@ -1019,7 +1019,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['silver-contract']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1094,7 +1094,7 @@ async function fight(ctx, s, hostiles) {
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
   // In the Spire's crossing patrols, start a corkscrew on contact.
   // Stagger the two axes so the ship never stops for both reversals.
-  if (!blocked && ctx.opt['spire-contract'] && hostiles.length>1 && focus.d<900) {
+  if (!blocked && (ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900) {
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
   } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide

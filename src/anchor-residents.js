@@ -21,6 +21,12 @@ const anchorRoom=(()=>{
    cover:'I used to do his run. I can still get a loaded hamper into that lift on the first try.',
    call:'When the bell goes, Tess backs a cart into the lift without looking. Paz raises his fork in salute.'},
   {id:'min',name:'Min Rell',role:'Shuttle purser',faction:hotel,rumors:[['anchorWindow',0]],misn:[.48,.9],
+   missionReplies:{
+    active:'I’ve got a cabin full of people asking when we can leave. I told them to get comfortable.',
+    success:'That little boy slept the whole way. His mum got to sit by the window for once.',
+    failed:'We turned back. The little boy thought we’d been round the world. I let him.',
+    abandoned:'I wish you’d called. I had to wake up every last passenger and walk them back inside.'
+   },
    bribes:[freight,union],
    bribeLines:{[freight]:'I kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.',
     [union]:'We share a bunk room with the Longhaul crews. I can get the night steward to sign for you before my shift ends.'},
@@ -41,6 +47,12 @@ const anchorRoom=(()=>{
    cover:'All right. You stay here. If I hear you calling for room service I’ll know it’s a fix.',
    call:'Vera comes back with a bowl of oranges for the table. Paz slips two into his pockets for later.'},
   {id:'nel',name:'Nel Saal',role:'Recovery pilot',faction:guild,misn:[.48,.9],rumors:[['anchorSuit',0]],
+   missionReplies:{
+    active:'I’ve left my relief a note about you. She’ll keep a listening watch till you call in.',
+    success:'Saw your lights on the way in. I put my boots back under the seat.',
+    failed:'I was halfway into my suit when I heard your voice. Sit with me a minute.',
+    abandoned:'My relief went out in your place. She was supposed to be home by now.'
+   },
    bribes:[guild],
    bribeLines:{[guild]:'The Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.'},
    receipts:{[guild]:'You’re in the book. If you ever come out to fetch me, knock twice on the hatch. I’ll know it’s you.'},
@@ -49,6 +61,12 @@ const anchorRoom=(()=>{
    cover:'Give it here. How far can somebody get between the time they call a lift and the time it arrives?',
    call:'Nel comes back alone. “Quite a distance, it turns out.” Paz nearly chokes on a piece of toast.'},
   {id:'dev',name:'Dev Naro',role:'Warrant officer',faction:guild,misn:[.48,.9],rumors:[['anchorWake',0]],
+   missionReplies:{
+    active:'I keep the open pages folded down. That corner there is yours.',
+    success:'Hear that? First time in a month I’ve been able to shut this book flat.',
+    failed:'I need you to tell me what happened. Take your time. We’ve got till dawn.',
+    abandoned:'You can cross your name out yourself. I’ve had enough practice.'
+   },
    bribes:[guild],
    bribeLines:{[guild]:'I take the warrant ledger back at dawn. There’s room for one more pilot under my seal.'},
    receipts:{[guild]:'I’ll leave the carbon with Paz. He’s the only man in the building with a dry drawer.'},

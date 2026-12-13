@@ -24,11 +24,11 @@ test('night shift lines have individual takes and replay keeps Paz at the other 
  run(`const nightKeys=anchorRoom.people.flatMap(person=>{
   const {thanks,...porter}=anchorBellLines;
   return [person.intro,person.returning,...person.rumors.map(([id])=>anchorRoom.lines[id]),
-   ...Object.values(person.bribeLines||{}),...Object.values(person.receipts||{}),
+   ...Object.values(person.missionReplies||{}),...Object.values(person.bribeLines||{}),...Object.values(person.receipts||{}),
    ...(person.id==='paz'?Object.values(porter):[person.cover,thanks])]
    .map(line=>VoiceBank.key(line,person.name));
  })`);
- assert.equal(run('new Set(nightKeys).size'),50);
+ assert.equal(run('new Set(nightKeys).size'),62);
  assert.ok(run('nightKeys.every(key=>VoiceBank.clips[key])'));
  run(`talk('paz');bell('asked');
  const relief=cycle(s=>s.id==='min');talk(relief.id);bell(relief.id);
@@ -49,6 +49,29 @@ test('night shifts mix local staff, pilots and freight crews and preserve the ot
  assert.ok(run("p.mission?.def?.key===job.key&&p.mission.def.barPatron.id===q.id"));
 });
 
+test('every Silver Anchor employer remembers open and closed work, even after a cold reception',()=>{
+ const run=hotel();
+ for(const id of ['min','nel','dev']){
+  run(`cycle(s=>s.id==='${id}')`);
+  for(const result of ['active','success','failed','abandoned']){
+   const heard=run(`(()=>{
+    const id='${id}',person=anchorRoom.byId.get(id),result='${result}';
+    const job={title:'Night shift',barPatron:{base:p.port,id}};
+    residentMissionOutcome(job,result);
+    p.rep[person.faction]=-1;talk(id);leave();
+    const memory=p.residentHistory.Curacao[id];
+    if(memory.pendingResult!==result)return false;
+    p.rep[person.faction]=0;talk(id);
+    const reply=residentVisit().reply,expected=person.missionReplies[result];
+    const lines=residentDialogue(person,seats().find(s=>s.id===id));
+    leave();talk(id);
+    const repeat=residentVisit().reply===expected;leave();
+    return reply===expected&&lines.includes(expected)&&repeat===(result==='active');
+   })()`);
+   assert.ok(heard,id+' · '+result);
+  }
+ }
+});
 test('reports check current knowledge on entry and again at payment',()=>{
  const run=hotel();
  run(`const q=cycle(r=>r.offer?.kind==='knowledge'),id=q.offer.id,person=anchorRoom.byId.get(q.id);

@@ -2,7 +2,7 @@
 
 ## Silver Anchor night shift
 
-[Listen to the 50 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.
+[Listen to the 62 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Min, Nel and Dev have separate performances for active, successful, failed and abandoned work. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.
 
 The seven synthetic voice references and seeds are in [silver-anchor](voice-auditions/silver-anchor). Qwen3 TTS VoiceDesign produced the references locally. The 1.7B Base model generated the dialogue from those references. The catalog holds the script, and the take manifest records the production settings. Run `node scripts/voice-catalog.cjs` after changing dialogue. To record one role, use `python3 scripts/record-qwen.py --scene silver-anchor --speaker "Min Rell" --references docs/voice-auditions/silver-anchor --limit 20 --output /tmp/rook-min`. Check the results before installation.
 
