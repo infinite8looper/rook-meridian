@@ -831,7 +831,8 @@ function notebookModel(e,r){
    const tail=contactTree(mesh).lo[2]*scale+view.position[2];
    view.position[2]-=(nose+tail)/2;
   }
-  view.inspectionParts=render=>visitPlayerEquipment({pos:[0,0,0],direction:V.basis()},{
+  view.inspectionParts=(render,fitting)=>visitPlayerEquipment({pos:[0,0,0],direction:V.basis()},{
+   fitting,
    mesh:(key,build,pos,size,basis)=>render(key,build,V.add(view.position,V.mul(pos,ratio)),size*ratio,basis)
   });
   view.extra=()=>view.inspectionParts((...args)=>r.mesh(...args));

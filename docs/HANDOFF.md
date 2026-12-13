@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 13 · On the service stand
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** The local gallery http://127.0.0.1:8942/review/ serves baytrace. Frames 377–380 and /review-starts.html?start=repairs show the lit fitted ship and pointer to its most worn part. Watch862 and 863 checked desktop and portrait, including the Yellowjacket at 76%, spin, zoom, hull repair and the cleared stand. 111 tests passed. Watch855 checked all 39 starts before the pointer change. The live server uses /private/tmp/rook-dec12-tank-replot-site. Keep it running.
+
+**Campaign.** Pale859 flew the five waves to Juniper Beacon with the cell and 465 of 706 hull in 206 seconds at 59.4 fps mean. Pale861 followed the printed page through the lab at 59.9 fps. Use dist/review/dec12-pale861/checkpoints/folio-awake.json to continue into ridge-stores. Check the sound and light exchange at the bench and take the tape branch from folio-choose.json. The Sable cockpit departure and ignition recordings are from clearhead. Refresh both from the game after further launch changes.
+
 ## December 13 · Keeping the heading readable
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

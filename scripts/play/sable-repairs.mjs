@@ -13,9 +13,19 @@ export default async function repairs(play){
  await click('dock:market');await play.shot('market');
  await click('service');await play.shot('damage');
  const checkHull=()=>read("!!counter.view?.extra&&counter.view.el===document.getElementById('modelbox')&&!!document.querySelector('.bay-vessel canvas')");
+ const checkPin=()=>read(`(()=>{
+  const v=counter.view,pin=v.pin,worn=weakestFitting();
+  if(!worn)return !pin&&!document.querySelector('.service-pin');
+  if(!pin||pin.socket!==worn.socket||pin.tag.hidden||!pin.tag.textContent.includes(worn.name))return false;
+  const hit=modelRenderer.project(pin.pos),value=k=>parseFloat(pin.tag.style.getPropertyValue(k));
+  return Math.abs(value('--dx')+22-hit.x*v.el.clientWidth)<1&&
+   Math.abs(value('--dy')+v.el.clientHeight-36-hit.y*v.el.clientHeight)<1;
+ })()`);
  assert.ok(await checkHull());
+ assert.ok(await checkPin());
  const [angle,zoom,cost,credits]=await read("[counter.heading,counter.zoom,supplies().repair[1],p.credits]");
  await click('orbit:left');await click('orbit:in');await play.shot('inspection');
+ assert.ok(await checkPin());
  play.note(await read('JSON.stringify([counter.heading,counter.zoom,p.ship,ship().name,p.hull,supplies().repair[1]])'));
  assert.notEqual(await read('counter.heading'),angle);
  assert.notEqual(await read('counter.zoom'),zoom);
@@ -23,6 +33,13 @@ export default async function repairs(play){
  assert.deepEqual(await read("[p.hull===maxHull(),p.credits,supplies().repair[1]]"),[true,credits-cost,0]);
  assert.ok(await checkHull());
  await play.shot('repaired');
+ if(await read("weakestFitting()?.socket==='launcher'")){
+  const index=await read('p.launcherOwned.indexOf(p.secondary)');
+  await click('repairlauncher:'+index);
+  assert.ok(await read('weakestFitting()?.socket!=="launcher"'));
+  assert.ok(await checkPin());
+  await play.shot('fitting-serviced');
+ }
  await click('dock:bar');await play.shot('lesson');
  await click('swim:0/0');await play.shot('retry');
  await click('swim:0/1');await play.shot('float');

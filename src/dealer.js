@@ -109,12 +109,12 @@ function payServiceDesk(price){
  if(price>0&&p.lairDeferred&&p.port===ferryName)p.lairServicePaid=true;
 }
 function weakestFitting(){
- const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,
+ const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
   integrity:ceilCaseReading(100*(1-gunSocketWear(m)/gunConditionScale(m.index)))}));
  const launcher=p.launcherOwned.indexOf(p.secondary);
- if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,integrity:Math.ceil(100*(1-launcherWear(launcher)))});
+ if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:Math.ceil(100*(1-launcherWear(launcher)))});
  const engine=fittedPilotThruster();
- if(engine)parts.push({name:thrusterModel(engine.id).name,integrity:Math.floor(100*(1-engine.wear))});
+ if(engine)parts.push({name:thrusterModel(engine.id).name,socket:'Thruster',integrity:Math.floor(100*(1-engine.wear))});
  return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
 }
 function gunRepairCost(index,wear){
@@ -261,7 +261,8 @@ function attachModelCanvas(el){
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
- if(!entry&&el.closest?.('[data-service-inspection]'))entry={type:'ship',id:p.ship,name:ship().name};
+ const service=!entry&&!!el.closest?.('[data-service-inspection]');
+ if(service)entry={type:'ship',id:p.ship,name:ship().name};
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
@@ -281,10 +282,19 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
    slice.low=Math.min(slice.low,y);slice.high=Math.max(slice.high,y);slice.radius2=Math.max(slice.radius2,x*x+z*z);
   }
   for(let i=0;i<points.length;i+=3)include(position[0]+size*points[i],position[1]+size*points[i+1],position[2]+size*points[i+2]);
+  view.service=service;
+  const worn=service&&weakestFitting();
+  let socket;
   view.inspectionParts?.((key,build,pos,k,axes)=>{
+   // Use the first physical seat, not a moving barrel or loaded round.
+   if(worn&&socket===worn.socket&&!view.pin){
+    const tag=document.createElement('div');
+    tag.className='service-pin';tag.textContent=worn.name+' · '+worn.integrity+'%';
+    el.appendChild(tag);view.pin={tag,pos,socket};
+   }
    const vertices=(typeof build==='function'?build():build).p;
    for(let i=0;i<vertices.length;i+=3)include(...mountToWorld([vertices[i],vertices[i+1],vertices[i+2]],pos,axes,k));
-  });
+  },(label,mount)=>{socket=mount?.key??label});
   view.orbitEnvelope=Array.from(slices.values(),s=>({low:s.low,high:s.high,radius:Math.sqrt(s.radius2)}));
   const heights=view.orbitEnvelope;
   view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
@@ -327,8 +337,19 @@ function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!
  if(cv.apron){renderApronInspection(cv);return}
  const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
  cam.closeupDetail=true;
- const r=modelRenderer,light=cv.globe?notebookGlobeLight(cam):null;
- r.begin(cam,cv.desk?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality,null,light,cv.globe ? .59 : 1);
+ const r=modelRenderer,light=cv.globe||cv.service?notebookGlobeLight(cam):null;
+ r.begin(cam,cv.desk||cv.service?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality,null,light,cv.globe ? .59 : 1);
+ if(cv.pin){
+  const {pos,tag}=cv.pin,{x,y,z}=r.project(pos);
+  tag.hidden=z<=0||x<0||x>1||y<0||y>1;
+  // Keep the legend anchored below the turntable. Only the end of the
+  // leader tracks the fitting as the model crosses the centre line.
+  const dx=x*cv.el.clientWidth-22,dy=(y-1)*cv.el.clientHeight+36;
+  tag.style.setProperty('--reach',Math.hypot(dx,dy)+'px');
+  tag.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
+  tag.style.setProperty('--dx',dx+'px');
+  tag.style.setProperty('--dy',dy+'px');
+ }
  if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){

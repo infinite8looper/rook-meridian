@@ -1191,7 +1191,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .bay-panels:has(.bay-inspection){max-width:74rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bay-inspection{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2vw,30px)}
 .bay-vessel{min-width:0;padding-bottom:52px}
-.bay-vessel .modelbox{height:clamp(215px,31vh,385px);overflow:visible}
+.bay-vessel .modelbox{
+ height:clamp(215px,31vh,385px);overflow:visible;
+ background:linear-gradient(90deg,#a1dad410 1px,transparent 1px) center/26px 26px,
+ linear-gradient(#a1dad410 1px,transparent 1px) center/26px 26px,
+ radial-gradient(ellipse at 50% 52%,#294855,#07141c 81%)
+}
+.service-pin{
+ position:absolute;pointer-events:none;bottom:10px;left:10px;
+ background:#111b20f5;color:#ffd598;border:1px solid #c89458;
+ font:600 12px/16px var(--mono);padding:4px 6px;width:max-content;max-width:calc(100% - 20px);
+ box-shadow:0 2px 5px #03090e89
+}
+.service-pin:before,.service-pin:after{content:"";position:absolute;left:11px;bottom:25px}
+.service-pin:before{width:var(--reach);height:1px;background:#ffbf75;box-shadow:0 0 3px #1c0b01;transform-origin:left;transform:rotate(var(--angle))}
+.service-pin:after{width:11px;height:11px;border:2px solid #ffcc86;border-radius:50%;transform:translate(calc(var(--dx) - 50%),calc(var(--dy) + 50%));box-shadow:0 0 0 1px #171a1a,0 0 7px #fca33188;background:#ee86276b}
 .bay-vessel .vlabel{color:#e4faf8;background:#061521ba;padding:5px 8px;border-left:2px solid #7edacc;font:600 13px var(--mono);letter-spacing:.06em}
 .bay-vessel .viewCmd{inset:calc(100% + 8px) 0 auto;justify-content:center;gap:5px}
 .bay-vessel .viewCmd button{min-width:44px;min-height:44px;font-size:18px;padding:0}
