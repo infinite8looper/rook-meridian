@@ -554,6 +554,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
+ if(searchActive()) [text,hint]=searchOrders(p.reliefSearch);
  if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
@@ -798,6 +799,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // releases, the pilot needs a full-strength sight on the receiving side.
  g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):1;
  drawBridgeAir(w,h,g,visible,occupiedLabels);
+ if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{

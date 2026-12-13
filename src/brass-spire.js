@@ -39,6 +39,7 @@ const spireAccess=[
  [[-1128,600,647],-85,-30,900],[[862,-120,1372],35,0,700],[[-261,-250,-649],15,0,900]
 ].map(([pos,yaw,pitch,length])=>({pos,basis:V.basis(yaw*Math.PI/180,pitch*Math.PI/180),length}));
 function spireRockClear(pos,r){
+ if(p?.reliefSearch?.system===p.system&&['origin','cross','pod'].some(k=>dist(pos,p.reliefSearch[k])<r+140))return false;
  if(spireClearings.some(c=>dist(pos,c.pos)<c.r+r))return false;
  for(const {pos:center,basis,length} of spireAccess){
   const v=V.sub(pos,center);

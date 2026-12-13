@@ -1561,7 +1561,26 @@ The harbour model reads the same strip as Neri. Reject a shallow west reading im
 
 * Use `--chapters 8-9 --inspection-slip copy` and a separate `--inspection-slip lend` run from `spire-hold.json`. The chapter boundary falls before Sumi’s visit. Look over the freight quay until the sleeve meets the cargo hatch. Check the front mark against the countersignature and turn the slip during Sumi’s line. Verify the receiver, payment and coat pegs in `after-shift.json`. The missing crew and the night roll have different lines.
 
-* From `after-shift.json` use `--chapters 9 --spire-contract 'Tumbler patrol'`. Check the dispatch against the earlier retirement letter, including any missing call signs. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
+* Check the actual board from `after-shift.json` before selecting a chapter nine posting. The latest pilot had `--chapters 9 --spire-contract 'Cinder patrol'` available. Tumbler was absent. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
+
+### Two empty seats at Brass Spire
+
+[Fly the search](http://127.0.0.1:8942/review/#roster). The Cinder pilots bet on the order they land in. Their previous letter at Stokes reported everyone home. This time four took off and only two came back. Read the bar receipt and take the watch for Cinder 1. The original letter stays in the notebook after a recovery. The desk adds a return entry. Cinder 3 still has a blank space on the roster.
+
+* Launch and choose Controls → Nav → Search. Within 500 m of the first marker slow below 80 m/s for two seconds. The receiver fills while the reading holds. Breaking the speed limit restarts the reading.
+* Fly across that line. The second marker suggests a position. A different position works if the smaller crossing angle is at least 35°, the readings are at least 1.5 km apart and the signal is within 9.6 km. Hold the same slow speed to resolve the fix.
+* Approach the capsule and use B within 1.5 km. The beam has to reach it and haul it back. Return via Search and sign the pilot in at the original bar. The crew can use that number on later departures. Existing contracts retain the numbers on their paperwork. There is no credit payment, rank gain, cargo slot or extra contract completion.
+* Accepting another assignment suspends a watch. The log retains the instructions. Dispatch can take the watch back before pickup. A safe crew offers one practice recovery when no one from that crew is missing. Try Breadline at Azure Coast.
+
+To reproduce, use an earned pilot with a local crew receipt. New departures record the location of a loss. An old letter without a recording uses a sweep outside the issuing port. The two Cinder recoveries used an older letter. The Tumbler fixture in terminal-missions.test.mjs checks a recorded position.
+
+```sh
+AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" \
+ node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/relief-search.mjs \
+ --width 1440 --height 900 --output "$REVIEW/first-pilot"
+```
+
+Repeat from `first-pilot/filed.json` with a fresh output directory if another crew member is missing. Compare the roster, mission count, save and balance. The real browser test uses the suggested crossing. The free crossing, an interrupted pull and a saved course have separate runtime tests.
 
 ### The night watch at Quiet Landing
 

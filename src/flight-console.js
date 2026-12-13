@@ -115,7 +115,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'){
   const berth=consoleBerth();
   if(berth)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
-  controls=lampNav()+postcardNav()+controls;
+  controls=searchNav()+lampNav()+postcardNav()+controls;
  }
  if(page==='Nav'&&swimMailAvailable())controls=button('Freight mail','console:School','receiver-open')+controls;
  if(page==='Nav'&&cartReaderAvailable())controls=button('Cart slip','console:Cart','receiver-open')+controls;
@@ -222,7 +222,7 @@ function updateFlightConsole(){
  if(page==='Ship')signature+='/'+foldedFlightPanels()+'/'+departureRelay();
  if(page==='School'||page==='Nav'&&swimMailAvailable())signature+='/school/'+p.swimSchool.mail;
  if(page==='Cart')signature+='/'+!!flight.cartReverse;
- if(page==='Nav')signature+='/post/'+postcardLeg()+'/lamp/'+lampRoute().join(',');
+ if(page==='Nav')signature+='/search/'+(searchActive()?p.reliefSearch.phase:'')+'/post/'+postcardLeg()+'/lamp/'+lampRoute().join(',');
  if(page==='Nav')signature+='/berth/'+consoleBerth()?.id;
  if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');

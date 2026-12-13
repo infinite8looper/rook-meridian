@@ -503,7 +503,7 @@ function patrolMailId(note){
 function patrolMail(){
  const note=localPatrolMail();
  if(!note)return '';
- return '<article class="leftcard section crew-receipt"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p>'+
+ return '<article class="leftcard section crew-receipt"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p>'+searchReport(note)+
   button('File in the port notebook','patrolmail:'+patrolMailId(note),'smallBtn')+'</article>';
 }
 function filePatrolMail(index){
@@ -520,7 +520,7 @@ function patrolMailArchive(e){
    note?.filed&&note.port===e.name&&note.system===e.system);
  if(!notes.length)return '';
  return '<section class="section crew-archive"><h3>Crew mail</h3>'+notes.reverse().sort((a,b)=>(b.filing||0)-(a.filing||0)).map((note,i)=>
-  '<details'+(i?'':' open')+'><summary>'+esc(note.ship)+'</summary><p>'+esc(note.line)+'</p></details>').join('')+'</section>';
+  '<details'+(i?'':' open')+'><summary>'+esc(note.ship)+'</summary><p>'+esc(note.line)+'</p>'+searchReport(note)+'</details>').join('')+'</section>';
 }
 
 
@@ -556,17 +556,23 @@ const returningPatrolCrews={
   'She shut up early. We took the spare paint down to mark the search buoys.']
 };
 function returningPatrolLines(name,calls){
- const last=calls.at(-1);
+ const last=calls.find(n=>missingSeats(n).length)||calls.findLast(n=>n.searchAfter===calls.length)||calls.at(-1);
  if(!last)return;
  if(!last.sent)return ['We were still on the rail when you finished last time. Save us some flying.',
   'Got the wheels off the rail this time. The launch clerk came out to check for himself.',
   'Launch still has the last clearance on the board. Nobody wants to wipe it off.'];
- if(last.lost?.length){
-  const missing=last.lost.map(n=>name+' '+n).join(', ');
+ if(missingSeats(last).length){
+  const missing=calls.flatMap(missingSeats).map(n=>name+' '+n).join(', ');
   return ['I’ve got the old roster here. '+missing+'. Those numbers stay on the board until the search desk calls.',
    'Everyone on this shift signed the search book. I left a line for you.',
    'We had to turn the page in the search book.'];
  }
+ if(last.returned?.length)return ['The search desk rang back. '+last.returned.map(n=>name+' '+n).join(', ')+' cleared to fly again.',
+  'The last one through the door signed twice. Once for the watch and once to make me laugh.',
+  'We have someone here who knows the search pattern from both sides.'];
+ if(last.drill)return ['We tried your crossing on the night shift. The new pilot heard the second tone before any of us.',
+  'The trainee wants to take the next search. I put her down beside you.',
+  'I gave the search desk your training plot. The crew has already set out.'];
  if(calls.length===1)return returningPatrolCrews[name];
  return ['I’m taking the lead today. Dispatch says you’ve brought this call sign home before.',
   'I signed the watch out myself. Kept a copy for the next lead.',
@@ -593,7 +599,7 @@ function briefPatrolCrew(job,index){
  job.patrolCrew={name,safe,missing};
  // Slots index formation data. Keep the actual radio numbers on the
  // contract so a search or a later letter cannot renumber a saved wing.
- const missingNumbers=new Set(calls.flatMap(n=>n.lost||[]));
+ const missingNumbers=new Set(calls.flatMap(missingSeats));
  if(missingNumbers.size){
   const numbers=job.patrolCrew.numbers=[];
   for(let n=1;numbers.length<spec.arrivals.length*spec.count;n++)if(!missingNumbers.has(n))numbers.push(n);
@@ -617,6 +623,10 @@ function filePatrolRoll(m){
  const line=!sent?'We were still on the rail when you called it clear. They gave us the rest of the watch off.':
   lost.length?'Missing on return · '+lost.map(number=>crew.name+' '+number).join(', ')+'. '+(lost.length===sent?'The launch desk has asked for your flight recording.':crew.missing):
   sent+' of '+sent+' returned. '+crew.safe;
- recordPatrolMail({ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line});
+ const fixes={};
+ for(const [slot,record] of Object.entries(m.bounty?.support?.ships||{})){
+  if(record.down&&record.system===m.def.origin&&record.fix)fixes[crew.numbers?.[slot]??Number(slot)+1]=record.fix.slice();
+ }
+ recordPatrolMail({ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line,...(Object.keys(fixes).length?{fixes}:{})});
  log(crew.name+' · '+line);
 }
