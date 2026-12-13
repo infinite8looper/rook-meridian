@@ -60,12 +60,15 @@ try{
     for(const polygon of surface.paths){ctx.moveTo(...polygon[0]);for(const pt of polygon.slice(1))ctx.lineTo(...pt);ctx.closePath()}
     ctx.fill();ctx.stroke();
    });
-   const mask=ctx.getImageData(0,0,w,h).data,water=[0,0,0],strong=[0,0,0];let leaked=0,protectedPixels=0;
+   // Survey the face and foot separately from the wet pavement. Stop before
+   // the bench leg. The bearing, oil cans and tools must remain stationary.
+   ctx.fillStyle='#ffff00';ctx.fillRect(723,305,61,152);
+   const mask=ctx.getImageData(0,0,w,h).data,water=[0,0,0,0],strong=[0,0,0,0];let leaked=0,protectedPixels=0;
    for(let i=0;i<mask.length;i+=4){
     const delta=Math.max(...pixels.slice(1).flatMap(frame=>[0,1,2].map(k=>Math.abs(frame[i+k]-pixels[0][i+k]))));
     const changed=delta>2;
     if(!mask[i+3]){protectedPixels++;if(changed)leaked++}
-    else if(changed){const surface=mask[i]?0:mask[i+1]?1:2;water[surface]++;if(delta>18)strong[surface]++}
+    else if(changed){const surface=mask[i]&&mask[i+1]?3:mask[i]?0:mask[i+1]?1:2;water[surface]++;if(delta>18)strong[surface]++}
    }
    return {water,strong,leaked,protectedPixels};
   },stills);
@@ -74,7 +77,7 @@ try{
   if(layout==='desktop')assert(result.water.every(n=>n>150),JSON.stringify(result));else assert(result.water[2]>100,JSON.stringify(result));
 
   if(process.argv.includes('--film')){
-   const fps=16,encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',out+(layout==='desktop'?'/terrace.mp4':'/terrace-portrait.mp4')],{stdio:['pipe','ignore','inherit']});
+   const fps=32,encoder=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-i','pipe:0','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',out+(layout==='desktop'?'/terrace.mp4':'/terrace-portrait.mp4')],{stdio:['pipe','ignore','inherit']});
    const done=once(encoder,'exit');
    try{for(let i=0;i<fps*8;i++){
     await evaluate('portMotion.t='+i/fps+';drawTerraceWater(portMotion,0);true');

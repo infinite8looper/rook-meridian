@@ -161,3 +161,23 @@ test('a steady warning reuses HUD bounds and switch state until content, visibil
  assert.equal(run('refreshed.read'),60);
  assert.ok(run("watched.every(observer=>observer.done)&&!scrollHandlers.scroll&&!ui.aftLayout"));
 });
+
+test('the reversing monitor follows only the final cockpit leg and yields to the forward switch',()=>{
+ const run=aftPilot();
+ run(`mode='approach';flight.rearLook=false;flight.vel=[0,0,-21];
+ const leg=flight.sequence={kind:'dock',aftAt:4,t:3.9,berthRoute:{frame:{inside:[0,0,-52]}}};
+ const before=lookingBack();leg.t=5;const reversing=lookingBack();
+ flight.view='chase';const chase=lookingBack();flight.view='cockpit';
+ const labels=[];deckText=(g,label)=>labels.push(label);
+ const create=document.createElement;document.createElement=tag=>{
+  const el=create(tag);el.addEventListener=(k,fn)=>{if(k==='click')el.press=fn};return el;
+ };
+ const frame=cockpitFit(ship()).frame;
+ Art.images.set('art/cockpit-aft-'+frame+'.webp',{complete:true,naturalWidth:1672,naturalHeight:941});
+ drawCockpitProjector=()=>{};Art.glow=()=>({});
+ paintPilot(1440,900,pilotPlateFrame(1440,900));
+ ui.aftReturn.press();const switched=!lookingBack()&&flight.sequence===leg;
+ flight.sequence=null;const released=!lookingBack();`);
+ assert.ok(run('!before&&reversing&&!chase&&switched&&released'));
+ assert.ok(run("labels.some(x=>x.includes('PAD  52 m')&&x.includes('21 m/s'))"));
+});

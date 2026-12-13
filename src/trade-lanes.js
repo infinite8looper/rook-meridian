@@ -65,6 +65,7 @@ function setupAuthoredLanes(){
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
    if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings);
+    if(survey===eisenmarkLanes)numberEisenmarkLine(chart,entry);
     if(texas||verdant){
      for(const id of entry.gridRings){const e=getE(id);if(texas)e.texasRing=chart.first+e.gridIndex;else e.verdantRing=chart.first+e.gridIndex;e.yaw=chart.yaw*Math.PI/180}
     }
@@ -91,7 +92,8 @@ function surveyedCourseRecord(course,destination){
 }
 function surveyedCourseLegs(course){
  const keys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
- return {used:keys(course.used),itinerary:keys(course.itinerary)};
+ return {used:keys(course.used),itinerary:keys(course.itinerary),...(course.exits?{exits:keys(course.exits)}:{}),
+  ...(course.requestDock?{requestDock:true}:{})};
 }
 function resumeSurveyedCourse(course,entry){
  // The cross-sector helm restores the exact active leg after regional traffic is populated.
@@ -99,7 +101,8 @@ function resumeSurveyedCourse(course,entry){
  const destination=nearest(world.filter(e=>!e.dead&&!e.docked&&e.kind===course.kind&&e.name===course.name),course.pos);
  if(!destination)return;
  const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
- flight.localCourse={destination:destination.id,used:ids(course.used),itinerary:ids(course.itinerary),nextLane:entry?.id??null};
+ flight.localCourse={destination:destination.id,used:ids(course.used),itinerary:ids(course.itinerary),exits:Array.isArray(course.exits)?ids(course.exits):undefined,nextLane:entry?.id??null};
+ if(course.requestDock===true&&canRouteToBerth(destination))flight.localCourse.requestDock=true;
  if(entry)focusId=entry.id;
  else if(!transit)advanceLocalCourse();
 }

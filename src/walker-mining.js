@@ -93,6 +93,10 @@ function walkerMoorFrame(port,craft=ship()){
   bound:6,scale:1,mesh:null,key:'external freight moor'};
 }
 function walkerTransferCamera(port){
+ if(lastPortTab==='collarWindow'&&surveyedOreMoor(port)&&(mode==='station'||flight.sequence?.kind==='launch')){
+  const {mouth,basis}=walkerMoorFrame(port);
+  return lookAt(mountToWorld([-15,6,8],mouth,basis,1),V.add(mouth,V.mul(basis[2],2)),.87,basis[1]);
+ }
  if(equippedExcavator(port))return drift29TransferCamera(port);
  if(port.berylRig||port.saffronStacked)return berylTransferCamera(port);
  const b=V.basis(port.yaw,port.pitch,port.roll),side=ship().mooring==='large'?1:-1;
@@ -125,6 +129,60 @@ function visitFreightJaws(r,key,mouth,basis,width,closure){
   r.mesh(key,()=>Landmarks.freightJaw(length),pos,1,axes,23);
  }
 }
+// The upper head rises during the last leg, holds until the probe has
+// withdrawn, then reels home. Derive both motions from the saved route clock.
+function oreTransferPose(port,size){
+ const idle={lift:0,lock:0},seated={lift:1,lock:1};
+ if(getE(port.id)!==port)return idle; // static notebook model
+ const approaching=(age,duration)=>({
+  lift:smoothStep(clamp((age-duration+10)/9,0,1)),
+  lock:smoothStep(clamp((age-duration)/freightLatchTime,0,1))
+ });
+ const releasing=age=>({
+  lift:1-smoothStep(clamp((age-freightLatchTime-.5)/6,0,1)),
+  lock:1-smoothStep(clamp(age/freightLatchTime,0,1))
+ });
+ if(ship().mooring===size){
+  const s=flight.sequence;
+  if(s?.port===port)return s.kind==='launch'?releasing(s.t):approaching(s.t,s.berthRoute.duration);
+  if(mode==='station'&&p.port===port.name)return seated;
+ }
+ if(size==='medium'&&port.saffronStacked){
+  const train=claimMoorOwner(port,0);
+  if(train)return {lift:0,lock:claimJawClosure(train)};
+ }
+ if(!freightPatrolMoor(port))return idle;
+ const carrier=world.find(e=>!e.dead&&e.mooring===size&&e.npcPort?.port===port.id&&e.npcPort.phase!=='queue');
+ if(!carrier)return idle;
+ const v=carrier.npcPort;
+ if(v.phase==='approach')return approaching(v.age,v.berthRoute.duration);
+ if(v.phase==='launch')return releasing(v.age);
+ return seated;
+}
+function visitOreTransfer(port,r,basis){
+ const lower=excavatorMoorPoints.medium.mount,upper=excavatorMoorPoints.large.mount;
+ const at=point=>mountToWorld(point,port.pos,basis,1),lowPump=!!port.berylRig;
+ r.mesh('ore manifold '+lowPump,()=>Landmarks.oreManifold(lowPump),at(lower),1,basis,23);
+ for(const size of ['medium','large']){
+  const {lift,lock}=oreTransferPose(port,size),raised=size==='large';
+  const head=raised?V.mix([upper[0],lower[1]+22,upper[2]],upper,lift):lower;
+  if(raised){
+   // The youngest section slides into the eight-metre guide. Its bottom
+   // disappears inside the housing before a whole link is removed.
+   for(let y=head[1];y>lower[1]+8;y-=8){
+    r.mesh('ore feed hose',Landmarks.oreFeedSection,at([head[0]+5.4,y,head[2]-8]),1,basis,23);
+   }
+  }
+  const mouth=at(head);
+  r.mesh('ore transfer head '+size,()=>Landmarks.oreTransferHead(raised),mouth,1,basis,23);
+  for(let i=0;i<6;i++){
+   const angle=i*Math.PI/3,axes=V.basis(0,0,angle).map(v=>worldWeaponAxis(v,basis));
+   const shoe=mountToWorld([1.87-1.12*lock,0,1.1],mouth,axes,1);
+   r.mesh('ore locking shoe',Landmarks.oreLockShoe,shoe,1,axes,23);
+   if(r.glow&&lock>0)r.glow(mountToWorld([4.15,0,1.1],mouth,axes,1),lock===1?'#74f3ba':'#ffae4e',.42);
+  }
+ }
+}
 function visitWalkerJaws(e,r,basis){
  for(const side of [-1,1]){
   const mouth=mountToWorld([side*20,-3,68.2],e.pos,basis,1);
@@ -132,13 +190,14 @@ function visitWalkerJaws(e,r,basis){
  }
 }
 function showWalkerMoor(port,tab){
- const iceWorks=equippedExcavator(port),hasCutters=iceWorks&&!!port.cutterSeats,cutting=hasCutters&&tab==='cutWindow',process=freightPatrolMoor(port)&&tab==='skidWindow',view=cutting||process||tab==='moorWindow';mode='station';page='station';lastPortTab=view?tab:'market';
+ const iceWorks=equippedExcavator(port),hasCutters=iceWorks&&!!port.cutterSeats,cutting=hasCutters&&tab==='cutWindow',process=freightPatrolMoor(port)&&tab==='skidWindow',close=surveyedOreMoor(port)&&tab==='collarWindow',view=cutting||process||close||tab==='moorWindow';mode='station';page='station';lastPortTab=view?tab:'market';
  const tabs='<nav class="tabs">'+button('Commodity exchange','dock:market',view?'tab':'tab active')+button('Transfer camera','dock:moorWindow',view?'tab active':'tab')+'</nav>';
  const body=view?'':counterBody('goods'),foot=(iceWorks?esc(DisplayNames.text(port.faction))+' · '+(port.ashenwaldRig?ashenwaldOres[port.walkerMineral].skid:port.greyRig?(hasCutters?'Ore screens':'Assay bins'):port.walkerMineral==='Water'?'Melt skid':port.walkerMineral==='Oxygen'?'Oxygen cell bank':'Carbon separator')+' · ':'')+esc(ship().name)+' · '+esc(ship().mooring)+' mooring · '+esc(walkerWorkOrder(port));
  if(view){
   setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
-  const angle=((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button('Process skid','dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
-  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?'Process skid':cutting?'Cutter watch':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
+  const collar=surveyedOreMoor(port)?button(close?'Transfer camera':'Coupler close-up','dock:'+(close?'moorWindow':'collarWindow'),'act'):'';
+  const angle=collar+((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button('Process skid','dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?'Process skid':cutting?'Cutter watch':close?'Coupler close-up':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
  }else{shell('Freight transfer',port.name,body,foot,tabs,'');overlay.style.display='none';mountViewer()}
  renderWalkerTransfer(port,0);
 }
@@ -190,7 +249,8 @@ function visitWalkerRig(e,r,basis,t=miningClock(e)){
  r.mesh('walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':''),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
  if(e.ironRig)visitIronmereProcess(e,r,basis,t);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
- if(guildMoor(e)&&!surveyedOreMoor(e))visitWalkerJaws(e,r,basis);
+ if(surveyedOreMoor(e))visitOreTransfer(e,r,basis);
+ else if(guildMoor(e))visitWalkerJaws(e,r,basis);
  for(const arm of walkerArms(e,t,basis)){
   const a=lookAt(arm.root,arm.joint).basis,b=lookAt(arm.joint,arm.tip).basis;
   r.mesh('miner link upper',()=>Landmarks.miningLink(minerShoulder),arm.root,1,a,23);

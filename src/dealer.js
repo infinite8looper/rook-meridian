@@ -44,6 +44,10 @@ function tradeCommodity(index,quantity,selling){
   }
   p.cargo[name]=aboard-quantity;
   if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+  if(breakfastPilot()&&!p.anchorBreakfast&&p.system==='Cortez'&&p.port==='Curacao'&&name==='Luxury Consumer Goods'){
+   p.anchorSupplied=true;
+  }
+  swimSale(name);
   p.credits+=quantity*price;
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
@@ -99,6 +103,20 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  moveGunCopy(index,used,gunCopies(bank,index,slot));
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
+// Record the receipt only after the dealer has accepted the transaction.
+function payServiceDesk(price){
+ p.credits-=price;
+ if(price>0&&p.lairDeferred&&p.port===ferryName)p.lairServicePaid=true;
+}
+function weakestFitting(){
+ const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
+  integrity:ceilCaseReading(100*(1-gunSocketWear(m)/gunConditionScale(m.index)))}));
+ const launcher=p.launcherOwned.indexOf(p.secondary);
+ if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:Math.ceil(100*(1-launcherWear(launcher)))});
+ const engine=fittedPilotThruster();
+ if(engine)parts.push({name:thrusterModel(engine.id).name,socket:'Thruster',integrity:Math.floor(100*(1-engine.wear))});
+ return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
+}
 function gunRepairCost(index,wear){
  return ceilCaseReading((U.guns[index].price||160)*.5*wear/gunConditionScale(index));
 }
@@ -126,7 +144,7 @@ function repairGun(index,copy){
  if(!U.guns[index]||!(damage>0))return false;
  const cost=gunRepairCost(index,damage);
  if(p.credits<cost)return false;
- p.credits-=cost;p.gunWear[index][copy]=0;
+ payServiceDesk(cost);p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
 function launcherRepairCost(copy){
@@ -151,7 +169,7 @@ function launcherRepairRows(){
 function repairLauncher(copy){
  if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
  const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- p.credits-=cost;p.launcherWear[copy]=0;save();sound('select');return true;
+ payServiceDesk(cost);p.launcherWear[copy]=0;save();sound('select');return true;
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
@@ -166,6 +184,8 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
    const label=CommodityMarkets.rating(item,price,held);
    detail='<span class="commodity-rating '+label+(held?' selling':' buying')+'">'+label[0].toUpperCase()+label.slice(1)+' '+(held?'bid':'price')+'</span> · '+num(price)+' cr';
    if(held)detail+=' · '+p.cargo[item.name]+' units';
+   else if(anchorOrder(item))detail+=' · Silver Anchor wants stock';
+   else if(swimOrder(item.name))detail+=' · First water';
    else if(lot)detail+=' · '+lot.count+' left';
   }else detail=esc(detail);
   return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
@@ -176,8 +196,8 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  observeWare(type,idx,'Dealer inspection');
  let actions='',notes='',restriction=type==='goods'?'':marketRestriction(type,o);
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
- let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1);
- notes=perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
+ let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
+ notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
  const best=bestSurveyedBid(o);
  if(best)notes+='<p class="small">Best surveyed bid · '+esc(best.port)+' ('+esc(best.system)+') · '+num(best.price)+' cr</p>';
  }else if(type==='ship'){const current=p.ship===idx;
@@ -205,8 +225,11 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
 function setModelSpin(enabled){
  if(counter.spin===enabled)return;
  counter.spin=enabled;
- const toggle=counter.view?.el?.querySelector?.('[data-action="orbit:spin"]');
- if(toggle){toggle.textContent=enabled?'Ⅱ':'▷';toggle.setAttribute('aria-pressed',String(enabled))}
+ syncModelSpin(counter.view?.el);
+}
+function syncModelSpin(el){
+ const toggle=el?.querySelector?.('[data-action="orbit:spin"]');
+ if(toggle){toggle.textContent=counter.spin?'Ⅱ':'▷';toggle.setAttribute('aria-pressed',String(counter.spin))}
 }
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
 // One finger turns the display model. Two fingers pinch it nearer or farther, and the
@@ -216,6 +239,7 @@ function bindViewerPointers(el){
  const gap=()=>{const [a,b]=[...held.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  el.onpointerdown=e=>{
   if(e.target.closest?.('button')||held.size>=2)return;
+  if(counter.view)delete counter.view.turn;
   held.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture?.(e.pointerId);setModelSpin(false);
   if(held.size===2)spread=gap();
   e.preventDefault();
@@ -229,7 +253,7 @@ function bindViewerPointers(el){
  el.onpointerup=el.onpointercancel=e=>{held.delete(e.pointerId)};
 }
 function bindModelControls(el){
- const spin=el.querySelector?.('[data-action="orbit:spin"]');spin?.setAttribute('aria-pressed',String(counter.spin));
+ syncModelSpin(el);
  bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();setModelSpin(false);if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
 }
 function attachModelCanvas(el){
@@ -237,6 +261,8 @@ function attachModelCanvas(el){
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
+ const service=!entry&&!!el.closest?.('[data-service-inspection]');
+ if(service)entry={type:'ship',id:p.ship,name:ship().name};
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
@@ -245,20 +271,35 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   const finish=type==='ship'&&i===p.ship&&mesh.wearFaces?pilotHullFinish():null;
   counter.view={mesh,key:'catalog-'+type+'-'+i,el,mode:finish?{mode:0,hullFinish:finish}:0};
  }
- if(['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
+ if(counter.view.fitOrbit||counter.view.inspectionParts||['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
   // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();
-  for(let i=0;i<points.length;i+=3){
-   const x=position[0]+size*points[i],y=position[1]+size*points[i+1],z=position[2]+size*points[i+2],key=Math.floor(y*8);
+  function include(x,y,z){
+   const key=Math.floor(y*8);
    let slice=slices.get(key);
    if(!slice){slice={low:y,high:y,radius2:0};slices.set(key,slice)}
    slice.low=Math.min(slice.low,y);slice.high=Math.max(slice.high,y);slice.radius2=Math.max(slice.radius2,x*x+z*z);
   }
+  for(let i=0;i<points.length;i+=3)include(position[0]+size*points[i],position[1]+size*points[i+1],position[2]+size*points[i+2]);
+  view.service=service;
+  const worn=service&&weakestFitting();
+  let socket;
+  view.inspectionParts?.((key,build,pos,k,axes)=>{
+   // Use the first physical seat, not a moving barrel or loaded round.
+   if(worn&&socket===worn.socket&&!view.pin){
+    const tag=document.createElement('div');
+    tag.className='service-pin';tag.textContent=worn.name+' · '+worn.integrity+'%';
+    el.appendChild(tag);view.pin={tag,pos,socket};
+   }
+   const vertices=(typeof build==='function'?build():build).p;
+   for(let i=0;i<vertices.length;i+=3)include(...mountToWorld([vertices[i],vertices[i+1],vertices[i+2]],pos,axes,k));
+  },(label,mount)=>{socket=mount?.key??label});
   view.orbitEnvelope=Array.from(slices.values(),s=>({low:s.low,high:s.high,radius:Math.sqrt(s.radius2)}));
   const heights=view.orbitEnvelope;
   view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
  }
+ el.classList?.toggle?.('paper-desk',!!counter.view.desk);
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
  bindModelControls(el);
  let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=counterQuote(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
@@ -281,11 +322,35 @@ function inspectionRange(view,cosTilt){
  }
  return Math.max(nearest+.35,fit/counter.zoom);
 }
+// Keep the globe's day side visible while the reader turns it under the lamp.
+function notebookGlobeLight({eye,basis:[right,up,forward]}){
+ const ray=V.add(V.mul(forward,-1),V.add(V.mul(right,-.73),V.mul(up,.53)));
+ return {directional:true,pos:V.add(eye,ray)};
+}
 function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;
+ if(cv.turn){
+  const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
+  counter.heading=turn.from+turn.delta*t;
+  counter.tilt=turn.tilt*(1-t)+.08*t+.12*Math.sin(t*Math.PI);
+  if(t===1)delete cv.turn;
+ }
  if(cv.apron){renderApronInspection(cv);return}
  const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
  cam.closeupDetail=true;
- const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',prefs.quality);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
+ const r=modelRenderer,light=cv.globe||cv.service?notebookGlobeLight(cam):null;
+ r.begin(cam,cv.desk||cv.service?null:'art/sky-'+regionArt()+'.webp','#152634',prefs.quality,null,light,cv.globe ? .59 : 1);
+ if(cv.pin){
+  const {pos,tag}=cv.pin,{x,y,z}=r.project(pos);
+  tag.hidden=z<=0||x<0||x>1||y<0||y>1;
+  // Keep the legend anchored below the turntable. Only the end of the
+  // leader tracks the fitting as the model crosses the centre line.
+  const dx=x*cv.el.clientWidth-22,dy=(y-1)*cv.el.clientHeight+36;
+  tag.style.setProperty('--reach',Math.hypot(dx,dy)+'px');
+  tag.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
+  tag.style.setProperty('--dx',dx+'px');
+  tag.style.setProperty('--dy',dy+'px');
+ }
+ if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;
@@ -296,8 +361,8 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){beginHullExchange(idx);return true}
- else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;p.credits-=cost;stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
- else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;p.credits-=o.price;p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
+ else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
+ else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true
 }

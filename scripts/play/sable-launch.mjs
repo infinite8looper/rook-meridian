@@ -1,0 +1,88 @@
+// Use a Kestrel pilot docked at Sable Anchor, e.g. the First Water visit.
+import assert from 'node:assert/strict';
+
+// Sample actual light from the canopy and check that the cockpit did not
+// paint over it. Counting the contact IDs alone misses clipped or dim sights.
+function sightPixels(){
+ const totals={bearing:0,reticle:0};
+ if(!canopyProjection)return totals;
+ const {layer,ink}=canopyProjection,w=layer.width,h=layer.height;
+ const aim=aimAt(renderer,gun(),flight.pos);
+ const sx=w/(overlay.clientWidth*projectorScale(overlay.clientWidth,overlay.clientHeight));
+ const glass=ink.getImageData(0,0,w,h).data;
+ const visible=pen.getImageData(0,0,w,h).data;
+ for(let i=0;i<glass.length;i+=4){
+  if(glass[i+3]<65||visible[i+3]<50||visible[i+1]<105)continue;
+  const red=glass[i],green=glass[i+1],blue=glass[i+2];
+  if(green>145&&green-red>53&&green-blue>23&&visible[i+1]-visible[i]>32)totals.bearing++;
+  if(green>155&&blue>160&&red>140&&
+    Math.hypot((i/4)%w-aim.x*w,Math.floor(i/4/w)-aim.y*h)<19*sx)totals.reticle++;
+ }
+ return totals;
+}
+
+export default async function sableLaunch(play,{lookBack=true}={}){
+ const read=play.evaluate;
+ await play.loadSave(process.env.AMBER_PILOT);
+ assert.ok(await read("p.port==='Padua Base'&&ship().mooring==='medium'&&projectorIntegrity()===1"));
+ await play.clickSelector('[data-action="launch"]');
+ await play.waitFor("mode==='approach'&&flight.sequence?.kind==='launch'",10000);
+ for(const [i,t] of [.04,.87,1.87,2.94,4.3,5.7,7.2,8.65].entries()){
+  await play.waitFor("flight.sequence==null||flight.sequence.t>="+t,13000);
+  const row=await read(`({
+   mode,t:flight.sequence?.t,view:flight.view,boot:projectorIgnition(),target:target()?.name,
+   forward:V.dot(flight.direction[2],renderer.cam.basis[2]),
+   speed:V.dot(flight.vel,flight.direction[2]),
+   bank:renderer.fog.shelfWeather?.key,
+   transmission:Math.exp(-renderer.fog.density*renderer.fog.skyFogPath),
+   lit:!!projectorLayer&&!projectorLayer.hidden&&getComputedStyle(ui).opacity==='1'&&Number(getComputedStyle(projectorLayer).opacity)>=.9&&getComputedStyle(projectorLayer).visibility==='visible',
+   cover:document.querySelector('#transitionCover')?.style.opacity,
+   tag:projectorSample?.glass.split(',').includes(String(focusId)),tracks:renderer.projectorContacts?.size,
+   pixels:(${sightPixels})()
+  })`);
+  play.note(JSON.stringify(row));
+  assert.equal(row.view,'cockpit');
+  assert.ok(row.forward>.9999&&row.speed>=0&&row.lit&&row.cover==='0');
+  assert.equal(row.target,'Padua Base');
+  assert.equal(row.bank,'Courier Veil');
+  assert.ok(row.transmission>.27&&row.transmission<.38,'unexpected sky fade at '+t);
+  if(t<2.4)assert.ok(row.boot?.labels===0&&!row.tag&&row.pixels.bearing===0&&row.pixels.reticle===0);
+  if(t>3.75){
+   assert.ok(row.tag,'missing bearing tag at '+t);
+   assert.ok(row.pixels.bearing>90&&row.pixels.reticle>25,'missing visible bearing or sight at '+t);
+  }
+  if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0);
+  if(i===2)assert.ok(row.boot.minor>0&&row.boot.minor<1);
+  if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0&&row.pixels.bearing>0&&row.pixels.reticle>0);
+  if(i===4)assert.ok(row.boot.wires>0&&row.boot.wires<1);
+  await play.shot('launch-'+i);
+ }
+ await play.waitFor("mode==='flight'");
+ const pixels=await read(`(${sightPixels})()`);
+ play.note(JSON.stringify({released:pixels}));
+ assert.ok(pixels.bearing>90&&pixels.reticle>25,'sights lost at manual handoff');
+ if(lookBack){
+  await play.keyDown('KeyV');await play.wait(600);await play.shot('astern');
+  assert.ok(await read("lookingBack()&&renderer.project(target().pos).z>0"));
+  await play.keyUp('KeyV');
+ }else await play.wait(1000);
+ await play.wait(550);await play.shot('forward');
+ assert.ok(await read("!lookingBack()&&flight.view==='cockpit'"));
+ // Request the same berth from behind. Fly the full approach without
+ // skipping the alignment, latch or manual flight handoff.
+ await play.tap('F3');
+ await play.waitFor("mode==='approach'&&flight.sequence?.kind==='dock'",35000);
+ await play.waitFor("flight.sequence.t>=flight.sequence.berthRoute.duration*.55",30000);
+ await play.shot('inbound');
+ await play.waitFor("flight.sequence?.t>=flight.sequence?.berthRoute.duration+.15",30000,40);
+ assert.ok(await read(`flight.throttle<.001&&berthLatchReading(target())?.closure>0`),
+  'dock controller did not idle the drive at the clamp');
+ assert.ok(await read(`flight.view==='cockpit'&&getComputedStyle(ui).opacity==='1'&&
+  getComputedStyle(overlay).opacity==='1'&&V.dot(renderer.cam.basis[2],flight.direction[2])>.999&&
+  dist(renderer.cam.eye,flight.pos)<12&&environment.radiation<.01`),'camera or warning changed at the latch');
+ await play.shot('latch');
+ await play.waitFor("mode==='station'&&p.port==='Padua Base'",35000);
+ assert.equal(await read("p.cobaltBay"),2);
+ await play.wait(600);await play.shot('returned');
+ play.assertNoErrors();
+}

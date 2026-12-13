@@ -161,6 +161,38 @@ test('course guides advance to the exit on coupling and keep numbers after relea
  const run=game();run(localCourseFixture+`plotLocalCourse(port);transitStart(a)`);assert.equal(run('localCourseGuides()[0].entity.id'),run('b.id'));assert.equal(run('localCourseGuides()[0].number'),2);
  run('updateTransit(transit.duration)');assert.equal(run('localCourseGuides()[0].entity.id'),run('c.id'));assert.equal(run('localCourseGuides()[0].number'),3);run('manualFlight()');assert.equal(run('localCourseGuides().length'),0);
 });
+test('the cockpit marks the exit with the boarded direction and avoids an occupied caption',()=>{
+ const run=game();
+ run(localCourseFixture+`a.name='North → East';b.name='East → North';plotLocalCourse(port);transitStart(a);
+ const guide=localCourseGuides()[0],printed=new Set(),text=[],occupied=[{x:500,y:274,half:100}];
+ const drawing={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},
+  fillText:(name,x,y)=>text.push({name,x,y})};
+ let projected;
+ renderer={cam:{eye:flight.pos},project:point=>{projected=point;return {x:.5,y:.5,z:700}}};
+ drawCourseGuide(1000,600,drawing,guide,occupied,null,printed);`);
+ assert.ok(run("projected===b.pos&&guide.entry===a&&printed.has(b.id)"));
+ assert.ok(run("text.length===3&&text[1].name===a.name&&text[1].y<=259&&text[2].name.startsWith('Lane exit')"));
+});
+test('portrait lane captions clear the live fighter dials without moving the exit diamond',()=>{
+ const run=game();
+ run(localCourseFixture+`a.name='Meridian jump gate → Copper Junction · 1';plotLocalCourse(port);transitStart(a);
+ const guide=localCourseGuides()[0],text=[];
+ const drawing={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},
+  fillText:(name,x,y)=>text.push({name,x,y})};
+ renderer={cam:{eye:flight.pos},project:()=>({x:.5,y:.5,z:700})};
+ const fit=cockpitFit(U.ships.find(s=>s.name==='Breakwater'));
+ const im={};windshieldMasks.set(im,new Uint16Array(161*91));
+ for(const roll of [-.023,0,.023]){
+  const frame={im,fit,roll,width:1100,height:848,left:-550,top:-424};
+  const clear=windshieldBox(390,844,frame);
+  if(clear(195,396,135,9))throw Error('Caption falls across a dial');
+  drawCourseGuide(390,844,drawing,guide,[],clear,new Set());
+ }`);
+ assert.equal(run('text.length'),9);
+ for(let i=0;i<9;i+=3){
+  assert.ok(run(`text[${i}].y===422&&text[${i+1}].y<375&&text[${i+2}].y<text[${i+1}].y`));
+ }
+});
 test('course guides discard a missing final destination and contain no stale replan nodes',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);damageLane(a,999);updateFlight(.01)`);assert.equal(run('localCourseGuides().some(g=>g.entity.id===a.id||g.entity.id===b.id)'),false);run('port.dead=true');assert.equal(run('localCourseGuides().length'),0);
 });
@@ -283,6 +315,20 @@ test('departing merchants remain hidden until an occupied corridor clears',()=>{
  const run=game();run(npcPortFixture+`updateNpcPort(trader,trader.npcPort.duration);let otherShip=add('traffic','Arrival',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(otherShip,port);updateNpcPort(trader,6)`);
  assert.equal(run('trader.npcPort.phase'),'launchqueue');assert.equal(run('trader.docked'),true);run('updateNpcPort(otherShip,otherShip.npcPort.duration);updateNpcPort(trader,.1)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);
 });
+test('only the assigned berth moves the pilot sight from the station to the doors and down the lock',()=>{
+ const run=game();run(npcPortFixture+`
+ flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;
+ const center=contactFix(port).slice(),frame=berthFrame(port);
+ const before=pilotSightFix(port);maneuver('dock',port);
+ `);
+ assert.ok(run('dist(before,center)===0&&dist(frame.mouth,center)>1'));
+ assert.ok(run('dist(pilotSightFix(port),frame.mouth)===0&&dist(pilotSightFix(other),other.pos)===0'));
+ run('updateNpcPort(trader,trader.npcPort.duration);updateFlight(.05)');
+ assert.ok(run("flight.sequence?.kind==='dock'&&dist(pilotSightFix(port),frame.mouth)<.01"));
+ assert.ok(run('flight.pos=frame.mouth;dist(pilotSightFix(port),frame.inside)<dist(frame.mouth,frame.inside)/2'));
+ assert.ok(run('flight.pos=frame.inside;dist(pilotSightFix(port),frame.inside)<.01&&dist(contactFix(port),center)===0'));
+ assert.ok(run("flight.sequence.kind='launch';dist(pilotSightFix(port),center)===0"));
+});
 test('player docking waits for civilian clearance then starts automatically',()=>{
  const run=game();run(npcPortFixture+`flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;maneuver('dock',port)`);
  assert.equal(run('mode'),'flight');assert.equal(run('flight.dockingWait'),run('port.id'));run(`for(let i=0;i<120*12&&mode==='flight';i++)updateFlight(1/120)`);assert.equal(run('mode'),'approach');assert.equal(run('flight.dockingWait'),null);
@@ -307,3 +353,24 @@ test('drive HUD distinguishes low thruster reserve from cruise and lane travel',
 });
 
 // An airborne pre-survey pilot completes the original local visit first.
+
+test('the cockpit reports only vessels ahead in the same corridor and times the current transit',()=>{
+ const run=game();
+ run(npcPortFixture+`
+ const queue=(name,hub)=>{const e=add('traffic',name,[0,0,170],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(e,hub);return e};
+ const second=queue('Larch',port),away=queue('Elsewhere traffic',other);
+ flight.pos=[0,0,130];flight.throttle=0;maneuver('dock',port);
+ const late=queue('Later',port),ticket=flight.portRequest.ticket;`);
+ assert.match(run('flightDriveStatus()'),/BERTH · 2 AHEAD/);
+ assert.match(run('pilotBerthQueue().text'),/Merchant docking/);
+ assert.ok(run('pilotBerthQueue().hint.startsWith(Math.ceil(trader.npcPort.duration)+" s on this transit")'));
+ assert.ok(run("pilotBerthQueue().ahead===2&&pilotBerthQueue().ship==='Merchant'&&pilotBerthQueue().action==='docking'"));
+ run('updateNpcPort(trader,trader.npcPort.duration*.5)');
+ assert.ok(run('Math.abs(pilotBerthQueue().progress-.5)<.01&&pilotBerthQueue().remaining===Math.ceil(trader.npcPort.duration*.5)'));
+ run('updateNpcPort(trader,trader.npcPort.duration*.5);updateNpcPort(second,.05)');
+ assert.match(run('flightDriveStatus()'),/BERTH · 1 AHEAD/);
+ assert.match(run('pilotBerthQueue().text'),/Larch docking/);
+ assert.ok(run("pilotBerthQueue().ahead===1&&pilotBerthQueue().ship==='Larch'&&pilotBerthQueue().progress<.1"));
+ run('second.dead=true');
+ assert.ok(run('!pilotBerthQueue()&&!portCorridorBusy(port)&&flight.portRequest.ticket===ticket'));
+});

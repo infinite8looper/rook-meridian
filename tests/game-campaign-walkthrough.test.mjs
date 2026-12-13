@@ -131,7 +131,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
-  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
+  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateRadio(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
   else if(stage.kind==='custody'){
    if(homeboundState()&&custodyState().phase==='inbound'){
     for(let i=0;i<360&&!homeboundState().spoken.includes('why');i++){updateRadio(1);updateCustodyEscort(1)}
@@ -182,11 +182,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<90&&!p.mission.outlaw.ice.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
   }flight.pos=objective.landingRing?navigationPoint(objective):V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.bellFlight){
-   for(let i=0;i<100&&step()===stage;i++){
+   // Even an instant victory leaves the convoy on the radio for just
+   // over 100 seconds through Quill’s final drive confirmation.
+   for(let i=0;i<130&&step()===stage;i++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
     if(goal?.oreFrame!==undefined){flight.pos=V.add(goal.pos,V.mul(goal.gateAxis,10));updateBell(1,V.sub(goal.pos,V.mul(goal.gateAxis,10)));continue}
     if(goal?.kind==='lane'){exitBellLane(goal);continue}
-    if(bellCrossing(goal)){flight.pos=V.add(goal.pos,[0,45,0]);interact(goal);while(transit)updateTransit(.2);continue}
+    if(bellCrossing(goal)){
+     flight.pos=V.add(goal.pos,[0,45,0]);
+     bellShip('quill').pos=V.add(flight.pos,[65,0,0]);
+     if(!flight.gateQueued)interact(goal);
+     if(!transit)updateBell(1);
+     while(transit)updateTransit(.2);continue
+    }
     if(goal)flight.pos=V.add(goal.pos,[0,70,0]);
     const transport=bellShip('quill');if(transport)transport.pos=V.add(flight.pos,[65,0,0]);
     if(['ambush','screen','battle'].includes(s.phase))for(const foe of bellFoes()){moveBell(foe,0);if(sensorVisible(foe))hurt(foe,1e5)}
@@ -420,7 +428,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<flightSeconds&&step()===stage;i++){
     const s=expeditionState(),goal=expeditionObjective();updateRadio(1);
     if(expeditionEntrance()){const entry=expeditionEntrance();boardExpeditionLane(entry);exitExpeditionLane(entry);continue}
-    if(goal)flight.pos=V.add(goal.pos,[0,75,0]);
+    if(goal)flight.pos=V.add(contactFix(goal),[0,75,0]);
     if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(['fight','battle'].includes(s.phase)||s.leg==='breakout')for(const e of expeditionHostiles())hurt(e,1e5);

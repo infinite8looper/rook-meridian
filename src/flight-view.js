@@ -4,7 +4,7 @@ const ownMineColor='#ffc481';
 function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind==='mine'&&e.owner==='player',band=contactDisposition(e),hostile=band==='Hostile'||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:marked?'#ffc481':hostile?'#ff7d72':band==='Friendly'?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
-function skinFor(e){if(e.claimTrain||e.claimEscort)return freightLivery(e);if(e.hiddenDefector)return '#6b7f88';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
+function skinFor(e){if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i,tint){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i,tint)}
 const signalSockets=new WeakMap();
 function hullSignalSockets(mesh){
@@ -158,14 +158,14 @@ function drawContact(e,r,camera,t){
  if(e.hollowRelay){visitHollowRelay(e,r,rot);return}
  if(e.bellStation){visitBellHardware(e,r,rot);bellApronLights(e,r,rot,t);return}
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
-  const active=e.id===objectiveId&&(e.trialGate!==undefined||p.mission?.trial?.phase==='lap'||wagerIsRunning()&&wagerState().phase==='lap');
+  const signal=wagerFrameSignal(e),active=signal==='active',next=signal==='next';
   if(range<8500||active){
-   r.mesh('wager-race-frame',Landmarks.wagerFrame,e.pos,e.scale,rot);
+   r.mesh('wager-race-frame-'+signal,()=>Landmarks.wagerFrame(signal),e.pos,e.scale,rot);
    const face=V.dot(V.sub(camera.eye,e.pos),rot[2])>=0?.08:-.08;
    for(let i=0;i<8;i++){
     const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.121,Math.cos(a)*1.121,face],e.pos,rot,e.scale);
     const sweep=active?Math.pow(.5+.5*Math.cos(t*3.8-a),4):0;
-    r.glow(pt,active?'#ffd68d':'#ad966e',active?4.5+sweep*4:2.2);
+    r.glow(pt,active?'#ffd68d':next?'#76dfff':'#ad966e',active?8+sweep*6:next?6:2.2);
    }
   }return;
  }
@@ -177,7 +177,8 @@ function drawContact(e,r,camera,t){
  if(e.lairFeed){
   const watch=p.mission?.expeditionState?.plasmaWatch;
   const powered=!watch||watch.contactAt!=null&&watch.clock-watch.contactAt>=1;
-  if(e.plasmaFeed)r.mesh('plasma-shield-generator',Landmarks.plasmaGenerator,e.pos,1,rot);
+  if(e.plasmaFeed)r.mesh('plasma-shield-generator',Landmarks.plasmaGenerator,e.pos,1,rot,
+   {mode:0,lights:plasmaFeedLighting(e,rot,powered,t)});
   else r.mesh(powered?'lair-emitter':'lair-emitter-dormant',()=>Landmarks.lairEmitter(powered),e.pos,1,rot);
   if(powered)r.glow(e.plasmaFeed?mountToWorld(plasmaFeedFxSocket,e.pos,rot,1):V.add(e.pos,[0,20,0]),'#c7a8ff',10);
   return;
@@ -186,7 +187,8 @@ function drawContact(e,r,camera,t){
  if(e.coreChamber){drawLairCore(r,t);return}
  if(e.kind==='lairHull'){
   const chart=!!p.mission?.lairChart;
-  r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
+  const signal=choirShellSignal(p.mission?.expeditionState,V.sub(flight.pos,e.pos));
+  r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),{mode:6,signal},'#ffffff','art/material-choir.webp');
   for(const lower of (chart?[false,true]:[false]))if(lairSealActive(lower))r.mesh('lair-membrane',Landmarks.lairSeal,V.add(e.pos,[0,lairSealHeight(lower),0]),1,V.basis(t*.045,0,lower?Math.PI:0));
   return;
  }
@@ -225,8 +227,20 @@ function drawContact(e,r,camera,t){
  case 'gate':case 'ring':case 'lane':{
  if(surveyedBuiltGate(e)){drawBuiltGate(e,r,t);break}
  if(twinLaneRelay(e)){drawTexasRelay(e,r,t);break}
- renderGateField(e,r,t);if(e.choirGate)break;const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
- for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
+ renderGateField(e,r,t);if(e.choirGate)break;
+ if(e.kind==='lane'){
+  const offline=!!laneOffline(e),distant=range>e.scale*(fallback?9:36);
+  r.mesh('trade-lane-'+offline+'-'+distant,()=>Models.tradeLane(offline,distant),e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');
+  const side=V.dot(V.sub(camera.eye,e.pos),rot[2])>0?1:-1;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,at=mountToWorld([1.477*Math.cos(a),1.477*Math.sin(a),side*.72],e.pos,rot,e.scale);
+   const flash=offline?.5+.45*Math.cos(5*t):.6+.4*Math.cos(t*3-a);
+   r.glow(at,offline?'#ff3920':'#ffb258',e.scale*(.063+.098*flash));
+  }
+  break;
+ }
+ r.mesh('gate',Models.gate,e.pos,e.scale,rot);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*1.90;const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'cruiserDebris':drawRecoverySection(r,recoveryFragmentModel(e.cruiserFragment),e.pos,e.scale,e.fragmentAxes);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
@@ -271,7 +285,20 @@ function drawContact(e,r,camera,t){
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
- if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
+ if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){
+  if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);
+  const thrust=e.driveOut?0:e.model===35?.12+1.25*clamp(V.dot(e.vel||[0,0,0],rot[2])/350,0,1):.25;
+  drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e));
+  drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
+ }
+ if(e.sortingOffice){
+   const sent=!!p.mission?.bounty?.warned;
+   r.mesh('sorting-office',Landmarks.sortingOffice,e.pos,1,rot,0,'#ffffff','art/material-hull.webp');
+   r.mesh('mail-train',Landmarks.mailTrain,e.pos,1,V.basis(e.yaw+t*.19),0,'#ffffff','art/material-hull.webp');
+   const pulse=.5+.5*Math.cos(t*5);
+   r.glow(mountToWorld([0,24,0],e.pos,rot,1),sent?'#76f4cf':'#ff8138',sent?3:1+4*pulse);
+   break;
+ }
  if(isWalkerRig(e)){visitWalkerRig(e,r,rot);break}
  if(e.companyPlatform){visitCompanyPlatform(e,r,t);break}if(e.shelfBattery){visitShelfWorks(e,r,rot,t);break}if(e.yardBattery){r.mesh(e.foundryBattery?'foundry-battery':'yard-battery',e.foundryBattery?Landmarks.foundryBattery:Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
@@ -281,10 +308,7 @@ function drawContact(e,r,camera,t){
     if(age<3.2&&range<2300)drawDefenseBattery(e,r,t);break;
    }
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
-   if(e.krellFlag&&e.health<e.maxHealth*.8){
-    const breach=mountToWorld([-.99,.44,.72],e.pos,rot,e.scale);
-    r.glow(breach,'#f47c3d',e.scale*(.19+.035*Math.sin(t*6)));
-   }
+   if(e.krellFlag)drawSundialScars(p.mission?.expeditionState,e,r,rot,range);
    for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){
@@ -300,7 +324,17 @@ function drawContact(e,r,camera,t){
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
  const portDriveOut=e.portDriveOut||e.passageRole==='lead'&&p.mission?.passage?.convoyOrders&&p.mission.passage.mineGone;
+ if(e.searchFor&&range<1700){
+  const watch=p.foundryWrecks[e.searchFor].watch;
+  const pulse=t%1.8;
+  if(watch.alongside||pulse<.12||pulse>.22&&pulse<.34){
+   r.glow(mountToWorld([0,.49,.12],e.pos,rot,e.scale),watch.alongside?'#bcefff':'#ffb354',1.8);
+  }
+ }
  if(e.burnEpoch!==undefined)drawPaleGuardFuses(r,e,rot,range);
+ if(e.kadeWing)drawCedarLandingLights(e,r,rot,range,t);
+ if(vollWingSlot(e)===0&&e.model===15&&!genuine)
+  r.mesh('voll-scorch',Models.vollTailDamage,e.pos,e.scale,rot);
  drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase)?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.walkerGas){if(e.rechargeAt>(p.walkerGasTime||0)||range>1300)break;const bloom=.87+.13*Math.sin(t*.69+e.id);r.glow(e.pos,'#ab6843',8*bloom);if(range<350)r.glow(V.add(e.pos,[2,-1,3]),'#dd967a',2.2);break}if(e.frostlineCell){drawFrostlineMine(e,r,camera,range,rot,t);break}if(e.oxygenKey){drawVeilOxygen(e,r,t,range);break}if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':
@@ -322,17 +356,24 @@ function drawContact(e,r,camera,t){
  if(ordinarySalvage(e)){drawLooseCase(e,r,t,range);break}
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
-function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
+function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
+ else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
+ const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
+ if(camera.amber)r.systemLighting=amberRakingLight(camera.amber,!!r.gl);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  r.riftDetail=chartedRift5()?riftDebrisQuality(prefs.quality,{ice:true}):chartedRift41()?riftDebrisQuality(prefs.quality):null;
+ // At arm's length the probe, near shoes and far shoes interleave in
+ // depth. Keep the surrounding sky in the regular Canvas pass.
+ const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
+  (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
  for(const e of world){
-  if(e===camera.interiorPort)continue;
+  if(e===camera.interiorPort||e===coupling)continue;
   r.projectorContact=scan?e:null;
   // In Canvas the shell and its attached perimeter installations need the
   // same triangle-depth pass when viewed along the curved surface.
@@ -343,7 +384,8 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.projectorContact=null;r.canvasBody=null;
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
- if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
+ if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState)}
+ if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
  if(chartedGikka())drawGikkaField(r,camera,t);
@@ -370,10 +412,13 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  const jump=jumpPresentation();
  if(transit?.passagePhase==='launch')drawGateLaunchAperture(r,transit);
  if(!(jump?.opacity>0))renderHoleEmergence(r,transit);
+ if(coupling){
+  r.finish();r.beginForeground();drawContact(coupling,r,camera,t);
+ }
  if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
- r.finish(!!camera.opaqueDeck);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
+ r.finish(!!camera.opaqueDeck||!!coupling);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
  if(r.jumpDrawn&&(external||transit?.passagePhase==='in'&&transit.age>holeTunnelIn)){
   r.beginForeground();renderHoleEmergence(r,transit);if(external)drawExternalPilot(r,jump);r.finish();
  }
@@ -435,8 +480,8 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
-function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateRellLink();updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
  for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  updatePolicePanel();updateDosimeter();$('#speedline').innerHTML=num(pilotSpeedReading())+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  updateTargetPanel();updateFlightPanelControls();updateWeaponHUD();updateFlightConsole();
@@ -444,6 +489,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#missiles').textContent=(U.secondaries[p.secondary]?U.secondaries[p.secondary].name+' × '+p.missiles:'No launcher fitted')+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.homeward?(p.mission.patrol?.wardDiverted?'Dock at Foundry · Kade has your private channel':flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward and press F4 to join formation'):st.kind==='sweep'?(p.mission.patrol?.met?'Fly the search with Ward · F4 holds formation':'Rendezvous with Ward · select his fighter and press F4'):st.kind==='search'?'Fly to the marked sweep point · Ward is following your lead':st.kind==='statement'?'Hold within 900 m of Kestrel Four to receive her recorder fix':st.kind==='relief'?'Hold within 900 m of Cinder while the crews coordinate repairs':st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?'Approach Ward’s fighter · F4 joins formation':st.kind==='incident'?({approach:'Approach the Isar at Waystation Nine',arrival:'Monitor the diplomatic arrival',combat:'Engage the Vigil interceptors',search:'Recovery cutters are searching the debris',lane:'Dock with the marked trade lane to reach Fort Bush'})[p.mission.isar?.phase]:st.kind==='assault'?depotHint():st.kind==='rescue'?(p.mission.rescueEngaged?'Protect '+st.targetName+' · hull '+Math.ceil(world.find(e=>e.rescue)?.health||0)+' · '+p.mission.n+'/'+st.count+' cleared':p.mission.intercept?(st.prison?'Intercept Cinder 19 · F4 follows Ward':'Intercept Kestrel Four at the broken towers'):'Fly to the distress signal') :st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
+ if(!p.mission&&p.fennClaim?.course){text='Meet Nell at the Verdant Reach bar.';hint=p.system==='Colorado'?'Dock at Verdant Reach.':'Take the marked gate to Red Mesa.'}
  if(!p.mission&&p.willardCourse){text=kadeMeeting().text;hint='Private dispatch · Nami Kade';}
  if(!p.mission&&p.ashbyCourse){text='Meet Kade and Ward at the Hearth arrivals bar.';hint='Independent flight · local contracts remain available.'}
  if(!p.mission&&p.departureCourse){text='Meet Kade on the Hearth landing apron.';hint='Independent flight · local contracts remain available.'}
@@ -463,7 +509,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(p.mission?.courier&&!off)[text,hint]=courierOrders();
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
- if(st?.kind==='freightRecovery'&&!off)[text,hint]=recoveryOrders();
+ if(!off&&p.mission?.recovery&&(st?.kind==='freightRecovery'||st?.kind==='dock'))[text,hint]=recoveryOrders();
  if(st?.kind==='boardStrike'&&!off)[text,hint]=strikeOrders();
  if(borderJob()&&(!off||st.borderReceipt))[text,hint]=borderOrders();
  if(arrestJob()&&(!off||st.arrestReceipt))[text,hint]=arrestOrders();
@@ -477,8 +523,21 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
+ if(flight.dockingWait){
+  const queue=pilotBerthQueue();
+  if(queue){text=queue.text;hint=queue.hint}
+ }
  if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
+ const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
+ if(scan){
+  scan.hidden=!carrier;
+  if(carrier){
+   scan.disabled=!inInspectionRange(carrier);
+   const label=scan.disabled?'Close to 700 m to scan Iona':'Scan Iona’s cargo';
+   if(scan.textContent!==label)scan.textContent=label;
+  }
+ }
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
@@ -526,8 +585,21 @@ function renderFlightFrame(dt){
  }
  const film=activeSphereFilm();if(film){if(ui.dataset.sphereFilm!=='true')ui.dataset.sphereFilm='true';renderSphereFilm(film);return}
  const broadcast=!!flightBroadcastName();
+ // The regular HUD tick can lag a cut by 150 ms. Release or remount
+ // the live console in the same frame as the glass and camera change.
+ if((ui.dataset.broadcast==='true')!==broadcast)updateHUD();
  renderWorld(flightCamera(dt),broadcast);
  if(broadcast||exteriorPassage)resizeOverlay();else overlayFlight();
+}
+// Size the ink in the pilot's field of view. On a large desktop the shell
+// has fewer phosphor samples than the canvas has pixels. Keep the glass and
+// metal in the same coordinates, including sights that straddle their seam.
+function projectorScale(w,h){return Math.min(1,Math.max(1440/w,900/h),1920/w)}
+function projectorLayout(w,h,frame){
+ const scale=projectorScale(w,h);
+ if(scale===1)return null;
+ const {left,top,width,height}=frame;
+ return {w:w*scale,h:h*scale,scale,frame:{...frame,left:left*scale,top:top*scale,width:width*scale,height:height*scale}};
 }
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
@@ -536,12 +608,112 @@ function overlayFlight(){
  screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
  const labelProgress=canopy?(projectorOnline()?(projectorIgnition()?.labels??1):0):1;
- if(labelProgress>0)drawFlightSymbology(w,h,frame,canopy,labelProgress);
+ const layout=frame&&projectorLayout(w,h,frame);
+ if(layout)frame.ink=layout;
+ if(labelProgress>0){
+  if(layout){
+   pen.save();pen.scale(1/layout.scale,1/layout.scale);
+   drawFlightSymbology(layout.w,layout.h,layout.frame,true,labelProgress);
+   pen.restore();
+  }else drawFlightSymbology(w,h,frame,canopy,labelProgress);
+ }
  paintPilot(w,h,frame);drawFlightFlash(w,h);
+}
+// The centre console belongs to the speaker during a call. Put the two
+// pressure-bridge transponders on the glass while the pilot can still act.
+function drawBridgeAir(w,h,g,visible,occupied){
+ if(!p?.mission?.yardPatients)return;
+ const pods=yardPodReadings();
+ if(!pods.length)return;
+ const heron=p.mission.expeditionState?.heronEscort&&yardShip('heron');
+ const margin=heron&&Math.ceil(yardRescueMargin(heron));
+ const size=clamp(Math.round(w/110),11,15),line=size+6,half=Math.ceil(size*6.8);
+ const rows=pods.length+(margin>0?1:0),height=line*rows/2+4;
+ let x=Math.max(half+6,w*.28),y=h*.345;
+ if(visible){
+  // Search the clear part of the pane across hulls and console lean.
+  let found=false;
+  for(const row of [.345,.39,.30,.43,.26]){
+   for(const side of [.28,.72,.34,.66,.40,.60,.5]){
+    if(!visible(w*side,h*row,half,height))continue;
+    x=w*side;y=h*row;found=true;break;
+   }
+   if(found)break;
+  }
+ }
+ g.save();g.font='700 '+size+'px ui-monospace,monospace';g.textAlign='left';
+ for(const [i,pod] of pods.entries()){
+  const baseline=y+line*(i-(rows-1)/2)+size*.34;
+  const state=pod.tow.toUpperCase()||(pod.ready?'[B] TOW':pod.meters==null?'…':pod.meters+' m');
+  g.fillStyle=pod.air<=20?'#ff9878':'#ffda93';
+  projectedText(g,pod.name.toUpperCase()+' '+String(pod.air).padStart(3)+'s',x-half+4,baseline);
+  g.fillStyle=pod.ready||pod.tow?'#9cfff0':'#d3e4ed';
+  projectedText(g,state,x-half+size*7.1,baseline);
+  occupied.push({x,y:baseline,half,clearance:line});
+ }
+ if(margin>0){
+  const baseline=y+line*(rows-1)/2+size*.34;
+  g.fillStyle='#ffb783';
+  projectedText(g,'HERON EXIT IN '+margin+' m',x-half+4,baseline);
+  occupied.push({x,y:baseline,half,clearance:line});
+ }
+ g.restore();
+}
+function lockStroke(radius){return clamp(radius*.33,7,13)}
+// At the last few metres the docking fix passes under the eye. A bearing
+// to that point would flip aft even though the ship is still moving in.
+function berthLatchReading(e){
+ const s=flight.sequence;
+ if(s?.kind!=='dock'||!s.mooring||!s.berthRoute||e!==s.port)return null;
+ const remaining=s.berthRoute.duration-s.t;
+ if(remaining>0&&dist(flight.pos,s.berthRoute.frame.inside)>6)return null;
+ const closure=smoothStep(clamp(-remaining/freightLatchTime,0,1));
+ return {closure,caption:remaining>0?'FINAL ALIGN':freightLatchSecure(closure)?'BERTH SECURE':'LATCHING'};
+}
+function drawBerthLatch(g,w,h,visible,occupied,label,reading){
+ const fits=visible&&((x,y,half)=>visible(x,y+3,half,13));
+ const slot=flightCaptionSlot(fits,occupied,w/2,h*.34,59,-1,false)||
+  flightCaptionSlot(fits,occupied,w/2,h*.34,59,1);
+ if(!slot)return;
+ const {x,y}=slot,color=freightLatchSecure(reading.closure)?'#98ffd4':'#ffda99';
+ slot.clearance=22;
+ label(reading.caption,x,y,color,13);
+ g.save();
+ for(const side of [-1,1])for(let i=0;i<6;i++){
+  const dx=x+side*(44-i*8);
+  g.fillStyle='#03121bea';g.fillRect(dx-4,y+4,8,6);
+  g.fillStyle=i<Math.round(reading.closure*6)?color:'#57757b';g.fillRect(dx-3,y+5,6,4);
+ }
+ g.restore();
+}
+// The sight acquires focus as the last interlaced fields arrive. Keep the
+// crosshair registered to the aim point, even if the pilot moves the mouse.
+function drawSight(g,x,y,color,assist,progress){
+ g.save();g.translate(x,y);
+ const focus=progress<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
+  1-smoothStep(clamp((progress-.32)/.68,0,1)):0;
+ g.beginPath();g.arc(0,0,9,0,Math.PI*2);
+ g.moveTo(-16,0);g.lineTo(-6,0);g.moveTo(6,0);g.lineTo(16,0);g.moveTo(0,-16);g.lineTo(0,-6);
+ g.strokeStyle='#061521ec';g.lineWidth=4;g.stroke();
+ g.strokeStyle=color;g.lineWidth=1.8;g.stroke();
+ if(focus){
+  g.save();g.globalAlpha*=Math.min(1,focus*4);
+  const radius=11+focus*7;
+  g.beginPath();
+  for(let i=0;i<4;i++){
+   const angle=i*Math.PI/2+focus*.36;
+   g.moveTo(radius*Math.cos(angle+.44),radius*Math.sin(angle+.44));
+   g.arc(0,0,radius,angle+.44,angle+1.13);
+  }
+  g.strokeStyle='#061521dc';g.lineWidth=4;g.stroke();
+  g.strokeStyle=color;g.lineWidth=2;g.stroke();g.restore();
+ }
+ if(assist){g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12)}
+ g.restore();
 }
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
- const g=canopy?windshieldInk(w,h):pen;
+ const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
  if(frame){
   const reading=radiationReading();
   if(reading.band){
@@ -550,50 +722,250 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
     g.save();g.globalAlpha=flight.cautionAcknowledged?.82:.91+.09*Math.cos(simTime*5);
     g.shadowColor='#26110a';g.shadowBlur=3;
     deckText(g,'☢  '+reading.label,...mark,clamp(w/85,13,17),reading.band>1?'#ff9a77':'#ffd195','center');
+    occupiedLabels.push({x:mark[0],y:mark[1],half:76,clearance:19});
     g.restore();
    }
   }
  }
- drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
- if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
+ drawFlightInstruments(w,h,g,occupiedLabels);g.save();
+ // The last second of mist is outside the windshield. Once the helm
+ // releases, the pilot needs a full-strength sight on the receiving side.
+ g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):1;
+ drawBridgeAir(w,h,g,visible,occupiedLabels);
+ const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
   g.save();g.translate(x,y);
   if(canopy){const edge=clamp((x-cx)/cx,-1,1);g.transform(1-.045*edge*edge,.048*edge,0,1,0,0);}
   g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
-  g.fillStyle=col;g.fillText(DisplayNames.text(s),0,0);g.restore();
+  g.fillStyle=col;projectedText(g,DisplayNames.text(s),0,0);g.restore();
  };
- function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
- const edgeContacts=[],designatedLabels=[],occupiedLabels=[];
- const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;
+ function corners(x,y,r,col,selected=false){
+  const length=selected?lockStroke(r):6;
+  g.beginPath();
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   g.moveTo(x+dx*(r-length),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-length));
+  }
+  if(selected){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
+  g.strokeStyle=col;g.lineWidth=selected?2.2:1.5;g.stroke();
+ }
+ const edgeContacts=[],designatedLabels=[],tracks=[],passingShips=[];
+ function moveLockToGlass(e,x,y,rad,color,d,reserved,health=null,detail=displayDistance(d)){
+  // Leave the marker at its real bearing. Move its whole caption when
+  // either the name or the range falls onto the cockpit structure.
+  occupiedLabels.length=reserved;
+  occupiedLabels.push({x,y,half:rad,clearance:rad+8});
+  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
+   arrowY:y,color,priority:3,detail,onPanel:true,health});
+ }
+ // The glass and the shell share one name per contact, even when the hull
+ // straddles a pillar. The shell still completes the hidden wireframe.
+ const printed=frame?(frame.glassLabels=new Set()):null;
+ // Hand just the sight strokes to the inner projector, in the same optical
+ // coordinates as the glass. Keep the rest of the tape off the instruments.
+ if(frame)frame.sights=[];
+ if(visible&&lead&&!visible(lead.x,lead.y,13,13))frame.sights.push([lead.x,lead.y,13]);
+ const aim=aft?null:aimAt(renderer,gun(),flight.pos);
+ if(aim){
+  occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
+  if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
+ }
+ // Reserve only instruments and the sight. A moving contact caption
+ // must not make the bearing arrows jump between frames.
+ const instruments=occupiedLabels.slice();
+ const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
-  if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;
-  const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important,marked);
-  if(e===courseTarget&&!important&&!hostile)continue;
+  if(!sensorVisible(e))continue;
+  if(e.kind==='rock'&&e!==lock){
+   // Only trace resolved fragments that the pilot can actually pick.
+   if(!canopy||!renderer.projectorContacts?.has(e))continue;
+   const q=renderer.project(e.pos),x=q.x*w,y=q.y*h;
+   if(q.z<1||q.z>1600||x<20||x>w-20||y<40||y>h-38)continue;
+   const radius=e.r*h/(2*renderer.lens[1]*q.z);
+   if(radius>=6&&(!visible||visible(x,y,8,8)))
+    tracks.push({e,x,y,d:dist(flight.pos,e.pos),radius:clamp(radius+4,10,40),color:'#c3e4ea'});
+   continue;
+  }
+  const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine';
+  const masked=(primary||e===mission)&&maskedByPlate(e),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
+  if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
-  if(e.channelLamp&&dist(flight.pos,e.pos)>4200)continue;
+  // Unselected ore rings are landmarks on final approach. From the
+  // border their five captions otherwise occupy the same few pixels.
+  if((e.channelLamp||e.oreFrame!=null||e.oreTip)&&dist(flight.pos,e.pos)>4200)continue;
   if(e.constructionFrame&&dist(flight.pos,e.pos)>8000)continue;
   if(p.mission?.wagerRace?.phase==='lap'||mine?.leg==='station'&&['challenge','battle'].includes(mine.phase)&&dist(flight.pos,e.pos)>1300)continue;
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
- const fix=contactFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
- if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
- const d=dist(flight.pos,fix);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){
-  if(group){
-   designatedLabels.push({name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
+ const fix=pilotSightFix(e);
+ if(primary){
+  syncSightRange(e,fix);
+  const latch=berthLatchReading(e);
+  if(latch){
+   drawBerthLatch(g,w,h,visible,occupiedLabels,label,latch);
+   printed?.add(e.id);
+   continue;
   }
-  occupiedLabels.push({x,y:y-rad-7,half:DisplayNames.text(e.name).length*3.7},{x,y:y+rad+14,half:36});
-  label(e.name,x,y-rad-7,color,12);label(displayDistance(d),x,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
- else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
- drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label);
- drawEdgeContactLabels(edgeContacts,w,label,visible);
- drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
- if(!aft){const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
+ const pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
+ if(!onscreen){
+  if(!primary&&!important&&!hostile)continue;
+  const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);
+  const a=Math.atan2(-up,right),dx=Math.cos(a),dy=Math.sin(a);
+  // A steep bearing reaches the sill almost immediately. Slide the cue
+  // along that edge, keeping its chevrons pointed at the true bearing.
+  const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments);
+  x=cue.x;y=cue.y;
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
+  g.beginPath();g.moveTo(primary?10:8,0);g.lineTo(-4,primary?-7:-5);g.lineTo(-4,primary?7:5);g.closePath();
+  if(primary){
+   // Outline the selected bearing against lit rings and bright cloud.
+   g.lineJoin='round';g.strokeStyle='#03121bf2';g.lineWidth=3;g.stroke();g.fill();
+   g.beginPath();g.moveTo(-11,-8);g.lineTo(-6,0);g.lineTo(-11,8);
+   g.lineWidth=5;g.stroke();g.strokeStyle=color;g.lineWidth=2.5;g.stroke();
+   // The side arcs separate the selected bearing from a field of ordinary
+   // arrows. Stay within the 16 px of clear glass reserved by edgeBearing.
+   g.beginPath();
+   for(const side of [-1,1]){
+    g.moveTo(-5,side*13);g.quadraticCurveTo(3,side*15,9,side*10);
+   }
+   g.strokeStyle='#03121be6';g.lineWidth=3.5;g.stroke();
+   g.strokeStyle=color;g.lineWidth=1.5;g.stroke();
+  }
+  else g.fill();
+  g.restore();
+  const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
+  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
+  continue;
+ }
+ const d=dist(flight.pos,fix);
+ if(e.kind==='waypoint'){
+  g.save();g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();
+  if(primary){
+   g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke();
+   if(visible&&!visible(x,y,11,11))frame.sights.push([x,y,11]);
+  }
+  g.strokeStyle=color;g.lineWidth=primary?2.2:1.5;g.stroke();g.restore();
+  const reserved=occupiedLabels.length;
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1,primary||important);
+  const range=primary&&flightCaptionSlot(visible,occupiedLabels,x,y+20,36,1);
+  if(primary&&visible&&(!name||!range)){
+   moveLockToGlass(e,x,y,8,color,d,reserved);continue;
+  }
+  if(name){label(e.name,name.x,name.y,color,11);printed?.add(e.id)}
+  if(range)label(displayDistance(d),range.x,range.y,color,11);
+  occupiedLabels.push({x,y,half:9,clearance:13});
+  continue;
+ }
+ if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color,primary);if(primary||important){
+  if(group){
+   designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
+  }
+  if(primary&&visible&&!visible(x,y,rad+3,rad+3)){
+   const half=lockStroke(rad)/2;
+   for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rad-half),y+dy*(rad-half),half+3]);
+  }
+  const large=primary&&canopy&&w>=960;
+  const nameHalf=DisplayNames.text(e.name).length*(large?4.3:3.7)+3;
+  const reserved=occupiedLabels.length;
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
+  const reading=(masked?'MASKED  ':'')+displayDistance(d);
+  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,large?reading.length*4+4:masked?reading.length*3.6+4:36,1);
+  if(primary&&visible&&(!name||!range)){
+   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading);
+   continue;
+  }
+  if(name){label(e.name,name.x,name.y,color,large?14:12);printed?.add(e.id)}
+  if(range){
+   label(reading,range.x,range.y,color,large?13:11);
+   if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
+  }
+  occupiedLabels.push({x,y:y+4,half:rad,clearance:rad+8});
+ }}
+ else if(canopy&&e.name&&(e.kind==='station'||e.kind==='planet'||d<2400&&['traffic','escort','salvage'].includes(e.kind))){
+  // A passing hauler can extend past a pillar even with its centre
+  // hidden. Shield its bow and stern only when placing edge captions.
+  let clearance=0;
+  if(visible&&(e.kind==='traffic'||e.kind==='escort')){
+   const span=clamp(e.r*h/(2*renderer.lens[1]*pp.z),12,90);
+   clearance=Math.max(10,span*.65);
+   passingShips.push({x,y,half:span*1.7,clearance});
+  }
+  if(!visible||visible(x,y,6,6))tracks.push({e,x,y,d,color,clearance});
+ }else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
+ }
+ drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label,visible,printed);
+ if(edgeContacts.length)drawEdgeContactLabels(edgeContacts,w,label,visible,occupiedLabels,printed,h,g,passingShips);
+ drawCourseGuide(w,h,g,guide,occupiedLabels,visible,printed);drawManeuverDirector(w,h,g);
+ // Give nearby neutral tracks whatever room remains after mission and lock cues.
+ let spare=w<720?1:3,rocks=w<720?1:2;
+ tracks.sort((a,b)=>Number(!!a.radius)-Number(!!b.radius)||a.d-b.d);
+ for(const {e,x,y,d,color,radius,clearance} of tracks){
+  if(radius){
+   if(!spare||!rocks||printed?.has(e.id))continue;
+   const tag='Rock  '+displayDistance(d),half=tag.length*3.5+4;
+   if(occupiedLabels.some(o=>Math.abs(x-o.x)<o.half+radius&&Math.abs(y-o.y)<radius+(o.clearance||14)))continue;
+   const slot=flightCaptionSlot(visible,occupiedLabels,x,y-radius-8,half,-1,false)||
+    flightCaptionSlot(visible,occupiedLabels,x,y+radius+16,half,1,false);
+   if(!slot)continue;
+   g.save();g.globalAlpha*=.84;corners(x,y,radius,color);label(tag,slot.x,slot.y,color,11);g.restore();
+   occupiedLabels.push({x,y,half:radius,clearance:radius+6});printed?.add(e.id);
+   spare--;rocks--;continue;
+  }
+  if(spare&&!printed?.has(e.id)){
+   const name=DisplayNames.text(e.name),half=name.length*3.5+4;
+   // Keep the neutral name underneath close traffic so a bearing displaced
+   // above it cannot be mistaken for a second line of its own label.
+   const slot=(clearance&&flightCaptionSlot(visible,occupiedLabels,x,y+clearance+18,half,1,false))||
+    flightCaptionSlot(visible,occupiedLabels,x,y-clearance-12,half,-1,false);
+   if(slot){
+    corners(x,y,7,color);label(name,slot.x,slot.y,color,11);
+    printed?.add(e.id);spare--;continue;
+   }
+  }
+  g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4);
+ }
+ if(aim){
+  const ax=aim.x*w,ay=aim.y*h;
+  const under=world.find(e=>{
+   if(!sensorVisible(e)||e.kind==='rock')return false;
+   const pp=renderer.project(e.pos);
+   return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44);
+  });
+  const color=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0ed';
+  drawSight(g,ax,ay,color,aim.assist,labelProgress);
+ }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
+}
+// A mullion can hide the first few letters of a target on the side glass.
+// Allow one mask cell and a bracket corner past the text edge. The reticle never moves.
+function glassCaptionX(visible,x,y,half){
+ if(!visible||visible(x,y-4,half,9))return x;
+ for(let offset=3;offset<=Math.min(68,half+18);offset+=3){
+  if(visible(x-offset,y-4,half,9))return x-offset;
+  if(visible(x+offset,y-4,half,9))return x+offset;
+ }
+ return x;
+}
+function flightCaptionSlot(visible,occupied,x,y,half,side,allowOverlap=true){
+ // Start at the bracket. Move the lettering away from the sight, keeping
+ // range and condition on the same side of the selected contact.
+ let fallback;
+ for(let i=0;i<=3;i++){
+  const cy=y+side*i*15,cx=glassCaptionX(visible,x,cy,half);
+  if(visible&&!visible(cx,cy-4,half,9))continue;
+  const slot={x:cx,y:cy,half};
+  fallback??=slot;
+  if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||15)&&Math.abs(cx-o.x)<half+o.half+4))continue;
+  occupied.push(slot);return slot;
+ }
+ if(!allowOverlap)return;
+ if(fallback)occupied.push(fallback);
+ return fallback;
 }
 // Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.
 function markedContactGroup(e){
@@ -602,18 +974,60 @@ function markedContactGroup(e){
  if(!frostlineShipMarked(e))return null;
  return e.gateOriginal?(e.expeditionRole.startsWith('prototype')?'trials':'watch'):'escort';
 }
-function drawDesignatedFlightLabels(candidates,occupied,label){
+function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
  const rows=[];
  for(const row of candidates.sort((a,b)=>a.d-b.d)){
   // Reserve space for a wing count. Every visible hull keeps its own brackets.
   const half=(row.name.length+3)*3.7;
-  const overlap=occupied.find(o=>Math.abs(o.y-row.y)<15&&Math.abs(o.x-row.x)<o.half+half+4);
+  if(visible){
+   row.x=glassCaptionX(visible,row.x,row.y,half);
+   if(!visible(row.x,row.y-4,half,9))continue;
+  }
+  const overlap=occupied.find(o=>Math.abs(o.y-row.y)<(o.clearance||15)&&Math.abs(o.x-row.x)<o.half+half+4);
   if(overlap){if(overlap.formation===row.formation)overlap.others++;continue}
-  row.half=half;row.others=0;occupied.push(row);rows.push(row);
+  printed?.add(row.id);row.half=half;row.others=0;occupied.push(row);rows.push(row);
  }
  for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color);
 }
-function drawEdgeContactLabels(contacts,width,label,visible){
+function edgeBearing(w,h,dx,dy,visible,primary,instruments=[]){
+ const cx=w/2,cy=h/2,reach=Math.min(.40*w/Math.max(.001,Math.abs(dx)),.34*h/Math.max(.001,Math.abs(dy)));
+ const end={x:cx+reach*dx,y:cy+reach*dy};
+ const margin=primary?16:11;
+ const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+margin&&Math.abs(y-p.y)<(p.clearance||14)+margin-2);
+ const glass=(x,y)=>!visible||visible(x,y,margin,margin);
+ let fallback=null;
+ if(glass(end.x,end.y)){
+  if(clear(end.x,end.y))return end;
+  fallback=end;
+  // Keep the exact azimuth. Try the space above the heading tape
+  // before bringing an arrow closer to the centre of the sight.
+  for(let r=reach+8;r<=reach+72;r+=8){
+   const x=cx+r*dx,y=cy+r*dy;
+   if(x<12||x>w-12||y<12||y>h-12||!glass(x,y))break;
+   if(clear(x,y))return {x,y};
+  }
+ }
+ let last=end;
+ for(let r=reach-8;r>16;r-=8){
+  last={x:cx+r*dx,y:cy+r*dy};
+  if(glass(last.x,last.y)){
+   fallback??=last;
+   if(!clear(last.x,last.y))continue;
+   if(!primary||r>=Math.min(w,h)*.17)return last;
+   break;
+  }
+ }
+ if(primary){
+  // Pick the closest usable point on the glass outside the sight.
+  const sign=dx<0?-1:1;
+  for(let j=0;j<8;j++)for(let i=1;i<=14;i++)for(const side of [sign,-sign]){
+   const x=cx+side*w*i*.027,y=clamp(end.y,h*.24,h*.51)+(dy>0?-1:1)*j*12;
+   if(Math.hypot(x-cx,y-cy)>.17*Math.min(w,h)&&glass(x,y)&&clear(x,y))return {x,y};
+  }
+ }
+ return fallback||last;
+}
+function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed,height,g,passingShips=[]){
  const rows=[];
  for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
   const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
@@ -621,17 +1035,21 @@ function drawEdgeContactLabels(contacts,width,label,visible){
   let y=contact.y;
   for(;;){
    const occupied=rows.find(row=>Math.abs(row.y-y)<14&&Math.abs(row.x-x)<row.half+half+4);
-   if(!occupied){rows.push({...contact,x,y,half,others:0});break}
+   if(!occupied){rows.push({...contact,arrowX:contact.x,x,y,half,others:0});break}
    if(contact.formation&&occupied.formation===contact.formation||!contact.priority&&occupied.color===contact.color&&!occupied.priority){occupied.others++;break}
    y+=15;
   }
  }
- const placed=[];
  for(const row of rows){
-  const text=row.name+(row.others?' +'+row.others:''),half=text.length*3.15+3;
+  const large=visible&&row.detail&&width>=960;
+  const text=row.name+(row.others?' +'+row.others:''),half=row.detail?Math.max(text.length*(large?4.3:3.8),(row.detail.length+3)*(large?4:3.4))+4:text.length*3.15+3;
   let {x,y}=row;
   if(visible){
-   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&!placed.some(p=>Math.abs(cy-p.y)<14&&Math.abs(cx-p.x)<half+p.half+4);
+   const extra=row.detail?8:0;
+   const fits=(cx,cy)=>visible(cx,cy-4+extra,half,9+extra)&&
+    !passingShips.some(p=>Math.abs(cy-4+extra-p.y)<p.clearance+9+extra&&Math.abs(cx-p.x)<half+p.half)&&
+    !contacts.some(c=>Math.abs(cy-4+extra-c.arrowY)<(c.priority===3?25:14)+extra&&Math.abs(cx-c.x)<half+(c.priority===3?17:11))&&
+    !placed.some(p=>Math.abs(cy+extra-p.y)<(p.clearance||14)+extra&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
    for(let r=1;!found&&r<=12;r++){
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){
@@ -639,10 +1057,41 @@ function drawEdgeContactLabels(contacts,width,label,visible){
      if(fits(cx,cy)){x=cx;y=cy;found=true;break}
     }
    }
+   if(!found&&row.priority===3&&height){
+    // The side glass may admit the arrow but not its caption. Start
+    // at the arrow and keep the nearest open spot across all panes.
+    let best=Infinity;
+    for(let cy=height*.25;cy<height*.75;cy+=12){
+     const dy=cy-row.y;
+     if(dy*dy>=best)continue;
+     for(let step=0;step<width;step+=16){
+      const score=step*step+dy*dy;
+      if(score>=best)break;
+      for(const cx of [row.x-step,row.x+step]){
+       if(cx<half+3||cx>width-half-3||!fits(cx,cy))continue;
+       x=cx;y=cy;found=true;best=score;break;
+      }
+     }
+    }
+   }
    if(!found)continue;
-   placed.push({x,y,half});
+   placed.push({x,y:y+extra,half,clearance:14+extra});printed?.add(row.id);
   }
-  label(text,x,y,row.color,10);
+  label(text,x,y,row.color,large?14:row.detail?12:10);
+  if(row.detail){
+   let detail=row.detail;
+   if(row.onPanel||Math.abs(row.arrowX-x)>half+60){
+    // Long labels can shift sideways on small panes. Point from the
+    // final caption position to the real lock, including diagonal bearings.
+    const direction=Math.round(4*Math.atan2(row.arrowY-y-11,row.arrowX-x)/Math.PI);
+    detail='→↘↓↙←↖↑↗'[(direction+8)%8]+'  '+detail;
+    if(g&&Number.isFinite(row.health)){
+     g.fillStyle='#663b40';g.fillRect(x-21,y+19,42,3);
+     g.fillStyle=row.color;g.fillRect(x-21,y+19,42*row.health,3);
+    }
+   }
+   label(detail,x,y+15,row.color,large?13:11);
+  }
  }
 }
 function drawFlightFlash(w,h){
@@ -651,19 +1100,34 @@ function drawFlightFlash(w,h){
  g.restore();
 }
 
-function drawCourseGuide(w,h,g=pen){
- const guide=localCourseGuides()[0];if(!guide)return;const point=guide.point||guide.entity.pos,pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
+function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
+ if(!guide)return;const point=guide.point||contactFix(guide.entity),pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
  let x=pp.x*w,y=pp.y*h,off=pp.z<=0||x<40||x>w-40||y<90||y>h-110;
  g.save();g.strokeStyle='#c99aff';g.fillStyle='#e1caff';g.lineWidth=1.5;
  if(off){const angle=Math.atan2(-V.dot(d,renderer.cam.basis[1]),V.dot(d,renderer.cam.basis[0])),scale=Math.min(w*.37/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))));x=w/2+scale*Math.cos(angle);y=h/2+scale*Math.sin(angle);g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(20,0);g.lineTo(13,-4);g.lineTo(13,4);g.closePath();g.fill();g.restore();}
  g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.closePath();g.stroke();
  g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#01050a';g.shadowBlur=4;g.fillText(String(guide.number),x,y);
- const labelX=clamp(x,145,w-145);g.fillText(DisplayNames.text(guide.entity.name),labelX,y-26,270);g.fillText(guide.action+' · '+displayDistance(dist(flight.pos,point)),labelX,y+32);g.restore();
+ const caption=DisplayNames.text((guide.entry||guide.entity).name);
+ const range=guide.action+' · '+displayDistance(dist(flight.pos,point));
+ const place=(text,cy,side)=>{
+  const half=Math.min(135,text.length*3.7+3);
+  return flightCaptionSlot(visible,occupied,clamp(x,half+6,w-half-6),cy,half,side);
+ };
+ let name=place(caption,y-26,-1),distance=place(range,y+32,1);
+ if(w<h&&visible&&!distance){
+  // Stack the exit and its distance on clear glass above the dials.
+  // Keep the numbered diamond on the actual bearing.
+  name??=place(caption,y-86,-1);
+  if(name)distance=place(range,name.y-18,-1);
+ }
+ if(name){g.fillText(caption,name.x,name.y,270);printed?.add(guide.entity.id)}
+ if(distance)g.fillText(range,distance.x,distance.y,270);
+ g.restore();
 }
 
 function flightDriveStatus(){
- const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?'AWAITING CLEARANCE':f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
- let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
+ const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):holdingCruiseCharge(f)?'CRUISE HELD · DEBRIS':f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
  if(f.boostDrained&&!transit&&!f.cruise&&f.charge<=0)drive+=' · RELEASE BOOST';
  else if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;

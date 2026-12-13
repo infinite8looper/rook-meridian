@@ -105,6 +105,93 @@ test('yard mines, surviving battleships, and Anja’s rearguard survive a flight
  assert.equal(run("kesselRoomLines('deck').includes('remaining')"),true);
 });
 
+test('Niko’s key can go by mail or stay with the pilot until a later visit to Amber Rest',()=>{
+ for(const action of ['carry','next']){
+  const run=game();
+  run(`AudioDeck.unlock=()=>{};mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'Hamburg',port:'Battleship Night Ferry',kesselAnjaLost:true,kesselPlans:'Vigil',kesselShipTotal:6,kesselShipsDestroyed:6});
+   p.mission={source:'story',index:9,step:12,n:0,system:p.system,kesselRevision:2,tidalBoarded:true,kesselLine:'missing',kesselLost:['anja']};
+   spawnLocal();stationPage('kessel')`);
+  assert.match(run('ui.innerHTML'),/Mail Niko’s key/);
+  assert.match(run('ui.innerHTML'),/Lift the door as you turn/);
+  run(`kesselRoomAction('turn');const unchanged=kesselCurrent('deck')==='missing'&&!p.amberKey;
+   kesselRoomAction('${action}');const nextLine=kesselCurrent('deck');
+   p.chapter=10;p.mission=null;const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+   const articles=()=>availablePortReports().filter(q=>q.id==='amber-shift')`);
+  assert.ok(run("unchanged&&nextLine==='reunion'"));
+  assert.equal(run('p.amberKey'),action==='carry'?'aboard':'mail');
+  if(action==='carry'){
+   run("doAction('returnAmberKey')");
+   assert.equal(run('articles().length'),0);
+   run("logPage()");
+   assert.match(run('ui.innerHTML'),/Niko’s key/);
+   run("p.system='Frankfurt';p.port='Bruchsal Base';p.chapter=13;spawnLocal();stationPage('concourse')");
+   assert.match(run('ui.innerHTML'),/Give Niko’s key/);
+   run("doAction('returnAmberKey');doAction('returnAmberKey')");
+   assert.equal(run('p.amberKey'),'delivered');
+   assert.match(run('ui.innerHTML'),/Lift as you turn/);
+   assert.equal(run("p.log.filter(line=>line.includes('in the lock')).length"),1);
+  }else{
+   assert.match(run('articles()[0].body[0]'),/thread snips/);
+   run("stationPage('news')");
+  }
+  run("doAction('clipnews:amber-shift')");
+  assert.match(run('clippingArchive()'),/six copies for his mother/);
+ }
+});
+
+test('the print room separates missing harbour pilots from the next watch across reload',()=>{
+ for(const count of [0,1,2,5]){
+  const run=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'Frankfurt',port:'Bruchsal Base',forgeSurvey:true});
+   p.mission={source:'story',index:9,step:9,n:0,system:p.system,kesselRevision:2,kesselLine:'manifest',
+    kesselLost:['assault2','reserve1',...Array.from({length:${count}},(_,i)=>'press'+i)]};
+   const spoken=[];AudioDeck.speak=(text,actor)=>spoken.push(text);
+   spawnLocal();stationPage('kessel');
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
+  assert.equal(run('amberWatch().missing.length'),count);
+  assert.equal(run('amberWatch().answering.length'),5-count);
+  assert.match(run('ui.innerHTML'),count?/No reply from/:/All five answered/);
+  assert.equal(run("ui.innerHTML.includes('watch-ticks')"),count===0);
+  assert.ok(run("pressFlightNames.every(name=>ui.innerHTML.includes(name))&&ui.innerHTML.includes('Riveter')"));
+  assert.ok(run("!spoken.some(line=>line.includes('Four of us'))"));
+  run("kesselRoomAction('next')");
+  assert.match(run('p.log[0]'),count?/tug to search/:/tug to the lift/);
+  assert.equal(run('p.mission.kesselLine'),'plot');
+  run("for(let i=0;i<10&&p.mission.step===9;i++)kesselRoomAction('next')");
+  assert.ok(run("p.kesselPlans==='Rook'&&p.mission.step===10"));
+ }
+});
+
+test('Emil writes his answer without speaking, and remembers the boundary on a later visit',()=>{
+ for(const decision of ['yes','stop']){
+  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'New Berlin',port:'New Berlin'});
+   p.mission={source:'story',index:9,step:4,n:0,system:p.system,kesselRevision:2,kesselLine:'read'};
+   const spoken=[];AudioDeck.speak=(text,actor)=>spoken.push(actor);
+   spawnLocal();stationPage('kessel');kesselRoomAction('${decision}');kesselRoomAction('next');
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('kessel')`);
+  assert.equal(run('p.mission.kesselLine'),'slate');
+  assert.match(run('ui.innerHTML'),decision==='yes'?/won’t put him in the book/:/I’ve let go/);
+  const chalkComplete=()=>run(String.raw`(()=>{
+   const text=ui.innerHTML.match(/<p>([^<]*)<\/p>/)[1],ink=slateWriting(text);
+   return ink===slateWriting(text)&&ink.split('<path ').length-1===text.replace(/ /g,'').length;
+  })()`);
+  assert.ok(chalkComplete());
+  assert.equal(run("slateWriting('Unlettered: 123')"),'');
+  assert.ok(run("spoken.includes('Elias Rook')&&!spoken.includes('Emil Vahl')"));
+  run("kesselRoomAction('next')");
+  assert.ok(run("p.vahlSlateRead&&p.mission.kesselLine==='forgive'"));
+  run("p.chapter=10;p.mission=null;showKesselVisit()");
+  assert.match(run('ui.innerHTML'),decision==='yes'?/I kept my word/:/cover over the brass/);
+  if(decision==='yes')assert.ok(chalkComplete());
+  assert.ok(run("!spoken.includes('Emil Vahl')"));
+  run("advanceKesselVisit()");
+  assert.match(run('ui.innerHTML'),/letter came for you/);
+ }
+});
+
 test('Eisenmark keeps interrupted calls, remembers consent and files a recovered passenger list',()=>{
  const run=game();run("mountViewer=()=>{}");
  run(`p.slot='classic';p.chapter=9;p.system='New Berlin';p.port='New Berlin';mode='station';
@@ -219,7 +306,26 @@ test('Hasumi waits through a declined offer, independent port visits and a secon
  assert.equal(run("p.rep['Rheinland Military']===0&&p.rep['Rheinland Police']===0&&p.rep['Kruger Minerals']===-40"),true);
  assert.equal(run('wallet===p.credits'),true);assert.equal(run('p.folioCustody'),'Kade');
  run("act('next');reload()");assert.equal(run("kesselCurrent('map')"),'address');
+ assert.equal(run('p.kesselAddress'),'copy');
+ assert.match(run('ui.innerHTML'),/Kade’s copy[\s\S]*Bellfoundry Row/);
+ run("act('turn');reload()");
+ assert.match(run('ui.innerHTML'),/Sunday calls[\s\S]*Read the address/);
+ assert.equal(run("kesselCurrent('map')"),'address');
+ assert.match(run("kesselLog()"),/Kade kept the other copy[\s\S]*Collect in person[\s\S]*Sunday calls/);
  run("readTo('collar');act('next')");assert.equal(run('expeditionLeg()'),'kesselDepart');assert.equal(run('!!p.kesselAtTable'),false);
+ assert.equal(run('p.mission.addressBack'),undefined);
+});
+
+test('taking the original gives Rook a private address only after accepting the paper',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
+ spawnLocal();stationPage('bar');kesselRoomAction('sign');kesselRoomAction('turn')`);
+ assert.equal(run('kesselLog()'),'');
+ run("kesselRoomAction('next')");
+ assert.equal(run('p.kesselAddress'),'original');
+ assert.match(run("kesselLog()"),/Hasumi folded it/);
+ run("kesselRoomAction('turn');kesselRoomAction('turn');kesselRoomAction('next');kesselRoomAction('turn')");
+ assert.equal(run("kesselCurrent('map')"),'recognition');
+ assert.equal(run('p.mission.addressBack'),undefined);
 });
 
 test('the first border offer accepts old bookmarks and preserves a signed legacy briefing',()=>{
@@ -270,6 +376,22 @@ test('carrier reveal clips crossing faces and blends both ends of the broadcast 
  run('state.age=8');assert.equal(run('dist(kesselCamera(chase).eye,chase.eye)'),0);
 });
 
+test('the two laundry receipts join under Kade’s hand and remain legible in the flight log after signing',()=>{
+ const run=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:10,rank:17,port:'Battleship Night Ferry',system:'Texas',ferryCrossed:true,rescueBookmark:'proof'});
+ spawnLocal();showPresidentialRoom()`);
+ assert.match(run('ui.innerHTML'),/linen-ticket apart[\s\S]*Match the torn edges/);
+ run("presidentialAction('next');const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.equal(run("rescueLine('brief')"),'live');
+ assert.match(run('ui.innerHTML'),/linen-ticket joined[\s\S]*loop below the name/);
+ run("for(let i=0;i<10&&rescueLine('brief')!=='offer';i++)presidentialAction('next');presidentialAction('later')");
+ assert.equal(run('p.rescueBookmark'),'offer');
+ run("showPresidentialRoom();presidentialAction('sign')");
+ assert.match(run('vigilRescueLog()'),/linen-ticket joined/);
+ assert.equal(run('p.mission.rescueLine'),'lead');
+});
+
 test('the presidential rescue retains old commissions, cleared defenders, docked prisoners and escort damage',()=>{
  for(const [old,n,berth,next] of [[0,0,null,5],[1,2,null,5],[2,0,null,6],[2,0,'Prison Station Mitchell',7],[3,0,null,8]]){
   const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',port:${JSON.stringify(berth)},mission:{source:'story',index:10,step:${old},n:${n},system:'Alaska',escortState:{health:75}}});
@@ -316,4 +438,19 @@ test('the gate prototypes fly the dealer hull and fire its externally mounted Ch
  assert.equal(run('emitter.name'),'Afterimage');assert.ok(run("emitter.beam&&emitter.kind==='nomad'&&shop.guns.includes(proto.gunIndex)&&shop.ships.includes(proto.hullIndex)"));
  run("proto.yaw=0;world=[proto];fireNpcGuns(proto,[0,0,1],null)");
  assert.ok(run("beamShots.some(beam=>beam.source===proto.id&&beam.color===emitter.color)"));
+});
+
+test('each bore light leaves the scope when passed and cancelling drops only the service route',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,system:'Tohoku',step:2,archRevision:1,n:0}});
+ spawnLocal();enterFlight();archPhase('siege');
+ const other=expeditionMark('Survey lamp',[50,60,70]);
+ const lights=()=>world.filter(e=>e.archRoute).map(e=>e.name).join(',');
+ const pass=()=>{flight.pos=getE(flight.auto).pos.slice();updateArchFlight(.1)};
+ steerArchApproach();pass()`);
+ assert.equal(run("lights()"),'Service bore entrance');
+ run("pass()");assert.equal(run("lights()"),'Upper shaft light');
+ run("pass()");assert.ok(run("!lights()&&!flight.auto&&obj().archFeed!=null"));
+ run("steerArchApproach();steerArchApproach()");
+ assert.ok(run("!lights()&&!flight.auto&&world.includes(other)&&obj().archFeed!=null"));
 });

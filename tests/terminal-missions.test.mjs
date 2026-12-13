@@ -92,7 +92,10 @@ test('a fitted weapons platform holds its published coordinates through combat a
  signPosting(posting);flight.pos=obj().pos.slice();updateBounty(.03);
  const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead),at=platform().pos.slice();
  for(let i=0;i<4;i++)updateLocalWorld(.03);platform().shield=0;hurt(platform(),4,4,"laser",false);
- const damaged=platform().health;save();doAction('slot:free');`);
+ const damaged=platform().health;
+ const watchState=()=>JSON.stringify([platform().batteries,platform().batteryReload,platform().batteryTube]);
+ const angles=watchState();save();doAction('slot:free');`);
+ assert.ok(run("platform().perimeterWatch&&hasStrikeGeometry(platform())&&platform().batteries.length===4&&angles===watchState()"));
  assert.ok(run("platform().structure&&platform().faction===posting.job.targetFaction&&dist(platform().pos,at)===0&&platform().health===damaged"));
  run(`const globe=world.find(e=>e.name==='Crete'),chartCenter=chartJumpHolePoint(posting.job.terminalZone.pos);
  if(dist(chartCenter,globe.pos)<=globe.r+1500||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>1000)throw Error('Unplayable encounter fix');
@@ -358,4 +361,335 @@ test('a pre-upgrade signed single-wave job closes on its original roster without
  for(const e of first())destroyShip(e,false);`);
  assert.ok(run("old===stage.wing&&p.mission.terminalClosing&&!state().relief&&!state().lateArrived"));
  run("const starting=p.credits;updateRadio(5.002);");assert.ok(run("!p.mission&&p.credits===starting+picked.job.reward"));
+});
+
+for(const warn of [true,false])test('Pale Reach patrol '+(warn?'warns the ferry before relief':'misses the ferry after relief')+' and keeps its outcome after Continue',()=>{
+ const {run}=terminal('classic','California','Willard Research Station');
+ run(`p.chapter=3;p.rank=6;p.paleWatch={rescue:'the lab',hulls:{guard:61},copy:'control'};
+ const selected=findPosting(j=>j.patrolCall?.ward),fee=selected.job.reward,initial=p.credits;
+ const desk=terminalDeskBody(terminalJobs());
+ const zone=bountyLayout(selected.job)[0],berth=contactFix(laneRoutePort(p.port));
+ const expected=(dist(zone,berth)/1000).toFixed(1);
+ signPosting(selected);flight.pos=obj().pos.slice();updateBounty(.02);
+ const living=()=>world.filter(e=>!e.dead&&e.bountyLeg===0);
+ const scan=ship=>{flight.pos=V.add(ship.pos,[0,0,800]);focusId=ship.id;scanTarget()};
+ const first=living()[0];flight.pos=V.add(first.pos,[0,0,3000]);scanShip(first)`);
+ assert.ok(run("desk.includes('Morning Rounds')&&desk.includes(expected+' km')&&!p.mission.bounty.warned"));
+ if(warn){
+  run('scan(first);scan(first)');
+  assert.equal(run('first.scanReport.activity'),'False clearance · Morning Rounds');
+  run('save();doAction("slot:classic")');
+  assert.ok(run("p.mission.bounty.warned&&bountyOrders()[1].includes('warned')"));
+ }
+ run(`const initialWing=living();for(const e of initialWing.slice(1))destroyShip(e,false);
+  scan(initialWing[0]);`);
+ assert.ok(run('p.mission.bounty.relief'));
+ assert.equal(run('!!p.mission.bounty.warned'),warn);
+ run(`for(const e of living())destroyShip(e,false);updateRadio(5.01);save();doAction("slot:classic")`);
+ assert.ok(run("!p.mission&&p.credits===initial+fee&&p.paleWatch.ferry.ship==='Morning Rounds'"));
+ assert.equal(run('p.paleWatch.ferry.early'),warn);
+ assert.ok(run('paleWatchLog().includes(p.paleWatch.ferry.line)'));
+ assert.equal(run("p.log.filter(x=>x.includes('Sent the correction')).length"),warn?1:0);
+ run("p.port='Willard Research Station'");
+ assert.ok(run("patrolMail().includes('Morning Rounds')&&!terminalJobs().some(j=>j.patrolCall?.ward)"));
+});
+
+test('the Greyhaven board gives different crews their own clearances and measures from the landing ring',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ let offers;
+ for(let n=0;n<100;n++){
+  p.dispatchVisit=n;offers=terminalJobs();
+  if(offers.filter(j=>j.patrolCall).length>=5)break;
+ }
+ const calls=offers.filter(j=>j.patrolCall).map(j=>j.patrolCall.ship);
+ const berth=contactFix(laneRoutePort('Leeds'));`);
+ assert.ok(run("calls.length>=5&&new Set(calls).size===calls.length"));
+ assert.ok(run("offers.filter(j=>j.patrolFix).every(j=>j.patrolFix.km===(dist(berth,bountyLayout(j)[0])/1000).toFixed(1))"));
+});
+
+test('the route on the terminal uses the live intercept lanes and excludes the time spent coupled',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ const posting=findPosting(j=>j.patrolFix&&postingLaneHint(j).includes('2 lane legs'));
+ const job=posting.job,preview=postingLaneHint(job);
+ const lanes=world.filter(e=>e.kind==='lane');
+ const origin=contactFix(laneRoutePort(p.port)),site=bountyLayout(job)[0];
+ const path=npcLanePlan({pos:origin},{pos:site}).entries.map(getE);
+ const outside=dist(origin,path[0].pos)+dist(getE(path[0].mate).pos,path[1].pos)+dist(getE(path[1].mate).pos,site);
+ for(const lane of lanes)lane.convoyJammed=true;`);
+ assert.ok(run("preview.includes((outside/1000).toFixed(1)+' km outside')&&preview.includes('Plot intercept')"));
+ assert.equal(run("postingLaneHint(job)"),'');
+ run("for(const lane of lanes)delete lane.convoyJammed;signPosting(posting);consoleCommand('intercept')");
+ assert.ok(run("flight.localCourse.itinerary.join()===path.map(e=>e.id).join()&&flight.auto===path[0].id"));
+});
+
+for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the forwarding list':'lose the archive')+' and settle only once',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.tobinGift=true;
+ findPosting(j=>j.terminalType==='installation'&&j.system==='Leeds');
+ const original=terminalJobs(),before=p.credits;
+ p.noonCopy={post:'deep',stamp:'12:00:21'};
+ const offers=terminalJobs(),i=offers.findIndex(j=>j.patrolCall?.mail),job=offers[i];
+ const plan=j=>[j.key,j.reward,j.terminalZone,j.steps];
+ const note=()=>reportNote({id:'beckford'});
+ const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead);
+ const resume=()=>{save();doAction('slot:classic')};`);
+ assert.ok(run("offers.filter(j=>j.patrolCall?.mail).length===1&&job.patrolFix&&job.title==='Dead letters'"));
+ assert.ok(run("JSON.stringify(original.map(plan))===JSON.stringify(offers.map(plan))"));
+ run(`signPosting({i,job});flight.pos=obj().pos.slice();updateBounty(.02);
+ const readAt=d=>{flight.pos=V.add(platform().pos,[0,0,d]);focusId=platform().id;scanTarget()};
+ readAt(2600);`);
+ assert.ok(run("!p.mission.bounty.warned&&bountyOrders()[1].includes('Scan the platform')"));
+ run(`const office=t=>{
+  const parts=[],lights=[];
+  drawContact(platform(),{gl:true,mesh:(id,build,center,scale,basis)=>parts.push({id,m:build(),basis}),
+    glow:(at,color)=>lights.push(color)},{eye:flight.pos},t);
+  return {parts,lights};
+ };
+ const first=office(0),second=office(2),capacity=platform().maxHealth;
+ platform().health-=33;`);
+ assert.ok(run("platform().sortingOffice&&first.parts.map(q=>q.id).join()==='sorting-office,mail-train'"));
+ assert.ok(run("first.parts.every(({m},i)=>m===second.parts[i].m&&m.p.every(Number.isFinite)&&m.p.length===m.n.length&&m.p.length===m.c.length)"));
+ assert.ok(run("first.parts[0].basis.join()===second.parts[0].basis.join()&&first.parts[1].basis.join()!==second.parts[1].basis.join()"));
+ if(read)run('readAt(1200);readAt(1200)');
+ run("resume()");
+ assert.ok(run("platform().maxHealth===capacity&&platform().health===capacity-33"));
+ assert.equal(run("office(3).lights[0]!==first.lights[0]"),read);
+ assert.equal(run("!!p.mission.bounty.warned"),read);
+ assert.ok(run("!p.noonCopy.mail&&p.credits===before"));
+ run("destroyShip(platform(),false);updateRadio(5.01);resume();updateRadio(6)");
+ assert.ok(run("!p.mission&&p.credits===before+job.reward&&note().includes('forty cups')&&note().includes(p.noonCopy.mail.line)"));
+ assert.equal(run('p.noonCopy.mail.early'),read);
+ assert.equal(run("p.log.filter(x=>x.includes('forwarding list to Els')).length"),read?1:0);
+ run(`const offices=()=>Object.values(p.notebook).filter(e=>e.sortingOffice);
+ recordPilotInventory();recordPilotInventory();
+ const entry=offices()[0],belt=[];
+ const view=notebookModel(entry,{mesh:(key,build,pos,size,axes)=>belt.push({mesh:build(),pos,size,axes})});
+ view.extra();gameClock+=2;view.extra();`);
+ assert.ok(run("offices().length===1&&entry.system==='Leeds'&&notebookNote(entry).includes(p.noonCopy.mail.line)"));
+ assert.ok(run("view.mesh===Landmarks.sortingOffice()&&belt.every(q=>q.mesh===Landmarks.mailTrain()&&q.pos===view.position&&q.size===view.size)"));
+ assert.ok(run("belt[0].axes.join()!==belt[1].axes.join()"));
+ run("p.port='Leeds'");
+ assert.ok(run("patrolMail().includes('Dead letters')&&!terminalJobs().some(j=>j.patrolCall?.mail)"));
+});
+
+test('a signed relief crew carries its callsigns, losses and bar mail across a reload',()=>{
+ const {run}=assistedFlight(9);
+ run(`const crew=p.mission.def.patrolCrew;
+ updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const count=escortSeats().length,one=escortSeats()[0].name;
+ damageEscort(escortSeats()[0],1e6);resumePilot();
+ const order=bountyOrders()[1],two=escortSeats()[0].name;
+ for(const e of enemies())destroyShip(e,false);
+ updateRadio(5.002);resumePilot();`);
+ assert.ok(run("one===crew.name+' 1'&&two===crew.name+' 2'&&order.includes((count-1)+' of '+count)"));
+ assert.ok(run("p.lastPatrolCall.sent===count&&p.lastPatrolCall.lost.join()==='1'&&p.lastPatrolCall.line.includes(crew.missing)"));
+ assert.ok(run("!patrolMail()&&(p.port=p.lastPatrolCall.port,patrolMail().includes(one))"));
+});
+
+test('relief pilots only appear on the return sheet if they actually launched',()=>{
+ for(const when of ['early','safe','missing']){
+  const {run}=assistedFlight(60);
+  if(when!=='early')run('updateBounty(60)');
+  if(when==='missing')run('for(const ship of escortSeats())destroyShip(ship,false)');
+  run(`const crew=p.mission.def.patrolCrew;
+  while(enemies().length)destroyShip(enemies()[0],false);
+  updateRadio(5.002);const note=p.lastPatrolCall`);
+  assert.equal(run('note.sent'),when==='early'?0:run('st.terminalSupport.count'));
+  assert.equal(run('note.lost.length'),when==='missing'?run('note.sent'):0);
+  assert.ok(run("note.line.includes("+(when==='early'?"'rail'":when==='safe'?"crew.safe":"'flight recording'")+")"));
+ }
+});
+
+test('a relief wingmate can draw pursuit ahead of the lead and requests cover once across saves',()=>{
+ const {run}=assistedFlight(9);
+ run(`updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const [lead,wing]=escortSeats(),attacker=enemies()[0];
+ lead.pos=V.add(attacker.pos,[500,0,0]);wing.pos=V.add(attacker.pos,[100,0,0]);
+ const targetAt=range=>patrolCoverTarget(attacker,[lead,wing],range);
+ const chosen=targetAt(800)===wing&&!targetAt(90);
+ wing.docked=true;const skipped=targetAt(800)===lead;wing.docked=false;
+ wing.health=wing.maxHealth*.55;
+ const calls=[];notify=text=>calls.push(text);
+ flyTerminalSupport(wing,.01);resumePilot();flyTerminalSupport(escortSeats()[1],.01);`);
+ assert.ok(run('chosen&&skipped'));
+ assert.equal(run("calls.filter(t=>t.includes(wing.name)&&t.includes('Draw their fire')).length"),1);
+});
+
+test('the center instrument distinguishes waiting, an intact launch, a damaged wingmate and a lost signal',()=>{
+ const {run}=assistedFlight(1);
+ assert.match(run('reliefTelemetry()'),/first contact/);
+ run('updateBounty(1);const pilot=escortSeats()[0]');
+ assert.match(run('reliefTelemetry()'),/Hulls intact/);
+ run('pilot.health=pilot.maxHealth*.4');
+ assert.equal(run('reliefTelemetry()'),run("pilot.name+' · Cover requested · 40% hull'"));
+ run('damageEscort(pilot,1e5);resumePilot()');
+ assert.match(run('reliefTelemetry()'),/Lost 1/);
+ run('while(enemies().length)destroyShip(enemies()[0],false)');
+ assert.equal(run('reliefTelemetry()'),'');
+});
+
+test('a later posting leaves prior mail at the right bar, including pilots with one legacy report',()=>{
+ const {run}=terminal('classic','Kyushu','Kyushu');
+ run(`p.chapter=7;p.metHasumi=true;
+ const balance=p.credits,home={type:'planet',system:'Kyushu',name:'Kyushu'};
+ p.lastPatrolCall={ship:'Tumbler',line:'Three signed canopies.',system:p.system,port:p.port};
+ recordPatrolMail({ship:'Chalk',line:'Students on the deck.',system:'New Tokyo',port:'Shinagawa Station'});
+ recordPatrolMail({ship:'Sparrow',line:'Boots by the lock.',system:p.system,port:p.port});
+ const desk=()=>stationPage('bar'),file=n=>doAction('patrolmail:'+n);
+ file(2);desk();file(0);`);
+ assert.ok(run("patrolMail().includes('Boots by the lock')&&!patrolMailArchive(home)"));
+ run("file(2);file(2);startPilot('classic');desk()");
+ assert.ok(run("patrolMail().includes('Three signed canopies')&&patrolMailArchive(home).includes('Boots by the lock')"));
+ run("file(0);file(0);startPilot('classic');desk()");
+ assert.match(run('patrolMailArchive(home)'),/<details open><summary>Tumbler<\/summary>.*<details><summary>Sparrow<\/summary>/);
+ assert.ok(run("!patrolMail()&&p.credits===balance&&!patrolMailArchive({...home,type:'ship'})"));
+ assert.ok(run("patrolMailArchive(home).includes('Three signed canopies')&&!patrolMailArchive(home).includes('Students')"));
+ run("p.system='New Tokyo';p.port='Shinagawa Station';spawnLocal();desk()");
+ assert.match(run('patrolMail()'),/Students on the deck/);
+ run("file(1)");
+ assert.ok(run("!patrolMail()&&patrolMailArchive({type:'station',system:p.system,name:p.port}).includes('Students')"));
+});
+
+test('Every relief shift has a follow-up and the Tumbler fitter only retires once',()=>{
+ const {run}=terminal();
+ run(`function shift(index){
+   const job={steps:[{wing:3,terminalSupport:{count:2,arrivals:[1]}}]};
+   briefPatrolCrew(job,index);return job;
+  }
+  const visits=Array.from({length:9},(_,i)=>{
+   const first=shift(i),{name}=first.patrolCrew;
+   recordPatrolMail({ship:name,system:'Kyushu',port:'Kyushu',sent:3,lost:[],filed:i%2===0});
+   return [first,shift(i)];
+  });`);
+ assert.ok(run('visits.every(([first,next])=>first.title===next.title&&first.brief!==next.brief&&first.patrolCrew.safe!==next.patrolCrew.safe&&first.patrolCrew.missing!==next.patrolCrew.missing)'));
+ assert.match(run('visits[4][1].brief'),/apprentice/);
+ assert.match(run('visits[4][1].patrolCrew.safe'),/pencil/);
+ run("recordPatrolMail({ship:'Tumbler',system:'Chugoku',sent:0,lost:[]})");
+ assert.match(run('shift(4).brief'),/still on the rail/);
+});
+
+test('A missing relief number stays out of a returning crew’s formation, telemetry and mail after reloading',()=>{
+ const {run}=assistedFlight(9);
+ run(`recordPatrolMail({ship:'Tumbler',port:'Kyushu',system:'Kyushu',sent:3,lost:[1,3]});
+ briefPatrolCrew(p.mission.def,4);
+ updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
+ const leadName=escortSeats()[0].name;damageEscort(escortSeats()[0],1e6);resumePilot();`);
+ assert.match(run('p.mission.def.brief'),/Tumbler 1, Tumbler 3/);
+ assert.equal(run('leadName'),'Tumbler 2');
+ assert.equal(run('escortSeats()[0].name'),'Tumbler 4');
+ assert.match(run('reliefTelemetry()'),/Lost 2/);
+ run("for(const e of enemies())destroyShip(e,false);updateRadio(5.002);resumePilot()");
+ assert.equal(run("p.lastPatrolCall.lost.join()"),'2');
+ assert.match(run('p.lastPatrolCall.line'),/Tumbler 2/);
+});
+
+test('the theatre returns after a radio performance, even with the first letter still at another port',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`p.chapter=8;p.rank=15;p.rep['Blood Dragons']=87;p.heronSecured=true;spawnLocal();
+ const pick=j=>j.patrolCall?.ship==='The Understudy';
+ const original=findPosting(pick);
+ recordPatrolMail({ship:'The Understudy',early:false,system:'Kyushu',port:'Kyushu',line:'broadcast'});
+ recordPatrolMail({ship:'Tumbler',sent:2,lost:[]});
+ const repeat=terminalJobs()[original.i];`);
+ assert.match(run('original.job.brief'),/matinee/);
+ assert.match(run('repeat.brief'),/act one on the radio/);
+ assert.ok(run('repeat.reward===original.job.reward&&JSON.stringify(repeat.steps)===JSON.stringify(original.job.steps)'));
+ run(`signPosting({i:original.i});save();doAction("slot:classic")`);
+ assert.equal(run('p.mission.def.brief'),run('repeat.brief'));
+ assert.match(run('p.mission.def.patrolCall.early'),/Forty voices/);
+ assert.match(run('p.mission.def.patrolCall.late'),/intercom/);
+ assert.ok(run('!p.patrolPost[0].filed'));
+});
+
+test('each clearance crew remembers a warning or a turnback and then moves on to local work',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ const seen=new Map();
+ for(let v=0;v<120&&seen.size<9;v++){
+  p.dispatchVisit=v;
+  for(const j of terminalJobs())if(j.patrolCall)seen.set(j.patrolCall.ship,j);
+ }`);
+ assert.equal(run('seen.size'),9);
+ assert.ok(run(`[...seen].every(([ship,job])=>{
+  const saved={ship,early:true,filed:true};
+  const a=returnClearance(ship,[saved],'West');
+  const b=returnClearance(ship,[{...saved,early:false}],'West');
+  const c=returnClearance(ship,[saved,saved],'West');
+  return a&&b&&a[0]!==b[0]&&a[1]!==job.patrolCall.early&&a[2]!==job.patrolCall.late&&
+   c[0].includes('West')&&c[1]!==a[1]&&c[2]!==a[2];
+ })`));
+});
+
+test('the bar gives visiting pilots the names on the local chart',()=>{
+ const {run}=terminal();
+ for(const [sys,port] of [['New Tokyo','Slate Landing'],['Kyushu','Copper Landing'],['Honshu','Quiet Landing'],['Hokkaido','Slate Spire'],['Chugoku','Brass Spire'],['Tohoku','Silver Spire']]){
+  assert.ok(run('Voices.rumor('+JSON.stringify(sys)+')').includes(port));
+ }
+ assert.match(run("Voices.rumor('Chugoku',1)"),/Brass Spire/);
+});
+
+for(const slip of ['lend','copy'])test('the last crew letter and Onda’s private table share the bar · '+slip,()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:15,heronSecured:true,yardSlip:'${slip}'});
+ beginStoryInterval();p.credits+=30000;
+ recordPatrolMail({ship:'The Understudy',port:p.port,system:p.system,line:'The king forgot his first line.',early:true});
+ stationPage('bar')`);
+ assert.match(run('ui.innerHTML'),/The king forgot his first line/);
+ assert.match(run('ui.innerHTML'),/Speak to Onda in private/);
+ run("doAction('patrolmail:0')");
+ assert.ok(run("lastPortTab==='bar'&&p.lastPatrolCall.filed&&!ui.innerHTML.includes('patrolmail:')"));
+ run("doAction('dock:arch');doAction('arch:next')");
+ assert.match(run('ui.innerHTML'),slip==='lend'?/recognized the hand/:/name stayed off the wire/);
+ run(`for(let i=0;i<4;i++)doAction('arch:next');
+ doAction('arch:later');save();startPilot('classic');stationPage('bar')`);
+ assert.ok(run("p.archDeferred&&!p.mission&&lastPortTab==='bar'&&p.lastPatrolCall.filed"));
+ run("doAction('dock:arch')");
+ assert.match(run('ui.innerHTML'),/Sumi needed the table back/);
+ run("doAction('arch:next');doAction('arch:next');doAction('arch:sign');stationPage('bar')");
+ assert.ok(run("lastPortTab==='arch'&&p.mission?.index===8&&ui.innerHTML.includes('Did you tell Kade')"));
+});
+
+for(const copy of [false,true])test('Onda’s reading survives Continue and marks the passage on launch only if copied · '+copy,()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true,yardSlip:'copy'});spawnLocal();
+ stationPage('arch');
+ for(let i=0;i<5;i++)archRoomAction('next');
+ archRoomAction('sign');for(let i=0;i<3;i++)archRoomAction('next');
+ archRoomAction('copy');`);
+ assert.ok(run("!p.mission.ondaCopied&&ui.innerHTML.includes('Read the chart')"));
+ run("archRoomAction('trace');save();startPilot('classic')");
+ assert.match(run('ui.innerHTML'),/091° · 15.5 km/);
+ assert.equal(run('lastPortTab'),'arch');
+ if(copy){
+  run("archRoomAction('copy');archRoomAction('copy');save();startPilot('classic')");
+  assert.ok(run("p.log.filter(l=>l.includes('Copied Onda')).length===1&&!ui.innerHTML.includes('arch:copy')"));
+  assert.ok(run("dist(p.notebook[ondaBookKey].ondaChart[1],archPortal().pos)===0"));
+ }
+ run("archRoomAction('next');launch();finishApproach();const route=expeditionState()");
+ assert.ok(run("!p.mission.ondaSheet&&route.archDeparture.heard.length===0&&!archDepartureReady()"));
+ assert.equal(run("archDepartureObjective(route)===archPortal()"),copy);
+ assert.equal(run("!!p.notebook[ondaBookKey]?.ondaChart"),copy);
+ assert.equal(run("copiedChannelCourse()==null?null:Math.round(copiedChannelCourse()*180/Math.PI)"),copy?91:null);
+ run("flight.pos=archPortal().pos.slice()");
+ assert.equal(run("copiedChannelCourse()!=null"),copy);
+ run("delete route.archDeparture");
+ assert.equal(run("copiedChannelCourse()"),null);
+});
+
+test('Aki sends a preflight note after signing and recognizes a second Lintel on the flight',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true,yardSlip:'copy',credits:100000});spawnLocal();
+ stationPage('concourse');`);
+ assert.doesNotMatch(run('ui.innerHTML'),/silver-wire/);
+ run(`stationPage('arch');for(let i=0;i<5;i++)archRoomAction('next');
+ archRoomAction('sign');while(archRoom())archRoomAction('next');`);
+ assert.match(run('ui.innerHTML'),/Aki Noda[\s\S]*Keep batteries[\s\S]*Inspect Lintel/);
+ run("p.rep[portOwner(p.port)]=40;doAction('silverhull')");
+ assert.equal(run("lastPortTab==='ships'&&U.ships[counter.selected.ship].name==='Lintel'&&p.credits===100000"),true);
+ run("doAction('transact');doAction('exchangecomplete');save();startPilot('classic')");
+ assert.match(run('ui.innerHTML'),/Two Lintels[\s\S]*spanner/);
+ assert.doesNotMatch(run('ui.innerHTML'),/Inspect Lintel/);
+ assert.equal(run("ship().name==='Lintel'&&expeditionLeg()==='archDeparture'"),true);
 });

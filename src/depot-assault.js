@@ -104,6 +104,29 @@ function reportDepotScoutHit(b,victim){
   if(hits[key]===3){w.scoutBreak=true;save()}
 }
 
+// Each platform follows the closest ship in the attacking screen. Retain
+// a modest lead on the current track so crossing wingmen don't cause the
+// platform to oscillate. Store patrol roles, since ids change on Continue.
+function depotBatteryTarget(e){
+  const s=p.mission?.assault;
+  if(!e.foundryBattery||!s?.rally?.wings||!s.engaged)return flight;
+  const reach=U.guns[e.gunIndex].range;
+  const score=(ship,key)=>{
+    const d=dist(e.pos,ship.pos);
+    return d<=reach&&key===e.batteryTrack?d*.88:d;
+  };
+  let victim=flight,track='rook',best=score(flight,track);
+  for(const q of world){
+    if(q.dead||q.docked)continue;
+    if(q.patrolRole!=='ward'&&(q.depotFlight==null||q.bomber!=null&&s.rally.impactAt==null))continue;
+    const key=q.patrolRole==='ward'?'ward':'wing'+q.depotFlight;
+    const d=score(q,key);
+    if(d<best){best=d;victim=q;track=key}
+  }
+  e.batteryTrack=track;
+  return victim;
+}
+
 function depotWingTarget(e){
   const impact=p.mission.assault.rally.impactAt!=null;
   const partners=world.filter(q=>!q.dead&&(q.patrolRole==='ward'||q.depotFlight!=null&&(q.bomber===undefined||impact)));

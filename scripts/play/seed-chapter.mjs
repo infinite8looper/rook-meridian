@@ -52,7 +52,7 @@ function shippedScripts() {
 // the game's own save() and startPilot() read and write it. Dialogue reaching
 // say() or AudioDeck.speak() is appended to `spoken`.
 export function game({ storage = new Map(), spoken = null, startFree = true } = {}) {
-  const nodes = new Map(), noop = () => {}, pen = new Proxy({}, { get: () => noop, set: () => true });
+  const nodes = new Map(), noop = () => {}, pen = new Proxy({}, { get: (_,key) => key==='createLinearGradient'||key==='createRadialGradient' ? () => ({addColorStop:noop}) : noop, set: () => true });
   function node() {
     return { style: { setProperty: noop }, classList: { add: noop, remove: noop, contains: () => false, toggle: noop }, dataset: {}, innerHTML: '', textContent: '',
       clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, setAttribute: noop, appendChild: noop,

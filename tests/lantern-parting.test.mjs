@@ -70,3 +70,17 @@ test('the last heavy fighter cancels separation before Bell completes the farewe
  run(`s.age=50;u.far=9.9;flight.pos=V.add(kade().pos,[6500,0,0]);updateOutlaw(.2)`);
  assert.ok(run("mode==='flight'&&kade()&&!u.heard.includes('farewell')&&raidFoes().length===0"));
 });
+
+test('a fire interrupts the reply from Beckford and Tobin can retrieve it once',()=>{
+ for(const burned of [false,true]){
+  const run=postBattle();
+  run(`p.lanternInquiry={route:'wire',crews:3};p.lanternGalleryBurned=${burned};
+    playTo('split');while(!s.open)tickOrders();again();`);
+  assert.equal(run('p.lanternInquiry.relay'),burned?'held':'hoist');
+  assert.match(run('lanternInquiryNote()'),burned?/gallery went dark/:/Three taps/);
+  run('payTobinWages();payTobinWages()');
+  assert.equal(run('p.lanternInquiry.relay'),burned?'counter':'hoist');
+  assert.equal(run("p.log.filter(l=>l.includes('Three taps on the infirmary')).length"),1);
+  assert.doesNotMatch(run("availablePortReports().find(r=>r.id==='beckford-enquiry').body.join(' ')"),/Three taps/);
+ }
+});

@@ -876,7 +876,7 @@ const nativeWreckSpecs={
   guns:{'StealthBlade Mk II':[7,.17,false],'Stealthblade Mk I':[6,.17,false],'Starbeam Turret':[1,.12,true],'Natter':[5,.17,false],'Natter Turret':[5,.17,true]}},
  'Dresden':{offset:[19458,50,-18863],base:'Leipzig Station',ship:'Humpback',anchor:['Leipzig Station',-19632,0,19483],
   ports:[['hole:New Berlin',-13996,0,-29868],['hole:Omega-11',-32019,0,-5900],['hole:Stuttgart',-19726,0,-27448],['hole:Frankfurt',36455,0,-1101],
-   ['gate:New Berlin',8017,0,-37622]],
+   ['gate:New Berlin',8017,0,-37622],['Bautzen Station',20474,0,-6301]],
   wrecks:[[-6314,0,-31379,20,0,10]],hulls:['Humpback'],
   loot:{0:[['Adv. Starbeam',2],['Adv. Starbeam Turret',4],['Diamonds',20]]},
   guns:{'Adv. Starbeam':[2,.12,false],'Adv. Starbeam Turret':[3,.12,true]}},
@@ -1134,6 +1134,7 @@ test('Haven Seven leaves thirteen separately scannable structural remains on the
  const result=run(`(()=>{
   p=newPilot('free');p.system='Sigma-17';p.port='Atka Research Station';spawnLocal();enterFlight();
   const field=world.filter(e=>e.havenSection),known=[],underBound=[],solid=[];
+  let message;const announce=notify;notify=text=>{message=text};
   for(const e of field){
    const mesh=havenMesh(e),row=havenSection(e),axes=V.basis(e.yaw,e.pitch,e.roll);
    const vertex=mesh.p.slice(0,3),a=mesh.p.slice(3,6),b=mesh.p.slice(6,9);
@@ -1144,11 +1145,13 @@ test('Haven Seven leaves thirteen separately scannable structural remains on the
    solid.push(!!hit&&hit.distance<=120.001);
    let far=0;for(let j=0;j<mesh.p.length;j+=3)far=Math.max(far,Math.hypot(mesh.p[j],mesh.p[j+1],mesh.p[j+2]));
    underBound.push(far<=e.r);
-   flight.pos=V.add(e.pos,[0,0,310]);focusId=e.id;scanTarget();
+   flight.pos=V.add(e.pos,[0,0,310]);focusId=e.id;message=null;scanTarget();
    const entry=p.notebook[JSON.stringify(['wreck',[p.system,e.name]])];
    known.push(dist(e.pos,nativeWreckPoint(p.system,row[2]))<.0001&&entry?.havenSection===e.havenSection&&
-    notebookNote(entry)===row[3]&&notebookModel(entry,renderer).mesh===mesh&&!!p.localDiscoveries[locationKey(e)]);
+    typeof message==='string'&&message.length>40&&message===row[4]&&notebookNote(entry)===message&&
+    notebookModel(entry,renderer).mesh===mesh&&!!p.localDiscoveries[locationKey(e)]);
   }
+  notify=announce;
   const distinct=new Set(field.map(e=>havenMesh(e))).size;
   p=JSON.parse(JSON.stringify(p));spawnLocal(true);
   const restored=world.filter(e=>e.havenSection).length;

@@ -19,7 +19,7 @@ function drawInnerDrift(r){
  for(const piece of flight.mantleDrift||[]){
   if(V.len(piece.pos)>innerDebris.r||innerDebrisExcluded(piece.pos,piece.size))continue;
   const size=piece.size*smoothStep(clamp((150-dist(piece.pos,flight.pos))/25,0,1));
-  if(size>.05)r.mesh('choir fragment '+piece.model,()=>Landmarks.mantleFragment(piece.model),piece.pos,size,V.basis(piece.yaw,.26,piece.roll),7,'#ffffff','art/material-choir.webp');
+  if(size>.05)r.mesh('choir fragment '+piece.model,()=>Landmarks.mantleFragment(piece.model,true),piece.pos,size,V.basis(piece.yaw,.26,piece.roll),3,'#ffffff','art/material-rock.webp');
  }
 }
 const innerCrystals=[
@@ -195,6 +195,8 @@ function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
  if(s.phase==='feeds')return ['Break two of the city’s power supplies.',innerSupplyLosses(s)+' / 2 disabled'];
+ if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 disabled'];
+ if(r.near!=null&&r.bearing)return ['Stay mobile while Ward draws off the patrol.',r.marked?'Watch for Kade’s five marks.':'Change height above the perimeter.'];
  return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
@@ -208,7 +210,11 @@ function updateInnerSphere(s,dt){
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
  updateCityPatrols(s);
- if(range<9000&&r.near==null){r.near=r.clock;save()}
+ if(range<9000&&r.near==null){
+  r.near=r.clock;
+  if(r.bearing&&r.opened==null)notify('City perimeter · Keep moving and change height.');
+  save();
+ }
  if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
  // Recover a hit saved between its damage event and the next flight update.
  if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);
@@ -221,6 +227,7 @@ function updateInnerSphere(s,dt){
  // The five contacts are visible during the transmission. The attack order
  // enters the nav computer only when Kade finishes speaking.
  if(s.phase==='start'&&r.heard.includes('innerFive'))expeditionPhase('feeds',true);
+ if(r.opened==null&&(s.phase==='feeds'||destroyed===1))recordSphereProgress(s,destroyed);
  if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
  if(s.phase==='commit'&&r.heard.includes('innerSecond')){
   beginSphereFilm(s);return;

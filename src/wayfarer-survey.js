@@ -27,11 +27,24 @@ function lanternWatchLamp(t,u){
  const phase=elapsed%(count*.7+2.8);
  return phase<count*.7&&phase%.7<.29?1:0;
 }
+// The lookout uses the hoist lamp. The target screen repeats its pulse
+// even if the cockpit projector was lost on the way out of Hearth.
+function lanternLampInRange(port){
+ const u=p.mission?.outlaw?.ice;
+ return port?.lanternMine&&u?.signalAt!=null&&step()?.refugeRoom==='lantern'&&dist(flight.pos,port.pos)<=2000;
+}
+function lanternLampReading(port){
+ if(!lanternLampInRange(port))return '';
+ const u=p.mission.outlaw.ice;
+ const pulse=lanternWatchLamp(worldClock,u)?'●':'○';
+ if(u.replyAt==null)return '<small>'+pulse+' HOIST LAMP</small>';
+ return '<small>'+pulse+' '+(u.waiting?'QUEUED · WAIT FOR KADE':u.homeAge-u.replyAt<.6?'FLASH SENT':'LOOKOUT · '+p.lanternAcknowledged+' HOME')+'</small>';
+}
 function flashPilotSignal(){
  if(mode!=='flight'||transit||warp||simTime<(flight.signalUntil||0))return;
  flight.signalUntil=simTime+.8;
  const u=p.mission?.outlaw?.ice,port=step()?.refugeRoom==='lantern'&&laneRoutePort('Mactan Base');
- if(u?.signalAt!=null&&port&&dist(flight.pos,port.pos)<=2000&&u.replyAt==null){
+ if(lanternLampInRange(port)&&u.replyAt==null){
   u.replyAt=u.homeAge;p.lanternAcknowledged=6-(p.lanternMissing?.length||0);
   observeContact(port,'Signal lamp');log('Lantern lookout · answered the count of '+p.lanternAcknowledged+' returning ships.');save();
  }
@@ -68,6 +81,14 @@ function configureWayfarerIce(){
  Object.assign(zone,{pos:[-48554,0,-5636],axes:[45000,30000,80000],cos:1,sin:0,r:80000,
   visibility:2000,color:'#4150a0',pockets:[],barrier:true});
  hazardZones.push({name:'Eastwatch ice field',kind:'ice',pos:[58768,0,-4105],axes:[45000,10000,70000],r:70000,cos:1,sin:0,clearIce:true});
+}
+// The working hoist has a swept channel through the loose ice. The field
+// outside it is still mineable, including on the return trip in free flight.
+function lanternHoistChannel(pos,r){
+ const port=laneRoutePort('Mactan Base');
+ if(!port?.lanternMine||dist(pos,port.pos)>2000+r)return false;
+ const {mouth,axis}=berthFrame(port);
+ return segmentGap(mouth,V.add(mouth,V.mul(axis,1700)),pos)<70+r;
 }
 function populateWayfarerIce(zone){
  const chunks=[[-31718,0,3567,90,40],[-26378,0,-3282,0,90],[-15944,200,-13601,50,0],[-33662,130,-10180,20,0],

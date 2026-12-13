@@ -42,7 +42,9 @@ function placeGreyhavenHorizon(restore,arrival){
  if(p.system!=='Leeds'||!p.greyhavenSurvey)return;
  if(!p.greyhavenHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.greyhavenHorizon=1;
- placeChartedPlanet(laneRoutePort('Leeds'),48000,1.06,-.22);
+ const home=laneRoutePort('Leeds');
+ placeChartedPlanet(home,48000,1.06,-.22);
+ sightLandingHorizon(home);
 }
 function placeGreyhavenSmog(){
  if(chartedOuterWrecks())hazardZones.push({name:'LD-14 waste ground',kind:'radiation',pos:[-38713,0,-67918],r:8000,dose:.96});
@@ -88,6 +90,57 @@ function finishGreyhavenShop(){
  const visit=greyhavenApproach();
  if(!visit?.counter||!p.port)return false;
  delete visit.counter;settleTobinStanding();progressStage();return true;
+}
+
+// Tobin can feed everyone himself. Helping costs a real unit of cargo or
+// the price on the slip and leaves the independent earnings target alone.
+const quayBreakfastPrice=8*6;
+function atTobinPantry(){
+ return p.system==='Leeds'&&p.port==='Leeds'&&!p.mission&&waitingForHollis();
+}
+function tobinPantryCard(){
+ const order=p.quayBreakfast;
+ if(order?.reply){
+   if(order.read||p.mission)return '';
+   return '<article class="leftcard section"><span class="eyebrow">Private post · Tobin Vale</span><h2>Eight breakfasts</h2><p>'+esc(order.reply)+'</p>'+
+    button('Keep in Greyhaven notes','pantry:file','act')+'</article>';
+ }
+ if(!atTobinPantry())return '';
+ const caption='<article class="leftcard section"><span class="eyebrow">Tobin’s shop · back door</span>';
+ if(order)return caption+'<h2>Eight breakfasts</h2><p>'+esc(order.note)+'</p></article>';
+ const count=p.cargo['Food Rations']||0;
+ return caption+'<h2>Eight breakfasts</h2><p>There’s a bill tucked under the wiper of the yard cart. Eight hot pies from the quay, six credits each. Tobin’s crossed out “engine parts” and written “my account” underneath.</p>'+
+  '<div class="actions">'+button('Pay the baker · '+quayBreakfastPrice+' cr','pantry:baker','act','',p.credits<quayBreakfastPrice)+
+  button('Send one crate of rations · '+count+' aboard','pantry:hold','act','',count<1)+
+  button('Leave it to Tobin','pantry:tobin','act')+'</div></article>';
+}
+function answerTobinBill(choice){
+ if(mode!=='station'||lastPortTab!=='concourse'||p.mission)return;
+ if(choice==='file'&&p.quayBreakfast?.reply&&!p.quayBreakfast.read){
+   p.quayBreakfast.read=true;save();stationPage('concourse');return;
+ }
+ if(p.quayBreakfast||!atTobinPantry())return;
+ let note;
+ if(choice==='hold'&&p.cargo['Food Rations']>=1){
+   p.cargo['Food Rations']--;
+   if(!p.cargo['Food Rations']&&p.cargoAge)delete p.cargoAge['Food Rations'];
+   note='I sent a crate of rations up with the cart. It came back full of empty pie tins. Tobin had pinned a note to the handle. “I’m saving your lot for tomorrow, lad.”';
+ }else if(choice==='baker'&&p.credits>=quayBreakfastPrice){
+   p.credits-=quayBreakfastPrice;
+   note='I paid the baker '+quayBreakfastPrice+' credits. She put the bill back under the wiper, paid side down. We’ll see how long it takes him.';
+ }else if(choice==='tobin'){
+   note='I left the bill under the wiper. You can take the cold side of the bed upstairs or the last cup in the pot. You can’t buy Tobin’s guests their breakfast.';
+ }else return;
+ p.quayBreakfast={choice,note};log('Greyhaven · '+note);save();stationPage('concourse');
+}
+function receiveTobinPost(port){
+ const order=p.quayBreakfast;
+ if(!order||order.reply||p.system==='Leeds'&&port==='Leeds')return;
+ const first=order.choice==='hold'?'Your crate’s on the shelf. Someone’s written “emergency pies” across the lid.':
+  order.choice==='baker'?'Found the receipt. Six credits a head and you forgot the one doing the washing up.':
+  'All eight ate. One of them stayed to help me wash up.';
+ order.reply=first+' The two from the lamps have sorted my screws. Where did you put the little magnet we used to mix them up again?';
+ log('Private post · Tobin Vale · '+order.reply);
 }
 
 const greyhavenSurrenderFix=[37875,87,7730],greyhavenHomeApproach=[7890,25,56125];
@@ -143,9 +196,13 @@ function tobinDoorSpeechTime(visit,key){
  if(Number.isFinite(time))visit.speechLead=time-visit.age;
  return clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds);
 }
-function showTobinHome(){
+function shopCopyNote(){
+ if(p.docketCustody==='tally')return 'Six from the trench. Two from the lamps. I can hear Mara saying she watched the last one get on the tram.';
+ return 'Two signatures and a burnt corner. There’s nothing here to say how many people came home. I’m glad Mara waited for that tram.';
+}
+function showTobinHome(reframe=false){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0],[actor,line]=quillTalk[key];
- const panel=key==='shopRack',last=key==='shopLast';
+ const panel=key==='shopRack',last=key==='shopLast',copy=panel&&broughtBlueCopy(),reading=copy&&visit.reading;
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  prepareTobinRoom();setBackdrop('');overlay.style.display='none';counter.view=null;
  for(const art of ['senet-fieldwork','senet-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin','tobin-panel-docket','golden-anchor-sample'])Art.cache('art/'+art+'.webp');
@@ -153,19 +210,21 @@ function showTobinHome(){
  if(panel){counter.heading=visit.heading??-.16;counter.tilt=visit.tilt??.33;counter.zoom=visit.zoom??1;counter.spin=visit.spin??false;}
  ui.className='hearth-meeting motor-pool-visit'+(panel?' tobin-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  (panel?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  (panel&&!reading?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+(reading?'Rook’s notebook · GA 4716':esc(actor))+'</span><p>'+esc(reading?shopCopyNote():line)+'</p><div class="actions">'+
+  (copy?button(reading?'Back to the rack':'Check GA 4716','expedition:copy','act'):'')+
+  (reading?button(visit.numberUp?'Read the signatures':'Read the field number','expedition:flip','act'):'')+
   button(panel?'Sign the panels over to Senet':last?'Return to the concourse':'Continue','expedition:'+(panel?'receipt':'next'),'act primary')+'</div></section>';
- if(panel){
+ if(panel&&!reading){
    bindModelControls($('#modelbox'));
  }
  const offset=key==='shopClear'?clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds):0;
- if(key!=='shopClear'||offset<senetDoorSeconds)AudioDeck.speak(line,actor,offset);
+ if(!reframe&&!reading&&(key!=='shopClear'||offset<senetDoorSeconds))AudioDeck.speak(line,actor,offset);
  renderTobinHome(0);ensurePadFocus();save();
 }
 function updateTobinHome(dt){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0];
  visit.age+=dt;visit.clock=(visit.clock||0)+dt;
- if(key==='shopRack'){
+ if(key==='shopRack'&&!visit.reading){
    if(counter.spin)counter.heading+=dt*.22;
    Object.assign(visit,{heading:counter.heading,tilt:counter.tilt,zoom:counter.zoom,spin:counter.spin});
  }

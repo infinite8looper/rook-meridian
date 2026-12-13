@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 176491,
+  "record": {
+    "key": "Jo Cin\nI keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "line": "I keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "speaker": "Jo Cin",
+    "text": "I keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 176491
+  }
+}

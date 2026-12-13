@@ -312,7 +312,8 @@ function holdBlockadeLane(e){
   if(refuseWrongAcademyRing(e))return true;
   s.academyRun.pendingDock=true;flight.throttle=0;flight.cruise=false;flight.auto=null;notify('Hold at the ring · waiting for Kade to clear the approach');return true;
  }
- flight.auto=null;flight.cruise=false;notify(e.laneRoute==='Manhattan → Fort Bush'?'Juniper lane sealed by the Navy':'Naval blockade · coupling authorization denied');return true;
+ flight.auto=null;flight.cruise=false;flight.throttle=0;flight.charge=0;
+ notify(e.laneRoute==='Manhattan → Fort Bush'?'Juniper lane sealed by the Navy':'Naval blockade · coupling authorization denied');return true;
 }
 function escapeVictim(e){
  const s=escapeState();if(s.phase==='launch'&&!(p.hearthSurvey&&s.pursuit))return null;
@@ -420,6 +421,16 @@ function protectCordonHull(e,previousHull=e.health){
   if(!s.distress){s.distress='hit';save()}
  }
 }
+function lifeboatReceiver(){
+ return !!p.paleWatch?.receiver&&!!step()?.escapeFlight&&['rescue','academy'].includes(p.mission.escapeFlight?.phase);
+}
+function locateLifeboat(){
+ if(!lifeboatReceiver()||warp||transit||flight.sequence)return;
+ const boat=nearest(world.filter(e=>e.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)));
+ if(!boat){notify('Rescue cradle · No free lifeboat signal in range');return}
+ focusId=boat.id;
+ notify('Valve signal · '+boat.name+' · '+displayDistance(dist(flight.pos,boat.pos)),4000);
+}
 function rescueResoluteBoat(e){
  const s=p.mission?.escapeFlight,boat=s?.boats?.[e.boatIndex];
  if(!boat||e.dead||boat.aboard)return;
@@ -466,6 +477,13 @@ function updateResoluteDistress(s,dt){
 function cordonCheckpoint(){
  const s=p?.mission?.escapeFlight;
  return p?.hearthSurvey&&step()?.escapeFlight&&s?.launchPilot&&['launch','siege','rescue'].includes(s.phase);
+}
+// Juniper's approach is just outside the academy patrol radius. A fast
+// pilot can be waiting there when Kade diverts. Keep both ends of the
+// engagement valid through the turn back, including after Continue.
+function cordonClearance(){
+ const academy=escapeLane(escapeRoutes[0]),juniper=escapeLane('Manhattan → Fort Bush');
+ return Math.max(6600-dist(flight.pos,academy.pos),3600-dist(flight.pos,juniper.pos));
 }
 function retryCordon(){
  const {launchPilot,paid}=escapeState();
@@ -568,12 +586,12 @@ function updateEscapeFlight(dt){
  if(s.academyRun){updateAcademyRun(s,dt);if(mode==='dead')return}
  if(cordonCheckpoint()){
   s.orbitAge=(s.orbitAge||0)+dt;
-  const radius=dist(flight.pos,escapeLane(escapeRoutes[0]).pos);
-  if(radius>6600){
+  const clearance=cordonClearance();
+  if(clearance<0){
    flight.leftCordon=true;mode='dead';AudioDeck.stopVoice();deathPage();return;
   }
-  if(radius>5100&&!s.warned){s.warned=true;notify('Return to Kade · leaving the blockade engagement area',4500)}
-  if(radius<4800)s.warned=false;
+  if(clearance<1500&&!s.warned){s.warned=true;notify('Return to Kade · leaving the blockade engagement area',4500)}
+  if(clearance>1800)s.warned=false;
  }
  if(p.hearthSurvey&&s.phase==='launch'){
   if(s.cue===1&&s.flybyAt==null&&!radio?.time){s.flybyAt=s.age;save()}
@@ -637,7 +655,7 @@ function updateEscapeFlight(dt){
 }
 function escapeOrders(){
  const s=escapeState(),phase=s.phase;
- if(cordonCheckpoint()&&s.warned)return ['Return to Kade’s wing.','Blockade limit · '+displayDistance(Math.max(0,6600-dist(flight.pos,escapeLane(escapeRoutes[0]).pos)))+' remaining'];
+ if(cordonCheckpoint()&&s.warned)return ['Return to Kade’s wing.','Blockade limit · '+displayDistance(Math.max(0,cordonClearance()))+' remaining'];
  if(s.academyRun?.tether>=30)return ['Return to the coupling ring.','Stay within 1 km · '+Math.ceil(90-s.academyRun.tether)+' seconds remaining.'];
  if(phase==='relay'&&s.academyRun){
   const a=s.academyRun;
@@ -648,7 +666,8 @@ function escapeOrders(){
  if(phase==='launch')return ['Depart Hearth with Kade.','Head for the Juniper trade lane.'];
  if(phase==='siege')return ['Survive the naval cordon.','The Resolute is blocking the academy ring.'];
  if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
-  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.','Optional · tractor the drifting lifeboats within 1.5 km.'];
+  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.',lifeboatReceiver()?
+   'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.':'Optional · tractor the drifting lifeboats within 1.5 km.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
  if(phase==='academy')return ['Escape through the academy lane.','Dock with the marked ring. Ward and Kade will follow.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];

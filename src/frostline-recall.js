@@ -67,7 +67,12 @@ function updateMissionRecall(r,reason,target,radius,key,joined,checkCombat=null)
   nag.reading=radio.time;
  }else if(!nag.calls.length){
   delete nag.reading;
-  if(radio?.orderBook===nag)delete radio.orderBook;
+  // A finished warning must release its key with its queue. On a short
+  // crossing there may be no arrival announcement to replace this radio.
+  if(radio?.orderBook===nag){
+   delete radio.orderBook;
+   delete radio.flightOrder;
+  }
  }
  if(nag.heard.length>=4){
   r.recallFailed=reason;flight.auto=null;flight.throttle=0;save();mode='dead';deathPage();

@@ -113,6 +113,15 @@ function visitCedarMissileTurrets(e,r){
   }
  }
 }
+// The post can hear traffic on the wing frequency, but it cannot track a
+// ship through the retreat. Use the same openings that let shots through.
+function cedarWatchClear(e,from,to){
+ if(!e.cedarDefense)return true;
+ const port=archPort();
+ if(!port?.cedarRetreat)return true;
+ const delta=V.sub(to,from),range=V.len(delta);
+ return range<1e-6||!berthSurface(port,from,V.mul(delta,1/range),range);
+}
 function cedarTurretTarget(contacts,barrel,range,canPoint){
  let chosen=null;
  for(const candidate of contacts){
@@ -139,7 +148,7 @@ function updateCedarMissiles(e,engaged,dt){
   if(scan){
    const chosen=cedarTurretTarget(contacts,barrel,cedarMissile.seekerRange,candidate=>{
     const bearing=V.unit(V.sub(candidate.pos,pos));
-    return V.dot(bearing,base[1])>=0&&!orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,bearing);
+    return V.dot(bearing,base[1])>=0&&!orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,bearing)&&cedarWatchClear(e,barrel,candidate.pos);
    });
    state.target=chosen===flight?'pilot':chosen?.expeditionRole;
   }
@@ -153,7 +162,7 @@ function updateCedarMissiles(e,engaged,dt){
   state.axis=localWeaponAxis(aimed,base);
   if(state.reload>0||V.dot(aimed,desired)<.995)continue;
   const {muzzle,roundScale}=cedarTurretPose(e,mount);
-  if(orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,aimed))continue;
+  if(orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,aimed)||!cedarWatchClear(e,muzzle,victim.pos))continue;
   const {vel,...motion}=missileFlight(cedarMissile,aimed,e.vel);
   launchBolt(muzzle,vel,{...motion,who:'enemy',source:e.id,mount:mount.key,victim:victim.id,
    warhead:cedarMissile,roundScale,missileKind:'missile',weaponKind:'explosive',col:'#ffa664',
@@ -264,18 +273,52 @@ function renderCedarWindow(){
  renderWorld(lookAt(eye,aim,1.15,basis[1]),true);
 }
 
+let cedarDeckMap;
+function cedarDeckLight(hull){
+ if(cedarDeckMap?.hull===hull)return cedarDeckMap;
+ const w=336,h=288,pixels=new Uint8Array(w*h).fill(255);
+ const map=cedarDeckMap={w,h,pixels,hull,x0:-14,z0:-10,density:12,revision:0};
+ const shade=(...args)=>shadeDeckFootprint(map,pixels,...args);
+ const rings=hullWireSections(hull).map(points=>{
+  const xs=points.map(q=>q[0]*pilotHullScale);
+  return {lo:Math.min(...xs),hi:Math.max(...xs),z:points.reduce((a,q)=>a+q[2],0)*pilotHullScale/points.length};
+ });
+ for(const [i,{lo,hi,z}] of rings.entries()){
+  const span=(rings[i+1]?.z??z)-(rings[i-1]?.z??z);
+  shade((lo+hi)/2-.24,z-.42,(hi-lo)/2+1.03,Math.abs(span)/2+1.39,.46);
+ }
+ for(const [x,,z] of parkedGearSockets(hull))shade(x*1.08,z*1.035,.58,.88,.79);
+ shade(-6,-1,1.23,1.9,.66);
+ reflectDeckLamps(map,[9,6.14,11],[-7,-3.5,0,3.5,7,10.5].flatMap(x=>[[x,2.5,-9.18],[-12.95,2.5,x]]));
+ return map;
+}
 function renderCedarEscapeDeck(){
  const port=archPort(),b=berthFrame(port);
  const at=local=>mountToWorld(local,b.mouth,b.basis,1);
  // The tiled hall spans the standard lock floor. Its upper surface supports the ship and cart.
- const floor=-8.4,pad=at([0,floor+Landmarks.custodyPad[1],-19]),eye=at([9,-2,-8]);
- const basis=b.basis;
- renderWorld(lookAt(eye,at([0,-6.7,-19]),.94,basis[1]),true,r=>{
+ const floor=-8.14,pad=at([0,floor+Landmarks.custodyPad[1],-19]),eye=at([9,-2,-8]);
+ const basis=b.basis,cam=lookAt(eye,at([0,-6.7,-19]),.94,basis[1]);
+ cam.closeupDetail=true;
+ // The gallery, floor and ship overlap in depth. Draw all three into
+ // the same depth buffer on Canvas as well as on WebGL.
+ cam.opaqueDeck=true;
+ renderWorld(cam,true,r=>{
+  const farWall=V.add(eye,V.mul(cam.basis[2],45));
+  r.mesh('cedar-service-deck',Landmarks.cedarServiceDeck,at([0,floor+.01,-19]),1,basis,37,'#ffffff','art/material-hull.webp',cedarDeckLight(shipMesh(ship().model)),null,farWall);
+  const previous=r.systemLighting;
+  const pulse=.5+.5*Math.sin(gameClock*4.8);
+  const lamps={weight:1,ambient:[.16,.17,.21],rays:[
+   {axis:V.unit(worldWeaponAxis([-.65,.55,-.7],basis)),rgb:[1.36,.78,.39]},
+   {axis:V.unit(worldWeaponAxis([.32,.67,1],basis)),rgb:[.59,.84,1.14]},
+   {axis:basis[0],rgb:[pulse*.8,pulse*.09,.018]}
+  ]};
+  r.systemLighting={sample:()=>lamps};
   drawCustodyGear(pad,basis,1);
-  drawShip(ship().model,pad,pilotHullScale,basis,ship().livery||null,0,r);
+  drawShip(ship().model,pad,pilotHullScale,basis,ship().livery||null,0,r,false,false,gameClock,null,pilotHullFinish());
   visitPlayerEquipment({pos:pad,direction:basis,mountFired:{}},r);
   drawTransferCart(r,at([-6,floor,-20]),basis,1.2,0);
   r.mesh('cedar-deck-service-case',()=>Landmarks.recoveryCase(0),at([-6,floor+.865,-20]),.36,basis);
+  r.systemLighting=previous;
  });
 }
 function showCedarEscapeDeck(key,buttons){

@@ -87,8 +87,8 @@ function bountyBrief(def){
  return contractRouteBrief(def.issuer,sites,def.steps.at(-1).site,detail);
 }
 function contractRouteBrief(issuer,sites,destination,detail){
- const home=world.find(e=>e.name===issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
- const route=[contactFix(home),...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
+ const home=world.find(e=>e.name===issuer),{entries,exits}=npcLanePlan(home,{pos:sites[0]},true);
+ const route=[contactFix(home),...entries.flatMap((id,i)=>[getE(id).pos,getE(exits[i]).pos]),...sites];
  const km=route.slice(1).reduce((meters,pos,i)=>meters+dist(route[i],pos),0)/1000;
  return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound contract route" data-bounty-route="'+
   JSON.stringify(route.map(pos=>[pos[0],pos[2]]))+'" data-sites="'+sites.length+'"></canvas><figcaption>'+
@@ -143,6 +143,9 @@ function snapshotBounty(){
 }
 function combatShipSnapshot(e){
  const data=npcDriveSnapshot(e);
+ if(e.perimeterWatch){
+  data.batteries=e.batteries;data.batteryReload=e.batteryReload;data.batteryTube=e.batteryTube;
+ }
  if(e.mountAim&&(Models.names[e.model]==='Armored Transport'||e.weaponBank?.company))data.mountAim=e.mountAim;
  for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','hullBirth','damageId','damageContributors','zoneExposure','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','scanned','scanReport']){
   if(e[key]!==undefined)data[key]=e[key];
@@ -198,7 +201,7 @@ function admitTerminalReserve(st,s){
  s.relief=true;
  s.reliefAt=s.support?.elapsed||0;
  const lead=spawnBountyWing(st,s,'reserve');
- if(lead)notify('Hostile reinforcement flight · '+st.reserve+' contacts');
+ if(lead)notify('Hostile reinforcement flight · '+st.reserve+' contacts'+(p.mission.def.patrolCall&&!s.warned?' · clearance expired':''));
  return lead;
 }
 
@@ -216,6 +219,20 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
   if(formed&&s.relief&&!later&&!saved)continue;
   const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model});
+  if(i===0&&e.structure&&st.perimeterWatch&&!p.mission.def.patrolCall?.mail){
+   const level=p.mission.def.difficultyLevel;
+   Object.assign(e,{perimeterWatch:true,foundryBattery:true,yardBattery:true,
+    scale:15,r:30,yaw:seeded(p.mission.def.bountySeed+'/perimeter')()*Math.PI*2,vesselClass:'Perimeter platform',
+    gunIndex:U.guns.findIndex(g=>g.registry==='Liberty platform turret')});
+   e.maxHealth=e.health=Math.round(e.health*clamp(1.25+level*.08,2,2.65));
+   e.shield=Math.round(e.shield*3);
+  }else if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
+   e.sortingOffice=true;
+   e.vesselClass='Converted sorting office';
+   // The two reinforced decks take longer to clear than the free-standing
+   // platform. Snapshot restoration below preserves previously earned damage.
+   e.maxHealth=e.health*=5;
+  }
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(formed&&!saved){
@@ -266,7 +283,10 @@ function updateBounty(dt){
  }
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
- say(bountyRadio.painted,'Lane control',2);
+ const call=p.mission.def.patrolCall;
+ if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
+ else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
+ else say(bountyRadio.painted,'Lane control',2);
  if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
  else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
  save();
@@ -309,5 +329,294 @@ function bountyOrders(){
  if(!s.active)return [st.text,'Controls → Nav → Plot intercept · '+displayDistance(dist(flight.pos,s.sites[st.leg]))+' to contact sector'];
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
- return ['Clear the marked flight · '+remaining+' remaining',st.site+' · '+p.mission.def.targetFaction];
+ const crew=p.mission.def.patrolCrew;
+ if(crew){
+  const {sent,lost}=patrolRoll(p.mission);
+  const support=sent?(sent-lost.length)+' of '+sent+' still flying':patrolArrival(st.terminalSupport);
+  const extra=st.reserve&&!s.relief?' · '+st.reserve+' in reserve':'';
+  return ['Clear the marked flight · '+remaining+' remaining',crew.name+' · '+support+extra];
+ }
+ const call=p.mission.def.patrolCall;
+ if(call?.mail)return [st.text,s.warned?'Els has the forwarding list':'Scan the platform for Els before it goes down'];
+ const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
+  s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;
+ return ['Clear the marked flight · '+remaining+' remaining',hint];
+}
+
+// The dispatcher's fix and the marker in space must agree. Supplement the
+// posted job without consuming any of the vendor's formation rolls.
+function briefLocalPatrol(job,index,seed,crewIndex=0){
+ if(!['ships','installation'].includes(job.terminalType)||job.system!==p.system)return;
+ const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
+ if(!home||!site)return;
+ const km=(dist(contactFix(home),site)/1000).toFixed(1);
+ const marks=world.filter(q=>!q.dead&&['lane','gate','station','planet'].includes(q.kind));
+ const rangeTo=q=>dist(site,contactFix(q));
+ const near=marks.reduce((a,b)=>rangeTo(a)<=rangeTo(b)?a:b,home);
+ job.patrolFix={km,mark:near.name,offset:(rangeTo(near)/1000).toFixed(1)};
+ const st=job.steps[0];
+ if(job.terminalType==='installation'){
+  job.title='Platform near '+near.name;
+  job.brief+=' '+(st.terminalSupport?'A relief wing will join you.':'You’ll be flying alone.');
+  return;
+ }
+ if(st.terminalSupport){
+  briefPatrolCrew(job,hash(seed)+crewIndex);
+  return;
+ }
+ if(!st.reserve||st.wing<2)return;
+ const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
+ const routes=[
+  ['First Chair','The school ferry has a clearance for a closed lane. Twelve children are already strapped in.','The class made the crossing. Their teacher sent me a drawing of my ship with twelve pilots in it.','The ferry turned back. The class spent the night in the ticket hall.'],
+  ['Salt Glass','The cold store sent two different berths to the ice boat. Her pumps have six hours left.','The ice boat unloaded with frost on the hatches. The fish market opens at dawn.','The ice boat missed the auction. The crew spent the night salting the catch.'],
+  ['Red Pencil','The relief shift has orders to board at a relay with no platform. The night crew is still on the line.','The relief shift caught the last launch. The foreman crossed out a whole page of overtime.','The launch turned back. The night crew worked through breakfast.'],
+  ['Three Bells','A pilot boat has a false call from a stranded liner. Its real passengers are waiting on the outer buoy.','The pilot collected the waiting crew. The last passenger rang the ship’s bell all the way in.','The pilot returned empty. The crew drew lots for the two bunks on the buoy.'],
+  ['The Understudy','Someone booked the theatre barge into a breakers’ yard. Her matinee starts in two hours.','They got the stage up in time. The carpenter played the king in his work boots.','The barge had to turn back. The company played the first act over the ship radio.'],
+  ['Night Jar','A dairy tender has been sent to the wrong lock. The nursery kitchen has one bottle left.','Cook heard the tender coming in. She had the water hot before they tied up.','The tender went home. Cook borrowed three tins from the long-haul crews.'],
+  ['Loft Six','A racing club has clearance to open its bird loft in a freight lane. The release is meant to be inside the dome.','The club found the dome. All but one pigeon beat the ferry home.','The loft stayed shut. The skipper says he won’t carry birds again.'],
+  ['Linotype','A stop order has reached the newspaper boat. A hundred bundles are still warm from the press.','The morning edition made the first shift. Our correction ran above the fold.','The first shift got yesterday’s paper. The editor took the lot back for pulp.'],
+  ['Thin Blue','A glassworks tug has a tow order for an occupied cabin. The demolition crew is already waiting.','The tug pulled the empty cabin. The family next door watched from their kitchen.','The tow was called off. The crew spent the night chalking numbers on the doors.']
+ ];
+ const [ship,...opening]=ward?
+  ['Morning Rounds','The hospital ferry has two clearances in the same hand. Mina Olt is taking Jori home on her.','Mina called from home. “Dad set a place for you. I told him you were still up there.”','The ferry turned back. Mina gave her chair to a night nurse and slept on the floor beside Jori.']:
+  routes[(hash(seed)+index)%routes.length];
+ // Receipts stay at the hiring port. Crews can meet Rook anywhere,
+ // including before anyone has carried their letter to the notebook.
+ const calls=ward?[]:[...(p.patrolPost||[]),p.lastPatrolCall].filter(n=>n?.ship===ship&&typeof n.early==='boolean');
+ const [brief,early,late]=(calls.length&&returnClearance(ship,calls,near.name))||opening;
+ job.patrolCall={ship,early,late,ward:!!ward};
+ job.title=ship+' · False clearance';
+ job.brief=brief+' Clear the marked flight. Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
+}
+
+function returnClearance(ship,calls,mark){
+ const last=calls.at(-1).early;
+ if(calls.length>1){
+  // Later runs use local landmarks. Don't tell the first two stories twice.
+  const bridge=last?'The mate still has your frequency.':'The mate wants you to check this one personally.';
+  return calls.length%2===0?
+   [bridge+' Someone has cleared '+ship+' across the tug channel near '+mark+' during a heavy tow.',
+    'We held at the lights. The tow took nine minutes to clear. I timed it on the galley clock.',
+    'We had to come back stern first. The tugs used up every word I knew and a couple I didn’t.']:
+   [bridge+' The relief pilot is waiting near '+mark+'. Someone has diverted '+ship+' to an empty mooring.',
+    'She took the controls with a minute to spare. The old man was asleep before she reached the lock.',
+    'We ran out of hours. The relief pilot brought us supper in a launch.'];
+ }
+ switch(ship){
+  case 'The Understudy':return [
+   (last?'The carpenter’s playing the king again. His whole shop booked seats.':'The night watch heard act one on the radio. They’ve hired the barge for act two.')+' Her clearance puts the audience on the wrong side of a pressure door.',
+   'The king forgot his first line. Forty voices gave it back to him through the door as it opened.',
+   'The door stayed shut. We played to the little red eye on the intercom. At curtain call somebody on the other side knocked for an encore.'];
+  case 'Three Bells':return [
+   (last?'The passenger who rang the bell is taking her pilot test.':'One of the crew who slept on the buoy is taking her pilot test.')+' The examiner sent a course through a sealed lock. He swears it isn’t his.',
+   'She landed clean. We gave her the bell rope. She made us all jump anyway.',
+   'They scrubbed the test. She stayed up in the wheelhouse practising the turns with a dinner plate.'];
+  case 'First Chair':return [
+   (last?'Your twelve little pilots have a flying lesson.':'The children brought blankets this time.')+' The ferry’s been booked into a hangar with no air.',
+   'Each child got a turn on the trainer. I had to fly home the way they showed me.',
+   'We made a cockpit out of chairs in the ticket hall. The teacher had to be the storm.'];
+  case 'Salt Glass':return [
+   (last?'The fish auction paid for a new pump.':'The crew sold enough salt fish to buy a pump.')+' The delivery boat has orders to drop it at a scrap chute.',
+   'We fitted it at lunch. So quiet down here you can hear the little bones ticking in the filter.',
+   'We missed the delivery. The old pump runs if you sit on it. I’ve got the first watch.'];
+  case 'Red Pencil':return [
+   (last?'The foreman kept his word. Tonight they’re all off.':'The night shift put their overtime together.')+' They’ve chartered a launch for a wedding. Each family got a different gate.',
+   'Both families made it. The foreman walked her down the aisle in a clean pair of welding gloves.',
+   'We held the ceremony over the gate phones. The bride threw her bouquet to the dispatcher.'];
+  case 'Night Jar':return [
+   (last?'Cook saved you the last bottle cap.':'Cook has three borrowed tins to pay back.')+' The tender is bringing the nursery staff home. Their landing pass expired before it was issued.',
+   'All ashore. Cook slept through the landing and the children put her coat over her.',
+   'We stayed aboard. Cook taught me how to warm milk on the back of the radio.'];
+  case 'Loft Six':return [
+   (last?'The last pigeon came in with an old brass band.':'The skipper gave the pigeons to his daughter.')+' A freight order sends the loft to quarantine. The vet says she signed a release.',
+   'The birds went up together. For a moment their shadows made the whole dome blink.',
+   'Another night in quarantine. The vet brought a bag of peas and sat down among them.'];
+  case 'Linotype':return [
+   (last?'The correction brought in a sack of letters.':'The editor kept one copy out of the pulp.')+' The printer’s apprentice has found a forged customs seal on the next run.',
+   'The apprentice set her own name under the story. I bought the first copy off the boat.',
+   'Customs held the edition. The apprentice stood on a packing case and read her story aloud.'];
+  case 'Thin Blue':return [
+   (last?'The family who watched us tow the cabin hired us.':'The family kept the chalk number on their door.')+' They’re moving house. Our tow docket lists the whole row.',
+   'One cabin, safely berthed. They had the kettle on before we got our hooks back.',
+   'The row stayed put. We carried their things over one box at a time.'];
+ }
+}
+
+// One old sorting office per board. Keep the vendor's draw, support and
+// price intact. Signing snapshots the errand even after the board refreshes.
+function briefDeadLetters(jobs){
+ if(p.system!=='Leeds'||p.port!=='Leeds'||!p.noonCopy||p.noonCopy.mail)return;
+ const local=jobs.filter(j=>j.terminalType==='installation'&&j.patrolFix);
+ const job=local.sort((a,b)=>b.reward-a.reward)[0];
+ if(!job)return;
+ job.title='Dead letters';
+ job.brief='Els Linn · “That platform used to sort the post. I’ve got a drawer full of letters for Beckford with nowhere to send them. Can you scan its forwarding list before it goes?” '+job.brief;
+ job.patrolCall={ship:'Dead letters',mail:true,
+  early:'Els called. “I found a forwarding address for the boy who swept the lab. His mum’s been sending him a birthday card every year. There are four here.”',
+  late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
+}
+
+function interceptPatrolCall(e){
+ const m=p.mission,s=m?.bounty,call=m?.def?.patrolCall,st=step();
+ if(!call||!s?.active||st?.kind!=='bounty'||e.bountyLeg!==st.leg||e.bountySlot>=st.wing)return false;
+ if(call.mail){
+  if(!e.structure||e.bountySlot!==0)return false;
+  e.scanReport.activity='Beckford · Forwarding list';
+  if(s.warned)return false;
+  s.warned=true;
+  log('Dead letters · Sent the sorting office’s forwarding list to Els.');
+  notify('Forwarding list sent · Els Linn acknowledged',5000);
+  save();return true;
+ }
+ if(s.relief&&!s.warned)return false;
+ e.scanReport.activity='False clearance · '+call.ship;
+ if(s.warned)return false;
+ s.warned=true;
+ log(call.ship+' · Matched the forged clearance to '+e.name+'. Sent the correction to the bridge.');
+ notify(call.ship+' warned · '+st.reserve+' more drives on the channel',6000);
+ save();return true;
+}
+function settlePatrolCall(m){
+ const call=m.def?.patrolCall;
+ if(!call)return;
+ const early=!!m.bounty?.warned;
+ const receipt={ship:call.ship,line:early?call.early:call.late,early,port:m.def.issuer,system:m.def.origin};
+ recordPatrolMail(receipt);
+ if(call.ward&&p.paleWatch)p.paleWatch.ferry=receipt;
+ if(call.mail&&p.noonCopy)p.noonCopy.mail=receipt;
+ log(call.ship+' · '+receipt.line);
+}
+// Keep the newest receipt in its old save field. Store earlier letters before
+// another posting can displace them, including a pilot's pre-archive receipt.
+function recordPatrolMail(receipt){
+ if(p.lastPatrolCall)(p.patrolPost??=[]).push(p.lastPatrolCall);
+ p.lastPatrolCall=receipt;
+}
+function localPatrolMail(){
+ const local=note=>note&&!note.filed&&p.port===note.port&&p.system===note.system;
+ if(local(p.lastPatrolCall))return p.lastPatrolCall;
+ return p.patrolPost?.findLast(local);
+}
+function patrolMailId(note){
+ return note===p.lastPatrolCall?(p.patrolPost?.length||0):p.patrolPost.indexOf(note);
+}
+function patrolMail(){
+ const note=localPatrolMail();
+ if(!note)return '';
+ return '<article class="leftcard section crew-receipt"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p>'+
+  button('File in the port notebook','patrolmail:'+patrolMailId(note),'smallBtn')+'</article>';
+}
+function filePatrolMail(index){
+ if(mode!=='station'||lastPortTab!=='bar')return;
+ const note=localPatrolMail();
+ if(!note||index!==String(patrolMailId(note)))return;
+ // Pilots can collect a stack newest first. Open the one they just put away.
+ note.filing=1+(p.patrolPost||[]).filter(n=>n.filed).length+(p.lastPatrolCall?.filed?1:0);
+ note.filed=true;stationPage('bar');save();
+}
+function patrolMailArchive(e){
+ if(!['station','planet'].includes(e.type))return '';
+ const notes=[...(p.patrolPost||[]),p.lastPatrolCall].filter(note=>
+   note?.filed&&note.port===e.name&&note.system===e.system);
+ if(!notes.length)return '';
+ return '<section class="section crew-archive"><h3>Crew mail</h3>'+notes.reverse().sort((a,b)=>(b.filing||0)-(a.filing||0)).map((note,i)=>
+  '<details'+(i?'':' open')+'><summary>'+esc(note.ship)+'</summary><p>'+esc(note.line)+'</p></details>').join('')+'</section>';
+}
+
+
+// Relief callsigns travel. The next shift knows the result even when Rook
+// has yet to collect the previous letter at its issuing port.
+const returningPatrolCrews={
+ Latchkey:['The eldest is on the radio course now. She’ll read us our clearance if you can spare a minute.',
+  'She brought us all the way to the door. I had to ask twice before she’d call me Dad.',
+  'Her instructor took the handset for the last count.'],
+ Sparrow:['Day shift put felt on the bell. Now we’ve slept through two changes of watch.',
+  'We brought them back a cheap clock. They’ve hung it over my bunk.',
+  'They took the felt off. The bell’s been going all afternoon.'],
+ Chalk:['One of my students has my old chair. I’ve got to sit in the back and keep quiet.',
+  'Counted every turn under my breath. She did the whole circuit in one less than I used to.',
+  'She made me sit with her while she wrote to the families.'],
+ Breadline:['Cook gave me the key to the pantry. First time in nine years. Mind how you fly.',
+  'I cut the loaf. I know now why she always kept the heel.',
+  'I handed the key back. She wrapped up what was left for the search crew.'],
+ Tumbler:['Our old fitter sent a parcel. His apprentice won’t open it until we get back.',
+  'A diamond pencil, worn nearly to the ferrule. She put her name under his on my canopy.',
+  'She left the parcel tied up. She’s in the loft with the flight recorder.'],
+ Whistle:['Somebody wrote our tune on the tower wall. The new controller wants the second verse.',
+  'We made up a verse about the controller. She made us sing it twice.',
+  'She kept the channel open all the way to the lock.'],
+ Spindle:['My sister sent a recording of a bad coil. She wants me to listen for it on the way out.',
+  'Caught it in a tug on the next frequency. You could hear the shiver in his voice when he thanked her.',
+  'I took her the whole recording. She’s going through it a second at a time.'],
+ Cinder:['The pot’s down to three coins and a shirt button. Somebody keeps betting on you.',
+  'Your backer turned out to be the woman who makes the coffee. She wants her button back.',
+  'They passed the tin again at the gate. We can cover another day of fuel.'],
+ 'Tin Roof':['The apprentice has her own paint shop now. There’s a waiting list to get a number done.',
+  'She got us in by the back door. Still does the curves without a guide.',
+  'She shut up early. We took the spare paint down to mark the search buoys.']
+};
+function returningPatrolLines(name,calls){
+ const last=calls.at(-1);
+ if(!last)return;
+ if(!last.sent)return ['We were still on the rail when you finished last time. Save us some flying.',
+  'Got the wheels off the rail this time. The launch clerk came out to check for himself.',
+  'Launch still has the last clearance on the board. Nobody wants to wipe it off.'];
+ if(last.lost?.length){
+  const missing=last.lost.map(n=>name+' '+n).join(', ');
+  return ['I’ve got the old roster here. '+missing+'. Those numbers stay on the board until the search desk calls.',
+   'Everyone on this shift signed the search book. I left a line for you.',
+   'We had to turn the page in the search book.'];
+ }
+ if(calls.length===1)return returningPatrolCrews[name];
+ return ['I’m taking the lead today. Dispatch says you’ve brought this call sign home before.',
+  'I signed the watch out myself. Kept a copy for the next lead.',
+  'First time I’ve had to leave a space on the sheet.'];
+}
+// A shift belongs to a posting. Keep its words on the signed contract
+// so editing the pool later cannot change a pilot's homecoming.
+function briefPatrolCrew(job,index){
+ const shifts=[
+  ['Latchkey','The school run ends at six. We trade the early pass between us.','The children had their noses up against the glass. They counted us in twice.','The school sent a car. I rode back with the children on my knees.'],
+  ['Sparrow','We share a bunkroom with the day crew. Go easy on the bell when you call us.','Left our boots in the lock. First time in a month we got in without waking anybody.','The day crew were up when we got in. They’d made all the beds.'],
+  ['Chalk','I teach approach work. You’ll hear me counting the turns out loud.','My students timed the last pass. I owe six of them an apology.','I had to teach the lesson on breaking formation again this morning.'],
+  ['Breadline','The cook keeps our end of the table till the last drive comes in.','She’d saved us the heel of the loaf. We fought over it the whole way down the stairs.','Cook set a place for every number on the board. Left the plates out till morning.'],
+  ['Tumbler','Our fitter signed the inside of every canopy. He retires tonight.','We flew the old man down the apron once more. You should have seen him wave.','He’s staying on a week. Wants to go through the recordings himself.'],
+  ['Whistle','We used to sing to check the mics. Dispatch had complaints.','Tried it again on the way in. Somebody in the tower knew the harmony.','We came in on the private band. Nobody felt much like singing.'],
+  ['Spindle','My sister winds these drive coils. She knows our ships by ear.','She heard us coming before the scope did. Had the kettle on.','She knew before the clerk came down to tell her.'],
+  ['Cinder','Our yard has a sweep on the landing order. Last one in buys coffee.','The yard lost the bet. We came in abreast.','The yard put the whole pot toward the search.'],
+  ['Tin Roof','Watch the paint. The apprentice did our numbers freehand this morning.','She met us with the paint still open. Touched up every nick.','She kept the stencils. Says those numbers are taken.']
+ ];
+ const [name,...first]=shifts[index%shifts.length];
+ const calls=[...(p.patrolPost||[]),p.lastPatrolCall].filter(n=>n?.ship===name&&Number.isInteger(n.sent));
+ const [request,safe,missing]=returningPatrolLines(name,calls)||first;
+ const st=job.steps[0],spec=st.terminalSupport;
+ job.patrolCrew={name,safe,missing};
+ // Slots index formation data. Keep the actual radio numbers on the
+ // contract so a search or a later letter cannot renumber a saved wing.
+ const missingNumbers=new Set(calls.flatMap(n=>n.lost||[]));
+ if(missingNumbers.size){
+  const numbers=job.patrolCrew.numbers=[];
+  for(let n=1;numbers.length<spec.arrivals.length*spec.count;n++)if(!missingNumbers.has(n))numbers.push(n);
+ }
+ job.title=name+' patrol';
+ job.brief=name+' lead · “'+request+'” Clear the convoy route. '+st.wing+' on the first pass'+(st.reserve?', '+st.reserve+' in reserve':'')+'.'+
+  (st.terminalLateFlight?' Expect another flight if the fight drags on.':'');
+}
+function patrolArrival(spec){
+ return spec.arrivals.length===3?'three waves after the reserve':spec.arrivals[0]===60?'one minute after contact':'at first contact';
+}
+function patrolRoll(m){
+ const support=m.bounty?.support,spec=m.def.steps[0].terminalSupport;
+ const sent=(support?.joined||[]).filter(at=>at!=null).length*spec.count;
+ const lost=[];
+ for(let slot=0;slot<sent;slot++)if(support.ships[slot]?.down)lost.push(m.def.patrolCrew?.numbers?.[slot]??slot+1);
+ return {sent,lost};
+}
+function filePatrolRoll(m){
+ const crew=m.def.patrolCrew,{sent,lost}=patrolRoll(m);
+ const line=!sent?'We were still on the rail when you called it clear. They gave us the rest of the watch off.':
+  lost.length?'Missing on return · '+lost.map(number=>crew.name+' '+number).join(', ')+'. '+(lost.length===sent?'The launch desk has asked for your flight recording.':crew.missing):
+  sent+' of '+sent+' returned. '+crew.safe;
+ recordPatrolMail({ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line});
+ log(crew.name+' · '+line);
 }

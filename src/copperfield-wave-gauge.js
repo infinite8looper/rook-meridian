@@ -14,8 +14,10 @@ function copperfieldWakeElevation(w,x,y){
 }
 function copperfieldGaugePose(w,time){
  const route=harborAirRoutes['art/horizon-industrial.webp'],[x,z]=copperfieldGaugeAnchor;
+ const eye=harborParallax(w.lift,z);
+ if(z-eye[2]<5||eye[1]>(z-eye[2])*.45)return null;
  const support=(dx,dz)=>{
-  const [u,v]=harborAirPhoto(route,[x+dx,0,z+dz]),wave=[];
+  const [u,v]=harborAirPhoto(route,V.sub([x+dx,0,z+dz],eye)),wave=[];
   portWaterWave(u,v,time,w.survey,w.pw*.5,w.phase,wave);
   return .026*wave[1]+copperfieldWakeElevation(w,u,v);
  };
@@ -24,7 +26,7 @@ function copperfieldGaugePose(w,time){
  const r=.70,port=support(-r,0),starboard=support(r,0),near=support(0,-r),far=support(0,r);
  const height=(port+starboard+near+far)*.25;
  const right=V.unit([1,(starboard-port)/(2*r),0]),up=V.unit([-(starboard-port)/(2*r),1,-(far-near)/(2*r)]);
- return {route,center:[x,height,z],axes:[right,up,V.cross(right,up)]};
+ return {route,center:V.sub([x,height,z],eye),axes:[right,up,V.cross(right,up)]};
 }
 function buildCopperfieldGauge(){
  const points=[],faces=[],salt=seeded('Copperfield tide recorder'),sun=V.unit([.80,.38,.46]);

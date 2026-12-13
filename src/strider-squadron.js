@@ -48,6 +48,28 @@ function resumeStriderHelm(s){
  const helm=s.squadron.helm;
  if(helm){const e=helm.name==='station'?defenseStation():returnShip(helm.name);if(e)maneuver(helm.mode,e)}
 }
+// The formation slot puts the flagship below the cockpit sill. Stay on
+// the helm for manual approaches and cut back as soon as control calls.
+function greyfinCameraActive(){
+ const s=p?.mission?.sunwardFlight;
+ if(!s?.squadron||s.phase!=='recall'||s.squadron.skipRecall||step()?.kind!=='cruiserRun')return false;
+ if(!['recall','query','yard'].includes(s.air)||flight.autoMode!=='formation')return false;
+ const lead=getE(flight.auto);
+ return lead?.returnRole==='cruiser0'&&!lead.dead&&dist(flight.pos,lead.pos)<1000;
+}
+function greyfinCamera(){
+ const s=sunwardFlight(),lead=returnShip('cruiser0'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+ const fromHull=offset=>mountToWorld(offset,lead.pos,basis,1);
+ const duration=key=>striderSeconds[key]+.3;
+ if(s.air==='recall'){
+  const t=smoothStep(clamp(1-s.wait/duration('recall'),0,1));
+  return frameFlightGroup(lookAt(fromHull([100+27*t,38-17*t,115-85*t]),lead.pos,.78,basis[1]),[lead]);
+ }
+ const remaining=s.wait+(s.air==='query'?duration('yard'):0);
+ const t=smoothStep(clamp(1-remaining/(duration('query')+duration('yard')),0,1));
+ const ships=[lead,returnShip('cruiser1'),returnShip('cruiser2')].filter(Boolean);
+ return frameFlightGroup(lookAt(fromHull([-315+90*t,150,195+52*t]),fromHull([0,0,-143]),.87,basis[1]),ships);
+}
 function striderResponse(s){
  const calls=s.lost.some(role=>role.startsWith('cruiser'))?[]:['status'];
  calls.push(defenseState().lost.includes('guard')?'guardLost':'rescue','rally');return calls;
@@ -200,4 +222,75 @@ function moveRepairTraffic(e,dt){
  }
  const leader=world.find(o=>o.paleRepairRole==='cruiser0'&&!o.dead);
  repairFormation(e,e.paleRepairRole,leader,dt,p.paleRepairs?.repairOrder);
+}
+
+// Freeze the watch at handover. Repair traffic can leave the scene while
+// Rook is on a job, and the next chapter retires the live anchorage.
+function recordPaleWatch(m,balance,deduction){
+ const missing=[...m.sunwardFlight.lost,...m.defense.lost];
+ const hulls={};
+ for(const role of ['cruiser0','cruiser1','cruiser2','guard','screen0','screen1','screen2','kade']){
+  const ship=p.paleRepairs.ships.find(e=>e.paleRepairRole===role);
+  if(missing.includes(role))hulls[role]=0;
+  else if(ship?.maxHealth&&ship.health>0)hulls[role]=clamp(Math.round(100*ship.health/ship.maxHealth),1,100);
+ }
+ p.paleWatch={hulls,balance,deduction};
+}
+function atPaleWatch(){
+ return p.chapter===3&&p.system==='California'&&p.port==='Willard Research Station'&&!!p.paleWatch;
+}
+function paleWatchRows(){
+ const {hulls,balance,deduction}=p.paleWatch;
+ const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Bellwether',
+  screen0:striderPilots[0],screen1:striderPilots[1],screen2:striderPilots[2],kade:'Nami Kade'};
+ const rows=Object.entries(names).filter(([role])=>Number.isFinite(hulls[role])).map(([role,name])=>{
+  const hull=hulls[role];
+  return '<div><span>'+name+'</span>'+(hull?'<b>'+num(hull)+'%</b>':'<strong>Search open</strong>')+'</div>';
+ });
+ return '<div class="pale-roll">'+rows.join('')+'</div>'+paleInfirmaryNote()+'<p>Balance paid · '+num(balance)+' cr'+
+  (deduction?' &nbsp; / &nbsp; Rescue fund · '+num(deduction)+' cr':'')+'</p>';
+}
+function paleWatchNote(){
+ const named=p.paleWatch.copy==='control';
+ if(named)return p.striderReply==='duty'?
+  'Control stamped my license number under Strider’s order. He said his name would stay on it. I put mine there too.':
+  'Control put my name and the civilian frequency on the same line. Strider knew the number. Now the watch office does too.';
+ if(!p.passageArrival)return 'The freight office sent the register out under a cargo number. My name stayed off the file.';
+ if(p.passageArrival==='leader')return 'Alder put the carbon in a fresh envelope. The one in his pocket already had Iona’s sister’s address on it.';
+ return p.passageStatement==='listen'?
+  'Iona signed the carbon “Captain”. I could hear Alder calling her that on the bridge recording. This time she wrote it herself.':
+  'Iona slid the carbon under her license. There’s a hole where her thumb went through the first receipt. She held this one by the edges.';
+}
+function paleWatchDesk(){
+ const copy=p.paleWatch.copy,captain=!p.passageArrival?'the freight clerk':p.passageArrival==='leader'?'Alder':'Iona';
+ return '<article class="section pale-watch"><span class="eyebrow">Pale Reach / Rescue office</span><h2>End of watch</h2>'+
+  '<p>Hull at handover. An unanswered call stays on the board until a cutter brings back a name.</p>'+paleWatchRows()+
+  (copy?'<aside class="timing-strip">'+paleWatchNote()+'</aside>':
+   '<p>The clerk lifts a sheet of carbon paper. There’s one spare copy of the register. Control can certify it against my license, or '+captain+' can take it out with the freight and leave my name off the file.</p>'+
+   '<div class="actions">'+button('Sign for a certified copy','palecopy:control')+button('Send the carbon with '+captain,'palecopy:yard')+'</div>')+
+  '<div class="actions">'+button('Repair & resupply','service','smallBtn')+button('Concourse','dock:concourse','smallBtn')+'</div></article>';
+}
+function keepPaleCopy(key){
+ if(!atPaleWatch()||lastPortTab!=='paleWatch'||p.paleWatch.copy||!['control','yard'].includes(key))return;
+ p.paleWatch.copy=key;
+ log('Pale Reach · '+(key==='control'?'I signed the watch register.':'The yard has the carbon copy.'));
+ save();stationPage('paleWatch');
+}
+function paleInfirmaryNote(){
+ if(!p.paleWatch?.rescue)return '';
+ if(p.paleWatch.transfer)return '<p>Suit 16 · The local medics took the survivor off my hands. I never learned the name under the tape.</p>';
+ const ferry=p.paleWatch.ferry;
+ return '<p>Infirmary · Jori Olt, recovered from '+esc(p.paleWatch.rescue)+' in suit 16. His sister Mina took the first watch.</p>'+
+  (ferry?'<p>'+esc(ferry.ship)+' · '+esc(ferry.line)+'</p>':'');
+}
+function paleWatchLog(){
+ if(!p.paleWatch?.copy)return p.paleWatch?.rescue?'<details class="section"><summary>Pale Reach · Suit 16</summary>'+paleInfirmaryNote()+'</details>':'';
+ return '<details class="section"><summary>Pale Reach · Relief register</summary><p>'+paleWatchNote()+'</p>'+paleWatchRows()+'</details>';
+}
+function paleWatchEvidence(){
+ const copy=p.paleWatch?.copy;
+ if(!copy)return '';
+ const note=copy==='control'?'I lay my certified copy beside the casualty roll. Control stamped Greyfin back into service five years after Records buried her.':
+  'The freight copy is already out of the station. Even if Records changes every name on this sheet, the yard can put Greyfin at Pale Reach.';
+ return '<aside class="timing-strip">'+note+'</aside>';
 }

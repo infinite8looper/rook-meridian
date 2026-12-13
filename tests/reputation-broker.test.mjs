@@ -42,6 +42,10 @@ test('only the New York mission carrier has its eight extra brokers; its reunion
  assert.match(run('ui.innerHTML'),/data-action="reconcile:Xenos"/);
  run("p.credits=200000;p.rep.Xenos=0;doAction('reconcile:Xenos')");
  assert.equal(run("p.rep.Xenos===60&&p.credits===140000&&lastPortTab==='concourse'"),true);
+ assert.equal(run("pilotAddresses().introductions.get('Xenos').length"),0);
+ run("addressView='brokers';addressBookPage(false)");
+ assert.match(run('ui.innerHTML'),/60,000 cr paid.*Prior payment only/);
+ run("stationPage('concourse')");
  run("doAction('dock:bar')");assert.equal(run("lastPortTab==='lair'"),true);
  for(const system of ['Texas','Omicron Beta','Omicron Minor']){
   run(`p.system='${system}';stationFerry(p.system)`);

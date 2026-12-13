@@ -62,5 +62,22 @@ test('Hollis records the same finish at different frame rates, including frames 
   while(s.rivalFinish==null&&s.elapsed<100){s.elapsed+=${dt};flyFoundersRival(rival,s,${dt})}
   return s.rivalFinish;
  })()`));
+ assert.ok(finishes[0]>81&&finishes[0]<83);
  for(const time of finishes)assert.ok(Math.abs(time-finishes[0])<1e-8);
+});
+
+test('the three classes use the selected braking pace throughout the lap',()=>{
+ const run=wagerDesk();
+ const times=['Cadet','Pilot','Ace'].map(difficulty=>run(`(()=>{
+  const rival={pos:hollisGrid()},s={difficulty:'${difficulty}',elapsed:100,rivalPassed:0};
+  flyFoundersRival(rival,s,100);return s.rivalFinish;
+ })()`));
+ assert.ok(times[0]>87&&times[0]<90&&times[1]>81&&times[1]<83&&times[2]>75&&times[2]<79,times.join());
+});
+
+test('Hollis brakes into bends, carries speed across the gates and accelerates to the line',()=>{
+ const run=wagerDesk();
+ run('const legs=Array.from({length:wagerGateCount},(_,i)=>foundersRivalLeg(i))');
+ assert.ok(run('legs.every((path,i)=>path.exit<=300&&path.exit>=150&&(!i||legs[i-1].exit===path.entry))'));
+ assert.ok(run('legs[3].exit<legs[2].exit&&legs[17].entry===150&&legs[17].exit===150&&legs.at(-1).exit===300'));
 });

@@ -4,6 +4,8 @@
 
 The clean development checkout at `8dcdc176` passed all 522 trials across the 57 installations. Both Free Flight and a completed campaign pilot used the same game revision. The 354 admitted approaches completed a saved approach, freight transaction, docked reload and release. The counters settled 354 purchases and 2,268 sales. The other 168 hulls were refused as expected. The greatest distance errors were 0.592 mm at contact, 0.539 mm on approach and 0.600 mm on release. The local report is `dist/review/freight-service-audit/integrated-8dcdc176.json`. This checks the game from each outer hold. Long-range navigation and the appearance of the hardware need their own browser flights.
 
+After the moving ore couplers and scout controls landed, a clean checkout at `96bc763b` repeated all 522 trials with zero failures. Comparing the complete JSON reports found one change, the runtime digest. Each result, contact distance, trade and refusal matched the earlier sweep. The second report is `dist/review/freight-service-audit/integrated-96bc763b.json`.
+
 Run the survey from the repository root with the decoded retail release and the English name registry. Supply an output file for the full per-coupling report.
 
 ```sh

@@ -29,10 +29,13 @@ function goldenBackdrop(room,key){
  if(room==='canyon')return key==='beacon'?'golden-anchor-descent':null;
  return goldenRooms.trench.lines.indexOf(key)<goldenRooms.trench.lines.indexOf('ink')||key==='ticket'||key==='ladder'?'senet-field':'golden-anchor-lintel';
 }
+function broughtBlueCopy(){return !!p.notebook?.[JSON.stringify([blueDocket.type,blueDocket.id])]}
 function showGoldenScene(){
  const m=p.mission,s=m.goldenVisit;
  if(s.briefing){mode='station';page='station';lastPortTab='expedition';goldenEscapeBrief();return}
  const key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
+ const present=key==='dig'&&broughtBlueCopy(),tally=key==='rackRelease'&&p.docketCustody==='tally';
+ if(!present&&!tally)releaseDocket();
  const [actor,line]=quillTalk[key==='beacon'&&s.ridge?'ridge':key],action=goldenStops[key]||['Continue','next'];
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  if(art){
@@ -41,13 +44,18 @@ function showGoldenScene(){
   camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
  }else{setBackdrop('');overlay.style.display='none'}
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(inspection?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  (inspection?modelViewerControls():'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
   (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
   (inspection?shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
-  button(action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
- if(inspection){counter.heading=.25;counter.tilt=.12;counter.zoom=1;mountViewer(senetPanelEntry);if(counter.view)counter.view.raking=!!s.rakingLight}
+  (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
+  button(present?'Let Kade answer':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
+ if(present||tally)frameDocket(tally);
+ if(inspection){
+  frameFieldObject(senetPanelEntry,.06,1.24);
+  if(counter.view){counter.view.raking=!!s.rakingLight;viewerFrame(0)}
+ }
  if(!art)renderGoldenCanyon(s);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
@@ -65,11 +73,20 @@ function goldenAction(action){
   ui.querySelector('[data-action="expedition:trace"]').disabled=!s.rakingLight;
   viewerFrame(0);save();return;
  }
+ if(key==='dig'&&broughtBlueCopy()&&(action==='give-docket'||action==='next')){
+  p.docketCustody=action==='give-docket'?'senet':'rook';
+  action='next';
+ }
  if(action!==(stop?.[1]||'next')||key==='panelCut'&&!s.rakingLight)return;
  if(key==='panelCut')recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Read the lintel with Mara Senet');
  if(key==='rackCall'&&p.senetPanels!=='aboard'){p.senetPanels='aboard';log('Golden Anchor · two research panels secured to the service rails.');sound('dock')}
  if(key==='trenchReply'||key==='shock')sound('explosion',{size:65});
+ if(key==='rackCount'&&p.docketCustody==='senet'){
+  p.docketCustody='tally';p.vossStamps=true;
+  log('Golden Anchor · Nell returned the blue copy with the roll call pencilled below the two visitor stamps.');
+ }
  if(key==='rackRelease'){
+  releaseDocket();
   s.briefing=true;AudioDeck.stopVoice();
   log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');goldenEscapeBrief();return;
  }
@@ -85,10 +102,14 @@ function updateGoldenScene(dt){
  s.time+=dt;
  if(s.room==='canyon'&&key!=='beacon'){
   const inbound=p.mission.quillLine<4,remaining=895-(s.travel||0);
-  const speed=inbound?Math.max(2,Math.min(32,(555-(s.travel||0))*.15)):Math.min(47,Math.max(2,remaining*.41));
-  s.travel=Math.min(895,(s.travel||0)+dt*speed);s.shotTime+=dt;worldClock+=dt;renderGoldenCanyon(s);
+  const speed=inbound?Math.max(2,Math.min(32,(555-(s.travel||0))*.15)):Math.min(47,Math.sqrt(18.4*remaining));
+  s.travel=Math.min(895,(s.travel||0)+dt*speed);s.shotTime+=dt;
+  if(s.travel===895)s.settled=(s.settled||0)+dt;
+  worldClock+=dt;renderGoldenCanyon(s);
  }
- if(key==='panelCut')viewerFrame(dt);
+ if(key==='panelCut'||key==='dig'||key==='rackRelease')viewerFrame(dt);
+ // The spoken question can end before the pilot finishes examining the copy.
+ if(key==='dig'&&broughtBlueCopy())return;
  const line=quillTalk[key][1];
  if(!goldenStops[key]&&s.time>=Math.max(3.5,line.length*.065)&&!AudioDeck.isSpeaking())goldenAction('next');
 }
@@ -120,6 +141,31 @@ function goldenShelfLight(z,cx,hulls,eye){
  }
  map.revision++;return map;
 }
+// Dust blows across the wash in the prevailing wind. Keep the seeds fixed in
+// the terrain as the camera goes by, with finer sheets stripping off the rim.
+function goldenDust(r,camera,t,hulls){
+ const axes=[camera.basis[0],V.mul(camera.basis[1],.23)];
+ for(let i=0;i<88;i++){
+  const z=9+(i*157)%1170;
+  if(z<camera.eye[2]+12)continue;
+  const rim=i%3===0,phase=(t/(11+i%7)+i*.618)%1;
+  const x=26*Math.sin(z/180)+(i%2?1:-1)*(rim?128:38)+95*(phase-.5);
+  const y=(rim?44+18*Math.sin(i*.74):-9)+8*phase;
+  const fade=clamp((z-camera.eye[2]-12)/75,0,1)*Math.sin(Math.PI*phase);
+  r.card('golden-dust/'+(i%3),[x,y,z],90+i%6*13,.05*Math.sin(i+t*.15),i%2?1:-1,fade*(rim?.25:.39),false,axes);
+ }
+ // The two landing jets lift grit in separate expanding arcs. The last
+ // suspended particles outlive the plume and disperse after touchdown.
+ for(const hull of hulls){
+  const [x,y,z]=hull.pos,lift=clamp(1-(y-hull.clearance)/13,0,1)*hull.wash;
+  if(lift<=0)continue;
+  for(let i=0;i<14;i++){
+   const a=i*2.4,phase=(t*.63+i*.31)%1,radius=2+9*phase;
+   const point=[x+Math.cos(a)*radius+phase*2,.36+phase*.9,z+Math.sin(a)*radius];
+   r.card('golden-dust/'+(i%3),point,5+phase*8,.14*Math.sin(a),i%2?1:-1,.37*lift*Math.sin(Math.PI*phase),false,axes);
+  }
+ }
+}
 function renderGoldenCanyon(s){
  const last=895,z=s.travel||0;
  // Hold at the search and landing fixes while the pilot works the receiver or disembarks.
@@ -127,9 +173,10 @@ function renderGoldenCanyon(s){
  const pose=(d,slot,model)=>{
   const park=smoothStep(clamp((d-725)/170,0,1)),x=course(d)+slot;
   const clearance=Math.max(1.45,.58-contactTree(shipMesh(model)).lo[1]*pilotHullScale);
-  return {model,clearance,pos:[x,alt(d)+(clearance-1.91)*park+(slot>0?3*(1-park):0),d],basis:V.basis(Math.atan2(26/180*Math.cos(d/180),1)*(1-park),-.085*(1-park),.09*Math.sin(d/170)*(1-park))};
+  const wash=1-smoothStep(clamp((s.settled||0)/2.2,0,1));
+  return {model,clearance,wash,pos:[x,alt(d)+(clearance-1.91)*park+(slot>0?3*(1-park):0),d],basis:V.basis(Math.atan2(26/180*Math.cos(d/180),1)*(1-park),-.085*(1-park),.09*Math.sin(d/170)*(1-park))};
  };
- const pilot=pose(z,-5,ship().model),wing=pose(Math.min(last,z+20),13,6),at=V.mix(pilot.pos,wing.pos,.32);
+ const pilot=pose(z,-5,ship().model),wing=pose(z+20*smoothStep(clamp((last-z)/80,0,1)),13,6),at=V.mix(pilot.pos,wing.pos,.32);
  const sweep=Math.sin(s.shotTime*.07),park=z>=last;
  const eye=V.add(at,V.mix([-26+sweep*5,8,-44],[34+sweep*5,11,-33],smoothStep(clamp((z-455)/175,0,1))));
  const r=renderer;r.fog=null;r.spaceDust=null;
@@ -153,8 +200,9 @@ function renderGoldenCanyon(s){
  for(let i=0;i<18;i++)for(const side of [-1,1]){
   const pt=[cx+side*32,1.044,last+24-i*8];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
  }
- drawShip(6,wing.pos,pilotHullScale,wing.basis,null,park?0:.8,r);
- drawShip(ship().model,pilot.pos,pilotHullScale,pilot.basis,ship().livery||null,park?0:.9,r);
+ if(!onFoot)goldenDust(r,camera,s.shotTime,[pilot,wing]);
+ drawShip(6,wing.pos,pilotHullScale,wing.basis,null,.8*wing.wash,r);
+ drawShip(ship().model,pilot.pos,pilotHullScale,pilot.basis,ship().livery||null,.9*pilot.wash,r,false,false,worldClock,null,pilotHullFinish());
  const gear=smoothStep(clamp((z-768)/95,0,1));
  for(const hull of [wing,pilot]){
   if(gear<=0)continue;

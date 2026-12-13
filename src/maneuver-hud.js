@@ -9,7 +9,9 @@ const pilotControls=[
 ];
 function maneuverStrip(){
  return '<div class="maneuvers" role="group" aria-label="Flight modes">'+pilotControls.map(([id,label,key,,help])=>
-  '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>';
+  '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>'+
+  '<div id="laneRelease" hidden><div><small>Lane disrupted · Manual flight</small><strong></strong></div>'+
+  '<button data-action="resumecourse">Replot</button><button data-action="dropcourse" aria-label="Dismiss interrupted route">×</button></div>';
 }
 // Mission records keep the request across Continue. Resolve its current physical
 // endpoint only while that order is pending; a rebuilt world has different IDs.
@@ -17,7 +19,8 @@ const expeditionDockOrders=[
  ['vigilDeparture',()=>rescuePortal()],['vigilFold',()=>rescuePortal()],
  ['vigilAmbush',()=>laneRoutePort('Buffalo Base')],['prisonArrival',()=>laneRoutePort('Prison Station Mitchell')],
  ['prisonReturn',()=>laneRoutePort(ferryName)],
- ['driftBlockade',()=>krellPortal()],['fieldDeparture',()=>krellPortal()],['coastGuide',()=>krellPortal()],
+ ['driftBlockade',s=>s.driftBlockade.waiting==='berth'?laneRoutePort('Glasgow Outpost'):krellPortal()],
+ ['fieldDeparture',()=>krellPortal()],['coastGuide',()=>krellPortal()],
  ['cedarFlight',()=>krellLane()],['hollowFlight',()=>krellPort()],['verdantApproach',()=>krellPort()],['azureFlight',()=>krellPort()],
  ['serpentFlight',()=>yardPortal()],['heronEscort',()=>yardPortal()],['archDeparture',()=>archPortal()],
  ['cedarEscort',s=>s.leg==='archReturn'?yardPort():archPortal()],
@@ -37,6 +40,8 @@ function heldDockOrder(){
  if(m.escapeFlight?.academyRun?.pendingDock)return {record:m.escapeFlight.academyRun,key:'pendingDock',target:escapeLane(escapeRoutes[1])};
  if(m.outlaw?.ice?.waiting)return {record:m.outlaw.ice,key:'waiting',target:laneRoutePort('Mactan Base')};
  if(m.outlaw?.collector?.waiting)return {record:m.outlaw.collector,key:'waiting',target:surveyGate('Magellan')};
+ if(flight.gateQueued&&m.bellFlight?.windowEntry&&step()?.bellFlight==='convoy')
+  return {record:flight,key:'gateQueued',target:bellHole()};
  if(flight.gateQueued&&step()?.kind==='crossing')return {record:flight,key:'gateQueued',target:world.find(ashbyCrossing)};
  if(!flight.berthQueued)return null;
  const st=step();let target;
@@ -99,6 +104,17 @@ function pilotControlState(id,selection,active,hold=heldDockOrder()){
  return {selected,available};
 }
 function updateManeuverStrip(){
+ const panel=ui.querySelector('#laneRelease');
+ if(panel){
+  const dest=releasedDestination();
+  if(panel.hidden===!!dest)panel.hidden=!dest;
+  if(dest&&panel.dataset.route!==String(dest.id)){
+   panel.dataset.route=String(dest.id);
+   panel.querySelector('strong').textContent=DisplayNames.text(dest.name);
+   panel.querySelector('[data-action="resumecourse"]').textContent=flight.releasedCourse.requestDock?
+    (dest.destination?'Replot + jump':'Replot + dock'):'Replot';
+  }
+ }
  const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),buttons=ui.querySelectorAll('.maneuvers button');
  for(let i=0;i<buttons.length;i++){
   const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);

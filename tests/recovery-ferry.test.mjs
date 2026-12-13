@@ -16,6 +16,41 @@ function setup(){
  return run;
 }
 
+test('successive rounds skip remote recovery hulls and still make the same first contact',()=>{
+ const run=setup();
+ run(`const port=ferry(),cap=expeditionShip('helmstead'),gate=world.find(e=>e.kind==='gate');
+ const targets=[port,cap,gate],shot={who:'player'};
+ const trace=e=>{
+  const from=V.add(e.pos,[0,0,-600]),to=V.add(e.pos,[0,0,600]);
+  const h=projectileImpact(shot,from,to);
+  return [h?.entity.id,h?.fraction];
+ };
+ const expected=targets.map(trace);
+ const precise=weaponRayContact;let visits=0;
+ weaponRayContact=(from,axis,e,...args)=>{if(targets.includes(e))visits++;return precise(from,axis,e,...args)};
+ volleyBounds=new Map();
+ const far=()=>projectileImpact(shot,[1e6,1e6,1e6],[1e6,1e6,1e6+10]);
+ far();far();`);
+ assert.equal(run('visits'),3);
+ assert.ok(run('expected[0][0]===port.id&&expected[1][0]===cap.id'));
+ assert.ok(run('JSON.stringify(expected)===JSON.stringify(targets.map(trace))'));
+});
+
+test('Night Ferry shutters stow on six tracks per side with room for the lamps and roller plates',()=>{
+ const run=setup();
+ run(`const port=ferry(),b=bay(),leaves=[];
+ reserveShutters(port,60);worldClock+=shutterTravelTime;
+ recoveryFerryShutters(port,b,(mesh,pos,basis)=>{
+  const {lo,hi}=contactTree(mesh),[x,,z]=localWeaponAxis(V.sub(pos,b.mouth),b.basis);
+  leaves.push({mesh,x,min:z+lo[2],max:z+hi[2],inward:V.dot(basis[0],b.basis[0])*x>0});
+ });`);
+ assert.equal(run('leaves.length'),12);
+ assert.equal(run('new Set(leaves.map(l=>l.mesh.doorKey)).size'),6);
+ assert.ok(run('leaves.every(l=>Math.abs(l.x)>18.79&&l.inward)'));
+ assert.ok(run('leaves.every((l,i)=>i%6===0||l.max<leaves[i-1].min)'));
+ assert.ok(run('leaves.slice(0,6).every((l,i)=>l.mesh===leaves[i+6].mesh)'));
+});
+
 test('recovery carrier matches its measured compound and both sides of its operating hatch',()=>{
  const run=setup();
  const report=JSON.parse(run(`JSON.stringify((()=>{
@@ -33,7 +68,7 @@ test('recovery carrier matches its measured compound and both sides of its opera
  const layers=[];const book=notebookModel(note,{mesh:key=>layers.push(key)});book.extra();
  return {lo:hull.lo,hi:hull.hi,closedOut,closedIn,openings,inner,wall,blocked:!!blocked,note:note.recoveryFerry,
   headingDot:V.dot(V.basis(port.yaw,port.pitch,port.roll)[2],V.unit(V.sub(slateSurveyPoint(64810-119/169,235,18400-120/169),frostlineRecovery()))),
-  hatch:layers.includes('recovery-ferry-bay')&&layers.filter(key=>key==='recovery-ferry-door').length===12,book:book.mesh===vesselHullMesh(port),
+  hatch:layers.includes('recovery-ferry-bay')&&Array.from({length:6},(_,i)=>layers.filter(key=>key==='recovery-ferry-door-'+i).length).every(n=>n===2),book:book.mesh===vesselHullMesh(port),
  local:[b.inside,b.entry,b.exit].map(pos=>localWeaponAxis(V.sub(pos,port.pos),V.basis(port.yaw,port.pitch,port.roll)))};
  })())`));
  const close=(v,w)=>assert.ok(Math.abs(v-w)<.015,`${v} expected ${w}`);

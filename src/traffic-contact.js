@@ -158,20 +158,45 @@ function resolveMovingTraffic(records,playerFrom,dt){
 function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  const offset=V.sub(e.pos,pilot.pos),along=V.dot(offset,course);
  if(along<=0||along>horizon+vesselReach(e))return null;
- const velocity=e.vel||[0,0,0],closing=V.sub(V.mul(course,speed),velocity),rate=V.dot(closing,closing);
+ // A wingmate turns with its leader. Projecting an instant change of
+ // heading for just the leader can put the same wing across every new
+ // course. Check actual relative motion while the slot is tracking.
+ const wing=pilot===flight&&e.slotLeader==='pilot'&&simTime-e.slotTime<.15;
+ const velocity=e.vel||[0,0,0],closing=V.sub(wing?pilot.vel:V.mul(course,speed),velocity),rate=V.dot(closing,closing);
  if(rate<1)return null;
  const radius=trafficClearance(e)+trafficClearance(pilot)+margin;
  const transverse=V.sub(velocity,V.mul(course,V.dot(velocity,course))),across=V.len(transverse);
- if(held&&across>15){
+ // Crossing traffic normally moves on. An interceptor keeps steering at
+ // the pilot, so braking to give it right of way can hold us indefinitely.
+ const yieldToTraffic=across>15&&(pilot!==flight||!isHostile(e));
+ if(held&&yieldToTraffic){
   const lateral=V.sub(offset,V.mul(course,along)),crossTime=-V.dot(lateral,transverse)/(across*across);
   if(crossTime>=-radius/across&&crossTime<=5&&V.len(V.add(lateral,V.mul(transverse,crossTime)))<radius)return {yield:true,time:crossTime};
  }
  const t=V.dot(offset,closing)/rate;
- if(t<0||t>Math.min(5,horizon/speed))return null;
+ if(t<0||t>Math.min(wing ? .5 : 5,horizon/speed))return null;
  if(V.len(V.sub(offset,V.mul(closing,t)))>radius)return null;
- return {yield:across>15&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
+ return {yield:yieldToTraffic&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
 }
 function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||0,(e.scale||1)*2.4)}
+
+// A repaired lane can catch up to a pilot still coasting inside its bore.
+// Uncouple the rider before contact while it can still steer around the pilot.
+function laneBlockedByPilot(e,pose,dt){
+ if(transit||warp||mode!=='flight'||dt<=0)return false;
+ const travel=dist(e.pos,pose.pos);
+ if(travel<=160*dt)return false; // ordinary capture and release speeds
+ const lane=e.npcLane,look=Math.min(.35,lane.duration-lane.age);
+ const clearance=vesselReach(e)+pilotModelRadius()+8;
+ if(dist(pose.pos,flight.pos)>clearance+travel+(2500+V.len(flight.vel))*(dt+look))return false;
+ // The pilot has already moved this frame. Sweep the current step in its
+ // frame, then check the actual remaining track, including the exit brake.
+ const from=V.add(e.pos,V.mul(flight.vel,dt));
+ if(segmentGap(from,pose.pos,flight.pos)<=clearance)return true;
+ if(!look)return false;
+ const ahead=npcLanePose(lane,lane.age+look);
+ return segmentGap(pose.pos,V.sub(ahead.pos,V.mul(flight.vel,look)),flight.pos)<=clearance;
+}
 
 function clearTrafficContact(e,dt){
  const contact=e.trafficContact;

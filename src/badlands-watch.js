@@ -117,6 +117,12 @@ function updateBadlandsWatch(s,dt){
 function visitBadlandsQuay(port,r,basis,t=worldClock){
  r.mesh('badlands-repair-rock',Landmarks.badlandsRock,port.pos,1,basis,19);
  r.mesh('badlands-machine-shop',Landmarks.badlandsRepairQuay,port.pos,1,basis,17);
+ // Small, out-of-phase movements from the three fans in the drying room.
+ for(let i=0;i<3;i++){
+  const pitch=.12*Math.sin(1.68*t+i*2.1)+.046*Math.sin(3.13*t+i);
+  const cloth=V.basis(0,pitch).map(axis=>worldWeaponAxis(axis,basis));
+  r.mesh('badlands-washing-'+i,()=>Landmarks.badlandsWashing(i),mountToWorld([(i-1)*9.2,16.18,-176],port.pos,basis,1),1,cloth);
+ }
  if(r.glow)for(const side of [-1,1])for(let i=0;i<7;i++){
   const at=mountToWorld([side*33,-8,-146-i*12],port.pos,basis,1);
   r.glow(at,'#ff4633',1.3+.55*Math.max(0,Math.cos(t*2+i*.7)));
@@ -236,9 +242,9 @@ function buildBadlandsArray(s){
   const wing=surveyFormation([60575,-300,18978],[.7,0,-.7,0]);
   for(const [i,name] of selvedgeNames.entries())arrayFormationShip('selvedge'+i,name,wing,badlandsSlots[i],450,heavy,{arrayEscort:true,watchSlot:i});
  }
- rescueActor('dish','Wake-tracking gas collector',0,arrayFix(),780,true,{structure:true,rescueDish:true,arrayInstallation:true,r:62,scale:44,shield:180});
+ rescueActor('dish','Wake-tracking gas collector',0,arrayFix(),780,true,{vesselClass:'Tracking array',structure:true,rescueDish:true,arrayInstallation:true,r:62,scale:44,shield:180});
  for(const [i,d] of [100,-100].entries())rescueActor('battery'+i,'Collector gun platform '+(i+1),0,slateSurveyPoint(62220+d,-4000,30000+d),350,true,
-  {structure:true,yardBattery:true,arrayInstallation:true,blockadeFoe:true,r:22,scale:11,gunIndex:reliefGunIndex(true)});
+  {vesselClass:'Defense platform',structure:true,yardBattery:true,arrayInstallation:true,blockadeFoe:true,r:22,scale:11,gunIndex:reliefGunIndex(true)});
  if(!r.sighted)return;
  const sentries=surveyFormation([63220,-3500,29000],[1,0,0,0]),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
  const guns={...screen,gunIndex:gun,gunLoadout:[gun,gun,gun],launcherIndex:null,missileStock:0,torpedoStock:0};
@@ -274,6 +280,12 @@ function updateBadlandsArray(s,dt){
  }
  if(s.phase==='confirmation'&&r.clock-r.cleared>=2)queueFlightOrders(r,'blind');
  playFlightOrders(r,rescueTalk,foldCallSeconds);
+ if(radio?.orderBook===r&&radio.flightOrder==='needle'&&r.needleAt==null){
+  const kade=expeditionShip('kade'),delta=V.sub(kade?.pos||flight.pos,arrayFix());
+  const start=(expeditionShip('dish')?.yaw||0)+worldClock*.16;
+  const deltaYaw=Math.atan2(delta[0],delta[2])-start;
+  r.needleAt=r.clock;r.needleFrom=start;r.needleSwing=Math.atan2(Math.sin(deltaYaw),Math.cos(deltaYaw));
+ }
  if(s.phase==='confirmation'&&r.heard.includes('blind')){
   for(const role of ['kade','ward']){const e=expeditionShip(role);if(e)e.health=Math.min(e.maxHealth,e.health+e.maxHealth*.7)}
   r.departed=r.clock;rescuePhase('muster');
@@ -306,12 +318,54 @@ function moveBadlandsArray(e,s,dt){
  return null;
 }
 
+function collectorDishPose(e,t=worldClock){
+ const run=e.rescueDish&&e.expeditionRole==='dish'?p.mission?.expeditionState?.vigilArray:null;
+ // Hold through "the one on top", then swing on "open my transmitter".
+ // Both the world and the close view use the saved radio clock.
+ const age=run?.needleAt!=null?run.clock-run.needleAt:null;
+ const turn=age==null?0:smoothStep(clamp((age-3.05)/2.12,0,1));
+ const bearing=age==null?e.yaw+.16*t:run.needleFrom+run.needleSwing*turn;
+ const axes=V.basis(bearing,-(.54+.53*turn)),size=e.scale*.24;
+ const mount=mountToWorld([0,.66,0],e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+ return {axes,size,center:V.add(mount,V.mul(axes[1],.64*size)),turn,age,from:run?.needleFrom};
+}
+function paintCollectorScope(canvas,e){
+ const pose=collectorDishPose(e);
+ if(pose.age==null||canvas.tick===Math.floor(pose.age*24))return;
+ canvas.tick=Math.floor(pose.age*24);
+ // A fixed oblique view of the pivot. The feed horn and reflector move
+ // together while the turntable stays at the same place on the instrument.
+ const g=canvas.getContext('2d'),dish=Landmarks.hollowTrackingDish();
+ const view=V.basis(pose.from+Math.PI+.78,-.22);
+ const axes=pose.axes.map(v=>[V.dot(view[0],v)*13,-V.dot(view[1],v)*13]);
+ const project=([x,y,z])=>axes[0].map((a,i)=>(i?41:35)+a*x+axes[1][i]*(y+.64)+axes[2][i]*z);
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#07171b';g.fillRect(0,0,184,56);
+ function trace(points,color,width=.8,close=false){
+  g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+  if(close)g.closePath();g.strokeStyle=color;g.lineWidth=width;g.stroke();
+ }
+ for(let x=3;x<184;x+=8)trace([[x,0],[x,56]],'#122d30',.55);
+ for(let y=4;y<56;y+=8)trace([[0,y],[184,y]],'#122d30',.55);
+ trace([[17,50],[53,50]],'#86b6af',1.4);
+ trace([[24,50],[30,41],[40,41],[46,50]],'#86b6af');
+ trace([[35,41],project([0,.3,0])],'#9eb9b7',3);
+ const rings=dish.profile.map(row=>row.map(project)),rim=rings[2],tip=project([0,1.76,0]);
+ for(let i=0;i<rim.length;i+=4)trace(rings.map(row=>row[i]),'#538a88');
+ for(const row of rings)trace(row,row===rim?'#d6ffef':'#76a6a0',row===rim?1.15:.6,true);
+ for(let i=0;i<rim.length;i+=12)trace([rim[i],tip],'#b2d3cc');
+ g.fillStyle='#ffc678';g.fillRect(tip[0]-1.5,tip[1]-1.5,3,3);
+ g.font='bold 10px monospace';g.fillText('UPPER DISH',73,14);
+ g.fillStyle='#cae8df';g.font='bold 13px monospace';
+ g.fillText(pose.turn===0?'STANDBY':pose.turn<1?'TURNING':'STEADY',73,32);
+ g.font='10px monospace';g.fillText('TILT  '+Math.round(Math.acos(clamp(pose.axes[1][1],-1,1))*180/Math.PI)+'°',73,48);
+}
 function visitArrayHardware(e,r,t=worldClock){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,basis,17);drawDefenseBattery(e,r,t);return}
  r.mesh('working-gas-collector',()=>Landmarks.collectionStation(),e.pos,e.scale,basis,17);
- const mast=mountToWorld([0,.71,0],e.pos,basis,e.scale),bearing=e.yaw+.16*t;
- r.mesh('collector-intercept-dish',Landmarks.hollowTrackingDish,mast,e.scale*.24,V.basis(bearing,.54),17);
+ const pose=collectorDishPose(e,t);
+ r.mesh('collector-dish-pedestal',Landmarks.dishPedestal,e.pos,e.scale,basis,17);
+ r.mesh('collector-intercept-dish',Landmarks.hollowTrackingDish,pose.center,pose.size,pose.axes,17);
  const pulse=.5+.5*Math.cos(t*2.8);
  r.glow?.(mountToWorld([0,.46,-.34],e.pos,basis,e.scale),'#c8e9e6',1+pulse);
 }

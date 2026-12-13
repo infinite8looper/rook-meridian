@@ -60,7 +60,16 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
     for(let i=0;i<4;i++)quad(m,A[i],B[i],B[(i+1)%4],A[(i+1)%4],i%2?joint:rib,0,xy((lo+hi)/2,0,0));
     quad(m,...B,light,0,xy(lo,0,0));
    }
-   for(const side of [-1,1])tube(m,xy(71,side*20,-16),xy(341,side*19,-16),3.7,2.8,light,9);
+   for(const side of [-1,1]){
+    tube(m,xy(71,side*20,-16),xy(341,side*19,-16),3.7,2.8,light,9);
+    // The inlaid veins travel with the rotor. Unequal lengths make
+    // the direction readable even with six similar blades.
+    for(const [lo,hi] of [[86,142],[154,238],[250,324],[348,397]]){
+     const start=xy(lo,side*12,14),end=xy(hi,side*9,14);
+     tube(m,start,end,3.4,2.8,'#98775e',7);
+     tube(m,xy(lo+2,side*12,17),xy(hi-2,side*9,16.5),1.6,1.05,'#ffad7e',7,.86);
+    }
+   }
   }
   return m;
  }
@@ -79,6 +88,12 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
   for(let i=0;i<6;i++){
    const a=i*Math.PI/3,b=a+Math.PI/3;
    tube(m,point(a,radius,z),point(b,radius,z),4.2,4.2,rib,10);
+   // Interrupted arcs pick out each hoop against the vapour. Their
+   // centre lines follow the chords, including the narrower inlet.
+   const seat=t=>V.mix(point(a,radius-4,z),point(b,radius-4,z),t);
+   for(const t of [.07,.31,.55,.79]){
+    tube(m,seat(t),seat(t+.14),1.9,1.6,z>0?'#f3ae83':'#94dbb6',7,.92);
+   }
   }
  }
  for(let i=0;i<8;i++){
@@ -93,6 +108,10 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
    tube(m,[side*a,0,-1119],[side*b,0,-1119],r1,r2,a<=48?light:rib,12);
   tube(m,[0,side*425,-1119],[0,side*272,-1119],72,110,shell,14);
   tube(m,[0,side*272,-1119],[0,side*185,-1119],110,108,rib,14);
+  for(const reach of [160,221,269]){
+   const radius=14+33*(reach-126)/152;
+   tube(m,[side*(reach-3),0,-1119],[side*(reach+3),0,-1119],radius+1,radius+2,'#85e6c1',12,.78);
+  }
  }
  // Original fixed door component behind the lower lock at world Z -1667.17.
  tube(m,[-2.37,.26,-1667.20],[-2.37,.26,-1667.14],61.72,61.72,shell,6);

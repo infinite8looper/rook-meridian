@@ -12,6 +12,7 @@ const lairTalk={
  messTerms:['Kade','One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.'],
  messRefit:['Ward','I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?'],
  messReturn:['Rook','The clerk got paid this time. Tell me again where you want me to put that cradle.'],
+ messUnpaid:['Rook','Tell me again where you want me to put that cradle.'],
  messList:['Rook','I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.'],
  messReceipt:['Ward','I’ll put that on the back of the order. There’s room under my name.'],
  messBench:['Kade','Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.'],
@@ -118,10 +119,12 @@ function lairRoom(){
 function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
 function lairLines(room){
  if(room==='offer'){
-  const reunion=p.lairDeferred?['messRefit','messReturn']:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
+  // Keep an answer already on screen, including saves from before we tracked payment.
+  const reply=['messReturn','messUnpaid'].includes(p.lairBookmark)?p.lairBookmark:p.lairServicePaid?'messReturn':'messUnpaid';
+  const reunion=p.lairDeferred?['messRefit',reply]:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
   return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
  }
- if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore','unload','shift','hand'];
+ if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore',...(p.mission.colonyWing?['leaf']:[]),'unload','shift','hand'];
  return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','answer']:['print','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
 function lairLine(room){
@@ -130,14 +133,50 @@ function lairLine(room){
  if(!p.mission&&room==='offer'&&['need','source'].includes(key))return 'messTerms';
  return key||lairLines(room)[0];
 }
+// The loose leaf travels with Kade. The register travels with the teacher's
+// messenger. Keep the child's drawn signature identical on both documents.
+function juniperLeaf(register=false){
+ const traced=p.juniperLeaf==='traced';
+ const wing='<path d="M12 48L83 18 149 31 89 35 84 62 96 65 70 69 78 60 79 36 13 50 81 20 84 10 88 23 145 32"/><path d="M22 49L26 55M26 47L31 54M30 46L35 52"/>';
+ return `<article class="eisenmark-slip juniper-leaf${register?' carbon':''}">
+  <span>${register?'Ridge school &nbsp; / &nbsp; Outbound':'O. von Kessel &nbsp; / &nbsp; Arrivals &nbsp; 01'}</span>
+  <strong>${register?'Mina &nbsp; · &nbsp; Class 2':'L. Venn &nbsp; + 1'}</strong>
+  <div>${register?'Aboard the first lift with her father.':'Boiler Court, door 6. Knock low.'}</div>
+  <svg viewBox="0 0 360 84" role="img" aria-label="A blue glider with three short stitches at the left wingtip${traced?', beside Rook’s pencil tracing':''}">
+   <g stroke="#1c5593" stroke-width="3" stroke-linejoin="round" opacity=".89" fill="none" transform="translate(6 0) rotate(3 80 40)">${wing}</g>
+   ${traced?'<g stroke="#473f40" fill="none" stroke-width="1.4" transform="translate(187 3) rotate(-4 80 40)">'+wing+'</g>':''}
+  </svg>
+  <small>${register?traced?'Checked against my copy. Three stitches.':'Nami laid the two pages together.':traced?'Pencil copy in my log.':'Mina made her own mark.'}</small>
+ </article>`;
+}
+function juniperLeafLog(){
+ if(!p.juniperLeaf)return '';
+ const traced=p.juniperLeaf==='traced';
+ const note=traced?'I held page one against the light and copied the glider. Three stitches on the left wing.':
+  'Kade tucked Otto’s page inside her coat. I remember the last line. Boiler Court, door six. Knock low.';
+ return '<details class="section"><summary>Juniper Beacon · Page one</summary><p>'+note+'</p>'+
+  (p.juniperRegister?'<p>Quill brought the register down to the ramp. Mina and her father were on the first lift.</p>':'')+
+  (traced||p.juniperRegister?'<div class="address-pages">'+juniperLeaf(!!p.juniperRegister)+'</div>':'')+'</details>';
+}
 function showLairRoom(){
  const room=lairRoom();if(!room)return;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
- if(key==='sound')actions=act('Sound the glyphs','sound',true);
+ if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
+ if(key==='lit')actions+=act('Sound them again','listen');
  let scene=lairRooms[room];
+ if(room==='pad'&&key==='leaf'){
+  const traced=p.juniperLeaf==='traced';
+  const note=traced?'The pencil went through the paper on the last stitch. Kade put her thumb over the hole.':
+   'Otto tore out page one for Kade. She knew the address. Her aunt used to send her down there with the heating bill.';
+  const buttons=act('Give Kade the page','next',true)+(traced?'':act('Trace the little glider','trace'));
+  AudioDeck.stopVoice();
+  return showPortDialogue('lair',{...scene,paper:juniperLeaf()},['Rook’s notebook',note],buttons,null);
+ }
+ if(room==='pad'&&p.mission.lairRecalled?.includes(key))
+  return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
  if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
  if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
  showPortDialogue('lair',scene,lairTalk[key],actions);
@@ -145,19 +184,32 @@ function showLairRoom(){
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
  const m=p.mission,key=lairLine(room);
+ if(room==='pad'&&key==='leaf'){
+  if(action==='trace'&&!p.juniperLeaf){p.juniperLeaf='traced';showLairRoom();return}
+  if(action!=='next')return;
+  p.juniperLeaf??='passed';
+  log(p.juniperLeaf==='traced'?'Juniper Beacon · I traced Mina’s glider before I gave Kade the page.':'Juniper Beacon · Kade took the first page of Otto’s book. Door six, Boiler Court.');
+ }
  if(key==='offer'){
   if(action==='sign')startMission('story',11,{signed:true});
-  if(action==='later'){p.lairDeferred=true;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
+  if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
  }
+ if(room==='lab'&&key==='lit'&&action==='listen'){playFolioIntervals();return}
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
  else if(key==='sound'){if(action!=='sound')return}
  else if(action!=='next')return;
  const keys=lairLines(room),next=keys[keys.indexOf(key)+1];
- if(next){if(m)m.lairLine=next;else p.lairBookmark=next;showLairRoom();return}
+ if(next){
+  if(m)m.lairLine=next;else p.lairBookmark=next;
+  showLairRoom();
+  if(room==='lab'&&key==='sound')playFolioIntervals();
+  return;
+ }
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  delete p.lairDeferred;m.lairChart=2;m.plasmaRocks=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  if(p.lairServicePaid)m.clerkPaid=true;
+  delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{
@@ -195,6 +247,13 @@ function setupPlasmaFerry(){
  if(physical)fitTidalGuns(port,s.plasmaWatch);
 }
 function setupLairSector(){
+ // A fresh independent visit gets the same planet and approaches as the
+ // recovery flight. Keep an old airborne fix or signed job on its chart.
+ if(p.slot==='free'&&p.system==='Omicron Minor'){
+  if(!p.mission&&(p.port||!p.loc?.pos))p.juniperSurvey=1;
+  if(chartedJuniper())placeJuniperColony(laneRoutePort('Toledo'));
+  return;
+ }
  if(p.slot!=='classic')return;
  if(!p.mission&&p.chapter===11&&p.system===lairCarrierSystem()&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
  if(inLairPocket()){
@@ -215,8 +274,7 @@ function setupLairSector(){
   }
  }
  if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake||p.juniperSurvey)){
-  const planet=laneRoutePort('Toledo');planet.pos=cellColony.slice();planet.texture='ice';
-  if(p.juniperSurvey)placeJuniperColony(planet);
+  placeJuniperColony(laneRoutePort('Toledo'));
   if(expeditionLeg()==='cellHome')add('hole','Failing recovery aperture',p.mission.colonyWing?juniperFix(-5027,0,-18614):cellExit.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Beta',cellPortal:true});
  }
 }
@@ -317,10 +375,36 @@ function recoverLairCell(e){
  }
  e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
+function plasmaDeckNote(){
+ const m=p.mission,hull=ship(),worn=weakestFitting();
+ const used=(p.mounts||[p.gun]).filter(Number.isInteger).length;
+ const message=m.apertureLost?
+  'I’ve crossed out the time and signed us back in. The next ten minutes start when we launch. Take a look at the ship before you put your name under mine.':
+  m.clerkPaid?
+  'Your receipt’s under the clip. I checked both jaws twice. The old slip’s yours to keep. Fold it the other way this time. My name’s wearing off.':
+  'Both boots accounted for. I’ve tied your wrench set to the cradle. You can pay me back by bringing the whole lot home.';
+ const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
+ if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
+ return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
+  '<h2>Ward’s work order</h2><p>'+message+'</p><p>'+lines.map(esc).join(' · ')+'</p></article>';
+}
 function restartLairRaid(){
+ if(p.mission.lairChart){
+  // A fresh aperture needs a fresh departure. An older airborne save
+  // has no receipt, but must still let its pilot reach the repair desk.
+  const point=p.mission.expeditionState?.deckPilot;
+  if(point)p=restoreStoryCombatPilot(point);
+  const m=p.mission;
+  delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;
+  delete m.expeditionHull;m.expeditionCalls=[];m.plasmaDeck='ventral';m.apertureLost=true;
+  releaseInputs();radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;
+  p.port=ferryName;routeEnd=null;stationFerry(p.system);spawnLocal();
+  stationPage('concourse');
+  say(lairTalk.failed[1],lairTalk.failed[0],2);
+  save();return;
+ }
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;
  delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;delete m.expeditionHull;m.expeditionCalls=[];
- if(m.lairChart)m.plasmaDeck='ventral';
  stationFerry('Omicron Beta');setupLairSector();buildLairFlight();selectExpedition();say(lairTalk.failed[1],lairTalk.failed[0],2);notify('Aperture lost · flight-line checkpoint restored');save();
 }
 function updateLairFlight(dt){
@@ -445,8 +529,13 @@ function lairSealActive(lower=false){
  return !lower&&['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start');
 }
 function lairFeedDetour(target,pos,axis,distance){
- if(!target.lairFeed||!lairSurface(pos,axis,distance))return null;
+ if(!target.lairFeed)return null;
  const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
+ // From between the ridges a chord toward the outer rim can itself
+ // intersect a plate. Clear the crest before turning across the shell.
+ if(target.plasmaFeed&&at[1]>0&&at[1]<285&&Math.hypot(at[0],at[2])<1500)
+  return lairOffset([at[0],345,at[2]]);
+ if(!lairSurface(pos,axis,distance))return null;
  const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
  const next=bearing+clamp(turn,-.52,.52);
  const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
@@ -457,6 +546,27 @@ function sweepLairHull(from,to,dt=0){
   return;
  }
  if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
+ if(p.mission.lairChart){
+  const at=V.sub(from,lairCenter),radius=Math.hypot(at[0],at[2]);
+  if(radius>265&&radius<1600&&at[1]>0&&at[1]<330){
+   const hull=Landmarks.choirLair(true),basis=V.basis(0);
+   const craft=fittedPilotSweep(from,to);
+   // A saved pilot can already overlap a rib. Only correct an actual
+   // overlap, and clear the top plate before resuming the course.
+   if(!flight.checkedShellFit){
+    flight.checkedShellFit=true;
+    const height=350-at[1];
+    const seat=sweepHullSphere(hull,lairOffset([0,-height,0]),lairCenter,basis,1,from,craft.radius);
+    if(seat&&height-seat.distance<45&&craft.mesh(hull,lairCenter,basis,1,true)?.embedded){
+     flight.pos=V.add(from,[0,height-seat.distance+.3,0]);
+     flight.vel[1]=Math.max(0,flight.vel[1]);return;
+    }
+   }
+   const hit=craft.mesh(hull,lairCenter,basis,1);
+   if(hit)resolveHullImpact(from,V.unit(V.sub(to,from)),hit);
+   return;
+  }
+ }
  sweepShipAgainst(from,to,lairSurface);
 }
 function holdLairCourse(e){

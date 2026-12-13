@@ -32,3 +32,23 @@ test('an old pilot inside the relocated volume keeps their saved flight until a 
   save();startPilot('free');const retained=dist(flight.pos,clean)===0&&dist(laneRoutePort('Kyushu').pos,lower)===0;`);
  for(const name of ['first','second','moved','retained'])assert.ok(run(name),name);
 });
+
+test('Kade finds a route from the patrol, lets the pilot detour, then replots from the ferry berth',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:7,metHasumi:true,rank:14,system:'Kyushu',port:null});
+ spawnLocal();mode='flight';flight.pos=[67070,-152,-24275];plotYardInvitation();
+ const entry=yardApproachLane(),firstLeg=entry.name,range=dist(entry.pos,flight.pos);
+ const fromPatrol=p.yardCoastRoute.length;save();startPilot('classic');`);
+ assert.equal(run("firstLeg===yardApproachLane().name&&range<15000&&fromPatrol===3"),true);
+ run(`const shared=yardApproachLane();plotLocalCourse(laneRoutePort('Kyushu'));
+ const local=flight.localCourse,sharedLeg=local.nextLane===shared.id;
+ flight.pos=getE(shared.mate).pos.slice();
+ const handedOff=!exitYardApproach(shared)&&flight.localCourse===local;
+ const next=yardApproachLane().laneRoute;
+ flight.localCourse=null;p.port='Kyushu';flight.pos=navigationPoint(laneRoutePort('Kyushu'));finishLaunch();`);
+ assert.equal(run('sharedLeg&&handedOff'),true);
+ assert.equal(run('next'),'Tsushima Depot → Kyushu');
+ assert.equal(run('yardApproachLane().laneRoute'),'Kyushu → gate:New Tokyo');
+ run("flight.pos=laneRoutePort('gate:New Tokyo').pos.slice();plotHoshinLanes()");
+ assert.equal(run("!yardApproachLane()&&routeTarget().destination==='New Tokyo'"),true);
+});

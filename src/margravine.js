@@ -32,7 +32,7 @@ function updateMargravineContact(s){
   saveMargravineApproach(s);
   const range=dist(flight.pos,margravineFix);
   if(range<=9500&&(!s.margravineRetry||s.age>=3)){
-   run.contactRange=range;manualFlight();flight.throttle=0;
+   run.contactRange=range;manualFlight(false);flight.throttle=0;
    queueFlightOrders(run,'margravineContact','ambush');expeditionPhase('intercept');
   }
  }else{
@@ -47,7 +47,7 @@ function updateMargravineContact(s){
     run.revealed=true;
     // The pilots draw the battleship's attention away from the survey craft during this shot.
     const pose=surveyFormation([60693,25,-57100],[.937800,.038200,.345200,.000800],(x,y,z)=>[x,y,z]);
-    manualFlight();flight.throttle=0;flight.vel=[0,0,0];flight.pos=pose.position([0,0,0]);flight.yaw=pose.yaw;flight.pitch=pose.pitch;
+    manualFlight(false);flight.throttle=0;flight.vel=[0,0,0];flight.pos=pose.position([0,0,0]);flight.yaw=pose.yaw;flight.pitch=pose.pitch;
     for(const [role,pos] of [['kade',[61541,-46,-56142]],['senet',[61741,-46,-56042]]]){
      const e=expeditionShip(role);if(e){e.pos=pos;e.vel=[0,0,0];e.yaw=pose.yaw;e.pitch=pose.pitch}
     }
@@ -125,6 +125,22 @@ function retireMargravinePatrol(s){
   e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole];
  }
 }
+function resumeMargravineCamera(s){
+ const stop=s.pass?.interruption;
+ if(!stop)return;
+ // Only an automatic damage cut can return to the broadside. If the
+ // pilot has taken the helm since the impact, leave the view alone.
+ if(flight.auto||flight.throttle||flight.charge||flight.cruise||flight.fireCD>0||mouse.fire||
+    dist(stop.pos,flight.pos)>2||V.dot(stop.nose,flight.direction[2])<.999){
+  delete s.pass.interruption;
+  return;
+ }
+ const fuse=s.margravineRun.fuseAt;
+ if(fuse==null||s.age-fuse<1.5||simTime-flight.lastHit<2)return;
+ delete s.pass.interruption;
+ if(s.age-fuse>6||expeditionHostiles().some(e=>e.margravineGuard))return;
+ s.pass.manual=false;s.pass.resumeAt=s.age;save();
+}
 function updateMargravineAttack(s,dt){
  const run=s.margravineRun,flag=expeditionShip('flag');
  if(!flag){releaseMargravineWing(s);return}
@@ -135,6 +151,7 @@ function updateMargravineAttack(s,dt){
   run.fuseAt=s.age;run.cue=0;retireMargravinePatrol(s);queueFlightOrders(run,'margravineAbandon');save();
  }
  playFlightOrders(run,quillTalk);
+ resumeMargravineCamera(s);
  if(run.fuseAt==null)return;
  const age=s.age-run.fuseAt,basis=V.basis(flag.yaw,flag.pitch,flag.roll);
  while(run.cue<margravineBlasts.length&&age>=margravineBlasts[run.cue][0]){

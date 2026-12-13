@@ -20,10 +20,10 @@ function buildPrisonBlockade(s){
  }
  const heading=tidehavenBearing([.8,0,.6,0]);
  for(const [i,pos] of [[65480,-150,33800],[65225,150,34045]].entries()){
-  rescueActor('block'+i,i?'CNS October':'CNS Old Republic',36,pos.slice(),6100,true,{faction:'Liberty Navy',capital:true,rescueCapital:true,prisonBlockship:true,blockadeFoe:true,yaw:heading.yaw,r:139,scale:61,gunIndex:reliefGunIndex(true)});
+  rescueActor('block'+i,i?'CNS October':'CNS Old Republic',36,pos.slice(),6100,true,{faction:'Liberty Navy',vesselClass:'Blockade ship',capital:true,rescueCapital:true,prisonBlockship:true,blockadeFoe:true,yaw:heading.yaw,r:139,scale:61,gunIndex:reliefGunIndex(true)});
  }
  if(r.warnedAt!=null)rescueActor('prisonGunboat','Directorate gunboat Absalom',35,[64700,0,33945],2800,true,
-  {prisonGunboat:true,capital:true,gunboat:true,blockadeFoe:true,r:45,scale:24,gunIndex:reliefGunIndex(true),faction:'Rheinland Military'});
+  {vesselClass:'Directorate gunboat',prisonGunboat:true,capital:true,gunboat:true,blockadeFoe:true,r:45,scale:24,gunIndex:reliefGunIndex(true),faction:'Rheinland Military'});
  if(r.uncloakedAt!=null){
   const shape=prisonFormation(r.contacts,[.7,0,-.7,0]),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
   for(let i=0;i<5;i++)rescueActor('choirPursuit'+i,'Choir pursuit '+(i+1),38,r.pursuitWaves?prisonReservePositions[i].slice():shape.position(badlandsSlots[i]),280,true,
@@ -126,7 +126,8 @@ function movePrisonBreakout(e,s,dt){
  }
  if(e.prisonWatch||e.prisonBlockship||e.prisonGunboat){
   if(role==='block0'&&r.blockedAt!=null&&dist(e.pos,[65000,-150,33591])>300)steerPatrol(e,[65000,-150,33591],65,dt);
-  if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500)steerPatrol(e,lead.pos,265,dt);
+  else if(e.prisonGunboat&&r.blockedAt!=null&&lead&&dist(e.pos,lead.pos)>1500)steerPatrol(e,lead.pos,265,dt);
+  else e.vel=[0,0,0];
   const victim=e.prisonBlockship&&r.blockedAt!=null?(r.ramAt!=null?lead:expeditionShip('tender'))||flight:rescueVictim(e)||flight;if(dist(victim.pos,e.pos)<1800)updateDefenseBattery(e,victim,dt);
   return true;
  }
@@ -136,7 +137,11 @@ function movePrisonBreakout(e,s,dt){
    const target=expeditionShip('block1');
    if(role==='strider'&&r.ramAt!=null&&target){
     const range=dist(e.pos,target.pos);
-    steerPatrol(e,target.pos,range<1000?300:r.heard.includes('turnAway')?125:48,dt);return true;
+    if(range<1000&&r.ramAxis){
+     r.contactGap??=greyfinContactGap(e,target,r.ramAxis);
+     steerPatrol(e,V.sub(target.pos,V.mul(r.ramAxis,r.contactGap)),300,dt);
+    }else steerPatrol(e,target.pos,r.heard.includes('turnAway')?125:48,dt);
+    return true;
    }
    if(role==='tender'&&r.finalAt!=null){e.vel=V.mul(e.vel,Math.exp(-dt*.9));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true}
    steerPatrol(e,rescueGateOffset(role==='strider'?[-240,100,-3950]:[340,120,-1250]),role==='strider'?150:185,dt);return true;
@@ -173,11 +178,19 @@ function updatePrisonGateBattle(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),tender=expeditionShip('tender');
  const elapsed=r.clock-r.blockedAt;
  if(r.finalAt==null){
-  s.cover=elapsed;buildEvacuationBoats();
   if(elapsed>=35||tender&&tender.health<=tender.maxHealth*.6)queueFlightOrders(r,'downriverHelp');
   if(elapsed>=55||!tender||tender.health<=tender.maxHealth*.2){
-   r.finalAt=r.clock;s.cover=32;buildEvacuationBoats();queueFlightOrders(r,'downriverHelp','downriverLast');save();
+   r.finalAt=r.clock;queueFlightOrders(r,'downriverHelp','downriverLast');save();
   }
+ }
+ // A busy channel can delay Rusk's call by several seconds. Launch the first
+ // boat as she asks for light, the second when she finishes and the third
+ // on "cast off". Preserve boats already in flight across a saved transmission.
+ const speaking=radio?.orderBook===r&&radio.flightOrder;
+ const away=r.heard.includes('downriverLast')||speaking==='downriverLast'?3:
+  r.heard.includes('downriverHelp')?2:speaking==='downriverHelp'?1:0;
+ if(away>(r.boatsAway||0)){
+  r.boatsAway=away;buildEvacuationBoats();save();
  }
  if(r.heard.includes('downriverLast')&&r.lostAt==null){
   r.lostAt=r.clock;losePrisonShip(s,'tender',137);p.mission.rescueTenderLost=true;log('CNS Downriver lost at the Frostline gate.');save();
@@ -207,21 +220,80 @@ function updatePrisonGateBattle(s){
  if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
  playPrisonEscapeOrders(r);
 }
-function prisonRamCamera(s,chase){
+// Sample both hulls on the same lines through the bow. Aiming at October's
+// centre put the two bridges inside each other for the last second.
+function greyfinContactGap(lead,target,axis){
+ const bow=shipMesh(lead.model),hull=shipMesh(target.model);
+ const a=V.basis(lead.yaw,lead.pitch,lead.roll),b=V.basis(target.yaw,target.pitch,target.roll);
+ const back=V.mul(axis,-1);
+ let gap=0;
+ for(let x=-9;x<=9;x+=3)for(let y=-5;y<=7;y+=2){
+  const origin=mountToWorld([x,y,0],target.pos,a,1);
+  const nose=orientedMeshContact(bow,target.pos,a,lead.scale,V.add(origin,V.mul(axis,100)),back);
+  if(!nose)continue;
+  const side=orientedMeshContact(hull,target.pos,b,target.scale,V.add(origin,V.mul(back,200)),axis);
+  if(side)gap=Math.max(gap,300-nose.distance-side.distance);
+ }
+ return gap||lead.scale*2+target.scale;
+}
+function greyfinSternPosition(s,age){
+ const forward=s.prisonEscape.ramAxis;
+ const gap=(s.prisonEscape.contactGap??129)+1.8*32;
+ return V.add(V.sub(s.impact,V.mul(forward,gap+age*3.2)),[0,age*1.5,0]);
+}
+// Debris has the same clock as the transmission, including after Continue.
+function drawGreyfinWake(renderer,s){
+ const r=s?.prisonEscape;
+ if(r?.fuseAt==null||!r.ramAxis||!s.impact)return;
+ const age=r.clock-r.fuseAt-3;
+ if(age<0||age>90||dist(renderer.cam.eye,s.impact)>3500)return;
+ const stern=greyfinSternPosition(s,age),heading=Math.atan2(r.ramAxis[0],r.ramAxis[2]);
+ const basis=V.basis(heading+.128*age,.03*age,-.18*age);
+ renderer.mesh('greyfin-stern',()=>Models.greyfinRemnant(true),stern,32,basis);
+ const heat=Math.exp(-age*.15);
+ for(let i=-2;i<=2;i++){
+  const seat=mountToWorld([i*.19,.08*Math.sin(i),.37],stern,basis,32);
+  renderer.glow(seat,'#ff9845',(9+3*Math.sin(age*6+i))*heat);
+ }
+ for(let i=0;i<60;i++){
+  const a=i*2.4,b=Math.sin(i*7.1),v=V.unit([Math.cos(a),b,Math.sin(a)]);
+  const origin=V.mix(s.impact,stern,(i%7)/7);
+  const pos=V.add(origin,V.mul(v,25+(3+i%17)*age));
+  const size=.5+(i%9)**2*.102;
+  renderer.mesh('greyfin-plate',()=>Models.greyfinRemnant(false),pos,size,V.basis(a+age*b,age*.35+i,age*.23));
+  if(i%3!==1)renderer.glow(pos,i%2?'#eb6023':'#ffbd77',(.8+size*.65)*Math.sqrt(heat));
+ }
+}
+function prisonRamCamera(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),end=s.impact;
+ const canvas=renderer.canvas,aspect=(canvas.clientWidth||canvas.width||16)/(canvas.clientHeight||canvas.height||9);
+ const distance=Math.max(1,1.32/aspect);
+ const aim=(eye,at,fov)=>lookAt(V.add(at,V.mul(V.sub(eye,at),distance)),at,fov);
  let shot;
  if(r.closeAt==null&&lead){
   const basis=V.basis(lead.yaw,lead.pitch,lead.roll);
-  shot=lookAt(mountToWorld([122,42,160],lead.pos,basis,1),lead.pos,.86);
+  // Stay on the same side of the ship as the wide shot. Ease down from
+  // the bow to the bridge while the crew reads out the names.
+  const pass=smoothStep(clamp(s.age/32,0,1));
+  const eye=mountToWorld([144-21*pass,54-35*pass,191-170*pass],lead.pos,basis,1);
+  const at=mountToWorld([0,3+6*pass,7-15*pass],lead.pos,basis,1);
+  shot=aim(eye,at,.86-.06*pass);
  }else{
   // Stay broadside so the captain and October remain separately visible as the gap closes.
-  const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross(forward,[0,1,0]));
-  const focus=lead?V.mix(end,lead.pos,.48):end,span=lead?dist(lead.pos,end):0;
-  const eye=V.add(focus,V.add(V.mul(side,405+span*.66),[0,135+span*.13,0]));
-  shot=lookAt(eye,focus,.90);
+  const forward=r.ramAxis||[0,0,1],side=V.unit(V.cross([0,1,0],forward));
+  const last=lead?.pos||V.sub(end,V.mul(forward,r.contactGap??129));
+  const focus=V.mix(end,last,.48),span=dist(last,end);
+  const eye=V.add(focus,V.add(V.mul(side,215+span*.75),[0,81+span*.16,0]));
+  const age=r.fuseAt==null?-1:r.clock-r.fuseAt-3;
+  if(age>=0&&r.ramAxis){
+   const pan=smoothStep(clamp(age/12,0,1)),stern=greyfinSternPosition(s,age);
+   const near=V.add(stern,V.add(V.mul(side,118),[0,31,0]));
+   shot=aim(V.mix(eye,near,pan),V.mix(focus,stern,pan),.90);
+  }else shot=aim(eye,focus,.90);
  }
- const fade=r.fuseAt==null?1:smoothStep(clamp((21-(r.clock-r.fuseAt))/2,0,1));
- return blendCamera(chase,shot,smoothStep(clamp(s.age/1.2,0,1))*fade);
+ // The remote channel cuts to its own camera. Interpolating from Rook
+ // would fly the eye through kilometres of unrelated traffic.
+ return shot;
 }
 function prisonHullSeats(e){
  const mesh=shipMesh(e.model);

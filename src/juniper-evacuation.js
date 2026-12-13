@@ -102,7 +102,7 @@ const evacuationRooms={
  home:{title:'After the watch',place:'Hearth · arrivals bar',art:'hearth-afterwatch',button:'Meet Kade and Ward'},
  offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
  pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-evacuation',button:'Inspect the fitted core'},
- briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-letter',button:'Join the flight briefing'}
+ briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-introduction',button:'Join the flight briefing'}
 };
 function evacuationRoom(){
  if(p.slot!=='classic')return null;
@@ -128,6 +128,30 @@ function enterHearthReunion(){
  p.mission.arrivalsPardon=true;
  log('Solitary Star awarded · presidential pardon issued on Hearth.');
 }
+// Commit on crossing. A retry before the crossing must not leave a name
+// in the permanent record. Don't infer casualties from an old save.
+function fileFerryWatch(s){
+ const leg=s?.gateSortie?'gate':s?.outerFlight?'wall':s?.innerFlight?'city':null;
+ if(!leg)return;
+ const losses=s.lost.filter(role=>/^sortie[0-3]-[01]$/.test(role));
+ (p.ferryWatch??={})[leg]=[...new Set(losses)];
+}
+function ferryWatchNotes(){
+ if(!p.ferryWatch)return [];
+ const notes=[];
+ for(const [key,place] of [['gate','Home gate'],['wall','Outside the wall'],['city','Inside the city']]){
+  const lost=p.ferryWatch[key];
+  if(!Array.isArray(lost))continue;
+  const names=[];
+  for(const [i,[name]] of sortiePairs.entries())for(const j of [0,1]){
+   if(lost.includes('sortie'+i+'-'+j))names.push(name+(j?' Two':' Lead'));
+  }
+  if(names.length)notes.push(place+' · '+names.join(', ')+'.');
+ }
+ if(notes.length)notes.unshift('I copied the call signs we lost from my scope onto the back of the launch order. A ship going dark tells me nothing about who got out.');
+ if(p.wardRollRead)notes.unshift('Ward filled four of the six blanks on Slate’s inbound sheet. I left the last two lamps burning.');
+ return notes;
+}
 // M13 files history 31325 on entering the bar. The pardon and completed
 // chapter are durable even after ordinary flight-history lines age out.
 function hearthReunionLog(){
@@ -137,6 +161,10 @@ function hearthReunionLog(){
   'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
   'The last Choir ships went through the gate. Orrel left people on watch there.'
  ];
+ lines.push(...ferryWatchNotes());
+ if(p.juniperRegister)lines.push(p.juniperLeaf==='traced'?
+  'Mina made me draw her glider again on the back of my pardon. Four stitches this time. She’d caught the other wing on the door at Boiler Court.':
+  'Kade took me to Boiler Court. She knocked low, just as Otto had written. A little hatch swung open at knee height and Mina asked if we had brought her glider.');
  if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
  if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
  return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';
@@ -149,6 +177,60 @@ function evacuationLines(room){
  return [...(p.mission.evacRecalled||[]),'deckSeat','board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
+// Registration marks on the 800 x 450 Folio plate. Keep the tap targets and
+// the moving traces on the same stars, even when a narrow view crops the plate.
+const folioMarks=[
+ ['near',351,234,'Round seal','First note'],
+ ['lamp',394,158,'Square corner','Reference lamp'],
+ ['echo',462,199,'Turned corner','Second note']
+];
+const folioInterval=.85;
+function playFolioIntervals(pairOnly=false){
+ const plate=backdrop.querySelector?.('.folio-light');
+ // The outgoing bench covers the stars until the dissolve finishes.
+ const fade=backdrop.querySelector?.('.story-dissolve')?.getAnimations?.()[0];
+ const delay=fade?Math.max(0,fade.effect.getComputedTiming().endTime-fade.currentTime)/1000:0;
+ if(plate?.strike&&!plate.strike(pairOnly,delay))return;
+ if(pairOnly){
+  const scope=ui.querySelector('.folio-scope');
+  for(const pulse of scope?.getAnimations?.({subtree:true})||[])
+   if(pulse.animationName==='folio-note')pulse.currentTime=0;
+ }
+ sound('folio-reader',{interval:folioInterval,pairOnly,delay});
+}
+function folioReader(tape){
+ const pins=folioMarks.map(([id,x,y,shape,note])=>
+  `<span style="left:${x/8}%;top:${y/4.5}%">${button('','evac:'+id,'folio-pin '+id,tape?note:shape)}</span>`).join('');
+ const mode=tape?'tape':'print',still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const hint=!tape?'Touch the square corner on the glass.':still?'Touch the light with the double rim.':'Touch the light that answers the first pulse.';
+ return `<div class="folio-scope ${mode}" style="--interval:${folioInterval}s"><div>${pins}</div></div>
+  <span class="folio-hint" role="status">${hint}</span>`+
+  (tape?button('Replay the notes','evac:listen','act'):'')+button('Ask Senet to guide me','evac:next','act');
+}
+// Slate's count is the watch BEFORE Quill lands. Don't add the lighter
+// to his four, or turn an empty place into a confirmed casualty.
+function ferryWatchBoard(key){
+ const posted=['alpha','deckWait','deckPromise','ask','answer','ready'].includes(key);
+ const assigned=['answer','ready'].includes(key);
+ const roster=`<div class="ferry-roll">
+   <div><b>04</b> Transports <b>24</b> Fighters</div>
+   <div class="waiting-lamps" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+   <strong>6 places open</strong><small>Leave lit for Ward’s last pairs</small>
+ </div>`;
+ const crews=posted?`<div class="ferry-crews">
+  <div><b>01</b> Rook <em>Lead</em></div>
+  <div><b>02</b> Orrel <em>Second</em></div>
+  <div><b>03</b> Kade <em>Third</em></div>
+  <div class="reserve"><b>04</b> Bombers <em>Hold</em></div>
+  <small>${assigned?'✓  O. von Kessel  /  signed on':key==='ask'?'O. von Kessel  /  awaiting reply':'Release on Rook’s call'}</small>
+ </div>`:'';
+ const selector=posted?button('Deck count','evac:flip','ferry-selector'):'';
+ return `<aside class="ferry-board${posted?' assigned':''}" aria-label="Flight deck board">
+  <header><span>NF &nbsp; / &nbsp; 04</span>${selector}</header>
+  <section aria-live="polite"><div class="ferry-inbound"><h2>Slate · inbound watch</h2>${roster}</div>
+   ${posted?'<div class="ferry-outbound"><h2>Home gate · launch order</h2>'+crews+'</div>':''}
+  </section></aside>`;
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  const keys=evacuationLines(room),key=evacuationLine(room);
@@ -161,15 +243,22 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
- const labels={benchTape:'Follow the ward signal',benchPhoto:'Align the field print',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
+ const labels={walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
+ if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
+ else if(room==='briefing'&&!p.mission.evacRecalled?.includes(key))scene={...scene,paper:ferryWatchBoard(key)};
+ if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
+ if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
+  return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
+ if((key==='map'||key==='socket')&&p.lairReading==='tape')AudioDeck.prepareFolio?.();
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
 }
 // Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the
@@ -184,14 +273,27 @@ function lightFolioNetwork(camera){
   [[393,309],[357,139],[255,128]],[[255,128],[210,68],[164,136]],
   [[393,309],[406,223],[394,158]],[[394,158],[334,128],[292,18]]];
  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;let start;
+ // The score belongs to this particular image, never to a saved pilot.
+ // One clock drives both the light envelope and the Web Audio cue offsets.
+ let score;
+ plate.strike=(pairOnly,delay)=>{
+  const now=performance.now();
+  if(score&&now<score.end)return false;
+  const at=now+delay*1000;
+  score={at,end:at+1000*(pairOnly?2:4)*folioInterval,pairOnly};
+  if(still)requestAnimationFrame(draw);
+  return true;
+ };
  function draw(now){
   if(!plate.isConnected)return;start??=now;
+  if(score&&now>=score.end)score=null;
   const w=camera.clientWidth,h=camera.clientHeight;
   if(w&&h){
    const dpr=Math.min(devicePixelRatio||1,1.5),scale=Math.max(w/800,h/450),t=still?3.2:(now-start)*.001;
    if(plate.width!==Math.round(w*dpr)||plate.height!==Math.round(h*dpr)){plate.width=Math.round(w*dpr);plate.height=Math.round(h*dpr)}
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.translate((w-800*scale)/2,(h-450*scale)/2);ctx.scale(scale,scale);
    const locked=lastPortTab==='evac'&&['pin','bearing','walk'].includes(evacuationLine('offer'));
+   const fix=locked&&folioMarks.find(([id])=>id===p.folioFix);
    for(const [i,[a,b,c]] of arcs.entries()){
     const u=(t*.42+i*.33)%1,v=1-u,x=v*v*a[0]+2*u*v*b[0]+u*u*c[0],y=v*v*a[1]+2*u*v*b[1]+u*u*c[1];
     ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...b,...c);
@@ -199,18 +301,60 @@ function lightFolioNetwork(camera){
     const g=ctx.createRadialGradient(x,y,0,x,y,4.5);g.addColorStop(0,'#fff3d8');g.addColorStop(.26,'#efbcfaad');g.addColorStop(1,'#ce9df500');
     ctx.fillStyle=g;ctx.fillRect(x-4.5,y-4.5,9,9);
    }
+   if(score){
+    const elapsed=(now-score.at)*.001;
+    for(const [index,point] of [folioMarks[0],folioMarks[2],['cell',393,309]].entries()){
+     const cell=index===2,age=elapsed-index*folioInterval;
+     if(age<0||cell&&score.pairOnly)continue;
+     const energy=Math.max(0,1-age/(cell?1.65:.78))**2;
+     if(!energy)continue;
+     const [,x,y]=point,r=cell?46:30;
+     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+     glow.addColorStop(0,'#fff');glow.addColorStop(.23,cell?'#bbfaff':'#ffda80');glow.addColorStop(1,'#cb8dff00');
+     ctx.save();ctx.globalAlpha=energy;ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);
+     ctx.strokeStyle=cell?'#dbffff':'#fff9cb';ctx.lineWidth=1.4;
+     ctx.beginPath();ctx.arc(x,y,still?10:5+age*21,0,2*Math.PI);ctx.stroke();ctx.restore();
+    }
+   }
    if(locked){
+    if(fix){
+     const [,sx,sy]=fix;
+     ctx.strokeStyle='#ffd49fad';ctx.lineWidth=.9;
+     ctx.beginPath();ctx.moveTo(393,309);ctx.quadraticCurveTo(sx,sy+30,sx,sy);
+     ctx.quadraticCurveTo(sx+28,sy-42,506,118);ctx.stroke();
+     ctx.beginPath();ctx.arc(sx,sy,6,0,Math.PI*2);ctx.stroke();
+    }
     const [x,y]=arcs[3][2];ctx.strokeStyle='#ffd49f';ctx.lineWidth=.8;
     ctx.beginPath();ctx.arc(x,y,3.5+(still?0:Math.sin(t*2)*.6),0,Math.PI*2);ctx.stroke();
    }
   }
-  if(!still)requestAnimationFrame(draw);
+  if(!still||score)requestAnimationFrame(draw);
  }
  requestAnimationFrame(draw);
 }
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
+ if(action==='flip'){
+  const board=ui.querySelector('.ferry-board.assigned');
+  if(room==='briefing'&&board){
+   const inbound=board.classList.toggle('inbound');
+   board.querySelector('.ferry-selector').textContent=inbound?'Launch order':'Deck count';
+  }
+  return;
+ }
+ if(room==='offer'&&['benchTape','benchPhoto'].includes(key)){
+  const tape=key==='benchTape';
+  if(tape&&action==='listen'){playFolioIntervals(true);return}
+  if(action!=='next'&&!folioMarks.some(([id])=>id===action))return;
+  if(action!=='next'&&action!==(tape?'echo':'lamp')){
+   const hint=ui.querySelector('.folio-hint');
+   if(hint)hint.textContent=tape?'The answering light is on the right.':'Find the four straight edges above the cell.';
+   sound('scan');return;
+  }
+  p.folioFix=action==='next'?'guided':action;
+  action='next';
+ }
  if(key==='hull'){
   if(action==='sign')startMission('story',12,{signed:true});
   if(action==='later'){
@@ -224,13 +368,28 @@ function evacuationAction(action){
   p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
  }
  if(action!==(key==='confirm'?'secure':'next'))return;
+ if(room==='pad'&&key==='apronCase'&&p.juniperLeaf&&!p.juniperRegister){
+  p.juniperRegister=true;
+  log('Juniper Beacon · The wingtip on the school register matched Otto’s page. Mina and her father made the first lift.');
+ }
  if(room==='home'&&key!=='bulletin')enterHearthReunion();
+ if(room==='home'&&key==='wardBar')p.wardRollRead=true;
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
  if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
- if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
+ if(key==='confirm'){
+  p.cellCustody='Rook';p.folioMounted=true;
+  sound('folio-latch',{pan:.31,travel:apronJawTime,lock:apronLockTime});
+ }
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
- if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
+ if(next){
+  if(m)m.evacLine=next;else p.evacBookmark=next;
+  showEvacuationRoom();
+  if(next==='benchTape')playFolioIntervals(true);
+  if(room==='pad'&&next==='tape'&&portMotion?.drawRoom===drawJuniperApron)
+   portMotion.listenAt=portMotion.t;
+  return;
+ }
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
  delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();

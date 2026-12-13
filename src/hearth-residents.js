@@ -163,6 +163,6 @@ function hearthResidentReveal(id,reports=hearthBaseReports){
  const [system,name]=target,station=systemByName(system).ports.find(s=>s.name===name);
  const flags=(p.residentMapFlags??={});flags[system]=(flags[system]||0)|1;flags[name]=(flags[name]||0)|(full?31:1);
  p.knownSystems=[...new Set([...(p.knownSystems||[]),system])];
- recordObservation('station',target,name,full?'Purchased base information':'Resident report',{},system);
- if(full&&station)Object.assign(p.notebook[JSON.stringify(['station',target])],{marketReport:true,sector:station.sector,faction:station.owner});
+ if(full&&station)recordMarketReport(target,station);
+ else recordObservation('station',target,name,full?'Purchased base information':'Resident report',{},system);
 }

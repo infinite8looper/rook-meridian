@@ -54,3 +54,18 @@ test('the active glow follows HpFX01 and compact saved encounters retain their o
  assert.ok(compact(`const old=feed(0);save();startPilot('classic');
   !feed(0).plasmaFeed&&lairFeedMesh(feed(0))===Landmarks.lairEmitter()&&feed(0).r===old.r&&feed(0).maxHealth===485`));
 });
+
+test('the clear pocket lights both channel lips as the feed wakes and fades with damage',()=>{
+ const run=field();
+ assert.ok(run(`const e=feed(2),basis=V.basis(e.yaw,e.pitch,e.roll);
+  let light;
+  const render={mesh:(key,build,pos,size,rot,mat)=>{light=mat.lights},glow(){}};
+  const draw=()=>{drawContact(e,render,{eye:e.pos,basis},0);return light};
+  s.plasmaWatch.contactAt=2;s.plasmaWatch.clock=2.5;
+  const cold=draw();s.plasmaWatch.clock=4;
+  const warm=draw();e.health*=.25;const faint=draw();
+  const strength=l=>l.rays[2].rgb[0];
+  cold.ambient.every(v=>v>0)&&cold.rays[0].rgb[2]>1&&strength(cold)===0&&
+   strength(warm)>strength(faint)&&strength(faint)>0&&
+   V.dot(warm.rays[2].axis,basis[2])>.999&&V.dot(warm.rays[3].axis,basis[2])<-.999`));
+});

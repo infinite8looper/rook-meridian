@@ -1,7 +1,7 @@
 'use strict';
 
 const cedarEscortRoster=[
- ['hasumi','Lord Hasumi',12,820],['cedarWing1','Jun Seki',11,310],['cedarWing2','Hana Mori',12,330],['cedarWing3','Ken Ueda',11,310],
+ ['hasumi','Lord Hasumi',12,820],['cedarWing1','Nao Sakai',11,310],['cedarWing2','Hana Mori',12,330],['cedarWing3','Ken Ueda',11,310],
  ['kade','Nami Kade',6,720],['kadeWing1','Mei Hoshino',11,310],['kadeWing2','Itsuki Ono',12,330]
 ];
 const cedarContactCalls=['cedarSignal','cedarBearing','cedarIdentify','cedarGunners','cedarMyLight','cedarOnWay','cedarRoom'];
@@ -41,6 +41,19 @@ function cedarMeetingSite(){
   return V.add(flight.pos,V.mul(V.add(V.mul(flight.direction[2],Math.cos(a)),V.mul(flight.direction[0],Math.sin(a))),range));
  };
  return {kade:bearing(90,8300),groups:[bearing(110,8400),bearing(70,8400)]};
+}
+function drawCedarLandingLights(e,r,basis,range,clock){
+ const s=p.mission?.expeditionState;
+ if(!e.kadeWing||!s?.cedarEscort||s.leg!=='archEscape'||!['contact','rendezvous','rescue'].includes(s.phase))return;
+ // Kade leaves the whites on for Rook. Mei's loose contact drops out in
+ // short, uneven intervals. Both lamps move with their actual fittings.
+ const mei=e.expeditionRole==='kadeWing1';
+ if(!mei&&e.expeditionRole!=='kade')return;
+ const beat=clock%3.7;
+ if(mei&&(beat<.28||beat>1.04&&beat<1.19||beat>1.33&&beat<1.74||beat>2.86&&beat<2.95))return;
+ const size=clamp(range*.0038,e.scale*.74,29);
+ for(const lamp of hullSignalSockets(shipMesh(e.model,skinFor(e))))
+  r.glow(mountToWorld(lamp.pos,e.pos,basis,e.scale),'#fff2ca',size);
 }
 function cedarEscortObjective(s){
  if(s.leg==='archReturn')return yardPort();
@@ -88,6 +101,13 @@ function updateCedarEscort(s){
  queueFlightOrders(r,'slipAway');
  if(s.phase==='start'&&r.heard.includes('slipAway'))archPhase('west');
  if(s.phase==='west'&&!r.meeting&&dist(flight.pos,archPortal().pos)<17000){
+  // Following the western course at cruise would take the flight another
+  // 14 km away while Kade gives her bearing. Leave manual pilots alone.
+  const helm=getE(flight.auto);
+  if(helm===archPortal()||helm&&helm===hasumi&&flight.autoMode==='formation'){
+   manualFlight(false);flight.throttle=0;
+   notify('Distress call · western course disengaged');
+  }
   r.meeting=cedarMeetingSite();queueFlightOrders(r,...cedarContactCalls);archPhase('contact');
  }
  if(s.phase==='contact'&&r.heard.includes('cedarMyLight'))archPhase('rendezvous');
@@ -112,6 +132,10 @@ function moveCedarEscort(e,s,dt){
   if(gap>1200&&(e.capital||gap>1750||!archVictim(e))){
    steerPatrol(e,at,e.capital?155:300,dt);
    if(!e.capital)return true;
+  }else if(e.capital){
+   // The battery holds position here. Its approach velocity would put
+   // the lead marker a ship length past the stopped hull at close range.
+   e.vel=[0,0,0];
   }
   if(!e.capital)return false;
   const victim=dist(e.pos,flight.pos)<dist(e.pos,at)?flight:kade;

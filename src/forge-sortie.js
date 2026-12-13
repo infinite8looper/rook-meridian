@@ -154,7 +154,8 @@ function moveForgeGuard(e,s,dt){
  }
  return false;
 }
-function forgeDepartureBroadcast(s){
+function forgeDepartureBroadcast(s){return flight?.launchFeed==='Riveter'&&forgeFeedAvailable(s)}
+function forgeFeedAvailable(s){
  const r=s?.forgeSortie;
  return !!(r&&!r.cameraSkipped&&s.phase==='survey'&&r.clock>=2&&r.clock<Math.min(55,(r.departureFadeAt??Infinity)+2)&&flight.autoMode==='formation'&&getE(flight.auto)===expeditionShip('otto'));
 }

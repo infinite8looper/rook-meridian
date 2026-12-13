@@ -345,9 +345,9 @@ test('the first Pale Reach relaunch intercepts any course at 6.5 km and sends Ka
  p.mission={source:'story',index:2,step:5,system:p.system,n:0,willardRevision:6,passage:{stationOrders:true}};
  spawnLocal();finishLaunch();let s=sunwardFlight(),lab=defenseStation(),moon=returnPorts().moon;
  const birth=dist(returnShip('kade').pos,passagePoint(-9463,0,50189))<.01&&s.air==='departure';
- const point=(body,n)=>V.add(body.pos,[0,n,0]);flight.pos=point(lab,6499);
+ const point=(body,n)=>V.add(body.pos,[0,n,0]);flight.pos=point(lab,6499);flight.vel=[0,0,0];
  const tick=()=>{updateRadio(.1);updateSunwardFlight(.1)};
- for(let i=0;i<800;i++)tick();const held=s.routeGiven&&s.phase==='crossing'&&p.heardFreightReceipt;
+ for(let i=0;i<800;i++)tick();const held=s.routeGiven&&s.phase==='crossing'&&p.heardFreightReceipt&&!s.calls.length&&!s.air;
  flight.pos=point(lab,6501);tick();const detected=s.phase==='hails'&&!returnFighters().length;
  for(let i=0;i<39;i++)tick();const unseen=!returnFighters().length;for(let i=0;i<3;i++)tick();
  const neutral=returnFighters().length===3&&returnFighters().every(e=>!isHostile(e))&&Math.abs(dist(s.patrolAnchor,s.hailOrigin)-400)<.01;
@@ -519,11 +519,67 @@ test('the Hearth plan can be declined repeatedly while the pilot takes independe
  assert.ok(run("previousSave&&restored&&signed&&ashore&&room()==='witness'&&p.mission.step===0"));
 });
 
+test('Jori’s letter waits through Continue and a second offer keeps the tuning without paying the flight fee',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',
+   paleWatch:{rescue:'the lab',transfer:true}});spawnLocal();startMission('story',3);
+ const plan=()=>p.mission.departure,act=departureAction,credits=p.credits;
+ while(plan().line<departureDialogue(plan()).length-1)act('next');
+ act('review');act('message');act('tune');`);
+ assert.ok(run("!plan().message&&!p.paleWatch.receiver&&!ui.innerHTML.includes('Jori Olt')"));
+ run(`delete p.paleWatch.transfer;showDeparturePad();act('message');act('join');`);
+ assert.ok(run("plan().message&&ui.innerHTML.includes('wash')&&plan().room==='offer'"));
+ run(`act('close');p.paleWatch.ferry={early:true};act('message')`);
+ assert.ok(run("ui.innerHTML.includes('pie')"));
+ run(`act('close');p.paleWatch.ferry.early=false;act('message');
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.ok(run("ui.innerHTML.includes('turned our ferry back')&&plan().message"));
+ run(`act('tune');act('tune');act('later');act('next');act('next');startMission('story',3);act('next');act('review')`);
+ assert.ok(run("p.paleWatch.receiver&&ui.innerHTML.includes('cradle tuned')&&p.credits===credits&&p.log.filter(l=>l.includes('Tuned my rescue cradle')).length===1"));
+ run(`act('join');act('next');act('next');for(let i=0;i<4;i++)act('next')`);
+ assert.ok(run("ui.innerHTML.includes('Jori’s cuff')&&plan().room==='witness'"));
+});
+
+test('the rescue cradle picks a free drifting boat by key or by Nav and leaves the escape route intact',()=>{
+ const run=game(true);blockadePilot(run,'rescue');
+ run(`s.boats=[1250,320,680].map(z=>({pos:V.add(flight.pos,[0,0,z]),vel:[0,0,0]}));restoreResoluteBoats(s);
+ const goal=objectiveId;const selectBoat=()=>keyFlight('KeyN',{shiftKey:true});
+ selectBoat();`);
+ assert.ok(run("focusId===goal&&!consoleMarkup('Nav').includes('Locate lifeboat')"));
+ run('p.paleWatch={receiver:true};selectBoat()');
+ assert.ok(run("target().boatIndex===1&&consoleMarkup('Nav').includes('Locate lifeboat')&&escapeOrders()[1].includes('Shift + N')"));
+ run(`const consolePanel={dataset:{},isConnected:true},element=ui.querySelector;
+   ui.querySelector=sel=>sel==='.flight-console'?consolePanel:element(sel);
+   flight.consolePage='Nav';interact(target());consoleCommand('lifeboat')`);
+ assert.equal(run('consolePanel.dataset.open'),'false');
+ assert.ok(run("target().boatIndex===2&&objectiveId===goal&&world.find(e=>e.boatIndex===1).tractor"));
+ run("updateSalvageTractor(2);keyFlight('KeyN',{shiftKey:false})");
+ assert.ok(run("s.boats[1].aboard&&focusId===goal"));
+});
+
 function blockadePilot(run,phase){
  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.rank=7;p.havenStone={witness:'Kez Marr',evidence:'ticket'};p.system='New York';p.port=null;
  p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:1};spawnLocal();enterFlight();const s=escapeState();
  s.relieved=${!['siege','launch'].includes(phase)};escapePhase('${phase}');`);
 }
+
+test('the marked Juniper approach stays inside the cordon before and after Kade diverts',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();
+ const start=flight.pos.slice(),end=escapeLane('Manhattan → Fort Bush'),academy=escapeLane(escapeRoutes[0]);
+ const route=(a,b)=>{for(let i=0;i<=100;i++){
+   flight.pos=V.mix(a,b,i/100);updateEscapeFlight(.01);
+   if(mode!=='flight'||escapeState().warned)throw Error('Unsafe marked approach at '+i);
+ }};
+ route(start,end.pos);flight.auto=end.id;flight.throttle=1;flight.cruise=true;transitStart(end);
+ const waiting=!flight.auto&&!flight.cruise&&!flight.throttle&&!transit;
+ escapePhase('siege');route(end.pos,academy.pos);route(academy.pos,end.pos);
+ flight.pos=V.add(end.pos,[-2600,0,0]);updateEscapeFlight(.01);
+ const warned=escapeState().warned&&escapeOrders()[1].includes(displayDistance(1000));
+ flight.pos=end.pos.slice();updateEscapeFlight(.01);`);
+ assert.ok(run("waiting&&warned&&!escapeState().warned&&mode==='flight'"));
+});
 
 test('the Hearth escape climbs through the surveyed ring with both cruiser screens and no solid inside the planet',()=>{
  const run=game(true);
@@ -744,6 +800,23 @@ test('the Beckford optical bench restores a turn mid-motion and records only a l
  assert.ok(run("p.mission.labLine===beckfordTalk.door.length+1&&notebookNote(entry).includes('dark edge')"));
 });
 
+test('a fixed-angle comparison survives Continue and the notebook attributes only what Kez told Rook',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.havenStone={evidence:'ladder'};p.mission={source:'story',index:3,step:2,n:0,departureRevision:2,system:p.system,labLine:8};
+ spawnLocal();showBeckford();beckfordAction('bench');beckfordAction('left');renderBeckfordLab(1);
+ const note=()=>notebookNote(p.notebook[JSON.stringify(['artifact','kez-stone'])]);
+ beckfordAction('lamp');renderBeckfordLab(.2);beckfordAction('lamp');`);
+ assert.ok(run("!p.beckfordOptics&&note().includes('bent rung')&&!note().includes('ticket')"));
+ run(`beckfordAction('lamp');renderBeckfordLab(.7);beckfordAction('right');renderBeckfordLab(.1);beckfordAction('lamp');renderBeckfordLab(1)`);
+ assert.ok(run("!p.beckfordOptics"));
+ run(`beckfordAction('left');renderBeckfordLab(1);beckfordAction('lamp');renderBeckfordLab(.7);
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');beckfordAction('lamp');
+ beckfordAction('lamp');renderBeckfordLab(1);beckfordAction('lamp');`);
+ assert.ok(run("p.beckfordOptics.angle===315&&note().includes('315°')&&p.log.filter(l=>l.includes('dimmed the lamp')).length===1"));
+ run("p.havenStone.evidence='ticket'");
+ assert.ok(run("note().includes('ticket')&&!note().includes('bent rung')"));
+});
+
 test('Van Esch sights along the loupe and withdraws his measuring hand before Rook takes the stage',()=>{
  const run=game();
  run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
@@ -766,12 +839,14 @@ test('Van Esch sights along the loupe and withdraws his measuring hand before Ro
 
 test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
  const run=game(true);blockadePilot(run,'dust');run(`escapeState().cue=2;escapeState().age=35;
- escapeState().boats=[{aboard:true}];p.port='Beckford Research Station';
+ escapeState().boats=[{aboard:true}];p.paleWatch={receiver:true};p.port='Beckford Research Station';
  const stuck=JSON.stringify(p);readStore=()=>JSON.parse(stuck);startPilot('classic');
  const lab=laneRoutePort('Beckford Research Station'),waiting=mode==='flight'&&flight.berthQueued&&nearBerthEntry(lab,flight.pos)&&escapeState().cue===2;
  radio=null;updateEscapeFlight(2);const departure=escapeState().cue===3&&p.mission.step===1;
  radio=null;updateEscapeFlight(23);if(mode==='approach')finishApproach();else dockAt(lab);`);
  assert.ok(run("waiting&&departure&&atBeckford()&&p.resoluteBoatCrews===1"));
+ run('showBeckford()');
+ assert.ok(run("ui.innerHTML.includes('taps three times')&&p.log.filter(l=>l.includes('To Jori Olt')).length===1"));
 });
 
 test('the Cresset run follows seven surveyed rings and restores an active approach through the dust',()=>{
@@ -807,4 +882,66 @@ test('old Chapter Four saves keep their patrol kills or their existing escape pr
   assert.equal(run('p.mission.step'),stage+1);assert.equal(run('p.havenStone.evidence'),'stone');
   if(stage===0)assert.ok(run("escapeState().phase==='siege'&&!escapeShip('interceptor0')&&!escapeShip('interceptor1')&&escapeShip('interceptor2')"));
  }
+});
+
+test('the convoy reports threats to each carrier without taking the pilot’s selection',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4});buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing'),decoy=passageShip('raider0'),
+ a=passageShip('raider1'),b=passageShip('raider3');
+ const move=(foe,ship,range)=>{foe.pos=V.add(ship.pos,[range,0,0])};
+ flight.pos=lead.pos.slice();move(decoy,lead,20);move(a,lead,300);move(b,wing,500);
+ focusId=decoy.id;updatePassage(.1);`);
+ assert.ok(run("target()===decoy&&obj()===a&&passageOrders()[1].includes('closing on Alder')"));
+ run("move(b,wing,270);updatePassage(1.1)");
+ assert.ok(run("obj()===a"));
+ run("move(b,wing,80);updatePassage(1.1)");
+ assert.ok(run("target()===decoy&&obj()===b&&passageOrders()[1].includes('closing on Iona')"));
+ run("missionTarget()");
+ assert.ok(run("target()===b"));
+});
+
+test('the Orders scanner records Iona’s manifest only in range and keeps Alder in formation',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ spawnLocal();enterFlight();const s=passageState();s.phase='meet';buildStage(false);
+ AudioDeck.unlock=()=>{};
+ const lead=passageShip('lead'),wing=passageShip('wing'),scan=()=>doAction('carrierscan');
+ flight.pos=V.add(wing.pos,[950,0,0]);scan();`);
+ assert.ok(run("!p.passageScanned&&passageScanCandidate()===wing"));
+ run("flight.pos=V.add(wing.pos,[190,0,0]);s.phase='fight';scan()");
+ assert.ok(run("!p.passageScanned&&!passageScanCandidate()"));
+ run("s.phase='travel';focusId=lead.id;maneuver('formation',lead);scan()");
+ assert.ok(run("p.passageScanned&&wing.scanReport.cargo.Artifacts===9&&!passageScanCandidate()"));
+ assert.ok(run("target()===lead&&flight.auto===lead.id&&passageOrders()[1].includes('Cargo scan filed')"));
+});
+
+test('Sable crossfire damages the escort without treating an intercepted shot as deliberate',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4,relief:true});buildStage(false);
+ const kade=passageShip('kade'),foe=passageShip('raider1'),linden=passageShip('linden0');
+ foe.pos=V.add(flight.pos,[0,0,250]);foe.vel=[0,0,0];
+ focusId=foe.id;const shield=kade.shield,shot=aimingAtPatrolEnemy(flight.pos,[0,0,1],gun());
+ focusId=kade.id;hurt(kade,4,4,'laser',true,shot);`);
+ assert.ok(run("shot&&kade.shield<shield&&!isHostile(kade)&&patrolWingmate(linden)&&!patrolWingmate(foe)"));
+ assert.ok(run("!aimingAtPatrolEnemy(flight.pos,[1,0,0],gun(),foe)&&!aimingAtPatrolEnemy(flight.pos,null,{},kade)"));
+ run("hurt(kade,4,4,'laser',true,aimingAtPatrolEnemy(flight.pos,null,{},kade))");
+ assert.ok(run("isHostile(kade)&&kade.aggressed"));
+});
+
+test('the Pale Reach concourse reports the arrivals without borrowing Willow Reach’s sea',()=>{
+ const run=game(true);
+ run("p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both'})");
+ assert.match(run("sunwardConcourse()"),/Iona is counting/);
+ assert.match(run("p.passageArrival='leader';sunwardConcourse()"),/black tape/);
+ assert.match(run("p.chapter=4;sunwardConcourse()"),/freight collars/);
+ assert.match(run("p.port='California Minor';sunwardConcourse()"),/seed vaults/);
+ assert.equal(run("p.port='Los Angeles';sunwardConcourse()"),undefined);
 });

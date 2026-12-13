@@ -19,12 +19,17 @@ function portVistaPlan(system,port,record={}){
  const surfaceType=resort?'ember-rest':name==='manhattan'?'capital':name==='leeds'||(name==='new berlin'||name==='stuttgart')&&port.orbitalChart?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ocean:'ocean',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
  let frame=({custody:'naval',naval:'naval',racing:'race',research:'lab',grower:'grower',yard:'yard',mine:'ore',refinery:'ore'})[role]||'trade';
  if(structure==='asteroid'&&role!=='research')frame='rock';
+ if(port.cedarRetreat||port.special==='arch')frame='cedar';
  if(surface)frame=role==='refinery'&&surfaceType!=='cloud'?'ore':'surface';
  const fleet=Regions.profile(system)[role==='naval'||role==='custody'?'policeModels':'civilianModels'];
  const face=rand(),mirror=rand()<.5,frameScale=1+rand()*.19,frameX=.42+.16*rand(),pan=rand(),zoom=.75+rand()*.22;
  const handed=rand()<.5?-1:1;
  const near=47+rand()*28;
- return {structure,surface,role,frame,pan:resort ? .88 : pan,zoom:resort?1:zoom,face,mirror,frameScale,frameX,handed,
+ // Keep the pressure valve on the gallery side and all four sill dogs
+ // in view. The desk and its sign occupy the other side of the deck.
+ const cedar=frame==='cedar';
+ return {structure,surface,role,frame,pan:resort ? .88 : pan,zoom:resort?1:zoom,face,
+  mirror:cedar?false:mirror,frameScale:cedar?1:frameScale,frameX:cedar?.71:frameX,handed,
   horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
   ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:isFragmentDock(port)?cobaltBaySlot(flight,port)+1:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
 }
@@ -230,6 +235,7 @@ function drawSurfaceTraffic(r,v){
 // Clear deck rectangles and floor vanishing heights, measured on the 1672 × 941
 // plates. Stay inside the cable runs, planter, rails and pit equipment at the edges.
 const hangarDecks={
+ cedar:[.395,.796,.825,.972,.563],
  yard:[.30,.80,.76,.95,.65],ore:[.28,.80,.76,.94,.66],grower:[.30,.80,.77,.95,.64],
  trade:[.32,.78,.84,.95,.63],naval:[.18,.75,.82,.94,.62],lab:[.27,.79,.78,.96,.64],
  race:[.20,.80,.75,.96,.68],rock:[.38,.83,.82,.965,.71],surface:[.27,.76,.79,.94,.62]
@@ -266,6 +272,17 @@ function boardingSteps(hull,clearance,side){
  if(!hull.boardingSill)return null;
  const [x,y,z]=V.mul(hull.boardingSill,pilotHullScale),height=clearance+y-.45;
  return {mesh:Landmarks.boardingStair(height,side),at:[side*(x+.43),0,z],key:'boarding steps '+height.toFixed(3)+' '+side};
+}
+function drawBoardingSteps(r,steps,floor,direction,travel=0){
+ const origin=mountToWorld(V.add(steps.at,[travel,0,0]),floor,direction,1);
+ r.mesh(steps.key,steps.mesh,origin,1,direction);
+ // Each contact point has zero speed against the deck. Derive roll from
+ // signed travel so loading mid-shot also restores the marks on the tyres.
+ const wheels=V.basis(0,0,-travel/.079).map(axis=>mountToWorld(axis,[0,0,0],direction,1));
+ for(const centre of steps.mesh.wheelCentres){
+  r.mesh('boarding stair wheel stripes',steps.mesh.treadMark,mountToWorld(centre,origin,direction,1),1,wheels);
+ }
+ return origin;
 }
 function parkedEnvelope(direction){
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -319,35 +336,124 @@ function parkedLayout(v,aspect){
  }
  return null;
 }
-function drawHangarShadow(canvas,r,placement,sockets,light){
- const {floor,direction,envelope,pad}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
- canvas.width=Math.max(1,Math.round(r.canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+// A triangle soup repeats the same rim and panel vertices many times. Project
+// each one once per frame, including when the aircraft rolls over the deck.
+const apronCasterCache=new WeakMap();
+function apronCaster(mesh){
+ let caster=apronCasterCache.get(mesh);
+ if(caster)return caster;
+ const points=[],indices=[],seen=new Map();
+ for(let i=0;i<mesh.p.length;i+=3){
+  const xyz=mesh.p.slice(i,i+3),key=xyz.join(',');
+  let index=seen.get(key);
+  if(index===undefined){index=points.length;seen.set(key,index);points.push(xyz)}
+  indices.push(index);
+ }
+ caster={points,indices,projected:new Float32Array(points.length*2)};
+ apronCasterCache.set(mesh,caster);
+ return caster;
+}
+function apronLightAt(v,floor){
+ if(!v.surfaceLights)return [v.plan.mirror?8:-8,15,-3];
+ // Keep the landing and parked shadows on the same dominant light.
+ let strongest=0,light=null;
+ for(const ray of v.surfaceLights.sample(floor).rays){
+  const strength=V.dot(ray.rgb,[.2126,.7152,.0722])*ray.axis[1];
+  if(strength>strongest){strongest=strength;light=ray.axis}
+ }
+ return light;
+}
+// Rasterize directly into the small deck receiver. Appending thousands of
+// overlapping triangles to one Canvas path can take longer than the flight frame.
+function apronShadowTriangle(mask,width,height,xy,a,b,c){
+ // A low sun can send the entire silhouette past the camera. The receiver
+ // is well in front of the eye, so discard facets crossing the eye plane.
+ if(!Number.isFinite(xy[a]+xy[b]+xy[c]))return;
+ if(xy[a+1]>xy[b+1])[a,b]=[b,a];
+ if(xy[b+1]>xy[c+1])[b,c]=[c,b];
+ if(xy[a+1]>xy[b+1])[a,b]=[b,a];
+ const ax=xy[a],ay=xy[a+1],bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
+ const first=Math.max(0,Math.ceil(ay-.5)),end=Math.min(height,Math.ceil(cy-.5));
+ if(first>=end)return;
+ const long=(cx-ax)/(cy-ay),upper=by>ay?(bx-ax)/(by-ay):0,lower=cy>by?(cx-bx)/(cy-by):0;
+ for(let row=first;row<end;row++){
+  const y=row+.5,left=ax+long*(y-ay),right=y<by?ax+upper*(y-ay):bx+lower*(y-by);
+  const start=Math.max(0,Math.ceil(Math.min(left,right)-.5));
+  const stop=Math.min(width,Math.ceil(Math.max(left,right)-.5));
+  for(let x=start;x<stop;x++)mask[(row*width+x)*4+3]=255;
+ }
+}
+function apronShadowBuffer(placement,width,height){
+ const prior=placement.shadowBuffer;
+ if(prior&&prior.canvas.width===width&&prior.canvas.height===height)return prior;
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const context=canvas.getContext('2d'),image=context.createImageData(width,height);
+ for(let i=0;i<image.data.length;i+=4){
+  image.data[i]=8;image.data[i+1]=12;image.data[i+2]=17;
+ }
+ return placement.shadowBuffer={canvas,context,image};
+}
+function drawHangarShadow(canvas,r,placement,sockets,light,motion=null){
+ const {floor,direction,envelope,pad,service}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
+ const w=Math.max(1,Math.round(r.canvas.clientWidth*scale)),h=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const g=canvas.getContext('2d');
+ g.clearRect(0,0,w,h);
  if(!light)return;
- const w=canvas.width,h=canvas.height,g=canvas.getContext('2d');
- const pos=V.add(floor,[0,envelope.clearance,0]);
+ const pos=motion?.body||V.add(floor,[0,envelope.clearance,0]),heading=motion?.heading||direction;
+ const lift=Math.max(0,pos[1]-floor[1]-envelope.clearance);
+ const softness=smoothStep(clamp(lift/8,0,1)),contact=1-smoothStep(clamp(lift/.55,0,1));
+ const cart=V.add(floor,service.offset);
  g.save();g.beginPath();g.rect(pad.left*w,pad.back*h,(pad.right-pad.left)*w,(pad.front-pad.back)*h);g.clip();
- const silhouette=new Path2D();
+ const left=Math.floor(w*pad.left),top=Math.floor(h*pad.back),width=Math.ceil(w*pad.right)-left,height=Math.ceil(h*pad.front)-top;
+ const buffer=apronShadowBuffer(placement,width*2,height*2);
+ const {image}=buffer,mask=image.data;
  function cast(mesh,origin,size,basis){
-  const pts=mesh.p;
-  for(let i=0;i<pts.length;i+=9){
-   const tri=[];
-   for(let j=i;j<i+9;j+=3){
-    const p=mountToWorld([pts[j],pts[j+1],pts[j+2]],origin,basis,size);
-    const q=r.project([p[0]-p[1]*light[0]/light[1],0,p[2]-p[1]*light[2]/light[1]]);
-    tri.push([q.x*w,q.y*h]);
-   }
-   const [a,b,c]=tri;
-   // One winding is enough for a solid silhouette in the floor plane.
-   if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0)continue;
-   silhouette.moveTo(...a);silhouette.lineTo(...b);silhouette.lineTo(...c);silhouette.closePath();
+  const {points,indices,projected}=apronCaster(mesh);
+  // The light projection is linear in local coordinates. Cache the three
+  // projected axes and defer division by camera depth until the last step.
+  function project(p){
+   const drop=(p[1]-floor[1])/light[1];
+   const d=V.sub([p[0]-drop*light[0],floor[1],p[2]-drop*light[2]],r.cam.eye);
+   const [right,up,forward]=r.cam.basis,depth=V.dot(d,forward);
+   // Keep signed depth here. The renderer's screen-space project() clamps
+   // negative depths, which would stretch off-camera shadows over the deck.
+   return [(w-2*left)*depth+w*V.dot(d,right)/r.lens[0],
+    (h-2*top)*depth-h*V.dot(d,up)/r.lens[1],depth];
+  }
+  const base=project(origin);
+  const [x,y,z]=basis.map(axis=>V.sub(project(V.add(origin,V.mul(axis,size))),base));
+  for(let i=0;i<points.length;i++){
+   const p=points[i],depth=base[2]+p[0]*x[2]+p[1]*y[2]+p[2]*z[2];
+   if(depth<=.01){projected[i*2]=NaN;continue}
+   projected[i*2]=(base[0]+p[0]*x[0]+p[1]*y[0]+p[2]*z[0])/depth;
+   projected[i*2+1]=(base[1]+p[0]*x[1]+p[1]*y[1]+p[2]*z[1])/depth;
+  }
+  for(let i=0;i<indices.length;i+=3){
+   apronShadowTriangle(mask,image.width,image.height,projected,indices[i]*2,indices[i+1]*2,indices[i+2]*2);
   }
  }
- cast(shipMesh(ship().model),pos,pilotHullScale,direction);
- if(envelope.steps)cast(envelope.steps.mesh,mountToWorld(envelope.steps.at,floor,direction,1),1,direction);
- const {service}=placement,cart=V.add(floor,service.offset);
+ function fill(blur,alpha){
+  buffer.context.putImageData(image,0,0);
+  g.filter='blur('+blur+'px)';g.globalAlpha=alpha;
+  g.drawImage(buffer.canvas,left,top,width,height);
+  g.globalAlpha=1;
+  for(let i=3;i<mask.length;i+=4)mask[i]=0;
+ }
+ const penumbra=Math.max(.8,h*.0024);
  cast(service.mesh,cart,1,V.basis());
- visitPlayerEquipment({pos,direction},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
- g.filter='blur('+Math.max(.8,h*.0024)+'px)';g.fillStyle='rgba(8,12,17,.38)';g.fill(silhouette);
+ if(envelope.steps){
+  const at=motion?.stairPos||mountToWorld(envelope.steps.at,floor,direction,1);
+  cast(envelope.steps.mesh,at,1,direction);
+ }
+ fill(penumbra,.38);
+ // Once clear of the pad only the cart and the rolling stair remain on it.
+ const opacity=1-smoothStep(clamp((lift-7)/9,0,1));
+ if(opacity>0){
+  cast(shipMesh(ship().model),pos,pilotHullScale,heading);
+  visitPlayerEquipment({pos,direction:heading},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
+  fill(penumbra+softness*4,opacity*(.38-.2*softness));
+ }
  g.filter='none';
  function shadow(point,rx,ry,strength){
   const q=r.project(point);g.save();g.translate(w*q.x,h*q.y);
@@ -356,8 +462,11 @@ function drawHangarShadow(canvas,r,placement,sockets,light){
   g.fillStyle=tone;g.fillRect(-1,-1,2,2);g.restore();
  }
  shadow(cart,.84,.27,.56);
- shadow(floor,(envelope.hi[0]-envelope.lo[0])*.56,1,.47);
- for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],floor,direction,1),.64,.15,.92);
+ if(contact>0){
+  const foot=[pos[0],floor[1],pos[2]];
+  shadow(foot,(envelope.hi[0]-envelope.lo[0])*.56,1,.47*contact);
+  for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],foot,heading,1),.64,.15,.92*contact);
+ }
  g.restore();
 }
 function apronPowerLead(service,sockets,basis){
@@ -376,6 +485,46 @@ function apronPowerLead(service,sockets,basis){
  belly[2]-=Math.min(.44,distance*.055);
  return [plug,V.add(cart,[-.04,.47,-1.00]),V.add(cart,[-.08,.17,-1.13]),out,belly,
    near,collar,end];
+}
+// Pay the cable out from the cart along its measured path. Keep the plug
+// short even on a long straight run, and keep the slack down on the deck.
+function apronCablePath(path,paid){
+ if(!path.length||paid<=0)return [];
+ if(paid>=1)return path;
+ const lengths=path.slice(1).map((end,i)=>dist(path[i],end));
+ const plug=lengths.at(-1),total=lengths.reduce((a,b)=>a+b,0);
+ let remaining=paid*(total-plug);
+ const points=[path[0]];
+ for(let i=0;i<lengths.length-1;i++){
+  const axis=V.unit(V.sub(path[i+1],path[i]));
+  if(remaining<=lengths[i]){
+   const start=V.add(path[i],V.mul(axis,remaining));
+   if(remaining>1e-6)points.push(start);
+   const end=V.mix(path[i+1],path[i+2],clamp((remaining+plug-lengths[i])/lengths[i+1],0,1));
+   // The tip can pivot over the lip of the cart. Extrapolating the last
+   // sloping segment would drive the connector through the floor.
+   let aim=V.unit(V.sub(end,start));
+   const minimum=(.052-start[1])/plug;
+   if(aim[1]<minimum){
+    const flat=V.unit([aim[0],0,aim[2]]);
+    aim=V.mul(flat,Math.sqrt(1-minimum*minimum));aim[1]=minimum;
+   }
+   points.push(V.add(start,V.mul(aim,plug)));
+   break;
+  }
+  points.push(path[i+1]);remaining-=lengths[i];
+ }
+ return points;
+}
+function drawApronLead(r,layout,sockets,paid){
+ const {service,direction,floor}=layout;
+ if(service.type!=='power'||paid<=0)return;
+ const cable=apronCablePath(apronPowerLead(service,sockets,direction),paid);
+ for(let i=1;i<cable.length;i++){
+  const delta=V.sub(cable[i],cable[i-1]),span=V.len(delta),axis=V.unit(delta),plug=i===cable.length-1;
+  const axes=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
+  r.mesh('apron cable '+plug,()=>Landmarks.apronCable(plug),V.add(floor,cable[i-1]),[1,1,span],axes);
+ }
 }
 // Capture the outside-facing lining and the wall behind the ship separately.
 // A reflection follows its world ray, including when the frame artwork is mirrored.
@@ -437,32 +586,14 @@ function drawHangarInterior(v){
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
  cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);
- const side=v.plan.mirror?-1:1;let light=[side*-8,15,-3];
- if(v.surfaceLights){
-  // Use the source with the strongest illuminance on the horizontal apron for the cast shadow.
-  let strongest=0;light=null;
-  for(const ray of v.surfaceLights.sample(floor).rays){
-   const strength=V.dot(ray.rgb,[.2126,.7152,.0722])*ray.axis[1];
-   if(strength>strongest){strongest=strength;light=ray.axis}
-  }
- }
+ const side=v.plan.mirror?-1:1,light=apronLightAt(v,floor);
  r.roomLight=side*(v.plan.surface?2:1);
  r.begin(cam,null,'#778998',prefs.quality,null,light?{pos:V.add(cam.eye,light),directional:true}:null,1,v.surfaceLights);
  const {service}=placement;
  r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
- if(envelope.steps){
-  const steps=envelope.steps;
-  r.mesh(steps.key,steps.mesh,mountToWorld(steps.at,floor,direction,1),1,direction);
- }
+ if(envelope.steps)drawBoardingSteps(r,envelope.steps,floor,direction);
  const sockets=parkedGearSockets(shipMesh(ship().model));
- if(service.type==='power'){
-  const cable=apronPowerLead(service,sockets,direction);
-  for(let i=1;i<cable.length;i++){
-   const delta=V.sub(cable[i],cable[i-1]),span=V.len(delta),axis=V.unit(delta),plug=i===cable.length-1;
-   const axes=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
-   r.mesh('apron cable '+plug,()=>Landmarks.apronCable(plug),V.add(floor,cable[i-1]),[1,1,span],axes);
-  }
- }
+ drawApronLead(r,placement,sockets,1);
  const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
  drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
@@ -471,12 +602,11 @@ function drawHangarInterior(v){
 }
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;
- if(isFragmentDock(v.port)&&externalBay(v.port,cobaltBaySlot(flight,v.port))){
-  const b=berthFrame(v.port),inward=V.mul(b.axis,-1);
-  Object.assign(flight,{pos:b.inside.slice(),yaw:Math.atan2(inward[0],inward[2]),pitch:Math.asin(inward[1]),roll:-deckRoll(b.basis),
-   direction:[V.mul(b.basis[0],-1),b.basis[1],inward],vel:[0,0,0],speed:0});
-  renderWorld(cobaltMoorCamera(v.port),true);return;
- }
+ // The apron always looks out of the port. The external mooring camera
+ // looks back at the hull and belongs to the arrival sequence.
+ const surfaceShot=flight.sequence?.surfaceAge!=null;
+ const climbing=surfaceShot&&flight.sequence.kind==='launch';
+ const stage=surfaceShot&&!climbing?surfacePadStage(v,flight.sequence):null;
  if(v.plan.surface){
   if(v.plan.frame==='surface'&&v.frame){
    const plate=Art.image(v.plan.plate);
@@ -496,19 +626,39 @@ function renderPortVista(){
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
     v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
-    v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
    }
   }
-  if(flight.sequence?.surfaceAge!=null&&v.port.name==='Baden-Baden'){
-   const t=flight.sequence.surfaceAge,launch=flight.sequence.kind==='launch',tracking=t>=2.75&&t<12.812;
-   const u=launch?smoothStep(emberProgress(t,1.031,10.937)):tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
-   v.camera.surfacePan=clamp(v.plan.pan+(launch?.22*u:tracking?-.24+.24*u:t<2.75?.18:0),0,1);
-   v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(launch?1-.08*u:tracking?.91+.09*u:1));
+  const climb=climbing?surfaceClimbCamera(v,flight.sequence):null;
+  const atmosphere=v.camera.atmosphere;
+  if(atmosphere){
+   const air=harborFlightPose(v.plan,v.elapsed);
+   const eye=harborLiftOffset(v.port,climb?.pose);
+   const route=harborAirRoutes[v.plan.horizon];
+   const lift=climb&&route?{eye,route}:null;
+   atmosphere.surfaceFlight=air;
+   if(air&&climb){
+    const offset=harborParallax(lift,air.pos[2]),local=V.sub(air.pos,offset);
+    if(local[2]<10||local[1]<-local[2]*.7-15)atmosphere.surfaceFlight=null;
+    else{
+     air.range=dist(air.pos,[eye[0],eye[1]+route.eye,eye[2]]);
+     Object.assign(air,{pos:local,elevation:offset[1]});
+    }
+   }
+   if(route&&atmosphere.water&&atmosphere.boat&&hasCopperfieldLanding(v.port)){
+    // The hull, its emitted wake and the channel markers all observe the
+    // same camera. None of this changes the quay clock or the vessel route.
+    atmosphere.water.lift=atmosphere.boat.lift=lift;
+    atmosphere.piers??=harborPierModels(route.profile);
+    atmosphere.pierViews=atmosphere.piers.map(pier=>harborPierView(pier,route,lift,v.elapsed)).filter(Boolean);
+   }
+  }
+  if(climbing)renderer.projectorContacts=null;
+  else if(surfaceShot&&v.port.name==='Baden-Baden'){
+   const t=flight.sequence.surfaceAge,tracking=t>=2.75&&t<12.812;
+   const u=tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
+   v.camera.surfacePan=clamp(v.plan.pan+(tracking?-.24+.24*u:t<2.75?.18:0),0,1);
+   v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(tracking?.91+.09*u:1));
    document.getElementById('game').style.setProperty('--landing-crop','1');
-  }else if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
-   const age=flight.sequence.surfaceAge,track=smoothStep(clamp((age-1.218)/7.407,0,1));
-   const settle=smoothStep(clamp((age-5.717)/2.907,0,1));
-   document.getElementById('game').style.setProperty('--landing-crop',String(1+.12*track+.04*settle));
   }else if(flight.sequence?.surfaceAge!=null){
    const age=flight.sequence.surfaceAge,wide=age<copperfieldLandingCut;
    const track=smoothStep(clamp((age-2.062)/3.937,0,1)),lower=smoothStep(clamp((age-6.343)/4.059,0,1));
@@ -519,10 +669,12 @@ function renderPortVista(){
   }
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
+  if(climb)drawBerthLights(renderer,v,climb);
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
+  if(climbing)return drawSurfaceClimb(v,flight.sequence,climb);
  }else renderWorld(v.camera,true);
- if(flight.sequence?.surfaceAge!=null)drawCopperfieldLanding(v,flight.sequence);else drawHangarInterior(v);
+ if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;

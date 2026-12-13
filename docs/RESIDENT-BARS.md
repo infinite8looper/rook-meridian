@@ -1,5 +1,11 @@
 # Station bar residents
 
+## Finding someone again
+
+Open **Pilot log › Address book**. People appear after a conversation, even if they declined to talk business. The entry can record a job result or a favor such as taking the bell at Silver Anchor. Regulars may be off duty on your next visit. Introductions lists public brokers at ports you landed at and personal offers you heard. Buying a directory report alone does not put the broker on this list. Check current standing before returning. A port can turn hostile after your last visit. Buying a round raises local standing once per landing.
+
+Search by displayed name, port or faction. A chart button selects the local port or shows the distant system while keeping your existing course. To check search and Back on a completed hotel trip, run `WATCH_PILOT=/path/to/sold.json node scripts/play-driver.mjs --scenario scripts/play/address-book.mjs --output /tmp/rook-book`. Repeat at `--width 390 --height 844` in a separate folder.
+
 Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Silver Reach Shipyard, Waystation Nine, Juniper Reach Station, Cedar Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
 ![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=c4c415cfb1b961e3)

@@ -262,7 +262,9 @@ function rememberDefenseTorpedoes(state){
  }
 }
 function addDefenseTorpedo(t,afterRelief=false){
- return add('torpedo','Incoming heavy torpedo',t.pos.slice(),{mission:!afterRelief,paleRepairTorpedo:afterRelief,torpedoSerial:t.serial,victimRole:t.victim,
+ const victim=t.victim==='station'?'Pale Reach':t.victim==='guard'?'Bellwether':
+  cruiserNames.find((_,i)=>t.victim==='cruiser'+i);
+ return add('torpedo',victim?'Torpedo → '+victim:'Incoming heavy torpedo',t.pos.slice(),{mission:!afterRelief,paleRepairTorpedo:afterRelief,torpedoSerial:t.serial,victimRole:t.victim,
   vel:t.vel?.slice()||[0,0,0],yaw:t.yaw||0,pitch:t.pitch||0,r:3.4,scale:1.4,health:1,maxHealth:1});
 }
 function fireDefenseTorpedo(e,victim){
@@ -273,6 +275,7 @@ function fireDefenseTorpedo(e,victim){
 function clearDefenseTorpedo(e){
  e.dead=true;const state=e.paleRepairTorpedo?p.paleRepairs:p.mission?.defense;
  if(state)state.torpedoes=state.torpedoes.filter(t=>t.serial!==e.torpedoSerial);
+ if(focusId===e.id)focusId=nearestCombatTarget()?.id??null;
  burst(e.pos,'#ffc878',14,32);
 }
 function flyDefenseTorpedo(e,dt){
@@ -424,7 +427,7 @@ function updateDefenseBattery(e,victim,dt){
  const defaultDamage=e.rockPlatform?defaultWeapon.damage:e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
-  if(choirBatteryDark(e,i)||e.rockPlatform&&e.fittingHealth?.['t'+i]===0)continue;
+  if(choirBatteryDark(e,i)||(e.rockPlatform||e.perimeterWatch)&&e.fittingHealth?.['t'+i]===0)continue;
   const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=e.stationGuns?(e.stationGuns[i]===2?15.8:26.35):industrial?weapon.damage:defaultDamage;
   const {b,anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const lead=e.ashenwaldRig?ashenwaldBatteryAim(e,i,victim,anchor,interceptPoint,dt):interceptPoint;
@@ -442,7 +445,7 @@ function updateDefenseBattery(e,victim,dt){
    const gun=defenseBatteryPose(e,i),hull=Landmarks.foundryBattery(),basis=V.basis(e.yaw,e.pitch,e.roll);
    if(orientedMeshContact(hull,e.pos,basis,e.scale,gun.muzzle,axis,e.r*2))continue;
   }
-  const shot={who:victim===flight||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color};
+  const shot={who:victim===flight||e.foundryBattery||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color};
   if(e.rockPlatform){
    const {muzzles}=defenseBatteryPose(e,i,0,0),directions=muzzles.map(origin=>V.unit(V.sub(lead,origin)));
    if(V.dot(axis,directions[0])<=Math.cos(40*Math.PI/180))continue;

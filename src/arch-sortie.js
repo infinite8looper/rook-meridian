@@ -165,9 +165,43 @@ function archLines(room){
  if(room==='chamber')return ['hall','father','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence'];
  return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names',...(p.cedarTagChoice?[p.cedarTagPhoto?'cedarPrint':'cedarDirections']:[]),'fury','debt','read','contact','lead'];
 }
+const ondaBookKey=JSON.stringify(['station',['Chugoku','Kyoto Base']]);
+function easternChannel(){
+ const home=yardPort(),hole=archPortal();
+ if(!chartedBrassSpire()||!home||!hole)return null;
+ return [home.pos.slice(),hole.pos.slice()];
+}
+function channelReading(fixes){
+ const [a,b]=fixes,v=V.sub(b,a),heading=(360+Math.round(Math.atan2(v[0],v[2])*180/Math.PI))%360;
+ return String(heading).padStart(3,'0')+'° · '+(dist(a,b)/1000).toFixed(1)+' km';
+}
+function easternChart(fixes){
+ if(!Array.isArray(fixes)||fixes.length!==2||!fixes.every(waypointPositionValid))return '';
+ const reading=channelReading(fixes);
+ // Painted sheet, in the native 1672 x 941 frame. Keep the pencil
+ // below the hand and terminate at the ring, never on Onda’s finger.
+ return '<figure class="onda-sheet"><svg viewBox="425 495 892 290" role="img" aria-label="Onda’s route from Brass Spire to the Silent Arch passage">'+
+  '<image href="'+Art.url('art/arch-supper-chart.webp')+'" width="1672" height="941"/>'+
+  '<g fill="none" stroke="#81301a" stroke-width="2.4"><path class="onda-pencil" pathLength="1" d="M703 668 Q711 649 732 659 Q744 677 722 674 L708 671 M736 668 C843 657 923 694 1032 679 Q1045 685 1065 678"/>'+
+  '<path d="M748 681l-1 8m68-7v7m68 3v7m68-1v7m68-9v7"/></g>'+
+  '<g transform="matrix(1 0 -.16 .81 92 127)"><text x="470" y="697">Brass Spire</text><text x="792" y="738">'+reading+'</text><text x="1100" y="699">Silent Arch</text></g></svg>'+
+  '<figcaption>Eastern channel <b>'+reading+'</b></figcaption></figure>';
+}
+function showOndaSheet(fixes){
+ mode='station';page='station';lastPortTab='arch';ui.className='hearth-meeting onda-table';
+ setStoryBackdrop('arch-supper-chart');
+ const copied=p.mission.ondaCopied;
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Brass Spire Station</span><h1>The folded chart</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  easternChart(fixes)+'<section class="hearth-dialogue"><span class="eyebrow">Elias Rook · Flight notes</span><p>'+
+  (copied?'I folded my copy the way he did. The crease goes right through the two watch lights.':'From the tower to the eastern passage. The pencil’s worn right through at the turn. I can put this on the helm before we leave.')+
+  '</p><div class="actions">'+(copied?'':button('Copy bearing to helm','arch:copy','act primary'))+button('Return to the port','arch:next',copied?'act primary':'act')+'</div></section>';
+ ensurePadFocus();save();
+}
 function showArchRoom(){
  const room=archRoom();if(!room)return;
  const keys=archLines(room),i=p.mission?.archLine??p.archBookmark??0,key=keys[i],d=archRooms[room];
+ if(room==='home'&&i<p.mission.archRecalled?.length)
+  return showApproachRecording('arch',d,archTalk[key],i,p.mission.archRecalled.length);
  const act=(label,action,primary=false)=>button(label,'arch:'+action,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?(room==='chamber'?'Escape to the landing deck':'Return to the port'):'Continue','next',true);
  if(key==='glass')buttons=act('Inspect the museum seal','next',true);
@@ -175,7 +209,18 @@ function showArchRoom(){
  if(key==='hand')buttons=act('Get through the pressure door','next',true);
  if(key==='read')buttons=act('Give the Folio to Kade','next',true);
  if(key==='offer')buttons=act('Fly with Onda','sign',true)+act('Finish business here','later');
+ if(key==='pocket'&&p.mission&&easternChannel()){
+  if(p.mission.ondaSheet){showOndaSheet(easternChannel());return}
+  buttons=act('Read the chart','trace',true)+act('Return to the port','next');
+ }
  if(key==='choose')buttons=act('Tell them about the door','handle',true)+act('Tell them what he asked','hearing');
+ if(room==='home'&&key==='names'){
+  const wire=silverRescueWire();
+  if(wire&&p.mission.readSilverWire){
+   showPortDialogue('arch',d,['Yae Morita',wire],act('Fold the reply into the chart','next',true),null,'Lift desk · Written reply from Yae Morita');return;
+  }
+  if(wire)buttons=act('Read the lift desk reply','wire',true)+act('File it with the chart','next');
+ }
  if(room==='chamber'&&p.mission.cedarVisit){
   if(key==='cedarMark')buttons=act('Photograph the service tag','photograph',true)+act('Remember the valve’s location','remember');
   if(key==='cedarDesk')buttons=act('Open the museum door','galleryDoor',true);
@@ -193,6 +238,23 @@ function showArchRoom(){
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;
  const m=p.mission,keys=archLines(room),i=m?.archLine??p.archBookmark??0,key=keys[i];
+ if(room==='home'&&key==='names'){
+  if(action==='wire'&&!m.readSilverWire&&silverRescueWire()){
+   AudioDeck.stopVoice();m.readSilverWire=true;showArchRoom();return;
+  }
+  if(action==='next')delete m.readSilverWire;
+ }
+ if(room==='map'&&key==='pocket'&&m&&['trace','copy'].includes(action)){
+  const fixes=easternChannel();if(!fixes)return;
+  if(action==='trace'){AudioDeck.stopVoice();m.ondaSheet=true}
+  else{
+   if(!m.ondaSheet||m.ondaCopied)return;
+   recordObservation('station',[p.system,p.port],p.port,'Onda’s chart',{brassSpire:true});
+   p.notebook[ondaBookKey].ondaChart=fixes;
+   m.ondaCopied=true;log('Brass Spire · Copied Onda’s bearing to the helm. Eastern channel · '+channelReading(fixes));
+  }
+  showOndaSheet(fixes);return;
+ }
  if(key==='offer'){
   if(action==='later'){if(p.brassSpireSurvey){if(!p.archDeferred)log('Brass Spire · Asked Onda to hold the chart while I finish my work.');p.archDeferred=true;p.archBookmark=0}else p.archBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign'&&!m)startMission('story',8,{signed:true});return;
@@ -210,7 +272,7 @@ function archRoomAction(action){
  if(key==='take'){p.archFolio=true;p.folioCustody='Rook';log('The Meridian Folio · received from Lieutenant Onda.')}
  if(key==='read'){p.folioCustody='Kade';log('The Meridian Folio · Kade accepted custody for the scientists.')}
  if(i+1<keys.length){if(m)m.archLine=i+1;else p.archBookmark=i+1;showArchRoom();return}
- delete m.archLine;if(room==='map')delete p.archDeferred;AudioDeck.stopVoice();
+ delete m.archLine;if(room==='map'){delete p.archDeferred;delete m.ondaSheet}AudioDeck.stopVoice();
  if(room==='chamber'){p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
  if(room==='home'){p.rank=Math.max(17,p.rank||1);openKesselInvitation();log('Brass Spire · '+archTalk[p.ondaAccount][1])}
  progressStage();if(room==='chamber')launch();else stationPage('concourse');save();
@@ -218,9 +280,11 @@ function archRoomAction(action){
 
 function folioLog(){
  if(!p.archFolio)return '';
+ const entry=p.notebook?.[ondaBookKey];
  const held=p.folioCustody==='Kade'?'Kade holds the Folio for the scientists.':'The Folio is in Rook’s custody.';
  return '<section class="section"><h2>The Meridian Folio</h2><p>Recovered from the governor’s gallery at Cedar Spire. '+held+'</p>'+
-  (p.ondaAccount?'<p>Rook’s account for the night shift · '+esc(archTalk[p.ondaAccount]?.[1]||'')+'</p>':'')+'</section>';
+  (p.ondaAccount?'<p>Rook’s account for the night shift · '+esc(archTalk[p.ondaAccount]?.[1]||'')+'</p>':'')+
+  (silverRollRows(entry).length?button(entry.silverWire?'Read Yae’s lift desk reply':'Check the Silver Spire roll','silverroll','smallBtn'):'')+'</section>';
 }
 const archBoreZ=95,archBoreRadius=78,archStoneScale=190,archStoneMid=-380;
 const archShape={x:1.21,z:.87,leanX:.23,leanZ:-.12};
@@ -335,10 +399,14 @@ const boreFixes=[
  ['Lower approach light',[-700,-735,-335]],['Service bore entrance',[0,-685,archBoreZ]],['Upper shaft light',[0,-105,archBoreZ]]
 ];
 function archRouteFix(i){const [name,offset]=boreFixes[i],port=archPort();const fix=expeditionMark(name,port.cedarRetreat?cedarLocalPoint(port,offset):V.add(port.pos,offset));fix.archRoute=true;return fix}
+function clearArchRouteFix(){
+ if(getE(flight.auto)?.archRoute)flight.auto=null;
+ world=world.filter(e=>!e.archRoute);
+}
 function steerArchApproach(){
  if(mode!=='flight'||expeditionLeg()!=='archAttack'||expeditionState().phase!=='siege')return;
  const s=expeditionState();if(s.boreLeg==null){s.boreLeg=0;const e=archRouteFix(0);maneuver('goto',e);focusId=objectiveId=e.id}
- else{delete s.boreLeg;manualFlight();selectExpedition()}
+ else{delete s.boreLeg;manualFlight();clearArchRouteFix();selectExpedition()}
  save();updateHUD();
 }
 function restoreArchRoute(){
@@ -392,7 +460,8 @@ function updateArchFlight(dt){
   if(!s.silverFlight?.battle&&phase==='ridge'&&yardNear(archObjective(),950))archPhase('siege','face','feeds',...(p.mission.archLost?.includes('relief0')?[]:['flank']));
   if(phase==='siege'){
    if(s.boreLeg!=null&&yardNear(archRouteFix(s.boreLeg),28)){
-    if(s.boreLeg===2){delete s.boreLeg;flight.auto=null;flight.throttle=0}
+    clearArchRouteFix();
+    if(s.boreLeg===2){delete s.boreLeg;flight.throttle=0}
     else{s.boreLeg++;maneuver('goto',archRouteFix(s.boreLeg))}
     selectExpedition();save();
    }
@@ -402,7 +471,7 @@ function updateArchFlight(dt){
    else if(local[1]>-65&&Math.hypot(local[0],local[2])<450&&!p.mission.archBore)queueExpedition('outside');
    if(s.silverFlight?.battle&&archPort().cedarRetreat&&remaining<4)queueFlightOrders(s.silverFlight,'retreatFirstFeed');
    if(remaining===1)queueExpedition('last');
-   if(!remaining){delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
+   if(!remaining){clearArchRouteFix();delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
   }
  }else if(leg==='archEscape'){
   if(phase==='start'){queueExpedition('slipAway');if(near(archSites().breakout,700))archPhase('contact','chase')}
@@ -451,7 +520,9 @@ function archCasualty(e){
  if(!['onda','kade','hasumi'].includes(role)){
   if(s.silverFlight?.battle&&!e.expeditionFoe)s.silverFlight.battle.losses++;
   if(role==='relief0'){m.expeditionCalls=(m.expeditionCalls||[]).filter(k=>archTalk[k]?.[0]!=='Aki Noda');queueExpedition('missing')}
-  (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true;
+  (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];
+  if(s.silverFlight?.battle&&!e.expeditionFoe)copySilverRoll(s);
+  selectExpedition();save();return true;
  }
  const anchor=s.checkpoint||archStart();world=world.filter(q=>!q.expeditionRole);bolts=[];s.ships={};s.age=0;delete s.transit;transit=null;
  flight.pos=V.add(anchor,[-55,65,-80]);flight.vel=[0,0,0];flight.cruise=false;flight.auto=null;flight.charge=0;

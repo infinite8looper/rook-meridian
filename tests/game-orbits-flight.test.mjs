@@ -144,6 +144,18 @@ test('a merchant cruises around the far hemisphere and requests a slot only at t
  }`);
  assert.ok(run("merchant.docked&&tookCruise&&clearance>25&&slotRange<22&&dist(merchant.pos,b.inside)<.001"));
 });
+test('the standby dial uses the rolled ship axes and separates a rear return from a centred contact',()=>{
+ const run=game(true);
+ run(`const axes=V.basis(.7,-.33,.89),bearing=delta=>standbyBearing(delta,axes);
+  const ahead=bearing(axes[2]),behind=bearing(V.mul(axes[2],-1)),above=bearing(axes[1]);
+  const side=bearing(V.add(axes[2],axes[0])),lower=bearing(V.sub(axes[2],axes[1]));`);
+ assert.ok(run('!ahead.aft&&Math.hypot(ahead.dx,ahead.dy)<.001'));
+ assert.ok(run('behind.aft&&behind.dx===19&&behind.yaw===180'));
+ assert.ok(run('above.dy<0&&above.yaw===0&&Math.abs(above.pitch-90)<.001'));
+ assert.ok(run('side.dx>0&&Math.abs(side.yaw-45)<.001&&lower.dy>0&&Math.abs(lower.pitch+45)<.001'));
+ assert.ok(run('Object.values(bearing([0,0,0])).every(v=>v===false||Number.isFinite(v))'));
+});
+
 test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{
  const run=game(true,{sphereProjector:false});
  run(`mountViewer=()=>{};updateFlightConsole=()=>{};const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -183,6 +195,11 @@ test('the port emitter wakes once on launch, reaches the pilot first and the aft
  const aft=cockpitOptics(1200,750,{aft:true}).emitterAngle(0,0);`);
  assert.equal(run('powerAt'),7);assert.equal(run('projectorIgnition().front'),0);
  assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
+ // At 0.8 s the wave must still be crossing the glass, not already
+ // behind the pilot. Check actual sight lines through the seat optics.
+ run(`simTime=powerAt+.8;const pane=frontView(),wave=projectorIgnition().front`);
+ assert.ok(run('pane.emitterAngle(0,0)<wave&&wave<pane.emitterAngle(.6,.5)'));
+ run('simTime=powerAt');
  run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
  assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
  assert.ok(run('early.minor===0&&early.labels===0&&early.wires===0'));
@@ -783,4 +800,35 @@ test('campaign berths clear the equipped Bale, open their pressure shutters and 
   assert.ok(Math.abs(result.closedAgain-result.closed)<1e-7);assert.ok(Math.abs(result.half-.5)<1e-7);
   assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
  }
+});
+
+test('an active formation seat still yields a collision warning when its pilot drifts across the bow',()=>{
+ const run=game();
+ run(`flight.pos=[0,0,0];flight.vel=[0,0,100];
+ const wingmate={pos:[35,0,35],vel:[-100,0,0],r:6,slotLeader:'pilot',slotTime:simTime};
+ const risk=()=>trafficConflict(wingmate,flight,[0,0,1],100,600);`);
+ assert.ok(run('risk()'));
+ run("wingmate.vel=[0,0,100];wingmate.pos=[0,0,45]");
+ assert.equal(run('risk()'),null);
+ run("wingmate.slotTime-=1;wingmate.vel=[0,0,0]");
+ assert.ok(run('risk()'));
+});
+
+test('the canopy covers every corner during a bank and an instrument lean',()=>{
+ const run=game();
+ run(`flight.view='cockpit';flight.consolePage='Nav';
+ for(const [i,hull] of U.ships.entries()){
+  p.ship=i;const fit=cockpitFit(hull);
+  Art.images.set(fit.path,{complete:true,naturalWidth:1672});
+  for(const [w,h] of [[390,844],[360,740],[740,360],[1024,768],[1440,900],[2560,1080]]){
+   for(const bank of [-1,0,1])for(const lean of [0,.5,1]){
+    flight.controlBank=bank;flight.consoleLean=lean;flight.consoleFrame=0;
+    const f=pilotPlateFrame(w,h),c=Math.cos(f.roll),s=Math.sin(f.roll);
+    for(const x of [-w/2,w/2])for(const y of [-h/2,h/2]){
+     const u=x*c+y*s-f.left,v=y*c-x*s-f.top;
+     if(u<.99||v<.99||u>f.width-.99||v>f.height-.99)throw Error(hull.name+' sky gap at '+w+' by '+h);
+    }
+   }
+  }
+ }`);
 });

@@ -12253,6 +12253,24 @@
     }
   },
   {
+    "key": "Rook\nTell me again where you want me to put that cradle.",
+    "line": "Tell me again where you want me to put that cradle.",
+    "speaker": "Rook",
+    "text": "Tell me again where you want me to put that cradle.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Rook\nI have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.",
     "line": "I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.",
     "speaker": "Rook",
@@ -27000,6 +27018,22 @@
     }
   },
   {
+    "key": "Wick perimeter channel\nTwo, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "line": "Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "speaker": "Wick perimeter channel",
+    "text": "Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    }
+  },
+  {
     "key": "Kade\nNothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?",
     "line": "Nothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?",
     "speaker": "Kade",
@@ -37861,6 +37895,24 @@
     }
   },
   {
+    "key": "Elias Rook\nWho else got a copy?",
+    "line": "Who else got a copy?",
+    "speaker": "Elias Rook",
+    "text": "Who else got a copy?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Elias Rook\nA border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
     "line": "A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
     "speaker": "Elias Rook",
@@ -42803,6 +42855,40 @@
     "scene": "board-border"
   },
   {
+    "key": "Voss\nRook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "line": "Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "speaker": "Voss",
+    "text": "Rook, that first number on the pay sheet was mine. I handed the brass back fourteen years ago. Somebody’s still collecting.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Voss\nThe clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "line": "The clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "speaker": "Voss",
+    "text": "The clerk found my brass in the cash drawer. There were eleven others on the same ring. She’s kept the whole lot.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
     "key": "Lane control\nThe departure record is yours. I have marked the last place the flight broke radio silence.",
     "line": "The departure record is yours. I have marked the last place the flight broke radio silence.",
     "speaker": "Lane control",
@@ -46686,5 +46772,1994 @@
       "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
     },
     "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ora Pell\nI was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "line": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "speaker": "Ora Pell",
+    "text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nTavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "line": "Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "speaker": "Ora Pell",
+    "text": "Tavi’s teaching the pit crews to swim. His first tank’s in Northwake. We sell water here. Any chance you’re going that way?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nI ask every pilot that comes in. Is there an age limit?",
+    "line": "I ask every pilot that comes in. Is there an age limit?",
+    "speaker": "Ora Pell",
+    "text": "I ask every pilot that comes in. Is there an age limit?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Ora Pell\nDid anybody my age get in?",
+    "line": "Did anybody my age get in?",
+    "speaker": "Ora Pell",
+    "text": "Did anybody my age get in?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nThe old ore tank passed inspection. All I need now is something to put in it.",
+    "line": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "speaker": "Tavi Sess",
+    "text": "The old ore tank passed inspection. All I need now is something to put in it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nMy oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "line": "My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "speaker": "Tavi Sess",
+    "text": "My oldest pupil was eighty. Made me swear I’d lock the gallery before she’d so much as take her socks off.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI’ve got the key to the shutters.",
+    "line": "I’ve got the key to the shutters.",
+    "speaker": "Tavi Sess",
+    "text": "I’ve got the key to the shutters.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI’ve put your name down to help with the line.",
+    "line": "I’ve put your name down to help with the line.",
+    "speaker": "Tavi Sess",
+    "text": "I’ve put your name down to help with the line.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nI called off the collection. I’ll save your friends two seats.",
+    "line": "I called off the collection. I’ll save your friends two seats.",
+    "speaker": "Tavi Sess",
+    "text": "I called off the collection. I’ll save your friends two seats.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nJust as you asked. I’ll keep the names off the board.",
+    "line": "Just as you asked. I’ll keep the names off the board.",
+    "speaker": "Tavi Sess",
+    "text": "Just as you asked. I’ll keep the names off the board.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nTwo places on the late shift. They’ll cover half the rent.",
+    "line": "Two places on the late shift. They’ll cover half the rent.",
+    "speaker": "Tavi Sess",
+    "text": "Two places on the late shift. They’ll cover half the rent.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Tavi Sess\nWe’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "line": "We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "speaker": "Tavi Sess",
+    "text": "We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Tavi Sess",
+      "slot": 435997298,
+      "direction": "An adult man of about forty with a soft, bright tenor. New Zealand English. A swimming teacher talking to one visitor in the corridor outside the pool. Unhurried, kind and a little amused at the end of the story."
+    },
+    "scene": "first-water"
+  },
+  {
+    "key": "Edda Sorn\nWatch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "line": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "speaker": "Edda Sorn",
+    "text": "Watch where you put that cup. Drop it in here and it takes two shifts to make the water safe again.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nI had a hook put in under the counter. You can hang your cup on it.",
+    "line": "I had a hook put in under the counter. You can hang your cup on it.",
+    "speaker": "Edda Sorn",
+    "text": "I had a hook put in under the counter. You can hang your cup on it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nMy brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "line": "My brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "speaker": "Edda Sorn",
+    "text": "My brother Uli slept in the bunk above me. On night shift we had to keep quiet. We made up a whole language with a spoon and a bit of pipe.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nHe works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "line": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "speaker": "Edda Sorn",
+    "text": "He works in Aster now, at Cedar Anchor. Try one on him. I wonder if he remembers.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Edda Sorn\nDid he say anything?",
+    "line": "Did he say anything?",
+    "speaker": "Edda Sorn",
+    "text": "Did he say anything?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Edda Sorn",
+      "slot": 3687253468,
+      "direction": "A woman in her early forties. Slightly husky mezzo, gentle West Country English. Telling a childhood story over a cup of tea, with a bit of mischief and an easy smile. Speak to one person across the counter."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nTalk into my good ear. There was a time when all six of those lathes ran at once.",
+    "line": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "speaker": "Uli Sorn",
+    "text": "Talk into my good ear. There was a time when all six of those lathes ran at once.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nSit here. Someone finally bolted the stool down.",
+    "line": "Sit here. Someone finally bolted the stool down.",
+    "speaker": "Uli Sorn",
+    "text": "Sit here. Someone finally bolted the stool down.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nMy sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "line": "My sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "speaker": "Uli Sorn",
+    "text": "My sister used to sleep on the other side of that pipe. This whole counter came out of Sable Anchor. She’s still there, minding the tank.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nI used to wait an hour before I answered. See how long she’d stay up.",
+    "line": "I used to wait an hour before I answered. See how long she’d stay up.",
+    "speaker": "Uli Sorn",
+    "text": "I used to wait an hour before I answered. See how long she’d stay up.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nShe always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "line": "She always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "speaker": "Uli Sorn",
+    "text": "She always got the bottom bunk. I had to climb over her even when I’d just come off shift.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nI am now.",
+    "line": "I am now.",
+    "speaker": "Uli Sorn",
+    "text": "I am now.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Uli Sorn\nSave me the top bunk.",
+    "line": "Save me the top bunk.",
+    "speaker": "Uli Sorn",
+    "text": "Save me the top bunk.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "through-the-floor"
+  },
+  {
+    "key": "Fen Osei\nHold this end, would you? I’m trying to work out where we lost half a metre.",
+    "line": "Hold this end, would you? I’m trying to work out where we lost half a metre.",
+    "speaker": "Fen Osei",
+    "text": "Hold this end, would you? I’m trying to work out where we lost half a metre.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nSomeone put the line through the hot wash.",
+    "line": "Someone put the line through the hot wash.",
+    "speaker": "Fen Osei",
+    "text": "Someone put the line through the hot wash.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nThere’s yellow paint on the bottom rung. Every third boot through the freight office at Slate Anchor has a patch missing from the toe.",
+    "line": "There’s yellow paint on the bottom rung. Every third boot through the freight office at Slate Anchor has a patch missing from the toe.",
+    "speaker": "Fen Osei",
+    "text": "There’s yellow paint on the bottom rung. Every third boot through the freight office at Slate Anchor has a patch missing from the toe.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nThe watch captain works the far side. I can walk you round.",
+    "line": "The watch captain works the far side. I can walk you round.",
+    "speaker": "Fen Osei",
+    "text": "The watch captain works the far side. I can walk you round.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nYour tag’s still on the line. Take your time. I’ve got the other end.",
+    "line": "Your tag’s still on the line. Take your time. I’ve got the other end.",
+    "speaker": "Fen Osei",
+    "text": "Your tag’s still on the line. Take your time. I’ve got the other end.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nYou can have your tag back. Sorry about the teeth marks. Both hands were full.",
+    "line": "You can have your tag back. Sorry about the teeth marks. Both hands were full.",
+    "speaker": "Fen Osei",
+    "text": "You can have your tag back. Sorry about the teeth marks. Both hands were full.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nI saw the red light. Had to sit down on the reel a minute. You all right?",
+    "line": "I saw the red light. Had to sit down on the reel a minute. You all right?",
+    "speaker": "Fen Osei",
+    "text": "I saw the red light. Had to sit down on the reel a minute. You all right?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nI put my own tag on the line when yours came off. I leave at six.",
+    "line": "I put my own tag on the line when yours came off. I leave at six.",
+    "speaker": "Fen Osei",
+    "text": "I put my own tag on the line when yours came off. I leave at six.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nVika had the guide line looped round her wrist. I cut her loose myself. She couldn’t have signed anything. Put my name down if it helps.",
+    "line": "Vika had the guide line looped round her wrist. I cut her loose myself. She couldn’t have signed anything. Put my name down if it helps.",
+    "speaker": "Fen Osei",
+    "text": "Vika had the guide line looped round her wrist. I cut her loose myself. She couldn’t have signed anything. Put my name down if it helps.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nDon’t smudge it.",
+    "line": "Don’t smudge it.",
+    "speaker": "Fen Osei",
+    "text": "Don’t smudge it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nLeave me a copy. My daughter likes to see my name on things.",
+    "line": "Leave me a copy. My daughter likes to see my name on things.",
+    "speaker": "Fen Osei",
+    "text": "Leave me a copy. My daughter likes to see my name on things.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nThey’re paying me a full shift to go along and read my own name.",
+    "line": "They’re paying me a full shift to go along and read my own name.",
+    "speaker": "Fen Osei",
+    "text": "They’re paying me a full shift to go along and read my own name.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Fen Osei\nThey kept the old one for the museum.",
+    "line": "They kept the old one for the museum.",
+    "speaker": "Fen Osei",
+    "text": "They kept the old one for the museum.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Fen Osei",
+      "slot": 67456953,
+      "direction": "A man in his thirties with a clear, warm midrange voice. Natural Ghanaian English. A meticulous inspector asking a visitor for a hand. Relaxed, measured, with a gentle lilt and dry humor."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nCould you order for me? Six hours calling out berths and I’ve got about ten words left.",
+    "line": "Could you order for me? Six hours calling out berths and I’ve got about ten words left.",
+    "speaker": "Padra Noell",
+    "text": "Could you order for me? Six hours calling out berths and I’ve got about ten words left.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nMuch better. They’ve given me a whistle.",
+    "line": "Much better. They’ve given me a whistle.",
+    "speaker": "Padra Noell",
+    "text": "Much better. They’ve given me a whistle.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nWe sound two short blasts when a ship comes in hot. Hear that and you put down your drink and clear a bunk in the cool room.",
+    "line": "We sound two short blasts when a ship comes in hot. Hear that and you put down your drink and clear a bunk in the cool room.",
+    "speaker": "Padra Noell",
+    "text": "We sound two short blasts when a ship comes in hot. Hear that and you put down your drink and clear a bunk in the cool room.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nI’m keeping a berth clear for you. If they ask, you’re five minutes out.",
+    "line": "I’m keeping a berth clear for you. If they ask, you’re five minutes out.",
+    "speaker": "Padra Noell",
+    "text": "I’m keeping a berth clear for you. If they ask, you’re five minutes out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nI got to call your name on the good list today. Once for the hall and once for the crew down in the pipes.",
+    "line": "I got to call your name on the good list today. Once for the hall and once for the crew down in the pipes.",
+    "speaker": "Padra Noell",
+    "text": "I got to call your name on the good list today. Once for the hall and once for the crew down in the pipes.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nYour call came through in pieces. I kept the channel open till I heard you breathe.",
+    "line": "Your call came through in pieces. I kept the channel open till I heard you breathe.",
+    "speaker": "Padra Noell",
+    "text": "Your call came through in pieces. I kept the channel open till I heard you breathe.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nI had to call for a volunteer. You know how quiet a room this size can get?",
+    "line": "I had to call for a volunteer. You know how quiet a room this size can get?",
+    "speaker": "Padra Noell",
+    "text": "I had to call for a volunteer. You know how quiet a room this size can get?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nThree cases went into the museum when the lights were out. See that mark on the third? They say that’s my relief’s signature. Vika’s been off the roster ever since.",
+    "line": "Three cases went into the museum when the lights were out. See that mark on the third? They say that’s my relief’s signature. Vika’s been off the roster ever since.",
+    "speaker": "Padra Noell",
+    "text": "Three cases went into the museum when the lights were out. See that mark on the third? They say that’s my relief’s signature. Vika’s been off the roster ever since.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nFen was on the lines that night. Ask at the bar next shift if you miss each other.",
+    "line": "Fen was on the lines that night. Ask at the bar next shift if you miss each other.",
+    "speaker": "Padra Noell",
+    "text": "Fen was on the lines that night. Ask at the bar next shift if you miss each other.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nA line inspection stamp. The two nicks fit exactly. They took Vika’s name off the report.",
+    "line": "A line inspection stamp. The two nicks fit exactly. They took Vika’s name off the report.",
+    "speaker": "Padra Noell",
+    "text": "A line inspection stamp. The two nicks fit exactly. They took Vika’s name off the report.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "Padra Noell\nThey want Fen in at nine to give evidence. Vika’s on light duty till then.",
+    "line": "They want Fen in at nine to give evidence. Vika’s on light duty till then.",
+    "speaker": "Padra Noell",
+    "text": "They want Fen in at nine to give evidence. Vika’s on light duty till then.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Padra Noell",
+      "slot": 2325987174,
+      "direction": "A woman in her late forties speaking English with a mild Welsh accent. A low, slightly hoarse alto at the end of a long shift calling ships into the harbor. She speaks quietly to one person with a tired smile."
+    },
+    "scene": "third-case"
+  },
+  {
+    "key": "San Orel\nThat’s my coat drying over the rail. The dosimeter’s in the pocket. Mind the pin.",
+    "line": "That’s my coat drying over the rail. The dosimeter’s in the pocket. Mind the pin.",
+    "speaker": "San Orel",
+    "text": "That’s my coat drying over the rail. The dosimeter’s in the pocket. Mind the pin.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nLovely warm coat. I keep finding other people’s badges in the lining.",
+    "line": "Lovely warm coat. I keep finding other people’s badges in the lining.",
+    "speaker": "San Orel",
+    "text": "Lovely warm coat. I keep finding other people’s badges in the lining.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nThe approach to the Aster hole runs through the Courier Veil. Look for the red stretch on your local chart. Get your shield up before you leave.",
+    "line": "The approach to the Aster hole runs through the Courier Veil. Look for the red stretch on your local chart. Get your shield up before you leave.",
+    "speaker": "San Orel",
+    "text": "The approach to the Aster hole runs through the Courier Veil. Look for the red stretch on your local chart. Get your shield up before you leave.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nMy relief can clear a name at the lane office. She’ll need your registry.",
+    "line": "My relief can clear a name at the lane office. She’ll need your registry.",
+    "speaker": "San Orel",
+    "text": "My relief can clear a name at the lane office. She’ll need your registry.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nYou’re on the list now. Put your money away.",
+    "line": "You’re on the list now. Put your money away.",
+    "speaker": "San Orel",
+    "text": "You’re on the list now. Put your money away.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nMy relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.",
+    "line": "My relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.",
+    "speaker": "San Orel",
+    "text": "My relief wore this on the Aster run. Her strip came back black. They won’t let her fly again.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nJen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.",
+    "line": "Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.",
+    "speaker": "San Orel",
+    "text": "Jen at Cedar Anchor thinks the clip caught on the outside rail. Take a clean strip through the Veil for her? She needs ten seconds in the red.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nShe took the early run. I slept till noon.",
+    "line": "She took the early run. I slept till noon.",
+    "speaker": "San Orel",
+    "text": "She took the early run. I slept till noon.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nInside the shield. Keep it away from the door seal, would you?",
+    "line": "Inside the shield. Keep it away from the door seal, would you?",
+    "speaker": "San Orel",
+    "text": "Inside the shield. Keep it away from the door seal, would you?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "San Orel\nOn the outer rail. Watch the latch on that clip.",
+    "line": "On the outer rail. Watch the latch on that clip.",
+    "speaker": "San Orel",
+    "text": "On the outer rail. Watch the latch on that clip.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "San Orel",
+      "slot": 1994106442,
+      "direction": "A man in his early fifties, a seasoned pilot. Low grainy baritone with a soft Dublin accent. He talks to one person, pausing briefly as he turns a work badge over in his hand. Understated, wry and protective of his crew."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nThe dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "line": "The dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "speaker": "Jen Mota",
+    "text": "The dust in that jar sticks to a magnet. Half my gauges point at the jar.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nMoved it to the back shelf. Now they all point aft.",
+    "line": "Moved it to the back shelf. Now they all point aft.",
+    "speaker": "Jen Mota",
+    "text": "Moved it to the back shelf. Now they all point aft.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nThere’s a warm stretch before Sable Anchor in Lens Reach. The people who live there have a cool room waiting when you dock.",
+    "line": "There’s a warm stretch before Sable Anchor in Lens Reach. The people who live there have a cool room waiting when you dock.",
+    "speaker": "Jen Mota",
+    "text": "There’s a warm stretch before Sable Anchor in Lens Reach. The people who live there have a cool room waiting when you dock.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nI checked your registry. Somebody already put you through.",
+    "line": "I checked your registry. Somebody already put you through.",
+    "speaker": "Jen Mota",
+    "text": "I checked your registry. Somebody already put you through.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nI can put the ship’s two gauges up beside it. Where was the clip?",
+    "line": "I can put the ship’s two gauges up beside it. Where was the clip?",
+    "speaker": "Jen Mota",
+    "text": "I can put the ship’s two gauges up beside it. Where was the clip?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nTry the clip mark in your pilot log.",
+    "line": "Try the clip mark in your pilot log.",
+    "speaker": "Jen Mota",
+    "text": "Try the clip mark in your pilot log.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nThere. Same scratches from the rail. I sent the comparison to the watch. She’s cleared for the early run.",
+    "line": "There. Same scratches from the rail. I sent the comparison to the watch. She’s cleared for the early run.",
+    "speaker": "Jen Mota",
+    "text": "There. Same scratches from the rail. I sent the comparison to the watch. She’s cleared for the early run.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nYours is lighter. That’s the shield doing its job. Hers spent the crossing outside. I sent the comparison to the watch. She’s cleared for the early run.",
+    "line": "Yours is lighter. That’s the shield doing its job. Hers spent the crossing outside. I sent the comparison to the watch. She’s cleared for the early run.",
+    "speaker": "Jen Mota",
+    "text": "Yours is lighter. That’s the shield doing its job. Hers spent the crossing outside. I sent the comparison to the watch. She’s cleared for the early run.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Jen Mota\nI had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one. I sent the comparison to the watch. She’s cleared for the early run.",
+    "line": "I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one. I sent the comparison to the watch. She’s cleared for the early run.",
+    "speaker": "Jen Mota",
+    "text": "I had to go by the pinholes. Her strip has two holes from the rail. The inside clips leave one. I sent the comparison to the watch. She’s cleared for the early run.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Jen Mota",
+      "slot": 2743668028,
+      "direction": "An adult woman around thirty. Clear bright mezzo, conversational Canadian English with a quick, precise rhythm. An engineer sharing a discovery with a colleague at her workbench. Relaxed and quietly amused."
+    },
+    "scene": "borrowed-coat"
+  },
+  {
+    "key": "Paz Orren\nKeep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "line": "Keep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "speaker": "Paz Orren",
+    "text": "Keep a thumb on the little brass button when you get in the lift. Otherwise you go wherever the last guest was going.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nI could do that run blind. Three bumps past the kitchens, a long drop, then you can smell the sea through the doors.",
+    "line": "I could do that run blind. Three bumps past the kitchens, a long drop, then you can smell the sea through the doors.",
+    "speaker": "Paz Orren",
+    "text": "I could do that run blind. Three bumps past the kitchens, a long drop, then you can smell the sea through the doors.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nYou know who decides which pilots get the hotel runs? The woman who counts the sheets. I can catch her before she goes upstairs.",
+    "line": "You know who decides which pilots get the hotel runs? The woman who counts the sheets. I can catch her before she goes upstairs.",
+    "speaker": "Paz Orren",
+    "text": "You know who decides which pilots get the hotel runs? The woman who counts the sheets. I can catch her before she goes upstairs.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nShe asked if you could be trusted with a guest’s luggage. I said yes. Please make me right.",
+    "line": "She asked if you could be trusted with a guest’s luggage. I said yes. Please make me right.",
+    "speaker": "Paz Orren",
+    "text": "She asked if you could be trusted with a guest’s luggage. I said yes. Please make me right.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nI read your copy every morning while the cart charges. They gave me a chair, too. Watch.",
+    "line": "I read your copy every morning while the cart charges. They gave me a chair, too. Watch.",
+    "speaker": "Paz Orren",
+    "text": "I read your copy every morning while the cart charges. They gave me a chair, too. Watch.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nDima showed me her dad’s menu. I’d have had two breakfasts at those prices. They gave me a chair, too. Watch.",
+    "line": "Dima showed me her dad’s menu. I’d have had two breakfasts at those prices. They gave me a chair, too. Watch.",
+    "speaker": "Paz Orren",
+    "text": "Dima showed me her dad’s menu. I’d have had two breakfasts at those prices. They gave me a chair, too. Watch.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nSomebody at the bar could take this for ten minutes. I’d owe them one.",
+    "line": "Somebody at the bar could take this for ten minutes. I’d owe them one.",
+    "speaker": "Paz Orren",
+    "text": "Somebody at the bar could take this for ten minutes. I’d owe them one.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nSo that’s what they taste like hot.",
+    "line": "So that’s what they taste like hot.",
+    "speaker": "Paz Orren",
+    "text": "So that’s what they taste like hot.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Paz Orren\nI put my name down for the next shift on the bell. It’s the cook’s turn to get ten minutes.",
+    "line": "I put my name down for the next shift on the bell. It’s the cook’s turn to get ten minutes.",
+    "speaker": "Paz Orren",
+    "text": "I put my name down for the next shift on the bell. It’s the cook’s turn to get ten minutes.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Paz Orren",
+      "slot": 580308321,
+      "direction": "A man in his late fifties, a warm round bass with a mild Yorkshire accent. A night porter sharing a tip with a guest in a quiet hotel. Relaxed, a little tired, a smile at the end."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nRoll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "line": "Roll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "speaker": "Tess Vey",
+    "text": "Roll your sleeves up a little. I can get that stain out before you finish your drink.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nI kept the cuff button. Here. You ought to have a spare.",
+    "line": "I kept the cuff button. Here. You ought to have a spare.",
+    "speaker": "Tess Vey",
+    "text": "I kept the cuff button. Here. You ought to have a spare.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nYou can tell who unloaded the ore boats. Even after a wash there’s a little line of red inside the cuffs.",
+    "line": "You can tell who unloaded the ore boats. Even after a wash there’s a little line of red inside the cuffs.",
+    "speaker": "Tess Vey",
+    "text": "You can tell who unloaded the ore boats. Even after a wash there’s a little line of red inside the cuffs.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nWe send a pillow out on the first shuttle. The pilot sleeps in the cabin until the last guest is aboard. Don’t tell his passengers.",
+    "line": "We send a pillow out on the first shuttle. The pilot sleeps in the cabin until the last guest is aboard. Don’t tell his passengers.",
+    "speaker": "Tess Vey",
+    "text": "We send a pillow out on the first shuttle. The pilot sleeps in the cabin until the last guest is aboard. Don’t tell his passengers.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nMy brother buys cloth by the kilometre. The Exchange lets him put two names on the collection docket. Want the spare line?",
+    "line": "My brother buys cloth by the kilometre. The Exchange lets him put two names on the collection docket. Want the spare line?",
+    "speaker": "Tess Vey",
+    "text": "My brother buys cloth by the kilometre. The Exchange lets him put two names on the collection docket. Want the spare line?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nHe’s put you down in ink. We used to have to do the whole thing over every time it rained.",
+    "line": "He’s put you down in ink. We used to have to do the whole thing over every time it rained.",
+    "speaker": "Tess Vey",
+    "text": "He’s put you down in ink. We used to have to do the whole thing over every time it rained.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nI used to do his run. I can still get a loaded hamper into that lift on the first try.",
+    "line": "I used to do his run. I can still get a loaded hamper into that lift on the first try.",
+    "speaker": "Tess Vey",
+    "text": "I used to do his run. I can still get a loaded hamper into that lift on the first try.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Tess Vey\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Tess Vey",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Tess Vey",
+      "slot": 3210335131,
+      "direction": "Woman in her forties. Light Scottish English, smoky alto, warm and brisk. A linen steward fussing over a familiar visitor. She enjoys making people comfortable."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nCould you move your bag? I need to put this child down. His mum’s looking for their room key.",
+    "line": "Could you move your bag? I need to put this child down. His mum’s looking for their room key.",
+    "speaker": "Min Rell",
+    "text": "Could you move your bag? I need to put this child down. His mum’s looking for their room key.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nThey found the key. I had to put him down before we could get at his pocket.",
+    "line": "They found the key. I had to put him down before we could get at his pocket.",
+    "speaker": "Min Rell",
+    "text": "They found the key. I had to put him down before we could get at his pocket.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nWe sell the left windows first. You get the whole sweep of the bay on the way down. Coming back it’s the right side.",
+    "line": "We sell the left windows first. You get the whole sweep of the bay on the way down. Coming back it’s the right side.",
+    "speaker": "Min Rell",
+    "text": "We sell the left windows first. You get the whole sweep of the bay on the way down. Coming back it’s the right side.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nI kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.",
+    "line": "I kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.",
+    "speaker": "Min Rell",
+    "text": "I kept Threshold’s bags moving through a three-day lift strike. Their dispatcher still picks up when I call.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nWe share a bunk room with the Longhaul crews. I can get the night steward to sign for you before my shift ends.",
+    "line": "We share a bunk room with the Longhaul crews. I can get the night steward to sign for you before my shift ends.",
+    "speaker": "Min Rell",
+    "text": "We share a bunk room with the Longhaul crews. I can get the night steward to sign for you before my shift ends.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nI could hear my old trolley squeaking down the line. She says you’re in.",
+    "line": "I could hear my old trolley squeaking down the line. She says you’re in.",
+    "speaker": "Min Rell",
+    "text": "I could hear my old trolley squeaking down the line. She says you’re in.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nThere’s your stamp. He did it with his eyes shut. Put the little cover back on the ink for him, would you?",
+    "line": "There’s your stamp. He did it with his eyes shut. Put the little cover back on the ink for him, would you?",
+    "speaker": "Min Rell",
+    "text": "There’s your stamp. He did it with his eyes shut. Put the little cover back on the ink for him, would you?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nI’m waiting for the morning shuttle. I could get half the hotel to the pad before boarding.",
+    "line": "I’m waiting for the morning shuttle. I could get half the hotel to the pad before boarding.",
+    "speaker": "Min Rell",
+    "text": "I’m waiting for the morning shuttle. I could get half the hotel to the pad before boarding.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Min Rell\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Min Rell",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Min Rell",
+      "slot": 2932318273,
+      "direction": "Young adult man with a clear light tenor and a gentle New Zealand accent. A shuttle purser speaking quietly across a crowded table, practical, slightly breathless and affectionate."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Jo Cin\nI keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "line": "I keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "speaker": "Jo Cin",
+    "text": "I keep a copy of the port directory in each boot. Learned that one after a purser sent my bag on ahead.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Jo Cin\nMy bag caught up with me. Everything in it had been ironed, including my cap.",
+    "line": "My bag caught up with me. Everything in it had been ironed, including my cap.",
+    "speaker": "Jo Cin",
+    "text": "My bag caught up with me. Everything in it had been ironed, including my cap.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Jo Cin\nHad to count a case of fruit twice. Someone had peeled one and put the skin back together.",
+    "line": "Had to count a case of fruit twice. Someone had peeled one and put the skin back together.",
+    "speaker": "Jo Cin",
+    "text": "Had to count a case of fruit twice. Someone had peeled one and put the skin back together.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Jo Cin\nHand me the bell. I shipped the last lot of luggage tags here. I’d like to see where they all went.",
+    "line": "Hand me the bell. I shipped the last lot of luggage tags here. I’d like to see where they all went.",
+    "speaker": "Jo Cin",
+    "text": "Hand me the bell. I shipped the last lot of luggage tags here. I’d like to see where they all went.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Jo Cin\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Jo Cin",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Jo Cin",
+      "slot": 2222089069,
+      "direction": "A woman around thirty with a low clear mezzo voice. English with a gentle Singapore accent. An observant freight clerk who likes to make a joke at her own expense."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Vera Pike\nTry the oranges. My hold still smells of them. I’m taking air cylinders home and I bet they’ll smell of oranges too.",
+    "line": "Try the oranges. My hold still smells of them. I’m taking air cylinders home and I bet they’ll smell of oranges too.",
+    "speaker": "Vera Pike",
+    "text": "Try the oranges. My hold still smells of them. I’m taking air cylinders home and I bet they’ll smell of oranges too.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Vera Pike\nThere’s a bowl of them on the counter. Help yourself.",
+    "line": "There’s a bowl of them on the counter. Help yourself.",
+    "speaker": "Vera Pike",
+    "text": "There’s a bowl of them on the counter. Help yourself.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Vera Pike\nThe dockers here will buy a clean pallet off you before they ask what’s on it. The salt eats through everything.",
+    "line": "The dockers here will buy a clean pallet off you before they ask what’s on it. The salt eats through everything.",
+    "speaker": "Vera Pike",
+    "text": "The dockers here will buy a clean pallet off you before they ask what’s on it. The salt eats through everything.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Vera Pike\nAll right. You stay here. If I hear you calling for room service I’ll know it’s a fix.",
+    "line": "All right. You stay here. If I hear you calling for room service I’ll know it’s a fix.",
+    "speaker": "Vera Pike",
+    "text": "All right. You stay here. If I hear you calling for room service I’ll know it’s a fix.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Vera Pike\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Vera Pike",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Vera Pike",
+      "slot": 13195989,
+      "direction": "A woman in her fifties, Southern American English, an easy lilting alto with a little rasp. A pilot offering a friend a piece of fruit. Amused and unhurried."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nI got the window seat. From here you can count the lamps on the incoming boats.",
+    "line": "I got the window seat. From here you can count the lamps on the incoming boats.",
+    "speaker": "Nel Saal",
+    "text": "I got the window seat. From here you can count the lamps on the incoming boats.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nTwo lamps close together, one below. That’ll be my relief coming in.",
+    "line": "Two lamps close together, one below. That’ll be my relief coming in.",
+    "speaker": "Nel Saal",
+    "text": "Two lamps close together, one below. That’ll be my relief coming in.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nA pilot I brought in last winter still sends me a card. Always asks for his suit back. I had to cut him out of it.",
+    "line": "A pilot I brought in last winter still sends me a card. Always asks for his suit back. I had to cut him out of it.",
+    "speaker": "Nel Saal",
+    "text": "A pilot I brought in last winter still sends me a card. Always asks for his suit back. I had to cut him out of it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nThe Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.",
+    "line": "The Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.",
+    "speaker": "Nel Saal",
+    "text": "The Guild asks who you’d trust to bring you home. If you can cover the bond, I’ll give them your name.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nYou’re in the book. If you ever come out to fetch me, knock twice on the hatch. I’ll know it’s you.",
+    "line": "You’re in the book. If you ever come out to fetch me, knock twice on the hatch. I’ll know it’s you.",
+    "speaker": "Nel Saal",
+    "text": "You’re in the book. If you ever come out to fetch me, knock twice on the hatch. I’ll know it’s you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nGive it here. How far can somebody get between the time they call a lift and the time it arrives?",
+    "line": "Give it here. How far can somebody get between the time they call a lift and the time it arrives?",
+    "speaker": "Nel Saal",
+    "text": "Give it here. How far can somebody get between the time they call a lift and the time it arrives?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Nel Saal\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Nel Saal",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI asked for a room with a bath. They’ve given me a room with a view of the baths.",
+    "line": "I asked for a room with a bath. They’ve given me a room with a view of the baths.",
+    "speaker": "Dev Naro",
+    "text": "I asked for a room with a bath. They’ve given me a room with a view of the baths.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nChanged rooms. Same view, one floor lower.",
+    "line": "Changed rooms. Same view, one floor lower.",
+    "speaker": "Dev Naro",
+    "text": "Changed rooms. Same view, one floor lower.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nAsked for a wake-up call at six. Got one at four. The clerk had looked up the time on my home port.",
+    "line": "Asked for a wake-up call at six. Got one at four. The clerk had looked up the time on my home port.",
+    "speaker": "Dev Naro",
+    "text": "Asked for a wake-up call at six. Got one at four. The clerk had looked up the time on my home port.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI take the warrant ledger back at dawn. There’s room for one more pilot under my seal.",
+    "line": "I take the warrant ledger back at dawn. There’s room for one more pilot under my seal.",
+    "speaker": "Dev Naro",
+    "text": "I take the warrant ledger back at dawn. There’s room for one more pilot under my seal.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI’ll leave the carbon with Paz. He’s the only man in the building with a dry drawer.",
+    "line": "I’ll leave the carbon with Paz. He’s the only man in the building with a dry drawer.",
+    "speaker": "Dev Naro",
+    "text": "I’ll leave the carbon with Paz. He’s the only man in the building with a dry drawer.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nI’ll trade him ten minutes if he’ll put a word in about my room.",
+    "line": "I’ll trade him ten minutes if he’ll put a word in about my room.",
+    "speaker": "Dev Naro",
+    "text": "I’ll trade him ten minutes if he’ll put a word in about my room.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
+  },
+  {
+    "key": "Dev Naro\nPaz offered to take my next shift. I might hold him to it.",
+    "line": "Paz offered to take my next shift. I might hold him to it.",
+    "speaker": "Dev Naro",
+    "text": "Paz offered to take my next shift. I might hold him to it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dev Naro",
+      "slot": 1105790107,
+      "direction": "Male, middle aged, dry and precise, soft British Indian English with a warm tenor. A tired traveller telling a funny story in a hotel bar. Matter of fact, let the listener find the humor."
+    },
+    "scene": "silver-anchor"
   }
 ]

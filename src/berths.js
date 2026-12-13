@@ -47,7 +47,7 @@ function berthFrame(port,craft=flight){
   const pad=wickDeckPose(port);origin=pad.pos;basis=pad.basis;mouthRadius=36;depth=36;mesh=null;bound=0;
  }else if(planet){
   const chart=port.orbitalChart;
-  if(chart)origin=chart.origin;
+  if(chart)origin=chart.berthOrigin||chart.origin;
   const axis=chart?chart.axis:port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
   basis=lookAt([0,0,0],axis).basis;mouthRadius=chart?chart.mouthRadius:port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
   if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
@@ -96,6 +96,21 @@ function berthFrame(port,craft=flight){
 }
 // A planet broadcasts the range and bearing to its orbital landing ring.
 function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
+// Keep the survey, discovery and traffic coordinates fixed. Only the pilot's
+// sight follows a docking assignment, including a bay allocated by traffic.
+function pilotSightFix(e){
+ if(e.kind!=='station')return contactFix(e);
+ const s=flight.sequence;
+ if(s?.kind==='dock'&&s.port.id===e.id&&s.berthRoute){
+  // Lead the sight smoothly down the lock before the mouth passes the eye.
+  const {mouth,inside}=s.berthRoute.frame;
+  const t=smoothStep(clamp(1-dist(flight.pos,inside)/Math.max(1,3*dist(mouth,inside)),0,1));
+  return V.add(mouth,V.mul(V.sub(inside,mouth),t));
+ }
+ if(!s&&flight.auto===e.id&&flight.autoMode==='dock'&&hasFixedBerth(e))return berthFrame(e).mouth;
+ if(!s&&e.prisonWard&&p.mission?.expeditionState?.prisonArrival&&nearBerthEntry(e,flight.pos))return berthFrame(e).mouth;
+ return contactFix(e);
+}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
@@ -125,6 +140,26 @@ function navigationPoint(e){
  return e.pos;
 }
 function nearBerthEntry(port,pos){return (guildMoor(port)||port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
+// Capture the centreline outside the berth, then sight a point down
+// the line. This is a steering cue only. Clearance is still measured at
+// the real berth and obstacle checks must follow the curved approach.
+function berthInterceptCourse(port,craft,exit){
+ const {axis,basis,mouth}=berthFrame(port,craft),rel=V.sub(craft.pos,exit);
+ const along=V.dot(rel,axis),cross=V.len(V.sub(rel,V.mul(axis,along)));
+ // A ring approached from behind needs more room for the reversal.
+ // Keep the outer aim until the craft has passed abeam of the ring.
+ const join=smoothStep(clamp(port.kind==='planet'?(cross-180)/480:(cross-550)/1350,0,1));
+ const offset=clamp(along-290,0,2750)*(1-join)+2750*join;
+ return {point:V.add(exit,V.mul(axis,offset)),up:basis[1],mouth};
+}
+function levelWithBerth(craft,up,dt){
+ const [right,top]=craft.direction;
+ const x=V.dot(up,right),y=V.dot(up,top);
+ if(Math.hypot(x,y)<.25)return;
+ const error=normAngle((craft.controlBank||0)-Math.atan2(x,y));
+ craft.roll=normAngle(craft.roll+clamp(error,-.7,.7)*dt);
+ craft.direction=V.basis(craft.yaw,craft.pitch,craft.roll);
+}
 function deckRoll(basis){
  const nose=basis[2],upright=V.basis(Math.atan2(nose[0],nose[2]),Math.asin(clamp(nose[1],-1,1)));
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
@@ -200,12 +235,46 @@ function renderBerth(port,r,t){
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
  const cut=ferryCloakPlane(port);if(cut?.fraction===1)return;
- if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?'recovery-ferry-door':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
+ const collar=b.mesh===Landmarks.landingRing;
+ if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
+ else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(port.prisonWard&&V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0){
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   const light=mountToWorld([18.75*Math.cos(a),18.75*Math.sin(a),1.38],b.mouth,b.basis,b.scale);
+   const pulse=reserved?.8*Math.max(0,Math.cos(t*5-i*Math.PI/2))**4:0;
+   if(!cut||V.dot(V.sub(light,cut.origin),cut.axis)>=0)r.glow(light,activeColor,(1.28+pulse)*b.scale);
+  }
+ }
+ if(isFerryBerth(port)&&b.key==='carrier-hangar'){
+  if(dist(r.cam.eye,b.mouth)<480)
+   r.mesh('night-ferry-stern',Landmarks.sternFittings,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
+  if(V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0)for(const s of [-1,1]){
+   const lamp=mountToWorld([12*s,9,.86],b.mouth,b.basis,b.scale);
+   if(!cut||V.dot(V.sub(lamp,cut.origin),cut.axis)>=0)r.glow(lamp,'#fff9e5',3.3*b.scale);
+  }
+ }
+ if(collar){
+  // Sweep toward the active exit along the bore, with the lamps on the
+  // plating rather than suspended in the pilot's path.
+  const side=V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0?1:-1;
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,x=Math.cos(a),y=Math.sin(a);
+   const beacon=mountToWorld([41.65*x,41.65*y,side*7.36],b.mouth,b.basis,1);
+   r.glow(beacon,'#ffab52',2.1+3.6*Math.max(0,Math.cos(t*4.5-i*Math.PI/2))**8);
+   if(i%2!==0||!reserved)continue;
+   for(let j=-2;j<=2;j++){
+    const pulse=Math.max(0,Math.cos((t*1.12+(outbound?-j:j)/5)*Math.PI*2))**4;
+    r.glow(mountToWorld([29.8*x,29.8*y,2.85*j],b.mouth,b.basis,1),activeColor,1.1+3.7*pulse);
+   }
+  }
+  return;
+ }
  for(const sign of [-1,1]){
   for(let i=0;i<5;i++){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
@@ -216,7 +285,8 @@ function renderBerth(port,r,t){
    if(port.recoveryFerry)local=[sign*16.05,14,-3.1-i*7.1];
    else if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(usesInsetShutter(port))local=V.mul(port.bellStation?[sign*.31,-.168,-.06-i*.126]:[sign*.32,-.12,-.07-i*.12],b.scale);
-   const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
+   // Higher lamp indices are deeper inside the tunnel.
+   const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?i:-i)/5;
    if(cut&&V.dot(V.sub(light,cut.origin),cut.axis)<0)continue;
    r.glow(light,activeColor,(usesInsetShutter(port)?.46:1)*((reserved?1.35:1)+1.4*Math.max(0,Math.cos(phase*Math.PI*2))**6));
   }
@@ -305,7 +375,9 @@ function berthBodyContact(port,against,includeHoists=true){
 }
 function berthSurface(port,from,axis,limit=Infinity){
  // Reject remote ports before constructing their local coordinate system.
- const outer=raySphere(from,axis,port.pos,berthOuterRadius(port));
+ const radius=berthOuterRadius(port);
+ if(volleyBounds&&!volleyBounds.has(port))rememberVolleyHull(port,radius);
+ const outer=raySphere(from,axis,port.pos,radius);
  if(outer===null||outer>limit)return null;
  const b=berthFrame(port);let solid=null;
  const bound=raySphere(from,axis,port.pos,port.asterFreeport||isFragmentDock(port)||ironmereMoorPort(port)?berthOuterRadius(port):b.body);

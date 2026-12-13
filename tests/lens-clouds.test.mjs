@@ -2,6 +2,39 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('Veil fragments catch a flash from the luminous bank and keep their two steady light directions',()=>{
+ const {run}=game();
+ run(`const cloud='Courier Veil',at=6.15-shelfProfiles.get(cloud).offset;
+  const weather=asterCloudWeather(at,1,cloud),quiet=asterCloudWeather(at+.25,1,cloud);
+  const lit=fragmentLighting(weather,true),dim=fragmentLighting(quiet,true),canvas=fragmentLighting(weather,false);`);
+ assert.ok(run('lit.rays.length===3&&dim.rays.length===2&&canvas.rays.length===3'));
+ assert.ok(run('lit.rays.every(({axis},i)=>Math.abs(V.len(axis)-1)<1e-6&&dist(axis,canvas.rays[i].axis)<1e-6)'));
+ assert.ok(run('lit.rays.slice(0,2).every(({axis},i)=>dist(axis,dim.rays[i].axis)<1e-6)'));
+ assert.ok(run('lit.rays[2].axis===weather.axis&&lit.rays[2].rgb[1]>0'));
+ assert.equal(run('fragmentLighting(asterCloudWeather(at,.4,cloud),true).weight'),.4);
+ assert.equal(run('fragmentLighting(asterCloudWeather(at,0,cloud),true)'),null);
+ assert.equal(run('fragmentLighting({key:"different bank",strength:1},true)'),null);
+});
+
+test('the eye sees the Veil beyond the clear berth without putting local ships in fog or dosing the pilot',()=>{
+ const {run}=game();
+ run(`arrive('Galileo');
+ const berth=lensShelter(lensClouds[1].berth),eye=berth.pos;
+ const clear=environmentAt(eye),view=lensViewFog(eye,clear);
+ const ray=[1,0,0],samples=[];
+ for(let d=0;d<=2700;d+=5){
+  const here=V.add(eye,[d,0,0]),fog=lensViewFog(here,environmentAt(here));
+  samples.push(Math.exp(-fog.density*(fog.skyFogPath||1200)));
+ }`);
+ assert.ok(run("!clear.density&&!clear.shelfWeather&&clear.radiation===.0012"));
+ assert.ok(run("view.shelfWeather.key==='Courier Veil'&&view.sensorRange===clear.sensorRange"));
+ assert.equal(run('orbitalCloudPath(view,ray,320)'),0);
+ assert.equal(run('orbitalCloudPath(view,ray,850)'),350);
+ assert.ok(run('samples.slice(0,101).every(x=>Math.abs(x-1/3)<1e-6)'));
+ assert.ok(run('samples.every((x,i)=>!i||Math.abs(samples[i-1]-x)<.002)'));
+ assert.ok(run('lensViewFog(lensPoint(lensClouds[2].center),clear)===clear'));
+});
+
 test('each Lens cloud has its charted fog depth, separate weather, barren fragments and berth or fold cuts',()=>{
  const {run}=game();
  run(`arrive('Galileo');const snapshots=[],shelters=[];

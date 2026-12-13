@@ -2,11 +2,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('the mounted Folio rings through the hull and the two catches have distinct impacts',()=>{
+ const {run,notes,effects,advance}=audio(true);
+ run("AudioDeck.cue('folio-hull',.31,{answer:false})");advance(.85);
+ run("AudioDeck.cue('folio-hull',.31,{answer:true})");
+ assert.deepEqual(notes.map(n=>[n[0],n[3]]),[['marimba',62],['marimba',69]]);
+ run("AudioDeck.cue('folio-latch',.31,{travel:.74,lock:1.08})");
+ assert.deepEqual(effects.map(row=>[row[0],Math.round((row[2]-effects[0][2])*1000)]),[['chain',0],['rack',740],['rack',1080]]);
+});
+test('the Folio answers the reader on its last pitch and the tape only repeats the two strikes',()=>{
+ for(const pairOnly of [false,true]){
+  const cue="AudioDeck.cue('folio-reader',0,{interval:.85,delay:.56,pairOnly:"+pairOnly+"})";
+  const {run,notes}=audio(true);run(cue);
+  assert.deepEqual(notes.map(row=>[row[0],row[3],Math.round(row[2]*1000)]),
+   [['marimba',62,565],['marimba',69,1415],['glass',69,2265],['glock',81,2265]].slice(0,pairOnly?2:4));
+  assert.ok(notes[0][6]<0&&notes[1][6]>0);
+  const fallback=audio(),before=fallback.tones.length;fallback.run(cue);
+  assert.deepEqual(fallback.tones.slice(before).map(t=>t.begin),notes.flatMap(row=>[row[2],row[2]]));
+ }
+});
+test('the training reel pays out rapidly, winds back under load and locks on a single catch',()=>{
+ const reel=(kind,bank=true)=>{
+  const {run,effects,tones}=audio(bank);
+  run("AudioDeck.cue('float-reel',.08,{kind:'"+kind+"'})");
+  return {effects,tones};
+ };
+ const out=reel('free').effects,wind=reel('wind').effects;
+ assert.equal(out.length,6);assert.equal(wind.length,3);
+ assert.ok(out.every(([file],i)=>file==='chain'&&(!i||out[i][3]>out[i-1][3])));
+ assert.ok(wind[1][2]-wind[0][2]>out[1][2]-out[0][2]&&wind[0][3]>wind[2][3]);
+ for(const kind of ['hold','brake'])assert.deepEqual(reel(kind).effects.map(e=>e[0]),['rack']);
+ for(const kind of ['hold','brake','wind','free'])assert.ok(reel(kind,false).tones.length>0);
+});
 function audio(sampled=false){
- const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[];let clock;
+ const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[],tones=[];let clock;
  const param=()=>({value:0,ramps:[],cancelScheduledValues:noop,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime(value,at){this.ramps.push([value,at])}});
- const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
- class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
+ const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect(out){this.out=out},disconnect(){delete this.out},start:noop,stop:noop});
+ class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator(){
+  const o=node();o.start=t=>{o.begin=t;tones.push(o)};o.stop=t=>o.end=t;return o;
+ }createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
  class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.paused=false;this.plays=(this.plays||0)+1;this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
  const speechSynthesis={speaking:false,pending:false,cancel:noop,getVoices:()=>[{name:'Daniel',lang:'en-GB'},{name:'Samantha',lang:'en-US'}],speak(u){spoken.push(u);u.onstart?.()}};
  class Bank{
@@ -19,7 +53,7 @@ function audio(sampled=false){
  }
  const c=vm.createContext({console,Audio,AudioContext:Context,...(sampled?{SampleAudio:Bank,fetch:noop}:{}),SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
  for(const name of ['voice-bank','audio'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
- const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,clouds,advance:t=>clock.currentTime=t};
+ const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,clouds,tones,advance:t=>clock.currentTime=t};
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
@@ -253,4 +287,48 @@ test('Golden Harbor field uses its sampled quartet and releases it for battle, l
  assert.deepEqual(hear({mode:'flight',newgateMusic:true,combatCleared:true}),quartet);
  assert.notDeepEqual(hear({mode:'cinematic'}),quartet);
  assert.notDeepEqual(hear({mode:'dock',room:'concourse'}),quartet);
+});
+
+test('moving the recorder head silences queued taps and preserves each key hold',()=>{
+ const {run,tones}=audio();
+ const play=(kind,beats)=>{
+  tones.length=0;
+  run("AudioDeck.cue('key-check',0,"+JSON.stringify({kind,beats})+")");
+  return tones.map(o=>[Math.round(o.begin*1000),Math.round((o.end-o.begin)*1000)]);
+ };
+ // Include the 5 ms scheduling lead, 100 ms of leader and the 10 ms
+ // silent tail before each oscillator is physically disconnected.
+ assert.deepEqual(play('play0',[[0,1],[2,1],[7,1]]),[[105,110],[305,110],[805,110]]);
+ const head=tones[0].out.out;
+ assert.ok(head.out&&tones.every(o=>o.out.out===head));
+ assert.deepEqual(play('play1',[[0,4],[6,1]]),[[105,410],[705,110]]);
+ assert.equal(head.out,undefined);
+ assert.ok(tones[0].out.out.out);
+});
+
+test('the pump line has distinct mechanical and water cues with a finite tail and no music dependency',()=>{
+ const {run,tones,advance}=audio();
+ run('AudioDeck.setMusic(false)');
+ const before=tones.length;
+ for(const [i,cue] of ['crank','shaft','bleed','water'].entries()){
+  advance(i*3);run("AudioDeck.cue('pump-"+cue+"',0)");
+ }
+ const sounds=tones.slice(before);
+ assert.equal(sounds.length,8);
+ assert.ok(sounds.every(o=>o.begin<o.end&&o.end<13.1));
+});
+
+test('an answer from a second person uses their own take and stops when Rook leaves the table',()=>{
+ const {run,recorded,spoken}=audio();
+ run(`VoiceBank.clips[VoiceBank.key('Your turn','Min Rell')]='purser.mp3';
+ VoiceBank.clips[VoiceBank.key('Hot','Min Rell')]='wrong.mp3';
+ VoiceBank.clips[VoiceBank.key('Hot','Paz Orren')]='porter.mp3';
+ const conversation=()=>AudioDeck.playConversation('Min Rell',['Your turn',{line:'Hot',speaker:'Paz Orren'}]);
+ conversation()`);
+ recorded[0].onended();
+ assert.deepEqual(recorded.map(clip=>clip.path),['purser.mp3','porter.mp3']);
+ run('AudioDeck.stopConversation();conversation();AudioDeck.stopConversation()');
+ recorded[2].onended();
+ assert.equal(recorded.length,3);assert.ok(recorded[1].paused);
+ assert.equal(spoken.length,0);
 });

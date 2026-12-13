@@ -24,10 +24,21 @@ function npcHullIdentity(e){
  const key=slot?slot+'/'+e[slot]:e.mission?'mission/'+(p.mission?.index??'')+'/'+e.name:e.hullBirth;
  return key??e.id;
 }
+// The two pilots transfer to local traffic when they surrender. This
+// identity is cosmetic and must never grant cloak or combat behaviour.
+function vollWingSlot(e){
+ if(e.expeditionRole==='defector0'||e.greyhavenSurrender===0)return 0;
+ if(e.expeditionRole==='defector1'||e.greyhavenSurrender===1)return 1;
+ return null;
+}
 function npcHullFinish(e){
  let finish=npcHullFinishes.get(e);
  if(finish)return finish;
- finish=hullFinish(hash([p.system,e.model,npcHullIdentity(e)].join('/')));
+ // The same cruisers cross the gate with Rook. Their replacement plates
+ // and paint chips must survive both system changes and chapter changes.
+ const origin=vollWingSlot(e)!=null?'Cambridge':p.system;
+ const serial=(e.rescueCapital||e.returnCruiser)&&e.model===35&&e.name?.startsWith('CNS ')?e.name:null;
+ finish=hullFinish(hash(serial||[origin,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);
  return finish;
 }

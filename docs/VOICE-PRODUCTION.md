@@ -1,5 +1,27 @@
 # Voice production
 
+## Silver Anchor night shift
+
+[Listen to the 50 takes](voice-review.html?scene=silver-anchor). Start with Paz and Min. Listen for “night steward” and the stress on Paz’s name, then compare his reply at his own table and at another guest’s. Human listening review is open. Speech recognition checked the script and helped identify a line to record again.
+
+The seven synthetic voice references and seeds are in [silver-anchor](voice-auditions/silver-anchor). Qwen3 TTS VoiceDesign produced the references locally. The 1.7B Base model generated the dialogue from those references. The catalog holds the script, and the take manifest records the production settings. Run `node scripts/voice-catalog.cjs` after changing dialogue. To record one role, use `python3 scripts/record-qwen.py --scene silver-anchor --speaker "Min Rell" --references docs/voice-auditions/silver-anchor --limit 20 --output /tmp/rook-min`. Check the results before installation.
+
+Run `AMBER_PILOT=/path/to/Cortez-to-Curacao-berth.json node scripts/play-driver.mjs --scenario scripts/play/anchor-night-voices.mjs --output /tmp/rook-night` with either return from Hearth. It checks real playback times, the change of speaker, Stop, Replay, unchanged save data and leaving the table.
+
+## Sable and Cedar shifts
+
+[The borrowed coat](voice-review.html?scene=borrowed-coat) has 19 recorded lines for San Orel and Jen Mota. [The third case](voice-review.html?scene=third-case) has 24 for Padra Noell and Fen Osei. The four [voice references](voice-auditions/anchor-shifts) are synthetic. Use the room and badge dialogue in the catalog exporter and pass the matching scene and speaker to the offline recorder. The takes include a pronunciation override for Vika in Padra’s summons. Check that Fen and Vika are distinguishable and that Jen’s technical explanation sounds natural. Transcript checks cannot establish acting quality.
+
+Run `AMBER_PILOT=/path/to/survey.json node scripts/play-driver.mjs --scenario scripts/play/anchor-voices.mjs --output /tmp/rook-jen` with the private compiled driver. Repeat with each strip choice, San’s badge.json, Fen’s witness.json and the post-recovery berth before speaking to Padra. The muted check waits for each real playhead, interrupts and replays the conversation and compares money, standing, the shift, pilot log and history before the next action. Keep all saves local.
+
+## First water
+
+[Listen to the twelve takes](voice-review.html?scene=first-water) for Ora Pell and Tavi Sess. Ora runs freight at Slate Anchor. She is telling a stranger something she would usually keep to herself. Tavi should sound like an instructor making time for a visitor after class. Listen for the change from embarrassment to curiosity when Ora asks about the age limit, the pronunciation of Northwake and the space between Tavi’s story about his oldest pupil and the rental offer. The initial transcript pass recovered the words with homophones including “or” for “ore” and “to” for “two”. Acting and pronunciation need listening review.
+
+The synthetic reference recordings and prompts live in [first-water](voice-auditions/first-water). The source of the captions is `swimLines` in [first-water.js](../src/first-water.js). To record new lines, run the catalog exporter, then use the Qwen recorder with `--scene first-water --references docs/voice-auditions/first-water --output voice-production/first-water --limit 20` once for each speaker.
+
+Use a checkpoint from the [freight route](CAMPAIGN-REBUILD.md#replaying-the-trades) with `AMBER_PILOT=/path/to/friendly.json node scripts/play-driver.mjs --scenario scripts/play/first-water-voices.mjs --output /tmp/ora`. Repeat from the school route’s `indigo.json` in a different directory for Tavi. The muted driver checks the actual playhead of each clip in the conversation, interrupts the first, verifies Replay, exits and checks that trading and school state did not change.
+
 ## Quiet Hollow bar cast
 
 The `quiet-hollow-bar` catalog is built from the actual resident roster, each person's rumor assignments and their available replies. The eight named reference performances are in `docs/voice-auditions/supporting-cast`. For a new line, regenerate the catalog, record against that person's reference, check the spoken words against the caption, and install the reviewed batch. The browser reads the shipped MP3s. The media check opens the compiled game, talks to people at their actual tables and verifies the correct files play in order. [Room check and samples](QUIET-HOLLOW-BAR.md)
@@ -279,3 +301,13 @@ Run the following in the offline Qwen recording environment with the Base model 
 python scripts/render-sphere-film-sound.py --record --takes voice-production/sphere-gate-film
 node --test tests/sphere-film-sound.test.mjs tests/audio.test.mjs
 ```
+
+### The pump register
+
+Two Qwen3 takes use the synthetic Voss reference in `docs/voice-auditions/supporting-cast`. Search the cast review for “first number on the pay sheet” (9.20 s) and “brass in the cash drawer” (8.16 s). The first plays when the courier tracker connects to the earlier night shift. The second belongs only to the court decision with Voss’s evidence. Both use seed offset zero. To audition a replacement for either, run the recorder with `--speaker Voss --scene board-prisoner --references docs/voice-auditions/supporting-cast`, a fresh output directory and `--line` followed by the exact caption in `arrestTalk`. Compare it with the existing clip before installing.
+
+## Through the floor
+
+[Review Edda and Uli Sorn](voice-review.html?scene=through-the-floor) against the [two synthetic reference performances](voice-auditions/through-the-floor). Try the two adult siblings back to back. Edda should sound like she knows the answer already. Uli should have to think for a moment before the answer comes back. Listen for Aster, Cedar Anchor, Uli, the pause after the childhood memory and the delivery of the two short answers. Automated transcription initially confused the adjoining station and system names. Edda now mentions Aster first and the station later in the sentence. A muted check covers the sequence and interruptions. Acting still needs human review.
+
+Run scripts/voice-catalog.cjs and use scripts/record-qwen.py once per speaker with `--scene through-the-floor --references docs/voice-auditions/through-the-floor --limit 12`. Use scripts/play/tank-shift.mjs on a first visit to each room. The ten rotating guests currently have written dialogue.

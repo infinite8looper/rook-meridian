@@ -19,16 +19,28 @@ const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay
 const outerDockCalls={ridgeCross:evacuationTalk.ridgeCross,run:evacuationTalk.run,outerReply:sphereTalk.outerReply};
 const outerDockCallSeconds={ridgeCross:3.84,run:5.44,outerReply:1.84};
 function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
+// The gate opens above the dense layer. Let the far rim hold its silhouette
+// against the sky while the trench keeps its original visibility. This is
+// optical only, never change the interception or contact ranges.
+function outerSphereViewFog(eye,local){
+ const above=smoothStep(clamp((eye[1]-1100)/4800,0,1));
+ if(!local.density||!above)return local;
+ return {...local,density:local.density*(1-.92*above)};
+}
 function placeOuterSphere(){
  const gate=expeditionPortal('gate','Omicron Minor');
  world=gate?[gate]:[];
- if(gate)Object.assign(gate,{pos:outerGateFix.slice(),yaw:29*Math.PI/180,pitch:-32*Math.PI/180,roll:-6*Math.PI/180,choirGate:true,scale:84,r:258});
+ // The reciprocal gate releases the ship along its inward normal. Use the
+ // same bearing as the wing, including the descent to the moon. A negative
+ // outward pitch used to send the whole view up into empty cloud.
+ const axis=V.unit(V.sub(outerMoonFix,outerGateFix));
+ if(gate)Object.assign(gate,{pos:outerGateFix.slice(),yaw:Math.atan2(-axis[0],-axis[2]),pitch:-Math.asin(axis[1]),roll:-6*Math.PI/180,choirGate:true,scale:84,r:258});
  hazardZones=[{name:'Choir boundary cloud',kind:'nebula',pos:[-941,0,-1476],r:50000,color:'#3c5050',visibility:19500,fogNear:1000,cloudScatter:true,pockets:[]},
   {name:'Ochre moon atmosphere',kind:'heat',pos:[9336,3500,4509],r:800,star:{lethalRadius:800}}];
  add('planet','Ochre moon',[9336,3500,4509],{r:600,scale:600,spin:.02,texture:'desert',uninhabited:true});
  add('lairHull','Outer surface of the sphere',[0,-175,0],{spherePart:'sphereShell',r:96000});
  add('lairHull','Outer airlock',outerLockFix.slice(),{spherePart:'outerAirlock',exteriorAirlock:true,r:650});
- flight.pos=[9425,7093,10460];const axis=V.unit(V.sub(outerMoonFix,flight.pos));
+ flight.pos=V.add(outerGateFix,V.mul(axis,180));
  flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
 }
 // Seven measured hinge keys from the original ten-leaf pressure door.
@@ -129,7 +141,9 @@ function buildOuterSphere(s){
  }
  outerSphereSeals(s);
  const entry=s.origin??=flight.pos.slice();
- for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,slot);
+ // Rook takes point beyond the gate. Orrel's old command slot is now
+ // Rook's own cockpit, so give him the clear port quarter opposite Otto.
+ for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,role==='orrel'?[-53,-31,-109]:slot);
  for(const [g,[name,,slot]] of sortiePairs.entries())for(let i=0;i<2;i++){
   const role='sortie'+g+'-'+i;if(!wing[role])continue;
   spawnWing(role,(g===0?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',V.add(slot,[i*-45,0,i*14]),g,i);
@@ -165,6 +179,52 @@ function buildOuterSphere(s){
  for(const group of r.raids||[])buildCityPatrol(s,group);
  return outerObjective(s);
 }
+// The four channel floors and the well bottoms form a single height field
+// between the open collar and the outer roof. Ray-test that field directly
+// below roof level, excluding spires, suspended equipment and the airlock.
+function buriedInPlate(shell,[x,y,z]){
+ if(y>=-104||y<=-490||Math.max(Math.abs(x),Math.abs(z))>2000||Math.hypot(x,z)<465)return null;
+ const roof=sphereContact(shell,[x,-103,z],[0,-1,0],309);
+ return roof&&y < -103-roof.distance-.001?-103-roof.distance:null;
+}
+function clearTrenchFloor(from=null){
+ const pos=flight.pos;
+ if(pos[1]>=-104||pos[1]<=-490)return;
+ const shell=world.find(e=>e.spherePart==='sphereShell');
+ if(!shell)return;
+ const height=buriedInPlate(shell,pos);
+ if(height==null)return;
+ // A roll or a second impact can press an already touching fitting into
+ // the lip. Stay on the last open side rather than hopping onto the roof.
+ if(from&&buriedInPlate(shell,from)==null){
+  const delta=V.sub(pos,from),axis=V.unit(delta);
+  const hit=sphereContact(shell,from,axis,V.len(delta)+.01);
+  flight.pos=from;
+  if(hit){
+   const inward=V.dot(flight.vel,hit.normal);
+   if(inward<0)flight.vel=V.sub(flight.vel,V.mul(hit.normal,inward));
+  }
+  return;
+ }
+ // An old checkpoint can already be inside solid plating. Approach from
+ // free space with the actual hull, including its mounted equipment.
+ const radius=fittedPilotSweep(pos,pos).radius;
+ const start=[pos[0],height+radius+1,pos[2]];
+ const hit=visitSphereHardware(shell,fittedPilotSweep(start,pos).mesh);
+ flight.pos=[pos[0],start[1]-Math.max(0,(hit?.distance||0)-.3),pos[2]];
+ flight.vel[1]=Math.max(0,flight.vel[1]);
+}
+// Sensor returns survive an intervening wall. Use the actual recessed
+// shell so an open trench or a sightline over the lip stays clear.
+function maskedByPlate(e,from=flight.pos){
+ if(e?.feedIndex==null||!outerSphereActive())return false;
+ const shell=world.find(q=>q.spherePart==='sphereShell');
+ if(!shell)return false;
+ const delta=V.sub(e.pos,from),range=V.len(delta);
+ if(range<1)return false;
+ const axis=V.mul(delta,1/range),wall=sphereContact(shell,from,axis,range);
+ return !!wall&&!sphereContact(e,from,axis,wall.distance);
+}
 function outerObjective(s){
  const r=s.outerFlight;
  if(r.cutAt!=null||s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
@@ -175,6 +235,7 @@ function outerObjective(s){
 function outerVictim(e,s){
  if(e.outerRaid!=null||e.outerGuard!=null)return sphereFighterTarget(e,s.outerFlight);
  if(e.spherePart||s.phase==='cross'&&s.aligned&&!e.expeditionFoe)return null;
+ if(e.outerPair===0)return null;
  if(e.outerPair!=null){
   const sector=[1,3,2,0][e.outerPair];
   return nearest(expeditionHostiles().filter(q=>q.outerGuard===sector),e.pos);
@@ -220,6 +281,12 @@ function fireSphereInterceptor(e,victim,dt){
  const point=mountToWorld(control.offset,lead,basis,1);
  fireNpcGuns(e,V.unit(V.sub(point,e.pos)),victim===flight?null:victim,false,point,dt);
 }
+// Cinder is the reserve Ward describes on the flight deck. The two
+// parallel tracks use the saved clock, so Continue doesn't reset the turn.
+function cinderHoldingPoint(e,r){
+ const angle=(r.clock-r.wingsAt)*.19,rad=720+e.passSlot*64;
+ return V.add(outerMoonFix,[rad*Math.cos(angle),260+e.passSlot*22,rad*Math.sin(angle)]);
+}
 function moveOuterActor(e,s,dt){
  if(e.outerRaid!=null)return moveOuterPatrol(e,s,dt);
  if(e.outerGuard!=null)updateSphereInterceptor(e,dt);
@@ -229,7 +296,9 @@ function moveOuterActor(e,s,dt){
  }
  if(e.spherePart)return true;
  const r=s.outerFlight;
+ if(e.outerPair===0&&r.cutAt!=null){steerPatrol(e,V.add([0,480,0],e.outerSlot),565,dt);return true}
  if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
+ if(e.outerPair===0){steerPatrol(e,cinderHoldingPoint(e,r),285,dt);return true}
  if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
  const victim=outerVictim(e,s);
  if(e.outerGuard!=null&&flySphereCombatStation(e,victim,dt))return true;
@@ -263,7 +332,10 @@ function recordOuterGeneratorLoss(s){
   if(watched===4)queueFlightOrders(r,'outerDoor','outerReply');
  }
  r.disabled=total;
- if(total===4&&r.cutAt==null){r.cutAt=r.clock;selectExpedition()}
+ if(total===4&&r.cutAt==null){
+  r.cutAt=r.clock;selectExpedition();
+  if(expeditionShips().some(e=>e.outerPair===0))notify('Rook to Cinder · The last feed is out. Bring them in.');
+ }
 }
 // The airlock radio checks progress toward the door every twenty seconds.
 // The fourth *completed* call fails the order. Pausing a line or reloading
@@ -302,6 +374,7 @@ function updateOuterSphere(s,dt){
  if(outerGeneratorCount(s)>(r.disabled||0)){recordOuterGeneratorLoss(s);save()}
  if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
+ if(r.disabled&&!r.lock)recordSphereProgress(s,r.disabled);
  queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
  updateOuterDoor(s,dt);
  if(updateOuterDockReminder(r))return;

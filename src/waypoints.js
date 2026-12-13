@@ -32,17 +32,35 @@ function chartHelmEntity(ref){
  if(!ref||!waypointPositionValid(ref.pos))return null;
  if(ref.waypoint!=null)return world.find(e=>e.kind==='waypoint'&&e.waypointKey===ref.waypoint&&dist(e.pos,ref.pos)<.01);
  if(ref.ring)return escortRing(ref.ring);
+ // The mine can change the mission target while the helm still holds
+ // the pressure doors. Rebuild the fix from the berth in this sector.
+ if(ref.kind==='waypoint'&&ref.name==='Bellwether pressure doors'&&bellLeg()==='station'&&bellPort())return bellPressureMark();
  const matches=world.filter(e=>!e.dead&&!e.docked&&e.kind===ref.kind&&e.name===ref.name);
  if(ref.ship!=null)return matches.find(e=>isFlightVessel(e)&&npcHullIdentity(e)===ref.ship);
  return matches.length===1?matches[0]:matches.find(e=>dist(e.pos,ref.pos)<.01);
 }
+// Open travel has no mission record to restore the helm. Save the
+// destination, never a docking clearance or a position in the queue.
+function directChartOrder(goal,order){
+ if(!goal)return false;
+ if(goal.waypointKey!=null||bellApproachFix(goal))return order==='goto'||order==='use';
+ if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||goal.mission)return false;
+ // Surveyed passages keep their approach and door timing in savedHoleDoorStates.
+ if(goal.kind==='hole'||goal.kind==='gate'){
+  return order==='dock'&&!surveyedBuiltGate(goal)&&!surveyedHolePassage(goal)&&canRouteToBerth(goal);
+ }
+ if(!['planet','station'].includes(goal.kind))return false;
+ return order==='goto'||order==='dock'&&!goal.gasGiant&&!goal.uninhabited&&dockingAllowed(goal);
+}
 function savedChartHelm(){
  if(p.port||!['flight','menu'].includes(mode)||warp||flight.sequence||transit&&(!transit.lane||transit.formation||transit.raidCoast))return {};
+ const paused=releasedDestination();
+ if(paused)return {chartHelm:{system:p.system,destination:chartHelmContact(paused),focus:chartHelmContact(target()),
+  released:true,requestDock:flight.releasedCourse.requestDock}};
  const course=flight.localCourse,goal=getE(flight.auto),destination=course?getE(course.destination):goal;
- const direct=goal?.waypointKey!=null&&['goto','use'].includes(flight.autoMode);
  // The automatic save at lane release precedes the planner's next instruction.
  const release=course&&!goal&&!transit&&course.used.includes(course.nextLane);
- if(!destination||(!course&&!direct)||(!goal&&!transit&&!release))return {};
+ if(!destination||(!course&&!directChartOrder(goal,flight.autoMode))||(!goal&&!transit&&!release))return {};
  const chartHelm={system:p.system,destination:chartHelmContact(destination),focus:chartHelmContact(target()),drive:pilotDriveRecord(),
   mode:flight.autoMode,course:course?surveyedCourseLegs(course):null};
  if(transit){
@@ -55,15 +73,24 @@ function savedChartHelm(){
 function restoreChartHelm(s){
  if(!s||s.system!==p.system||p.port||mode!=='flight'||warp||transit&&!transit.lane)return;
  const destination=chartHelmEntity(s.destination);if(!destination)return;
+ if(s.released===true){
+  if(!p.mission&&!flight.auto&&!transit&&!flight.sequence&&chartContactVisible(destination)){
+   flight.releasedCourse={system:p.system,destination:destination.id,requestDock:s.requestDock===true};
+   focusId=chartHelmEntity(s.focus)?.id??null;
+  }
+  return;
+ }
  const entry=escortRing(s.ride?.ring||s.ring),c=s.course;
  let replan=false;
  if(c){
   if(!Array.isArray(c.used)||!Array.isArray(c.itinerary))return;
   const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
   const used=ids(c.used),itinerary=ids(c.itinerary);
-  flight.localCourse={destination:destination.id,used,itinerary,nextLane:entry?.id??null};
-  replan=itinerary.length!==c.itinerary.length||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
- }else if(destination.waypointKey==null||!['goto','use'].includes(s.mode))return;
+  const exits=Array.isArray(c.exits)?ids(c.exits):undefined;
+  flight.localCourse={destination:destination.id,used,itinerary,exits,nextLane:entry?.id??null};
+  if(c.requestDock===true&&canRouteToBerth(destination))flight.localCourse.requestDock=true;
+  replan=itinerary.length!==c.itinerary.length||!!(exits&&exits.length!==itinerary.length)||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
+ }else if(s.ride||s.ring||!directChartOrder(destination,s.mode))return;
  if(replan&&!transit)advanceLocalCourse();
  else if(s.ride){
   const r=s.ride;
@@ -81,5 +108,9 @@ function restoreChartHelm(s){
   flight.auto=(entry||destination).id;flight.autoMode=entry?'dock':s.mode;
  }else if(!transit)advanceLocalCourse();
  restoreManualDrive(s.drive);
- focusId=chartHelmEntity(s.focus)?.id??null;
+ // A release save still points at the ring we just used. Keep the new
+ // helm target in that case, but preserve any independent sensor selection.
+ const selected=chartHelmEntity(s.focus);
+ if(c&&!s.ride&&!s.ring&&selected?.kind==='lane'&&selected===escortRing(c.itinerary[0])&&flight.auto)return;
+ focusId=selected?.id??null;
 }

@@ -1,6 +1,145 @@
 # Local browser verification
 
+## Sable Anchor repair and departure review
+
+On the review Mac, open [Repairs](http://127.0.0.1:8942/review-starts.html?start=repairs) and rotate the fitted ship. The repair pointer should stay on the worn mount, survive a hull repair and disappear once the last damaged part is fixed. For automated checks set `AMBER_PILOT` to a damaged First Water arrival save and run `scripts/play/sable-repairs.mjs` with the browser driver at desktop and portrait widths.
+
+Use [Launch into the Veil](http://127.0.0.1:8942/review-starts.html?start=launch) and press Launch. Watch the collar pass from the pilot seat, then check the grid, contact names, target brackets and wireframes in order. Look back after release with V. The shaft should now be behind you. These local review starts use separate copies of earned pilots.
+
+The selected contact has two small arcs on its bearing arrow. The aiming sight settles into focus during the label scan. With reduced motion active it stays still. The Sable launch scenario checks the canopy ink against the final cockpit canvas during power-up and after the return of manual control. On a fresh pilot there should be no sight during the first two grid passes. Repeat with `--width 390 --height 844` to check the gap between the arrow and AFT range.
+
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
+
+## Reviewing an earned pilot without changing regular saves
+
+Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. To link to a particular button, supply a unique lowercase ID and open `/review-starts.html?start=pool` with that ID. The page scrolls to the button and waits for the reviewer to choose.
+
+```json
+[{"id":"pool","title":"The first length","note":"Read the lamps and try a wrong answer.","file":"/tmp/amber-class/sable.json","action":"dock:bar"}]
+```
+
+```sh
+node scripts/build.mjs --output /tmp/rook-private
+node scripts/play/review-starts.mjs /tmp/rook-private /tmp/starts.json
+server="$PWD/scripts/previews/static-server.mjs"
+(cd /tmp/rook-private && node "$server" 8942)
+```
+
+Run the server from the private build directory, passing the absolute path to the server script in the checkout. Open /review-starts.html. The chooser supplies an in-memory store to this page and calls the regular slot loader. Refresh to discard the temporary flight. **Never deploy this output.** It embeds the selected private pilots. The ordinary build and preview generators do not call this tool.
+
+Check all links with the same manifest. The driver launches a fresh profile, opens each pilot, checks the chosen station and ship identity, captures the game and verifies the ordinary slots remain unchanged on return.
+
+```sh
+mkdir -p /tmp/rook-private/scripts
+cp scripts/play-driver.mjs /tmp/rook-private/scripts/
+REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs --scenario scripts/play/check-review-starts.mjs --output /tmp/rook-start-check
+```
+
+## Sable Anchor at ignition
+
+For the README clip run `node scripts/generate-previews.mjs --only sable-departure --output /tmp/rook-sable-preview`. The recipe starts a fresh Free Flight Kestrel with visiting clearance at the freight collar and presses Launch. It checks the camera, forward velocity and transition cover on every frame, samples visible ink during each projector phase and checks the station tag after control returns. The audio comes from a second pass through the same launch with the game mixer. The Pages capture regenerates this footage on each release.
+
+Start from a Kestrel Expedition moored at Sable Anchor with a working projector. Set `AMBER_PILOT` to that export. Run [sable-launch.mjs](../scripts/play/sable-launch.mjs) through the compiled driver on desktop and again with `--width 390 --height 844`. Keep the whole departure in frame from ignition until manual control. Watch the major and fine grid wind up, then the labels and wireframes. Sable should be marked aft on the forward glass. Look back after release, then request another approach.
+
+Check the leading arc over the forward pane at 0.8 seconds. Labels start at 2.4 seconds, wireframes at 3.75 and the scan finishes at 5.2. The outlined arrow, station name and **AFT** range should clear the sight and the sill. Confirm that speed is positive as the range increases. On the return, look for **FINAL ALIGN** within six metres of the coupling. At rest the throttle should read zero. The two rows of latch lights close inward with the jaws and turn green with the pressure indicator. Check that the station bearing disappears before it can point behind the pilot at zero metres.
+
+For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in a fresh output directory. This runs the same checks and records the real browser compositor, including the DOM, WebGL scene, glass and inner projector. The driver uses compositor timestamps to preserve elapsed time and requires FFmpeg with libx264 on PATH. It writes `launch.mp4` on success and discards temporary frames. Use the current driver beside the build. For example, from the project root with `AMBER_PILOT` exported, run
+
+```sh
+take=$(mktemp -d)
+node scripts/build.mjs --output "$take/game"
+mkdir -p "$take/game/scripts"
+cp scripts/play-driver.mjs "$take/game/scripts/"
+node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output "$take/review"
+```
+
+The default recording stays in the forward seat. Set `LOOK_BACK=1` for a second take that presses V after release. Observe the amber lights between the freight jaws as the ship returns. They turn green at lock. Watch the last two seconds at quarter speed and confirm the controls stay sharp until the concourse appears. A previous camera blend passed through the asteroid after the midpoint screenshot. The latch check now samples the final stroke too.
+
+Keep pilot exports and private review takes local. For publication regenerate registered media with the preview workflow.
+
+Run [lens-decks.mjs](../scripts/play/lens-decks.mjs) with the same Sable export to inspect the occupied terraces at Sable and Ivory Anchor. After a real launch, the script stages a rear view off each terrace and lets the flight clock run. Compare A-west to A-shift. One or more ground-floor rooms should change occupancy independently. Look across both tiers of blue glass and the panes beneath. Neither the service pipes nor a connecting walkway should cross the windows.
+
+The Veil should remain visible even from the clear berth. Check that the sky keeps its blue filaments as radiation begins. The scripted run samples transmission through release, then returns to the same collar. Repeat with `--canvas` for the fallback renderer.
+
+For the two small craft berths, keep the same export and use [sable-gallery.mjs](../scripts/play/sable-gallery.mjs) once with `SABLE_SLOT=0` and once with `SABLE_SLOT=1`. This stages a Waylark and its berth. Launch, the shutter motion, travel and the look back use game controls and the flight clock. Look for an open path between guide lights and a lined opening under the freight collar. Keep these staged inspections separate from campaign evidence.
+
+Run [sable-lock.mjs](../scripts/play/sable-lock.mjs) with the same pilot. This is a staged framing check. After the launch the driver positions the pilot at four known offsets from the berth. It counts the selected bracket’s mint pixels in the actual hologram layer. All four corners should light up over the center readout and none should be doubled on clear glass. A straddling lock should show only the hidden strokes on the shell. The name and range move together to clear glass. In portrait mode the side pillar may sit outside the viewport.
+
+Repeat the lock check with `--width 2560 --height 1440`. Check the tag, range, four corners and the sight against the same positions at 1440 × 900. Count the lit corners in the composited projector layer. The window and the metal should each carry their part of the same lock. Verify the click target at the bracket edge as well as at its center.
+
+For a waypoint, point `AMBER_PILOT` at `veil-approach.json` and use [waypoint-glass.mjs](../scripts/play/waypoint-glass.mjs). The pilot pitches up until the same violet diamond falls over the radio. The diamond should stay on the bearing and the label and range should move to the nearest clear pane. The check samples actual pixels on both sides of the cockpit mask. Repeat in portrait and Canvas.
+
+## Two harbor departures
+
+Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) against a fresh build on desktop, in portrait at `--width 390 --height 844`, and with `--canvas`. Each pass starts a new Free Flight pilot on the expanded Copperfield and Ember Rest pads and presses Launch. Keep each run’s `seat`, `power`, `lift`, `raster`, `climb`, `cloud`, `ring` and `flight` captures together.
+
+Watch the short lights along the lip and the revolving lens out on the breakwater. During lift, the nearer lamps should drop faster than the beacon. The open trusses belong to Copperfield and the tapered pylons to Ember Rest. Portrait crops out the outer posts. The same cockpit should stay visible throughout.
+
+At Copperfield, look to the right of the warehouse boat for the lattice crane. At Ember Rest, look below the hotel entrance for two ferry shelters and their low footbridge. The outer buildings still use the painted skyline. Compare the first two seconds against that skyline. As the pilot rises, each vessel, its wake and its reflection should move together. Check that the water stops at the foot of the far quay.
+
+On the fresh Copperfield pilot, watch for the Nachtwind crossing the climb path at about 5.4 seconds. Its civilian transponder should show the ship name, range and brackets enclosing the bow. The distance follows the moving pilot. Check that the grid comes on before the tag, that the tag leaves with the aircraft, and that orbital targets take over beyond the clouds. Other pilots can catch gaps in the service timetable.
+
+The driver reports `corners` and `caption` at the climb. It samples live windshield pixels after the raster pass. Within the viewport, expect four lit corners and more than 40 bright caption pixels. An aircraft outside the viewport has no bracket. Inspect the finished cockpit captures as well, since the pilot's seat or a dark transition could still cover a functioning projection.
+
+Compare the `resort-seat` captures at desktop width. The taper on the right should show the service lines, splice collars and seams. In Canvas the texture repeats at 0.73 tiles per metre and uses a filtered tile for the distant shaft. The open lens should stay bright when the housing turns. Check it over several frames, because the two shorter lights alternate.
+
+At orbital lock the selected shutters should already be open on an uninterrupted ascent. The ship carries its climb speed into the corridor and slows to 35 m/s by the time the pilot takes control. Skip the lift early in a separate pass. The ship should wait if the selected bay has yet to open. The [departure tests](../tests/copperfield-landing.test.mjs) cover both paths, including Continue.
+
+## A dark windshield at Brass Spire
+
+Use an earned chapter nine `arch-signed.json` from Onda’s table with the copied chart. Run [onda-bearing.mjs](../scripts/play/onda-bearing.mjs) with `AMBER_PILOT` pointing to that export. For a pilot with a failed projector, the script checks the cost, opens **Repair HUD** and pays for the hull and projector before departure. Keep separate captures for each pilot. Repeat at `--width 390 --height 844` and with `--canvas`.
+
+On launch the grid must start before any names. Check the amber **ONDA 091°** against the moving compass. The fixed heading comes from the two recorded chart positions. The target arrow points at the actual passage from the ship’s current position. Its name and range should stay together on the nearest clear pane even when a freighter passes the post. F3 turns the ship. The course mark should slide toward the centre without losing the target. Also launch an unserviced copy by hand. A failed projector leaves the glass dark, with the warning on the instrument panel. Reopen the original export before testing service again.
+
+## Yae’s reply at Brass Spire
+
+Run [lift-reply.mjs](../scripts/play/lift-reply.mjs) with `AMBER_PILOT` pointing to a Chapter 9 `cedar-supper.json` where Kaoru returned and Aki is missing. Repeat with `--width 390 --height 844` and with a pilot saved before the rescue stamp was added. In **Pilot log → The Meridian Folio**, read Yae’s reply. It should come into view immediately. Scroll up to read Onda’s five names and Rook’s continuation in order, side by side on wide paper and one after the other on narrow paper. Only Kaoru should be stamped rescued. Back returns to the log without changing the history.
+
+## Optional launch cameras
+
+Set `AMBER_PILOT` to `plasma-deck.json` from Chapter 12’s `--watch-mess lintel`. Run [night-ferry-launch.mjs](../scripts/play/night-ferry-launch.mjs) at desktop width and at `--width 390 --height 844`. Stay on the controls after the shutters part. The carrier tag should move aft, the ship should settle to idle and the cockpit should stay visible as the crew takes bearings. Check **Controls → Ship → Night Ferry camera** and **Return to flight** before the flank call. Opening the relay late should join the live shot. The call and the carrier departure continue on either view.
+
+Repeat the check for the launch cameras at Hearth with Ward, Wager on the way to the grid, Greyhaven with Kade and Riveter in formation with Otto. Listen for dialogue and check that formation and course orders still take effect without opening the relay. The start line and finish line at Wager have separate broadcasts.
+
+## The ventral hatch and the family letter
+
+Use the pilot from Chapter 11’s `--recovery-report`. Set `AMBER_PILOT` to `recovery-complete.json` and run [night-ferry-launch.mjs](../scripts/play/night-ferry-launch.mjs). Watch the two striped seals part and six leaves stack on each side. Both rows of lights should slide out of sight. The first two frames should have zero speed. The pilot should see the grid come up against the stars, then the carrier bearing and the wire scan. There should be no exterior camera or backwards movement.
+
+Fly to Hearth with `--chapters 12 --greyfin-letter cap`. Set `AMBER_PILOT` to the resulting `letter-open.json`. Run [greyfin-copy.mjs](../scripts/play/greyfin-copy.mjs) with `GREYFIN_REPLY=cap` at desktop width, then with `GREYFIN_REPLY=clock` and `--width 390 --height 844`. The letter stays folded across the middle of the paper. After choosing a memory, check the blue copy and select **Read in pilot log**. The entry should open at the correct page. Escape should return to the station without asking for a second reply.
+
+## Greyfin’s last call
+
+Resume the earned Chapter 11 `outbound-sacrifice.json` with `--ward-outbound`. Repeat with `--viewport 390x844`. Greyfin should be visible from Kade’s first words. Watch for the slow move toward the bridge during the roll call. Greyfin’s bow should point right before and after the cut to the wide shot. Keep both ships visible as the gap closes, then follow the stern as it drifts clear. Check that the pilot regains control without a camera flight across the battlefield. On another run, choose **Return to flight** early and listen for the rest of the call.
+
+## The visitors’ entrance
+
+Fly from `prison-arrival.json` with `--prison-inbound`. At the end of Go To, both ships should point into the entrance, with Kade about 54 m ahead of Rook. Check the sockets around the pressure seal and the direction of the guidance lights. Run [visitors-lock.mjs](../scripts/play/visitors-lock.mjs) with `AMBER_PILOT` set to the resulting `prison-landing.json`. One F3 request while Kade is entering should queue Rook and admit the ship after Kade docks.
+
+## Kade’s transmission
+
+Run [collector-scope.mjs](../scripts/play/collector-scope.mjs) with `AMBER_PILOT` set to a fresh `receiver-challenge.json` from Chapter 11. Watch the upper dish in the starboard target display during Kade’s call. It should hold, turn and settle. The range should stay visible and match the selected marker. After the call the normal instrument should have all its space back. Reload during the turn to verify that the same pose returns.
+
+## Lantern Reach
+
+Use Chapter 11 `badlands-berth.json` and `--badlands-watch`. Press F3 to take the lower lock. Strider's line about the washing refers to three illuminated bays above the opening. The clothes move at their hems. Check the reading on the starboard instrument against the projected range while moving, and confirm that the overhead crane rails and side galleries leave room to dock. Continue from `repair-berth.json` with each of `--empty-bunks ticket` and `--empty-bunks aunt`. From `short-passage.json` launch with `--inner-fold` to check the outward view through the same doors.
+
+## The freight lift
+
+Run [amber-berth.mjs](../scripts/play/amber-berth.mjs) with `AMBER_PILOT` pointing to a Chapter 10 `amber-berth.json` from a flight that saved all five interceptors. Press F3 once. While the traffic ahead clears, the central instrument should name each interceptor, count down its own transit and show how many ships remain ahead. The ship should settle facing the door. Check the ironstone and the gallery windows from this position. Leave the controls alone through clearance and verify that the ship docks itself.
+
+## Emil’s reply
+
+Run [weighing-slate.mjs](../scripts/play/weighing-slate.mjs) using `AMBER_PILOT` with each `emil-slate.json` saved after choosing Ask or Stop. Compare the written line with the transcript, including under `--width 390 --height 844`. The room stays audible while the chalk moves. Emil has no voice track. Reduced motion shows the whole line immediately. Forced colors use the original text.
+
+## Forge Vale gate release
+
+With `AMBER_PILOT` set to the Chapter 10 inspector’s `kettle-clear.json`, run [forge-arrival.mjs](../scripts/play/forge-arrival.mjs). The pilot uses F3 to cross. Check that the first frame under manual control carries Marta’s green sight in the remaining mist. The old clearance and the instruction to travel to Forge Vale should both be gone. Marta calls in and the next target becomes the first lane toward Juniper Rest.
+
+## Interrupted lane in Red Mesa
+
+On the return from Cedar Anchor an emergency release left the ship coasting at 60 m/s with the spent entry ring selected. Reopening the lane also allowed a freight ship to hit the pilot from behind at transport speed. The controlled reproduction uses the pilot saved after the jump from Aster. It places the ship at the first relay and disables that transmitter after 55.8 km. This is a staged interruption. The next chart course runs through the game’s flight controller.
+
+Use AMBER_PILOT pointing at Kepler-to-Colorado-crossed.json with [lane-release.mjs](../scripts/play/lane-release.mjs). Check that the drive brakes, the HUD says Manual flight, the pilot retains the destination after Continue and Replot + jump takes the ship through the gate. In a separate 390 × 844 run set AMBER_DISMISS=1 and check that dismissal leaves the ship stopped. The browser run reached Meridian 50 seconds after replotting. The separate traffic replay released an overtaking freighter 1,094 m behind Rook and left the stopped pilot stationary. This recovery applies to plotted independent trips. Scripted ambushes and formation releases keep their own orders.
 
 ### Two landings in Copperfield, December 7
 

@@ -6,6 +6,11 @@ const slateBowls={
  returned:{x:374,y:304,height:62,spread:16,strength:.67,phase:5.24}
 };
 const slateChopsticks=[[[318.5,276],[354,307.8]],[[327,271.5],[358.4,307.6]]];
+// Same 920-wide plate space. The two tin mugs are at different depths.
+const watchMugs=[
+ {x:309,y:312,height:52,spread:12,strength:.47,phase:3.8},
+ {x:608,y:307,height:46,spread:11,strength:.39,phase:.6}
+];
 
 function slateSteamColumns(bowl,rise,t){
  const h=rise/bowl.height,drift=-.24*rise*h;
@@ -60,18 +65,22 @@ function paintSlateSteam(p,t){
 function drawSlateSteam(s,dt){
  s.t+=dt;const frame=Math.floor(s.t*20);if(frame===s.frame)return;
  if(!s.patches){
-  if(!Art.image('art/slate-noodle-counter.webp'))return;
-  const bowls=p.yardDeferred?[slateBowls.onda,slateBowls.returned]:[slateBowls.onda];
+  if(!Art.image('art/'+s.art+'.webp'))return;
+  const bowls=s.art==='night-ferry-mess'?watchMugs:p.yardDeferred?[slateBowls.onda,slateBowls.returned]:[slateBowls.onda];
   s.patches=bowls.map(slateSteamPatch);for(const patch of s.patches)s.el.appendChild(patch.el);
  }
  s.frame=frame;
  const w=s.camera.clientWidth,h=s.camera.clientHeight,scale=Math.max(w/1672,h/941);
- if(s.w!==w||s.h!==h){
+ const focus=w<=h?parseFloat(s.camera.style.getPropertyValue('--portrait-focus')||'50')/100:.5;
+ if(s.w!==w||s.h!==h||s.focus!==focus){
   const fullWidth=scale*1672,fullHeight=scale*941;
   s.el.style.width=fullWidth+'px';s.el.style.height=fullHeight+'px';
-  const visibleLeft=(fullWidth-w)*460/fullWidth,visibleRight=920-visibleLeft;
+  // Match CSS background-position even on a speaker change without resize.
+  s.el.style.left=focus*100+'%';
+  s.el.style.transform='translate('+(-focus*100)+'%,-50%)';
+  const visibleLeft=(fullWidth-w)*920*focus/fullWidth,visibleRight=visibleLeft+w*920/fullWidth;
   s.visible=s.patches.filter(patch=>patch.left+patch.width>visibleLeft&&patch.left<visibleRight);
-  s.w=w;s.h=h;
+  s.w=w;s.h=h;s.focus=focus;
  }
  for(const patch of s.visible)paintSlateSteam(patch,frame/20);
 }

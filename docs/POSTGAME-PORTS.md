@@ -2,6 +2,26 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Returning pilot and Free Flight
+
+The [open space inventory](OPEN-SPACE.md) compares a Lintel pilot after the Hearth reunion with a new Waylark. The campaign pilot took Orrel’s number and visited 27 systems before answering Tes. There are 22 still to visit, including 17 with a quoted return trade to Hearth. This count depends on the player’s history. The survey uses the game’s own arrival code, which can establish that a destination exists without measuring any of its flights.
+
+Regenerate the table with a completed pilot export between jobs. The save stays on disk unchanged. Names and counts in the report come from the game.
+
+```sh
+node scripts/play/open-space-audit.mjs --from /path/to/after-watch-keep.json > /tmp/rook-open-space.md
+```
+
+### Investigating the differences
+
+The audit retries refusals with one operator’s standing set to neutral in the test copy. At Northwake, Lens Reach, Rift-5 and Hollow Crown, both pilots gained access in this control. The Waylark also gained access to Westward Isles. These are still places to fly with earned standing. There are two story-specific port differences. The Quill expedition accounts for Bellwether Mine in Greenwater. The Night Ferry remains in Choir Verge after the evacuation.
+
+A direct arrival in Hollow Dusk misses the passage population. In a separate simulation the crossing from Veil-19 brought up ten ships, all retained after Continue. Cross again via the ordinary hole into Choir Verge. The ring, planet, plasma bank and glass field should now agree across pilots. The field leaves a 700 m opening around both that passage and Order Anchorage. The old release was inside the computed radius of a rock. The revised simulation measured 524 m to the nearest surface. This check used the passage handler, with an [automated save and clearance check](../tests/choir-verge-geography.test.mjs). The [browser crossing](../scripts/play/choir-verge.mjs) starts the Waylark at the inbound Hollow Dusk hole with the next bearing known. Use the local chart to cross 13.5 km, jump, set a course for Juniper, then save and resume during the 24.6 km approach. The pilot reached the concourse in 279 seconds. Hull fell from 100 to 67.7 in Hollow Dusk, then held through arrival, Continue and landing. The complete journey from Hearth still needs a live flight.
+
+```sh
+node scripts/play-driver.mjs --scenario scripts/play/choir-verge.mjs --max-seconds 850 --output /tmp/rook-choir
+```
+
 ## Sable Watch in the Hearth badlands
 
 Three lost Breakwaters lie 500 metres apart in height in a 1.2 km radiation pocket. Each hull has its own chart bearing and a notebook entry with Rook’s inspection. The engines, canopy, port wing and spoiler have torn away. Two Writ Mk III guns remain on the fuselage and one on the starboard wing. Fire on the hull to free all three. Shift+B takes the selected gun and B collects the loose cases in range. An airborne pilot on the earlier chart first encounters the site after landing or returning to the system. [Current in-game cockpit view](https://infinite8looper.github.io/rook-meridian/previews/sable-watch-salvage.webp) · [Original positions and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11118-L11156)

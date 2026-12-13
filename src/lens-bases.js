@@ -51,14 +51,20 @@ function cutLensPocket(faces,origin,basis,width,height,back,wall='#766e64',floor
  return out;
 }
 function buildLensFragment(type,{mesh,tri}){
- const {bounds,seats}=lensBaseTypes[type],rings=[],steps=24,layers=12,phase=type==='A'?1.3:3.7;
- const colors=type==='A'?['#826d60','#958273','#796961','#8b7466']:['#827e72','#999184','#817c70','#8b8477'];
+ const {bounds,seats}=lensBaseTypes[type],rings=[],steps=88,layers=44,phase=type==='A'?1.3:3.7;
+ const stone=type==='A'?[.40,.338,.304]:[.37,.38,.357];
+ // The same folded strata shape the silhouette, the rock face and the
+ // collision mesh. Sample in local space so the seam and poles stay closed.
+ const strata=([x,y,z])=>Math.sin(32*y+9*z-4*x+phase+1.6*Math.sin(6*x+7*z-3*y));
  for(let j=0;j<=layers;j++){
   const lat=(j/layers-.5)*Math.PI,row=[];
   for(let k=0;k<steps;k++){
-   const lon=(k+.22*Math.sin(j*1.2))*Math.PI*2/steps;
-   const modulation=1+.09*Math.sin(lon*3+lat*2+phase)*Math.cos(lat)+.06*Math.cos(lon*5-lat*3+phase)*Math.cos(lat)+.05*Math.sin(lat*5+phase);
-   row.push([Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)].map(v=>modulation*Math.sign(v)*Math.abs(v)**.76));
+   const lon=(k+.23*Math.sin(j*1.2))*Math.PI*2/steps;
+   const v=[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)];
+   const [x,y,z]=v,fracture=Math.abs(strata(v)),block=Math.sin(12*z+5*y+phase)*Math.cos(14*x-8*y);
+   const modulation=1+.09*Math.sin(lon*3+lat*2+phase)*Math.cos(lat)+.06*Math.cos(lon*5-lat*3+phase)*Math.cos(lat)+
+    .05*Math.sin(lat*5+phase)+.061*block+.035*fracture+.019*Math.sin(25*x-19*z)*Math.cos(27*y+11*z);
+   row.push(v.map(n=>Math.abs(n)<1e-10?0:modulation*Math.sign(n)*Math.abs(n)**.82));
   }
   rings.push(row);
  }
@@ -66,7 +72,9 @@ function buildLensFragment(type,{mesh,tri}){
  for(const v of points)for(let i=0;i<3;i++)v[i]=bounds[0][i]+(bounds[1][i]-bounds[0][i])*(v[i]-lo[i])/(hi[i]-lo[i]);
  let faces=[];
  for(let j=0;j<layers;j++)for(let i=0;i<steps;i++){
-  const next=(i+1)%steps,a=rings[j][i],b=rings[j+1][i],c=rings[j+1][next],d=rings[j][next],col=colors[(i*5+j*3+Math.floor(j/2))%4];
+  const next=(i+1)%steps,a=rings[j][i],b=rings[j+1][i],c=rings[j+1][next],d=rings[j][next];
+  const bed=strata(V.mul(V.unit(V.add(a,c)),.83)),vein=Math.pow(Math.max(0,bed),6);
+  const col=stone.map((channel,n)=>channel*(.93+.13*bed+.11*Math.sin(a[2]*.16+a[1]*.18))+vein*(.075-.019*n));
   if(j!==layers-1)faces.push([[a,b,c],col]);if(j!==0)faces.push([[a,c,d],col]);
  }
  for(let i=0;i<3;i++){
@@ -77,8 +85,324 @@ function buildLensFragment(type,{mesh,tri}){
   const axis=lookAt([0,0,0],up,1,forward).basis;
   faces=cutLensPocket(faces,p,axis,10,10,-2);
  }
- const rock=mesh();for(const [poly,col] of faces)for(let n=1;n<poly.length-1;n++)tri(rock,poly[0],poly[n],poly[n+1],col);
+ const rock=mesh(),samples=new Map();
+ // Share shading across natural stone only. The cut walls and floor use
+ // their own face normals so machined edges don't melt into the hillside.
+ for(const [poly,col] of faces)for(let n=1;n<poly.length-1;n++){
+  const start=rock.p.length;
+  tri(rock,poly[0],poly[n],poly[n+1],col);
+  if(!Array.isArray(col)||rock.p.length===start)continue;
+  // Adjacent faces intersecting a pocket plane get independent copies
+  // of the same corner. Match their positions, including the pole fan.
+  // Weight by corner angle so cuts don't change the shading of the face.
+  const corners=[poly[0],poly[n],poly[n+1]];
+  for(const [offset,vertex] of corners.entries()){
+   const key=vertex.map(x=>Math.round(x*1e5)).join(',');
+   const a=V.sub(corners[(offset+1)%3],vertex),b=V.sub(corners[(offset+2)%3],vertex);
+   const angle=Math.atan2(V.len(V.cross(a,b)),V.dot(a,b));
+   if(!samples.has(key))samples.set(key,[]);
+   samples.get(key).push({i:start+offset*3,angle});
+  }
+ }
+ for(const indices of samples.values()){
+  if(indices.length<2)continue;
+  const total=indices.reduce((v,s)=>v+s.angle,0);
+  if(!total)continue;
+  const mean=data=>[0,1,2].map(k=>indices.reduce((v,s)=>v+data[s.i+k]*s.angle,0)/total);
+  const normal=V.unit(mean(rock.n)),color=mean(rock.c);
+  for(const {i} of indices){
+   const face=rock.n.slice(i,i+3),blend=V.dot(face,normal)>.34?1:.48;
+   const smooth=V.unit(V.mix(face,normal,blend));
+   for(let k=0;k<3;k++){
+    rock.n[i+k]=smooth[k];rock.c[i+k]=color[k];
+   }
+  }
+ }
+ // Lay out the terraces before this stone is uploaded. Bake the soft
+ // occlusion beneath their footprints into the same vertices in both renderers.
+ rock.materialScale=.36;
+ rock.decks=lensDeckPlan(type,rock);
+ const seat=lensDockSeat(2);
+ for(let i=0;i<rock.p.length;i+=3){
+  const rel=V.sub(rock.p.slice(i,i+3),seat.local),z=V.dot(rel,seat.basis[2]);
+  if(z< -115)continue;
+  const x=V.dot(rel,seat.basis[0]),y=V.dot(rel,seat.basis[1]);
+  let shade=0;
+  for(const d of rock.decks){
+   const dx=Math.abs(d.x-x)-8,dy=Math.abs(d.y-y)-d.height/2;
+   if(dx>16||dy>16)continue;
+   const distance=Math.hypot(Math.max(0,dx),Math.max(0,dy),Math.max(0,d.base-4-z,z-d.z));
+   shade=Math.max(shade,.78*(1-smoothStep(Math.min(1,distance/15))));
+  }
+  const rim=type==='A'?49:1;
+  const gap=Math.hypot(Math.max(0,Math.hypot(x,y)-30),Math.max(0,z-rim,-40-z));
+  shade=Math.max(shade,.67*(1-smoothStep(Math.min(1,gap/12))));
+  for(let k=0;k<3;k++)rock.c[i+k]*=1-shade;
+ }
  return rock;
+}
+function lensDeckPlan(type,rock){
+ const s=lensDockSeat(2),decks=[],random=seeded('Veil terraces '+type);
+ const depth=(x,y)=>{
+  const ray=mountToWorld([x,y,160],s.local,s.basis,1);
+  const hit=meshContact(rock,ray,V.mul(s.basis[2],-1),450);
+  return hit?160-hit.distance:null;
+ };
+ for(const side of [-1,1]){
+  const runs=type==='A'?(side<0?5:6):3;
+  for(let k=0;k<runs;k++){
+   const x=side*(40+17*k),y=(side<0?5:-6)+3*Math.floor(k/2),base=depth(x,y);
+   if(base==null)break;
+   const levels=k===2?5:2+Math.floor(random()*3),height=levels*3.8,top=y+height/2;
+   const z=Math.max(base+6,...[-7,7].flatMap(u=>[-1,1].map(v=>depth(x+u,y+v*height/2)??base)))+3;
+   decks.push({side,k,x,y,z,levels,height,top,base,foot:depth(x,y-14),last:k===runs-1});
+  }
+ }
+ return decks;
+}
+// Habitation terraces flanking the external berth. Work in dock coordinates,
+// then bake the castings into the same local mesh used by the contact visitor.
+function buildLensQuarter(type,{mesh,box,tube,quad}){
+ const s=lensDockSeat(2),rock=Landmarks.lensFragment(type),m=mesh(),anchor=type==='A';
+ const depth=(x,y)=>{
+  const ray=mountToWorld([x,y,160],s.local,s.basis,1);
+  const hit=meshContact(rock,ray,V.mul(s.basis[2],-1),450);
+  return hit?160-hit.distance:null;
+ };
+ const trim=anchor?'#b07742':'#538b9c',lamp=anchor?'#ffcd86':'#acf0ff',iron='#27313a',alloy='#778382',joint='#151d22';
+ const random=seeded('Veil windows '+type),point=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];
+ const shifts=seeded('Veil shift '+type),fittings=seeded('Veil fittings '+type);
+ m.materialScale=2.15;
+ m.rooms=[];
+ const beam=(a,b,r,col,glow=0)=>tube(m,a,b,r,r,col,6,glow);
+ const rim=anchor?49:1;
+ // The liner stays inside the cut, with 14.9 m clear to the nearest
+ // light rail. Flare the mouth above the highest point of the surrounding rock.
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,b=(i+1)*Math.PI/12,mid=(a+b)/2;
+  const back=Math.min(...[a,b,mid].map(t=>depth(...point(26,t,0))??rim-18))-4;
+  const outer=i%3?30:32,front=rim+(i%3?0:1.6);
+  const strip=(r,z,R,Z,col,e=0)=>quad(m,point(r,a,z),point(R,a,Z),point(R,b,Z),point(r,b,z),col,e);
+  const flare=rim-3;
+  strip(15.8,-42,15.8,flare,i%3?iron:'#485564');
+  strip(15.8,flare,19,rim+1.3,i%3?'#5a6670':trim);
+  strip(19,rim+1.3,22,rim+1.3,joint);
+  strip(22,rim+1.3,23,front,alloy);
+  strip(23,back,23,front,iron);strip(outer,front,outer,back,joint);
+  strip(4.4,-39,15.8,-39,iron);
+  if(i%3===0){
+   beam(point(15.5,a,-38),point(15.5,a,flare),.43,alloy);
+   for(let z=flare-2;z>-36;z-=9)
+    beam(point(15.24,a,z-3),point(15.24,a,z),.27,i%6?'#ffb65d':'#b2edff',2.1);
+  }
+  for(let z=flare-6;z>-38;z-=12)beam(point(15.5,a,z),point(15.5,b,z),.28,iron);
+  beam(point(20.5,a+.02,rim+1.5),point(20.5,b-.02,rim+1.5),.46,i%6?alloy:trim);
+  beam(point(15.6,a,flare),point(15.6,b,flare),.36,i%3?lamp:'#72e8ff',1.55);
+  strip(23,front,24,front+.6,i%3?alloy:trim);
+  strip(24,front+.6,outer,front,i%3?'#48545b':'#798182');
+  beam(point(23,a,front+.7),point(outer,a,front+.7),.35,joint);
+  beam(point(26,a+.03,front+1),point(26,b-.03,front+1),.46,i%3?lamp:'#65ddfb',1.7);
+  if(i%3===0)beam(point(29,mid,front),point(29,mid,front+3),.8,trim);
+ }
+ // Vary deck lengths with the actual shape of the fragment. The innermost
+ // end of each piling penetrates its own patch of rock by three metres.
+ for(const side of [-1,1]){
+  let previous=null;
+  for(const deck of rock.decks){
+   if(deck.side!==side)continue;
+   const {k,x,y,z,base,levels,height,top,foot,last}=deck;
+   box(m,[x,y,(z+base-3)/2],[16,height+1,z-base+3],iron);
+   box(m,[x,y,z],[15,height,1.8],'#465660');
+   const observatory=k===2,service=k===1||last&&!observatory;
+   const lower=y-height/2;
+   for(let l=0;l<levels;l++){
+    const dy=top-1.9-l*3.8;
+    box(m,[x,dy,z+1],[14,2.2,.5],joint);
+    if(observatory&&l<2){
+     // Projecting observation gallery with angled end panes.
+     const pane=(u,v)=>[x+u,dy+v,z+3.4-Math.max(0,Math.abs(u)-4)*.65];
+     for(let j=-3;j<=3;j++){
+      const a=2*j-1,b=a+2;
+      quad(m,pane(a,-1.32),pane(b,-1.32),pane(b,1.32),pane(a,1.32),'#1a3447',-1);
+      beam(pane(a,-1.35),pane(a,1.35),.15,alloy);
+      beam(pane(a,.89),pane(b,.89),.08,j%2?iron:lamp,j%2?0:1.05);
+      for(const h of [-1.35,1.35]){
+       quad(m,pane(a,h),pane(b,h),[x+b,dy+h,z+.78],[x+a,dy+h,z+.78],iron);
+       beam(pane(a,h),pane(b,h),.19,trim);
+      }
+     }
+     beam(pane(7,-1.35),pane(7,1.35),.15,alloy);
+     continue;
+    }
+    for(let j=-3;j<=3;j++){
+     const lit=random()>.26;
+     if(service&&Math.abs(j)<2){
+      box(m,[x+1.8*j,dy,z+1.45],[1.45,2.35,.6],j===0?trim:iron);
+     }else{
+      const occupied=lit&&!(l===levels-1&&Math.abs(j)===2);
+      const tone=random()<.66?'#ffc578':'#b6e0f5',w=service ? .74 : 1.1;
+      const cx=x+j*1.9;
+      box(m,[cx,dy,z+1.32],[1.35,w,.22],occupied?tone:'#243544',occupied ? .08+random()*.38 : 0);
+      // Recessed panes, with a sill, side returns and a blind at a
+      // different height in each cabin. Keep the switched pane behind it.
+      const inset=(u,v)=>[cx+u,dy+v,z+1.47],lip=(u,v)=>[cx+u,dy+v,z+1.77];
+      for(const d of [-1,1]){
+       const a=.66*d,b=.80*d;
+       quad(m,inset(a,-w/2),inset(a,w/2),lip(b,w/2+.1),lip(b,-w/2-.1),d<0?iron:alloy);
+      }
+      quad(m,inset(-.66,-w/2),lip(-.8,-w/2-.1),lip(.8,-w/2-.1),inset(.66,-w/2),alloy);
+      // Leave the centre line of the two switched panes unobstructed.
+      const blind=fittings()**2*w*.42;
+      if(blind>.06)quad(m,lip(-.8,w/2+.1),lip(-.8,w/2-blind),lip(.8,w/2-blind),lip(.8,w/2+.1),iron);
+      if(!service&&fittings()>.4)box(m,[cx-.24,dy,z+1.55],[.082,w,.17],joint);
+     }
+    }
+    if(l===levels-1){
+     // Each ground-floor pair shares a room. Keep the dark glazing on
+     // the physical structure and switch just its lit surface.
+     const light=mesh(),period=17+shifts()*48;
+     for(const j of [-2,2]){
+      const pane=(u,v)=>mountToWorld([x+j*1.9+u,dy+v,z+1.46],s.local,s.basis,1);
+      const h=service ? .35 : .53;
+      quad(light,pane(-.65,-h),pane(.65,-h),pane(.65,h),pane(-.65,h),lamp,.39);
+     }
+     m.rooms.push({light,period,start:shifts()*period,duty:.25+.5*shifts()});
+    }
+    box(m,[x,dy-1.55,z+1.36],[16,.52,2.3],l===0?trim:iron);
+    // Inspection grating and the handrail on its outboard edge.
+    if(l===levels-1||l===0&&!service){
+     const deckY=dy-1.28;
+     box(m,[x,deckY-.09,z+2.85],[15.2,.19,1.4],joint);
+     for(const u of [-7.4,-4.5,-1.5,1.5,4.5,7.4])
+      box(m,[x+u,deckY+.53,z+3.42],[.10,1.06,.10],u===side*7.4?trim:alloy);
+     for(const h of [.47,1.05])box(m,[x,deckY+h,z+3.42],[14.9,.085,.09],h>1?trim:iron);
+     for(const u of [-6,6])box(m,[x+u,deckY-.17,z+3.55],[.58,.12,.08],lamp,1);
+    }
+    box(m,[x,dy+1.17,z+1.48],[14,.28,1.45],alloy);
+   }
+   for(const u of [-7.3,7.3]){
+    box(m,[x+u,y,z+1.1],[.82,height+1.2,2.4],iron);
+    const cap=[x+u,top+.45,z+2.57],toe=[x+u,lower-.35,z+2.57];
+    beam(toe,cap,.20,fittings()<.25?trim:alloy);
+    for(let i=0;i<=levels;i++)
+     box(m,[x+u,top-i*3.8,z+2.48],[.81,.34,.72],i%2?joint:alloy);
+   }
+   box(m,[x,top+.5,z-2.4],[16,.85,7.5],iron);
+   // Close the roof edge with a drip rail, two corner beacons and
+   // independently serviced louvres above the observation gallery.
+   box(m,[x,top+.62,z+1.48],[15.7,.17,.37],alloy);
+   for(const u of [-7.35,7.35]){
+    box(m,[x+u,top+1.1,z+.85],[.58,.58,.58],joint);
+    box(m,[x+u,top+1.44,z+.85],[.4,.18,.4],u*side>0?'#e06b45':lamp,.8);
+   }
+   if(observatory)for(let j=-3;j<=3;j++){
+    const cx=x+1.68*j;
+    const depth=fittings()*.4+.52;
+    box(m,[cx,top+.16,z+2.38],[1.59,.23,2.4],iron);
+    box(m,[cx,top+.2,z+3.52],[1.55,.3,.26],alloy);
+    box(m,[cx,top+.36,z+1.1],[1.2,depth,.74],joint);
+   }
+   if(service){
+    // Paired heat exchangers on the service roofs, piping down to the lower bus.
+    for(const d of [-1,1]){
+     const a=x+d*2.6;
+     tube(m,[a,top+.9,z-2],[a,top+3.7,z-2],2.55,1.9,alloy,12);
+     tube(m,[a,top+3.7,z-2],[a,top+4,z-2],1.8,1.8,joint,12);
+     beam([a,top+2,z-2],[a,top+2,z+2.2],.49,trim);
+     beam([a,top+2,z+2.2],[a,lower-2,z+2.2],.49,trim);
+     for(let i=0;i<=levels;i++){
+      const h=top-3.8*i+.5;
+      tube(m,[a,h-.23,z+2.2],[a,h+.23,z+2.2],.59,.59,iron,8);
+     }
+     beam([a,lower-2,z+2.2],[a,lower-2,base-2],.49,iron);
+    }
+   }else{
+    for(let j=-3;j<=3;j++)
+     box(m,[x+j*1.7,top+1.68,z-2.4],[.45,2.2,5],j%3?iron:alloy);
+   }
+   for(const d of [-1,1]){
+    const a=x+d*6.6;
+    beam([a,lower-4,base-3],[a,lower,z+.7],.68,iron);
+    beam([a,lower-4,base-3],[a,lower,base],.49,trim);
+   }
+   if(previous){
+    // The cliff steps back sharply at Ivory. Carry the passage between
+    // the side walls at the deeper of the two foundations, behind both
+    // window planes. A sloping bridge would exit through the nearer panes.
+    const back=Math.min(previous.z,z)-3,mid=(previous.y+y)/2;
+    const landing=[(previous.x+x)/2,mid,back];
+    box(m,landing,[4,3.8,4],iron);
+    for(const d of [-1,1]){
+     const h=mid+d*1.35;
+     beam([previous.x,h,back],[x,h,back],.55,alloy);
+    }
+   }
+   previous=deck;
+   if(service){
+    const tip=top+8+k*2;
+    beam([x,top,z],[x,tip,z],.36,alloy);beam([x-5,top,z],[x,top+6,z],.23,iron);
+    box(m,[x,tip,z],[1,1.2,1],'#ff6743',2.3);
+   }
+   if(k%2===0){
+    if(foot==null)continue;
+    for(const u of [-4,0,4]){
+     const floor=Math.min(z-3,foot-3);
+     tube(m,[x+u,y-14,floor],[x+u,y-14,z],1.89,1.89,alloy,10);
+     tube(m,[x+u,y-14,z],[x+u,y-14,z+1],1.82,1.32,iron,10);
+     tube(m,[x+u,y-14,z+1],[x+u,y-14,z+1.18],1.14,1.04,alloy,12);
+     tube(m,[x+u,y-14,z+1.18],[x+u,y-14,z+1.23],.91,.91,joint,12);
+     for(let j=-2;j<=2;j++)
+      box(m,[x+u,y-14+j*.27,z+1.27],[1.51-j*j*.073,.093,.14],j===0?trim:iron);
+     for(const dz of [-2,-5])tube(m,[x+u,y-14,z+dz],[x+u,y-14,z+dz+.45],2,2,joint,10);
+     beam([x+u,y-14,z-2],[x+u,y,z-2],.55,iron);
+    }
+   }
+  }
+ }
+ function place(start,seat){
+  for(const [data,origin] of [[m.p,seat.local],[m.n,[0,0,0]]]){
+   for(let i=start;i<data.length;i+=3){
+    const v=mountToWorld(data.slice(i,i+3),origin,seat.basis,1);
+    data[i]=v[0];data[i+1]=v[1];data[i+2]=v[2];
+   }
+  }
+ }
+ place(0,s);
+ // The fighter galleries end 27 metres out from the mount. Follow the
+ // irregular excavation beyond them with separately seated liner panels.
+ for(const i of [0,1]){
+  const seat=lensDockSeat(i),start=m.p.length;
+  for(const side of [-1,1])for(const ceiling of [true,false]){
+   const axis=ceiling?1:0,wall=ceiling?15:23,across=ceiling?5:3;
+   const normal=V.mul(seat.basis[axis],side);
+   const vec=(u,v,z)=>ceiling?[u,v,z]:[v,u,z];
+   const plate=(u,inset,z,w,h,d,color,e=0)=>
+    box(m,vec(u,side*(wall-inset),z),vec(w,h,d),color,e);
+   for(let k=0;k<across;k++){
+    const u=(k-(across-1)/2)*9;
+    for(let z=31;z<160;z+=8){
+     const p=mountToWorld(vec(u,0,z),seat.local,seat.basis,1);
+     const face=meshContact(rock,p,normal,wall+.1);
+     if(!face||Math.abs(face.distance-wall)>.01)break;
+     // Bury the back of every tile in a measured wall. Rails sit
+     // outside the gallery's 40 by 26 metre central passage.
+     plate(u,.16,z,9,.65,8,joint);
+     plate(u,.5,z,8.62,.18,7.45,(k+z)%3?iron:'#414c52');
+     const edge=k===0||k===across-1;
+     if(edge){
+      plate(u,.68,z,2.7,.34,8,alloy);
+      plate(u,.92,z,1.9,.22,7.5,joint);
+      plate(u,1.08,z-.7,.8,.14,4.4,ceiling?lamp:'#67d6fe',1.7);
+     }else{
+      plate(u,.75,z+3.5,8.9,.5,.6,alloy);
+      if(k===2)plate(u,.63,z,1.3,.14,5.4,trim);
+     }
+    }
+   }
+  }
+  place(start,seat);
+ }
+ return m;
 }
 // The hull artwork is independent. Fit each fixed steel foundation to the
 // exposed rock beneath the measured mounting ring, including its outer edge.
@@ -128,9 +452,18 @@ function stationTurretPose(seat,base,axis){
  const aim=[cradle[0],V.unit(V.cross(axis,cradle[0])),axis];
  return {seat,base,cradle,pivot,axis,aim,center:pivot,anchor:seat,muzzle:mountToWorld(lensGunBore,pivot,aim,1)};
 }
+function lensRoomLit(room,t){
+ const cycle=Math.floor((t+room.start)/room.period);
+ const length=room.duty+.16*Math.sin(cycle*13.78+room.start);
+ return (t+room.start)-cycle*room.period<room.period*length;
+}
 function visitLensBase(port,r,basis){
  const type=port.lensDocks;
- r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/orbital-stone.webp');
+ r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/material-rock.webp');
+ const quarter=Landmarks.lensQuarter(type);
+ r.mesh('Veil habitation '+type,()=>quarter,port.pos,1,basis,17,'#ffffff','art/material-hull.webp');
+ for(const [i,room] of quarter.rooms.entries())if(lensRoomLit(room,worldClock))
+  r.mesh('Veil room '+type+i,()=>room.light,port.pos,1,basis,17);
  r.mesh('Lens turret foundations '+type,()=>Landmarks.lensFoundations(type),port.pos,1,basis,17);
  visitCobaltDocks(port,r);
  for(let i=0;i<4;i++){
@@ -147,6 +480,7 @@ function lensObstructed(port,index,from,course,range){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  against(null,()=>Landmarks.lensFragment(port.lensDocks),port.pos,1,basis);
  if(blocked)return true;
+ against(null,()=>Landmarks.lensQuarter(port.lensDocks),port.pos,1,basis);
  against(null,()=>Landmarks.lensFoundations(port.lensDocks),port.pos,1,basis);
  visitCobaltDocks(port,{mesh:against});
  for(let i=0;i<4&&!blocked;i++)if(i!==index){

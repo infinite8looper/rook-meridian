@@ -13,6 +13,30 @@ const lensClouds=[
   folds:[],vignettes:[[13032,-30383,600]]}
 ];
 const lensShelter=([x,z,r])=>({pos:lensPoint([x,0,z]),r,edge:.2});
+// A sheltered berth is a hole in the bank. The outside cloud remains
+// visible from inside it, even while the pilot and sensors are in clear air.
+function lensViewFog(eye,local){
+ for(const z of hazardZones){
+  if(!z.asterCloud||!z.exclusions?.length)continue;
+  for(const cut of z.exclusions){
+   const offset=V.sub(cut.pos,eye),range=V.len(offset);
+   if(range>=cut.r+z.visibility)continue;
+   const depth=zoneDepth({...z,exclusions:null},eye);
+   if(!depth)continue;
+   // Use the same clear chord for local meshes and the planetary limb.
+   // Ease the distant opening away past the bank's contrast limit.
+   const reach=1-smoothStep(clamp((range-cut.r)/z.visibility,0,1));
+   // The illuminated shelter lights up the distant filaments. Keep
+   // about a third of the blue sky visible from the Sable berth.
+   const litPath=.65*z.visibility*Math.log(3)/Math.log(20);
+   return {...local,density:depth*Math.log(20)/(.65*z.visibility),
+    color:z.color,cloudScatter:true,voidOffset:offset,voidRadius:cut.r*reach,
+    skyFogPath:1200+(litPath-1200)*reach,
+    shelfWeather:asterCloudWeather(worldClock,depth,z.asterCloud)};
+  }
+ }
+ return local;
+}
 nativeWreckCharts.Galileo.rockFields={chart:chartedLens,fields:lensClouds.map(c=>{
  const cuts=[...(c.berth?[c.berth]:[]),...c.folds,...c.vignettes].map(lensShelter);
  return {field:c.name+' fragments',pos:lensPoint(c.center),axes:c.axes.map(n=>n-2000),angle:-c.yaw,

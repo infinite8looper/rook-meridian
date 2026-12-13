@@ -41,6 +41,14 @@ function isarFormation(state) {
   return cruiser;
 }
 
+// The log, HUD and rescue announcement follow the saved phase, including
+// during the interval after the cruiser has broken up but before lane entry.
+const isarOrders={
+  arrival:'Hold position for the diplomatic arrival.',
+  combat:'Defend Ward and the Isar escorts.',
+  search:'Keep the corridor clear for the recovery cutters.',
+  lane:'Join the marked lane to Fort Bush.'
+};
 function buildIsarIncident() {
   const state=p.mission.isar??={phase:'approach',time:0,losses:[],ships:{},relief:false};
   if(state.phase==='approach'||state.phase==='arrival'){

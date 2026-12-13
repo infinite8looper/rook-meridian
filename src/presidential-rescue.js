@@ -214,6 +214,73 @@ function vigilOfferPlaying(){
  // Older saves used the same bookmark for the decision and an explicit refit.
  return p.rescueOfferOpen??(p.rescueBookmark!=='offer');
 }
+function infirmaryTicket(joined=true){
+ // Use the same cut in both copies of the form. Both sides have
+ // a receipt number, a signature and half of the desk stamp.
+ const edge='50% 0,50.4% 8%,49.7% 16%,50.5% 21%,49.7% 28%,50.6% 33%,49.9% 39%,50.7% 44%,49.5% 48%,50.1% 59%,49.5% 63%,50.4% 75%,49.7% 82%,50.2% 90%,49.5% 96%,50% 100%';
+ const face=id=>`<div class="linen-form" aria-hidden="true">
+   <span>Infirmary</span><span>Patient’s copy</span>
+   <b>14 · 082</b><b>14 · 082</b>
+   <div>Shirt &nbsp; × 1<br>Clean issue</div><div>Shirt &nbsp; × 1<br>Received</div>
+   <svg viewBox="0 0 360 65" aria-hidden="true">
+    <g fill="none" stroke="#183f61" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+     <defs><path id="ada-stroke-${id}" d="M0 35 Q12 30 26 4 L18 32 M8 22 L29 19 M32 22 C30 13 21 29 26 29 Q35 28 40 5 Q29 37 43 24 C46 12 33 33 43 28 L50 18 Q38 38 63 23 M66 10 Q87 8 89 5 M78 9 L68 29 M60 33 L81 25 M84 17 Q78 40 96 13 C98 30 85 23 101 24 L108 15 L105 25 Q111 15 120 15 C110 25 129 23 108 30 C100 28 77 35 86 43 C94 53 105 26 78 33 L24 39"/></defs>
+     <use href="#ada-stroke-${id}" x="22" y="10"/><use href="#ada-stroke-${id}" x="208" y="7"/>
+    </g>
+   </svg></div>`;
+ return '<figure class="linen-ticket '+(joined?'joined':'apart')+'" aria-label="Two halves of infirmary laundry ticket 14 · 082. Both signed Ada Ivers with the same loop below the name." style="--tear:'+edge+'">'+face('desk')+face('shirt')+'</figure>';
+}
+// The sister worked the Haven landing at Hearth. Keep her correspondence
+// private, available on a later visit even after the last story flight.
+function greyfinInvitation(){
+ return p.slot==='classic'&&p.chapter>=11&&p.system==='New York'&&
+  ['waiting','open'].includes(p.greyfinPost);
+}
+function atGreyfinDesk(){return greyfinInvitation()&&p.port==='Manhattan'}
+function greyfinLetter(){
+ const enclosure=p.plateQuestion==='ticket'?
+  'The nurse’s father put Ada’s answer in the pocket of a clean shirt. He says he checked it three times before he let the bag go.':
+  'The plate came through the corner of the President’s envelope. I knew his name by the dent under the S before I’d even got it open.';
+ return '<p>Elias,</p><p>'+enclosure+'</p>'+
+  '<p>Nami called last night. She read me the speech she wrote for the first service. Halfway down the second page she stopped. I could hear her turning it over and over.</p>'+
+  '<p>“You can skip the bit about his singing,” I said. She laughed so hard we had to start again. We got to the end this time.</p>'+
+  '<p>His daughter is putting a book together. Could you send her one thing you remember about her father? There’s plenty in the papers about his ship.</p>'+
+  '<p>His sister<br>Hearth passenger enquiries</p>';
+}
+function greyfinMemory(){
+ if(p.greyfinPost==='cap')return 'Your dad got his cap back just before we left the repair berth. Nami caught him trying to get it on under his helmet. She told him he’d bend the peak. I hear you had a picture tucked in there.';
+ if(p.greyfinPost==='clock')return 'Nami told me she once gave your father a bad tide table. He corrected her in front of me. The table was right. His clock was eleven minutes slow. He still remembered it to the minute.';
+ return '';
+}
+function greyfinDesk(){
+ const opening=p.greyfinPost==='waiting';
+ return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>The second page</h2>'+
+  (opening?'<p>The woman behind the glass takes a folded sheet from under the telephone. It has my name on it in the same square hand as the labels on the unclaimed shoes.</p>':'<div class="hearth-letter">'+greyfinLetter()+'</div>')+
+  '<div class="actions">'+(opening?button('Read the letter from Strider’s sister','greyfinPost:open','act primary'):
+    button('Write about his cap','greyfinPost:cap','act primary')+button('Write about the slow clock','greyfinPost:clock','act'))+'</div></article>';
+}
+function greyfinReceipt(tab){
+ return '<article class="leftcard section"><span class="eyebrow">Hearth · Passenger enquiries</span><h2>For Strider’s daughter</h2>'+
+  '<div class="hearth-letter carbon"><p>'+greyfinMemory()+'</p><p>Elias Rook</p></div>'+
+  '<p>She slips the top sheet into a brown envelope and slides the blue copy back under the glass. “Keep this one.”</p>'+
+  '<div class="actions">'+button('Take the copy','dock:'+tab,'act primary')+button('Read in pilot log','greyfinCopy','act')+'</div></article>';
+}
+function answerGreyfinPost(action){
+ if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!atGreyfinDesk())return;
+ if(p.greyfinPost==='waiting'?action!=='open':!['cap','clock'].includes(action))return;
+ p.greyfinPost=action;
+ if(action!=='open')log('Hearth · I left a page for Strider’s daughter. '+greyfinMemory());
+ stationPage(lastPortTab,action==='open'?null:'greyfin');save();
+}
+function greyfinPostLog(){
+ if(!p.greyfinPost||p.chapter<11)return '';
+ const reply=greyfinMemory();
+ return '<details class="section" id="greyfin-letter"><summary>Hearth · The second page</summary>'+
+  (p.greyfinPost==='waiting'?'':greyfinLetter())+
+  (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
+   '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>'+
+   '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';
+}
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
  if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
@@ -223,7 +290,7 @@ function vigilRescueLog(){
   '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
  return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
   '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
-  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
+  infirmaryTicket()+'<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck+greyfinPostLog();
 }
 function rescueLines(room){
  const scenes={
@@ -250,7 +317,50 @@ function updateStriderReunion(dt){
  if(key==='choose'){cue.age=Math.min(cue.age,length);return}
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
 }
-function showPresidentialRoom(){
+// Registration in the painting's 1000 × 563 frame. The left edge of the
+// pane follows Kade's collar and right shoulder. The sill recedes to port.
+function wardGlass(key,closing){
+ const sealed=key==='curtain'||key==='wardAfter';
+ const blades=Array.from({length:16},(_,i)=>{
+  const y=i*30;
+  return '<path d="M712 '+(y-34)+' L980 '+(y-33+i*3)+' v34 L712 '+(y-3)+'Z" fill="url(#ward-alloy)" stroke="#171c1c" stroke-width="2"/>'+
+   '<path d="M722 '+(y-31)+' L972 '+(y-30+i*3)+'" stroke="#d6c9a4" stroke-opacity=".3"/>'+
+   [737,935].map(x=>{
+    const h=y-19+(x-712)*i*3/268;
+    return '<path d="M'+x+' '+h+'h7" stroke="#0f1519" stroke-width="5" stroke-linecap="round"/>'+
+     '<path d="M'+x+' '+(h+1)+'h5" stroke="#849092" stroke-width="1.5"/>';
+   }).join('');
+ }).join('');
+ return `<svg class="ward-glass ${sealed?'sealed':'open'}${sealed&&closing?' closing':''}" viewBox="0 0 1000 563" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <clipPath id="ward-pane"><path d="M721 0H975V479L754 434Q752 342 716 332L721 317Z"/></clipPath>
+   <linearGradient id="ward-alloy" x2="0" y2="1">
+    <stop stop-color="#798083"/><stop offset=".15" stop-color="#3c494f"/><stop offset=".66" stop-color="#2e373c"/><stop offset=".93" stop-color="#171f24"/><stop offset="1" stop-color="#727069"/>
+   </linearGradient>
+   <pattern id="ward-pitting" patternUnits="userSpaceOnUse" width="71" height="47">
+    <path d="M4 3l17 1m-8 1h4m29 13h16M12 38l26 3M58 45h6" fill="none" stroke="#c6d3ce" stroke-opacity=".14" stroke-width=".6"/>
+    <path d="M19 27h6m9-14h24m-5 20h7M0 31h8" stroke="#040d15" stroke-opacity=".26" stroke-width=".8"/>
+   </pattern>
+   <linearGradient id="ward-reflection">
+    <stop stop-color="#090e13" stop-opacity=".85"/><stop offset=".17" stop-color="#ffbd72" stop-opacity=".12"/><stop offset=".38" stop-color="#07161e" stop-opacity=".35"/><stop offset=".9" stop-color="#fff3cc" stop-opacity=".11"/><stop offset="1" stop-color="#060f15" stop-opacity=".7"/>
+   </linearGradient>
+  </defs>
+  <g clip-path="url(#ward-pane)">
+   <path class="ward-filament" pathLength="100" d="M768 359C770 331 830 340 797 300S860 260 848 205Q845 168 880 140" fill="none" stroke="#dedbff" stroke-linecap="round" stroke-width="2"/>
+   ${sealed?`<g class="ward-blades">${blades}
+    <path d="M718 406L978 452V482L718 434Z" fill="#161e22" stroke="#a48b65" stroke-width="3"/>
+    <path d="M720 414L978 460" stroke="#cb9555" stroke-width="7" stroke-dasharray="14 9"/>
+    <path d="M715 -20H980V492L715 450Z" fill="url(#ward-pitting)"/>
+    <path d="M715 -20H980V492L715 450Z" fill="url(#ward-reflection)"/>
+   </g>`:''}
+   <path d="M968 0V478" stroke="#100f10" stroke-width="9" opacity=".64"/>
+   <rect x="947" y="290" width="27" height="48" rx="4" fill="#1b2228" stroke="#867967" stroke-width="2"/>
+   <rect class="ward-catch" x="955" y="298" width="10" height="20" rx="2"/>
+   <path d="M954 328h12" stroke="#717477" stroke-width="3"/>
+  </g>
+ </svg>`;
+}
+function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
  const lines=rescueLines(room),key=rescueLine(room);
@@ -266,14 +376,44 @@ function showPresidentialRoom(){
  let actions=act(key===lines.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Bring the president home','sign',true)+act('Let me refit first','later');
  if(key==='alarm')actions=act('Close the visitors’ shutter','shutter',true);
+ if(key==='letters')actions=act('Slip the plate into the envelope','next',true);
+ if(key==='linen')actions=act('Address the reply to the laundry','next',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
  let scene=presidentialRooms[room];
+ if(room==='brief'&&['proof','live'].includes(key)){
+  scene={...scene,paper:infirmaryTicket(key==='live')};
+  if(key==='proof')actions=act('Match the torn edges','next',true);
+ }
  if(room==='ward'){
   if(['wardFace','veil','wardHesitate','wardTrigger','wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key))scene={...scene,art:'prison-shutter'};
   else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
  }
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
- showPortDialogue('president',scene,rescueTalk[key],actions,offset);
+ const latching=closing&&key==='curtain';
+ if(latching)AudioDeck.stopVoice();
+ showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset);
+ if(scene.art==='prison-shutter'){
+  const camera=backdrop.querySelector('.story-camera');
+  if(camera){
+   camera.classList.add('ward-camera');
+   const glass=['wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key);
+   camera.style.setProperty('--ward-pan',glass?'99%':rescueTalk[key][0]==='Rook'?'19%':'63%');
+   camera.innerHTML=wardGlass(key,closing);
+  }
+  if(latching){
+   const dialogue=ui.querySelector('.hearth-dialogue');
+   const stroke=backdrop.querySelector('.ward-blades')?.getAnimations?.()[0];
+   const speak=()=>AudioDeck.speak(rescueTalk[key][1],rescueTalk[key][0]);
+   // Continue restores a sealed window. Only a live closing stroke delays the line.
+   if(!stroke||!dialogue){speak();return}
+   dialogue.style.visibility='hidden';
+   const finish=()=>{
+    if(!dialogue.isConnected||mode!=='station'||lastPortTab!=='president'||presidentialRoom()!=='ward'||rescueLine('ward')!==key)return;
+    dialogue.style.visibility='';speak();ensurePadFocus();
+   };
+   stroke.finished.then(finish,finish);
+  }
+ }
 }
 function presidentialAction(action){
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
@@ -286,9 +426,16 @@ function presidentialAction(action){
  else if(key==='alarm'){if(action!=='shutter')return}
  else if(action!=='next')return;
  const lines=rescueLines(room),next=lines[lines.indexOf(key)+1];
- if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom();return}
+ if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom(key==='alarm');if(key==='alarm')sound('ward-shutter',{pan:.35});return}
  if(room==='ward'){p.iversAboard=true;p.wardRecorder='Kade';log('Frostline · Ivers boarded Kade’s fighter with the prison ward recorder.')}
- if(room==='report'){p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.')}
+ if(room==='report'){
+  p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);
+  log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.');
+  if(p.vigilSurvey&&p.striderFell&&p.plateQuestion){
+   p.greyfinPost='waiting';
+   log('Hearth · Orrel signed a visitor pass. Strider’s sister will leave word at passenger enquiries on the landing concourse.');
+  }
+ }
  delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
@@ -403,7 +550,7 @@ function rescueWing(prefix,name,n,at,model=6,options={}){
  for(let i=0;i<n;i++)rescueActor(prefix+i,name+' '+(i+1),model,V.add(at,[(i%3-1)*143,40+45*(i%2),155+i*83]),options.hull||190,true,{passSlot:i,...options});
 }
 function rescueCruiser(role,name,at,foe=false,choir=false){
- return rescueActor(role,name,choir?39:35,at,choir?5100:3100,foe,{faction:choir?'Nomads':'Liberty Navy',capital:true,rescueCapital:true,blockadeFoe:foe,gunIndex:reliefGunIndex(true),r:choir?75:58,scale:choir?48:32});
+ return rescueActor(role,name,choir?39:35,at,choir?5100:3100,foe,{vesselClass:choir?'Choir gate ship':'Concord cruiser',faction:choir?'Nomads':'Liberty Navy',capital:true,rescueCapital:true,blockadeFoe:foe,gunIndex:reliefGunIndex(true),r:choir?75:58,scale:choir?48:32});
 }
 function rescueMark(name,at){return expeditionMark(name,at)}
 function rescueOrigin(){
@@ -431,7 +578,7 @@ function recoveryRevealCamera(seconds,aspect){
 }
 function rescueCamera(chase){
  const s=expeditionState(),sacrifice=s.phase==='sacrifice',length=sacrifice?16:9,at=sacrifice?s.impact:frostlineRecovery();
- if(sacrifice&&s.prisonEscape)return prisonRamCamera(s,chase);
+ if(sacrifice&&s.prisonEscape)return prisonRamCamera(s);
  if(s.prisonReturn){
   const c=renderer.canvas,aspect=(c.clientWidth||c.width||16)/(c.clientHeight||c.height||9);
   return recoveryRevealCamera(s.prisonReturn.clock-s.prisonReturn.revealAt,aspect);
@@ -456,7 +603,7 @@ function buildRescueFlight(){
  const kadeBearing=s.prisonReturn?recoveryPrincipalBearing('kade'):lower?surveyFormation([67767,-4690,36445],[-.3,0,1,.0213]):s.vigilDeparture?tidehavenBearing([-.3,0,1,.0213]):{};
  const wardBearing=s.prisonReturn?recoveryPrincipalBearing('ward'):lower?surveyFormation([67801,-4726,36364],[-.3584,.0175,.9331,.0213]):s.vigilDeparture?tidehavenBearing([-.3584,.0175,.9331,.0213]):{};
  const wing=s.prisonArrival||s.prisonEscape||s.prisonReturn?p.mission.prisonWing:null;
- const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{...wing?.kade,yaw:s.prisonArrival?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0,roll:kadeBearing.roll||0});
+ const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{vesselClass:'Wing fighter',...wing?.kade,yaw:s.prisonArrival?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0,roll:kadeBearing.roll||0});
  if(leg==='rescuePrison'&&kade){
   const prison=laneRoutePort('Prison Station Mitchell');
   if(phase==='berth'){
@@ -475,7 +622,7 @@ function buildRescueFlight(){
    }
   }
  }
- rescueActor('ward','Ellis Ward',6,wardSite,830,false,{...wing?.ward,yaw:s.prisonArrival?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0,roll:wardBearing.roll||0});
+ rescueActor('ward','Ellis Ward',6,wardSite,830,false,{vesselClass:'Wing fighter',...wing?.ward,yaw:s.prisonArrival?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0,roll:wardBearing.roll||0});
  if(s.vigilAmbush||s.vigilFold)buildBadlandsWatch(s);
  else if(leg==='rescueAmbush'&&phase==='ambush')rescueWing('watch','Border picket',5,p.vigilSurvey?slateSurveyPoint(15570,300,81822):V.add(rescueSites.entry,[160,130,-450]));
  if(leg==='rescueFence'){
@@ -555,10 +702,11 @@ function rescueObjective(){
 function buildEvacuationBoats(){
  const s=expeditionState(),source=expeditionShip('tender')||expeditionShip('strider');
  for(let i=0;i<3;i++){
-  if((s.cover||0)<i*16||(s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
+  if((s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
+  if(s.prisonEscape?i>=(s.prisonEscape.boatsAway||0)&&!s.ships['boat'+i]:(s.cover||0)<i*16)continue;
   if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
-  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{rescueBoat:i,r:5,scale:1.8});
+  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
  }
 }
 function rescueOrders(){

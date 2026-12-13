@@ -93,12 +93,19 @@ function npcSceneryDetour(e,destination,direction,distance){
   const fix=tangentFlightPoint(obstacle.pos,obstacle.avoidRadius||obstacle.r,e.pos,direction,padding,true);
   return V.unit(V.sub(fix,e.pos));
  }
+ // Turn around the near limb of the fragment. A fixed right turn sent
+ // Quill back across the escort on every left-hand near miss.
+ if(obstacle?.kind==='rock'&&e.evacTransport){
+  const fix=tangentFlightPoint(obstacle.pos,obstacle.r,e.pos,direction,padding,false);
+  return V.unit(V.sub(fix,e.pos));
+ }
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
+ if(e.slateQueue!=null&&!assignedPort&&flySlateQueue(e,dt))return true;
  if(e.recoveryWait>0){
    e.recoveryWait=Math.max(0,e.recoveryWait-dt);e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
@@ -182,7 +189,7 @@ function npcDriveSnapshot(e){
  }
  return drive;
 }
-function npcLanePlan(e,destination){
+function npcLanePlan(e,destination,bothWays=false){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);
  const nodes=[{pos:start},{pos:end},...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
@@ -191,14 +198,24 @@ function npcLanePlan(e,destination){
   let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||cost[i]<cost[current]))current=i;
   if(current<0||!Number.isFinite(cost[current])||current===1)break;visited.add(current);
   for(let next=1;next<nodes.length;next++){if(next===current||visited.has(next))continue;
-   const distance=dist(nodes[current].pos,nodes[next].pos),lane=current>=2&&index.get(nodes[current].mate)===next;
+   const source=nodes[current],distance=dist(source.pos,nodes[next].pos);
+   // Pilots with a recorded exit can take either bore at a relay.
+   // Other consumers only know how to follow the default mate.
+   const lane=current>=2&&(index.get(source.mate)===next||bothWays&&source.throughRelay&&
+    (index.get(source.gridRings[0])===next||index.get(source.gridRings.at(-1))===next));
    // Equivalent cruise-distance cost, including coupling overhead. All edges
    // are positive, so a shortest route cannot loop back through a lane pair.
    const estimate=cost[current]+(lane?distance*.12+150:distance);
    if(estimate<cost[next]){cost[next]=estimate;previous[next]={from:current,lane};}
   }
  }
- const entries=[];for(let at=1;previous[at];){const edge=previous[at];if(edge.lane)entries.unshift(nodes[edge.from].id);at=edge.from;}
+ const entries=[],exits=[];
+ for(let at=1;previous[at];){
+  const edge=previous[at];
+  if(edge.lane){entries.unshift(nodes[edge.from].id);if(bothWays)exits.unshift(nodes[at].id)}
+  at=edge.from;
+ }
+ if(bothWays)return cost[1]<dist(start,end)-300?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:dist(start,end)};
  return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
 }
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
@@ -219,6 +236,12 @@ function npcLaneFromEntry(e,entry,exit){
  if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration}
  return lane;
 }
+function releaseNpcLane(e){
+ const axis=e.npcLane.axis;
+ if(e.hudsonOrder)e.hudsonOrder.lane=false;
+ e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(axis,90);
+ return true;
+}
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
@@ -226,8 +249,9 @@ function updateNpcLane(e,dt){
   if(stepBeringCoast(e,lane,dt)){e.npcLane=null;if(e.hudsonOrder)e.hudsonOrder.lane=false}
   return true;
  }
- if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)){if(e.hudsonOrder)e.hudsonOrder.lane=false;e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
+ if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
  lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
+ if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
  if(lane.age>=lane.duration){rememberIronmereLaneExit(entry,exit);e.npcLane=null}return true;

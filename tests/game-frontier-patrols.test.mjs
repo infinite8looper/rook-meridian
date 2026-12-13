@@ -302,7 +302,7 @@ test('all four Saffron mobile counters require a freight coupling and stock the 
  assert.equal(run('stock.join()'),'Silver,Copper,Copper,Silver');
 });
 
-test('legacy side-collar jaws release before a moored ship backs out and turns away from the neighbouring coupling',()=>{
+test('both side collars release before the outward-facing pilot moves and stay clear throughout launch',()=>{
  const run=game();run(`p.saffronMiningSurvey=0;p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const rig=world.find(e=>e.walkerRig===1);
  const trials=['Sounder','Anvil Expedition'].map(registry=>{
   p.ship=U.ships.findIndex(h=>h.registry===registry);p.port=rig.name;mode='station';
@@ -316,19 +316,18 @@ test('legacy side-collar jaws release before a moored ship backs out and turns a
    points.push([dist(end,V.add(b.mouth,V.mul(b.axis,1.24))),orientedMeshContact(build(),pos,axes,k,V.add(end,V.mul(axes[2],1)),V.mul(axes[2],-1),2)?.distance]);
   }},b.basis);
   stationTransition('launch',rig,()=>{});
-  const s=flight.sequence;let inward=true,withdraw=true,turnsOutboard=false,previous=0;
+  const s=flight.sequence;let stationary=true,withdraw=true,outbound=true,previous=0;
   for(let i=0;i<=100;i++){
    const q=i/100;s.t=q*s.duration;approachPose(s,q);const metres=V.dot(V.sub(flight.pos,b.inside),b.axis);
-   if(s.t<=freightLatchTime)inward&&=dist(flight.pos,b.inside)<.0001&&V.dot(flight.direction[2],b.axis)<-.9999;
-   if(metres<15)inward&&=V.dot(flight.direction[2],b.axis)<-.9999;
+   if(s.t<=freightLatchTime)stationary&&=dist(flight.pos,b.inside)<.0001;
+   outbound&&=V.dot(flight.direction[2],b.axis)>.9999&&V.dot(flight.direction[0],b.basis[0])>.9999;
    if(metres>.01)withdraw&&=walkerJawClosure(rig,side)===0;
    withdraw&&=metres>=previous-.0001;previous=metres;
-   turnsOutboard||=side*V.dot(flight.direction[2],b.basis[0])>.98;
   }
-  const result=[dist(tip,b.mouth),latch,other,points.length,points.every(([rad,hit])=>Math.abs(rad-.98)<.0001&&hit<1.01),inward,withdraw,turnsOutboard,dist(flight.pos,b.exit),V.dot(flight.vel,b.axis)];
+  const result=[dist(tip,b.mouth),latch,other,points.length,points.every(([rad,hit])=>Math.abs(rad-.98)<.0001&&hit<1.01),stationary,withdraw,outbound,dist(flight.pos,b.exit),V.dot(flight.vel,b.axis)];
   finishApproach();return result;
  });`);
- assert.ok(run('trials.every(([gap,latch,other,count,jaws,inward,withdraw,turn,out,speed])=>gap<.0001&&latch===1&&other===0&&count===8&&jaws&&inward&&withdraw&&turn&&out<.0001&&Math.abs(speed-35)<.0001)'),run('JSON.stringify(trials)'));
+ assert.ok(run('trials.every(([gap,latch,other,count,jaws,stationary,withdraw,outbound,out,speed])=>gap<.0001&&latch===1&&other===0&&count===8&&jaws&&stationary&&withdraw&&outbound&&out<.0001&&Math.abs(speed-35)<.0001)'),run('JSON.stringify(trials)'));
 });
 
 test('both Saffron freight doglegs carry an equipped six-gun courier to the correct fold after taking on cargo',()=>{

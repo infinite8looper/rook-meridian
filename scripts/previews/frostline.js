@@ -219,9 +219,8 @@ async function workshopVisitSound(room){
  }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop;renderTobinWorkshop=drawTobin}
 }
 async function surfaceTransferSound(ticks,departure,port){
- // The pad hands off to the orbital camera several seconds before release.
- // Both cameras were recorded in the picture pass. Keep the flight clocks,
- // clearance and radio running on the live mixer without a second GPU pass.
+ // Keep the flight clocks, climb speed, clearance and radio running on
+ // the live mixer without drawing the harbor or orbit a second time.
  const pad=renderPortVista,worldView=renderWorld,overlayView=overlayFlight,hud=updateHUD;
  try{
   renderPortVista=renderWorld=overlayFlight=updateHUD=()=>{};
@@ -231,7 +230,8 @@ async function surfaceTransferSound(ticks,departure,port){
    tickSoundtrack(1/30);
   },()=>{
    AudioDeck.setVoice(false);
-   beginCopperfieldPreview(departure,port);
+   if(port==='Padua Base')beginProjectorPreview(true);
+   else beginCopperfieldPreview(departure,port);
   });
   const arrived=departure?mode==='flight'&&p.port===null:mode==='station'&&p.port===port;
   if(flight.sequence||!arrived)throw Error('Mixer take missed the port transfer at '+port);

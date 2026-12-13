@@ -45,7 +45,10 @@ test('Morning Bell seats eight main guns, eight twin guns and two flak guns on t
 
 test('all eighteen independent guns train within their native stops and fire the fitted barrels on a single clock',()=>{
  const run=morningBell();
- run(`const volleys=[];
+ // Give every test bearing clear sky. At its regular post the rock
+ // obstructs some of the lower arcs (checked separately below).
+ run(`capital.cedarPost=capital.pos=V.add(capital.pos,[0,4000,0]);
+  const volleys=[];
   for(const m of mounts){
    stage(m,650,flight,m.key==='k309'?1.3:.7);
    const volley=untilFire(m),pose=cedarGunPose(capital,m);
@@ -99,4 +102,19 @@ test('scanning and destroying the selected capital gun preserves its neighbors a
  assert.ok(run('dist(track,V.mix(pose.center,pose.muzzle,.55))<.001&&hit.mount.key===mainCase.key'));
  assert.ok(run('capital.health===before&&capital.fittingHealth[mainCase.key]===0&&cedarBatteryMounts(capital).length===17'));
  assert.equal(run('intact'),19);
+});
+
+test('Cedar watch loses the pilot under the rock and picks up the ship as it clears the upper light',()=>{
+ const run=morningBell();
+ run(`const inShaft=y=>cedarLocalPoint(archPort(),[0,y,archBoreZ]);
+ const watches=()=>[...Object.values(capital.cedarGunStates),...capital.cedarRails].filter(st=>st.target==='pilot').length;
+ const waitForScan=()=>{for(let i=0;i<24;i++)tick()};
+ flight.pos=inShaft(-365);flight.vel=[0,0,0];waitForScan();`);
+ assert.equal(run('cedarWatchClear(capital,capital.pos,flight.pos)'),false);
+ assert.equal(run('watches()'),0);
+ run('flight.pos=inShaft(-105);waitForScan()');
+ assert.equal(run('cedarWatchClear(capital,capital.pos,flight.pos)'),true);
+ assert.ok(run('watches()')>0);
+ run('flight.pos=inShaft(-365);waitForScan()');
+ assert.equal(run('watches()'),0);
 });

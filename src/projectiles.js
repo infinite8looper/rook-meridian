@@ -44,11 +44,39 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
 // while that step's projectiles advance, so a shot is swept against the ship's
 // whole movement in the step and not just its final position.
 let vesselStepOrigins=null;
+// The first ray to reach a bounded surface records a conservative box for
+// subsequent rounds in this simulation step. Include the whole motion,
+// even when a round expires partway through the step. Only record bounds
+// from the exact test for this surface. Gates and stations have their own.
+let volleyBounds=null;
+function sweptVolleyRadius(e,radius){
+ const start=vesselStepOrigins?.get(e);
+ return radius+(start?Math.max(Math.abs(start[0]-e.pos[0]),Math.abs(start[1]-e.pos[1]),Math.abs(start[2]-e.pos[2])):0);
+}
+function rememberVolleyHull(e,radius=Math.max(vesselReach(e),contactTree(vesselHullMesh(e)).radius*e.scale+4)){
+ volleyBounds.set(e,sweptVolleyRadius(e,radius));
+}
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
  let nearest=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);
  const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
  let best=nearest?nearest.fraction*length:length+1e-7;
  for(const e of world){
+  // The Forge perimeter has hundreds of fixed hazards and slip members.
+  // Match the radius in kesselFrameContact, including its three metres
+  // of clearance. Keep moving vessels and special gate geometry below.
+  if(e.kind==='hazard'||e.kind==='kesselFrame'){
+   const reach=e.r+3+best;
+   if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+  }else if((e.kind==='rock'||e.kind==='lane')&&!e.builtGate&&!e.choirGate){
+   const reach=Math.max(e.r||0,4*e.scale)+best;
+   if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+  }else if(volleyBounds){
+   const radius=volleyBounds.get(e);
+   if(radius!==undefined){
+    const reach=radius+best;
+    if(Math.abs(e.pos[0]-from[0])>reach||Math.abs(e.pos[1]-from[1])>reach||Math.abs(e.pos[2]-from[2])>reach)continue;
+   }
+  }
   if(e.flareSpec){
    const hit=(!e.dead||e.expired)&&retailFlareImpact(b,e,from,to,pilotFraction,travel);
    if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}
@@ -155,7 +183,19 @@ function resolveVesselProjectile(b,hit,player,attacker){
  if(player&&!b.guidedCollateral&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;
  if(b.disrupt)disruptNpcCruise(e);
  const hull=hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);
- hurt(e,hull,b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker,b.exposedBlast);
+ hurt(e,hull,b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker,b.exposedBlast,hit.point);
+}
+// A direct strike throws fragments away from the contact. Keep the blue
+// field ripple for an actual shield hit, even when a shot breaks through.
+function vesselImpactLight(e,point,field,metal){
+ if(field)effect3D('shield',point,clamp(e.r*.32,3,8));
+ if(!metal)return;
+ const out=V.unit(V.sub(point,e.pos));
+ for(let i=0;i<4;i++){
+  const dir=V.unit(V.add(out,[Math.random()-.5,Math.random()-.5,Math.random()-.5]));
+  debris.push({pos:point.slice(),vel:V.add(e.vel||[0,0,0],V.mul(dir,11+Math.random()*26)),
+   age:0,ttl:.12+Math.random()*.22,col:i?'#ffad57':'#fff0bb',size:.36+Math.random()*.64,streak:true});
+ }
 }
 function updateProjectile(b,dt,pilotFrom=null){
  if(b.age>=b.ttl)return;

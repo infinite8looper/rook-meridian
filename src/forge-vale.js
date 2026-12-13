@@ -228,8 +228,17 @@ function updateAmberDefense(s){
 }
 
 const forgeMineCenter=[-24859,0,-45726];
+// Sensors ask about every contact in the perimeter. Bound the tilted
+// channels by their half diagonals and include the whole lane between
+// adjacent lights. The spherical clearing is tested separately.
+const forgePassageBounds=[0,1,2].map(axis=>{
+ const extents=forgeTracks.map(t=>[t.pos[axis],V.len(t.half)]);
+ for(const point of Object.values(forgeBuoys).flat())extents.push([point[axis],75]);
+ return [Math.min(...extents.map(([v,r])=>v-r)),Math.max(...extents.map(([v,r])=>v+r))];
+});
 function insideForgePassage(pos){
  if(dist(pos,[-24059,0,-45620])<=3500)return true;
+ for(let i=2;i>=0;i--)if(pos[i]<forgePassageBounds[i][0]||pos[i]>forgePassageBounds[i][1])return false;
  for(const t of forgeTracks){
   const delta=V.sub(pos,t.pos);
   if(t.basis.every((axis,i)=>Math.abs(V.dot(delta,axis))<t.half[i]))return true;

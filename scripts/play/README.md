@@ -158,3 +158,9 @@ real events by the scenarios above and the game state changed as stated.
 Outside flight: arrow keys move between menu buttons, Enter chooses, Esc goes back; in a cinematic Enter or
 Space advances and Esc skips. Losing window focus pauses the game, so the driver enables CDP focus
 emulation.
+
+### Reviewing a campaign flight
+
+Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
+
+The recorder builds this page only from successful captures during that run. A new run against current source or a fresh `--build` is required to see a code change. Keep one directory per run so older comparisons remain valid. These local review sheets are separate from the public gallery. See the [civilian crossing and escort flights](../../docs/CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house) for examples.

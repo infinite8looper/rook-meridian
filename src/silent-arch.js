@@ -48,7 +48,13 @@ function placeSilentArch(){
   add('rock','Silver Spire gun footing',V.add(pos,[0,-29,0]),{anchored:true,hp:Infinity,model:11+i,r:35,scale:35,yaw:i,spin:0,ore:1,good:'Scrap Metal'});
  }
 }
-function silverLiftHeight(t){return p.mission?.expeditionState?.silverFlight?.liftHeight??(8+81*Math.sin(t*.037))}
+const silverDeskEye=[-61,54,80];
+function silverLiftHeight(t){
+ // Six seconds to transfer a load at each end. Start at mid-travel.
+ const phase=(t+24)%84;
+ const travel=phase<6?0:phase<42?smoothStep((phase-6)/36):phase<48?1:1-smoothStep((phase-48)/36);
+ return p.mission?.expeditionState?.silverFlight?.liftHeight??(-73+162*travel);
+}
 function visitSilverSpire(port,r,basis,t=worldClock){
  r.mesh('silver-outcrop',Landmarks.silverOutcrop,port.pos,1,basis,16);
  r.mesh('silver-lift-works',Landmarks.silverLiftWorks,port.pos,1,basis,17);
@@ -97,6 +103,27 @@ function streamSurveyStones(system,tag,fields,slots,excluded){
 
 const silverPatrolSites=[[-48530,1000,16815],[-51574,1000,20480],[-56217,1000,21996],[-61195,1000,21808]];
 const spireFlightCalls=['silverArrive','silverCount','silverBearing','silverLead','silverWires','silverQuiet','silverDesk','silverStaff','silverRadar','silverDeadline','silverChart','silverPlan','silverBore'];
+function silverDepartureDesk(){
+ return p.slot==='classic'&&p.port==='Kyoto Base'&&chartedBrassSpire()&&expeditionLeg()==='archDeparture';
+}
+function silverYardHull(){
+ return dealerStock('ship').find(i=>U.ships[i].name==='Lintel');
+}
+function silverDepartureNote(){
+ const hull=ship(),i=silverYardHull(),same=i===p.ship,light=hull.repairCapacity<16;
+ const personal=same?'Two Lintels on the same frequency. Check under your seat for a spanner. If you find one, I know who left it there.':
+  light?'I used to fly a light ship too. Once I came home with a piece of canopy buttoned inside my cuff.':
+  'I’ll watch for your '+esc(hull.name)+' from the lift. You’ll hear me before you see us.';
+ const stock=same||i==null?'':button('Inspect Lintel · '+num(shipCost(i))+' cr','silverhull','smallBtn');
+ return '<article class="dockbanner silver-wire"><span class="eyebrow">Silver Spire · Relief flight</span><h2>Aki Noda</h2>'+
+  '<p>'+personal+'</p><p>Keep batteries for the climb after the patrol. The cruiser can see into the top of the shaft.</p>'+
+  '<div class="actions">'+stock+button('Batteries · '+p.bats+' / '+hull.repairCapacity,'service','smallBtn')+'</div></article>';
+}
+function inspectSilverHull(){
+ if(mode!=='station'||lastPortTab!=='concourse'||!silverDepartureDesk())return;
+ const i=silverYardHull();if(i==null||i===p.ship)return;
+ counter.stock='dealer';counter.selected.ship=i;stationPage('ships');
+}
 function buildSilverPatrol(s,i){
  const patrol=s.silverFlight.patrols[i];
  if(!patrol||patrol.gone)return;
@@ -106,14 +133,71 @@ function buildSilverPatrol(s,i){
    {foe:true,silverPatrol:i,passSlot:slot,cloak:patrol.engaged?0:1,gunIndex:slot?6:8});
  }
 }
+// The radio, the ship tags and the lift desk's unanswered roll share
+// identities. Never infer a pilot's fate from loss of the ship signal.
+const silverCrew={
+ first0:['Kaoru Imai','first flight'],first1:['Tomoe Abe','Serpent wing Two'],first2:['Ren Iwai','Serpent wing Three'],
+ relief0:['Aki Noda','ore lift lead'],relief1:['Kei Isoda','Second flight 2'],relief2:['Toru Mori','Second flight 3'],
+ lift0:['Ena Sano','Third flight 1'],lift1:['Sora Kai','Third flight 2'],lift2:['Yui Ueda','Third flight 3'],lift3:['Rei Ito','Third flight 4'],
+ reserve0:['Haruto Nishi','reserve lead'],reserve1:['Mio Kato','Silver Spire reserve 2'],
+ reserve2:['Jun Seki','Silver Spire reserve 3'],reserve3:['Rin Ota','Silver Spire reserve 4']
+};
+function copySilverRoll(s){
+ const reported=s.silverFlight?.battle?.reported;
+ if(!reported)return;
+ const missing=(p.mission.archLost||[]).filter(id=>Object.hasOwn(silverCrew,id));
+ if(!missing.length)return;
+ recordObservation('station',['Chugoku','Kyoto Base'],'Kyoto Base','Onda’s survey chart',{brassSpire:true},'Chugoku');
+ const entry=p.notebook[ondaBookKey];
+ entry.silverRoll=missing.map(id=>silverCrew[id].slice());
+}
+function silverRollRows(entry){
+ if(!Array.isArray(entry?.silverRoll))return [];
+ return entry.silverRoll.filter(row=>Array.isArray(row)&&row.length===2&&row.every(value=>typeof value==='string'));
+}
+// Sumi receives the first launch's manifest at supper. Kaoru can lead
+// the next relief flight. Aki's family is still waiting at the wake.
+function silverRescueWire(){
+ const entry=p.notebook?.[ondaBookKey],rows=silverRollRows(entry);
+ if(!rows.length)return '';
+ if(typeof entry.silverWire==='string')return entry.silverWire;
+ const found=rows.find(([name])=>name===silverCrew.first0[0])||rows.find(([name])=>name!==silverCrew.relief0[0]);
+ const aki=rows.some(([name])=>name===silverCrew.relief0[0]);
+ const report=found?'We pulled '+found[0]+' out of a pod under the cage. '+(found[0]===silverCrew.first0[0]?
+  'Kaoru wants a fresh ship. I told the yard to make her finish her tea first.':'I had to cut the harness. They’re sewing it up on the kitchen table.'):'';
+ const waiting=aki?'Aki’s set is still quiet. I’ve given her family the key to the radio room.':
+  rows.length>1?'The next launch is still out. Leave the other lines open.':'You can close the book for this watch.';
+ entry.silverWire=[report,waiting].filter(Boolean).join(' ');
+ if(found)entry.silverReturned=found[0];
+ log('Silver Spire · Yae Morita to the lift desk · '+entry.silverWire);
+ return entry.silverWire;
+}
+function silverRollCard(entry){
+ const roll=silverRollRows(entry);
+ if(!roll.length)return '';
+ const back=roll.length>=5,wire=typeof entry.silverWire==='string'?entry.silverWire:'';
+ // Earlier pilots kept only the written reply. Never use flight order or
+ // a missing transponder to guess who came back.
+ const returned=wire&&roll.find(([name])=>name===entry.silverReturned||
+  !entry.silverReturned&&wire.startsWith('We pulled '+name+' out of a pod under the cage.'))?.[0];
+ const lines=group=>group.map(([name,call])=>'<li>'+esc(name)+
+  (returned===name?'<strong>Rescued</strong>':'')+' <small>'+esc(call)+'</small></li>').join('');
+ const title=back&&entry.ondaChart?'Turn over Onda’s chart':wire?'Silver Spire · Flight roll':'Silver Spire · Unanswered calls';
+ return '<details class="silver-roll"><summary>'+title+' · '+(roll.length===1?'1 signal lost':roll.length+' signals lost')+(returned?' · 1 rescued':'')+'</summary>'+
+  '<article><div class="roll-pages"><div><b>Silver Spire · Lift desk</b><ol>'+lines(roll.slice(0,5))+'</ol>'+
+  '<p>'+(back?'He wrote them down in the order we lost their signals. The pencil went through the paper on the fifth name.':'I copied the calls while the flight was regrouping.')+
+  ' I left room beside each one for the rescue crews to write back.</p></div>'+
+  (roll.length>5?'<div><b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol></div>':'')+'</div>'+
+  (wire?'<div class="lift-reply" tabindex="-1"><b>Yae Morita · First launch back</b><p>'+esc(wire)+'</p></div>':'')+'</article></details>';
+}
 function buildSilverFlights(s){
  const run=s.silverFlight;
- const names=['Kaoru Imai · first flight','Serpent wing Two','Serpent wing Three'];
- for(let i=0;i<3;i++)archActor('first'+i,names[i],11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
+ copySilverRoll(s);
+ for(let i=0;i<3;i++)archActor('first'+i,silverCrew['first'+i].join(' · '),11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
  for(let i=0;i<7;i++){
   const group=i<3?0:1,slot=i<3?i:i-3,role=(group?'lift':'relief')+slot;
   const anchor=[-52440,group?-100:-300,7378],pos=V.add(anchor,[slot%2?75:-75,slot*20+8,-slot*87]);
-  const title=i===0?'Aki Noda · ore lift lead':(group?'Third':'Second')+' flight '+(slot+1);
+  const title=silverCrew[role].join(' · ');
   archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
  }
  if(run.battle?.reserves)buildSilverReserves();
@@ -164,9 +248,15 @@ function updateSilverApproach(s,dt){
   r.marked=true;queueFlightOrders(r,'silverLead');archPhase('refuge');
  }
  if(r.marked&&!r.half&&range<9000){r.half=true;queueFlightOrders(r,'silverWires','silverQuiet');save()}
- if(r.half&&!r.near&&range<5000){r.near=true;r.liftHeight=8+81*Math.sin(worldClock*.037);queueFlightOrders(r,...spireFlightCalls.slice(6,11));save()}
+ if(r.half&&!r.near&&range<5000){r.near=true;r.liftHeight=silverLiftHeight(worldClock);queueFlightOrders(r,...spireFlightCalls.slice(6,11));save()}
  if(r.half&&!r.inside&&range<1500){r.inside=true;selectExpedition();save()}
- if(r.liftHeight!=null)r.liftHeight=Math.min(89,r.liftHeight+dt*7);
+ if(r.liftHeight!=null){
+  // The relief crew calls the lift up and parks it. Save the speed too,
+  // so a reload near the headgear doesn't restart at full travel speed.
+  const gap=Math.max(0,89-r.liftHeight);
+  r.liftSpeed=Math.min(7,(r.liftSpeed||0)+dt*2,Math.sqrt(4*gap));
+  r.liftHeight+=Math.min(gap,r.liftSpeed*dt);
+ }
  updateSilverPatrols(s,dt);
  if(!r.joined&&(!r.battle||r.inside)&&r.heard.includes('silverChart')){
   r.joined=true;queueFlightOrders(r,'silverPlan','silverBore');archPhase('approach');
@@ -192,9 +282,9 @@ function showSilverWindow(view){
 }
 function renderSilverWindow(){
  const port=laneRoutePort('Ryuku Base'),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
- const lift=lastPortTab==='silverWindow-lift',eye=at(lift?[-116,54,45]:[-43,9,-61]);
+ const lift=lastPortTab==='silverWindow-lift',eye=at(lift?silverDeskEye:[-43,9,-61]);
  const height=silverLiftHeight(worldClock);
- const aim=at(lift?[-59,20+height*.62,20]:[8,1,-112]);
+ const aim=at(lift?[-59,height,20]:[8,1,-112]);
  renderWorld(lookAt(eye,aim,1.17,basis[1]),true);
 }
 
@@ -215,13 +305,14 @@ function buildSilverReserves(){
  const anchor=[-42532,2000,17084];
  for(let i=0;i<4;i++){
   const pos=V.add(anchor,[[0,0,0],[-72,25,-90],[72,25,-90],[0,-40,-155]][i]);
-  archActor('reserve'+i,i?'Silver Spire reserve '+(i+1):'Haruto Nishi · reserve lead',i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
+  archActor('reserve'+i,silverCrew['reserve'+i].join(' · '),i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
  }
 }
 function reportSilverLosses(s){
  const r=s.silverFlight,b=r.battle;
  while(b.reported<Math.min(5,b.losses)){
   const calls=silverLossCalls[b.reported++];
+  copySilverRoll(s);
   queueFlightOrders(r,...calls);
   if(b.reported===2){b.reserves=true;buildSilverReserves()}
   save();

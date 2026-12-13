@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1536906574,
+  "record": {
+    "key": "Nel Saal\nI got the window seat. From here you can count the lamps on the incoming boats.",
+    "line": "I got the window seat. From here you can count the lamps on the incoming boats.",
+    "speaker": "Nel Saal",
+    "text": "I got the window seat. From here you can count the lamps on the incoming boats.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Nel Saal",
+      "slot": 1067881188,
+      "direction": "A man in his thirties, soft Welsh English, a resonant light baritone. A rescue pilot talking quietly to a friend who has just pulled up a chair."
+    },
+    "scene": "silver-anchor",
+    "audition_seed": 1536906574
+  }
+}

@@ -490,7 +490,14 @@ test('field survey readings, coordinates and the sealed recorder survive a pilot
  run(`interact(selectRelay(faulty));const cartridge=obj(),g=U.goods[0].name;p.cargo={[g]:holdSize()};
  flight.pos=cartridge.pos.slice();collect(true);`);
  assert.ok(run("step().phase==='recover'&&!cartridge.dead&&!p.mission.fieldSurvey.recorder"));
- run(`p.cargo[g]--;collect(true);p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ run(`p.cargo[g]--;updateFieldSurvey(.25);flight.pos=V.add(cartridge.pos,[0,0,650]);collect(true);
+  updateSalvageTractor(.65);const firstTow=cartridge.tractor.haul,position=cartridge.pos.slice();save();
+  p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ assert.ok(run("firstTow>0&&firstTow<1&&obj().tractor.haul===firstTow&&dist(obj().pos,position)<.01&&!p.mission.fieldSurvey.recorder"));
+ run(`flight.pos=V.add(position,[0,0,2200]);updateSalvageTractor(.1);updateFieldSurvey(2.5);save();
+  p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ assert.ok(run('!obj().tractor&&dist(obj().pos,position)>10&&dist(obj().pos,position)<25'));
+ run(`flight.pos=V.add(obj().pos,[0,0,650]);collect(true);updateSalvageTractor(2);p=JSON.parse(JSON.stringify(p));buildStage(false)`);
  assert.ok(run("step().kind==='dock'&&p.mission.fieldSurvey.recorder&&load()===holdSize()&&obj().name===home.name"));
  run(`const before=p.credits;mountViewer=()=>{};dockAt(obj())`);
  assert.ok(run("surveyDeskReady()&&p.credits===before&&load()===holdSize()"));
@@ -550,4 +557,27 @@ test('the listening post intercepts a shot at its panel and leaves the space abo
  p.mission={source:'job',employer:'Ageira Technologies',fieldSurvey:{},system:p.system,step:0,def:{steps:[{kind:'fieldSurvey',phase:'recover'}]}};
  const bolt=projectileImpact({who:'player'},[29,0,-15],[29,0,15]);applyProjectileImpact({who:'player',damage:40,ttl:1,vel:[0,0,500]},bolt);`);
  assert.ok(run('hit?.distance>0&&!clear&&stopped&&detour&&bolt.entity===cartridge&&!p.mission&&!p.contracts'));
+});
+
+test('a failed projector has its own visible repair path even with an intact hull',()=>{
+ const run=game();
+ run(`AudioDeck.unlock=()=>{};mountViewer=()=>{};p.hull=maxHull();p.projectorIntegrity=0;p.credits=300;
+  mode='station';p.port=sys().base;stationPage('concourse');`);
+ assert.ok(run("ui.innerHTML.includes('Repair HUD')&&ui.innerHTML.includes('No sights or contact labels')"));
+ run("doAction('service')");
+ assert.ok(run("ui.innerHTML.includes('Projector offline')&&supplies().repair[1]===120"));
+ run("doAction('supply:repair')");
+ assert.ok(run("projectorOnline()&&p.credits===180&&!ui.innerHTML.includes('holo-warning')&&!stationTabs().includes('Repair HUD')"));
+});
+
+test('projector failure relights the caution lamp through an acknowledged shield warning',()=>{
+ const run=game();
+ run(`p.shield=0;pressCockpitLamp('caution');p.projectorIntegrity=.15;cockpitLamps()`);
+ assert.ok(run('flight.cautionAcknowledged'));
+ run('p.projectorIntegrity=0');
+ assert.ok(run('cockpitLamps()[2]&&!flight.cautionAcknowledged'));
+ run("let warning;notify=text=>warning=text;p.shield=maxShield();flight.energy=100;pressCockpitLamp('caution')");
+ assert.ok(run("cockpitLamps()[2]&&flight.cautionAcknowledged&&warning.includes('repair at port')"));
+ run("p.projectorIntegrity=1");
+ assert.ok(run("!cockpitLamps()[2]&&!flight.cautionAcknowledged"));
 });

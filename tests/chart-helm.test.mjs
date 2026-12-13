@@ -73,3 +73,168 @@ test('an older airborne pilot with waypoints and no saved helm remains manual',(
  localStorage.setItem(slotKey('free'),JSON.stringify(older));startPilot('free');`);
  assert.ok(run('!flight.auto&&!flight.localCourse&&!transit&&world.some(e=>e.waypointKey===mark.waypointKey)'));
 });
+
+for(const [port,key,mode] of [['Fort Bush','F3','dock'],['Pittsburgh','F2','goto']]){
+ test('open flight restores '+key+' to '+port+' separately from the selected contact',()=>{
+  const {run}=game();
+  run(`const goal=laneRoutePort('${port}');focusId=goal.id;keyFlight('${key}',{});
+   for(let i=0;i<25;i++)updateFlight(.05);
+   focusId=laneRoutePort('Newark Station').id;
+   const before=JSON.stringify(pilotDriveRecord());save();startPilot('free')`);
+  assert.ok(run(`flight.autoMode==='${mode}'&&getE(flight.auto)===laneRoutePort('${port}')&&flight.auto!==goal.id`));
+  assert.ok(run("before===JSON.stringify(pilotDriveRecord())&&target().name==='Newark Station'"));
+  run("keyFlight('Escape',{});save();startPilot('free')");
+  assert.ok(run('!flight.auto&&!p.loc.chartHelm'));
+ });
+}
+
+test('a stale berth, revoked clearance or a new job cannot revive a personal dock order',()=>{
+ const {run}=game();
+ run(`const port=laneRoutePort('Fort Bush');maneuver('dock',port);
+ const request=savedChartHelm().chartHelm;manualFlight();
+ restoreChartHelm({...request,system:'Colorado'})`);
+ assert.ok(run('request&&!flight.auto'));
+ run("restoreChartHelm({...request,destination:{...request.destination,name:'Missing berth'}})");
+ assert.ok(run('!flight.auto'));
+ run("p.mission={source:'job'};restoreChartHelm(request);p.mission=null");
+ assert.ok(run('!flight.auto'));
+ run("p.rep[portOwner(port)]=-100;restoreChartHelm(request)");
+ assert.ok(run('!dockingAllowed(port)&&!flight.auto'));
+});
+
+for(const [name,label] of [['Fort Bush','dock'],['gate:California','jump']]){
+ test('the local chart can finish a trade lane course with a '+label+' request after Continue',()=>{
+  const {run}=game();
+  run(`const destination=()=>laneRoutePort('${name}');focusId=destination().id;
+   openPage('map');doAction('navlevel:local');doAction('navcontact:'+focusId);`);
+  assert.ok(run(`ui.innerHTML.includes('Best path + ${label}')`));
+  run(`doAction('lanedock:'+destination().id);
+   const expected=flight.localCourse?.itinerary.length;
+   save();startPilot('free');`);
+  assert.ok(run("expected>0&&flight.localCourse?.requestDock&&getE(flight.auto)?.kind==='lane'"));
+  run(`let rides=0;
+   while(flight.localCourse&&rides<8){
+    const entry=getE(flight.auto);
+    flight.pos=entry.pos.slice();transitStart(entry);
+    if(!transit?.lane)throw Error('Expected trade lane');
+    updateTransit(.3);save();startPilot('free');
+    if(!flight.localCourse?.requestDock||!transit?.lane)throw Error('Lost requested arrival');
+    for(let i=0;i<1500&&transit;i++)updateTransit(.1);
+    rides++;
+   }`);
+  assert.ok(run("rides>0&&rides<8&&!flight.localCourse&&getE(flight.auto)===destination()&&flight.autoMode==='dock'"));
+ });
+}
+
+test('the optional docking order respects manual flight, ordinary Best Path and active jobs',()=>{
+ const {run}=game();
+ run(`const destination=laneRoutePort('Fort Bush');plotLocalCourse(destination,true);
+  manualFlight();save();startPilot('free');const port=laneRoutePort('Fort Bush')`);
+ assert.ok(run('!flight.localCourse&&!flight.auto'));
+ run("flight.pos=V.add(navigationPoint(port),[0,0,750]);plotLocalCourse(port)");
+ assert.ok(run("flight.autoMode==='goto'&&getE(flight.auto)===port"));
+ run("manualFlight();p.mission={source:'job'}");
+ assert.ok(run('!plotLocalCourse(port,true)&&!flight.auto'));
+});
+
+for(const system of ['New York','Omicron Major','Omicron Minor']){
+ test('the final approach survives Continue at independent portals in '+system,()=>{
+  const {run}=game();
+  run(`arrive('${system}');
+   const independent=()=>world.filter(e=>['gate','hole'].includes(e.kind)&&!surveyedHolePassage(e)&&!surveyedBuiltGate(e));
+   const names=independent().map(e=>e.name);`);
+  const names=run('names');
+  assert.equal(names.length,2);
+  for(const name of names){
+   run(`{
+    const portal=independent().find(e=>e.name===${JSON.stringify(name)});
+    flight.pos=V.add(portal.pos,[0,0,1200]);rememberLocation(portal);
+    if(!plotLocalCourse(portal,true)||flight.localCourse||flight.autoMode!=='dock')throw Error('Missing final approach');
+    save();startPilot('free');
+   }`);
+   assert.equal(run("getE(flight.auto)?.name"),name);
+   assert.equal(run("flight.autoMode"),'dock');
+   run("manualFlight();save();startPilot('free')");
+   assert.ok(run("!flight.auto"));
+  }
+ });
+}
+
+for(const changed of [false,true]){
+ test('lane release autosave restores '+(changed?'a separate contact':'the next leg instead of the spent ring'),()=>{
+  const {run}=game();
+  run(`plotLocalCourse(laneRoutePort('Fort Bush'),true);
+   const entry=getE(flight.auto);flight.pos=entry.pos.slice();transitStart(entry);
+   if(${changed})focusId=laneRoutePort('Manhattan').id;
+   for(let i=0;i<1500&&transit;i++)updateTransit(.1);
+   const held=readStore(slotKey('free')).loc.chartHelm.focus;
+   startPilot('free')`);
+  assert.equal(run('held.kind'),changed?'planet':'lane');
+  assert.equal(run("getE(flight.auto)?.name"),'Fort Bush');
+  assert.equal(run("target()?.name"),changed?'Manhattan':'Fort Bush');
+ });
+}
+
+test('the chart previews the chosen bore and shares it with the active helm',()=>{
+ const {run}=game();
+ run(`const relay=world.find(e=>e.throughRelay&&e.mate!==e.gridRings[0]);
+  const returnRing=getE(relay.gridRings[0]);flight.pos=relay.pos.slice();
+  const finish=laneRoutePort('Manhattan');
+  openPage('map');doAction('navlevel:local');doAction('navcontact:'+finish.id);`);
+ assert.match(run('ui.innerHTML'),/2 lanes · .* off lane/);
+ assert.ok(run('chart.preview.itinerary[0]===relay.id&&chart.preview.exits[0]===returnRing.id'));
+ assert.ok(run('!flight.auto&&!flight.localCourse'));
+ run(`const drawn=chartCourseSegments(chart.preview);
+  doAction('lanedock:'+finish.id);`);
+ assert.ok(run('drawn.find(leg=>leg.lane).to===returnRing.pos&&chartCourseSegments(flight.localCourse).find(leg=>leg.lane).to===returnRing.pos'));
+});
+
+test('the preview marks the irradiated approach to Sable Anchor without advancing the ship or the alarm',()=>{
+ const {run}=game();
+ run(`arrive('Galileo');p.rep['Liberty Rogues']=60;
+ const berth=world.find(e=>e.name==='Padua Base');
+ const start=world.find(e=>e.kind==='gate'&&e.destination==='Colorado');
+ flight.pos=start.pos.slice();p.shield=maxShield();
+ const live=()=>JSON.stringify([p.hull,p.shield,flight.pos,flight.radiationBand,flight.auto,p.log]);
+ const before=live(),label=chartBestPath(berth),risk=chart.preview.exposure;
+ const previewed=live();`);
+ assert.match(run('label'),/Radiation.*20 hull\/min peak/);
+ assert.ok(run("before===previewed&&risk.bands.length===1&&risk.distance>12000&&risk.distance<14500"));
+ assert.ok(run('risk.bands.every(b=>radiationReading(environmentAt(V.mix(b.from,b.to,.5))).band===1)'));
+ run('p.shield=0');
+ assert.match(run('chartBestPath(berth)'),/36 hull\/min peak/);
+ assert.ok(run("chartExposure([{from:start.pos,to:berth.pos,lane:true}]).bands.length===0"));
+ run('p.rep["Liberty Rogues"]=-75');
+ assert.ok(run("!chartBestPath(berth)&&!chart.preview"));
+});
+
+function interruptedCourse(){
+ const {run}=game();
+ run(`arrive('Manchester');
+ const station=laneRoutePort('Birmingham Station');
+ const first=world.find(e=>e.verdantRing===19),last=getE(first.mate),axis=V.unit(V.sub(last.pos,first.pos));
+ flight.pos=V.sub(first.pos,V.mul(axis,1600));
+ const mark=createWaypoint(V.add(last.pos,V.mul(axis,1800)));
+ plotLocalCourse(mark);focusId=station.id;
+ for(let i=0;i<2400&&!transit;i++)updateFlight(.05);
+ updateTransit(.6);damageLane(transit.e,200);updateTransit(.05);`);
+ return run;
+}
+test('emergency release brakes a plotted flight and restores the destination without an active docking order',()=>{
+ const r=interruptedCourse();
+ assert.ok(r('!transit&&flight.auto===null&&flight.autoMode===null&&!flight.localCourse&&flight.throttle===0&&releasedDestination()===mark'));
+ r('const key=mark.waypointKey;startPilot("free")');
+ assert.ok(r('!transit&&!flight.auto&&releasedDestination()?.waypointKey===key&&releasedDestination().id!==mark.id&&target()?.name===station.name'));
+ r(`for(let i=0;i<100;i++)updateFlight(.05)`);
+ assert.ok(r("flight.speed<1&&!flight.auto"));
+ r("doAction('resumecourse')");
+ assert.ok(r("!flight.releasedCourse&&getE(flight.localCourse.destination).waypointKey===key&&flight.auto"));
+});
+
+test('dismiss and a new helm order both supersede the emergency course',()=>{
+ const r=interruptedCourse();
+ r("const held=p.loc.chartHelm;doAction('dropcourse');startPilot('free')");
+ assert.ok(r('!releasedDestination()&&!flight.auto&&!p.loc.chartHelm'));
+ r("restoreChartHelm(held);const berth=laneRoutePort('Birmingham Station');maneuver('goto',berth);doAction('resumecourse')");
+ assert.ok(r('!flight.releasedCourse&&flight.auto===berth.id'));
+});

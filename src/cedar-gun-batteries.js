@@ -91,7 +91,7 @@ function cedarGunBearing(mount,pose,point){
 }
 function cedarGunClear(e,pose,point){
  const axis=V.unit(V.sub(point,pose.center));
- return !orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,pose.center,axis,dist(point,pose.center));
+ return !orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,pose.center,axis,dist(point,pose.center))&&cedarWatchClear(e,pose.muzzle,point);
 }
 function cedarGunLead(e,mount,pose,target){
  const spec=mount.spec,relative={pos:target.pos,vel:V.sub(target.vel||[0,0,0],e.vel||[0,0,0])};

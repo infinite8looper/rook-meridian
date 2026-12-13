@@ -133,6 +133,7 @@ const quillTalk={
  wickOrigin:['Mara Senet','The little cut under the rim. The same hand corrected it on both panels. I booked a seat to show Quill. The stone went missing before I made the flight. It’s been years since I saw him.'],
  wickRegroup:['Kade','Then we give you a quiet room and time to read the rest. Tobin still owes Elias the use of his back shop.'],
  wickHit:['Kade','Elias, the gunboat is firing through the moorings. The Dapple Mare is clear. Bring your nose around.'],
+ wickRefusal:['Wick perimeter channel','Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.'],
  wickStatus:['Kade','Nothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?'],
  wickWing:['Kade','I see the cut on your chart. Elias, take my wing. We’ll keep Mara between us until she gets the mains back.'],
  wickQuestion:['Mara Senet','You came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?'],
@@ -194,6 +195,28 @@ const quillTalk={
  thanks:['Kade','That’s kind of you. Elias said the bed upstairs was his once. I can see why he wanted to come home.']
 };
 
+const blueDocket={type:'artifact',id:'voss-docket',name:'Voss’s blue docket'};
+const docketFace=back=>back?['Two red stamps · visitors','Read the field number']:['Golden Anchor · field GA 4716','Turn the docket over'];
+let tableViewer;
+function frameFieldObject(entry,heading,zoom){
+ tableViewer??={heading:counter.heading,tilt:counter.tilt,spin:counter.spin,zoom:counter.zoom};
+ counter.spin=false;counter.heading=heading;counter.tilt=.08;counter.zoom=zoom;
+ mountViewer(entry);
+}
+function frameDocket(reverse){
+ frameFieldObject(blueDocket,reverse?Math.PI+.08:.08,1);
+}
+function turnFieldObject(reverse,caption,action,actionLabel){
+ setModelSpin(false);
+ const heading=reverse?Math.PI+.08:.08;
+ if(counter.view)counter.view.turn={from:counter.heading,tilt:counter.tilt,delta:normAngle(heading-counter.heading),time:0};
+ const label=ui.querySelector('.vlabel'),control=ui.querySelector('[data-action="'+action+'"]');
+ if(label)label.textContent=caption;
+ if(control)control.textContent=actionLabel;
+}
+function releaseDocket(){
+ if(tableViewer){Object.assign(counter,tableViewer);tableViewer=null}
+}
 const quillRooms={
  pub:{title:'University public house',place:'Scholar’s Reach',art:'voss-docket'},
  dig:{title:'The western trench',place:'Golden Anchor',art:'senet-field'},
@@ -236,7 +259,17 @@ function showExpeditionRoom(){
  if(key==='empty')buttons=act('Ask about the burnt docket','paper',true)+act('Ask about flying with Senet','pilot');
  const offer=room==='pub'&&key==='offer';
  const terms=offer?'<h2>Find Rowan Quill</h2><dl><dt>Lead</dt><dd>Interview Quill’s former transport pilot at the university.</dd><dt>Flight partner</dt><dd>Nami Kade</dd><dt>Proposed fee</dt><dd>Unpaid</dd></dl>':'';
- ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const docket=room==='pub'&&key==='destination';
+ const reverse=docket&&p.mission.docketBack;
+ if(docket){
+  recordObservation(blueDocket.type,blueDocket.id,blueDocket.name,'At the university table with Voss');
+  buttons=act(docketFace(reverse)[1],'turn')+buttons;
+ }else releaseDocket();
+ ui.className=offer?'hearth-meeting apron-offer':docket?'hearth-meeting golden-inspection':'hearth-meeting';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  (docket?modelViewerControls(docketFace(reverse)[0]):'')+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ if(docket)frameDocket(reverse);
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function expeditionRoomAction(action){
@@ -244,12 +277,29 @@ function expeditionRoomAction(action){
  if(room==='darkroom'&&p.mission.wickVisit){wickSceneAction(action);return}
  if(room==='dig'&&p.mission.goldenVisit){goldenAction(action);return}
  const m=p.mission,i=m.quillLine||0,lines=expeditionLines(room),key=lines[i];
+ if(room==='pub'&&key==='destination'){
+  if(action==='turn'){
+   m.docketBack=!m.docketBack;
+   if(m.docketBack)p.vossStamps=true;
+   const [caption,actionLabel]=docketFace(m.docketBack);
+   turnFieldObject(m.docketBack,caption,'expedition:turn',actionLabel);
+   save();return;
+  }
+  if(action==='next')delete m.docketBack;
+ }
  if(key==='offer'){
   if(action==='later'){m.quillDeclining=true;m.quillLine=0;showExpeditionRoom();return}
   if(action!=='join')return;
   delete p.quillBookmark;p.rep['Bretonia Police']=100;
  }else if(key==='shopRack'){
+  const v=m.shopVisit;
+  if(broughtBlueCopy()&&(action==='copy'||action==='flip'&&v.reading)){
+   if(action==='copy')v.reading=!v.reading;
+   else v.numberUp=!v.numberUp;
+   showTobinHome(true);return;
+  }
   if(action!=='receipt')return;
+  v.reading=false;
   p.senetPanels='delivered';recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Signed Nell’s panel rack over to Senet at Tobin’s shop');
   log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.');sound('dock');
  }else if(key==='beacon'){
@@ -294,7 +344,14 @@ function plotQuillInvitation(){
  if(!path.length){delete p.quillPlotPending;notify('No charted route to Scholar’s Reach');save();return}
  p.quillCourse=true;p.quillPath=path;delete p.quillPlotPending;
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Cambridge'?null:'Cambridge';
- const dest=routeTarget()||laneRoutePort('Cambridge');if(dest)focusId=objectiveId=dest.id;
+ const dest=routeTarget()||laneRoutePort('Cambridge');
+ if(dest){
+  // Kade can call during the skirmish after a job. Mark the route for
+  // Select objective without switching away from a pilot's live contact.
+  const selected=target();
+  objectiveId=dest.id;
+  if(!selected||!isHostile(selected)||!sensorVisible(selected))focusId=dest.id;
+ }
  notify('Meet Kade in the university bar on Scholar’s Reach.');save();
 }
 const expeditionLanes={
@@ -384,7 +441,7 @@ function expeditionState(){
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
   if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{},battle:{losses:0,reported:0,hits:{}}};
-  if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[]};
+  if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[],marked:!!m.ondaCopied};
   if(leg==='yardHome'&&chartedBrassSpire()&&m.yardRevision>=2)m.expeditionState.spireArrival={calls:[],heard:[]};
   if(leg==='yardConvoy'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heronEscort={calls:[],heard:[]};
   if(leg==='yardRaid'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heartwaterFlight={calls:[],heard:[]};
@@ -426,8 +483,8 @@ function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||ste
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
- if(leg==='field')return laneRoutePort('Sprague').pos;
- if(leg==='ice'||leg==='breakout')return leg==='ice'?laneRoutePort('Sprague').pos:wickSite();
+ if(leg==='field'||leg==='ice')return chartOrigin(laneRoutePort('Sprague'));
+ if(leg==='breakout')return wickSite();
  return expeditionPortal('hole','Leeds')?.pos||flight.pos;
 }
 function snapshotExpedition(){
@@ -437,6 +494,7 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(p.mission.yardPatients)rememberYardPods();
  if(s.plasmaWatch?.inside)saveCoreTow(s.plasmaWatch);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
@@ -465,15 +523,12 @@ function snapshotExpedition(){
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
+ if(s.driftBlockade||s.cedarFlight)saveFieldHelm(s.driftBlockade||s.cedarFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
  const approach=s.hollowFlight||s.verdantApproach;
  if(approach){
   const q=expeditionShip('quill');approach.berth=q&&!q.docked?escortPortVisit(q):null;
-  if(mode==='flight'){
-   const r=approach;r.onApproach=flight.autoMode==='dock'&&getE(flight.auto)===krellPort();
-   if(r.waiting||r.onApproach)r.helm={vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
-   else delete r.helm;
-  }
+  if(mode==='flight'&&!transit){delete approach.onApproach;saveFieldHelm(approach)}
  }
  if(s.examinerFlight&&mode==='flight')s.examinerFlight.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
@@ -534,18 +589,25 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
  if(expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
- if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight)resumeFieldHelm(p.mission.expeditionState.azureFlight);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
- if(expeditionLeg()==='relayRun'||expeditionLeg()==='refugeRun'){
-  const state=p.mission.expeditionState,r=state?.hollowFlight||state?.verdantApproach;
-  if(r?.onApproach)maneuver('dock',krellPort());
-  if(r?.helm)Object.assign(flight,r.helm,{vel:r.helm.vel.slice(),speed:V.len(r.helm.vel)});
+ const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
+ if(convoy&&!state.transit){
+  // Earlier Juniper and Verdant saves only identified the final Dock approach.
+  if(convoy.onApproach)maneuver('dock',krellPort());
+  resumeFieldHelm(convoy);
  }
  if(expeditionLeg()==='greyRun'&&p.mission.expeditionState?.examinerFlight?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const e=resolveEscortLane(t);if(e)transit={...t.motion,e,gate:e.id};
+ const e=resolveEscortLane(t);if(!e)return;
+ transit={...t.motion,e,gate:e.id};
+ // Early Drift saves captured the blockade before the ride and wing orders.
+ // Rebuild those fields in place without spawning a second gate watch.
+ if(state.driftBlockade&&transit.lane&&!transit.end){
+  prepareLaneMotion(transit);
+  assignExpeditionLane(state,e);
+ }
 }
 function expeditionActor(role,name,model,pos,hull,foe=false,options={}){
  const s=expeditionState(),live=expeditionShip(role);if(live||s.lost.includes(role))return live;
@@ -561,7 +623,8 @@ function spawnExpeditionWing(count,center,cloak=false){
 function expeditionOrigin(){
  const s=expeditionState(),port=(kind,dest)=>expeditionPortal(kind,dest)?.pos;
  if(s.origin)return s.origin;
- const place=({yards:laneRoutePort('Cambridge')?.pos,ice:laneRoutePort('Sprague')?.pos,breakout:wickSite(),
+ const university=laneRoutePort('Cambridge'),dig=laneRoutePort('Sprague');
+ const place=({yards:university&&chartOrigin(university),ice:dig&&chartOrigin(dig),breakout:wickSite(),
   field:port('gate','Cambridge'),defectors:port('hole','Omega-3'),homeward:port('hole','Cambridge')})[s.leg]||flight.pos;
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
@@ -663,7 +726,8 @@ function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
-function finishExpeditionLeg(){
+function finishExpeditionLeg(arriving){
+ fileFerryWatch(p.mission?.expeditionState);
  const departure=p.mission?.expeditionState?.vigilDeparture;
  if(departure)for(const key of departure.calls){
   const [speaker,line]=rescueTalk[key];recordTransmission(line,speaker);
@@ -715,7 +779,7 @@ function finishExpeditionLeg(){
   const port=step().expedition==='ice'?laneRoutePort('Wick Sound Survey Station'):step().expedition==='field'?laneRoutePort('Sprague'):step().expedition==='homeward'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}
  }
- progressStage();
+ progressStage(arriving);
 }
 function expeditionCrossing(e){
  const leg=expeditionLeg();if(!leg||!e||p.mission.system!==p.system)return false;
@@ -733,7 +797,19 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
- if(expeditionState().driftBlockade&&expeditionState().phase==='open'&&e.name==='Glasgow Outpost')return false;
+ const drift=p.mission.expeditionState?.driftBlockade;
+ if(drift){
+  const berth=e.name==='Glasgow Outpost',phase=p.mission.expeditionState.phase;
+  if(berth&&phase==='open')return false;
+  if(phase==='blockade'&&drift.cleared&&(berth||e===krellPortal())){
+   flight.auto=null;flight.cruise=false;flight.throttle=0;
+   if(!drift.waiting){
+    drift.waiting=berth?'berth':true;
+    notify((berth?'Repair berth':'Jump')+' queued · waiting for flight clearance');save();
+   }
+   return true;
+  }
+ }
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
  if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
@@ -850,7 +926,7 @@ function boardExpeditionLane(e,exit){
  if(s.eisenmarkInspection)s.eisenmarkInspection.rode=true;
  if(s.serpentFlight){serpentLaneRide(s,e);return}
  if(s.examinerFlight&&s.phase==='secondLane'&&!s.driftBlockade){
-  s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);save();
+  s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);
  }
  if(s.examinerFlight&&s.phase==='firstLane'){
   const run=s.exchangeFlight??={calls:[],heard:[],losses:0,passage:{}};
@@ -863,6 +939,10 @@ function boardExpeditionLane(e,exit){
   if(s.route===0)queueFlightOrders(s.departure,p.vossQuestion==='paper'?'radioPaper':'radioPilot','border','borderReply');
   else queueFlightOrders(s.departure,'embargo');
  }
+ assignExpeditionLane(s,e);
+ if(s.cedarFlight||s.azureFlight||s.examinerFlight&&(s.phase==='firstLane'||s.phase==='secondLane'))save();
+}
+function assignExpeditionLane(s,e){
  for(const q of expeditionShips())if(!q.expeditionFoe&&!q.eisenmarkWatch&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);
 }
 function exitExpeditionLane(e){
@@ -1080,7 +1160,8 @@ function vollCamera(chase){
  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
  const retreat=(1+.8*smoothStep(clamp(age/15,0,1)))/Math.min(1,aspect+.12);
  const eye=V.add(aim,V.mul(V.mix(wide,close,approach),retreat));
- return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(elapsed/1.7,0,1)));
+ const cameraAge=s.age-(pass.resumeAt??pass.start);
+ return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(cameraAge/1.7,0,1)));
 }
 function drawPhasingShip(e,r,b){
  if(e.cloak>=1)return;
@@ -1090,6 +1171,7 @@ function drawPhasingShip(e,r,b){
  if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
+ if(e.hiddenDefector){drawCloakBand(e,r,b,hull,cut,e.cloak,'#63bbcc','#e3fbff');return}
  if(e.sundialScreen){drawCloakBand(e,r,b,hull,cut,e.cloak,'#bb83ff','#eee4ff');return}
  r.glow(mountToWorld([0,0,cut],e.pos,b,e.scale),'#a5dafa',e.scale*.7*Math.sin(Math.PI*e.cloak));
 }
@@ -1104,15 +1186,22 @@ function buildDigInterdictors(state){
 function updateDigApproach(state){
  const contact=state.glassContact,planet=laneRoutePort('Sprague');
  if(state.phase==='approach'){
-  const range=dist(flight.pos,planet.pos);
+  const range=dist(flight.pos,chartOrigin(planet));
   for(const [radius,...keys] of [[19000,'fieldPaper','fieldName'],[14000,'fieldCarrier'],[10000,'fieldSilence'],[5000,'fieldDock']]){
    if(range<=radius)queueFlightOrders(contact,...keys);
   }
   if(dist(flight.pos,planet.landingRing)<=3000){
-   state.digWing=true;manualFlight();flight.throttle=0;flight.cruise=false;sound('alert');
+   // The last ground call may still be playing when a fast ship gets
+   // here. Stay behind the glass until Kade has finished pointing out the collar.
+   state.digWing=true;state.digListening=contact.calls.includes('fieldDock');
+   manualFlight(false);flight.throttle=0;flight.cruise=false;
    expeditionPhase('reveal');
   }
+ }else if(state.phase==='reveal'&&state.digListening){
+  state.age=0;
+  if(contact.heard.includes('fieldDock')){state.digListening=false;save()}
  }else if(state.phase==='reveal'&&state.age>=2){
+  if(!contact.calls.includes('reveal')&&!contact.heard.includes('reveal'))sound('alert');
   queueFlightOrders(contact,'reveal','fieldBreak');
   if(contact.heard.includes('fieldBreak')){
    if(digCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
@@ -1126,10 +1215,11 @@ function updateDigApproach(state){
  }
 }
 function retryDigApproach(){retryExpeditionFlight('digCheckpoint')}
-function retryExpeditionFlight(key){
+function retryExpeditionFlight(key,record=null){
  const point=p.mission.expeditionState[key];
- p=restoreStoryCombatPilot(point);
+ p=restoreStoryCombatPilot(record?.pilot||point);
  p.mission.expeditionState[key]=point;
+ if(record)p.mission.expeditionState.sphereRecord=record;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();if(key==='innerCheckpoint'||key==='outerCheckpoint'||key==='sortieCheckpoint'||key==='liftCheckpoint'||key==='ridgeCheckpoint'||key==='colonyCheckpoint'||key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
@@ -1142,6 +1232,9 @@ function updateGlassContact(state){
   contact.hailed=true;queueFlightOrders(contact,'glassHail','glassHold','glassCargo','glassAnswer','glassAck','glassCoordinates');save();
  }
  playFlightOrders(contact,quillTalk);
+ if(!p.quillSigned&&contact.heard.includes('fieldName')&&broughtBlueCopy()){
+  p.quillSigned=true;save();
+ }
  if(state.phase==='clearance'&&contact.heard.includes('glassCoordinates')){
   state.phase='approach';state.age=0;selectExpedition();save();
   if(p.riftSurvey){state.digCheckpoint=JSON.parse(JSON.stringify(p));save()}

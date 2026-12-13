@@ -17,6 +17,21 @@ function outerFlight(){
  return run;
 }
 
+test('the last well recording replaces the preceding one and keeps the entry available',()=>{
+ const run=outerFlight();
+ run(`const record=()=>expeditionState().sphereRecord;
+  const start=expeditionState().outerCheckpoint;moon();center();
+  lose(2);tick(.01);lose(0);tick(.01);reload();`);
+ assert.equal(run('record().count'),2);
+ assert.ok(run("!record().pilot.mission.expeditionState.sphereRecord&&!record().pilot.mission.expeditionState.outerCheckpoint"));
+ run("mode='dead';deathPage()");
+ assert.match(run('ui.innerHTML'),/2 of 4 generators down.*Retry from the sphere gate/);
+ run('retrySphereProgress()');
+ assert.ok(run("!expeditionShip('feed2')&&!expeditionShip('feed0')&&expeditionShip('feed1')&&record().count===2"));
+ run("mode='dead';respawn()");
+ assert.ok(run("mode==='flight'&&dist(flight.pos,start.loc.pos)<1&&expeditionShip('feed2')&&!record()"));
+});
+
 test('outer generators retain the damaged fraction of the former hull scale exactly once',()=>{
  const run=outerFlight();
  assert.deepEqual(Array.from(run("expeditionShips().filter(e=>e.feedIndex!=null).map(e=>e.health)")),[7500,7500,7500,7500]);

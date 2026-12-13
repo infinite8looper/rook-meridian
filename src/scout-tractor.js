@@ -1,20 +1,69 @@
 'use strict';
 
-// The centres of the two cream rockers on the scout's 700 × 394 plate.
+// Measured seats on the scout's 700 × 394 plate. The port wheel operates the
+// scanner. The two starboard rockers engage the salvage tractor.
+const scoutScanPlate=[158.5,344,25,31];
 const scoutTractorSeats=[513.9,532.8];
 const scoutTractorPlate=[504.4,346,37.8,29];
 function scoutTractorCompact(w,h,fit){
- if(w<h)return true;
+ if(w<h)return 'portrait';
  const span=Math.max(w,h*clamp(w/h,1.48,2.05))*fit.zoom;
- return span*(542.2/700-.5-fit.seat)+h*.018>w/2||
-  !!globalThis.matchMedia?.('(pointer:coarse)').matches&&span*18.9/700<44;
+ const reach=Math.max(.5+fit.seat-scoutScanPlate[0]/700,542.2/700-.5-fit.seat);
+ const touch=globalThis.matchMedia?.('(pointer:coarse)').matches&&span*18.9/700<44;
+ return span*reach+h*.018>w/2||touch?'landscape':false;
 }
 function scoutTractorBox(compact,width,height){
  if(!compact)return scoutTractorPlate;
  const w=104*700/width,h=49*394/height;
- return [350-w/2,221-h,w,h];
+ // Keep the center reticle and the contact behind it clear between switches.
+ const inner=Math.min(350+60*700/width,469-w);
+ const bottom=compact==='landscape'?235:221;
+ return [inner,bottom-h,w,h];
+}
+function scoutScanBox(compact,width,height){
+ if(!compact)return scoutScanPlate;
+ const [x,y,w,h]=scoutTractorBox(compact,width,height);
+ return [700-x-w/2,y,w/2,h];
+}
+function paintScoutThrottle(g,[x,y]){
+ g.save();g.translate(x,y);g.scale(1/700,1/394);
+ // The pointer turns on the brass knob. Its casing and engraved scale stay put.
+ for(let step=0;step<=8;step++){
+  g.save();g.rotate(-2.22+step*.555);
+  g.fillStyle=step===8?'#ffc281':'#d6d4bd';
+  g.fillRect(-.45,-12.1,.9,step%4===0?2.8:1.5);g.restore();
+ }
+ g.rotate(-2.22+4.44*flight.throttle);
+ g.fillStyle='#403326';g.fillRect(-1,-5.4,2,5.4);
+ g.fillStyle='#fff4c1';g.fillRect(-.7,-8.4,1.4,3.3);
+ g.restore();
+}
+function paintScoutScan(g,im,compact,width,height){
+ const [x,y,w,h]=scoutScanBox(compact,width,height),[px,py,pw,ph]=scoutScanPlate;
+ const sx=im.width/700,sy=im.height/394;
+ g.save();g.scale(1/700,1/394);g.translate(x,y);g.scale(w/pw,h/ph);g.translate(-px,-py);
+ if(compact){
+  paintCourierTray(g,im,px,py,pw,ph);
+  g.drawImage(im,159*sx,349*sy,24*sx,22*sy,161.5,349,19,22);
+ }
+ // The fluted drum rolls into the socket and returns under spring pressure.
+ const age=simTime-(flight.scanSwitchTime??-Infinity);
+ if(age>=0&&age<.38){
+  const travel=smoothStep(Math.min(age/.055,1,(.38-age)/.13));
+  const left=compact?163:161,span=compact?16:20;
+  g.drawImage(im,161*sx,352*sy,20*sx,13*sy,left,352+travel*2,span,13-travel);
+  g.fillStyle='rgba(15,13,12,'+travel*.75+')';g.fillRect(left,352,span,travel*2);
+ }
+ const contact=target(),lit=contact?.scanReport||contact?.scanned;
+ g.fillStyle='#202120';g.fillRect(166,344.4,10,4.8);
+ g.fillStyle=age>=0&&age<.38?'#ffdfa2':lit?'#8debc6':'#585d55';
+ g.fillRect(167.1,345.5,7.8,2.3);
+ g.fillStyle='#202120';g.fillRect(160,368.2,22,6.6);
+ deckText(g,'SCAN',171,373.6,5.6,'#e4d8ba','center',20);
+ g.restore();
 }
 function paintScoutTractor(g,im,compact,width,height){
+ paintScoutScan(g,im,compact,width,height);
  const [x,y,w,h]=scoutTractorBox(compact,width,height),[px,py,pw,ph]=scoutTractorPlate;
  const sx=im.width/700,sy=im.height/394;
  g.save();g.scale(1/700,1/394);g.translate(x,y);g.scale(w/pw,h/ph);g.translate(-px,-py);
@@ -57,8 +106,11 @@ function paintScoutTractor(g,im,compact,width,height){
  }
  g.restore();
 }
+function hideScoutSwitches(deck){
+ if(deck.tractorBank)deck.tractorBank.hidden=deck.scanKey.hidden=true;
+}
 function updateScoutTractor(deck,fit,compact,width,height){
- if(fit.frame!=='scout'){if(deck.tractorBank)deck.tractorBank.hidden=true;return}
+ if(fit.frame!=='scout'){hideScoutSwitches(deck);return}
  if(!deck.tractorBank){
   const bank=document.createElement('div');bank.className='scout-tractor';
   bank.setAttribute('role','group');bank.setAttribute('aria-label','Salvage tractor switches');
@@ -68,14 +120,21 @@ function updateScoutTractor(deck,fit,compact,width,height){
    key.setAttribute('aria-keyshortcuts',shortcut);key.setAttribute('aria-label',label);key.title=label+' ('+shortcut+')';
    fitCockpitSwitch(key);bank.appendChild(key);return key;
   });
+  const scan=document.createElement('button');scan.type='button';scan.className='scout-scan';
+  scan.dataset.action='flightcmd:KeyO';scan.setAttribute('aria-keyshortcuts','O');
+  scan.setAttribute('aria-label','Scan selected contact');scan.title='Scan selected contact (O)';
+  fitCockpitSwitch(scan);deck.stage.appendChild(scan);deck.scanKey=scan;
   deck.stage.appendChild(bank);deck.tractorBank=bank;
  }
- const bank=deck.tractorBank;bank.hidden=false;
+ const bank=deck.tractorBank;bank.hidden=deck.scanKey.hidden=false;
  if(bank.compact!==compact||bank.boxWidth!==width||bank.boxHeight!==height){
   const [x,y,w,h]=scoutTractorBox(compact,width,height);
   Object.assign(bank.style,{left:x/7+'%',top:y/394*100+'%',width:w/7+'%',height:h/394*100+'%'});
+  const [left,top,sw,sh]=scoutScanBox(compact,width,height);
+  Object.assign(deck.scanKey.style,{left:left/7+'%',top:top/394*100+'%',width:sw/7+'%',height:sh/394*100+'%'});
   Object.assign(bank,{compact,boxWidth:width,boxHeight:height});
  }
  const locked=mode!=='flight'||!!(flight.sequence||warp||transit);
+ if(deck.scanKey.disabled!==locked)deck.scanKey.disabled=locked;
  for(const key of bank.keys)if(key.disabled!==locked)key.disabled=locked;
 }

@@ -66,7 +66,7 @@ const frontierMining={
  ]},
  'Magellan':{chart:()=>true,fields:[
   {field:'Eastwatch ice field',host:'Eastwatch ice field',zone:'zone_iw03_weddell_ice_field',pos:[58768,0,-4105],axes:[45000,10000,70000],good:'Water',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'ice'},
-  {field:'Lantern ice field',host:'Lantern ice field',zone:'zone_iw03_barrier_ice_asteroids',pos:[-48554,0,-5636],axes:[42000,27000,77000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
+  {field:'Lantern ice field',excluded:lanternHoistChannel,host:'Lantern ice field',zone:'zone_iw03_barrier_ice_asteroids',pos:[-48554,0,-5636],axes:[42000,27000,77000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
  ]},
  // Solstice keeps its generated port fixes. Its three fields are carried by one
  // translation that puts the surveyed ice mine on Montezuma Base.
@@ -201,7 +201,7 @@ function updateFrontierMining(dt){
    const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
    const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
    piece.entity=add('rock',ore?kind.rich:kind.barren,piece.pos,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
-    r:piece.size,scale:piece.size,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
+    r:piece.size,scale:piece.size,vel:piece.vel,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
   }
   group.pieces=pieces;
  }

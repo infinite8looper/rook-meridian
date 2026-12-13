@@ -516,9 +516,11 @@ test('archive tractor preserves position through rebuild and follows the ship ho
  }
 });
 
-function openArrest(run,variant){
+function openArrest(run,variant,witness=false){
  run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
- const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Prisoner recovery'&&j.steps[0].variant===${variant});
+ const issuer=p.port,origin=p.system;
+ if(${witness}){recordObservation('station',[origin,issuer],issuer,'Landing clearance');p.notebook[JSON.stringify(['station',[origin,issuer]])].pumpNote='I listened with Voss.'}
+ let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Prisoner recovery'&&j.steps[0].variant===${variant});
  startMission('job',0,offer);finishApproach();arrive(offer.system);
  const s=p.mission.arrest,st=step(),lead=obj(),initial=dist(lead.pos,flight.pos);
  function approach(e,offset=40){focusId=e.id;flight.pos=V.add(e.pos,[0,0,-offset])}
@@ -626,4 +628,89 @@ test('outbound inspection respects both manifest fields and a moving suspect can
  const firstPos=hauler.pos.slice();for(let i=0;i<2400&&p.mission;i++)moveBorderShip(hauler,.1);
  if(dist(firstPos,hauler.pos)<4200)throw Error('Target did not cross the line')`);
  assert.ok(run('!p.mission&&p.contracts===0'));
+});
+
+function bringBearingsHome(){
+ const run=game();takeRecovery(run,2);
+ run(`approach();kill(actor('carrier'));for(const e of cases())pull(e);
+ const contracts=p.contracts,credits=p.credits;
+ const navLabel=contractCourseLabel(),hint=recoveryOrders()[1];
+ stationPage=tab=>{mode='station';lastPortTab=tab};AudioDeck.unlock=()=>{};
+ dockAt(world.find(e=>e.name===home.name));
+ const cues=[];AudioDeck.cue=name=>cues.push(name);
+ const hand=key=>doAction('recoveryhandoff:'+key),tickLine=n=>{for(let i=0;i<n;i++)updatePumpMonitor(.1)};`);
+ return run;
+}
+
+test('Low Water pays at signature and shares the pump restart with Voss once, even after an interrupted call',()=>{
+ const run=bringBearingsHome();
+ run("hand('call');hand('deliver');hand('deliver')");
+ assert.ok(run("radio.speaker==='Voss'&&!p.mission&&p.contracts===contracts+1&&p.credits===credits+offer.reward&&pumpReceiptBody().includes('Patch Voss')"));
+ run("hand('listen');AudioDeck.isSpeaking=()=>true;tickLine(25)");
+ assert.equal(run('pumpMonitor.stage'),0);
+ run("AudioDeck.isSpeaking=()=>false;tickLine(34);stationPage('bar');tickLine(1);hand('listen')");
+ assert.ok(run("!pumpMonitor&&!p.pumpReceipt.heard&&pumpReceiptBody()===''"));
+ run(`p=Registry.pilot(JSON.parse(JSON.stringify(p)));stationPage('dispatch');cues.length=0;
+ hand('listen');hand('listen');tickLine(80)`);
+ assert.ok(run("pumpReceiptBody().includes('Water comes through')&&pumpReceiptBody().includes(pumpMonitor.pressure+' kPa')"));
+ assert.equal(run("cues.join(',')"),'pump-crank,pump-shaft,pump-bleed,pump-water');
+ assert.ok(run("$('#pump-gauge').value>275&&!p.pumpReceipt.heard"));
+ run("tickLine(25);const count=p.log.length;hand('listen');tickLine(105)");
+ assert.ok(run("p.log.length===count&&p.pumpReceipt.heard&&p.credits===credits+offer.reward&&pumpReceiptBody().includes('Replay')"));
+ assert.ok(run("Object.values(p.notebook).some(e=>e.name===home.name&&notebookNote(e).includes('Two knocks'))"));
+ run("hand('file');hand('listen')");
+ assert.ok(run("!pumpMonitor&&!pumpReceiptBody()&&p.contracts===contracts+1"));
+ run(`page='notebook';mode='menu';notebookChoice=Object.keys(p.notebook).find(k=>p.notebook[k].pumpNote);
+ const archive=p.notebook[notebookChoice];doAction('pumpplay');tickLine(35)`);
+ assert.ok(run("pumpArchive(archive).includes('Night shift · recording')&&pumpMonitor.stage===2"));
+ run("page='log';tickLine(1);page='notebook';doAction('pumpplay');tickLine(110)");
+ assert.ok(run("!pumpMonitor&&pumpArchive(archive).includes('pumpplay')&&p.log.length===count&&p.pumpReceipt.filed"));
+});
+
+test('Low Water without the call keeps the ordinary receipt and never invents a conversation',()=>{
+ const run=bringBearingsHome();
+ assert.ok(run("navLabel==='Plot return course'&&hint.includes(navLabel)"));
+ run("hand('deliver');hand('listen')");
+ assert.ok(run("!pumpMonitor&&!p.pumpReceipt&&p.contracts===contracts+1&&radio.line===recoveryRadio.receipt"));
+ run("p.pumpReceipt={system:p.system,port:p.port,units:'<b>3</b>',fee:1234}");
+ assert.equal(run("pumpReceiptBody()"),'');
+});
+
+test('the night shift payroll follows an intact courier and a court or company decision through a reload',()=>{
+ for(const court of [true,false]){
+  const run=game(true);openArrest(run,2,true);
+  assert.ok(run("s.brass&&offer.brief.includes('night crew')&&p.transmissions.some((_,i)=>recorderEntry(i)?.[1]===arrestTalk.brass[1])"));
+  run("approach(subject);hail();disruptNpcCruise(subject);approach(subject,900);hail();save();rebuild()");
+  assert.ok(run("p.mission.arrest.phase==='contact'&&arrestOrders()[1].includes('drive restart')&&sensorAction(subject,500)[0]==='sensorcmd:KeyP'"));
+  run("approach(subject);hail();save();rebuild()");
+  assert.ok(run("p.mission.arrest.paySheet&&p.mission.arrest.vacated&&!isHostile(subject)&&obj().arrestPod"));
+  run("retrieve();const call=radio;focusId=subject.id;hail()");
+  assert.ok(run("radio===call&&hailArrest(subject)"));
+  run("mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));const credits=p.credits;let stored;localStorage.setItem=(k,v)=>{if(k===slotKey(p.slot))stored=JSON.parse(v)}");
+  assert.ok(run("arrestDeskReady()&&arrestDeskBody().includes('arrestreceipt:court')"));
+  run("doAction('arrestreceipt"+(court?":court":"")+"');doAction('arrestreceipt:court');const receipt=p.notebook[JSON.stringify(['station',[origin,issuer]])]");
+  assert.ok(run("!p.mission&&p.contracts===1&&p.credits===credits+pay&&!pumpWitness(issuer,origin)"));
+  assert.equal(run("stored.transmissions.length===p.transmissions.length&&Object.values(stored.notebook).some(e=>e.id==='night-brass')"),court);
+  assert.ok(run(court?"radio.line===arrestTalk.drawer[1]&&notebookNote(receipt).includes('twelve pay tokens')":
+   "radio.line===arrestTalk.received[1]&&notebookNote(receipt).includes('court envelope')"));
+ }
+});
+
+test('a wreck cannot yield an original payroll and the desk rejects a stale evidence action',()=>{
+ const run=game();openArrest(run,2);
+ run("approach(subject);disruptNpcCruise(subject);moveArrestShip(subject,5.1);hail()");
+ assert.ok(run("!s.brass&&!s.paySheet&&s.phase==='contact'"));
+ run("hurt(subject,1e6,1e6,'laser');retrieve();mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));doAction('arrestreceipt:court')");
+ assert.ok(run("arrestDeskReady()&&!arrestDeskBody().includes('arrestreceipt:court')&&!p.contracts"));
+});
+
+test('payroll evidence can come from a planetary desk and the numbered exhibit uses a reversible notebook view',()=>{
+ const run=game();
+ run(`recordObservation('planet',[p.system,'Pump port'],'Pump port','Landing clearance',{pumpNote:'Found the counter'});
+ const field={type:'artifact',id:'night-brass',name:'Pay tokens'},view=notebookModel(field);
+ const before=[counter.heading,counter.tilt,counter.zoom,counter.spin];frameNotebookEntry(field)`);
+ assert.ok(run("pumpWitness('Pump port',p.system)&&!pumpWitness('Pump port','Other system')"));
+ assert.ok(run("!counter.spin&&view.mode===35&&view.desk&&view.mesh.p.every(Number.isFinite)&&view.mesh.p.length===view.mesh.n.length&&view.mesh===Landmarks.payTokens()"));
+ run('releaseNotebookOrbit()');
+ assert.ok(run('[counter.heading,counter.tilt,counter.zoom,counter.spin].every((n,i)=>n===before[i])'));
 });

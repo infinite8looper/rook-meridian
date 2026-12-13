@@ -63,7 +63,8 @@ export class Ledger {
       if (s.mode === 'flight' && prev.mode === 'flight') { const F = P.flight; F.samples++; F.fpsSum += s.fps; F.fpsMin = Math.min(F.fpsMin, s.fps); F.simSum += s.simTime - prev.simTime; F.wallSum += dt; }
     }
     // Which rows are open now.
-    const stepKey = s.m && s.m.source === 'story' ? 'step:' + s.m.index + ':' + s.m.step : s.p ? (s.p.recruitment ? 'opening' : 'between:' + s.p.chapter) : 'menu';
+    const stepKey = s.m?.source === 'job' ? 'job:' + s.m.title + ':' + s.m.step :
+      s.m?.source === 'story' ? 'step:' + s.m.index + ':' + s.m.step : s.p ? (s.p.recruitment ? 'opening' : 'between:' + s.p.chapter) : 'menu';
     if (!this.open.step || this.open.step.key !== stepKey) {
       this.closeRow('step', s);
       this.open.step = this.newRow(s, s.m ? 'step' : 'interlude', stepKey, s.m ? { index: s.m.step, kind: s.m.kind, objective: s.m.text, label: 'step ' + s.m.step + ' ' + s.m.kind } : { index: null, kind: stepKey.split(':')[0], objective: stepKey === 'opening' ? 'Recruitment at the Hearth arrivals bar' : stepKey === 'menu' ? 'Title and campaign menu' : 'Between chapters', label: stepKey });

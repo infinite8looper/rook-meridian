@@ -72,12 +72,16 @@ const quietResidentRoom={key:'quietBar',arrivals:'quietBarArrivals',seats:quietB
  weights:[[quietPrivateers,30],[quietHost,50],[quietGuild,20]],lines:quietRumorLines,bounds:[-14,14,-6,5]};
 const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hearthResidentSeats,people:hearthResidents,byId:new Map(hearthResidents.map(q=>[q.id,q])),
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
-function residentRoom(){
- if(atQuietHollow())return quietResidentRoom;
- if(p?.system!=='New York')return null;
- if(p.port==='Manhattan')return hearthResidentRoom;
- return meridianResidentRoomFor(p.port);
+function residentRoomAt(system,port){
+ if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
+ if(system==='Galileo'&&port==='Padua Base')return tankRoom;
+ if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
+ if(system==='Cortez'&&port==='Curacao')return anchorRoom;
+ if(system!=='New York')return null;
+ if(port==='Manhattan')return hearthResidentRoom;
+ return meridianResidentRoomFor(port);
 }
+function residentRoom(){return residentRoomAt(p?.system,p?.port)}
 function residentVisit(){
  const room=residentRoom(),visit=room&&p[room.key];
  return room?.port&&visit?.port!==room.port?null:visit;
@@ -88,20 +92,39 @@ function quietResidentJobZones(){
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ if(issuer.base==='Padua Base'&&issuer.id==='pad'&&!entry.blackout){
+  // Preserve the lead on older pilots before a fresh assignment replaces the title.
+  if(blackoutStage()||(outcome==='success'&&job.terminalType==='recover'&&job.steps?.[0]?.criticalId===57))
+   entry.blackout='report';
+ }
  entry.missionResult=outcome;entry.pendingResult=outcome;entry.missionTitle=job.title;
 }
 function quietCanTalk(person){return person===residentRoom()?.people[0]||factionStanding(person.faction)>=0}
+function quietIntroduction(faction){
+ const gain=brokerStanding-factionStanding(faction);
+ return gain>0?{kind:'bribe',faction,price:reconciliationCost(faction),gain}:null;
+}
+function quietAvailableOffer(person,offer){
+ if(!offer||!quietCanTalk(person)||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return null;
+ if(offer.kind!=='bribe')return offer;
+ // Two people can offer the same introduction. A settlement at another
+ // table also changes the price for that faction's allies and rivals.
+ return person.bribes?.includes(offer.faction)?quietIntroduction(offer.faction):null;
+}
+function residentReportKnown(id){
+ return marketReportKnown((residentRoom()?.reports||hearthBaseReports)[id]);
+}
 function quietDraw(rows,weight,roll){
  const die=Math.floor(roll()*32768)/32768;
  let ticket=Math.fround(die*rows.reduce((sum,row)=>sum+weight(row),0));
  return rows.find(row=>(ticket-=weight(row))<=0)||rows.at(-1);
 }
 function quietAssignOffer(person,roll,key){
- const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<60);
+ const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<brokerStanding);
  const stage=hearthRumorStage();
  const rumors=person.rumors.filter(([id,level,first=0,last=42])=>stage>=first&&stage<=last&&own>=level*20&&!p.residentHeard?.[id]);
  const rumorWeight=([,level,first=0,last=42])=>first>0&&last<42?64:(level+1)*5;
- const knowledge=(person.knowledge||(person.tip?[[252714,50000,2]]:[])).filter(([id,,level])=>own>=level*20&&!p.residentHeard?.[id]);
+ const knowledge=(person.knowledge||(person.tip?[[252714,50000,2]]:[])).filter(([id,,level])=>own>=level*20&&!p.residentHeard?.[id]&&!residentReportKnown(id));
  const categories=[];
  if(person.misn)categories.push(['mission',30]);
  if(bribes.length)categories.push(['bribe',20]);
@@ -114,10 +137,7 @@ function quietAssignOffer(person,roll,key){
   const job=residentMissionOffer(person,roll,key,quietResidentJobZones());
   return job?{kind,job}:null;
  }
- if(kind==='bribe'){
-  const faction=bribes[Math.floor(roll()*bribes.length)];
-  return {kind,faction,price:reconciliationCost(faction),gain:60-factionStanding(faction)};
- }
+ if(kind==='bribe')return quietIntroduction(bribes[Math.floor(roll()*bribes.length)]);
  if(kind==='knowledge'){const [id,price]=knowledge.length===1?knowledge[0]:knowledge[Math.floor(roll()*knowledge.length)];return {kind,price,id}}
  return {kind,id:quietDraw(rumors,rumorWeight,roll)[0]};
 }
@@ -136,7 +156,7 @@ function quietEnterRoom(tab){
  }
  // The mission and news terminals are physical hotspots in this same room.
  if(!['bar','dispatch','news'].includes(tab)){
-  if(visit.regulars){delete visit.regulars;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;changed=true}
+  if(visit.regulars){delete visit.regulars;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;delete visit.bellScene;changed=true}
  }else{
   if(!visit.regulars){
    const key=visit.key+'/room/'+(++visit.entries),roll=seeded(key);
@@ -180,32 +200,47 @@ function quietReveal(id){
  if(e){rememberLocation(e,id===252714?'Purchased coordinates':'Resident report');observeContact(e,id===252714?'Purchased coordinates':'Resident report')}
  else learnPassagePath([p.system,destination]);
 }
+// Rebuild the current exchange from the open seat. Replaying it must never
+// consume an offer, roll a new shift or advance a mission reply.
+function residentDialogue(person,seat){
+ const visit=residentVisit(),room=residentRoom(),offer=quietAvailableOffer(person,seat.offer);
+ const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
+  offer?.kind==='knowledge'?room.fixes?.[offer.id]?.quote:null;
+ return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
+  .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
+}
 function quietTalk(resident){
  const person=residentRoom().byId.get(resident.id),visit=residentVisit(),book=(p.residentHistory??={}),people=(book[p.port]??={});
  const memory=(people[person.id]??={talks:0}),met=memory.talks++;
  visit.selected=person.id;delete visit.greeting;meetFaction(person.faction);
- let reply=met?residentReplies.returning:person.intro,quote;
+ const introduced=memory.introduced??!!met;
+ if(quietCanTalk(person))memory.introduced=true;
+ else memory.introduced=introduced;
+ let reply=introduced?(person.returning||residentReplies.returning):person.intro;
  if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
  else if(memory.pendingResult&&person.misn){
-  reply=residentReplies.mission[memory.pendingResult]||reply;
+  reply=person.missionReplies?.[memory.pendingResult]||residentReplies.mission[memory.pendingResult]||reply;
   if(memory.pendingResult!=='active')delete memory.pendingResult;
  }else if(resident.offer?.kind==='rumor'){
-  const id=resident.offer.id;reply=residentRoom().lines[id];if(!met)visit.greeting=person.intro;
+  const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;
   if(!p.residentHeard?.[id]){
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
    for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
   }
- }else if(resident.offer?.kind==='knowledge'){
-  quote=residentRoom().fixes?.[resident.offer.id]?.quote;
- }else if(resident.offer?.kind==='bribe'){
-  quote=person.bribeLines?.[resident.offer.faction];
+ }
+ // A completed job can occupy the spoken reply while an introduction
+ // is still visible under it. Remember exactly what Rook could see.
+ const offer=quietAvailableOffer(person,resident.offer);
+ if(offer?.kind==='bribe'){
+  const offers=memory.introductions??=[];
+  if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
  visit.reply=reply;save();
- AudioDeck.playConversation(person.name,[visit.greeting,reply,quote]);
+ AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }
 function quietAccept(resident){
- const person=residentRoom().byId.get(resident.id),offer=resident.offer,visit=residentVisit();
- if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return;
+ const person=residentRoom().byId.get(resident.id),offer=quietAvailableOffer(person,resident.offer),visit=residentVisit();
+ if(!offer)return;
  AudioDeck.stopConversation();delete visit.greeting;
  if(offer.kind==='mission'){
   const restriction=residentMissionRestriction(offer.job);
@@ -216,13 +251,14 @@ function quietAccept(resident){
  }
  if(offer.kind!=='bribe'&&offer.kind!=='knowledge')return;
  function confirm(line){visit.reply=line;save();AudioDeck.playConversation(person.name,[line])}
- if(offer.kind==='knowledge'&&p.residentHeard?.[offer.id]){resident.offer=null;confirm(residentReplies.alreadyKnown);return}
+ if(offer.kind==='knowledge'&&(p.residentHeard?.[offer.id]||residentReportKnown(offer.id))){resident.offer=null;confirm(residentReplies.alreadyKnown);return}
  if(p.credits<offer.price){confirm(residentReplies.shortPayment);return}
  p.credits-=offer.price;
  if(offer.kind==='bribe'){
   changeReputation(offer.faction,offer.gain,'Introduction from '+person.name);
+  recordIntroduction(offer.faction,offer.price,person);
   if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh;terminalJobs()}
-  visit.reply=residentReplies.introduction(offer.faction);
+  visit.reply=person.receipts?.[offer.faction]||residentReplies.introduction(offer.faction);
   log(person.name+' · '+offer.faction+' introduction · '+num(offer.price)+' cr');
  }else{
   (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
@@ -231,7 +267,8 @@ function quietAccept(resident){
   visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
   log(person.name+' · '+(report?report[1]+' base report':(residentRoom().fixes?.[offer.id]?.title||'Hollow Crown passage')+' coordinates')+' · '+num(offer.price)+' cr');
  }
- resident.offer=null;confirm(visit.reply);
+ resident.offer=null;save();
+ AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }
 
 function quietSeatName(seat){
@@ -251,8 +288,9 @@ function quietSeatPlan(){
   return '<button type="button" class="quiet-seat" style="'+style+'" data-action="talkresident:'+person.id+'" title="'+esc(person.name+' · '+quietSeatName(seat))+'" aria-label="'+esc('Talk to '+person.name+' at '+quietSeatName(seat))+'">'+esc(person.name.split(' ').map(n=>n[0]).join(''))+'</button>';
  }).join('')+'</div>';
 }
-function quietOfferBody(person,offer){
- if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return '';
+function quietOfferBody(person,assigned){
+ const offer=quietAvailableOffer(person,assigned);
+ if(!offer)return '';
  let title,desc,label,disabled=false;
  if(offer.kind==='bribe'){
   title='Introduction · '+offer.faction;
@@ -268,7 +306,8 @@ function quietOfferBody(person,offer){
   title=job.title;desc=job.brief+' '+(reason||('Difficulty '+job.difficultyLevel+' · '+num(job.reward)+' cr'));
   label='Accept assignment';disabled=!!reason;
  }else return '';
- return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
+ const terms=offer.kind==='bribe'?introductionTerms(offer.faction,offer.price):'';
+ return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
 }
 function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
@@ -276,21 +315,31 @@ function quietBarBody(){
  const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?'art/horizon-capital.webp':null);
  const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
  const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
- const room='<section class="quiet-room">'+art+
+ const room=place.liveBar?'':'<section class="quiet-room">'+art+
   '<div class="quiet-room-directory"><div class="quiet-floor"><h3>Bar floor</h3>'+quietSeatPlan()+'</div><div class="quiet-terminals">'+service+'</div></div></section>';
  const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{
   const q=residentRoom().byId.get(r.id);return '<button type="button" class="quiet-person" data-action="talkresident:'+r.id+'"><b>'+esc(q.name)+'</b><small>'+esc(q.role+' · '+quietSeatName(r.seat))+'</small></button>';
  }).join('')+'</div></article>';
- const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+'</div></article>':list;
+ const voice=person&&prefs.voice&&residentDialogue(person,seat).length?
+  button('Replay','residentreplay:'+person.id,'smallBtn','Replay dialogue')+button('Stop','residentstop:'+person.id,'smallBtn','Stop dialogue'):'';
+ const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
+ if(place.liveBar)return place.liveBar(person,talk,service);
  return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }
 function quietBarAction(action,id){
- if(!['talkresident','residentaccept','residentleave'].includes(action))return false;
+ if(!['talkresident','residentaccept','residentleave','residentreplay','residentstop'].includes(action))return false;
  if(mode!=='station'||lastPortTab!=='bar'||!residentVisit()?.regulars||p.recruitment&&!p.recruitment.patrons)return true;
  const visit=residentVisit();
- if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.greeting;delete visit.reply;save()}
+ if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.bellScene;save()}
  else{
   const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
+  if(action==='residentreplay'||action==='residentstop'){
+   if(visit.selected!==id||!prefs.voice)return true;
+   const person=residentRoom().byId.get(id);
+   if(action==='residentstop')AudioDeck.stopConversation();
+   else AudioDeck.playConversation(person.name,residentDialogue(person,resident));
+   return true;
+  }
   if(action==='talkresident')quietTalk(resident);
   else if(visit.selected===id)quietAccept(resident);
  }

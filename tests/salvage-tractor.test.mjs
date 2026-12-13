@@ -105,3 +105,20 @@ test('a partial medical pod stays where its beam leaves it while the other pod f
  assert.ok(run("stationary&&apart>5&&partial==='Pharmaceuticals × 7'&&refused"));
  assert.ok(run("!pod(0)&&pod(1)&&p.cargo.Pharmaceuticals===10"));
 });
+
+test('the cockpit follows the advancing beam tip and reverses its pulse at contact',()=>{
+ const run=rig();
+ run(`const box=drop('Water',1,900),seen=[],pulses=[],locks=[];
+ const origin=tractorOrigin(),optics={contact:q=>[q.x,q.y]};
+ renderer.clipBeam=line=>line;
+ renderer.project=pos=>({x:dist(pos,origin),y:0,z:1});
+ const ink={save(){},restore(){},beginPath(){},moveTo(x){seen.push(x)},lineTo(){},stroke(){},
+  arc(x){locks.push(x)},setLineDash(d){},set lineDashOffset(v){pulses.push(v)}};
+ const traceLink=()=>projectTractorLinks(ink,optics);
+ select(box);simTime=1;updateSalvageTractor(.1);traceLink();`);
+ assert.ok(run('pulses[0]>0&&Math.abs(seen[0]-200)<.01&&!locks.length'));
+ run('updateSalvageTractor(.85);traceLink()');
+ assert.ok(run('pulses[1]<0&&Math.abs(seen[1]-450)<.01&&locks.length===4&&locks.every(x=>x===seen[1])'));
+ run('updateSalvageTractor(.6);traceLink()');
+ assert.ok(run('p.cargo.Water===1&&seen.length===2'));
+});

@@ -71,7 +71,11 @@ function factionRelations(faction){const result={},i=activeFactionIndex(faction)
  return result}
 function factionAllies(faction){return factionLedgerNames.filter(name=>name!==faction&&factionAccord(faction,name)>=65)}
 function factionRivals(faction){return factionLedgerNames.filter(name=>name!==faction&&factionAccord(faction,name)<=-65)}
-function changeReputation(faction,amount,reason=''){if(!faction||!Number.isFinite(amount)||!amount)return;const deltas={[faction]:amount};for(const [name,weight] of Object.entries(factionRelations(faction)))deltas[name]=amount*weight;
+// Quote and settle against one snapshot. Older pilots can inherit their
+// standing from a house which is itself affected by the same payment.
+function reputationChanges(faction,amount){
+ const deltas={[faction]:amount};
+ for(const [name,weight] of Object.entries(factionRelations(faction)))deltas[name]=amount*weight;
  // The source lists zero-rate partners too. A consequence also brings any
  // scripted opinion outside the ordinary range back to its nearest limit.
  if(p.arrivalStandings&&factionLedgerIndex.has(faction)){
@@ -80,10 +84,14 @@ function changeReputation(faction,amount,reason=''){if(!faction||!Number.isFinit
   }
  }
  const limit=p.arrivalStandings?90:100,precision=p.arrivalStandings?1e6:100;
- const before=Object.fromEntries(Object.keys(deltas).map(name=>[name,factionStanding(name)]));
- for(const [name,delta] of Object.entries(deltas)){
-  p.rep[name]=Math.round(clamp(before[name]+delta,-limit,limit)*precision)/precision;
- }
+ return Object.entries(deltas).map(([name,delta])=>{
+  const before=factionStanding(name),after=Math.round(clamp(before+delta,-limit,limit)*precision)/precision;
+  return {name,before,after};
+ });
+}
+function changeReputation(faction,amount,reason=''){
+ if(!faction||!Number.isFinite(amount)||!amount)return;
+ for(const {name,after} of reputationChanges(faction,amount))p.rep[name]=after;
  p.reputationEvents=p.reputationEvents||[];p.reputationEvents.unshift({faction,amount,reason});p.reputationEvents.length=Math.min(20,p.reputationEvents.length);
 }
 function recordAggression(e){
@@ -95,6 +103,12 @@ function recordAggression(e){
 }
 function abandonContract(){
  if(p.mission?.source!=='job'||p.mission.terminalClosing)return false;
+ if(p.mission.def?.paleSearch&&p.mission.fieldSurvey?.survivor){
+  if(!p.port)return false;
+  p.paleWatch.rescue=p.mission.def.paleSearch;
+  p.paleWatch.transfer=true;
+  log('Suit 16 · Survivor handed to local medics. Pale Reach closed the search without payment.');
+ }
  if(p.mission.def?.barPatron)residentMissionOutcome(p.mission.def,'abandoned');
  {const employer=p.mission.employer||p.mission.def?.employer||sys().house;changeReputation(employer,factionEvent(employer,3,-5),'Contract abandoned')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract abandoned');save();return true}
 function meetFaction(name){
@@ -137,7 +151,10 @@ function dockingAllowed(port){if(isGasRefinery(port)&&!veil19MinerAdmits(port,sh
  if((p.kesselCourse||p.slot==='classic'&&p.chapter===9&&!p.mission)&&p.system==='Chugoku'&&port===yardPort())return true;
  if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.evac&&port===evacBerth()||step()?.lair&&port===cellBerth()||step()?.president&&port===rescueBerth()||step()?.kessel&&port===kesselBerth()||step()?.arch&&port===archBerth()||step()?.krell&&port===krellPort()||step()?.yard&&expeditionState().phase==='berth'&&port===yardPort()))return true;
  if(port.stationGuns&&isHostile(port))return false;
- return !policeHostileTo(portOwner(port))&&!wantedByConcord(portOwner(port))&&factionDisposition(factionStanding(portOwner(port)))!=='Hostile';
+ const owner=portOwner(port);
+ if(policeHostileTo(owner)||wantedByConcord(owner))return false;
+ if(!p.mission&&port.name==='Manhattan'&&greyfinInvitation())return true;
+ return factionDisposition(factionStanding(owner))!=='Hostile';
 }
 function checkDocking(port){if(isGasRefinery(port)&&!veil19MinerAdmits(port,ship().mooring)){flight.auto=null;notify(port.winterRig?'Extractor accepts medium and large freight couplings':port.veil19Miner?'Extractor accepts medium freight couplings only':'Terminal accepts fighters and medium freight couplings');return false}if(isFragmentDock(port)&&!port.rift5Docks&&!port.winterRig&&ship().mooring==='large'){flight.auto=null;notify(DisplayNames.text(port.name)+' accepts fighters and medium mooring couplings');return false}if(guildMoor(port)&&!ship().mooring){flight.auto=null;notify('External freight moor requires a medium or large coupling');return false}if(port?.gasGiant||port?.uninhabited){flight.auto=null;notify('Orbital survey only · no landing facilities');return false}if(holdWagerBerth(port)||holdWagerCall(port)||holdLanternBerth(port)||borderLaneHold(port)||holdReturnPort(port)||holdBell(port)||holdExpedition(port)||holdOutlawRoute(port)||queuePassageBerth(port)||holdResearchBerth(port)||holdBeckfordBerth(port))return false;const restriction=concordGateRestriction(port);if(restriction){flight.auto=null;notify(restriction);return false}if(dockingAllowed(port))return true;flight.auto=null;flight.autoMode=null;say('Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.',port.name);notify('Hostile reputation · clearance denied');return false}
 const brokerStanding=60;
@@ -162,23 +179,57 @@ function brokerOffers(port=p.port){
  const row=Object.hasOwn(factionBrokerRows,port||'')?factionBrokerRows[port]:'';
  return row?row.split(' ').map(i=>factionLedgerNames[i]):[];
 }
+// Retain who cleared the registry, including when subsequent work has
+// changed standing. A receipt never makes a later offer free.
+function recordIntroduction(faction,price,person){
+ const receipts=p.introductionReceipts;
+ if(!receipts||typeof receipts!=='object'||Array.isArray(receipts))p.introductionReceipts={};
+ p.introductionReceipts[faction]={port:p.port,system:p.system,price,person:person?.id||null};
+}
+function introductionReceipt(faction){
+ const receipt=p.introductionReceipts?.[faction];
+ if(!receipt||typeof receipt.port!=='string'||typeof receipt.system!=='string'||
+    !Number.isSafeInteger(receipt.price)||receipt.price<0)return;
+ const person=receipt.person&&residentRoomAt(receipt.system,receipt.port)?.byId.get(receipt.person);
+ if(receipt.person&&!person?.bribes?.includes(faction))return;
+ return {...receipt,source:person?.name||'Bar broker'};
+}
 function reconcileFaction(faction){
- if(mode!=='station'||residentRoom()||!brokerOffers().includes(faction))return false;
+ const room=residentRoom();
+ if(mode!=='station'||(room&&!room.publicBroker)||!brokerOffers().includes(faction))return false;
  const standing=factionStanding(faction),cost=reconciliationCost(faction);
  if(standing>=brokerStanding||p.credits<cost)return false;
  p.credits-=cost;changeReputation(faction,brokerStanding-standing,'Broker settlement');
+ recordIntroduction(faction,cost);
  if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh}
  log('Reputation broker · '+faction+' · standing +60 · '+num(cost)+' cr');save();return true;
+}
+function introductionTerms(faction,price){
+ const value=factionStanding(faction),changes=reputationChanges(faction,brokerStanding-value)
+  .filter(r=>r.name!==faction&&r.after!==r.before)
+  .sort((a,b)=>(a.after-a.before)-(b.after-b.before));
+ const names=rows=>esc(rows.map(r=>r.name).join(', '));
+ const hostile=changes.filter(r=>factionDisposition(r.before)!=='Hostile'&&factionDisposition(r.after)==='Hostile');
+ const losses=changes.filter(r=>r.after<r.before);
+ const short=price-p.credits;
+ const summary=losses.length?'Standing falls with '+names(losses.slice(0,2))+
+  (losses.length>2?' and '+(losses.length-2)+' more':''):'Other changes in standing';
+ return '<div class="introduction-quote">Standing '+standingText(value)+' → +60'+
+  (short>0?' <strong>'+num(short)+' cr short</strong>':'')+'</div>'+
+  (hostile.length?'<div class="introduction-alert">Would become hostile · '+names(hostile)+'</div>':'')+
+  (changes.length?'<details class="introduction-terms"><summary>'+summary+'</summary>'+
+    '<table><thead><tr><th>Faction</th><th>Now</th><th>After</th></tr></thead><tbody>'+
+    changes.map(({name,before,after})=>'<tr class="'+(after<before?'decrease':'increase')+'"><th scope="row">'+esc(name)+
+     '</th><td>'+standingText(before)+'</td><td>'+standingText(after)+' · '+factionDisposition(after)+'</td></tr>').join('')+
+    '</tbody></table></details>':'');
 }
 function brokerBody(){
  const offers=brokerOffers();
  if(!offers.length)return '<div class="section"><h3>Reputation broker</h3><p>Nobody at this berth offers reputation work.</p></div>';
  const eligible=offers.filter(f=>factionStanding(f)<brokerStanding);
  const rows=eligible.map(f=>{
-  const cost=reconciliationCost(f),value=factionStanding(f);
-  const rivals=Object.entries(factionRelations(f)).filter(([,weight])=>weight<0).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([name])=>name);
-  return '<div class="equiprow"><div><b>'+esc(f)+'</b><div class="small">Standing '+standingText(value)+' → +60</div>'+
-   (rivals.length?'<div class="small">Standing falls with '+esc(rivals.join(', '))+'</div>':'')+'</div>'+
+  const cost=reconciliationCost(f);
+  return '<div class="equiprow introduction-desk"><div><b>'+esc(f)+'</b>'+introductionTerms(f,cost)+'</div>'+
    button(num(cost)+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','Pay '+num(cost)+' credits for +60 standing with '+f,p.credits<cost)+'</div>';
  }).join('');
  const known=p.arrivalStandings?knownFactionStandings().map(([name])=>name):Object.keys(p.rep);
@@ -188,7 +239,13 @@ function brokerBody(){
   (away.length?'<p class="small">Settled elsewhere: '+esc(away.join(', '))+'</p>':'')+'</div>';
 }
 
+function releasedEscapeAlly(e){
+ // Releasing a wing to land removes its mission role. A warrant for
+ // Rook does not make Kade or Ward join the patrol pursuing them.
+ return !!(e?.formerEscapeRole||e?.pastExpeditionRole&&expeditionWingmate(e))&&!e.blockadeFoe&&!e.retaliating&&!e.aggressed;
+}
 function isHostile(e){
+ if(releasedEscapeAlly(e))return false;
  if(e?.cordonFit&&e.escapeRole)return !e.dead&&!e.docked&&(e.cordonWing!=='Kite'||!!p.mission?.escapeFlight?.pursuit);
  if(e?.larchFit&&e.escapeRole){
   const s=p.mission?.escapeFlight;
@@ -207,8 +264,10 @@ function isHostile(e){
   const s=p.mission.expeditionState;
   return !e.dead&&(s?.phase==='feeds'||!!s?.plasmaWatch?.heard.includes('pulse'));
  }
- if(e?.prisonWatch)return !e.dead&&e.expeditionFoe;if(e?.frostlineGuard)return !e.dead&&p.mission?.expeditionState?.vigilArray?.contactAt!=null;if(e?.frostlinePlatform!=null)return !e.dead&&(e.retaliating||e.aggressed||wantedByConcord(e.faction)||factionDisposition(factionStanding(e.faction))==='Hostile');if(e?.arrayInstallation)return !e.dead&&!!p.mission?.expeditionState?.vigilArray?.sighted;if(e?.eisenmarkWatch)return !!(e.aggressed||e.retaliating);if(e?.veilPicketed)return true;if(e?.cedarDefense&&p.mission?.expeditionState?.silverFlight?.battle?.landing)return false;if(e?.silverPatrol!=null)return silverContactHostile(e);if(e?.faction==='Blood Dragons'&&(chartedBrassSpire()||surveyedSilentArch())&&(step()?.yard||step()?.arch)&&!e.expeditionFoe&&!e.aggressed&&!e.retaliating)return false;if(e?.yardScreen||e?.heartwaterPlatform){const r=p.mission?.expeditionState?.heartwaterFlight;return !!r?.weapons&&!e.dead&&(!e.yardScreen||!r.six)}if(e?.verdantBattery&&e.faction==='Outcasts'&&step()?.krell&&!e.aggressed&&!e.retaliating)return false;if(e?.sundialScreen)return !!p.mission?.expeditionState?.fieldDeparture?.battle&&!e.dead;if(e?.cedarFleet&&e.expeditionRole.startsWith('rearGun')&&p.mission?.expeditionState?.phase==='divert')return false;if(e?.wagerWing)return wagerWingHostile(e);if(e?.wagerPlatform!=null)return !e.dead&&wagerRangeHot(e);if(e?.greyhavenSurrender!=null)return false;if(e?.digInterdictor)return !e.dead&&p.mission?.expeditionState?.phase==='fight';if(e?.raidPilot)return !!(e.outlawFoe&&p.mission?.outlaw?.engaged&&!e.dead);if(e?.icePilot)return !!(e.outlawFoe&&p.mission?.outlaw?.ice?.battle&&!e.dead);if(e?.collectorWing)return !e.dead&&collectorPilotVibe(p.mission?.outlaw)==='Hostile';if(e?.awaitingRelief)return false;if(e?.custodyRole&&!e.custodyAlly&&p.mission?.transport?.phase==='contact'&&!e.aggressed)return false;if(e?.huntFoe&&brasswaterPatrol()&&['signal','trail'].includes(p.mission.hunt?.phase)&&!e.aggressed&&!e.retaliating)return false;if(e?.freightTruce&&!e.retaliating&&!e.aggressed)return false;if(e?.wagerPlatform!==undefined)return !e.dead&&wagerIsRunning()&&wagerState().phase==='lap'&&wagerState().passed>=16;if(e?.bellRole)return !e.dead&&!!e.bellFoe&&!(p.mission?.bellFlight?.surveyConvoy&&e.cloak>=.99)&&['battle','ambush','screen'].includes(p.mission?.bellFlight?.phase);if(e?.expeditionRole)return !e.dead&&!!e.expeditionFoe&&e.cloak<.95&&!e.krellLeaving&&!(step()?.krell&&p.mission.expeditionState?.phase==='challenge');if(e?.outlawRole||e?.lanternGuide)return !e.dead&&!!e.outlawFoe;if(e?.escapeRole)return !e.dead&&!!e.blockadeFoe&&(p.mission?.escapeFlight?.phase!=='launch'||p.hearthSurvey&&p.mission.escapeFlight.pursuit);if(e?.torpedoSerial)return !e.dead;if(striderAlly(e))return false;if(e?.returnPilot&&p.mission?.sunwardFlight?.phase==='hails')return false;return !!e&&!e.dead&&!e.docked&&(['enemy','traffic'].includes(e.kind))&&(wantedByConcord(e.faction)||e.retaliating||e.aggressed||(e.mission&&e.kind==='enemy')||(e.faction?factionDisposition(factionStanding(e.faction))==='Hostile':e.kind==='enemy'))}
-function isFriendly(e){if(e?.cordonFit&&e.escapeRole)return !e.dead&&!e.docked&&!isHostile(e);if(e?.collectorWing)return !e.dead&&collectorPilotVibe(p.mission?.outlaw)==='Friendly';if(e?.newgatePost)return !e.dead&&!isHostile(e)&&factionStanding(e.faction)>=60;if(e?.foundryWard)return !e.dead&&!e.docked;if(e?.eisenmarkWatch)return false;if(step()?.yard&&(e?.brassSpire||e?.spireBattery))return !e.dead&&!isHostile(e);if(step()?.krell&&(e?.verdantGate||e?.verdantBattery&&e.faction==='Outcasts'))return !e.dead&&!isHostile(e);if(e?.mineWatchSlot!=null||e?.bellStation&&p.bellMineFriend)return !e.dead;if(e?.wagerWing)return !e.dead&&!e.docked&&!wagerWingHostile(e);if(e?.wagerPlatform!=null)return !e.dead&&!wagerRangeHot(e);if(e?.greyhavenSurrender!=null)return !e.dead;if(e?.hiddenDefector&&p.mission?.expeditionState?.wickReturn&&!p.mission.expeditionState.wickReturn.heard.includes('defect'))return false;return !!e&&!e.dead&&!e.docked&&!isHostile(e)&&(e.expeditionRole&&!e.expeditionFoe||e.lanternGuide||e.outlawRole&&!e.outlawFoe||e.escapeRole&&!e.blockadeFoe||striderAlly(e)||e.custodyAlly||e.huntNavy||e.caseWing||e.patrolRole||e.isarAlly||e.searchWing||e.kind==='escort'||e.faction&&factionDisposition(factionStanding(e.faction))==='Friendly')}
+ if(e?.prisonWatch)return !e.dead&&e.expeditionFoe;if(e?.frostlineGuard)return !e.dead&&p.mission?.expeditionState?.vigilArray?.contactAt!=null;if(e?.frostlinePlatform!=null)return !e.dead&&(e.retaliating||e.aggressed||wantedByConcord(e.faction)||factionDisposition(factionStanding(e.faction))==='Hostile');if(e?.arrayInstallation)return !e.dead&&!!p.mission?.expeditionState?.vigilArray?.sighted;if(e?.eisenmarkWatch)return !!(e.aggressed||e.retaliating);if(e?.veilPicketed)return true;if(e?.cedarDefense&&p.mission?.expeditionState?.silverFlight?.battle?.landing)return false;if(e?.silverPatrol!=null)return silverContactHostile(e);if(e?.faction==='Blood Dragons'&&(chartedBrassSpire()||surveyedSilentArch())&&(step()?.yard||step()?.arch)&&!e.expeditionFoe&&!e.aggressed&&!e.retaliating)return false;if(e?.yardScreen||e?.heartwaterPlatform){const r=p.mission?.expeditionState?.heartwaterFlight;return !!r?.weapons&&!e.dead&&(!e.yardScreen||!r.six)}if(e?.verdantBattery&&e.faction==='Outcasts'&&step()?.krell&&!e.aggressed&&!e.retaliating)return false;if(e?.sundialScreen)return !!p.mission?.expeditionState?.fieldDeparture?.battle&&!e.dead;if(e?.cedarFleet&&e.expeditionRole.startsWith('rearGun')&&p.mission?.expeditionState?.phase==='divert')return false;if(e?.wagerWing)return wagerWingHostile(e);if(e?.wagerPlatform!=null)return !e.dead&&wagerRangeHot(e);if(e?.greyhavenSurrender!=null)return false;if(e?.digInterdictor)return !e.dead&&p.mission?.expeditionState?.phase==='fight';if(e?.raidPilot)return !!(e.outlawFoe&&p.mission?.outlaw?.engaged&&!e.dead);if(e?.icePilot)return !!(e.outlawFoe&&p.mission?.outlaw?.ice?.battle&&!e.dead);if(e?.collectorWing)return !e.dead&&collectorPilotVibe(p.mission?.outlaw)==='Hostile';if(e?.awaitingRelief)return false;if(e?.custodyRole&&!e.custodyAlly&&p.mission?.transport?.phase==='contact'&&!e.aggressed)return false;if(e?.huntFoe&&brasswaterPatrol()&&['signal','trail'].includes(p.mission.hunt?.phase)&&!e.aggressed&&!e.retaliating)return false;if(e?.freightTruce&&!e.retaliating&&!e.aggressed)return false;if(e?.wagerPlatform!==undefined)return !e.dead&&wagerIsRunning()&&wagerState().phase==='lap'&&wagerState().passed>=16;if(e?.bellRole)return !e.dead&&!!e.bellFoe&&!p.mission?.bellFlight?.standoff&&!(p.mission?.bellFlight?.surveyConvoy&&e.cloak>=.99)&&['battle','ambush','screen'].includes(p.mission?.bellFlight?.phase);if(e?.expeditionRole)return !e.dead&&!!e.expeditionFoe&&e.cloak<.95&&!e.krellLeaving&&!(step()?.krell&&p.mission.expeditionState?.phase==='challenge');if(e?.outlawRole||e?.lanternGuide)return !e.dead&&!!e.outlawFoe;if(e?.escapeRole)return !e.dead&&!!e.blockadeFoe&&(p.mission?.escapeFlight?.phase!=='launch'||p.hearthSurvey&&p.mission.escapeFlight.pursuit);if(e?.torpedoSerial)return !e.dead;if(striderAlly(e))return false;if(e?.returnPilot&&p.mission?.sunwardFlight?.phase==='hails')return false;return !!e&&!e.dead&&!e.docked&&(['enemy','traffic'].includes(e.kind))&&(wantedByConcord(e.faction)||e.retaliating||e.aggressed||(e.mission&&e.kind==='enemy')||(e.faction?factionDisposition(factionStanding(e.faction))==='Hostile':e.kind==='enemy'))}
+function isFriendly(e){
+ if(releasedEscapeAlly(e))return !e.dead&&!e.docked;
+ if(e?.cordonFit&&e.escapeRole)return !e.dead&&!e.docked&&!isHostile(e);if(e?.collectorWing)return !e.dead&&collectorPilotVibe(p.mission?.outlaw)==='Friendly';if(e?.newgatePost)return !e.dead&&!isHostile(e)&&factionStanding(e.faction)>=60;if(e?.foundryWard)return !e.dead&&!e.docked;if(e?.eisenmarkWatch)return false;if(step()?.yard&&(e?.brassSpire||e?.spireBattery))return !e.dead&&!isHostile(e);if(step()?.krell&&(e?.verdantGate||e?.verdantBattery&&e.faction==='Outcasts'))return !e.dead&&!isHostile(e);if(e?.mineWatchSlot!=null||e?.bellStation&&p.bellMineFriend)return !e.dead;if(e?.wagerWing)return !e.dead&&!e.docked&&!wagerWingHostile(e);if(e?.wagerPlatform!=null)return !e.dead&&!wagerRangeHot(e);if(e?.greyhavenSurrender!=null)return !e.dead;if(e?.hiddenDefector&&p.mission?.expeditionState?.wickReturn&&!p.mission.expeditionState.wickReturn.heard.includes('defect'))return false;return !!e&&!e.dead&&!e.docked&&!isHostile(e)&&(e.expeditionRole&&!e.expeditionFoe||e.lanternGuide||e.outlawRole&&!e.outlawFoe||e.escapeRole&&!e.blockadeFoe||striderAlly(e)||e.custodyAlly||e.huntNavy||e.caseWing||e.patrolRole||e.isarAlly||e.searchWing||e.kind==='escort'||e.faction&&factionDisposition(factionStanding(e.faction))==='Friendly')}
 // A port can refuse a pilot without becoming a ship that fighters or missiles pursue.
 function contactDisposition(e){
  if(isHostile(e))return 'Hostile';
@@ -243,6 +302,40 @@ function npcOpponent(e){
  }
  if(reachWingAtStation()&&p.mission.customs.engaged){
  if(e.watchRaider&&(e.passSlot===2||e.passSlot===3))return world.find(q=>q.caseWing&&!q.dead);
- if(e.caseWing&&p.mission.customs.phase==='defend')return world.filter(q=>q.watchRaider&&!q.dead).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
- }if(e.arrestRole?.startsWith('wing')&&p.mission?.arrest?.phase==='contact'&&arrestJob()?.variant===1)return arrestShip('subject');if(e.bellRole)return bellOpponent(e);if(e.expeditionRole)return expeditionVictim(e);if(e.outlawRole)return outlawVictim(e);if(e.escapeRole)return escapeVictim(e);if(step()?.stationDefense&&(e.returnRole||e.defenseRole))return defenseState().phase==='battle'?defenseVictim(e):null;if(e.returnRole)return returnOpponent(e);if(e.passageRole)return passageOpponent(e);if(e.custodyAlly)return custodyOpponent(e);if(e.huntNavy)return huntSupportTarget(e);if(e.caseWing&&step()?.kind==='hunt'&&p.mission.hunt?.phase!=='duel')return huntSupportTarget(e);if(e.caseWing)return nearest(world.filter(q=>q.mission&&q.kind==='enemy'&&!q.dead&&dist(e.pos,q.pos)<700));if(e.patrolRole)return patrolOpponent(e);if(e.isarAlly)return world.find(q=>q.isarFoe&&!q.dead&&dist(e.pos,q.pos)<900);if(e.searchWing)return nearest(world.filter(q=>q.depotSlot>=2&&!q.scout&&!q.dead&&dist(e.pos,q.pos)<850));if(e.mission&&e.kind==='enemy')return null;if(!isFriendly(e))return null;return world.filter(t=>t!==e&&isHostile(t)&&dist(t.pos,e.pos)<800&&factionAccord(e.faction,t.faction)<=0).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||null}
+ if(e.caseWing&&p.mission.customs.phase==='defend')return reachDefenseTarget(e);
+ }if(e.arrestRole?.startsWith('wing')&&p.mission?.arrest?.phase==='contact'&&arrestJob()?.variant===1)return arrestShip('subject');if(e.bellRole)return bellOpponent(e);if(e.expeditionRole)return expeditionVictim(e);if(e.outlawRole)return outlawVictim(e);if(e.escapeRole)return escapeVictim(e);if(step()?.stationDefense&&(e.returnRole||e.defenseRole))return defenseState().phase==='battle'?defenseVictim(e):null;if(e.returnRole)return returnOpponent(e);if(e.passageRole)return passageOpponent(e);if(e.custodyAlly)return custodyOpponent(e);if(e.huntNavy)return huntSupportTarget(e);if(e.caseWing&&step()?.kind==='hunt'&&p.mission.hunt?.phase!=='duel')return huntSupportTarget(e);if(e.caseWing)return nearest(world.filter(q=>q.mission&&q.kind==='enemy'&&!q.dead&&dist(e.pos,q.pos)<700));if(e.patrolRole)return patrolOpponent(e);if(e.isarAlly)return world.find(q=>q.isarFoe&&!q.dead&&dist(e.pos,q.pos)<900);if(e.searchWing)return nearest(world.filter(q=>q.depotSlot>=2&&!q.scout&&!q.dead&&dist(e.pos,q.pos)<850));if(e.mission&&e.kind==='enemy')return null;if(!isFriendly(e))return null;
+ // A busy orbit can hold hundreds of distant contacts. Check distance
+ // before resolving faction and mission state for each nearby candidate.
+ let closest=null,best=800*800;
+ const from=e.pos;
+ for(const t of world){
+  if(t===e)continue;
+  const x=t.pos[0]-from[0],y=t.pos[1]-from[1],z=t.pos[2]-from[2],d=x*x+y*y+z*z;
+  if(d<best&&isHostile(t)&&factionAccord(e.faction,t.faction)<=0){closest=t;best=d}
+ }
+ return closest;
+}
 function prepareNpc(e){if(e.health==null){e.health=e.maxHealth=70;e.shield=30}e.t0=e.t0||0;e.slow=e.slow||0;e.fire=e.fire??1;e.pitch=e.pitch||0}
+
+function boughtRound(){return p.roundAt?.port===p.port&&p.roundAt.system===p.system}
+function barRoundButton(){
+ return boughtRound()?button('Round served','round','act','One round per landing',true):
+  button('Buy a round · 90 cr','round','act','One round per landing',p.credits<90);
+}
+function barRoundAction(action){
+ if(mode!=='station'||lastPortTab!=='bar'||!p.port)return;
+ const room=residentRoom(),round=action==='round';
+ if(room){
+  if(residentVisit()?.selected)return;
+  if(round&&!room.publicRound)return;
+  if(!round&&(action!=='rumor'||!room.liveBar||!discoveryRumor()))return;
+ }
+ if(round&&(p.credits<90||boughtRound()))return;
+ const owner=portOwner(p.port),met=meetFaction(owner);
+ if(round){
+  p.credits-=90;p.roundAt={system:p.system,port:p.port};
+  changeReputation(owner,2,'Bought a round');
+ }
+ if(met||round)save();
+ barIndex++;stationPage('bar');
+}

@@ -332,6 +332,18 @@ function beginBeckfordView(i,speaker,line){
    Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderBeckfordLab(0);
 }
+function benchDegrees(turn){
+ const stop=((turn%beckfordStoneStops)+beckfordStoneStops)%beckfordStoneStops;
+ return Math.round(stop*360/beckfordStoneStops)%360;
+}
+function beckfordReading(view,turn){
+ const scale='Stage '+benchDegrees(turn)+'° · ';
+ if(!view.observed)return scale+(view.light===false?'Light the lamp to trace the edge':'Turn the stone under the lamp');
+ if(p.beckfordOptics)return scale+'Notebook updated · The violet rim fades. The edge stays put.';
+ if(turn!==(view.target||0))return scale+'Wait for the stage to stop';
+ if(view.light===false)return scale+(view.comparison===turn?'Light the lamp at this angle':'Hold this angle in dim light');
+ return scale+'Edge recorded · Dim the lamp without moving the stage';
+}
 function advanceBeckfordBench(dt){
  const v=beckfordVisit,m=p.mission;
  v.clock+=dt;v.age+=dt;m.labMoment={line:v.i,age:v.age,clock:v.clock};
@@ -344,6 +356,22 @@ function advanceBeckfordBench(dt){
    if(view.watched>=8){
      view.observed=true;recordObservation('artifact','kez-stone','Kez Marr’s stone','Examined at Beckford');save();
    }
+ }
+ if(inspection){
+   if(view.observed&&!p.beckfordOptics){
+     if(delta||lit)view.dimTime=0;
+     if(delta)delete view.comparison;
+     if(!lit&&!delta&&view.comparison!==turn){
+       view.dimTime=(view.dimTime||0)+dt;
+       if(view.dimTime>=.6){view.comparison=turn;save()}
+     }
+     if(lit&&view.comparison===turn){
+       p.beckfordOptics={angle:benchDegrees(turn)};
+       log('Beckford · I dimmed the lamp and brought it back up without turning Kez’s stone. The violet rim faded. The dark edge held.');save();
+     }
+   }
+   const meter=ui.querySelector('.hearth-inspection-readout'),reading=beckfordReading(view,turn);
+   if(meter&&meter.textContent!==reading)meter.textContent=reading;
  }
  const stop=((Math.round(turn)%beckfordStoneStops)+beckfordStoneStops)%beckfordStoneStops;
  const blend=clamp((view.approach??0)+(inspection?1:-1)*dt/.78,0,1);

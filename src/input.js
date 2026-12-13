@@ -13,7 +13,7 @@ function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
+ switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':if(e.shiftKey&&lifeboatReceiver()){keys.delete('ShiftLeft');keys.delete('ShiftRight');locateLifeboat()}else missionTarget();break;case 'KeyT':case 'KeyR':
   if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Semicolon':case 'Quote':cycleTargetFitting(code==='Semicolon'?-1:1);break;
@@ -253,6 +253,7 @@ function gameLoop(now){
  const dt=(opening||film)&&document.hidden?0:Math.min(elapsed,film?sphereFilmDuration-film.age:opening?1:.1);
  lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='station')updateTerminalClosing(dt);
+ if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
   let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){renderFlightFrame(dt);if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}

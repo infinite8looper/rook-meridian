@@ -21,12 +21,12 @@ test('Hearth stills reach the booth through the real choices before drawing the 
  }
 });
 
-test('surface sound follows both departures through the ring and into flight without rendering the movie again',async()=>{
- for(const name of ['copperfield-surface-launch','ember-rest-surface-launch']){
+test('the mixer follows both harbor departures and the Sable collar into flight without redrawing the movie',async()=>{
+ for(const name of ['copperfield-surface-launch','ember-rest-surface-launch','sable-departure']){
   const run=game(),{motion,port='Stuttgart'}=scenes[name];
   const ticks=Math.ceil(motion.frames*30/motion.hz);
   for(const file of ['setup','frostline'])run(readFileSync('scripts/previews/'+file+'.js','utf8'));
-  run(`let draws=0,mixerTicks=0,freeTicks=0;
+  run(`let draws=0,mixerTicks=0,freeTicks=0,ringSpeed=0;
    const draw=()=>{draws++},advance=updateFlight;
    renderPortVista=renderWorld=overlayFlight=updateHUD=draw;
    ui.classList.contains=name=>name==='flight';
@@ -34,13 +34,18 @@ test('surface sound follows both departures through the ring and into flight wit
    ui.querySelector=selector=>selector==='[data-action="launch"]'?{click:()=>launch()}:lookup(selector);
    mountViewer=()=>{};
    updateFlight=dt=>{freeTicks++;advance(dt)};
-   tickSoundtrack=()=>{mixerTicks++};
+   tickSoundtrack=()=>{
+    mixerTicks++;
+    if(!ringSpeed&&mode==='approach'&&flight.sequence?.surfaceAge==null)ringSpeed=flight.speed;
+   };
    recordGameSound=async(count,step,configure)=>{
     configure();
     for(let i=0;i<count;i++)step(i);
    };`);
   await run(`surfaceTransferSound(${ticks},true,'${port}')`);
   assert.equal(run('mixerTicks'),ticks);
+  if(scenes[name].sable)assert.ok(run("p.cobaltBay===2&&flight.view==='cockpit'&&ship().name==='Kestrel Expedition'"));
+  else assert.ok(run('ringSpeed>35'),'the mixer must carry the same speed into orbit as the picture pass');
   assert.ok(run('freeTicks>0'));
   assert.equal(run('draws'),0);
   assert.ok(run('[renderPortVista,renderWorld,overlayFlight,updateHUD].every(fn=>fn===draw)'));

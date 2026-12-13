@@ -48,8 +48,21 @@ const plasmaCloudLighting={
   const zone=hazardZones.find(z=>z.plasmaCloud),depth=zone?zoneDepth(zone,pos):0;
   const ambient=V.mix(plasmaSystemAmbient,plasmaMistColor,depth);
   const weather=zone&&depth>0?plasmaCloudWeather(zone,pos,depth):null;
-  return {ambient:linear?ambient.map(v=>v**2.2):ambient,rays:weather?.power>0?
-   [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
+  const rays=[];
+  if(weather?.strength>0){
+   // Light scattered back from the upper bank, and the cooler rim of the
+   // departure aperture. Keep both in world space during the camera move.
+   const r=p.mission?.expeditionState?.plasmaWatch;
+   const age=r?.foldAt==null?-1:r.clock-r.foldAt;
+   const flare=age<0?0:Math.sin(Math.PI*clamp(age/5,0,1))**2;
+   const rim=.32+.68*clamp(1-dist(pos,cellDrop())/2400,0,1);
+   const light=(axis,rgb)=>rays.push({axis:V.unit(axis),rgb:V.mul(rgb,weather.strength)});
+   light([-.48,.83,-.27],[1.28,1.08,.74]);
+   light([.67,.26,.69],V.mul([.46,.86,1.5],rim*(1+flare*1.5)));
+   light([-.35,-.55,.76],[.12,.25,.25]);
+  }
+  if(weather?.power>0)rays.push({axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)});
+  return {ambient:linear?ambient.map(v=>v**2.2):ambient,rays};
  }
 };
 const plasmaReturnWingFixes=[[-1420,-501,-1377],[-1020,-504,-1385]];
@@ -176,9 +189,13 @@ const plasmaCameraPath={
   [-0.073278,0.909553,-0.171013,-0.371615],[-0.08806,0.897296,-0.208487,-0.378998]
  ],
 };
-function carrierDropCameraActive(){
+function carrierDropFeedAvailable(){
  const s=p?.mission?.expeditionState,r=s?.plasmaWatch;
- return !!(r&&inLairPocket()&&!p.port&&!s.manualCamera&&r.clock>0&&r.clock<42.187&&!r.heard.includes('flank'));
+ return !!(r&&inLairPocket()&&!p.port&&!flight.sequence&&r.clock>0&&r.clock<42.187&&!r.heard.includes('flank'));
+}
+function carrierDropCameraActive(){
+ // The relay has its own clock. Only the pilot can put it on the glass.
+ return flight?.launchFeed==='Night Ferry'&&carrierDropFeedAvailable();
 }
 function carrierDropCamera(){
  const s=lairState(),t=clamp(s.plasmaWatch.clock/36.875,0,1);

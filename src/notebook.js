@@ -7,7 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
-  if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
+  if((type==='station'||type==='planet')&&(entry.marketReport||entry.model===undefined)&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.ferryCases)entry.ferryCases=details.ferryCases;
@@ -62,7 +62,12 @@ function observeCargo(name,source){
 function observeHardware(type,spec,source='Equipment locker'){
  if(spec&&spec!==emptyShield)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
 }
+function recordSortingOffice(source,system){
+ return recordObservation('installation','greyhaven-post','Greyhaven orbital sorting office',source,{sortingOffice:true},system);
+}
 function recordPilotInventory(){
+ // Earlier pilots can have the receipt without a model in the notebook.
+ if(p.noonCopy?.mail)recordSortingOffice('Dead letters',p.noonCopy.mail.system);
  observeWare('ship',p.ship,'Pilot registry');
  for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
  for(const i of new Set([p.secondary,...(p.launcherOwned||[])]))observeWare('launcher',i,'Equipment locker');
@@ -102,6 +107,7 @@ function recordScannedVessel(e,hullIndex,system){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.sortingOffice)return recordSortingOffice(source,system);
  if(e.plasmaFeed)return recordObservation('installation',[system,e.name],e.name,source,{plasmaFeed:true},system);
  if(e.cityGun!=null){
   const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
@@ -224,8 +230,33 @@ function updateNotebookSightings(){
  }
  return met;
 }
+function marketReportKnown(id){
+ return !!id&&['station','planet'].some(type=>{
+  const e=p.notebook?.[JSON.stringify([type,id])];
+  return e?.landed||e?.marketReport;
+ });
+}
+function recordMarketReport(id,port){
+ const type=port.type==='planet'?'planet':'station';
+ recordObservation(type,id,id[1],'Purchased base information',{},id[0]);
+ Object.assign(p.notebook[JSON.stringify([type,id])],{marketReport:true,sector:port.sector,faction:port.owner});
+}
 function notebookReconcile(){
  recordPilotInventory();
+ fileCoatBadge();
+ // Previous editions filed every purchased directory under Stations. Keep
+ // the pilot's own surface survey, including its texture and landing record.
+ for(const [key,e] of Object.entries(p.notebook)){
+  if(e?.type!=='station'||!e.marketReport)continue;
+  const port=systemByName(e.system)?.ports?.find(site=>site.name===e.name);
+  if(port?.type!=='planet')continue;
+  const target=JSON.stringify(['planet',[e.system,e.name]]);
+  const globe=p.notebook[target];
+  p.notebook[target]={...e,...globe,type:'planet',marketReport:true};
+  if(e.landed)p.notebook[target].landed=true;
+  delete p.notebook[key];
+  if(notebookChoice===key)notebookChoice=target;
+ }
  if(p.port)observeContact(world.find(e=>e.name===p.port),'Landing clearance');
  for(const e of Object.values(p.localDiscoveries||{}))if(!e.bearingOnly&&(e.kind==='hole'||e.kind==='wreck')){
   const live=e.system===p.system&&world.find(q=>q.kind===e.kind&&q.name===e.name);
@@ -237,6 +268,36 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
+}
+function observationNote(e){
+ if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
+ if(e.id==='heron-slip'){
+  const signer=!p.heronSignerKnown?'Sumi saw a triangle under the lid. I’d have missed it.':p.yardPromise==='roll'?'The apprentice from Onda’s roll left his initials.':'A woman on the scaffold signed it after she saw our lamps.';
+  const back=p.heronTagRead?' 18.6 kilos at 05:48, out of A47. A whole ship full of furniture and the one thing I needed fit under a lid.':'';
+  const sent=p.yardSlip==='copy'?' Kade rubbed the code onto a scrap. The name stayed here.':p.yardSlip==='lend'?' Hasumi has the original now. I hope he knows what that signature cost.':'';
+  return signer+back+sent;
+ }
+ if(e.id==='onda-pass'){
+  const marks=p.ondaMarks?' Five pencil strokes together on the back and a sixth off by itself. I keep wondering who made them wait.':'';
+  const reply=p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
+  return 'Onda clocked out at 06:12. Six pilots got through the night gate while Sumi kept the next watch talking.'+marks+reply;
+ }
+ if(e.id==='night-brass')return 'The clerk counted twelve before she let me turn the ring. Number 047 was Voss’s. You can still feel the four with a thumb. He handed it back fourteen years ago. Someone kept drawing his wages.';
+ if(e.id==='voss-docket'){
+  const note=(p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
+    'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.')+
+    (p.quillSigned?' Kade knew the second hand on the back. Rowan Quill signed for the finds before they’d come out of the ground.':'');
+  const stamps=p.vossStamps?' Two red visitor stamps on the back. Somebody had a head start.':'';
+  if(p.docketCustody==='tally')return note+' GA 4716. Nell gave me the blue copy back at the ramp. Six pencil marks under the stamps. Then a gap, then two more. I keep running my thumb over that gap.';
+  if(p.docketCustody==='senet')return note+' I handed GA 4716 to Mara across the string at the trench.'+stamps;
+  if(p.docketCustody==='rook')return note+' Kade vouched for us at the trench. I kept GA 4716 in my pocket.'+stamps;
+  return note+' Ask for GA 4716 at the western trench.'+stamps;
+ }
+ if(e.sortingOffice){
+  const note='Thirty-six bins on the belt. When I was little I thought they had one for each street in Greyhaven. Tobin had me count the streets on our walk home.';
+  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line:note;
+ }
  if(e.ringGunScan)return "My last ring scan recorded four small station turrets. "+e.ringGunScan.map((v,i)=>'Turret '+(i+1)+': '+v+'%').join(' · ')+'.';
  if(e.recoveryFerry&&e.system==='Omicron Beta'){
   const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
@@ -277,7 +338,7 @@ function notebookNote(e){
   const body=texasWorlds.find(w=>w.name===e.name);if(body)return body.note;
  }
  if(e.neutronStar)return 'From Cedar Gate the ring looks thin enough to scrape off the glass. Fly south of it and you can see daylight through the middle. The hull counter started ticking well before we reached its rim.';
- if(e.havenSection)return havenSection(e)[3];
+ if(e.havenSection)return havenNote(e);
  if(e.uninhabited){
   const dawn=e.system==='Omicron Alpha'&&dawnWorlds.find(w=>w.name===e.name);if(dawn)return dawn.note;
   if(e.name==='Reed Crown')return 'A green storm front rolls past the night shift windows. Onda says the rings on the time cards are coffee. They look just like the swirls on this thing.';
@@ -314,11 +375,32 @@ function notebookNote(e){
  if(e.amberRest)return "Two press halls in a cleft in the ironstone. The ink smells like home heating oil. They take the rollers in through the ship lock.";
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
- if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
+ if(e.verdantGate){
+  let note='You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine.';
+  if(p.krellShelter)note+=' Rowan and Mara have both keys to the room above the dock.';
+  if(p.krellVisits?.spoolVisit)note+=' Three evenings to wind up the courage to play his father’s message. A borrowed screwdriver and half a morning to fix the latch.';
+  return note;
+ }
  if(e.newgatePost)return 'The prison watch holds the two edges of the channel. Eight police cannon cover each post. I counted two seekers, one on the deck and one underneath.';
  if(e.verdantBattery)return 'Four cannon mounts on each wing. The port missile launcher sits above the deck, and the other one hangs below.';
- if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
- if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
+ if(e.hollowRelay){
+  let note='From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
+  if(p.juniperReceipt||p.krellWire&&(p.chapter>6||p.mission?.index===6&&p.mission.step>4)){
+   note+=' Rowan still has the receipt for the last message he sent his father.';
+   note+=p.krellWire==='ink'?' Anja turned the card round for Mara. I watched her write the second line from right to left.':' Anja held Rowan’s photograph by the two good corners. The other two have worn soft against the lining of his coat.';
+   if(p.bellPost?.read)note+=' I tucked the post from Bellwether inside my copy.';
+  }
+  if(p.krellVisits?.relayVisit)note+=' Anja kept his father’s answer dry all that time. I saw the spool go into the Verdant Gate bag tonight.';
+  return note;
+ }
+ if(e.bellStation&&e.oreChart){
+  const lane=e.oreApproach==='survey'?'Three broken coils on the inside route. The second one marks the bend.':'Five cold rings to the ore tip. Double back at the channel light.';
+  const map='Denny drew this on a corner of the shift map. '+lane;
+  if(!p.quillAgreed)return map+' A Directorate gunboat came through with its lights down.';
+  if(p.quillProof==='receipt')return map+' I handed Rowan the lift receipt. He ran a thumbnail under the date twice. When he gave it back, he folded it along the same crease.';
+  if(p.quillProof==='print')return map+' I got as far as the third line of Mara’s print. Rowan drew the correction in the dust on his sleeve before I could describe it.';
+  return map;
+ }
  if(e.veilPart==='Prison yard cradle')return 'You can see through six of these frames from the end of the yard. There are footsteps painted along one rail. From a ship they look like stitches.';
  if(e.veilPart==='Prison laboratory')return 'Someone has etched the test pressure on each of the outer doors. The last figure is in a different hand.';
  if(e.veilPart==='Prison pressure works')return 'Every exposed pipe has two isolation valves. A long way to come for a spare washer.';
@@ -365,24 +447,52 @@ function notebookNote(e){
  if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
- if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
- if(e.id==='kez-stone')return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside. Kez carried that in a coat pocket.';
+ if(e.id==='golden-anchor-panels'){
+  const field='Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
+  if(p.senetPanels!=='delivered')return field;
+  const receipt=' At Tobin’s, Mara signed for both panels in the order Nell packed them.';
+  const print=p.wickComparison?' I wish I’d held the stone up to the light like that before I saw the print at Wick.':'';
+  return field+print+receipt+(broughtBlueCopy()?' I folded her receipt inside GA 4716. '+shopCopyNote():'');
+ }
+ if(e.id==='kez-stone'){
+  const clue=p.havenStone?.evidence;
+  const witness=clue==='ticket'?'I keep the torn half of the tailor’s ticket with it. Somewhere the buyer has the other half.':
+   clue==='ladder'?'A little girl remembered the bent rung on my ladder. That’s how Kez found me. I’m leaving it bent.':'Kez carried that in a coat pocket.';
+  const lamp=p.beckfordOptics?' I held the stage at '+p.beckfordOptics.angle+'°. The violet rim faded with the lamp. The edge was still there.':'';
+  return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside.'+lamp+' '+(p.wickComparison?wickPrintNote():witness);
+ }
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
  if(e.type==='planet'&&e.system==='Unknown Gamma'){
   if(e.name==='Gammu')return 'Ice and cloud all the way to the horizon. Traffic control spoke first, then sent the same clearance again as a column of figures. I kept the figures for the return trip.';
   if(e.name==='Primus')return 'Rust-coloured highlands. There was a light in the landing office long before anybody answered the radio. Across the gap the other world looks almost white.';
  }
- if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
+ if(e.type==='planet'&&e.texture==='greyhaven'){
+  const home='From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
+  const order=p.quayBreakfast;
+  return home+(order?' '+order.note:'')+(order?.reply?' A note from Tobin came through at the next port. “'+order.reply+'”':'');
+ }
+ if(e.type==='planet'&&e.system==='Kyushu'&&e.name==='Kyushu'&&p.metHasumi){
+  const note='Kade learned to read the tide boards from orbit. Her father used to make her find their island before he’d point it out.';
+  const t=p.tideBook;if(!t)return note;
+  return note+' We put the school ferry back on the '+t.time+' sailing. '+(t.card==='boat'?'I left her drawing at the wheel.':'I sent the old sailing card to Kade.')+(t.letter?' '+t.letter:'');
+ }
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
- if(isLanternNotebookEntry(e)&&p.lanternAcknowledged)return 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.';
- if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
+ if(isLanternNotebookEntry(e)){
+  const course=p.lanternAcknowledged? 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.':
+   'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
+  return p.lanternInquiry?course+' '+lanternInquiryNote():course;
+ }
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
  if(e.alborada)return p.alboradaRegister?'Two columns on every berth plate. One column for the people who woke here, one for the people who left in the boats. The handwriting was the same in both.':'The aft drive is open all the way to the sleeping decks. The Castaways still call it their first address.';
  if(e.type==='wreck'&&e.burialSerial){
   if(e.outerWreck){
-   const site=wreckSurveySite(e);if(site?.note)return site.note;
+   const site=wreckSurveySite(e);
+   if(e.system==='Cortez'&&e.name==='Sinking Fund'&&breakfastPilot()&&breakfastNote()){
+    return 'The insurers counted the gold. Dima wanted me to count the breakfasts. '+breakfastNote();
+   }
+   if(site?.note)return site.note;
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
    if(e.name==='Long Winter')return 'The ore lifts are empty. Two turret collars still carry the same foundry stamp. I sketched it beside the fix for Ferrybank.';
    return e.name==='Pearl Diver'?'The ice had grown round the gun sockets. Someone painted a pearl inside the canopy where only the pilot could have seen it.':'A tally of names on the hull beside the service latch. I left the last line blank in my copy, just as I found it.';
@@ -449,6 +559,25 @@ function scannedFittings(e){
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
  return '<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
+// A loose slip or an inscribed surface should open facing the pilot, even
+// when the model in the previous entry was spinning or highly magnified.
+let notebookOrbit;
+function releaseNotebookOrbit(){
+ if(!notebookOrbit)return;
+ Object.assign(counter,notebookOrbit);notebookOrbit=null;
+}
+function frameNotebookEntry(e){
+ releaseNotebookOrbit();
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge'].includes(e.id))return;
+ const {heading,tilt,spin,zoom}=counter;
+ notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='veil-badge'){Object.assign(counter,{heading:.23,tilt:.14,spin:false,zoom:1});return}
+ if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
+ if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
+ if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
+ const paper=e.id==='voss-docket';
+ Object.assign(counter,{heading:paper?(p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
+}
 function notebookPage(){
  notebookReconcile();const entries=Object.entries(p.notebook).filter(([,r])=>validNotebookEntry(r));
  if(!entries.some(([,r])=>r.type===notebookGroup))notebookGroup='all';
@@ -456,17 +585,37 @@ function notebookPage(){
  const selected=notebookRows.find(([k])=>k===notebookChoice)||notebookRows.find(([,r])=>r.type==='ship'&&r.id===p.ship)||notebookRows[0];
  if(!selected)return;
  const [key,e]=selected;notebookChoice=key;
- const firsthand=!(e.marketReport&&e.model===undefined&&!e.landed);
+ const school=e.source==='Swimming school'&&e.type==='station';
+ const firsthand=!((e.marketReport||school)&&e.model===undefined&&!e.landed);
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
- const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+notebookMarketReport(e)+
- (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':'')+
- scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
- shell('Pilot log','Rook’s notebook',body);mountViewer(e);
+ const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
+ (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
+ pumpArchive(e)+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
 }
 function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='veil-badge'){
+  const badge=coatState(),outside=badge?.side==='outside';
+  // Bound the mesh cache. The log retains the full, unrounded dose.
+  const tint=Math.round(8*Math.min(1,(badge?.loss||0)/60));
+  return {key:'veil-badge-'+outside+'-'+tint,mesh:Landmarks.passageBadge(outside,tint),mode:35,desk:true,fitOrbit:true};
+ }
+ if(e.id==='onda-pass')return {key:'onda-pass',mesh:Landmarks.nightGatePass(),mode:36,desk:true,size:1,position:[0,0,0]};
+ if(e.id==='heron-slip')return {key:'heron-slip-'+p.yardPromise,mesh:Landmarks.heronSlip(p.yardPromise==='roll'),mode:36,desk:true,size:1,position:[0,0,0]};
+ if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};
+ if(e.id==='voss-docket'){
+  const tally=p.docketCustody==='tally';
+  return {key:tally?'blue-docket-tally':'blue-docket',mesh:Landmarks.vossDocket(tally),mode:33,desk:true,size:1,position:[0,0,0]};
+ }
+ if(e.sortingOffice){
+  const position=[0,-.27,0],size=.09,texture='art/material-hull.webp';
+  return {key:'sorting-office',mesh:Landmarks.sortingOffice(),size,position,texture,
+   extra:()=>r.mesh('mail-train',Landmarks.mailTrain,position,size,V.basis(gameClock*.19),0,'#ffffff',texture)};
+ }
  if(e.builtGateId){
   const size=4.4/935,position=[0,0,124*size];
   const loadout=builtGateCharts[e.system]?.find(row=>row[1]===e.builtGateId)?.[4];
@@ -627,13 +776,14 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((wreckTrainPods(e)||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.type==='planet')view.globe=true;
  if(e.recoveryFerry){
   view.key+='-ventral';
   const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true,fittingHealth:e.ferryCases},b=recoveryFerryFrame(port);
   const visitor={mesh:(key,build,pos,k,basis,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,scale)),k*scale,basis,...mat)};
   view.extra=()=>{
    visitor.mesh(b.key,b.mesh,b.mouth,1,b.basis,9);
-   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh('recovery-ferry-door',()=>mesh,pos,k,basis,9));
+   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh(mesh.doorKey,()=>mesh,pos,k,basis,9));
    visitTidalGuns(port,visitor);
   };
  }
@@ -653,25 +803,39 @@ function notebookModel(e,r){
    }
   };
  }
- if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
+ if(e.id==='golden-anchor-panels'){view.raking=true;view.desk=true}
+ const lighter=e.type==='wreck'&&e.outerWreck&&Models.names[e.model]==='Armored Transport'&&wreckSurveySite(e)?.turret;
+ if(lighter||e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
   const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
-  const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
-  view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());
+  if(lighter){
+   // Earlier survey notes predate the rack flag. The hold ledger survives
+   // departure from this system and distinguishes opened from intact hulls.
+   actor.rackOpen=actor.salvaged=!!(e.rackOpen||graveState(e)?.open||p.discovered?.[e.system+'/'+e.name]);
+  }
+  const fittings=render=>drawWreckFittings(actor,{cam:{eye:[0,0,0]},
+   mesh:(key,build,pos,k,axes,...mat)=>render(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)},V.basis());
+  view.mode=22;view.extra=()=>fittings((...args)=>r.mesh(...args));
+  if(lighter)view.inspectionParts=fittings;
  }
  if(e.gasGiant){
   view.size*=.55;view.extra=()=>drawVesperRings({pos:view.position,r:view.size,polarBasis:vesperPole},r);
  }
  if(e.iceBattery||e.verdantBattery||e.spireBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
-  const craft={pos:view.position,direction:V.basis()};
   const ratio=scale/pilotHullScale;
-  view.extra=()=>{
-   visitPlayerEquipment({pos:[0,0,0],direction:craft.direction},{
-    mesh:(key,build,pos,size,basis)=>r.mesh(key,build,V.add(craft.pos,V.mul(pos,ratio)),size*ratio,basis)
-   });
-  };
+  // The bow coupling and fitted racks can extend well past the bare
+  // hull. Frame them with the same transform used by the actual draw.
+  if(ship().mooring){
+   const nose=freightSocket(ship()).reach*ratio+view.position[2];
+   const tail=contactTree(mesh).lo[2]*scale+view.position[2];
+   view.position[2]-=(nose+tail)/2;
+  }
+  view.inspectionParts=(render,fitting)=>visitPlayerEquipment({pos:[0,0,0],direction:V.basis()},{
+   fitting,
+   mesh:(key,build,pos,size,basis)=>render(key,build,V.add(view.position,V.mul(pos,ratio)),size*ratio,basis)
+  });
+  view.extra=()=>view.inspectionParts((...args)=>r.mesh(...args));
  }
  if(['gate','lane','hole'].includes(e.type)){
   const destination=e.type==='hole'?notebookHoleDestination(e):e.destination;

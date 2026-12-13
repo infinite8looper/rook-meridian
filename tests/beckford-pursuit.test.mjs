@@ -63,3 +63,20 @@ test('an early arrival at the gate recalls the fleet before the later pursuit or
  const wingPilot=kade(),before=dist(wingPilot.pos,fix());moveCollectorShip(wingPilot,s(),.05);`);
  assert.ok(run("recalledFirst&&reassigned&&!u().leadEscape&&dist(wingPilot.pos,fix())<before"));
 });
+
+test('the physical display can release Kade’s formation under fire and explains the queued crossing',()=>{
+ const run=siege();
+ run(`u().hits=0;delete u().struck;p.projectorIntegrity=0;
+ focusId=kade().id;maneuver('formation',kade());
+ const command=()=>sensorAction(kade(),dist(kade().pos,flight.pos))`);
+ assert.ok(run("sensorReadout().includes('KEEP MOVING')&&outlawOrders()[1].includes('Break formation')"));
+ assert.equal(run("command()[0]"),'sensorcmd:manual');
+ run("consoleCommand(command()[0].split(':')[1])");
+ assert.ok(run("flight.auto==null&&!sensorReadout().includes('KEEP MOVING')"));
+ run("s().open=true;p.beckfordDestroyed=true;const gate=surveyGate('Magellan');focusId=gate.id;flight.pos=V.add(gate.pos,[0,0,100])");
+ assert.ok(run("sensorReadout().includes('LEAD KADE')"));
+ run("holdOutlawRoute(gate)");
+ assert.ok(run("u().waiting&&sensorReadout().includes('QUEUED')&&outlawOrders()[1].includes('automatically')"));
+ run("delete u().waiting;u().cleared=true");
+ assert.ok(run("sensorReadout().includes('CLEARED TO CROSS')&&!outlawOrders()[1].includes('automatically')"));
+});

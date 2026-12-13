@@ -204,9 +204,13 @@ function terminalOffer(plan,usedZones,search){
    def.backup=true;
   }
   steps=[stage];def.bountySeed=key;
+  // Stamp the fit on the signed order. Existing pilots keep the installation
+  // they originally saw, even when they resume with a damaged platform.
+  if(platform&&def.difficultyLevel>=12)stage.perimeterWatch=true;
   kind=platform?'Installation strike':'Combat patrol';
   title=platform?'Silence the weapons platform':'Intercept the hostile flight';
   brief=platform?'Follow the nav fix and destroy the '+targetFaction+' weapons platform.':'A '+targetFaction+' flight is operating in '+DisplayNames.text(system)+'. Fly to the marked sector and destroy the assigned ships.';
+  if(stage.perimeterWatch)brief+=' The watch reports two rotating carriages above the deck and two below.';
  }else if(type==='leader'){
   steps=warrantSteps(Math.floor(roll()*2),origin,issuer,system,key);
   kind='Assassination';title='Warrant for '+steps[0].commander;
@@ -215,9 +219,7 @@ function terminalOffer(plan,usedZones,search){
   steps=arrestSteps(0,origin,issuer,system,key);kind='Prisoner recovery';title='Bring in '+steps[0].pilot;
   brief='Intercept '+steps[0].pilot+' of '+targetFaction+'. Recover the occupied escape pod and deliver the pilot alive to '+DisplayNames.text(issuer)+'.';
  }else if(type==='recover'){
-  const stage={...recoveryStep(3,1,key),system};steps=[stage];def.recoverySeed=key;
-  kind='Cargo recovery';title='Recover '+criticalFreight[stage.criticalId][0];
-  brief='Trace the carrier through its last freight log. Deliver the marked '+criticalFreight[stage.criticalId][0]+' to your bonded locker by tractor. Dispatch pays on recovery.';
+  return terminalRecoveryOffer(def,roll);
  }else{
   const stage=disposalStep(3,origin,issuer,system,key);steps=[stage];
   kind='Contraband destruction';title='Destroy '+criticalFreight[stage.criticalId][0];
@@ -225,6 +227,15 @@ function terminalOffer(plan,usedZones,search){
  }
  def.successCallAt=terminalSuccessDelay(type,roll);
  return Object.assign(def,{title,brief,kind,steps});
+}
+
+function terminalRecoveryOffer(def,roll,manifest){
+ const stage={...recoveryStep(3,1,def.key),system:def.system};
+ if(manifest!=null)stage.criticalId=manifest;
+ const cargo=criticalFreight[stage.criticalId][0];
+ return {...def,terminalType:'recover',recoverySeed:def.key,steps:[stage],kind:'Cargo recovery',
+  title:'Recover '+cargo,successCallAt:terminalSuccessDelay('recover',roll),
+  brief:'Trace the carrier through its last freight log. Deliver the marked '+cargo+' to your bonded locker by tractor. Dispatch pays on recovery.'};
 }
 
 function terminalJobs(){
@@ -251,6 +262,13 @@ function terminalJobs(){
    if(!plan)break;
   }
  }
+ let calls=0,crews=0;
+ for(const job of jobs){
+  briefLocalPatrol(job,calls,plans[0].key,crews);
+  if(job.patrolCrew)crews++;
+  if(job.patrolCall)calls++;
+ }
+ briefDeadLetters(jobs);
  return jobs;
 }
 
@@ -298,7 +316,8 @@ function spawnTerminalSupportGroup(st,s,group,formed){
   if(record?.down||world.some(e=>!e.dead&&e.terminalSupportSlot===slot))continue;
   const side=slot%2?-1:1;
   const offset=formed?terminalFighterSeat(seat,faction):[side*(620+100*seat),160*(seat%3),-1050-group*240];
-  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:faction+' support '+(slot+1),model:spec.model});
+  const crew=p.mission.def.patrolCrew,name=crew?.name||faction+' support';
+  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:name+' '+(crew?.numbers?.[slot]??slot+1),model:spec.model});
   if(formed&&!record){
    const nose=terminalFlightOffset([0,0,-1]);
    e.yaw=Math.atan2(nose[0],nose[2]);
@@ -334,6 +353,8 @@ function updateTerminalFleet(st,s,dt,restoring=false){
   if(support.joined[group]!=null||time>now)return;
   spawnTerminalSupportGroup(st,s,group,true);
   support.joined[group]=time;
+  const crew=p.mission.def.patrolCrew;
+  if(crew)notify(crew.name+' · '+spec.count+(spec.count===1?' ship':' ships')+' joining the patrol',4000);
  }
  // First group is hostile. The one-second ally precedes the hostile reserve;
  // if the first enemy flight is wiped out early, the required reserve still
@@ -361,8 +382,28 @@ function saveTerminalSupport(s){
 function loseTerminalSupport(e){
  const s=p.mission?.bounty?.support;
  if(s)s.ships[e.terminalSupportSlot]={down:true};
+ if(s&&p.mission.def.patrolCrew)notify(e.name+' · signal lost');
+}
+// Use the closest member of the relief flight, even if the lead is
+// still flying. The pilot can draw fire by getting close and engaging.
+function patrolCoverTarget(attacker,ships,range){
+ let best=null,gap=range*.85;
+ for(const ship of ships){
+  if(ship.dead||ship.docked)continue;
+  const d=dist(attacker.pos,ship.pos);
+  if(d<gap){best=ship;gap=d}
+ }
+ return best;
 }
 function flyTerminalSupport(e,dt){
+ if(p.mission?.def.patrolCrew&&e.health<=e.maxHealth*.6){
+  const support=p.mission.bounty.support,slot=e.terminalSupportSlot;
+  const called=support.coverCalls??={};
+  if(!called[slot]){
+   called[slot]=true;
+   notify(e.name+' · Taking hull damage. Draw their fire!',5500);
+  }
+ }
  const target=nearest(world.filter(q=>!q.dead&&q.bountyLeg===step()?.leg),e.pos);
  if(!target)return;
  prepareNpc(e);e.fire-=dt;

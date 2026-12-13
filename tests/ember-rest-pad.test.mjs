@@ -31,3 +31,37 @@ for(const [kind,age,duration] of [['dock',13.21,22.875],['launch',8.52,14.687]])
   else{assert.equal(r('mode'),'station');assert.equal(r('p.port'),'Baden-Baden')}
  }
 });
+
+test('the cart and stair stay registered until the launch cuts to a tracking shot on phones and wide screens',()=>{
+ const {run}=game();
+ const samples=run(`(()=>{
+  arrive('Stuttgart');
+  const port=laneRoutePort('Baden-Baden'),plan=portVistaPlan(sys(),port);
+  const results=[];
+  for(const aspect of [390/844,1,1.6,21/9]){
+   const layout=parkedLayout({plan},aspect),{envelope,cam}=layout;
+   const scale=clamp((envelope.hi[2]-envelope.lo[2])/30,.34,1.8);
+   let last=null,cut=null;
+   for(let i=0;i<360;i++){
+    const t=i/60,m=emberPadPose(true,t);
+    const {body,camera,apron}=emberPadStaging(layout,m,t,true,aspect,scale);
+    const ly=Math.tan(camera.fov/2);
+    const q=SpaceRenderer.prototype.project.call({cam:camera,lens:[aspect*ly,ly]},body);
+    if(apron){
+     if(camera!==cam||cut)throw Error('apron slid or came back after the exterior shot');
+     const crop=emberApronCrop(t);
+     last=[.5+(q.x-.5)*crop,.72+(q.y-.72)*crop];
+    }else if(!cut){
+     cut={t,dx:Math.abs(q.x-last[0]),dy:Math.abs(q.y-last[1])};
+    }
+   }
+   results.push(cut);
+  }
+  return results;
+ })()`);
+ for(const cut of samples){
+  assert.ok(cut&&cut.t>1.35&&cut.t<5.5,JSON.stringify(cut));
+  assert.ok(cut.dx<.015&&cut.dy<.015,JSON.stringify(cut));
+ }
+ assert.ok(samples[0].t>samples[2].t);
+});

@@ -57,6 +57,22 @@ function collectorPilotVibe(s){
  if(s.collector.struck==null||elapsed<7)return 'Hostile';
  return elapsed<12?'Friendly':'Neutral';
 }
+// The projector can already be damaged leaving Hearth. Keep the warning
+// and the gate queue on the physical contact display during radio calls.
+function collectorFormationRisk(e){
+ const s=p.mission?.outlaw;
+ return e?.outlawRole==='kade'&&s?.collector?.attack&&!s.open&&s.collector.struck==null&&
+  flight.auto===e.id&&flight.autoMode==='formation';
+}
+function collectorReadout(e){
+ const s=p.mission?.outlaw;
+ if(!s?.collector||p.system!==p.mission.system)return '';
+ if(collectorFormationRisk(e))return '<small>UNDER FIRE · KEEP MOVING</small>';
+ if(!s.open||e.kind!=='gate'||e.destination!=='Magellan')return '';
+ if(s.collector.cleared)return '<small>CLEARED TO CROSS</small>';
+ if(s.collector.waiting)return '<small>QUEUED · KADE FIRST</small>';
+ return s.collector.atGate?'<small>KADE AT GATE</small>':'<small>LEAD KADE HERE</small>';
+}
 function collectorChallengeArmed(s){
  return p.beckfordDestroyed&&s.collector.struck!=null&&s.age-s.collector.struck>=30;
 }

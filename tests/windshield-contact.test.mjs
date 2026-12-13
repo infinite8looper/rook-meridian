@@ -16,6 +16,22 @@ function flightWithPod(){
  return run;
 }
 
+test('large cockpit displays keep the shell, its glass and the contact picker in register',()=>{
+ const run=flightWithPod();
+ run(`const plate={width:2800,height:1600,left:-1420,top:-815,roll:.07};
+  const ink=projectorLayout(2560,1440,plate);
+  flight.view='cockpit';overlay.clientWidth=2560;overlay.clientHeight=1440;pod.r=1;
+  renderer.lens=[1,1]`);
+ assert.equal(run('ink.h'),900);
+ assert.ok(run('ink.frame.width/ink.w===plate.width/2560&&ink.frame.top/ink.h===plate.top/1440&&ink.frame.roll===plate.roll'));
+ assert.equal(run('projectorLayout(390,844,plate)'),null);
+ assert.equal(run('projectorLayout(1440,900,plate)'),null);
+ assert.equal(run('projectorScale(3840,2160)*2160'),900);
+ assert.ok(run('pickUnderPointer(.62+30/2560,.41,true)===pod'));
+ assert.equal(run('pickUnderPointer(.62+40/2560,.41,true)'),null);
+ assert.equal(run("flight.view='chase';pickUnderPointer(.62+30/2560,.41,true)"),null);
+});
+
 test('picking a prisoner on the windshield preserves the escort maneuver and fires no shot',()=>{
  const run=flightWithPod();
  run(`touchShot={x:0,y:0,expires:simTime+.4};consoleCommand('pickcontact');

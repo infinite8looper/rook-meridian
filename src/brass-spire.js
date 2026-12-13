@@ -170,8 +170,10 @@ function showSpireWindow(view){
 }
 function renderSpireWindow(){
  const port=yardPort(),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
- const quay=lastPortTab==='spireWindow-quay',eye=at(quay?[92,20,-172]:[-44,-23,-179]);
+ // Look out from the forward end of the crane, below the beam and
+ // beyond both load cables. The old sight line ran through an upright.
+ const quay=lastPortTab==='spireWindow-quay',eye=at(quay?[80,41,-218]:[-44,-23,-179]);
  const ship=world.find(e=>e.spireFreighter&&!e.dead);
- const target=quay&&ship?V.mix(ship.pos,at([94,15,-212]),.14):at(quay?[111,16,-203]:[-64,80,-127]);
+ const target=quay&&ship?ship.pos:at(quay?[111,16,-203]:[-64,80,-127]);
  renderWorld(lookAt(eye,target,quay?1.12:1.08,basis[1]),true);
 }

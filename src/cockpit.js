@@ -20,7 +20,7 @@ const flightDecks={
  scout:{
   center:[[237,255],[463,255],[463,342],[237,342]],
   port:[[103,277],[211,267],[211,328],[98,335]],starboard:[[488,267],[595,275],[602,335],[487,328]],
-  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[551,350],[551,367]],light:[.501,.039]}
+  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[199.5/700,358.5/394],lamps:[[148,361],[148,374],[551,350],[551,367]],light:[.501,.039]}
 };
 const deckFittings=new WeakMap();
 function cockpitFit(hull){
@@ -85,7 +85,50 @@ function cockpitRadar(g,x,y,r,fit){
 function deckText(g,text,x,y,size,color,align='left',width=200){
  g.font='600 '+size+'px ui-monospace, monospace';g.fillStyle=color;g.textAlign=align;g.fillText(text,x,y,width);
 }
-function cockpitConsole(g,hull,fit){
+// The flight desk is often reading a call when a wing arrives or a
+// shield fails. Leave the voice caption alone and keep the roll visible.
+function reliefTelemetry(){
+ const m=p?.mission,crew=m?.def?.patrolCrew;
+ const leg=m?.expeditionState;
+ if(leg?.vigilArray?.gateWatch&&leg.phase==='codes'){
+  const r=leg.vigilArray;
+  if(r.unlockedAt!=null)return 'Codes accepted · hold';
+  if(r.hackAt!=null&&r.heard.includes('codes')){
+   const pct=Math.floor(clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1)*100);
+   return 'Cover Kade · codes '+pct+'%';
+  }
+ }
+ if(leg?.prisonArrival&&mode==='flight'){
+  if(leg.phase==='landing')return leg.prisonArrival.waiting?'Kade first · dock queued':'Kade first · Dock to queue';
+  if(leg.phase==='berth')return 'Door clear · Dock now';
+ }
+ const watch=m?.bellFlight;
+ if(watch?.leg==='station'&&step()?.bellFlight==='station'&&['challenge','battle'].includes(watch.phase)){
+  const mine=bellPort(),hull=mine?Math.ceil(100*mine.health/mine.maxHealth):0;
+  const count=bellFoes().length;
+  const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
+  return 'Bellwether '+hull+'% · '+status;
+ }
+ if(watch?.leg==='convoy'&&step()?.bellFlight==='convoy'){
+  const transport=bellShip('quill');if(!transport)return '';
+  const hull=Math.ceil(100*transport.health/transport.maxHealth);
+  const escorts=3-(m.lostWatch?.length||0);
+  const status=flight.gateQueued?'Jump queued':transport.driveOut?'Drive offline':escorts+'/3 escorts';
+  return 'Long Measure '+hull+'% · '+status;
+ }
+ if(!crew||!m.bounty?.active)return '';
+ const {sent,lost}=patrolRoll(m);
+ if(!sent)return crew.name+' · '+patrolArrival(m.def.steps[0].terminalSupport);
+ let weakest=null,fraction=1;
+ for(const e of world){
+  if(e.terminalSupportSlot==null||e.dead||e.docked||!e.maxHealth)continue;
+  const hull=e.health/e.maxHealth;
+  if(hull<fraction){weakest=e;fraction=hull}
+ }
+ if(weakest&&fraction<=.6)return weakest.name+' · Cover requested · '+Math.ceil(fraction*100)+'% hull';
+ return crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
+}
+function cockpitConsole(g,hull,fit,wing){
  const f=flight,ink='#dcf8ef',muted='#83a4a3';
  g.save();
  const bg=g.createLinearGradient(0,0,0,120);
@@ -101,7 +144,7 @@ function cockpitConsole(g,hull,fit){
   else projectorStatus='WIRE SCAN';
  }
  deckText(g,projectorStatus,172,14,9,online&&!boot?'#80ffdb':'#ffa674','left',64);
- let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':holdingCruiseCharge(f)?'HOLD':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
  const sx=fit.handed?303:54,mx=fit.handed?52:305;
@@ -110,9 +153,16 @@ function cockpitConsole(g,hull,fit){
  deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
  const left=106,width=148;
  const legend={hold:'CARGO MANIFEST',survey:'SURVEY RECEIVER',arms:'FIRE CONTROL',drive:'DRIVE CONTROL',tow:'SALVAGE WINCH',race:'CIRCUIT TELEMETRY',manifest:'BONDED MANIFEST',water:'PUMP CONTROL',gate:'GATE INTERCEPT'};
- deckText(g,legend[fit.role]+' ›',left,36,10,fit.accent);
+ const queue=f.dockingWait&&!f.sequence&&pilotBerthQueue();
+ deckText(g,legend[fit.role]+' ›',left,queue?96:36,queue?8:10,fit.accent);
  let value,detail,fraction;
- if(fit.role==='hold'||fit.role==='manifest'){
+ if(queue){
+  // Time the ship in the lock only. The next pilot may still be aligning.
+  deckText(g,'DOCK HOLD · '+queue.ahead+' AHEAD',left,36,12,'#ffcb7e','left',width);
+  value=queue.ship?DisplayNames.text(queue.ship):'Waiting for clearance';
+  detail=queue.ship?queue.action.toUpperCase()+(queue.remaining?' · '+queue.remaining+' s':''):'AUTO DOCK STANDING BY';
+  fraction=queue.progress;
+ }else if(fit.role==='hold'||fit.role==='manifest'){
   value=load()+' / '+holdSize();detail=fit.role==='manifest'?Object.values(p.cargo).filter(n=>n>0).length+' CARGO LINES':'HOLD OCCUPIED';fraction=load()/holdSize();
  }else if(fit.role==='water'){
   const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
@@ -133,22 +183,23 @@ function cockpitConsole(g,hull,fit){
   const worn=mounts.find(m=>gunSocketWear(m)>0);
   detail=worn?worn.label.toUpperCase()+' · '+ceilCaseReading(100*(1-gunSocketWear(worn)/gunConditionScale(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
-  const contact=target();value=contact?displayDistance(dist(contactFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
+  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
   value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
- deckText(g,value,left,62,23,ink,'left',width);deckText(g,detail,left,78,9,muted,'left',width);
- for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,85,width/20-1.5,5)}
+ deckText(g,value,left,queue?53:62,queue?13:23,ink,'left',width);deckText(g,detail,left,queue?69:78,queue?11:9,queue?'#addbd2':muted,'left',width);
+ for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,queue?76:85,width/20-1.5,5)}
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
  const dose=radiationReading();
- if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
+ if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
+ else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
  g.restore();
 }
 function cockpitLamps(){
  const band=radiationReading().band,lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
- const caution=!!(band||lowShield||lowPower),prior=flight.acknowledgedWarnings;
- if(!caution||prior&&(band>prior.band||lowShield&&!prior.lowShield||lowPower&&!prior.lowPower))flight.cautionAcknowledged=false;
+ const projectorOut=!projectorOnline(),caution=!!(band||lowShield||lowPower||projectorOut),prior=flight.acknowledgedWarnings;
+ if(!caution||prior&&(band>prior.band||lowShield&&!prior.lowShield||lowPower&&!prior.lowPower||projectorOut&&!prior.projectorOut))flight.cautionAcknowledged=false;
  return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution,simTime<(flight.signalUntil||0)];
 }
 function setCockpitThrottle(percent){
@@ -165,8 +216,9 @@ function pressCockpitLamp(id){
  if(id==='caution'){
   const caution=cockpitLamps()[2];flight.cautionAcknowledged=caution;
   const dose=radiationReading(),lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
-  flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower};
-  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':''].filter(Boolean);
+  const projectorOut=!projectorOnline();
+  flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower,projectorOut};
+  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':'',projectorOut?'Holo offline · repair at port':''].filter(Boolean);
   deckPage('ship');notify((caution?'Caution acknowledged':'Ship status')+(reasons.length?' · '+reasons.join(' / '):''));
   updateDosimeter();
  }
@@ -176,9 +228,109 @@ function cockpitControls(frame,portrait){
  const y=frame.center[0][1]-21;
  return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
 }
+// The narrow seat carries the auxiliary controls on cast brackets above
+// the center instrument. Work in plate space so the foot of each bracket
+// stays on the coaming as the seat banks or leans towards the console.
+const fighterKeySize=44,fighterSightGap=42;
+function fighterBankY(height){
+ return cockpitControls(flightDecks.fighter,true).lamps[0][1]-14-25*394/height;
+}
+function sillSeats(frame,width,height){
+ const ux=700/width,uy=394/height;
+ switch(frame){
+  case 'courier':return [courierRepairBox('portrait',width,height),courierManeuverBox('portrait',width,height)];
+  case 'scout':return [scoutScanBox('portrait',width,height),scoutTractorBox('portrait',width,height)];
+  case 'hauler':{
+   const [x,v,w,h]=haulerDriveBox(true,width,height);
+   return haulerBanks.map(([offset,span])=>[x+w*offset/268,v,w*span/268,h]);
+  }
+  case 'fighter':{
+   const w=3*fighterKeySize*ux,h=fighterKeySize*uy,gap=fighterSightGap*ux/2;
+   return [350-w-gap,350+gap].map(x=>[x,fighterBankY(height)-h/2,w,h]);
+  }
+ }
+}
+function paintSillFrame(g,fit,width,height){
+ const sx=700/width,sy=394/height;
+ g.save();g.scale(1/700,1/394);
+ const y=cockpitControls(flightDecks[fit.frame],true).lamps[0][1];
+ const warm=fit.frame==='hauler',trim=warm?'#a18158':'#808888';
+ const shade=(a,b,colors)=>{
+  const layer=g.createLinearGradient(0,a,0,b);
+  colors.forEach((color,i)=>layer.addColorStop(i/(colors.length-1),color));
+  return layer;
+ };
+ function screw(x,v){
+  g.save();g.translate(x,v);g.scale(sx,sy);
+  g.fillStyle='#060c10';g.beginPath();g.arc(0,0,2.8,0,Math.PI*2);g.fill();
+  g.fillStyle=shade(-2,2,['#ded2b9','#504a3e','#a3957e']);
+  g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();
+  g.rotate(Math.sin(x*52)*2);g.fillStyle='#292622';g.fillRect(-1.7,-.6,3.4,1.2);g.restore();
+ }
+ function cast(x,top,w,bottom,lip){
+  const r=x+w,dx=Math.min(w*.18,8*sx),dy=6*sy;
+  g.beginPath();g.moveTo(x,bottom);g.lineTo(x,top+dy);g.lineTo(x+dx,top);
+  g.lineTo(r-dx,top);g.lineTo(r,top+dy);g.lineTo(r,bottom);g.closePath();
+  g.fillStyle=shade(top,bottom,[trim,'#3a4140','#21292a','#101619']);g.fill();
+  g.lineWidth=1.7*sx;g.strokeStyle='#070d10';g.stroke();
+  g.strokeStyle='#d9d5bc';g.lineWidth=.85*sy;g.beginPath();g.moveTo(x+sx,top+dy);
+  g.lineTo(x+dx,top+sy);g.lineTo(r-dx,top+sy);g.lineTo(r-sx,top+dy);g.stroke();
+  for(const edge of [x+2*sx,r-4*sx]){
+   g.fillStyle='#89938577';g.fillRect(edge,top+dy,1.5*sx,bottom-top-dy);
+   g.fillStyle='#040a0bb0';g.fillRect(edge+1.5*sx,top+dy,sx,bottom-top-dy);
+  }
+  if(lip){
+   g.fillStyle=shade(bottom-6*sy,bottom,['#070f12',trim,'#293032','#0d1114']);
+   g.fillRect(x+sx,bottom-6*sy,w-2*sx,6*sy);
+  }
+ }
+ const seats=sillSeats(fit.frame,width,height);
+ for(const [x,v,w,h] of seats){
+  const base=Math.max(v+h+3*sy,y-7);
+  cast(x-5*sx,v-6*sy,w+10*sx,base,false);
+  if(base>v+h+6*sy){
+   g.fillStyle='#0c1114';g.fillRect(x,v+h,w,base-v-h);
+   for(let i=4;i*sy<base-v-h-2;i+=3){
+    g.fillStyle='#565e5b';g.fillRect(x+4*sx,v+h+i*sy,w-8*sx,sy);
+   }
+  }
+  if(fit.frame==='fighter'){
+   const [rx,ry,rw,rh]=fighterRotorBox(x>350?1:0,'portrait',width,height);
+   cast(rx-5*sx,ry-5*sy,rw+10*sx,ry+rh+4*sy,false);
+  }
+ }
+ // Twin feet bolt the lamp enclosure to the rim of the center display.
+ cast(264,y-15,164,y+17,true);
+ for(const x of [269,423]){
+  screw(x,y-9);screw(x,y+10);
+ }
+ g.restore();
+}
+// Recess the edge of each photographic insert in the casting. Leave the
+// switches themselves clear, including the topmost position of each handle.
+function sillInserts(fit,width,height){
+ const seats=sillSeats(fit.frame,width,height);
+ if(fit.frame==='fighter')for(let i=0;i<2;i++)seats.push(fighterRotorBox(i,'portrait',width,height));
+ return seats;
+}
+function finishSill(g,fit,width,height){
+ const seats=sillInserts(fit,width,height);
+ const sx=700/width,sy=394/height;
+ g.save();g.scale(1/700,1/394);
+ for(const [x,y,w,h] of seats){
+  g.fillStyle='rgba(8,14,16,.28)';g.fillRect(x,y,w,h);
+  const edge=g.createLinearGradient(0,y,0,y+h);
+  edge.addColorStop(0,'#040b0d');edge.addColorStop(.72,'#22292a');edge.addColorStop(1,'#858578');
+  g.lineWidth=2*sx;g.strokeStyle=edge;g.strokeRect(x,y,w,h);
+  g.fillStyle='#040b0d';g.fillRect(x,y,w,sy);g.fillRect(x,y+h,w,1.4*sy);
+  g.fillStyle='#cfbea2';g.fillRect(x+w*.35,y-3.4*sy,w*.30,.75*sy);
+ }
+ g.restore();
+}
 function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  const inboardHelm=portrait||auxiliary==='square';
  const frame=flightDecks[fit.frame],controls=cockpitControls(frame,inboardHelm),f=flight;
+ if(portrait)paintSillFrame(g,fit,width,height);
  if(inboardHelm){
   const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
   const metal=g.createLinearGradient(0,y-12,0,y+13);
@@ -186,7 +338,11 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
   g.fillStyle=metal;g.fillRect(271,y-13,146,26);g.strokeStyle='#171d1b';g.lineWidth=1.3;g.strokeRect(271,y-13,146,26);
   for(const x of [275,413])for(const dy of [-9,9]){g.fillStyle='#919088';g.beginPath();g.arc(x,y+dy,1.2,0,Math.PI*2);g.fill();g.fillStyle='#262b2a';g.fillRect(x-.8,y+dy-.3,1.6,.6)}
   g.font='4px ui-monospace, monospace';g.textAlign='center';g.fillStyle='#e2ddc6';
-  controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
+  controls.lamps.forEach(([x],i)=>{
+   const outage=i===2&&!projectorOnline();
+   g.fillStyle=outage?'#ffcb85':'#e2ddc6';
+   g.fillText(outage?'HUD OFF':['NAV','CRS','CHK','SIG'][i],x,y+10);
+  });
   g.restore();
  }
  if(fit.frame==='courier'&&im){
@@ -204,9 +360,10 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  if(fit.frame==='scout'&&im){
   const metal=coatedCanopy(im,fit);
   if(!portrait)paintScoutTractor(g,metal,false,width,height);
-  if(auxiliary)paintScoutTractor(g,metal,true,width,height);
+  if(auxiliary)paintScoutTractor(g,metal,auxiliary,width,height);
  }
- if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
+ if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height),portrait?height:0);
+ else if(fit.frame==='scout'&&!portrait)paintScoutThrottle(g,frame.lever);
  else if(fit.frame!=='courier'||portrait){
  const [lx,ly]=controls.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
@@ -215,6 +372,7 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
  }
+ if(portrait)finishSill(g,fit,width,height);
  const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of controls.lamps.entries()){
@@ -306,7 +464,8 @@ function fighterRotorBox(index,compact,width,height){
  const {x,y}=fighterRotors[index];
  if(!compact)return index?[x-9.2,y-8,18.4,18]:[x-6.2,y-8,15.4,18];
  const unitX=700/width,unitY=394/height,w=92*unitX,h=46*unitY;
- const bottom=compact==='portrait'?.54*394-25*unitY:compact==='square'?222:232;
+ if(compact==='portrait')return [350+(index?41:-133)*unitX,fighterBankY(height)-72*unitY,w,h];
+ const bottom=compact==='square'?222:232;
  return [350+(index?2:-94)*unitX,bottom-h,w,h];
 }
 let fighterRotorState;
@@ -408,7 +567,10 @@ function updateFighterBanks(deck,fit,compact,width,height){
  if(rail.compact!==compact){rail.compact=compact;rail.classList.toggle('compact',compact)}
  if(compact&&(rail.frameWidth!==width||rail.frameHeight!==height)){
   rail.frameWidth=width;rail.frameHeight=height;
-  rail.style.setProperty('--bank-w',String(44*1000/width)+'px');rail.style.setProperty('--bank-h',String(44*600/height)+'px');
+  rail.style.top=fighterBankY(height)/394*100+'%';
+  rail.style.setProperty('--bank-gap',fighterSightGap*1000/width+'px');
+  rail.style.setProperty('--bank-w',fighterKeySize*1000/width+'px');
+  rail.style.setProperty('--bank-h',fighterKeySize*600/height+'px');
  }
  for(let i=0;i<deck.bankKeys.length;i++){
   const button=deck.bankKeys[i],key=hardpointKey(i+1),turret=key?.startsWith('t');
@@ -444,24 +606,32 @@ function installDeck(){
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,throttle,lamps,roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
   (host.querySelector('.deck-scroll')||host).appendChild(node);
  }
  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
+ deck.receiver=ui.querySelector('#rell-link');
  const clock=stage.querySelector('.courier-clock');
  if(clock){
   deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
   deck.clockPortrait=false;
  }
+ // The radio can cover the entire center instrument during a long exchange.
+ // Keep a separate fault lamp on the port glass, beside both tab controls.
+ const fault=deck.projectorLamp=document.createElement('button');
+ fault.type='button';fault.dataset.action='decklamp:caution';fault.className='projector-fault';
+ fault.title='Hologram offline · acknowledge and repair at port';fault.hidden=true;
+ port.querySelector('nav').appendChild(fault);
  ui.deck=deck;return deck;
 }
 function leaveDeck(){
  const deck=ui.deck;if(!deck)return;
  clearHaulerHolds(deck);
  if(deck.stage.isConnected){
+  if(deck.linkTab)ui.appendChild(deck.receiver);
   if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
   for(const [node,mark] of deck.moves)mark.replaceWith(node);
   deck.stage.remove();
@@ -469,13 +639,24 @@ function leaveDeck(){
  delete ui.deck;
 }
 function deckPage(key){
- const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key))return;
+ const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key)&&!(key==='link'&&deck.linkTab))return;
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
- for(const button of deck[side].querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
+ for(const button of deck[side].querySelectorAll('nav button[data-action^="deckpage:"]'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
  deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
+ const mounted=w>=1000&&h>=610&&w>=h&&deck.receiver&&!deck.receiver.hidden;
+ if(mounted&&!deck.linkTab){
+  deck.linkTab=document.createElement('button');
+  deck.linkTab.type='button';deck.linkTab.dataset.action='deckpage:link';deck.linkTab.textContent=patrolReceiver()?'Sync':'Rell';
+  deck.starboard.querySelector('nav').appendChild(deck.linkTab);
+  deck.starboard.querySelector('.deck-scroll').appendChild(deck.receiver);
+  deck.beforeLink=deck.pages.starboard;deckPage('link');
+ }else if(!mounted&&deck.linkTab){
+  deck.linkTab.remove();delete deck.linkTab;ui.appendChild(deck.receiver);
+  if(deck.pages.starboard==='link')deckPage(deck.beforeLink);
+ }
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
  const rotorState=fit.frame==='fighter'?fighterRotorReadings():null;
@@ -483,13 +664,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  if(fit.frame==='fighter'&&auxiliary&&!portrait){
   updateFighterRotors(deck.outboardRotors??={stage:deck.stage},fit,false,width,height,rotorState);
  }else if(deck.outboardRotors)deck.outboardRotors.rotors.hidden=true;
- updateScoutTractor(deck,fit,!!auxiliary,width,height);
+ updateScoutTractor(deck,fit,auxiliary,width,height);
  if(fit.frame==='scout'&&auxiliary&&!portrait){
   updateScoutTractor(deck.scoutOutboard??={stage:deck.stage},fit,false,width,height);
- }else if(deck.scoutOutboard)deck.scoutOutboard.tractorBank.hidden=true;
+ }else if(deck.scoutOutboard)hideScoutSwitches(deck.scoutOutboard);
  updateCourierRepairs(deck,fit,auxiliary,width,height);
  updateCourierManeuvers(deck,maneuvers,auxiliary,width,height);
- if(auxiliary==='landscape'){
+ if(fit.frame==='courier'&&auxiliary==='landscape'){
   const outboard=deck.courierOutboard??={stage:deck.stage};
   updateCourierRepairs(outboard,fit,false,width,height);updateCourierManeuvers(outboard,maneuvers,false,width,height);
  }else if(deck.courierOutboard){
@@ -504,7 +685,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
   deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
   lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
  }
- updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null);
+ updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null,portrait);
  if(deck.clock&&deck.clockPortrait!==(w<h)){
   deck.clockPortrait=w<h;
   if(deck.clockPortrait)deck.center.appendChild(deck.clock);
@@ -532,6 +713,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);
  const active=currentManeuver(),selection=target(),lights=cockpitLamps();
+ const fault=deck.projectorLamp;
+ fault.hidden=projectorOnline();
+ if(!fault.hidden){
+  const label=flight.cautionAcknowledged?'Repair holo':'Holo off';
+  if(fault.textContent!==label)fault.textContent=label;
+  fault.setAttribute('aria-pressed',String(!!flight.cautionAcknowledged));
+ }
  for(let i=0;i<deck.lamps.length;i++){
   const lamp=deck.lamps[i],command=i===1?'cruise':active==='manual'?'goto':'manual';
   lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;
@@ -541,11 +729,17 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  if(deck.roleKey.title!==roleLabel){deck.roleKey.title=roleLabel;deck.roleKey.setAttribute('aria-label',roleLabel)}
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
+ const wing=reliefTelemetry();
+ if(wing!==deck.lastWing){
+  if(wing)deck.receiverRoll.dataset.wing=wing;
+  else delete deck.receiverRoll.dataset.wing;
+  deck.lastWing=wing;
+ }
  if(mode==='flight'&&(flight.consolePage||radio?.time>0))return;
  const density=Math.max(width*deck.glassWidth/360,height*deck.glassHeight/120)*(devicePixelRatio||1);
  const scale=clamp(Math.ceil(density),2,4);
  if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
- const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit);
+ const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.
@@ -588,12 +782,18 @@ function pilotPlateFrame(w,h){
  if(f.consoleLean>.001){
   const corners=flightDecks[fit.frame].center,x=corners.map(q=>q[0]/700),y=corners.map(q=>q[1]/394);
   const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
-  const zoom=Math.min(2.8,(w<h?.95:.84)*w/(width*dx),.45*h/(height*dy));
+  const zoom=Math.max(1,Math.min(2.8,(w<h?.95:.84)*w/(width*dx),.45*h/(height*dy)));
   const t=f.consoleLean;left+=(-width*zoom*(Math.min(...x)+dx/2)-left)*t;
   const instrumentTop=(w<h?.30:.255)*h-height*zoom*(Math.min(...y)+dy/2);
   top+=(Math.max(instrumentTop,h*.5-height*zoom)-top)*t;
   width*=1+(zoom-1)*t;height*=1+(zoom-1)*t;
  }
+ // Keep the plate over the rotated viewport. On a handset the glass
+ // already fills the width, so leaning down used to expose sky above the roof.
+ const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll));
+ const spanX=(w*c+h*s)/2+1,spanY=(h*c+w*s)/2+1;
+ width=Math.max(width,2*spanX);height=Math.max(height,2*spanY);
+ left=clamp(left,spanX-width,-spanX);top=clamp(top,spanY-height,-spanY);
  return {fit,im,width,height,left,top,roll};
 }
 // Summed opacity on the painted plate lets labels find clear glass without
@@ -617,11 +817,17 @@ function windshieldBox(w,h,frame){
   windshieldMasks.set(im,mask);
  }
  const cos=Math.cos(roll),sin=Math.sin(roll);
+ // The four portrait brackets are painted after the canopy texture. Test
+ // their castings in the same coordinates as the rotated glass mask.
+ const sill=w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height).map(([x,y,span])=>[
+  x*cols/700-6*cols/width,(x+span)*cols/700+6*cols/width,y*rows/394-7*rows/height
+ ]):null;
  return (x,y,half,tall)=>{
   if(x-half<2||x+half>w-2||y-tall<2||y+tall>h-2)return false;
   const u=((x-w/2)*cos+(y-h/2)*sin-left)*cols/width;
   const v=(-(x-w/2)*sin+(y-h/2)*cos-top)*rows/height;
   const dx=(Math.abs(cos)*half+Math.abs(sin)*tall)*cols/width,dy=(Math.abs(sin)*half+Math.abs(cos)*tall)*rows/height;
+  if(sill)for(const [lo,hi,lip] of sill)if(v+dy>=lip&&u+dx>=lo&&u-dx<=hi)return false;
   const x0=clamp(Math.floor(u-dx),0,cols),x1=clamp(Math.ceil(u+dx),0,cols);
   const y0=clamp(Math.floor(v-dy),0,rows)*stride,y1=clamp(Math.ceil(v+dy),0,rows)*stride;
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
@@ -748,7 +954,10 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  if(elapsed>=projectorStartupSeconds)return null;
  const stage=(start,duration)=>clamp((elapsed-start)/duration,0,1);
  const major=stage(.2,1.2),minor=stage(1.4,1),labels=stage(2.4,1.35),wires=stage(3.75,1.45);
- return {age:elapsed-.2,front:Math.PI*smoothStep(major),focus:major,minor,labels,wires};
+ // Spend most of the first pass in the forward hemisphere. A symmetric
+ // sweep races past the glass while the pilot is still clearing the berth.
+ const travel=major*major*(2-major);
+ return {age:elapsed-.2,front:Math.PI*smoothStep(travel),focus:major,minor,labels,wires};
 }
 // Rows from four interlaced fields lock in succession. Each field scans top to
 // bottom so small tags acquire recognisable strokes before the last pass.
@@ -797,7 +1006,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
  }
  mask.getContext('2d').putImageData(coverage,0,0);rim.getContext('2d').putImageData(light,0,0);
  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.085;ctx.drawImage(rim,0,0,w,h);ctx.restore();
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.16;ctx.drawImage(rim,0,0,w,h);ctx.restore();
  if(front<=0||front>=Math.PI)return;
  // The highest current follows the windings. Between them a thin double
  // trace marks the advancing charge front without filling the windshield.
@@ -805,7 +1014,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
  trace.drawImage(projectorField,0,0);trace.globalCompositeOperation='source-in';trace.drawImage(rim,0,0,w,h);trace.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(projectorFringe,0,0);
  ctx.scale(w/overlay.clientWidth,h/overlay.clientHeight);
- for(const [lag,power] of [[0,.63],[.032,.27]]){
+ for(const [lag,power] of [[0,.96],[.032,.52]]){
   const theta=Math.max(0,front-lag),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
   ctx.beginPath();let drawing=false;
   for(let j=0;j<=144;j++){
@@ -813,7 +1022,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
    const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
    if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
   }
-  ctx.strokeStyle='rgba(183,227,200,'+power*(1-focus)+')';ctx.lineWidth=lag?.9:1.55;
+  ctx.strokeStyle='rgba(204,244,214,'+power*(1-focus**3)+')';ctx.lineWidth=lag?1.2:2;
   ctx.setLineDash(lag?[2,5]:[15,2,3,2]);ctx.stroke();
  }
  ctx.restore();
@@ -834,11 +1043,31 @@ function projectorMask(frame){
  // aperture in the art accepts a live DOM display. The shell passes in front.
  const plate=g.getImageData(0,0,mask.width,mask.height);
  for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
- g.putImageData(plate,0,0);g.globalCompositeOperation='source-over';g.fillStyle='white';
- if(!frame.aft)for(const name of ['center','port','starboard','rail']){
-  g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
-  g.closePath();g.fill();
+ g.globalCompositeOperation='source-over';g.fillStyle='white';
+ const traceDisplays=ctx=>{
+  ctx.beginPath();
+  for(const name of ['center','port','starboard','rail']){
+   for(const [i,[x,y]] of deck[name].entries())ctx[i?'lineTo':'moveTo'](x,y);
+   ctx.closePath();
+  }
+ };
+ if(!frame.aft){
+  // Readouts remain behind the shell. Reserve their lettering and a small
+  // gutter for captions only, without cutting holes in the wire returns.
+  g.clearRect(0,0,mask.width,mask.height);traceDisplays(g);
+  g.lineWidth=14;g.stroke();g.fill();
+  const pixels=g.getImageData(0,0,mask.width,mask.height).data;
+  mask.displays=new Uint8Array(mask.width*mask.height);
+  for(let i=0;i<mask.displays.length;i++)mask.displays[i]=pixels[4*i+3];
  }
+ g.putImageData(plate,0,0);
+ if(!frame.aft)g.fill();
+ // Sights must meet the glass exactly. The wireframe's inset gasket would
+ // otherwise cut off a bracket lying just below the lip of the window.
+ mask.sight=document.createElement('canvas');mask.sight.width=mask.width;mask.sight.height=mask.height;
+ const sight=mask.sight.getContext('2d');
+ sight.drawImage(im,0,0,700,394);
+ if(!frame.aft){traceDisplays(sight);sight.fill()}
  mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
  const field=mask.field.getContext('2d');
  field.fillStyle='rgba(255,255,255,.22)';field.fillRect(0,0,mask.width,mask.height);field.drawImage(mask,0,0);
@@ -851,10 +1080,35 @@ function projectorMask(frame){
  for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])core.drawImage(mask,x,y);
  mask.edge=copy();const edge=mask.edge.getContext('2d');
  edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
+ // The wire image is still in front of the readouts. Reduce its gain on
+ // the lit glass only. Do this after extracting the rim so a readout
+ // doesn't acquire a second, blurred wire image.
+ if(!frame.aft){
+  traceDisplays(core);
+  core.globalCompositeOperation='destination-out';core.globalAlpha=.39;core.fill();
+ }
  projectorMasks.set(im,mask);return mask;
 }
-function drawCockpitProjector(w,h,frame,fighterTray=false){
+// The painted mask is cached by canopy image. Switches that move inboard
+// on small screens need their current plate coordinates instead.
+function projectorControls(plate,layout){
+ if(plate.aft||!layout)return [];
+ const {fit,width,height}=plate;
+ const boxes=[];
+ if(layout==='portrait'||layout==='square'){
+  const y=cockpitControls(flightDecks[fit.frame],true).lamps[0][1];
+  boxes.push([271,y-13,146,26]);
+ }
+ if(layout==='portrait')boxes.push(...sillInserts(fit,width,height));
+ else if(fit.frame==='fighter')for(let i=0;i<2;i++)boxes.push(fighterRotorBox(i,layout,width,height));
+ else if(fit.frame==='courier')boxes.push(courierRepairBox(layout,width,height),courierManeuverBox(layout,width,height));
+ else if(fit.frame==='scout')boxes.push(scoutScanBox(layout,width,height),scoutTractorBox(layout,width,height));
+ return boxes;
+}
+function drawCockpitProjector(w,h,frame,layout=false){
  if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
+ const plate=frame;
+ if(plate.ink)({w,h,frame}=plate.ink);
  if(!projectorLayer){
   projectorLayer=document.createElement('canvas');projectorLayer.className='cockpit-projector';
   projectorLayer.setAttribute('aria-hidden','true');
@@ -869,11 +1123,18 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  }
  const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(frame);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
- const coverage=(x,y)=>{
+ const controls=projectorControls(plate,layout);
+ const coverage=(x,y,caption=false)=>{
   const dx=x-w/2,dy=y-h/2;
   const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
   const v=Math.floor(((-dx*sin+dy*cos)-frame.top)*mask.height/frame.height);
-  return u>=0&&u<mask.width&&v>=0&&v<mask.height?mask.coverage[(v*mask.width+u)*4+3]/255:0;
+  if(u<0||u>=mask.width||v<0||v>=mask.height)return 0;
+  const index=v*mask.width+u;
+  if(caption){
+   if(mask.displays?.[index])return 0;
+   for(const [x,y,w,h] of controls)if(u>=x-4&&u<=x+w+4&&v>=y-4&&v<=y+h+4)return 0;
+  }
+  return mask.coverage[index*4+3]/255;
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
@@ -881,24 +1142,25 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
- const nativeScale=Math.min(factor,1180/w,760/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
- if(!projectorSample||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
+ const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
+ const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
+ if(!projectorSample||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics);
+  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics,returns,frame.glassLabels,frame.harborSignal);
   else if(boot.labels>0){
    projectorCaptions??=document.createElement('canvas');
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels);
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal);
    rasterProjectorInk(returns,w,h,boot.wires);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();
-  projectorSample={tick,flight,aft:frame.aft,focus:focusId,startup:!!boot};
+  projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot};
  }
  g.drawImage(projectorReturns,0,0,w,h);
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
@@ -929,16 +1191,16 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
   if(threading){
    // A short warm tip travels along each winding as its phosphor energizes.
    // The filled portion keeps its low operating intensity.
-   const length=Math.min(4,32*fine);
+   const length=Math.min(6,32*fine);
    field.lineDashOffset=length-32*fine;field.setLineDash([length,32-length]);
    field.strokeStyle='rgba(239,224,174,'+(.83*Math.sin(Math.PI*fine))+')';
-   field.lineWidth=1.35/factor;field.stroke(projectorField.minorPath);
+   field.lineWidth=1.65/factor;field.stroke(projectorField.minorPath);
   }
   field.restore();
  }
  const striking=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.1+.40*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.43*striking)+')';
+ field.lineWidth=(1.1+.92*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.57*striking)+')';
  for(const arc of windings)strokeProjectorArc(field,arc,optics);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
  for(const arc of windings)strokeProjectorArc(field,arc,optics);
@@ -990,14 +1252,36 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
- clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
+ // Bridge only the parts occluded by solid cockpit art. Windshield ink
+ // already carries this frame's raster, interference and pixel gaps.
+ if(frame.sights?.length){
+  const sights=new Path2D();
+  for(const [x,y,r] of frame.sights)sights.rect(x-r,y-r,2*r,2*r);
+  fringe.save();fringe.scale(width/w,height/h);fringe.clip(sights);fringe.clearRect(0,0,w,h);
+  fringe.drawImage(canopyProjection.layer,0,0,w,h);
+  fringe.globalCompositeOperation='destination-in';
+  fringe.translate(w/2,h/2);fringe.rotate(frame.roll);
+  fringe.drawImage(mask.sight,frame.left,frame.top,frame.width,frame.height);
+  fringe.restore();
+  g.save();g.scale(width/w,height/h);g.clip(sights);g.drawImage(projectorFringe,0,0,w,h);g.restore();
+ }
+ // Run the grid at test brightness across the glass during warmup.
+ // Once locked, leave only the faint steady windings over open space.
+ const testLight=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
+  1-smoothStep(clamp((boot.minor-.65)/.35,0,1)):0;
+ g.save();
+ if(testLight>0){g.globalAlpha=(1-hit*.48)*testLight;g.drawImage(projectorField,0,0)}
+ if(testLight<1){
+  clip(field,mask.field);g.globalAlpha=(1-hit*.48)*(1-testLight);g.drawImage(projectorField,0,0);
+ }
+ g.restore();
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
  // The auxiliary hardware projects above the painted sill and masks the
  // transparent windshield just as the original instrument bezels do.
- if(fighterTray){
+ if(layout&&plate.fit.frame==='fighter'){
   g.save();g.scale(width/w,height/h);g.translate(w/2,h/2);g.rotate(frame.roll);
   g.translate(frame.left,frame.top);g.scale(frame.width/700,frame.height/394);
-  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,fighterTray,frame.width,frame.height));
+  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,layout,plate.width,plate.height));
   g.restore();
  }
 }
@@ -1009,7 +1293,7 @@ const aftSeatLayouts={
 function aftSeatWarning(){
  const nose=flight.direction[2];
  const selected=target();
- const selectedAft=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
+ const selectedAft=selected&&sensorVisible(selected)&&V.dot(V.sub(pilotSightFix(selected),flight.pos),nose)<0?selected:null;
  let threat=null,closest=2700;
  for(const e of world){
   if(!isHostile(e))continue;
@@ -1033,7 +1317,7 @@ function acknowledgeAftWarning(){
  if(!active)return;
  flight.aftAcknowledgement={threat:threat?.id,hit};
  const reasons=[];
- if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,contactFix(threat))));
+ if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,pilotSightFix(threat))));
  if(hit!==null)reasons.push('Impact · shield '+Math.round(100*p.shield/Math.max(1,maxShield()))+'%, hull '+Math.round(100*p.hull/maxHull())+'%');
  notify('Warning acknowledged · '+reasons.join(' / '));
 }
@@ -1148,7 +1432,11 @@ function paintAftSeat(w,h,frame){
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
  deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
  let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
- if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact)));
+ if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,pilotSightFix(contact)));
+ if(sternMonitor()&&!warning.active){
+  const pad=flight.sequence.berthRoute.frame.inside;
+  state='PAD  '+Math.round(dist(flight.pos,pad))+' m  ·  '+Math.round(V.len(flight.vel))+' m/s';
+ }
  if(warning.hit!==null&&!risk)state='IMPACT';
  if(warning.acknowledged)state='ACK · '+state;
  deckText(g,state,-55,7,7,warning.active?'#ffab7b':'#8ea9a4','left',83);
@@ -1158,7 +1446,10 @@ function paintAftSeat(w,h,frame){
   button=document.createElement('button');button.type='button';button.className='aft-return';
   button.setAttribute('aria-label','Face forward');button.title='Face forward';
   button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
-  button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
+  button.addEventListener('click',()=>{
+   if(sternMonitor())flight.sequence.forwardSeat=true;
+   flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');
+  });
   ui.appendChild(button);ui.aftReturn=button;
  }
  const sillWidth=Math.max(134*scale,120);
@@ -1208,5 +1499,5 @@ function paintPilot(w,h,frame){
  const auxiliary=fit.frame==='fighter'?fighterRotorLayout(w,h,fit):fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
- drawCockpitProjector(w,h,frame,fit.frame==='fighter'&&auxiliary);
+ drawCockpitProjector(w,h,frame,w<h?'portrait':auxiliary);
 }

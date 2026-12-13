@@ -24,6 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.cruiserFragment){
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,e.r);
   const entry=raySphere(from,axis,e.pos,e.r);
   return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
  }
@@ -59,6 +60,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r+(e.walkerWreck?5:0))===null)return null;
  if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return derelictSurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit));
  if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||(e.cedarDefense||e.veilPicket!=null||e.recoveryCapital&&cedarGunLayout(e))&&e.capital)&&e.shield<=0){
+  if(volleyBounds&&e.recoveryCapital&&!volleyBounds.has(e))rememberVolleyHull(e,vesselReach(e));
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
   let nearest=null;
@@ -70,10 +72,13 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(hullWreck(e)){
-  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),bound=contactTree(hull).radius*e.scale;
+  if(volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e,bound);
+  const entry=raySphere(from,axis,e.pos,bound);
   return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  }
  const plain=plainVesselHull(e);
+ if(plain&&volleyBounds&&!volleyBounds.has(e))rememberVolleyHull(e);
  // With its shield down a cruiser or other vessel without separate gun
  // targets is struck on its hull, not on the sphere that used to stand in for it.
  if(plain&&!(e.shield>0)&&!hasTargetableFittings(e))return vesselSurfaceContact(e,from,axis,limit);
@@ -184,7 +189,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
   if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
  }
  if(hit?.kind==='station'){if((hit.tidalGuns||isGasRefinery(hit)||hit.rift5Docks)&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
- if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtFoundryEnemy(origin,axis,spec,null,commanded));
+ if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtPatrolEnemy(origin,axis,spec,null,commanded));
 }
 function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,from:loose?tractorOrigin():flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:loose?tractorColor:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
 // From the pilot's seat the wing muzzles sit beside and behind the eye. A beam

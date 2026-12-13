@@ -195,20 +195,71 @@ function yardLines(room){
  if(room==='offer')return ['bowl','brass','law','glove','name','fired','ask','answer','choice',p.yardPromise||'warn',p.yardPromise==='roll'?'rollReply':'warnReply','offer','toast'];
  return [...(p.mission?.spireRecalled||[]),'academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
 }
-function showYardRoom(){
+const nightGatePass={type:'artifact',id:'onda-pass',name:'Onda’s night gate pass'};
+const heronTag={type:'artifact',id:'heron-slip',name:'Glass Heron inspection slip'};
+function heronTagFace(back){
+ if(back)return ['18.6 kg · 05:48 · outbound A47','Check the signature'];
+ return [p.yardPromise==='roll'?'Quiet Landing · initials in blue':'Quiet Landing · countersigned','Read the back'];
+}
+const gatePassFace=back=>back?['Six pencil marks · the last one apart','Read the clock stamp']:['Quiet Landing · last exit 06:12','Turn the pass over'];
+const lastHoldReading=new WeakMap();
+function showYardRoom(fromWindow=false){
  const room=yardRoom();if(!room)return;
  const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i],d=yardRooms[room];
+ // The window leaves the current recording playing. Going straight from
+ // arrivals to the gallery, however, must still play the first line.
+ const resume=fromWindow&&room==='hold'&&lastHoldReading.get(p.mission)===i;
+ if(room==='hold')lastHoldReading.set(p.mission,i);
  const act=(label,id,primary=false)=>button(label,'yard:'+id,primary?'act primary':'act');
  let actions=act(i+1===keys.length?'Return to the port':'Continue','next',true);
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
  if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
- if(room==='hold'&&chartedBrassSpire())actions+=button('Look out over the freight quay','dock:spireWindow-quay','act');
- showPortDialogue('yard',d,yardTalk[key],actions);
+ if(key==='rememberRoll'||key==='rememberWarn')p.heronSignerKnown=true;
+ if(room==='hold'&&(key==='slip'||key==='record')){
+  const back=p.mission.inspectionBack??(key==='record'),[label,turn]=heronTagFace(back);
+  if(back)p.heronTagRead=true;
+  recordObservation('artifact',heronTag.id,heronTag.name,'Sumi Hara · Glass Heron cargo hold');
+  showPortDialogue('yard',d,yardTalk[key],act(turn,'tag')+actions,resume?null:0,undefined,
+    {entry:heronTag,label,heading:back?Math.PI+.08:.08});
+  return;
+ }
+ if(room==='hold'){
+  const windowAction=chartedBrassSpire()?button('Look out over the freight quay','dock:spireWindow-quay','act'):'';
+  if(i<p.mission.spireRecalled?.length)
+   return showApproachRecording('yard',d,yardTalk[key],i,p.mission.spireRecalled.length,resume?null:0,windowAction);
+  actions+=windowAction;
+ }
+ if(key==='fired'){
+  const [label,turn]=gatePassFace(p.yardPassBack);
+  recordObservation('artifact',nightGatePass.id,nightGatePass.name,'Onda · Slate Landing noodle counter');
+  showPortDialogue('yard',d,yardTalk[key],act(turn,'turn')+actions,0,undefined,
+    {entry:nightGatePass,label,heading:p.yardPassBack?Math.PI+.08:.08});
+  return;
+ }
+ showPortDialogue('yard',d,yardTalk[key],actions,resume?null:0);
 }
 function yardRoomAction(action){
  const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;
  const m=p.mission,keys=yardLines(room),i=m?.yardLine??p.yardBookmark??0,key=keys[i];
+ if(room==='hold'&&(key==='slip'||key==='record')){
+  if(action==='tag'){
+   m.inspectionBack=!(m.inspectionBack??(key==='record'));
+   if(m.inspectionBack)p.heronTagRead=true;
+   const [label,turn]=heronTagFace(m.inspectionBack);
+   turnFieldObject(m.inspectionBack,label,'yard:tag',turn);
+   save();return;
+  }
+  if(action==='next'){delete m.inspectionBack;if(key==='record')releaseDocket()}
+ }
+ if(key==='fired'&&action==='turn'){
+  p.yardPassBack=!p.yardPassBack;
+  if(p.yardPassBack)p.ondaMarks=true;
+  const [label,turn]=gatePassFace(p.yardPassBack);
+  turnFieldObject(p.yardPassBack,label,'yard:turn',turn);
+  save();return;
+ }
+ if(key==='fired'&&action==='next'){delete p.yardPassBack;releaseDocket()}
  if(key==='offer'||key==='returnOffer'){
   if(action==='later'){p.yardDeferred=true;p.yardBookmark=0;log('Slate Landing · Onda will hold the night watch open. Return to the noodle counter when ready.');AudioDeck.stopVoice();stationPage('concourse');save();return}
   if(action==='sign'&&!m)startMission('story',7,{signed:true});return;
@@ -244,6 +295,7 @@ function sendYardInvitation(){
 
 function yardApproachLane(){
  if(!p.yardCourse||p.mission||routeEnd&&routeEnd!=='New Tokyo')return null;
+ if(p.system==='Kyushu'&&p.yardCoastRoute)return gridRing(p.yardCoastRoute[p.yardLaneLegs?.Kyushu||0]);
  if(p.system==='New Tokyo'&&p.hoshinSurvey){
   const route=p.yardHoshinRoute||(p.yardRoute?.at(-2)==='Kyushu'?hoshinInbound:[]);
   return gridRing(route[p.yardLaneLegs?.[p.system]||0]);
@@ -254,6 +306,8 @@ function yardApproachLane(){
 function exitYardApproach(e){
  if(!e||e!==yardApproachLane())return false;
  (p.yardLaneLegs??={})[p.system]=(p.yardLaneLegs[p.system]||0)+1;
+ // A player-plotted detour may share this relay. Keep the local helm in charge.
+ if(flight.localCourse){objectiveId=(routeTarget()||invitedPort())?.id;save();return false}
  const next=routeTarget()||invitedPort();if(next)focusId=objectiveId=next.id;save();return true;
 }
 const yardLayout={
@@ -305,7 +359,7 @@ function buildYardFlight(){
  const s=expeditionState(),leg=s.leg,origin=yardOrigin();
  yardCrew(origin,leg!=='yardOutbound'||['join','open'].includes(s.phase));
  if(leg==='yardRaid'){
-  const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
+  const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,thrust:0,hullIndex:U.ships.findIndex(h=>h.model===43)});
   if(s.heartwaterFlight)buildHeartwaterGuard(s);
   else if(['watch','assault','board','release'].includes(s.phase)){
    for(let i=0;i<2;i++)yardActor('battery'+i,(i?'Starboard':'Port')+' yard battery',35,V.add(berth,[i?320:-310,95,i?125:-140]),685,
@@ -380,35 +434,79 @@ function yardRollCall(){
  const rescued=(p.mission?.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
  return rescued.length===2?'bothSafe':rescued.includes('Masu')?'masuSafe':rescued.includes('Iri')?'iriSafe':'namesLost';
 }
+const yardDepartureRange=2400;
+function yardRescueMargin(heron){
+ return yardDepartureRange-dist(heron.pos,yardBerth());
+}
+function yardPodReadings(){
+ return (p.mission?.yardPatients||[]).filter(w=>w.state==='adrift').map(w=>{
+  const pod=world.find(e=>!e.dead&&e.yardPatient===w.name),beam=pod?.tractor;
+  const tow=!beam?'':beam.haul==null?'locking':'tow '+Math.floor(100*(1-beam.haul))+'%';
+  return {name:w.name,air:Math.ceil(w.oxygen),tow,ready:!!pod&&!beam&&inTractorRange(pod),
+   meters:pod?Math.ceil(dist(tractorOrigin(),pod.pos)):null};
+ });
+}
+function yardPodOrders(){
+ const pods=yardPodReadings();
+ const lines=pods.map(w=>w.name+' '+w.air+'s'+(w.tow?' · '+w.tow:''));
+ return (pods.some(w=>!w.tow)?'Tractor (B) · ':'')+lines.join(' / ');
+}
 function openYardPods(){
  if(p.mission.yardPatients)return;
  p.mission.yardPatients=[
   {name:'Masu',pos:V.add(yardBerth(),[85,65,-68]),vel:[1.6,.3,-.9],oxygen:135,state:'adrift'},
   {name:'Iri',pos:V.add(yardBerth(),[165,25,140]),vel:[-.5,.4,1.8],oxygen:155,state:'adrift'}
  ];
- if(expeditionState().heartwaterFlight)queueFlightOrders(expeditionState().heartwaterFlight,'breach');else queueExpedition('breach');
+ if(expeditionState().heartwaterFlight)queueFlightOrders(expeditionState().heartwaterFlight,'breach','yardGunReply');else queueExpedition('breach');
  spawnYardPods();save();
 }
 function spawnYardPods(){
  if(p.system!=='Honshu')return;
  for(const w of p.mission?.yardPatients||[]){
-  if(w.state==='adrift'&&!world.some(e=>e.yardPatient===w.name&&!e.dead))
-   add('salvage',w.name+' · escape pod',w.pos.slice(),{yardPatient:w.name,rescuePod:true,mission:true,r:4,scale:2.6});
+  if(w.state!=='adrift'||world.some(e=>e.yardPatient===w.name&&!e.dead))continue;
+  const pod=add('salvage',w.name+' · escape pod',w.pos.slice(),{yardPatient:w.name,rescuePod:true,mission:true,r:4,scale:2.6,
+    yardTow:p.mission.yardRevision>=2,vel:w.vel.slice(),boatSpin:w.spin??0});
+  if(pod.yardTow)restoreTractorPull(pod,w.pull);
+ }
+}
+function rememberYardPods(){
+ for(const w of p.mission.yardPatients){
+  if(w.state!=='adrift')continue;
+  const e=world.find(o=>o.yardTow&&o.yardPatient===w.name&&!o.dead);
+  if(!e)continue;
+  w.pos=e.pos.slice();
+  if(e.tractor)w.pull={...e.tractor};else delete w.pull;
  }
 }
 function updateYardPods(dt,departed){
+ let changed=false;
  for(const w of p.mission.yardPatients||[]){
   if(w.state!=='adrift')continue;
-  w.oxygen-=dt;w.pos=V.add(w.pos,V.mul(w.vel,dt));
   const pod=world.find(e=>!e.dead&&e.yardPatient===w.name);
-  if(pod)pod.pos=w.pos.slice();
-  if(departed||w.oxygen<=0){w.state='lost';if(pod)pod.dead=true;notify(w.name+' · transponder signal lost');save()}
+  w.oxygen-=dt;
+  // The beam integrates the part of the frame before first contact and
+  // the part spent hauling. Only free pods still need a drift step here.
+  if(pod?.tractor?.haul!=null)w.pos=pod.pos.slice();
+  else w.pos=V.add(w.pos,V.mul(w.vel,dt));
+  w.spin=(w.spin||0)+dt;
+  if(pod){pod.pos=w.pos.slice();pod.boatSpin=w.spin}
+  // Capture lock and release once, after both air clocks advance. The
+  // next autosave may otherwise be the crew member arriving on board.
+  if((pod?.tractor?.haul!=null)!==(w.pull?.haul!=null))changed=true;
+  if(departed&&pod?.tractor?.haul==null||w.oxygen<=0){
+   w.state='lost';delete w.pull;
+   if(pod){pod.dead=true;delete pod.tractor;flight.tractorTargets?.delete(pod)}
+   notify(w.name+' · transponder signal lost');changed=true;
+  }
  }
+ if(changed)save();
 }
-function recoverYardPatient(e){
+function recoverYardPatient(e,elapsed=0){
  const w=p.mission?.yardPatients?.find(w=>w.name===e.yardPatient);
- if(!w||w.state!=='adrift'||e.dead||!yardNear(e,fieldRange(e)))return false;
- w.state='aboard';tractorEffect(e);sound('tractor');e.dead=true;flight.auto=null;
+ if(!w||w.state!=='adrift'||w.oxygen<=elapsed||e.dead||!yardNear(e,fieldRange(e)))return false;
+ w.state='aboard';delete w.pull;
+ if(!e.yardTow)tractorEffect(e);
+ sound('tractor');e.dead=true;flight.auto=null;
  log('Quiet Landing · '+w.name+' recovered from the pressure bridge.');notify(w.name+' · safe aboard');save();return true;
 }
 const yardBoardTime=18,yardBridgeTime=4,yardReleaseShotTime=13;
@@ -418,8 +516,12 @@ function heronCameraActive(){
 }
 function heronCamera(chase){
  const s=expeditionState(),heron=yardShip('heron'),berth=yardBerth();
- const eye=V.add(berth,[140,77,148+s.age*8]),aim=V.add(V.mix(berth,heron.pos,.56),[-35,4,0]);
- return blendCamera(chase,lookAt(eye,aim,.97),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((yardReleaseShotTime-s.age)/1.5,0,1)));
+ // Ride alongside the departing ship. Start level with the ventral
+ // couplings and ease above the bow as the last crane slips past.
+ const rise=smoothStep(clamp((s.age-2)/9,0,1));
+ const eye=V.add(heron.pos,[60+rise*32,-6+rise*31,28-74*rise]);
+ const aim=V.add(heron.pos,[-3,-4+rise*5,-2+rise*6]);
+ return blendCamera(chase,lookAt(eye,aim,.82),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((yardReleaseShotTime-s.age)/1.5,0,1)));
 }
 function leaveYardCradle(){
  const m=p.mission;m.yardDeparture={};
@@ -431,7 +533,7 @@ function updateYardFlight(dt){
  if(s.spireArrival){updateSpireArrival(s,dt);return}
  if(s.serpentFlight){updateSerpentFlight(s);return}
  const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
- if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
+ if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&yardRescueMargin(heron)<0);
  if(s.heronEscort){updateHeronConvoy(s);return}
  if(s.heartwaterFlight){updateHeartwaterRaid(s,dt);return}
  if(leg==='yardOutbound'){
@@ -475,9 +577,10 @@ function moveYardShip(e,dt){
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
  if(role==='heron'){
   if(s.leg==='yardRaid'){
-   if(s.phase!=='release'||s.age<=yardBridgeTime)e.vel=[0,0,0];
+   if(s.phase!=='release'||s.age<=yardBridgeTime){e.vel=[0,0,0];e.thrust=0}
    else{
     const moving=s.age-yardBridgeTime;
+    e.thrust=smoothStep(clamp(moving/1.3,0,1))*(.55+.65*Math.exp(-((moving-1.4)**2)));
     steerPatrol(e,V.add(yardBerth(),[0,50,520]),48*smoothStep(clamp(moving/2,0,1)),Math.min(dt,moving));
    }
    return true;
@@ -542,12 +645,21 @@ function visitYardHardware(e,r,rot){
    r.mesh('yard-hoist-wheel',Landmarks.yardHoistWheel,hub,e.scale,wheelAxes);
   }
  }
+ // The 45 m modules telescope just short of the Glasswing's port skin.
+ // The outer pair of magnets lets go last, before the engines engage.
+ const berthScale=e.scale/45;
+ r.mesh('yard-cradle-bed',Landmarks.yardCradleBed,mountToWorld([3.9,0,0],e.pos,rot,e.scale),berthScale,rot);
+ for(const z of [-7.57,15.11])for(const x of [190.87,201.13]){
+  const drop=active&&s.phase!=='release'?0:active?smoothStep(clamp((s.age-(x>196?1.7:1.1))/2.1,0,1)):1;
+  const pad=mountToWorld([x,3.86-6.25*drop,z],e.pos,rot,berthScale);
+  r.mesh('yard-cradle-ram',Landmarks.yardCradleRam,pad,berthScale,rot);
+ }
  for(let i=0;i<4;i++){
-  const overlap=i*.94*(1-retracted);
+  const overlap=i*.864*(1-retracted);
   r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);
  }
- if(active&&['watch','assault','board'].includes(s.phase)){
-  const q=s.phase==='board'?smoothStep(clamp(s.age/13,0,1)):0;
+ if(active&&['watch','assault','board','release'].includes(s.phase)){
+  const q=s.phase==='release'?1-retracted:s.phase==='board'?smoothStep(clamp(s.age/13,0,1)):0;
   const cart=mountToWorld([1.1+q*2.81,.24,.28],e.pos,rot,e.scale),axes=[V.mul(rot[2],-1),rot[1],rot[0]];
   drawTransferCart(r,cart,axes,2.8,q*2.81*e.scale);
   r.mesh('yard-transfer-cabin',Landmarks.yardTransferCabin,cart,2.8,axes);

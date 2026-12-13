@@ -20,6 +20,60 @@ function surfaceFlight(){
  return run;
 }
 
+test('crossing the home gate releases the pilot clear of the ring facing the wall approach',()=>{
+ const run=surfaceFlight();
+ run(`const homeGate=expeditionPortal('gate','Omicron Minor');
+  placeJumpArrival({e:{kind:'gate',portalIndex:homeGate.portalIndex},previous:'Omicron Minor',axis:[0,0,1]});
+  const releaseAxis=V.basis(flight.yaw,flight.pitch,flight.roll)[2]`);
+ assert.ok(run('dist(homeGate.pos,flight.pos)>homeGate.r'));
+ assert.ok(run('V.dot(releaseAxis,V.unit(V.sub(flight.pos,homeGate.pos)))>.999999'));
+ assert.ok(run('V.dot(releaseAxis,V.unit(V.sub(outerMoonFix,flight.pos)))>.999999'));
+ assert.ok(run('V.dot(releaseAxis,V.basis(homeGate.yaw,homeGate.pitch,homeGate.roll)[2])<-.999999'));
+ assert.ok(run('V.dot(releaseAxis,flight.vel)>59.99'));
+});
+
+test('looking over the rim clears gradually above the deck without changing the sensor envelope',()=>{
+ const run=surfaceFlight();
+ run(`const air=environmentAt(outerGateFix), hazeBefore=air.density;
+  const layer=y=>outerSphereViewFog([0,y,0],air);`);
+ assert.ok(run('hazeBefore>0&&layer(1000)===air'));
+ assert.ok(run('layer(6800).density<layer(4000).density&&layer(4000).density<hazeBefore'));
+ assert.ok(run('air.density===hazeBefore&&layer(6800).sensorRange===air.sensorRange'));
+});
+
+test('a saved Lintel beneath the channel lip reloads clear of the actual plating',()=>{
+ const run=surfaceFlight();
+ run(`const fourth=world.find(e=>e.feedIndex===3);
+  const buried=[-943.58,-299.04,-565.76];
+  const lintel=U.ships.findIndex(s=>s.name==='Lintel');
+  p.ship=lintel;
+  Object.assign(flight,{pos:buried.slice(),direction:V.basis(-3.008,.373),vel:[2,-5,3]})`);
+ assert.ok(run('lintel>=0&&maskedByPlate(fourth)'));
+ assert.ok(run('Math.abs(buriedInPlate(trenchShell,buried)+295)<.001'));
+ run('clearTrenchFloor()');
+ assert.ok(run('flight.pos[1]>-295&&flight.pos[1]<-270&&!maskedByPlate(fourth)'));
+ assert.ok(run('flight.pos[0]===buried[0]&&flight.pos[2]===buried[2]&&flight.vel[1]===0'));
+ // The fitted sweep expects the live ship at the end of the segment.
+ assert.ok(run("!hullContacts(V.add(flight.pos,[0,.4,0]),flight.pos).length"));
+});
+
+test('a second impact cannot push the cockpit under a wall or snap it up to the roof',()=>{
+ const run=surfaceFlight();
+ run(`const insideWell=[-1000,-370,-600];
+  flight.pos=[-1000,-370,-550];flight.vel=[0,0,70];clearTrenchFloor(insideWell)`);
+ assert.ok(run('dist(insideWell,flight.pos)<.001'));
+ assert.ok(run('Math.abs(V.dot(flight.vel,sphereContact(trenchShell,insideWell,[0,0,1],50).normal))<.001'));
+ assert.ok(run('[[1000,-400,1000],[0,-420,0],[1000,-495,1000],[0,-212,1000]].every(v=>buriedInPlate(trenchShell,v)==null)'));
+});
+
+test('the HUD distinguishes a contact screened by the channel wall from a clear return',()=>{
+ const run=surfaceFlight();
+ run(`const fourth=world.find(e=>e.feedIndex===3);focusId=fourth.id;flight.pos=[-767,-406,976]`);
+ assert.ok(run('maskedByPlate(fourth)'));
+ assert.match(run('sensorReadout()'),/Behind plating/);
+ assert.ok(run('!maskedByPlate(fourth,[-1000,-291,-560])&&!maskedByPlate(fourth,[-1000,510,-270])'));
+});
+
 test('four generator wells connect through recessed channels on all four sides of the entrance',()=>{
  const run=surfaceFlight();
  assert.equal(run('height(0,0)'),null);
@@ -68,4 +122,18 @@ test('all sixteen platforms reach the walls behind them and have clear fire into
   assert.equal(well,null);
   assert.ok(channel>100&&channel<250);
  }
+});
+
+test('each hanging generator carries its own fitted skin, leaving the poles and the underpass clear',()=>{
+ const run=surfaceFlight();
+ run(`const covers=[0,1,2,3].map(i=>Landmarks.generatorCovers(i));
+ const inBounds=m=>{
+   for(let i=0;i<m.p.length;i+=3){
+     const [x,y,z]=m.p.slice(i,i+3);
+     if(!(Math.hypot(x,z)<110&&y>-82.14&&y<104.7))return false;
+   }
+   return true;
+ };`);
+ assert.ok(run('covers.every((m,i)=>m===Landmarks.generatorCovers(i)&&m.p.length>0&&m.n.every(Number.isFinite)&&m.p.length===m.n.length&&inBounds(m))'));
+ assert.ok(run('covers.every((m,i)=>covers.slice(i+1).every(q=>q.c.some((c,j)=>c!==m.c[j])))'));
 });

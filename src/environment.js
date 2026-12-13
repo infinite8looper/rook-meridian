@@ -294,7 +294,7 @@ function drawPassageIce(r,camera,t){
 const shipContactRange=2500;
 function scannerContact(e){return isFlightVessel(e)||['salvage','mine','torpedo'].includes(e.kind)}
 function radarPosition(e){
- const delta=V.sub(contactFix(e),flight.pos),scale=1/Math.max(shipContactRange,V.len(delta));
+ const delta=V.sub(pilotSightFix(e),flight.pos),scale=1/Math.max(shipContactRange,V.len(delta));
  return [V.dot(delta,flight.direction[0])*scale,-V.dot(delta,flight.direction[2])*scale];
 }
 function sensorVisible(e){
@@ -306,7 +306,7 @@ function sensorVisible(e){
  if(e.mission||e.id===objectiveId||surveyedOreMoor(e)||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;
  if(scannerContact(e)&&distance>shipContactRange+(e.r||0))return false;
  if(discoveryContact(e)&&!locationKnown(e)&&distance>discoveryRange(e))return false;
- return distance<=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);
+ return distance<=environment.sensorRange&&distance<=environmentAt(e.pos).sensorRange;
 }
 // The receiver reports the incident field and the fitted ship’s expected hull loss.
 function radiationReading(env=environment){
@@ -363,6 +363,7 @@ function environmentalCall(label){
 }
 function updateEnvironment(dt){if(p.system==='Dresden'&&p.ashenwaldExtractionSurvey||p.system==='Edinburgh'&&p.highfellWaterSurvey||p.system==='Tau-23'&&p.berylExtractionSurvey||p.system==='Tau-29'&&p.drift29ExtractionSurvey||p.system==='Tau-31'&&p.drift31ExtractionSurvey||p.system==='Leeds'&&p.greyhavenExtractionSurvey||p.system==='Manchester'&&p.ironmereExtractionSurvey){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerCutters(dt)}if(chartedGikka())updateGikka(dt);if(chartedIronmereCarbon())updateIronmereIce(dt);if(p.system==='Omicron Alpha')updateSiltSound(dt);if(chartedOuterWrecks()){updateOuterWreckFields();if(nativeWreckCharts[p.system]?.hasTransportPods)updateTransportPods(dt);if(chartedFurnace()){p.furnaceShiftTime=(p.furnaceShiftTime||0)+dt;updateFurnaceDrift(dt);updateWalkerCutters(dt)}if(chartedWalker()){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerDrift(dt);updateWalkerPods(dt);updateWalkerCutters(dt)}if(p.system==='Omicron Beta')updateFinchDrift(dt)}const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);updateFrontierMining(dt);if(flight.riftCells)updateRift41Minefields(dt);environment=environmentAt(flight.pos);
  const reading=radiationReading();
+ if(p.coatBadge&&p.system==='Galileo')recordCoatExposure(dt,reading);
  radiationAlarm(reading);
  const label=environment.labels.filter(s=>!s.endsWith(' · sensor interference')&&!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow'&&
   (!chartedFurnace()||!s.endsWith(' · asteroid field')&&!s.endsWith(' · stellar atmosphere'))).join(' / ');
@@ -398,10 +399,28 @@ function updateEnvironment(dt){if(p.system==='Dresden'&&p.ashenwaldExtractionSur
   flight.throttle=clamp(flight.speed/ship().speed,0,1);notify('Contact lost · manual flight');
  }
 }
-function laneOffline(e){return e?.kind==='lane'&&(beringRaidOffline(e)||cordonClosed(e)||e.convoyJammed===true||e.gridRings?.some(id=>getE(id)?.disabledUntil>simTime)||Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)>simTime)}
+function laneRepairUntil(e){
+ let until=Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0);
+ if(e.gridRings)for(const id of e.gridRings)until=Math.max(until,getE(id)?.disabledUntil||0);
+ return until;
+}
+function laneOffline(e){return e?.kind==='lane'&&(beringRaidOffline(e)||cordonClosed(e)||e.convoyJammed===true||laneRepairUntil(e)>simTime)}
 function damageLane(e,damage){if(!e||e.kind!=='lane'||laneOffline(e)||protectedWatchRing(e))return;e.laneHull=(e.laneHull??180)-damage;if(e.laneHull>0)return;e.disabledUntil=simTime+30;e.laneHull=0;notify('Trade lane disrupted · repair crews responding',4500);sound('alert')}
 function updateLaneRepairs(){for(const e of world){if(e.kind!=='lane'||!e.disabledUntil||e.disabledUntil>simTime)continue;e.disabledUntil=0;e.laneHull=180;notify('Trade lane repaired · coupling restored')}}
-function releaseDisruptedLane(){const t=transit;if(!t?.lane)return;transit=null;flight.localCourse=null;flight.boost=false;flight.cruise=false;flight.charge=0;flight.auto=null;flight.speed=60;flight.throttle=Math.min(1,60/ship().speed);flight.vel=V.mul(flight.direction[2],60);say('Trade lane disrupted. Emergency release. You have the controls.','Lane control')}
+function releaseDisruptedLane(){
+ const t=transit;if(!t?.lane)return;
+ const course=flight.localCourse,destination=course&&getE(course.destination);
+ transit=null;flight.localCourse=null;flight.boost=false;flight.cruise=false;flight.charge=0;
+ flight.auto=null;flight.autoMode=null;flight.speed=60;flight.vel=V.mul(flight.direction[2],60);
+ // Keep a plotted destination for the pilot to recall. Emergency release
+ // never carries clearance across a disruption or engages a drive by itself.
+ if(!p.mission&&!t.formation&&destination){
+  flight.releasedCourse={system:p.system,destination:destination.id,requestDock:!!course.requestDock};
+  flight.throttle=0;flight.engineKill=false;
+  save();
+ }else flight.throttle=Math.min(1,60/ship().speed);
+ say('Trade lane disrupted. Emergency release. You have the controls.','Lane control');
+}
 function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');
  return labels.length?'<small class="hazardStatus">'+esc(labels.join(' / '))+(environment.density?' · SENSOR INTERFERENCE':'')+'</small>':'';

@@ -5,8 +5,8 @@
 const courierRepairSockets=[48.5,62.2];
 function courierRepairBox(compact,width,height){
  if(!compact)return [38,310,36,34];
- const w=132*700/width,h=48*394/height;
- return [350-(compact==='landscape'?172:141)*700/width,234-h,w,h];
+ const w=(compact==='portrait'?122:132)*700/width,h=48*394/height;
+ return [350-(compact==='landscape'?172:148)*700/width,234-h,w,h];
 }
 function paintCourierRepairs(g,im,compact,width,height){
  const [x,y,w,h]=courierRepairBox(compact,width,height);

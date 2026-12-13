@@ -5,8 +5,9 @@
 const haulerDriveSeats=[572,588.5,605.5,622.5];
 const haulerDriveLabels=['THR','REV','BST','CUT'];
 const haulerDriveTexture=new WeakMap();
+const haulerOriginalPlate=[549,327,97,61];
 function haulerDriveBox(portrait,width,height){
- if(!portrait)return [549,327,97,61];
+ if(!portrait)return haulerOriginalPlate;
  const w=268*700/width,h=Math.max(50,Math.min(68,height*.075))*394/height;
  return [350-w/2,232-h,w,h];
 }
@@ -37,11 +38,48 @@ function haulerDrivePlate(im){
  const texture={plate,grips};haulerDriveTexture.set(im,texture);
  return texture;
 }
-function paintHaulerDrive(g,im,box){
+// Split across the sight line. Both the live touch regions and grips
+// use these pitch centers, independent of the portrait aspect ratio.
+const haulerBanks=[[0,108],[160,108]];
+const haulerPivots=[34,82,186,234];
+// The wide portable quadrant uses four separate gates. Space their pivots
+// for fingers but keep the original grip's width to height ratio.
+function paintCompactHaulerDrive(g,box,screenHeight,texture,live){
+ const [x,y,w,h]=box,depth=h*screenHeight/394;
+ g.save();g.translate(x,y);g.scale(w/268,h/depth);
+ const bronze=g.createLinearGradient(0,0,0,depth);
+ for(const [at,color] of [[0,'#64503a'],[.18,'#977548'],[.5,'#453823'],[.88,'#2e281e'],[1,'#a58557']])bronze.addColorStop(at,color);
+ g.fillStyle=bronze;for(const [start,span] of haulerBanks)g.fillRect(start,0,span,depth);
+ for(const x of [4,9,256,261]){
+  g.fillStyle='#181b1a';g.fillRect(x,6,3,depth-12);
+  g.fillStyle='#c8a774';g.fillRect(x+3,6,1,depth-12);
+ }
+ for(let i=0;i<4;i++){
+  const pivot=haulerPivots[i];
+  const travel=1-Number(live[i]),t=depth/61;
+  g.save();g.translate(pivot,0);
+  g.fillStyle='#171b19';g.fillRect(-19,1,38,depth-2);
+  g.strokeStyle='#dbb575';g.lineWidth=1;g.strokeRect(-19,1,38,depth-2);
+  for(let k=0;k<=5;k++){
+   g.fillStyle='#e8d2a2';g.fillRect(-16,(9+k*7)*t,k%5?2:5,1);
+  }
+  g.lineWidth=10;g.lineCap='round';g.strokeStyle=bronze;
+  g.beginPath();g.moveTo(-3,8*t);g.lineTo(3,43*t);g.stroke();
+  g.lineWidth=6;g.strokeStyle='#050706';g.stroke();
+  g.drawImage(texture.grips[i],-8*t-3+travel*6,(3+21*travel)*t,16*t,25*t);
+  g.fillStyle=live[i]?'#ffcc73':'#706b5f';g.fillRect(12,6,4,3);
+  deckText(g,haulerDriveLabels[i],0,depth-3,10,live[i]?'#ffe9a8':'#ede4c8','center',30);
+  g.restore();
+ }
+ g.restore();
+}
+function paintHaulerDrive(g,im,box,screenHeight=0){
  const [left,top,width,height]=box;
  const live=[flight.throttle,pilotHeld('KeyX'),flight.boost,flight.engineKill];
- g.save();g.scale(1/700,1/394);g.translate(left,top);g.scale(width/97,height/61);
  const texture=haulerDrivePlate(im);
+ g.save();g.scale(1/700,1/394);
+ if(screenHeight){paintCompactHaulerDrive(g,box,screenHeight,texture,live);g.restore();return}
+ g.translate(left,top);g.scale(width/97,height/61);
  g.drawImage(texture.plate,0,0,97,61);g.translate(-549,-327);
  for(let i=0;i<4;i++){
   const x=haulerDriveSeats[i],t=1-Number(live[i]),dx=6*t,dy=21*t;
@@ -57,7 +95,10 @@ function clearHaulerHolds(deck){
  for(const id of held)consoleHolds.delete(id);
  held.clear();
 }
-function updateHaulerDrive(deck,fit,box){
+function haulerGripCenter(i,portrait){
+ return portrait?haulerPivots[i]/268:(haulerDriveSeats[i]+3-549)/97;
+}
+function updateHaulerDrive(deck,fit,box,portrait){
  if(fit.frame!=='hauler'){
   if(deck.drive&&!deck.drive.hidden){clearHaulerHolds(deck);deck.drive.hidden=true}
   return;
@@ -66,11 +107,10 @@ function updateHaulerDrive(deck,fit,box){
   const rail=document.createElement('div');rail.className='hauler-drive';rail.held=new Set();
   rail.setAttribute('role','group');rail.setAttribute('aria-label','Hauler propulsion quadrant');
   const specs=[['Reverse','KeyX','X'],['Afterburner','Tab','Tab'],['Engine cut','KeyZ','Z']];
-  rail.levers=specs.map(([label,code,shortcut],index)=>{
+  rail.levers=specs.map(([label,code,shortcut])=>{
    const key=document.createElement('button');key.type='button';key.className='hauler-lever';
    key.title=label+' ('+shortcut+')';key.setAttribute('aria-label',label);key.setAttribute('aria-keyshortcuts',shortcut);
    key.dataset.action=(code==='KeyZ'?'flightcmd:':'flighthold:')+code;
-   key.style.left=(haulerDriveSeats[index+1]+3-549)/97*100+'%';
    if(code==='KeyZ')fitCockpitSwitch(key);
    rail.appendChild(key);return key;
   });
@@ -82,7 +122,9 @@ function updateHaulerDrive(deck,fit,box){
  if(rail.boxWidth!==width||rail.boxHeight!==height){
   rail.boxWidth=width;rail.boxHeight=height;
   rail.style.left=left/7+'%';rail.style.top=top/394*100+'%';rail.style.width=width/7+'%';rail.style.height=height/394*100+'%';
-  deck.throttle.style.left=(left+width*(haulerDriveSeats[0]+3-549)/97)/7+'%';
+  const position=i=>haulerGripCenter(i,portrait);
+  rail.levers.forEach((key,i)=>{key.style.left=position(i+1)*100+'%'});
+  deck.throttle.style.left=(left+width*position(0))/7+'%';
   deck.throttle.style.top=(top+height*.46)/394*100+'%';
   rail.style.setProperty('--lever-width',String(16.65/97*100)+'%');
   deck.stage.style.setProperty('--hauler-throttle-width',String(width*16.65/97/7)+'%');

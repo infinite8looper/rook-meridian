@@ -30,18 +30,25 @@ test('contact bands respect sensor visibility and schematics distinguish physica
  if(statusGeometry(marker,'Plan').faces.length)throw Error('Navigation fix given a hull')`);
 });
 
-test('Ward and Rook fly together during the skippable Hearth exterior',()=>{
+for(const watch of [false,true])test('Ward and Rook leave Hearth '+(watch?'on the optional relay':'in the cockpit'),()=>{
  const run=game();
  run(`p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.ashbyClearance=true;
  p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:p.system,n:0,ashbyRevision:3};
  spawnLocal();launch();finishApproach();const origin=flight.pos.slice();
  const wing=()=>world.find(e=>e.caseWing&&!e.dead);
  for(let i=0;i<360;i++)updateFlight(.05);`);
- assert.equal(run('departureCameraActive()'),true);
+ assert.ok(run("flight.view==='cockpit'&&!flightBroadcastName()&&departureRelay()==='Gamma Six'"));
  assert.ok(run("dist(flight.pos,origin)>1000&&dist(flight.pos,wing().pos)<110&&p.mission.outbound.calls.debt"));
  assert.ok(run("world.some(e=>e.gateWatch&&e.model===36&&e.name==='CV Vigilant'&&e.scale===34)"));
- run('const last=flight.pos.slice();leaveFlightBroadcast()');
- assert.ok(run('!departureCameraActive()&&!flight.auto&&dist(last,flight.pos)===0'));
+ if(watch){
+  run("consoleCommand('launchFeed')");
+  assert.equal(run('departureCameraActive()'),true);
+  run('const last=flight.pos.slice();leaveFlightBroadcast()');
+  assert.ok(run('!departureCameraActive()&&!flight.auto&&dist(last,flight.pos)===0'));
+ }else{
+  run('for(let i=0;i<760;i++){updateFlight(.05);if(flightBroadcastName())throw Error(flightBroadcastName())}');
+  assert.ok(run("!flight.auto&&!departureRelay()&&flight.view==='cockpit'"));
+ }
 });
 
 test('Juniper relays keep the right travel direction after disruption and hold the gate for both lanes',()=>{
@@ -377,17 +384,20 @@ test('Golden Anchor keeps the inspected cut and loaded rack through reload, incl
  p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:index,system:p.system,n:0,quillRevision:1,universityOffer:true};
  mountViewer=()=>{};spawnLocal();showExpeditionRoom();
  const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp'})[goldenCue()]||'next');
+ Object.assign(counter,{heading:.88,spin:true,zoom:.79,tilt:.37});
  for(let i=0;i<40&&goldenCue()!=='panelCut';i++)advance();
+ const still=!counter.spin&&Math.abs(counter.heading)<.1&&counter.zoom>1;
  expeditionRoomAction('trace');const locked=goldenCue()==='panelCut';
- expeditionRoomAction('light');startPilot('classic');const lamp=p.mission.goldenVisit.rakingLight;
+ expeditionRoomAction('light');startPilot('classic');const lamp=p.mission.goldenVisit.rakingLight&&!counter.spin;
  expeditionRoomAction('trace');
+ const restored=counter.spin&&counter.heading===.88&&counter.zoom===.79&&counter.tilt===.37;
  for(let i=0;i<30&&goldenCue()!=='rackCall';i++)advance();
  expeditionRoomAction('next');const waiting=goldenCue()==='rackCall'&&!p.senetPanels;
  const capacity=load();expeditionRoomAction('stow');startPilot('classic');expeditionRoomAction('stow');
  const secured=p.senetPanels==='aboard'&&load()===capacity&&goldenCue()==='rackSeat';
  const notes=Object.values(p.notebook).filter(e=>e.id==='golden-anchor-panels');
  for(let i=0;i<8&&goldenCue()!=='rackRelease';i++)advance();expeditionRoomAction('board');startPilot('classic');const brief=p.mission.goldenVisit.briefing&&ui.innerHTML.includes('Survival');expeditionRoomAction('depart');`);
- for(const expr of ['locked','lamp','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
+ for(const expr of ['locked','lamp','still','restored','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
 });
 
 test('Golden Anchor keeps both landing marks clear of equipment, with continuous dressed rock behind the laboratory',()=>{
@@ -466,15 +476,17 @@ test('Wick backs onto its surveyed apron and keeps its hoist solid on the drifti
    }
    const atPort=beam(port),onPiece=beam(piece);
    const lamps=[],r={mesh(){},glow(...args){lamps.push(args)}};
+   p.mission={};drawWickSurvey(port,r,rotation,0);
+   const green=lamps.length===2&&lamps.every(l=>l[1]==='#66ffb5');lamps.length=0;
    p.mission={wickPrint:true};drawWickSurvey(port,r,rotation,0);const on=lamps.length;
    drawWickSurvey(piece,r,rotation,0);drawWickSurvey(port,r,rotation,Math.PI/5);
-   return {hits,atPort,onPiece,on,total:lamps.length,aim:V.dot(facing.basis[2],pose.basis[2]),
+   return {hits,atPort,onPiece,on,green,sealed:lamps.every(l=>l[1]!=='#66ffb5'),total:lamps.length,aim:V.dot(facing.basis[2],pose.basis[2]),
      fix:dist(navigationPoint(port),frame.exit),land:dist(landing.pos,pose.pos),near:inInteractionRange(port,craft.pos),off:inInteractionRange(port,port.pos)};
  })()`);
  assert.equal(state.hits,0,JSON.stringify(state));assert.ok(state.near&&!state.off);
  assert.ok(state.fix<1e-6&&state.land<1e-6&&state.aim>.99999,JSON.stringify(state));
  assert.ok(state.atPort>1&&state.atPort<1.3&&Math.abs(state.atPort-state.onPiece)<1e-6,JSON.stringify(state));
- assert.equal(state.on,2);assert.equal(state.total,2);
+ assert.ok(state.green&&state.sealed);assert.equal(state.on,4);assert.equal(state.total,6);
 });
 
 test('Wick Sound returns the field print and perimeter contacts to the launch deck after reload',()=>{
@@ -552,7 +564,7 @@ test('Wick clearances use the 2.5 km mouth, surveyed return relay and two-second
  updateExpedition(1.99);const held=expeditionState().phase==='decloak';updateExpedition(.02);moveExpedition(lead,.1);
  updateExpedition(.55);moveExpedition(lead,.55);
  const revealing=lead.cloak>0&&lead.cloak<1&&vollHailCameraActive()&&flightCamera(.1).eye.every(Number.isFinite);
- const rays=[];drawPhasingShip(lead,{cache:new Map(),mesh:(...a)=>rays.push(a),glow(){}},V.basis());
+ const rays=[];drawPhasingShip(lead,{cache:new Map(),beam(){},mesh:(...a)=>rays.push(a),glow(){}},V.basis());
  const mesh=rays[0][1],cut=rays[0][9],bounds=contactTree(mesh);
  const clipped=bounds.lo[2]<cut&&cut<bounds.hi[2];
  r.heard.push('defect');hurt(lead,1e6,1e6,'laser',false);const friendly=isFriendly(lead)&&lead.health===lead.maxHealth*.1;leaveFlightBroadcast();const skipped=!vollHailCameraActive();`);
@@ -613,6 +625,8 @@ test('Greyhaven releases two friendly pilots and clears the inbound lane or dire
  p=newPilot('classic');p.chapter=4;p.system='Leeds';p.port=null;p.greyhavenSurvey=true;p.senetPanels='aboard';
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='homeward'),n:0,system:p.system,quillRevision:1,wickPassage:true};
  spawnLocal();enterFlight();let home=expeditionState();
+ const finish=e=>[vollWingSlot(e),skinFor(e),String(npcHullFinish(e))].join('/');
+ const inbound=[0,1].map(i=>finish(expeditionShip('defector'+i)));
  home.homeFlight.heard.push('homeThanks','homeFarewell','surrender','homeLane','homeAsk','homeTobin');
  flight.pos=V.add(greyhavenHomeApproach,[3001,0,0]);updateExpedition(.01);
  const waiting=!home.homeFlight.calls.includes('homeBoard')&&!expeditionEntrance();
@@ -620,12 +634,13 @@ test('Greyhaven releases two friendly pilots and clears the inbound lane or dire
  const peaceful=released.length===2&&released.every(e=>isFriendly(e)&&!isHostile(e));
  const pilotFix=released[0].pos.slice();moveGreyhavenWing(released[0],.2);save();startPilot('classic');home=expeditionState();
  const resumed=world.filter(e=>e.greyhavenSurrender!=null);const separate=resumed.length===2&&!expeditionShip('defector0')&&dist(resumed[0].pos,pilotFix)>0;
+ const sameShips=resumed.every((e,i)=>finish(e)===inbound[i]&&skinFor(e)==='#72765a'&&vollWingSlot(e)===i&&!e.hiddenDefector);
  flight.pos=V.add(greyhavenHomeApproach,[2999,0,0]);updateExpedition(.01);const clearance=home.homeFlight.calls.includes('homeBoard');
  home.homeFlight.heard.push('homeBoard');updateExpedition(.01);const gate=expeditionEntrance()?.gridIndex===2;
  const landing=laneRoutePort('Leeds').landingRing;flight.pos=V.add(landing,[4001,0,0]);updateExpedition(.01);const outer=home.phase==='start';
  flight.pos=V.add(landing,[3999,0,0]);updateExpedition(.01);const inner=home.phase==='orbit'&&home.homeFlight.calls.includes('homeMeet');
  home.homeFlight.heard.push('homeMeet');updateExpedition(.01);const destination=step().quillRoom==='shop'&&p.senetPanels==='aboard';`);
- for(const name of ['waiting','peaceful','separate','clearance','gate','outer','inner','destination'])assert.ok(run(name),name);
+ for(const name of ['waiting','peaceful','separate','sameShips','clearance','gate','outer','inner','destination'])assert.ok(run(name),name);
 });
 
 test('Tobin keeps the excavation rack aboard until signed and resumes the workshop conversation after reload',()=>{
@@ -801,11 +816,21 @@ test('Cedar waits for its calls, conceals both flanks and remembers the convoy a
  const held=krellLane()===null;
  r.heard.push('cedarLane');updateCedarFlight(s,0);const first=krellLane()===gridRing([krellLanes.iceRun[0],0]);
  krellPhase('approach');r.pumpWatch=r.outbound=true;flight.pos=V.add(cedarFlagFix,[4501,0,0]);updateCedarFlight(s,1);
+ function continueCedar(){
+  const fix=krellObjective().name;
+  maneuver('goto',krellObjective());flight.cruise=true;flight.throttle=.82;flight.vel=[11,12,13];
+  save();startPilot('classic');s=expeditionState();r=s.cedarFlight;
+  if(getE(flight.auto)?.name!==fix||flight.autoMode!=='goto'||!flight.cruise||flight.throttle!==.82||flight.vel[2]!==13)
+   throw Error('Lost helm at '+fix);
+  manualFlight();
+ }
+ continueCedar();
  const outside=r.hailAge==null;flight.pos=V.add(cedarFlagFix,[4499,0,0]);updateCedarFlight(s,.5);
  flight.pos=V.add(cedarFlagFix,[2900,0,0]);updateCedarFlight(s,2);const waited=!r.revealed;
  save();startPilot('classic');s=expeditionState();r=s.cedarFlight;flight.pos=V.add(cedarFlagFix,[3001,0,0]);updateCedarFlight(s,1);
  const rangeHeld=!r.revealed;flight.pos=V.add(cedarFlagFix,[2999,0,0]);updateCedarFlight(s,.05);
  const revealed=s.phase==='divert'&&r.revealed&&krellObjective().constructionFrame==='A8';
+ continueCedar();
  const t=expeditionShip('tug0');moveCedarShip(t,s,.1);const diversion=cedarVictim(t)===expeditionShip('wall');
  flight.pos=krellObjective().pos.slice();updateCedarFlight(s,.05);const checkpoint=!!s.cedarCheckpoint&&expeditionShip('rearGun0').health===410;
  const neutral=!isHostile(expeditionShip('rearGun0'));r.heard.push('cedarFrames');updateCedarFlight(s,.05);
@@ -816,7 +841,10 @@ test('Cedar waits for its calls, conceals both flanks and remembers the convoy a
  flight.pos=gridRing([ring.laneRoute,2]).pos.slice();const atBreak=cedarLaneBreak(transit);interruptKrellLane(ring);
  const firing=isHostile(expeditionShip('rearGun0'));hurt(expeditionShip('rearGun0'),.1,.1,'laser',false);
  const alliedHits=r.gunHits||0;for(let i=0;i<30;i++)hurt(expeditionShip('rearGun0'),.1,.1,'laser');
- r.heard.push('cedarRefuse');for(const key of ['rearGun0','rearGun1'])hurt(expeditionShip(key),10000);
+ for(const key of ['rearGun0','rearGun1'])hurt(expeditionShip(key),10000);
+ updateCedarFlight(s,0);
+ if(!r.calls.includes('cedarRefuse')||r.calls.some(key=>['cedarGuns','guard','cedarKill','cedarFar'].includes(key)))throw Error('Stale rearguard orders');
+ r.heard.push('cedarRefuse');
  updateCedarFlight(s,0);const cleared=s.phase==='rally';
  flight.pos=V.add(cedarRallyPoint(),[2599,0,0]);updateCedarFlight(s,.05);const credited=r.calls.includes('proud')&&!r.calls.includes('cedarScold');
  hurt(expeditionShip('quill'),10000);const recovery=expeditionState().phase==='divert'&&expeditionState().cedarFlight.inspected&&!expeditionState().cedarFlight.debrief;
@@ -856,6 +884,8 @@ test('Juniper Hollow queues the pilot behind Quill, resumes the approach and let
  const closed=holdHollowBerth(port)&&!r.waiting&&krellObjective()===expeditionShip('kade');
  r.heard.push('hollowHeading');flight.pos=V.add(port.pos,[2150,0,0]);updateHollowApproach(s);
  const marked=r.marked&&!r.hailed&&krellObjective()===port;
+ maneuver('goto',port);save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();
+ if(flight.auto!==port.id||flight.autoMode!=='goto')throw Error('Lost station Go To');
  maneuver('dock',port);save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();q=expeditionShip('quill');
  const approach=flight.auto===port.id&&flight.autoMode==='dock';flight.pos=V.add(port.pos,[1999,0,0]);updateHollowApproach(s);
  const stationHailed=r.hailed&&r.calls.includes('hollowFirst')&&!r.landing;
@@ -925,6 +955,20 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
  const afterImpact=sundialCamera(s,chase),continuous=dist(beforeImpact.eye,afterImpact.eye)<1&&V.dot(beforeImpact.basis[2],afterImpact.basis[2])>.999;
  shot.hit=false;shot.t=elapsed;delete r.hitAt;
  s.age+=10;fieldFight(s,10);const struck=s.salvo.shear0.hit&&flag.health<hull&&!r.battle;
+ const scars=()=>{
+  const plates=[],gas=[];
+  drawSundialScars(s,flag,{mesh:(key,build,pos,scale,b)=>plates.push({key,pos,n:b[2],vertices:build().p.length}),
+   card:(id,pos,size,spin,side,a)=>gas.push({pos,size,a}),glow:()=>{}},V.basis(flag.yaw,flag.pitch,flag.roll),150);
+  return {plates,gas};
+ };
+ s.age+=1.5;
+ const damage=scars(),rim=damage.plates[0];
+ if(!rim||dist(rim.pos,s.salvo.shear0.to)>.001||V.dot(rim.n,V.sub(rim.pos,flag.pos))<0||!rim.vertices||
+   !damage.gas.length||damage.gas.some(g=>!g.pos.every(Number.isFinite)||g.a<0||g.a>1))throw Error('Breach missed the hull');
+ save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ if(JSON.stringify(damage)!==JSON.stringify(scars()))throw Error('Hull damage jumped on Continue');
+ delete s.salvo.shear0.plate;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ if(dist(scars().plates[0].pos,rim.pos)>.001)throw Error('Missing legacy damage');
  r.heard.push('shearBreach','shearBreak');fieldFight(s,.05);const free=r.battle&&r.running&&!!s.fieldCheckpoint&&isHostile(flag);
  hurt(expeditionShip('shear2'),1e5);fieldFight(s,.05);const reserve=r.reserve&&expeditionShip('shear4')&&!expeditionShip('shear2');
  const q=expeditionShip('quill');q.pos=V.add([-22187,1000,-21364],[-95,0,60]);moveFieldShip(q,s,.1);
@@ -983,6 +1027,24 @@ test('the outbound guide waits for the scientists’ call and physically turns h
  for(const k of ['roster','quiet','received','noFarewell','addressed','returns','pending','cancelled','clearance'])assert.ok(run(k),k);
 });
 
+
+test('Continue restores Cedar and both ferry couplings without restarting the approach',()=>{
+ for(const [system,step,route] of [['Tau-31',2,0],['Kyushu',10,0],['Kyushu',10,1]]){
+  const run=game(true);
+  run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+   p=newPilot('classic');Object.assign(p,{system:'${system}',port:null,chapter:6,mission:{source:'story',step:${step},index:6,n:0,system:'${system}',krellRevision:3}});
+   spawnLocal();enterFlight();const s=expeditionState();
+   if(s.azureFlight){s.route=${route};s.azureFlight.course=true}else s.cedarFlight.laneOpen=true;
+   const ring=krellLane(),i=ring.gridIndex;
+   flight.pos=V.add(ring.pos,[0,15,38]);maneuver('goto',ring);save();transitStart(ring);
+   startPilot('classic');
+   if(!transit?.gridRide||transit.e.gridIndex!==i||flight.auto!=null||!expeditionShip('kade').pendingLane)
+    throw Error('Lost coupling at '+ring.name);
+   updateTransit(.25);save();startPilot('classic');updateTransit(.25);
+   if(transit.age!==.5||!flight.pos.every(Number.isFinite)||flight.auto!=null)throw Error('Restarted the approach');
+  `);
+ }
+});
 
 test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper and clears the orbital ring',()=>{
  const run=game();
@@ -1148,6 +1210,24 @@ test('Glass Heron clears the last siding, holds for four pursuers and crosses th
  `);for(const k of ['leaves','outside','turned','hullCall','four','stopped','resumed','rejoin','waiting','canceled','grouped','intact'])assert.ok(run(k),k);
 });
 
+test('the three excavated ports retain an open receiving cut and distinct mineral beds',()=>{
+ const run=game();
+ const reports=run(`[Landmarks.spireRock(),Landmarks.amberRock(),Landmarks.badlandsRock()].map(rock=>{
+  const ray=(x,y)=>orientedMeshContact(rock,[0,0,0],V.basis(0,0,0),1,[x,y,-171],[0,0,1])?.distance;
+  const wall=new Set();
+  for(let i=0;i<rock.p.length;i+=3){
+   const [x,y,z]=rock.p.slice(i,i+3);
+   if(z>-145&&z<-95&&Math.hypot(x,y)<55)wall.add(rock.c.slice(i,i+3).map(v=>Math.round(v*255)).join(','));
+  }
+  return {clear:[-18,0,18].every(x=>[-10,0,10].every(y=>ray(x,y)>80&&ray(x,y)<88)),
+   finite:[rock.p,rock.c,rock.n].every(a=>a.every(Number.isFinite)),wall:[...wall]};
+ })`);
+ for(const r of reports){
+  assert.ok(r.clear&&r.finite);
+  assert.ok(r.wall.length>50,'Carry the stone colour through the bore');
+ }
+ assert.equal(new Set(reports.map(r=>r.wall.join('/'))).size,3);
+});
 test('Brass Spire has four charted holes, six batteries and a navigable receiving cut in the basalt',()=>{
  const run=game();const result=run(`(()=>{p.system='Chugoku';spawnLocal();enterFlight();
   const port=yardPort(),berth=berthFrame(port);
@@ -1280,4 +1360,330 @@ test('each Silver Spire patrol waits for its own 2.5 km crossing, reveals at 1 k
  run('at(archPort().pos,14751);tick()');assert.equal(run('s.phase'),'approach');
  run('at(archPort().pos,14749);tick()');assert.equal(run('s.phase'),'patrol');assert.equal(run('archActors("advance").length'),7);
  assert.ok(Math.abs(run('dist(flight.pos,r.ambushAt)')-2500)<.001);
+});
+
+for(const give of [false,true])test('Golden Anchor remembers the copy Rook '+(give?'gave to Senet':'kept in his pocket'),()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.riftSurvey=1;p.vossQuestion='pilot';
+ const index=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='dig'),st=ClassicStory[4].steps[index];
+ p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:index,system:p.system,n:0,quillRevision:1,universityOffer:true};
+ const notes=()=>Object.values(p.notebook).filter(e=>e.id==='voss-docket');
+ recordObservation('artifact','voss-docket','Voss’s blue docket','At the university table with Voss');
+ const original=notebookModel(notes()[0]);
+ mountViewer=()=>{};spawnLocal();showExpeditionRoom();
+ const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp',rackCall:'stow'})[goldenCue()]||'next');
+ for(let i=0;i<12&&goldenCue()!=='dig';i++)advance();
+ let draws=0;viewerFrame=()=>{draws++};
+ updateGoldenScene(90);startPilot('classic');
+ const offered=draws===1&&goldenCue()==='dig'&&ui.innerHTML.includes('GA 4716')&&ui.innerHTML.includes('Let Kade answer');
+ expeditionRoomAction('${give?'give-docket':'next'}');startPilot('classic');
+ const reply=goldenCue()==='voss'&&p.docketCustody==='${give?'senet':'rook'}';
+ for(let i=0;i<40&&goldenCue()!=='rackRelease';i++){
+  if(goldenCue()==='panelCut'){expeditionRoomAction('light');expeditionRoomAction('trace')}else advance();
+ }
+ startPilot('classic');
+ const copy=notebookModel(notes()[0]),tally=ui.innerHTML.includes('Nell’s count');
+ const memo=notebookNote(notes()[0]);
+ expeditionRoomAction('board');`);
+ assert.ok(run('offered&&reply&&notes().length===1&&p.mission.goldenVisit.briefing&&counter.spin'));
+ assert.equal(run('tally&&!!p.vossStamps'),give);
+ assert.equal(run('copy.mesh.p.length>original.mesh.p.length&&copy.key!==original.key'),give);
+ assert.match(run('memo'),give?/Six pencil marks/:/pocket/);
+});
+
+test('Golden Anchor dust drifts across the cut and each jet lifts grit only near the deck',()=>{
+ const run=game();
+ run(`const gusts=(time,...hulls)=>{
+  const sheets=[];
+  goldenDust({card(path,pos,width,angle,flip,alpha,add,axes){
+   if(!/^golden-dust[/][012]$/.test(path)||add||!pos.every(Number.isFinite)||!(alpha>=0&&alpha<=1)||!(V.len(axes[1])<.3))throw Error('Invalid dust sheet');
+   sheets.push({pos,width});
+  }},{eye:[0,10,750],basis:V.basis()},time,hulls);
+  return sheets;
+ };
+ const ground={pos:[-5,2,895],clearance:2,wash:1},wind=gusts(1),shift=gusts(1.25);
+ const jets=(...craft)=>gusts(1,...craft).filter(s=>s.width<20);`);
+ assert.ok(run('wind.length>0&&wind.some((s,i)=>s.pos[0]<shift[i].pos[0])'));
+ assert.equal(run('jets({...ground,wash:0},{...ground,pos:[13,22,850]}).length'),0);
+ assert.ok(run('jets(ground).length>0&&jets(ground,{...ground,pos:[13,2,895]}).length===2*jets(ground).length'));
+});
+
+test('the landing deck occludes sunlight above the Golden Anchor wash',()=>{
+ const run=game();
+ const probe=run(`(()=>{
+  const {sunMap:map}=Landmarks.goldenCanyon(true),cx=1.3*Math.sin(895/180);
+  const height=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)]/map.density-2;
+  return {deck:height(cx,40),shed:height(cx+2.4,45.4-1.25*1.2),wash:height(cx,38),preview:!!Landmarks.goldenCanyon(false).sunMap};
+ })()`);
+ assert.ok(probe.deck>=-.05&&probe.shed>=1.1&&probe.wash<-.3&&!probe.preview,JSON.stringify(probe));
+});
+
+for(const custody of ['rook','tally'])test('Wick Sound compares the stone to the print with the '+custody+' copy',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ p.docketCustody='${custody}';p.havenStone={evidence:'ticket'};
+ const i=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='darkroom');
+ p.mission={source:'story',index:4,step:i,n:0,system:p.system,quillRevision:1,escapeCollar:true};
+ mountViewer=()=>{};spawnLocal();showExpeditionRoom();
+ wickSceneAction('compare');const empty=!p.wickComparison&&!ui.innerHTML.includes('14 Mar · Pryce');
+ wickSceneAction('print');const exposed=ui.innerHTML.includes('14 Mar · Pryce');
+ for(const action of ['next','next','next','compare'])wickSceneAction(action);
+ startPilot('classic');const held=p.mission.wickVisit.compare&&!counter.spin&&ui.innerHTML.includes('Rook’s notebook');
+ wickSceneAction('compare');wickSceneAction('compare');wickSceneAction('window');
+ const left=!p.mission.wickVisit.compare&&p.mission.quillLine===5;
+ const entries=Object.values(p.notebook).filter(e=>e.id==='kez-stone'),note=notebookNote(entries[0]);`);
+ assert.ok(run("empty&&exposed&&held&&left&&p.wickComparison&&entries.length===1&&note.includes('half-ticket')"));
+ assert.equal(run("note.includes('Nell’s count')"),custody==='tally');
+ assert.equal(run("note.includes('Two signatures')"),custody==='rook');
+});
+
+test('Wick apron contact light follows the ship, the landing feet and the hoist',()=>{
+ const run=game();
+ const state=run(`(()=>{
+  p=newPilot('classic');
+  const map=wickContactLight(),axes=V.basis(-.18);
+  const sample=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+  const clear=sample(1.47,.91),hoist=sample(1.09-20/48,.92+21/48);
+  const feet=parkedGearSockets(shipMesh(ship().model)).map(([x,,z])=>{
+   const pt=mountToWorld([x*1.08,0,z*1.035],[1.04,0,1.07],axes,1/48);
+   return sample(pt[0],pt[2]);
+  });
+  const reused=wickContactLight()===map;
+  p.ship=U.ships.findIndex(h=>h.model!==ship().model);
+  return {clear,hoist,feet,reused,changed:wickContactLight()!==map};
+ })()`);
+ assert.ok(state.reused&&state.changed&&state.clear===255&&state.hoist<80&&state.feet.length===3&&state.feet.every(v=>v<72),JSON.stringify(state));
+});
+
+test('Wick approach velocities match the view through the glass and stop at the orbital fixes',()=>{
+ const run=game();
+ run(`const s={age:4,alertAt:1},port={pos:[1,2,3],yaw:0,pitch:0,roll:0};
+ const track=age=>{s.age=age;wickVisitors(port,s);approachWickWindows(s);
+   return world.filter(e=>e.wickVisitor||e.wickPicket!=null).map(e=>({pos:e.pos,vel:e.vel}))};
+ const before=track(3.999),mid=track(4),after=track(4.001),stop=track(11),parked=track(16);`);
+ assert.ok(run('mid.length===9&&mid.every((e,i)=>dist(e.vel,V.mul(V.sub(after[i].pos,before[i].pos),500))<.00001&&V.len(e.vel)>0)'));
+ assert.ok(run('stop.every((e,i)=>dist(e.pos,parked[i].pos)<.00001&&V.len(e.vel)===0)'));
+});
+
+test('Wick perimeter holds the station in frame and carries the intercepted call and leaks through a reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
+ spawnLocal();launch();const seat=!wickBreakupCameraActive();finishApproach();
+ const cam=flightCamera(0),framed=V.dot(cam.basis[2],V.unit(V.sub(wickSite(),cam.eye)))>.99;
+ const leaks=e=>{const points=[];drawWickBreaches({glow:pos=>points.push(pos),beam(){}},e,V.basis(e.yaw,e.pitch,e.roll),e.wickPart??null);return points};
+ const current=()=>leaks(laneRoutePort('Wick Sound Survey Station'));
+ const cold=!current().length;updateExpedition(.5);const first=current().length;
+ updateRadio(10);updateExpedition(5.5);
+ const line=radio.flightOrder==='wickRefusal'&&radio.speaker==='Wick perimeter channel'&&VoiceBank.canonical(radio.speaker)==='Hanne Voll';
+ const hot=current();updateRadio(.8);const time=radio.time;save();startPilot('classic');updateExpedition(.001);
+ const restored=radio.flightOrder==='wickRefusal'&&Math.abs(radio.time-time)<.01&&dist(hot[0],current()[0])<.001;
+ updateRadio(10);updateExpedition(4.1);
+ const once=radio.flightOrder==='brawl'&&expeditionState().wickAssault.heard.filter(k=>k==='wickRefusal').length===1;
+ const parts=world.filter(e=>e.wickPart!=null),torn=parts.length===3&&parts.every(e=>leaks(e).length>0);
+ p.wickFractureAge=2;parts.forEach(positionWickFragment);
+ const gallery=parts.find(e=>e.wickPart===1),attached=dist(leaks(gallery)[0],wickGalleryPoint(gallery,wickBreaches[0][2]))<.001;
+ p.wickFractureAge=18;const cooled=parts.every(e=>!leaks(e).length);
+ respawn();const retry=expeditionState().age===0&&!current().length&&!p.wickDestroyed;`);
+ for(const key of ['seat','framed','cold','first>0&&hot.length>first','line','restored','once','torn','attached','cooled','retry'])assert.ok(run(key),key);
+});
+
+test('Amber Crossing links three actual saved transmissions only once Senet recognizes Voll',()=>{
+ const run=game();
+ run(`const call=k=>recordTransmission(quillTalk[k][1],quillTalk[k][0]);
+ call('wickRefusal');call('defect');const before=wickRecordings();
+ call('vollWitness');call('wickRefusal');const note=wickRecordings();
+ const picked=[...note.matchAll(/playcomm:([0-9]+)/g)].map(m=>recorderEntry(Number(m[1]))[0]);
+ p.transmissions.shift();const old=wickRecordings();`);
+ assert.equal(run('before+old'),'');
+ assert.equal(run("picked.join('/')"),'Wick perimeter channel/Hanne Voll/Mara Senet');
+});
+
+test('Margravine can recover an interrupted broadside once clear but respects a manual exit or active helm',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState();s.phase='attack';s.pass={start:4};s.margravineRun={revealed:true};
+ flight.throttle=0;simTime=14;s.age=12;
+ takeHit(1,'laser');const returnedToHelm=!vollCameraActive()&&s.pass.interruption;
+ s.margravineRun.fuseAt=12;simTime+=3;s.age+=1.4;resumeMargravineCamera(s);const waited=!vollCameraActive();
+ s.age+=.2;resumeMargravineCamera(s);const resumed=vollCameraActive()&&s.pass.resumeAt===s.age;
+ leaveFlightBroadcast();resumeMargravineCamera(s);const skipped=!vollCameraActive();
+ s.pass={start:4};delete s.margravineRun.fuseAt;takeHit(1,'laser');
+ flight.throttle=.2;resumeMargravineCamera(s);flight.throttle=0;
+ s.margravineRun.fuseAt=s.age;simTime+=3;s.age+=3;resumeMargravineCamera(s);
+ const steered=!vollCameraActive()&&!s.pass.interruption;`);
+ for(const key of ['returnedToHelm','waited','resumed','skipped','steered'])assert.ok(run(key),key);
+});
+
+for(const custody of ['tally','rook'])test('Tobin keeps the '+custody+' copy on the bench and the receipt in the notebook',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system=p.port='Leeds';p.senetPanels='aboard';p.docketCustody='${custody}';p.wickComparison=p.docketCustody==='tally';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true,quillLine:tobinHomeLines.indexOf('shopRack'),shopVisit:{age:0}};
+ recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'At the trench');
+ const field=notebookNote(senetPanelEntry);
+ showTobinHome();expeditionRoomAction('copy');const missing=!p.mission.shopVisit.reading&&!ui.innerHTML.includes('GA 4716');
+ recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university');
+ let lines=0;AudioDeck.speak=()=>lines++;showTobinHome();
+ counter.heading=.49;counter.tilt=.62;counter.zoom=1.1;counter.spin=false;updateTobinHome(.1);
+ expeditionRoomAction('copy');updateTobinHome(1);const inspected=p.mission.shopVisit.copyFocus===1&&ui.innerHTML.includes('Rook’s notebook');
+ expeditionRoomAction('flip');updateTobinHome(.32);
+ const copy=tobinFieldCopy(p.mission.shopVisit,0),height=copy.at[1]-2.2*copy.axes[0][1]*copy.scale;
+ const turning=copy.angle>0&&copy.angle<Math.PI&&height>tobinCounterHeight;
+ save();startPilot('classic');updateTobinHome(1);
+ const restored=p.mission.shopVisit.reading&&p.mission.shopVisit.pageTurn===1&&ui.innerHTML.includes('Read the signatures')&&lines===1;
+ expeditionRoomAction('copy');updateTobinHome(1);
+ const returned=counter.heading===.49&&counter.tilt===.62&&counter.zoom===1.1&&p.senetPanels==='aboard';
+ expeditionRoomAction('receipt');save();startPilot('classic');
+ const note=notebookNote(senetPanelEntry),count=Object.values(p.notebook).filter(e=>e.id===senetPanelEntry.id).length;`);
+ for(const key of ['missing','inspected','turning','restored','returned'])assert.ok(run(key),key);
+ assert.ok(run("count===1&&note.startsWith(field)&&note.includes('inside GA 4716')&&!field.includes('receipt')"));
+ assert.equal(run("note.includes('Six from the trench')"),custody==='tally');
+ assert.equal(run("note.includes('print at Wick')"),custody==='tally');
+ assert.equal(run("note.includes('Two signatures')"),custody==='rook');
+});
+
+test('Amber Crossing keeps all three ships separated and composed when the pilot banks or the viewport narrows',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const state=expeditionState();
+ state.defectorFix=V.add(flight.pos,[0,0,500]);expeditionPhase('hail');
+ state.wickReturn.heard.push('vollContact');
+ const pair=['defector0','defector1'].map(expeditionShip);
+ const frame=(aspect,age)=>{
+   const cam=vollCloseCamera(age,aspect),h=Math.tan(cam.fov/2),lens=[h*aspect,h];
+   return [...pair.map(e=>e.pos),flight.pos].map(pos=>SpaceRenderer.prototype.project.call({cam,lens},pos));
+ };
+ const shots=[];
+ for(const angles of [[0,0,0],[1.8,-.32,.61]]){
+   flight.direction=V.basis(...angles);
+   for(let i=0;i<420;i++)for(const e of pair)moveHailingDefector(e,state,.05);
+   if(dist(pair[0].pos,pair[1].pos)<16||pair.some(e=>dist(e.pos,flight.pos)<pilotModelRadius()+7))throw Error('Unsafe spacing');
+   for(const aspect of [1.6,.48])for(const age of [8,43])shots.push(frame(aspect,age));
+ }`);
+ const shots=JSON.parse(run('JSON.stringify(shots)'));
+ for(const [lead,wing,rook] of shots){
+  assert.ok([lead,wing,rook].every(q=>q.x>.08&&q.x<.92&&q.y>.08&&q.y<.92&&q.z>0),JSON.stringify([lead,wing,rook]));
+  assert.ok(lead.x<wing.x&&wing.x<rook.x&&wing.y<lead.y&&lead.y<rook.y);
+ }
+ const [lead,wing,rook]=shots[0];
+ for(const [point,x,y] of [[lead,.3,.42],[wing,.65,.25],[rook,.77,.71]]){
+  assert.ok(Math.hypot(point.x-x,point.y-y)<.09,JSON.stringify(point));
+ }
+});
+
+for(const choice of ['baker','hold','tobin'])test('Greyhaven breakfast · '+choice+' survives reload and gets one letter at the next port',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ mountViewer=()=>{};AudioDeck.unlock=()=>{};p=newPilot('classic');p.chapter=5;p.port=p.system='Leeds';p.senetSheltered=true;p.mission=null;
+ p.credits=0;p.cargo={};p.cargoAge={};beginStoryInterval();spawnLocal();stationPage('concourse');
+ doAction('pantry:hold');doAction('pantry:baker');doAction('pantry:unknown');const guarded=!p.quayBreakfast;
+ p.credits=100;p.cargo['Food Rations']=1;beginStoryInterval();const cost=p.storyWork.target;
+ p.mission={source:'job'};answerTobinBill('tobin');p.mission=null;const reserved=!p.quayBreakfast;
+ stationPage('concourse');const offered=ui.innerHTML.includes('pantry:baker')&&ui.innerHTML.includes('pantry:hold')&&
+   ui.innerHTML.includes('Independent flight')&&ui.innerHTML.includes('16,000 cr')&&!ui.innerHTML.includes('Hollis');
+ doAction('pantry:${choice}');doAction('pantry:baker');doAction('pantry:hold');
+ startPilot('classic');const order=p.quayBreakfast;
+ const same=order.choice==='${choice}'&&cost===p.storyWork.target&&waitingForHollis()&&!ui.innerHTML.includes('pantry:hold');
+ receiveTobinPost('Leeds');const early=!!order.reply;
+ const berth=world.find(e=>e.kind==='station');dockAt(berth);
+ const letter=order.reply,visible=ui.innerHTML.includes('pantry:file');receiveTobinPost(berth.name);
+ doAction('pantry:file');save();startPilot('classic');
+ const note=notebookNote({type:'planet',texture:'greyhaven'});
+ const filed=p.quayBreakfast.read&&!ui.innerHTML.includes('pantry:file')&&note.includes(letter)&&note.includes(order.note);
+ const once=p.log.filter(line=>line.includes('Private post · Tobin Vale')).length===1;`);
+ for(const key of ['guarded','reserved','offered','same','!early','visible','filed','once'])assert.ok(run(key),key);
+ assert.equal(run('p.credits'),choice==='baker'?52:100);
+ assert.equal(run("p.cargo['Food Rations']"),choice==='hold'?0:1);
+});
+
+test('Kade connects a remote berth to the outbound route, preserving the return bore on reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:'Stokes Mining Station',knownPassages:{}});
+ spawnLocal();finishLaunch();flight.pos=escortExit(laneRoutePort('Stokes Mining Station'));updateWagerCall(12.1);radio.time=0;updateWagerCall(.01);
+ const entry=wagerApproachLane();
+ const correct=entry.laneRoute==='Leeds → Stokes Mining Station'&&!entry.laneForward&&getE(objectiveId)===entry;
+ flight.pos=entry.pos.slice();transitStart(entry);updateTransit(.9);const at=flight.pos.slice(),age=transit.age;
+ // The checkpoint must be made by the lane itself.
+ startPilot('classic');
+ const restored=transit?.e===wagerApproachLane()&&!transit.e.laneForward&&transit.age===age&&dist(flight.pos,at)<.01;
+ for(let i=0;i<81;i++)updateTransit(.1);
+ const mid=p.wagerRide.motion.age;
+ startPilot('classic');
+ const advanced=transit.age===mid&&mid>=8.75&&mid<9;
+ updateTransit(transit.duration+1);
+ const outbound=wagerApproachLane();
+ const next=outbound.laneRoute==='Leeds → gate:New London'&&outbound.laneForward&&getE(objectiveId)===outbound&&!p.wagerRide;`);
+ for(const key of ['correct','restored','advanced','next'])assert.ok(run(key),key);
+});
+
+test('a patrol can join midway in the outbound direction or fly straight to the gate when already there',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();
+ const head=escapeLane('Leeds → gate:New London'),relay=getE(head.gridRings[2]),exit=getE(head.mate);
+ const axis=V.unit(V.sub(exit.pos,relay.pos));
+ flight.pos=V.add(relay.pos,V.mul(axis,60));plotWagerCourse();
+ const forward=wagerApproachLane()===relay&&wagerConnectionExit(relay)===exit;
+ transitStart(relay);
+ const correct=V.dot(transit.axis,axis)>.999;
+ updateTransit(transit.duration+1);
+ const border=world.find(e=>e.kind==='gate'&&e.destination==='New London');
+ const arrived=routeTarget()===border;
+ flight.pos=contactFix(border);plotWagerCourse();
+ const direct=routeTarget()===border&&!wagerApproachLane();`);
+ for(const key of ['forward','correct','arrived','direct'])assert.ok(run(key),key);
+});
+
+test('the shared Wager lane still advances an explicit local course without a reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();flight.pos=escortExit(laneRoutePort('Stokes Mining Station'));plotWagerCourse();
+ const border=world.find(e=>e.kind==='gate'&&e.destination==='New London');
+ const entry=wagerApproachLane();plotLocalCourse(border);
+ const shared=flight.localCourse.nextLane===entry.id;
+ flight.pos=entry.pos.slice();transitStart(entry);updateTransit(transit.duration+1);
+ const next=wagerApproachLane();
+ const continuing=next!==entry&&flight.auto===next.id&&flight.localCourse.nextLane===next.id&&flight.localCourse.used.includes(entry.id);
+ flight.pos=next.pos.slice();transitStart(next);updateTransit(transit.duration+1);
+ const direct=routeTarget()===border&&flight.auto===border.id&&flight.localCourse.nextLane==null;`);
+ for(const key of ['shared','continuing','direct'])assert.ok(run(key),key);
+});
+
+test('an intermediate Cobalt relay goes straight home toward the junction across a reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();
+ const home=escapeLane('Leeds → Stokes Mining Station'),relay=getE(home.gridRings[3]);
+ flight.pos=relay.pos.slice();plotWagerCourse();save();startPilot('classic');
+ const entry=wagerApproachLane();
+ const homeward=entry.gridIndex===3&&wagerConnectionExit(entry).gridIndex===0;
+ transitStart(entry);updateTransit(1);startPilot('classic');
+ const inward=V.dot(transit.axis,V.unit(V.sub(home.pos,relay.pos)))>.999;
+ updateTransit(transit.duration+1);
+ const next=wagerApproachLane().laneRoute==='Leeds → gate:New London';`);
+ for(const key of ['homeward','inward','next'])assert.ok(run(key),key);
+});
+
+test('a pilot-plotted course shows the right exit and keeps the choice through Continue',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:10,senetSheltered:true,greyhavenSurvey:true,system:'Leeds',port:null});
+ spawnLocal();enterFlight();
+ const home=escapeLane('Leeds → Stokes Mining Station'),relay=getE(home.gridRings[3]);
+ flight.pos=V.add(relay.pos,[0,600,0]);plotLocalCourse(laneRoutePort('Leeds'));
+ const initial=localCourseGuides()[1].entity===home;
+ save();startPilot('classic');
+ const entry=getE(flight.localCourse.nextLane);
+ const plotted=entry.gridIndex===3&&localCourseGuides()[1].entity.gridIndex===0&&plottedLaneExit(entry).gridIndex===0;
+ transitStart(entry);updateTransit(transit.duration+1);
+ const done=flight.auto===laneRoutePort('Leeds').id&&flight.localCourse.used[1]===escapeLane('Leeds → Stokes Mining Station').id;`);
+ for(const key of ['initial','plotted','done'])assert.ok(run(key),key);
 });

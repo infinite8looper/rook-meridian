@@ -216,5 +216,44 @@ for(const {speaker,dialogue} of waystation)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='waystation-nine-bar';
 }
+const schoolLines=vm.runInNewContext(fs.readFileSync('src/first-water.js','utf8')+'\nswimLines');
+for(const [id,line] of Object.entries(schoolLines)){
+ const speaker=['notice','offer','waiting','home'].includes(id)?'Ora Pell':'Tavi Sess';
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='first-water';
+}
+const siblings=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+`
+ [tankRoom,spindleRoom].map((room,i)=>{
+  const {name,intro,returning}=room.people[0],l=knockLines;
+  return [name,intro,returning,...(i?[l.pipe,l.wait,l.climb,knockCalls.awake.answer,knockCalls.home.answer]:[l.child,l.ask,l.heard])];
+ })`,{anchorBarBody:null});
+for(const [speaker,...dialogue] of siblings)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='through-the-floor';
+}
+const anchorCast=vm.runInNewContext(fs.readFileSync('src/tank-residents.js','utf8')+'\n'+fs.readFileSync('src/borrowed-coat.js','utf8')+`
+ [tankRoom,spindleRoom].flatMap(room=>room.people.filter(person=>['fen','pad','san','jen'].includes(person.id)).map(person=>{
+  const {id,name,intro,returning,rumors,bribeLines,missionReplies}=person;
+  const scene=id==='fen'||id==='pad'?'third-case':'borrowed-coat';
+  const speech=scene==='third-case'?blackoutLines[id]:coatLines[id];
+  return {name,scene,lines:[intro,returning,...rumors.map(([key])=>room.lines[key]),...Object.values(bribeLines||{}),
+   ...Object.values(missionReplies||{}),...Object.values(speech)]};
+ }))`,{anchorBarBody:null});
+for(const {name,scene,lines:dialogue} of anchorCast)for(const line of dialogue){
+ add(line,name);
+ lines.find(record=>record.key===VoiceBank.key(line,name)).scene=scene;
+}
+const nightShift=vm.runInNewContext(fs.readFileSync('src/anchor-residents.js','utf8')+`
+ anchorRoom.people.map(person=>{
+  const {id,name,intro,returning,rumors,cover,bribeLines,receipts}=person;
+  const {thanks,...porter}=anchorBellLines;
+  return [name,intro,returning,...rumors.map(([key])=>anchorRoom.lines[key]),
+   ...Object.values(bribeLines||{}),...Object.values(receipts||{}),
+   ...(id==='paz'?Object.values(porter):[cover,thanks])];
+ })`);
+for(const [speaker,...dialogue] of nightShift)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='silver-anchor';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

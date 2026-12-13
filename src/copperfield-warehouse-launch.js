@@ -2,25 +2,34 @@
 // Rasterize the small launch at painting resolution. Project the painted surface
 // back onto the facets that the original camera could see, even around a bend.
 const warehousePhotoScale=2.6;
+// Observe older wake parcels from the current eye, never the ship's eye
+// at emission. Keep height relative to the water for shadow projection.
+function warehouseViewedTrack(time,lift){
+ const track=copperfieldLaunchTrack(time);
+ if(!lift)return track;
+ const {stern}=track,[x,y,z]=harborParallax(lift,track.stern[2]);
+ return {...track,stern:[stern[0]-x,stern[1],Math.max(1,stern[2]-z)],elevation:y};
+}
 function warehouseLaunchPose(time,w){
- const track=copperfieldLaunchTrack(time),{stern,right,forward}=track;
+ const track=warehouseViewedTrack(time,w.lift),{stern,right,forward,elevation=0}=track;
+ if(stern[2]<18||elevation>stern[2]*.48)return null;
  function waterAt(side,along){
   const x=stern[0]+right[0]*side+forward[0]*along,z=stern[2]+right[2]*side+forward[2]*along;
-  const u=520+515*x/z,v=148+4120/z,s=[];
+  const u=520+515*x/z,v=148+515*(8+elevation)/z,s=[];
   portWaterWave(u,v,time,w.survey,520,w.phase,s);
   return .025*s[1]+copperfieldWakeElevation(w,u,v);
  }
  const aft=waterAt(0,.7),fore=waterAt(0,10.4),port=waterAt(-1,5.55),starboard=waterAt(1,5.55);
  const fy=(fore-aft)/9.7,ry=(starboard-port)*.5;
  const head=V.unit([forward[0],fy,forward[2]]),up=V.unit(V.cross(head,[right[0],ry,right[2]]));
- return {stern:[stern[0],(aft+fore+port+starboard)*.25-5.55*fy,stern[2]],axes:[V.cross(up,head),up,head]};
+ return {elevation,stern:[stern[0],(aft+fore+port+starboard)*.25-5.55*fy,stern[2]],axes:[V.cross(up,head),up,head]};
 }
 function warehouseProjection(mesh,pose,scale,mirror=false){
  return mesh.points.map(([s,h,a])=>{
   if(mirror)s=-s;
   const [r,u,f]=pose.axes,o=pose.stern;
   const x=o[0]+s*r[0]+h*u[0]+a*f[0],y=o[1]+s*r[1]+h*u[1]+a*f[1],z=o[2]+s*r[2]+h*u[2]+a*f[2];
-  return [(520+515*x/z)*scale,(148+515*(8-y)/z)*scale,z,h,x,y];
+  return [(520+515*x/z)*scale,(148+515*(8+(pose.elevation||0)-y)/z)*scale,z,h,x,y];
  });
 }
 function warehouseFrameBounds(projected){
@@ -85,17 +94,17 @@ function warehouseLaunchFrame(launch,pose){
   data[dest+3]=255;
  });
  ctx.putImageData(pixels,0,0);
- return {...frame,points,sprite};
+ return {...frame,points,sprite,elevation:pose.elevation};
 }
 function drawWarehouseLaunch(g,frame){
  const s=warehousePhotoScale;g.drawImage(frame.sprite,frame.left/s,frame.top/s,frame.width/s,frame.height/s);
 }
-function warehouseShadow(points,sun){
+function warehouseShadow(points,sun,elevation=0){
  const sx=(sun[0]-520)/(148-sun[1]),sz=515/(148-sun[1]),projected=[];
  for(const p of points){
   if(p[3]<0)continue;
   const x=p[4]-p[5]*sx,z=p[2]-p[5]*sz;
-  projected.push([520+515*x/z,148+4120/z]);
+  if(z>1)projected.push([520+515*x/z,148+515*(8+elevation)/z]);
  }
  projected.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  function chain(list){
@@ -116,7 +125,7 @@ function warehouseBowPoint(track,side,aft){
  const spread=.14+1.58*Math.sqrt(aft/5.2),along=copperfieldLaunchLength+.20-aft;
  const x=track.stern[0]+side*spread*track.right[0]+along*track.forward[0];
  const z=track.stern[2]+side*spread*track.right[2]+along*track.forward[2];
- return [520+515*x/z,148+4120/z];
+ return [520+515*x/Math.max(1,z),148+515*(8+(track.elevation||0))/Math.max(1,z)];
 }
 // The rudder sends propeller wash towards the inside of a turn, pushing
 // the stern out. A patch remembers the stern and helm at emission as the
@@ -128,7 +137,7 @@ function warehousePropellerPoint(track,age,lateral=0){
  const aft=.22+travel*Math.cos(helm),side=lateral+travel*Math.sin(helm);
  const x=track.stern[0]-aft*track.forward[0]+side*track.right[0];
  const z=track.stern[2]-aft*track.forward[2]+side*track.right[2];
- return [520+515*x/z,148+4120/z];
+ return [520+515*x/Math.max(1,z),148+515*(8+(track.elevation||0))/Math.max(1,z)];
 }
 function warehousePropellerLoad(track){
  return clamp((track.speed/copperfieldLaunchSpeed)**2+2.4*track.acceleration,.15,1.2);
@@ -137,10 +146,10 @@ function warehouseShoulderStrength(track,side){
  const sternSlip=-.5*copperfieldLaunchLength*track.curvature*track.speed;
  return (track.speed/copperfieldLaunchSpeed)**2*(1+clamp(side*sternSlip*.45,-.40,.40));
 }
-function paintWarehousePropeller(g,time){
+function paintWarehousePropeller(g,time,lift){
  const rate=4,last=Math.floor(time*rate);
  for(let k=0;k<32;k++){
-  const emitted=(last-k)/rate,age=time-emitted,track=copperfieldLaunchTrack(emitted);
+  const emitted=(last-k)/rate,age=time-emitted,track=warehouseViewedTrack(emitted,lift);
   const spread=.30+.21*age,load=warehousePropellerLoad(track);
   const fade=-Math.expm1(-age*5)*Math.exp(-age*.48)*smoothStep(clamp(8-age,0,1));
   for(const side of [-1,1]){
@@ -153,10 +162,10 @@ function paintWarehousePropeller(g,time){
   }
  }
 }
-function paintWarehouseBrokenWater(g,time){
- const track=copperfieldLaunchTrack(time);
+function paintWarehouseBrokenWater(g,time,lift){
+ const track=warehouseViewedTrack(time,lift);
  g.save();g.lineCap='round';
- paintWarehousePropeller(g,time);
+ paintWarehousePropeller(g,time,lift);
  for(const side of [-1,1]){
   // A displacement launch moving at harbor speed has a narrow pressure curl
   // at the stem. The bright patches slide aft before they separate.
@@ -169,8 +178,8 @@ function paintWarehouseBrokenWater(g,time){
   // Stable emission times leave persistent broken foam along earlier turns.
   const rate=3,latest=Math.floor(time*rate);
   for(let k=0;k<30;k++){
-   const emitted=(latest-k)/rate,age=time-emitted,past=copperfieldLaunchTrack(emitted);
-   const a=warehouseWakeBank(past,side,age),b=warehouseWakeBank(copperfieldLaunchTrack(emitted-.20),side,age+.20);
+   const emitted=(latest-k)/rate,age=time-emitted,past=warehouseViewedTrack(emitted,lift);
+   const a=warehouseWakeBank(past,side,age),b=warehouseWakeBank(warehouseViewedTrack(emitted-.20,lift),side,age+.20);
    const strength=(1-Math.exp(-age*3))*Math.exp(-age*.36)*(.55+.45*Math.sin(emitted*18+side));
    g.strokeStyle='rgba(222,213,187,'+(.36*strength*warehouseShoulderStrength(past,side))+')';
    g.lineWidth=.46*130/past.stern[2];g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
@@ -180,7 +189,7 @@ function paintWarehouseBrokenWater(g,time){
 }
 function paintWarehouseWater(g,frame,w,time){
  const s=warehousePhotoScale,{sprite,left,top,width,height,depth}=frame;
- const hull=warehouseShadow(frame.points,w.survey.solarDisc);
+ const hull=warehouseShadow(frame.points,w.survey.solarDisc,frame.elevation);
  g.save();g.fillStyle='rgba(26,31,36,.14)';g.beginPath();
  hull.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();g.fill();
  // Each vertical reflection starts at its own wetted section. Small bands
@@ -200,21 +209,21 @@ function paintWarehouseWater(g,frame,w,time){
    g.drawImage(sprite,x,y-rows+1,cw,rows,0,-rows*.86/s,(cw+.2)/s,rows*.86/s);g.restore();
   }
  }
- g.restore();paintWarehouseBrokenWater(g,time);
+ g.restore();paintWarehouseBrokenWater(g,time,w.lift);
 }
 // Sweep short sections of the two shoulders through the shared optical/height
 // field. Each section stays on the water where the stern actually emitted it.
 function warehouseWakeBank(track,side,age){
  const r=track.right,o=track.stern,spread=side*(.92+.53*age);
  const x=o[0]+r[0]*spread,z=o[2]+r[2]*spread;
- return [520+515*x/z,148+4120/z];
+ return [520+515*x/Math.max(1,z),148+515*(8+(track.elevation||0))/Math.max(1,z)];
 }
 function addWarehouseWash(w,time){
  const wake=w.wake,left=w.x/w.sx,top=w.y/w.sy;
  const dx=w.width/(w.sx*wake.width),dy=w.height/(w.sy*wake.height);
- let previous=copperfieldLaunchTrack(time);
+ let previous=warehouseViewedTrack(time,w.lift);
  for(let age=.55;age<=12.2;age+=.55){
-  const track=copperfieldLaunchTrack(time-age),strength=.63*Math.exp(-age/4.8)*smoothStep(clamp((12.2-age)/2,0,1));
+  const track=warehouseViewedTrack(time-age,w.lift),strength=.63*Math.exp(-age/4.8)*smoothStep(clamp((12.2-age)/2,0,1));
   for(const side of [-1,0,1]){
    const A=side?warehouseWakeBank(previous,side,age-.55):warehousePropellerPoint(previous,age-.55);
    const B=side?warehouseWakeBank(track,side,age):warehousePropellerPoint(track,age);

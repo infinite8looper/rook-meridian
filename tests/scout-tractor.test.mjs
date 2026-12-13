@@ -41,3 +41,19 @@ test('the normal sensor console exposes the two tractor commands on the Loot fil
  assert.ok(run("closeWreck.dead=true;!areaTractorWreck(closeWreck)"));
  assert.ok(run("crate.dallasTow={slot:2};focusId=crate.id;collect(true);collect(false);!areaTractorCargo(crate)&&!crate.tractor"));
 });
+test('scout scan wheel keeps a separate seat from throttle and shares the contact scanner with O',()=>{
+ const {run}=game();
+ run(`p.ship=U.ships.findIndex(h=>h.name==='Waylark Surveyor');
+  const deck={stage:document.createElement('div')},fit=cockpitFit(ship());
+  const subject=world.find(e=>e.kind==='traffic'&&hasShipManifest(e)&&npcWeaponMounts(e).length>=2);
+  flight.pos=V.add(subject.pos,[0,0,-160]);focusId=subject.id;flight.throttle=.53;
+  const refresh=()=>updateScoutTractor(deck,fit,'portrait',1180,910);
+  const [sx,sy,sw,sh]=scoutScanBox('portrait',1180,910);
+  refresh();simTime=2;doAction(deck.scanKey.dataset.action);`);
+ assert.ok(run("subject.scanReport.weapons.length>=2&&flight.scanSwitchTime===2&&flight.throttle===.53"));
+ assert.ok(run("sx+sw<350&&scoutTractorBox('portrait',1180,910)[0]>350&&sw*1180/700>=44&&sh*910/394>=44"));
+ assert.ok(run("scoutScanPlate[0]+scoutScanPlate[2]<flightDecks.scout.lever[0]*700-12"));
+ assert.ok(run("simTime=3;keyFlight('KeyO',{});flight.scanSwitchTime===3"));
+ assert.ok(run("transit={};refresh();deck.scanKey.disabled"));
+ assert.ok(run("updateScoutTractor(deck,{frame:'fighter'},false,1440,900);deck.scanKey.hidden&&deck.tractorBank.hidden"));
+});

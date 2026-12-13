@@ -18,6 +18,21 @@ function prisonFlight(){
  return run;
 }
 
+test('Kade takes the inner marker while Go To finishes facing the visitors’ doors',()=>{
+ const run=prisonFlight();
+ run(`const station=port(),b=berthFrame(station),kade=expeditionShip('kade');
+ s.phase='arrival';r.reached=1;r.clock=15;
+ kade.pos=V.add(b.exit,[45,0,300]);
+ for(let i=0;i<80;i++)movePrisonEscort(kade,s,.1);
+ flight.pos=V.add(b.exit,[0,0,10]);flight.vel=[0,0,0];flight.throttle=flight.speed=0;
+ flight.yaw=Math.PI;flight.pitch=flight.roll=0;flight.direction=V.basis(Math.PI);
+ flight.auto=station.id;flight.autoMode='goto';
+ for(let i=0;i<80&&flight.auto;i++)updateFlight(.05);`);
+ assert.ok(run('dist(kade.pos,b.exit)>50&&dist(kade.pos,b.mouth)<55'));
+ assert.ok(run('V.dot(V.basis(kade.yaw,kade.pitch)[2],b.axis)<-.999'));
+ assert.ok(run('!flight.auto&&dist(flight.pos,b.exit)<24&&V.dot(V.unit(V.sub(b.mouth,flight.pos)),flight.direction[2])>.99'));
+});
+
 test('Kade’s course recall follows Strider’s completed call, checks both strict limits, and stops when Greyfin reaches the prison',()=>{
  const run=prisonFlight();
  run(`until(()=>radio?.flightOrder==='wardList');const waiting=!r.recall;

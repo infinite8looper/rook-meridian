@@ -104,16 +104,116 @@ test('guided warheads and mines each damage the city hull and nearby cases once 
  assert.ok(run('device.dead&&intact>0'));
 });
 
+test('the cockpit traces every fitting but names a slip only once and honours the selected service head',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=null;objectiveId=null;
+  world=[400,300,550,2000].map((z,i)=>({kind:'kesselFrame',mission:true,id:9000+i,pos:[0,0,z],r:15,scale:1,
+    name:i===1?'Travelling service head':'Slip service tower',forgeSocket:i===1?'prototype3':null,forgeSlip:i===1?null:i===3?5:4}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
+  const read=printed=>{const g=controller(),names=[];g.measureText=t=>({width:t.length*5});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:()=>[400,300]},g,printed);return {names,marks:g.rects.length}};
+  const initial=read()`);
+ assert.equal(run('initial.marks'),4);
+ assert.equal(run('initial.names.length'),1);
+ assert.match(run('initial.names[0]'),/Fitting slip 4.*300/);
+ run('focusId=9001');
+ assert.match(run('read().names.join()'),/^Travelling service head/);
+ assert.equal(run('read(new Set([9001])).names.length'),0);
+});
+
 test('the cockpit projector highlights a distant supply but respects its glass mask and planetary occlusion',()=>{
  const run=city();
  run(`updateSphereFlight(60);const testSupply=crystal(2),savedWorld=world;world=[testSupply];
   flight.pos=[0,0,0];testSupply.pos=[0,0,20000];testSupply.r=1;
   renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
-  const optics={contact:q=>[q.x*800,q.y*600]},read=allow=>{const g=controller(),names=[];
-   g.measureText=t=>({width:t.length*5});g.fillText=t=>names.push(t);
-   drawProjectorContacts(g,800,600,()=>allow,optics);return {names,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
+  const optics={contact:q=>[q.x*800,q.y*600]},read=(allow,printed)=>{const g=controller(),names=[],edges=[];
+   g.measureText=t=>({width:t.length*5});g.strokeText=t=>edges.push(t);g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,typeof allow==='function'?allow:()=>allow,optics,g,printed);return {names,edges,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
  assert.equal(run('read(1).marks'),1);assert.equal(run('read(1).names.length'),1);assert.equal(run('read(0).names.length'),0);
+ run('const acrossGlass=read(1,new Set([testSupply.id]))');
+ assert.equal(run('acrossGlass.marks'),1);
+ assert.equal(run('acrossGlass.names.length'),0);
+ run('const onInstrument=read((x,y,caption)=>!caption),onRim=read(1)');
+ assert.deepEqual(run('onRim.edges'),run('onRim.names'));
+ assert.equal(run('onInstrument.edges.length'),0);
+ assert.equal(run('onInstrument.marks'),1);assert.equal(run('onInstrument.names.length'),0);
+ assert.equal(run('read((x,y,caption)=>!caption||Math.abs(y-300)>40).names.length'),1);
  run("world.push({kind:'planet',id:700003,pos:[0,0,10000],r:50,name:'Intervening moon'})");
  assert.equal(run('read(1).marks'),0);
  run("world.pop();state().opened=0");assert.equal(run('read(1).marks'),0);
+});
+
+test('obscured rocks retain nearby ranges without covering the instruments or repeating a glass tag',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=[900,400,700,1700,200].map((z,i)=>({id:10001+i,pos:[0,0,z],r:40,kind:'rock',name:'Fragment'}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.lens=[1,1];
+  renderer.project=p=>({x:.5,y:(p[2]+200)/1400,z:p[2]});
+  const shape={mesh:{p:[0,0,0]},basis:V.basis(),radius:40,scale:[1,1,1]};
+  renderer.projectorContacts=new Map(world.slice(0,4).map(e=>[e,shape]));
+  const rockTags=(width=800,printed=new Set(),monitor=false)=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,width,600,(x,y,caption)=>!(monitor&&caption),{contact:q=>[q.x*width,q.y*600]},g,printed);
+   return names.join('|');
+  }`);
+ assert.match(run('rockTags()'),/^Rock +400 m\|Rock +700 m$/);
+ assert.match(run('rockTags(390)'),/^Rock +400 m$/);
+ assert.match(run('rockTags(800,new Set([10002]))'),/^Rock +700 m\|Rock +900 m$/);
+ assert.equal(run('rockTags(800,new Set(),true)'),'');
+});
+
+test('a tight patrol shares its nearest range while split and selected contacts keep their names',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=[1000,800,1200,900].map((z,i)=>({id:7000+i,kind:'enemy',r:15,mission:true,
+   pos:[i===3?-600:0,0,z],innerRaid:0,name:'Interceptor '+i,faction:'Nomads'}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5+p[0]/2400,y:.5,z:p[2]});
+  const patrolLabels=()=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]});
+   return [g.rects.length,names.join('|')];
+  }`);
+ assert.equal(run('patrolLabels()[0]'),4);
+ assert.match(run('patrolLabels()[1]'),/Choir patrol 1 ×3 +800 m.*Interceptor 3/);
+ run('focusId=world[1].id');
+ assert.match(run('patrolLabels()[1]'),/^Interceptor 1 +800 m.*Choir patrol 1 ×2 +1.0 km/);
+});
+
+test('crowded platforms keep all wire returns and reserve a separate caption for the selected one',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=Array.from({length:5},(_,i)=>Object.assign(expeditionShip('cityGun'+i),{pos:[0,0,900+100*i],r:35}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:(p[2]-800)/600,z:p[2]});
+  const readBattery=()=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:q=>[q.x*800,q.y*600]});
+   return [g.rects.length,names.join('|')];
+  }`);
+ assert.equal(run('readBattery()[0]'),5);
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ run('focusId=world[4].id');
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*\|Choir gun platform 1[^|]*\|Choir gun platform 2[^|]*$/);
+ run('for(const e of world){e.pos[2]+=9000;e.r=470}renderer.project=p=>({x:.5,y:.5,z:p[2]});');
+ assert.equal(run('readBattery()[0]'),5);
+ assert.match(run('readBattery()[1]'),/^Choir gun platform 5[^|]*$/);
+});
+
+test('light from the crystal well reaches both lobes and the seams stay inside the obstacle',()=>{
+ const run=city();
+ run(`const lights=Array.from({length:5},(_,i)=>{
+  const model=sphereGeometry(crystal(i)),count=model.e.length;
+  let bright=0,dim=0,extent=0;
+  for(let j=0;j<count;j++){
+   const [x,y,z]=model.p.slice(3*j,3*j+3);
+   extent=Math.max(extent,Math.hypot(x,y,z));
+   if(y<0&&model.e[j]>.12)bright++;
+   if(y>150&&model.e[j]>0&&model.e[j]<.12)dim++;
+  }
+  return {bright,dim,extent,solid:extent<crystal(i).r,valid:model.p.length===count*3&&model.e.every(Number.isFinite)};
+ });`);
+ assert.ok(run('lights.every(a=>a.solid&&a.valid&&a.bright>0&&a.dim>0)'),JSON.stringify(run('lights')));
+ assert.equal(run('new Set(lights.map(a=>a.extent)).size'),5);
 });

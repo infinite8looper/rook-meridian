@@ -19,8 +19,31 @@ const shellFeeds=[[-2192.955078,4.630565,-2871.300537],[-2213.182617,-4.630980,3
 const shellFeedTurns=[[-.190809,.981627],[.980785,-.195090],[.662620,.748956]];
 const shellFeedHull=50000*.15;
 const plasmaFeedFxSocket=[.263075,-.065369,-6.335485];
+// The shell sits in the clear pocket beyond the lit cloud. Pick up the
+// blue spill from the rim and reflected amber from the two channel lips.
+function plasmaFeedLighting(e,basis,powered,t){
+ const health=clamp(e.health/e.maxHealth,0,1);
+ const pulse=powered?(.35+.65*health)*(.91+.09*Math.cos(t*3+e.yaw)):0;
+ const warm=V.mul([1.35,.76,.24],pulse);
+ return {ambient:[.18+.12*pulse,.22+.07*pulse,.27],rays:[
+  {axis:V.unit([-.43,.78,.46]),rgb:[.72,1.22,1.83]},
+  {axis:V.unit([.66,-.52,-.54]),rgb:[.51,.68,.87]},
+  {axis:basis[2],rgb:warm},{axis:V.mul(basis[2],-1),rgb:warm}
+ ]};
+}
 function lairFeedMesh(e){
  return e.plasmaFeed?Landmarks.plasmaGenerator():Landmarks.lairEmitter();
+}
+// The arrival wave travels round the shell first. At the end of Ward's
+// call the illuminated arc follows the approach bearing. Its sweep is
+// measured on the saved flight clock, independent of the camera and frame rate.
+function choirShellSignal(s,offset){
+ const r=s?.plasmaWatch;
+ if(r?.contactAt==null||r.shieldsDown!=null)return [0,0,0,0];
+ const age=Math.max(0,r.clock-r.contactAt);
+ const bearing=Math.atan2(offset[2],offset[0])+Math.PI*(1-smoothStep(clamp(age/6,0,1)));
+ const count=3-s.lost.filter(key=>/^feed[0-2]$/.test(key)).length;
+ return [Math.cos(bearing),Math.sin(bearing),age,clamp(count/3,0,1)*smoothStep(clamp(age/1.2,0,1))];
 }
 function plasmaFeedMarked(e){
  return !!e?.lairFeed&&!e.dead&&!!p.mission?.expeditionState?.plasmaWatch&&p.mission.expeditionState.phase==='feeds';

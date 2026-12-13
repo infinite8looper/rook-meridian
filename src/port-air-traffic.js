@@ -92,7 +92,44 @@ function drawHarborAircraft(r,v,air){
  const basis=air.basis.map(axis=>mountToWorld(axis,[0,0,0],v.camera.basis,1));
  const clip=harborHotelDepth(r,v.camera,air.route,photo,z);
  drawShip(air.model,pos,air.scale*scale,basis,null,air.drive,r,false,false,v.elapsed);
+ // Capture this camera's projection before the cloud pass switches to
+ // orbital coordinates. The service craft is local civilian traffic.
+ if(flight.sequence?.surfaceAge!=null&&flight.sequence.kind==='launch'){
+  const project=p=>r.project(mountToWorld(p,pos,basis,air.scale*scale));
+  const mesh=shipMesh(air.model),rings=hullWireSections(mesh).map(row=>row.map(project));
+  // A narrow bow or tail can extend beyond the widest wire cross sections.
+  const outline=harborHullOutline(mesh).map(project);
+  air.returnSignal={rings,outline,range:air.range,name:DisplayNames.text(U.ships[air.model]?.name||Models.names[air.model]||'Shuttle')};
+ }
  return clip;
+}
+function harborSignalBounds(signal,w,h){
+ const points=signal.rings.flat().concat(signal.outline).filter(q=>q.z>0);
+ if(!points.length)return null;
+ const xs=points.map(p=>p.x*w),ys=points.map(p=>p.y*h);
+ const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+ const x=(l+r)/2,y=(t+b)/2;
+ if(x<0||x>w||y<0||y>h)return null;
+ return {x,y,rx:Math.max(13,(r-l)/2+5),ry:Math.max(10,(b-t)/2+5)};
+}
+function paintHarborSignal(ink,frame,signal,w,h){
+ const bounds=harborSignalBounds(signal,w,h);
+ if(!bounds)return;
+ const {x,y,rx,ry}=bounds;
+ ink.save();ink.translate(x,y);
+ ink.font='600 '+(w<720?11:13)+'px ui-monospace, monospace';ink.textAlign='center';
+ const text=signal.name+'  '+Math.round(signal.range)+' m',half=ink.measureText(text).width/2+5;
+ const dx=clamp(x,half,w-half)-x;
+ // Reserve the ascent cue and compass above the aircraft.
+ const dy=y+ry+20<h*.75?ry+17:-ry-8;
+ ink.fillStyle='#c0ffed';projectedText(ink,text,dx,dy,3.6);
+ ink.beginPath();
+ for(const i of [-1,1])for(const j of [-1,1]){
+  ink.moveTo(i*(rx-7),j*ry);ink.lineTo(i*rx,j*ry);ink.lineTo(i*rx,j*(ry-6));
+ }
+ ink.strokeStyle='#102022df';ink.lineWidth=3.3;ink.stroke();
+ ink.strokeStyle='#a6e6d3';ink.lineWidth=1.4;ink.stroke();ink.restore();
+ frame.sights=[[x,y,Math.max(rx,ry)+3],[x+dx,y+dy-5,half]];
 }
 // The reflected silhouette comes from the assigned hull, including an imported
 // model if fitted. The water pass clips these moving crests to the shoreline
@@ -115,9 +152,10 @@ function harborHullOutline(mesh){
 function paintHarborAircraftOnWater(scene,time,g){
  const air=scene.surfaceFlight;if(!air||!scene.water)return;
  const hull=harborHullOutline(shipMesh(air.model)).map(vertex=>mountToWorld(vertex,air.pos,air.basis,air.scale));
- const silhouette=hull.map(([x,y,z])=>[...harborAirPhoto(air.route,[x,y,z]),harborAirPhoto(air.route,[x,0,z])[1]]);
+ const sea=-(air.elevation||0);
+ const silhouette=hull.map(([x,y,z])=>[...harborAirPhoto(air.route,[x,y,z]),harborAirPhoto(air.route,[x,sea,z])[1]]);
  paintHarborCastShadow(g,scene.water,silhouette);
- const outline=hull.map(([x,y,z])=>harborAirPhoto(air.route,[x,-y,z]));
+ const outline=hull.map(([x,y,z])=>harborAirPhoto(air.route,[x,2*sea-y,z]));
  const bottom=Math.max(...outline.map(p=>p[1])),top=Math.min(...outline.map(p=>p[1]));
  const left=Math.min(...outline.map(p=>p[0]))-5,right=Math.max(...outline.map(p=>p[0]))+5;
  if(bottom<scene.band.top/scene.sy||top>(scene.band.top+scene.band.strip.height)/scene.sy)return;

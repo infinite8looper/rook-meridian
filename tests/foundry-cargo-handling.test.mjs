@@ -59,3 +59,121 @@ test('a lost trailer and a destroyed service lifter stay absent across the indep
  assert.ok(run("step().kind==='dock'&&actor(0)&&actor(1)&&!actor(2)&&!actor(3)"));
  assert.equal(run('p.mission.foundryMissing[0]'),'USV Larch');
 });
+
+test('the Larch rescue fixes survive Continue, the pad keeps its original orders and the next hull inherits the name',()=>{
+ const run=arriving();
+ run(`const trailer=lead().freighters[2];igniteFoundryTransport(trailer);advanceFoundryBreakup(trailer,2.5);
+  const relay=part=>{const wreck=world.find(e=>e.foundryPart===part);flight.pos=V.add(wreck.pos,[20,0,0]);interact(wreck)};
+  relay('stern');relay('stern');reload();`);
+ assert.ok(run("foundryLarchLoss().fixes.stern&&!foundryLarchLoss().fixes.bow"));
+ run(`leaveLane();flight.pos=lead().pos.slice();advanceFoundryConvoy(lead(),.05);advanceFoundryConvoy(lead(),21);
+  dockAt(obj());answerWard('iona');reload();`);
+ assert.match(run('wardLogEntry()'),/your stern fix/);
+ run("launch();finishApproach();relay('bow');reload()");
+ assert.ok(run('foundryLarchLoss().fixes.bow&&foundryLarchLoss().fixes.stern'));
+ assert.match(run('wardLogEntry()'),/your stern fix/);
+ run(`Object.assign(p,{system:'California',port:null,chapter:2,copperSurvey:1,borderSurvey:1});
+  p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+  spawnLocal();enterFlight();passageState().phase='meet';buildStage(false);reload()`);
+ assert.match(run('borderBriefingBody()'),/new Larch carries plate S42/);
+ assert.equal(run('passageShip("wing").name'),'USV Larch · Iona · S42');
+ run("p.passageArrival='leader';p.port='Willard Research Station'");
+ assert.match(run('passageDeskBody()'),/S42 · No arrival recorded/);
+ run(`Object.assign(p,{mission:null,orderContact:true,chapter:13,pardonGranted:true,system:'New York',port:'Manhattan'});
+  spawnLocal();stationPage('bar');secondCopyAction('call');secondCopyAction('permit');
+  p.system='California';p.port='Willard Research Station';spawnLocal();stationPage('bar');`);
+ assert.match(run('ui.innerHTML'),/Two receipts in my hand/);
+ run("secondCopyAction('crew');secondCopyAction('oldplate');reload();stationPage('bar')");
+ assert.match(run('ui.innerHTML'),/Struck from service/);
+ run("secondCopyAction('newplate');secondCopyAction('crew')");
+ assert.match(run('ui.innerHTML'),/receiving line is blank/);
+});
+
+test('a failed convoy attempt cannot transfer a lost ship or rescue fixes to the restored flight',()=>{
+ const run=arriving();
+ run(`const trailer=lead().freighters[2];igniteFoundryTransport(trailer);advanceFoundryBreakup(trailer,2.5);
+  for(const section of world.filter(e=>e.foundryWreck))searchWreck(section)`);
+ assert.match(run('foundryRescueNote()'),/both beacons/);
+ run("retryFoundryConvoy('USV Alder');reload()");
+ assert.equal(run('foundryLarchLoss()'),undefined);
+ assert.equal(run('foundryRescueNote()'),'');
+});
+
+test('the sensor control sends independent fixes, offers the other section and respects range',()=>{
+ const run=arriving();
+ run(`const shipLost=lead().freighters[1];igniteFoundryTransport(shipLost);advanceFoundryBreakup(shipLost,2.5);
+  const bow=world.find(e=>e.foundryPart==='bow'),stern=world.find(e=>e.foundryPart==='stern');
+  const action=()=>sensorAction(target(),dist(target().pos,flight.pos));
+  focusId=bow.id;flight.pos=V.add(bow.pos,[701+bow.r,0,0]);scanTarget()`);
+ assert.ok(run("action()[2]&&!p.foundryWrecks['USV Rowan'].fixes"));
+ run('flight.pos=V.add(bow.pos,[699+bow.r,0,0])');
+ assert.equal(run('action()[1]'),'Relay bow fix');
+ assert.ok(run('!action()[2]'));
+ run('scanTarget()');
+ assert.equal(run('action()[1]'),'Target stern');
+ run('scanTarget()');
+ assert.ok(run("target()===stern&&!p.foundryWrecks['USV Rowan'].fixes.stern"));
+ run('flight.pos=V.add(stern.pos,[200,0,0]);scanTarget()');
+ assert.ok(run("action()[1]==='Drift line sent'&&action()[2]"));
+});
+
+function dispatch(){
+ const run=arriving();
+ run(`const lose=i=>{
+   const trailer=lead().freighters.find(e=>e.freightSlot===i);
+   trailer.vel=[19,-3,24];igniteFoundryTransport(trailer);advanceFoundryBreakup(trailer,2.5);
+  };
+  lose(2);
+  const loss=()=>p.foundryWrecks['USV Larch'],watch=()=>loss().watch;
+  const boat=()=>world.find(e=>e.searchFor==='USV Larch'&&!e.dead);
+  const fix=part=>relayFoundryBeacon(world.find(e=>e.foundryWreck==='USV Larch'&&e.foundryPart===part));
+  function tick(n){
+   for(let i=0;i<n;i++){
+    loss().age+=.1;
+    for(const e of world)if(e.foundryWreck)positionFoundryWreck(e);
+    flyFoundryTender(boat(),.1);
+   }
+  }`);
+ return run;
+}
+
+test('the tender approaches continuously, honors the first beacon, resumes, and matches the other half after the survey',()=>{
+ const run=dispatch();
+ run(`const start=boat().pos.slice();tick(1);const initial=dist(start,boat().pos);
+  tick(20);fix('stern');fix('bow');tick(45);
+  const before=boat().pos.slice(),velocity=boat().vel.slice(),id=boat().hullBirth;reload();`);
+ assert.ok(run("initial>0&&initial<5&&watch().part==='stern'&&dist(start,before)>500"));
+ assert.ok(run("dist(before,boat().pos)<.01&&dist(velocity,boat().vel)<.01&&id===boat().hullBirth"));
+ run("tick(380);focusId=boat().id;hail()");
+ assert.equal(run("watch().checked.join()"),'stern,bow');
+ assert.ok(run("watch().alongside&&dist(boat().vel,foundryWreckPose(loss(),'bow',loss().age).vel)<1"));
+ assert.match(run('radio.line'),/Both sections marked/);
+ assert.equal(run('sensorAction(boat(),150)[0]'),'sensorcmd:KeyP');
+ assert.match(run('foundryRescueNote()'),/both beacons.*Both sections marked/);
+ run('reload();tick(50)');
+ assert.equal(run('watch().checked.length'),2);
+});
+
+test('the two crews keep independent watches and a lost tender stays lost across Continue',()=>{
+ const run=dispatch();
+ run(`lose(1);tick(160);
+  const blind=!watch().part&&watch().alongside;
+  fix('stern');tick(1);
+  const changed=watch().part==='stern';
+  const rowan=world.find(e=>e.searchFor==='USV Rowan');
+  hurt(rowan,1e6,1e6,'explosive',false);reload();`);
+ assert.ok(run("blind&&changed&&boat()&&!world.some(e=>e.searchFor==='USV Rowan')"));
+ assert.match(run('foundryRescueNote()'),/USV Rowan.*Tender lost/);
+ run("retryFoundryConvoy('USV Alder')");
+ assert.ok(run('!world.some(e=>e.searchFor)'));
+});
+
+test('a blind crew resolves the drift later and cannot rewrite the original landing desk report',()=>{
+ const run=dispatch();
+ run("tick(240);p.foundrySearch=foundrySearchOrders();tick(180)");
+ assert.ok(run('watch().checked.length<2'));
+ run("tick(380)");
+ assert.equal(run("watch().checked.join()"),'bow,stern');
+ assert.match(run('foundryRescueNote()'),/last position only. A boat answers/);
+ assert.ok(run("foundrySearchOrders()['USV Larch'].marked"));
+});

@@ -11,9 +11,8 @@ const portReports=[
     body:['Two lamps hang over the freight entrance. The second one used to come on only when the night foreman remembered. Now a jumper runs between the switches.',
       'Iona, who rode with the last convoy, fitted it herself. Asked what the lamp was for, she pointed down the apron. From the deck of a ship waiting in the dark, one light could be anywhere. Two meant you were home.']},
   {id:'fenn',chapter:2,desk:'Red Mesa Commercial',place:'Outer lane customs',title:'Survey pilot files a claim for a drive',
-    body:['Merrit Fenn has submitted a repair bill for the drive of his gray survey fighter. The customs docket confirms that he carried twenty licensed excavation pieces. It gives the time his ship stopped and the time he was released. There is no space on the form for the hours between.',
-      'Fenn wants the docket amended before his insurer sees it. His daughter handles the invoices. He says she should be able to read the official account and recognize what happened to her father.'],
-    note:'Rook’s custody log pairs Fenn’s repair claim with the beacon number of the pilot actually brought aboard.'},
+    body:['Merrit Fenn has submitted a repair bill for the drive of his gray survey fighter. The customs docket confirms that he carried twenty licensed excavation pieces. It gives the time his ship stopped and the time he was released. The carbon copy says he left under his own power.',
+      'Fenn wants the docket amended before his insurer sees it. His daughter handles the invoices. He says she should be able to read the official account and recognize what happened to her father.']},
   {id:'slate',chapter:2,desk:'Meridian Wire',place:'Slate Reach Command',title:'Navy acknowledges receiving a live prisoner',
     body:['The medical watch at Slate Reach Command has confirmed that a prisoner arrived in a sealed rescue pod. The duty officer released the receiving time and withheld the name of the hospital compartment. The seal was intact.',
       'Four ships intercepted the transport near Juniper Reach. Port control records two patrol sections leaving their pads during the engagement. The Navy referred questions about the prisoner’s next hearing to the office that ordered the transfer.']},
@@ -29,21 +28,59 @@ const portReports=[
 ];
 let currentReport=null;
 function availablePortReports(){
-  const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports;
+  const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(p.slot==='classic'&&p.chapter>=10&&(p.amberKey==='delivered'||p.amberKey==='mail'))reports.push({
+    id:'amber-shift',desk:'Amber Rest · Late edition',place:'Press hall, Forge Vale',title:'Thursday at last',
+    body:[p.amberKey==='delivered'?
+      'The pilot who took Otto through the survey lights brought back the morning key. Anja’s sister got the door open with a hand from him and an old trick of Niko’s. Lift as you turn.':
+      'It took a pair of thread snips and most of the tea break to get the morning key out of the mailbag. Anja’s sister recognised the stitching. Otto still doubles back every fourth stitch.',
+      'Jens left Wednesday in the type. We ran six copies for his mother before we changed the date. The lift boy took them up in his new gloves.',
+      'If you have heard from Riveter or any of the five on the yard flight, the night desk is taking calls. Ring twice. The first ring wakes the man who answers.']
+  });
+  if(p.lanternInquiry?.route==='wire'){
+    const {crews,ledger}=p.lanternInquiry;
+    const sought=crews?'A pilot delivered '+(crews===1?'one crew':crews+' crews')+' from the Resolute to the infirmary. Did anyone take patients off the station?':'Did anyone see a boat leave the laboratory pressure lock?';
+    reports.push({id:'beckford-enquiry',desk:'Harbour wire',place:'Missing traffic',title:'Who called at Beckford after the last noon report?',
+      body:[sought+' Please send the watch time and the berth you used. Leave the passenger list out of your reply.',
+        ledger?'The station log is safe. We still need the departures.':'Even an empty boat helps us account for a berth.']});
+  }
+  if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
+    id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',
+    body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
+      'Bookkeeper Nell Fenn and independent pilot Elias Rook supplied the totals. The yard is inviting other pilots to bring their carbon copies to the tug office.']
+  });
+  const finding=p.fennClaim?.inquiry;
+  if(finding&&p.fennClaim.decision==='print'&&fennClaimAvailable())reports.push({
+    id:'berth-six',desk:'Red Mesa Commercial · Tide tables',place:'Verdant Reach',title:'Correction · Berth six',
+    body:['Our shipping column reported that '+finding.tug+' landed without waiting for the berth to clear. We relied on a time supplied by the '+finding.recorder+' approach repeater.',
+      'The recorder shows that the tug held outside until 14:08:48. We withdraw the report and apologise to the captain and crew.',
+      'Pilots should use the clamp time on the lower half of the new slip. The tug office will exchange old pads at no charge.']
+  });
+  if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
+    id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
+    body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
+      'Six more crews have brought their duplicate receipts to the counter. The yard will accept a copy with names covered if both totals and the permit number are legible.']
+  });
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
   if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
+  if(report.id==='beckford-enquiry')return lanternInquiryNote()+(p.beckfordLedger&&!p.lanternInquiry.ledger?' I found the log after we sent this.':'');
   if(report.id==='beckford'&&p.tobinGift){
-    if(p.beckfordLedger)return 'The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
-    return p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
+    let note;
+    if(p.lanternInquiry?.delivered)note='Tobin took my slip to Els Venn. Her answer came folded in a weather sheet. “I kept every one. If you want his handwriting, take this one.” '+(p.beckfordLedger?'Same hand as the station log.':'Van Esch signed just below the pressure reading.');
+    else if(p.beckfordLedger)note='The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
+    else note=p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
+    if(p.noonCopy)note+=' I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
+    if(p.noonCopy?.mail)note+=' '+p.noonCopy.mail.line;
+    return note;
   }
   if(report.id==='hearth-warrant'&&p.havenStone)return 'His name was Kez Marr. You have the delivery he brought off the station.';
   if(report.id==='lonner'){
     const lead=ashbyQuestions[p.ashbyQuestion];
     if(lead)return 'On the Hearth service stairs, you asked Lonner, “'+lead.ask+'” His answer was “'+lead.reply+'”';
   }
-  if(report.id==='fenn'&&!p.fennTestimony&&!p.log.some(line=>line.includes('Detention record · Merrit Fenn')))return '';
+  if(report.id==='fenn')return fennClaimAvailable()&&(!p.fennClaim||p.fennClaim.sent)?fennRecord():'';
   return report.note||'';
 }
 function portNewsBody(){
@@ -55,7 +92,7 @@ function portNewsBody(){
   return '<section class="port-news"><nav aria-label="News headlines">'+headlines+'</nav><article><header><div class="eyebrow">'+esc(selected.desk)+
     '</div><h2>'+esc(selected.title)+'</h2><div class="news-dateline">'+esc(selected.place)+'</div></header>'+
     selected.body.map(paragraph=>'<p>'+esc(paragraph)+'</p>').join('')+(note?'<aside><b>Your flight record</b><p>'+esc(note)+'</p></aside>':'')+
-    button(clipped?'Filed in pilot log':'File clipping in pilot log','clipnews:'+selected.id,'smallBtn','',clipped)+'</article></section>';
+    (selected.id==='fenn'?fennClaimBody():'')+button(clipped?'Filed in pilot log':'File clipping in pilot log','clipnews:'+selected.id,'smallBtn','',clipped)+'</article></section>';
 }
 function portNewsAction(action,id){
   if(mode!=='station'||lastPortTab!=='news')return;

@@ -102,3 +102,112 @@ test('a clearance from behind the station rounds the rock before passing the two
   for(const [hit,exit,entry] of rows){assert.equal(hit,false);assert.ok(exit<1e-6&&entry<1e-6)}
  }
 });
+
+test('the Sable Anchor apron looks out past the rock and launch stays in the pilot seat from ignition through release',()=>{
+ const run=enter();
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');p.cobaltBay=2;
+ const base=port('Padua Base'),plan=portVistaPlan(sys(),base),berth=berthFrame(base);
+ const apron=dockVista={plan,port:base,camera:portApronCamera(base,plan)};
+ let camera,cinematic,drawn;renderWorld=(cam,shot)=>{camera=cam;cinematic=shot};
+ drawHangarInterior=v=>drawn=v;renderPortVista();`);
+ assert.ok(run('ship().mooring==="medium"&&camera.interiorPort===base&&V.dot(camera.basis[2],berth.axis)>.90&&drawn===apron'));
+ run(`p.port=base.name;mode='station';flight.view='turret';flight.rearLook=true;flight.consoleLean=1;
+ overlay.style.opacity='0';ui.style.opacity='0';overlayFlight=()=>{};updateHUD=()=>{};
+ launch();const power=simTime;`);
+ assert.ok(run('flight.sequence.mooring&&flight.projectorLaunchAt===power&&flight.view==="cockpit"&&!lookingBack()&&!flight.consoleLean'));
+ assert.equal(run('berthLatchReading(base)'),null);
+ for(const t of [.05,.75,1.84,3,4.3,5.3,7.65]){
+  run('approachFrame('+t+'-flight.sequence.t)');
+  assert.ok(run(`!cinematic&&!overlay.style.opacity&&!ui.style.opacity&&
+   V.dot(camera.basis[2],berth.axis)>.9999&&V.dot(flight.vel,berth.axis)>=0&&flight.projectorLaunchAt===power`),'heading and HUD at '+t);
+ }
+ assert.ok(run('flight.miningCells?.size>0&&projectorIgnition()===null'));
+});
+
+test('a returning pilot sees the freight latch from the seat and the radiation warning clears inside the shelter',()=>{
+ const run=enter();
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');
+ const base=port('Padua Base');flight.view='cockpit';place(base,2);flight.throttle=.41;
+ const end=flight.sequence.berthRoute.duration;
+ function indicator(){
+  let light;
+  visitCobaltDocks(base,{mesh:(name,make)=>{if(name.startsWith('Cobalt indicator '))light=make()}});
+  return light;
+ }
+ let camera,cinematic;renderWorld=(cam,shot)=>{camera=cam;cinematic=shot};
+ overlayFlight=()=>{};updateHUD=()=>{};environment.radiation=.6;`);
+ for(const offset of [-1.4,-.4,.2,.85]){
+  run('approachFrame(end+('+offset+')-flight.sequence.t)');
+  assert.ok(run(`!cinematic&&Number(ui.style.opacity||1)===1&&Number(overlay.style.opacity||1)===1&&
+   V.dot(camera.basis[2],flight.direction[2])>.999&&dist(camera.eye,flight.pos)<12`),'latch offset '+offset);
+  assert.ok(run('indicator()===Landmarks.freightFace('+(offset>.8)+')'));
+  if(offset>0){
+   assert.ok(run('flight.speed<1e-6&&flight.throttle<1e-6'));
+   assert.ok(run('Math.abs(berthLatchReading(base).closure-cobaltJawClosure(base,2))<1e-6'));
+   assert.equal(run('berthLatchReading(base).caption'),offset>.8?'BERTH SECURE':'LATCHING');
+  }
+ }
+ assert.ok(run('environment.radiation<.01'));
+});
+
+test('each fighter liner follows the excavation with a clear 40 by 26 metre passage',()=>{
+ const run=enter();
+ for(const type of ['A','B'])for(const i of [0,1]){
+  const fits=run(`(()=>{
+   const seat=lensDockSeat(${i}),m=Landmarks.lensQuarter('${type}');
+   const at=(x,y,z)=>mountToWorld([x,y,z],seat.local,seat.basis,1);
+   for(let x=-20;x<=20;x+=2)for(let y=-13;y<=13;y+=2)
+    if(meshContact(m,at(x,y,0),seat.basis[2],170))return false;
+   for(const d of [-1,1])for(const z of [31,47,55]){
+    const hit=i=>meshContact(m,at(0,0,z),V.mul(seat.basis[i],d),24)?.distance;
+    if(!(hit(0)>20&&hit(0)<23&&hit(1)>13&&hit(1)<15))return false;
+   }
+   return true;
+  })()`);
+  assert.ok(fits,type+' bay '+i);
+ }
+});
+
+test('the two inhabited faces follow their own stone and keep independent room lights off the approach axis',()=>{
+ const run=enter();
+ for(const type of ['A','B']){
+  const rows=JSON.parse(run(`JSON.stringify((()=>{
+   const type='${type}',stone=Landmarks.lensFragment(type),quarter=Landmarks.lensQuarter(type);
+   const seat=lensDockSeat(2),patterns=new Set();
+   for(let t=0;t<180;t++)patterns.add(quarter.rooms.map(r=>Number(lensRoomLit(r,t))).join(''));
+   const ok=quarter.rooms.every(({light},i)=>{
+    const d=stone.decks[i],v=V.sub(light.p.slice(0,3),seat.local);
+    // A sightline through either lit pane must first touch the glazing.
+    // Catch pipes and walkways crossing windows on a steep setback.
+    for(const u of [-3.8,3.8]){
+     const from=mountToWorld([d.x+u,d.y-d.height/2+1.9,d.z+16],seat.local,seat.basis,1);
+     const hit=meshContact(quarter,from,V.mul(seat.basis[2],-1),17);
+     if(!hit||Math.abs(hit.distance-14.57)>1e-5)return false;
+    }
+    return light.p.length===36&&Math.abs(V.dot(v,seat.basis[0]))>32&&
+     Math.abs(V.dot(v,seat.basis[2])-d.z-1.46)<1e-6&&d.z>=d.base+9-.001;
+   });
+   return [ok,quarter.rooms.length,patterns.size,stone.c.every(n=>n>=0&&Number.isFinite(n))];
+  })())`));
+  assert.ok(rows[0]&&rows[3]);
+  assert.equal(rows[1],type==='A'?11:6);
+  assert.ok(rows[2]>10);
+ }
+});
+
+test('both inhabited collars share their physical surfaces with the notebook and keep the freight channel clear',()=>{
+ const run=enter();
+ for(const name of ['Padua Base','Leiden Base']){
+  const result=JSON.parse(run(`JSON.stringify((()=>{
+   const base=port('${name}'),quarter=Landmarks.lensQuarter(base.lensDocks),socket=lensDockSeat(2);
+   const pos=(x,y,z)=>mountToWorld([x,y,z],socket.local,socket.basis,1);
+   const ray=V.mul(socket.basis[2],-1);
+   const rayHit=(x,y)=>meshContact(quarter,pos(x,y,110),ray,125);
+   const blocked=[0,5,10,14].some(r=>Array.from({length:24},(_,i)=>i*Math.PI/12).some(a=>rayHit(r*Math.cos(a),r*Math.sin(a))));
+   const pieces=[];berthBodyContact(base,m=>{pieces.push(m)});
+   const model=[];notebookModel({name:base.name,kind:'station',system:p.system,lensDocks:base.lensDocks,model:base.model},{mesh:(key,build)=>model.push(build())})?.extra?.();
+   return [blocked,pieces.includes(quarter),model.includes(quarter),!!rayHit(26,0),quarter.p.every(Number.isFinite),quarter.n.every(Number.isFinite)];
+  })())`));
+  assert.deepEqual(result,[false,true,true,true,true,true],name);
+ }
+});

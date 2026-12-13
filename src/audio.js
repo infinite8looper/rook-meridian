@@ -4,6 +4,7 @@
   const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
   const hz = note => 440 * Math.pow(2, (note - 69) / 12);
   const cueTimes = Object.create(null);
+  let recorderOutput;
   let ctx, mix, music, synth, effects, engine, engineTone, engineFilter, engineRush, noise, echoSend, engineOvertone;
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
@@ -132,9 +133,15 @@
   }
   function playConversation(speaker,lines) {
     stopConversation();
-    const takes=lines.filter(line=>line&&VoiceBank.clips[VoiceBank.key(line,speaker)]);
+    // Someone else at the table can answer without borrowing the current
+    // speaker's voice. Preserve the same stop token across the exchange.
+    const takes=lines.filter(Boolean).map(take=>typeof take==='string'?{speaker,line:take}:take)
+      .filter(take=>take.line&&VoiceBank.clips[VoiceBank.key(take.line,take.speaker)]);
     let index=0;
-    function advance(){if(index<takes.length)speak(takes[index++],speaker,0,advance)}
+    function advance(){
+      if(index>=takes.length)return;
+      const take=takes[index++];speak(take.line,take.speaker,0,advance);
+    }
     advance();
   }
   function speak(line,speaker='',offset=0,afterRecording) {
@@ -721,6 +728,12 @@
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
+  function prepareFolio(){
+    if(samples)samples.ready.then(()=>{
+      for(const voice of ['marimba','glass','glock'])
+        for(const row of samples.instruments.get(voice)||[])samples.load(row.file);
+    });
+  }
   function cue(name,position,detail={}) {
     if(!unlocked || !ctx || ctx.state!=='running' || document.hidden) return;
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
@@ -736,6 +749,76 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'folio-reader': {
+        // Two short mechanical strikes. The cell sustains the second pitch
+        // unaided, with a much higher, slightly inharmonic glass attack.
+        const beat=detail.interval??.85;
+        const strike=(offset,voice,key,pan,duration,level,attack)=>{
+          offset+=detail.delay||0;
+          if(samples?.note(voice,effects,at+offset,key,duration,volume*level,pan,attack))return;
+          const f=hz(key),ratio=voice==='marimba'?4.01:2.73;
+          t(offset,'sine',f*1.005,f,duration,level*.64,attack,pan);
+          t(offset,'sine',f*ratio,f*ratio*.999,duration*.36,level*.18,.004,pan);
+        };
+        strike(0,'marimba',62,-.31,.66,.24,.004);
+        strike(beat,'marimba',69,.32,.7,.23,.004);
+        if(!detail.pairOnly){
+          strike(beat*2,'glass',69,-.03,1.95,.19,.095);
+          strike(beat*2,'glock',81,-.03,1.38,.088,.009);
+        }
+        break;
+      }
+      case 'folio-hull': {
+        // The same pair, conducted through the copper mount. Keep the
+        // short attack near the hatch and let the lower octave spread.
+        const key=detail.answer?69:62,f=hz(key);
+        if(!samples?.note('marimba',effects,at,key,.58,.106*volume,p,.008))
+          t(0,'sine',f*1.01,f,.55,.073);
+        t(.018,'sine',f*.5,f*.498,.73,.097,.043,p*.45);
+        t(.013,'sine',f*1.51,f*1.503,.38,.032,.024,p*.7);
+        break;
+      }
+      case 'folio-latch': {
+        const {travel,lock}=detail;
+        samples?.play('chain',effects,at,.65,.17*volume,travel,p,.018,1800);
+        n(0,'bandpass',390,770,travel,.13,1.6,.06);
+        for(const [offset,rate] of [[travel,1.34],[lock,.79]]){
+          samples?.play('rack',effects,at+offset,rate,.19*volume,.17,p,.003,2450);
+          t(offset,'sine',175*rate,61*rate,.22,.19,.003);
+          n(offset,'highpass',1900*rate,850,.076,.09);
+        }
+        break;
+      }
+      case 'ward-shutter':
+        n(0,'highpass',2500,1200,.09,.11);
+        n(.04,'bandpass',780,250,.77,.12,1.5);
+        for(let i=1;i<=13;i++)n(.08+.055*i,'bandpass',850+i*36,380,.045,.055,1.2);
+        n(.79,'lowpass',1500,140,.21,.27);
+        t(.79,'sine',149,55,.23,.16,.003,.33,600);
+        n(.87,'highpass',3200,1900,.06,.12);
+        break;
+      case 'pump-crank':
+        for(const beat of [0,.86,1.58]){
+          n(beat,'bandpass',1700,350,.17,.33,1.2);
+          t(beat,'triangle',beat<1?184:470,beat<1?104:395,.35,.12,.004,-.2,1200);
+        }
+        break;
+      case 'pump-shaft':
+        n(0,'highpass',2300,950,.15,.23);
+        for(const ratio of [1,2,3])t(.08,'triangle',31*ratio,92*ratio,3.2,.12/ratio,1.8,-.12,710);
+        break;
+      case 'pump-bleed':
+        for(const [i,offset] of [0,.25,.69,1.17].entries())n(offset,'bandpass',3350,800,.34+i*.17,.24,1.4,.04);
+        break;
+      case 'pump-water':
+        for(let i=0;i<10;i++){
+          air(at+i*.29,'bandpass',860+i%3*160,310,1.35,.31,.68,.36,i%2?.22:-.22);
+          n(i*.29,'lowpass',3100,1450,1.1,.075,.65,.33);
+        }
+        t(.05,'sine',91,92,3.7,.06,.75);
+        n(2.56,'bandpass',2900,740,.19,.23);
+        t(2.57,'triangle',680,630,.36,.055,.003,.22);
+        break;
       case 'carrier-cloak': n(0,'bandpass',430,110,4.6,.29,.75,.7);t(.2,'sine',96,46,4.75,.22,.65);break;
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;
@@ -768,9 +851,58 @@
           t(i*.14,'sine',pitch*.51,pitch,4.7-i*.45,.14,.96,[-.3,.15,.42][i]);
         break;
       case 'jump': n(0,'bandpass',140,4200,1.05,.50,1.2,.78);t(0,'sawtooth',34,245,.97,.17,.62,p,1400);n(.81,'lowpass',6000,170,.78,.56);t(.86,'sine',177,29,.71,.34);break;
+      case 'float-reel':{
+        const wind=detail.kind==='wind',free=detail.kind==='free',brake=detail.kind==='brake';
+        // A wet rope runs over the guide as the drum pays out. The
+        // return stroke engages a slower clutch. Hold drops a single pawl.
+        if(free||wind){
+          const length=free?.49:.36;
+          n(0,'bandpass',free?620:1650,free?1800:720,length,.055,.78,.07);
+          for(let i=0;i<(free?6:3);i++){
+            const offset=free?.04+i*(.084-i*.004):.012+i*.124;
+            const rate=free?1.1+.13*i:1.22-.10*i;
+            if(!samples?.play('chain',effects,at+offset,rate,.079*volume,.052,p,.003,4100))
+              n(offset,'bandpass',1900,940,.04,.065,1.4,.002);
+            t(offset,'sine',324*rate,267*rate,.066,.035,.002);
+          }
+        }else{
+          if(!samples?.play('rack',effects,at,brake?.69:.84,.13*volume,.13,p,.002,2600))
+            n(0,'bandpass',1950,410,.08,.093,1.3,.001);
+          t(0,'sine',174,88,.16,.085,.002);
+          if(brake)n(.04,'bandpass',330,1080,.24,.067,1.2,.021);
+        }
+        break;
+      }
       case 'ratchet':
         if(!samples?.play('chain',effects,at,1.78,.12*volume,.056,p,.002,5700))n(0,'highpass',2100,3800,.025,.063,1,.002);
         t(0,'triangle',1180,520,.019,.041,.001);break;
+      case 'tow-horn':
+        t(0,'triangle',154,147,.42,.10,.033,p,870);
+        t(.014,'sine',225,220,.48,.053,.038,p);
+        n(0,'bandpass',370,190,.38,.044,1.6,.025);
+        break;
+      case 'key-check':
+        // A single tape head. Moving to another strip cuts the previous
+        // strip, including key releases already scheduled on the audio clock.
+        recorderOutput?.disconnect();
+        recorderOutput=gain(1,effects);
+        for(const [start,length] of detail.beats){
+          const offset=at+.1+start*.1,hold=length*.1;
+          air(offset,'bandpass',3100,1650,.042,.12*volume,1.8,.002,p,recorderOutput);
+          air(offset,'bandpass',1650,1580,hold,.06*volume,2,.006,p,recorderOutput);
+          tone(recorderOutput,offset,'sine',815,784,hold,.093*volume,.005,p);
+          air(offset+hold,'bandpass',2050,980,.037,.087*volume,1.4,.002,p,recorderOutput);
+        }
+        break;
+      case 'pipe-knock':{
+        // One spoon on steel. The short stroke damps the pipe with a thumb.
+        const ring=detail.kind==='long'?.49:.105;
+        n(0,'bandpass',4800,1460,.024,.12,1.5,.001);
+        t(0,'sine',486,482,ring,.098,.001);
+        t(0,'sine',1312,1310,ring*.68,.042,.002);
+        t(0,'sine',2530,2526,ring*.26,.021,.001);
+        break;
+      }
       case 'lamp-switch':
         if(!samples?.play('rack',effects,at,1.65,.10*volume,.075,p,.002,3700))n(0,'bandpass',2200,930,.040,.061,1.4,.002);
         t(0,'triangle',620,340,.031,.033,.002);break;
@@ -788,5 +920,5 @@
     if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

@@ -23,6 +23,7 @@
      loadSave(objOrPath)       store a pilot record ({format,pilot} or bare pilot),
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
+     insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
      mouseMove(x,y,{steps})    mouseDown(button) mouseUp(button)
@@ -32,6 +33,8 @@
      waitFor(expr,timeoutMs)   poll a page expression until truthy
      shot(name)                PNG of the viewport
      sequence(name,count,intervalMs)   frames while the game runs
+     screencast(listener)       pass JPEG bytes and compositor seconds to a
+                                synchronous listener. Pass null to finish.
      sheet(name,frames,{cols,width})   one labelled contact sheet (<= 2400 px wide)
      sample(label)             telemetry row (see pageHelpers below)
      startSampling(hz) stopSampling()
@@ -164,7 +167,7 @@ export async function runPlay(scenario,options={}){
   return {socket,send,id:target.id};
  }
 
- let send,sheetPage=null,endpoint;
+ let send,sheetPage=null,endpoint,castListener,castError;
  const evaluate=async expression=>{
   const r=await send('Runtime.evaluate',{expression:String(expression),returnByValue:true,awaitPromise:true,userGesture:true});
   if(r.exceptionDetails)throw Error('Page evaluation failed: '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text)+'\n  in: '+String(expression).slice(0,300));
@@ -176,6 +179,17 @@ export async function runPlay(scenario,options={}){
 
  const play={
   log,output,width,height,canvas,evaluate,
+  async screencast(listener){
+   if(listener){
+    if(castListener)throw Error('Already capturing a review flight');
+    castError=null;castListener=listener;
+    await send('Page.startScreencast',{format:'jpeg',quality:92,everyNthFrame:1});
+   }else if(castListener){
+    await send('Page.stopScreencast');
+    castListener=null;
+    if(castError)throw castError;
+   }
+  },
   wall,
   stage:(fn,...args)=>evaluate(typeof fn==='function'?'('+fn+')('+args.map(a=>JSON.stringify(a)).join(',')+')':fn),
   note(text){log.notes.push({t:wall(),text});say(text)},
@@ -183,6 +197,10 @@ export async function runPlay(scenario,options={}){
   async waitFor(expression,timeoutMs=10000,stepMs=100){
    const until=Date.now()+timeoutMs;
    for(;;){const value=await evaluate(expression);if(value)return value;if(Date.now()>until)throw Error('Timed out waiting for '+expression);await delay(stepMs)}
+  },
+  async insertText(text){
+   await send('Input.insertText',{text});
+   record('insertText',{text});
   },
   async keyDown(code){
    const row=keyTable[code];if(!row)throw Error('Unknown key code '+code);
@@ -324,6 +342,12 @@ export async function runPlay(scenario,options={}){
    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
    const url='http://127.0.0.1:'+server.address().port+'/';
    const onEvent=msg=>{
+    if(msg.method==='Page.screencastFrame'){
+     const {sessionId,metadata,data}=msg.params;
+     send('Page.screencastFrameAck',{sessionId}).catch(e=>{castError=e});
+     if(!castError&&castListener)try{castListener(Buffer.from(data,'base64'),metadata.timestamp)}catch(e){castError=e}
+     return;
+    }
     if(msg.method==='Runtime.exceptionThrown'){const d=msg.params.exceptionDetails;log.errors.push({t:wall(),kind:'exception',text:d.exception?.description||d.text,url:d.url,line:d.lineNumber})}
     else if(msg.method==='Runtime.consoleAPICalled'&&['error','assert'].includes(msg.params.type))log.errors.push({t:wall(),kind:'console.'+msg.params.type,text:msg.params.args.map(a=>a.description??String(a.value)).join(' ')});
     else if(msg.method==='Log.entryAdded'&&msg.params.entry.level==='error')log.errors.push({t:wall(),kind:'log',text:msg.params.entry.text,url:msg.params.entry.url});

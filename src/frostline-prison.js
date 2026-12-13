@@ -139,7 +139,7 @@ function buildPrisonEscort(s){
  }
  for(const [i,fix] of [[64470,50,34350],[64900,0,31690],[63925,0,35705]].entries()){
   rescueActor('prisonBattery'+i,'Frostline interior platform '+(i+1),0,fix.slice(),i===1?270:470,out,
-   {structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,blockadeFoe:out,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
+   {vesselClass:'Prison platform',structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,blockadeFoe:out,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
  }
 }
 
@@ -204,8 +204,17 @@ function movePrisonEscort(e,s,dt){
  if(e.prisonWatch)return true;
  if(role==='kade'&&['landing','berth'].includes(s.phase))return null;
  if(role==='kade'&&r.reached!=null&&r.clock-r.reached>=9){
-  const exit=berthFrame(prison).exit;
-  steerPatrol(e,exit,Math.min(510,Math.sqrt(dist(e.pos,exit)*200)+10),dt);return true;
+  // Rook stops at the outer marker. Kade already flies on the lock side
+  // of the formation, so bring her directly to the inner marker.
+  const {mouth,axis}=berthFrame(prison),inner=V.add(mouth,V.mul(axis,51));
+  const range=dist(e.pos,inner),yaw=e.yaw,pitch=e.pitch;
+  steerPatrol(e,inner,Math.min(510,Math.sqrt(range*200)+10),dt);
+  // Settle nose first during the braking leg, even if the radio exchange
+  // keeps her on the inner mark for several seconds before the doors open.
+  const turn=smoothStep(clamp(1-range/110,0,1)),rate=1-Math.exp(-2.8*dt);
+  e.yaw+=normAngle(yaw+normAngle(Math.atan2(-axis[0],-axis[2])-yaw)*rate-e.yaw)*turn;
+  e.pitch+=(pitch+(Math.asin(-axis[1])-pitch)*rate-e.pitch)*turn;
+  return true;
  }
  if(role==='kade'||role==='ward'){
   if(s.phase==='landing'||s.phase==='berth'){steerPatrol(e,V.add(prison.pos,[300,120,420]),310,dt);return true}

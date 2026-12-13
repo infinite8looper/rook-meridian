@@ -25,8 +25,20 @@ test('Hollis gives Rook a chart of the physical ore lane that survives reload an
  p.mission.wagerRevision=3;`);
  assert.ok(run("opening&&waiting&&match&&restored&&catalog&&pinned&&wagerLines('winner').length===5"));
 });
+test('the Wager gallery keeps Rook visible at launch and both racers in frame at the grid',()=>{
+ const run=loadWagerHeat();
+ run(`function inShot(pos){
+  const cam=wagerDepartureCamera(),d=V.sub(pos,cam.eye);
+  return V.dot(d,cam.basis[2])>8&&Math.acos(V.dot(V.unit(d),cam.basis[2]))<cam.fov*.47
+ }
+ const launched=inShot(flight.pos);
+ flight.pos=wagerGrid();wagerRival().pos=hollisGrid();`);
+ assert.ok(run('launched&&inShot(flight.pos)&&inShot(wagerRival().pos)'));
+});
 test('Wager formation can be flown manually, recalled and disqualified across a save',()=>{
  const run=loadWagerHeat();
+ assert.ok(run("!wagerDepartureCameraActive()&&departureRelay()==='Wager'"));
+ run("consoleCommand('launchFeed')");
  assert.ok(run("dist(flight.pos,wagerGrid())>5000&&dist(flight.pos,wagerRival().pos)<400&&getE(flight.auto)?.wagerGrid&&wagerDepartureCameraActive()"));
  run("leaveFlightBroadcast();save();startPilot('classic');s=wagerState()");
  assert.ok(run("!flight.auto&&!wagerDepartureCameraActive()&&!checkDocking(laneRoutePort('Battleship Wager'))"));
@@ -34,6 +46,40 @@ test('Wager formation can be flown manually, recalled and disqualified across a 
  assert.ok(run("s.falseStarts===1&&s.phase==='countdown'&&s.passed===0"));
  run("save();startPilot('classic');s=wagerState();cross(wagerGate(0),.1)");
  assert.ok(run("s.phase==='retry'&&s.attempt===3&&s.failure==='recalled'&&wagerObjective().wagerShip&&checkDocking(wagerObjective())"));
+});
+test('a reload keeps the gallery angle and the most recent missed crossing',()=>{
+ const run=loadWagerHeat();
+ run(`flight.pos=wagerGrid();wagerRival().pos=hollisGrid();stageWagerGrid();
+ const shot=()=>JSON.stringify(wagerGridCamera(chaseCam(0))),opening=shot();
+ startPilot('classic');s=wagerState();`);
+ assert.ok(run("s.phase==='countdown'&&opening===shot()"));
+ run(`startWagerLap(s);
+ const hoop=wagerGate(0),outside=V.add(hoop.pos,[0,300,0]);
+ s.previous=V.sub(outside,hoop.gateAxis);flight.pos=V.add(outside,hoop.gateAxis);flight.thruster=17;
+ updateWagerRace(.2);startPilot('classic');s=wagerState();`);
+ assert.ok(run("s.missed===0&&s.passed===0&&s.time===.2&&dist(flight.pos,outside)<2&&flight.thruster===17"));
+ run('stageWagerGrid()');
+ assert.ok(run('s.missed==null'));
+});
+test('the blue turn lights advance into the shared finish, never past it, and the flag frames Rook',()=>{
+ const run=loadWagerHeat();
+ run(`prefs.difficulty='Ace';startWagerLap(s);s.passed=20;selectWager();
+ const lights=()=>world.filter(e=>wagerFrameSignal(e)==='next');
+ const approach=lights().length===1&&lights()[0]===wagerGate(0)&&wagerFrameSignal(wagerGate(20))==='active';
+ prefs.difficulty='Pilot';save();startPilot('classic');s=wagerState();
+ cross(wagerGate(20),.1);const last=lights().length===0&&wagerFrameSignal(wagerGate(0))==='active';
+ cross(wagerGate(21),.1);const cam=wagerFinishCamera(chaseCam(0)),delta=V.sub(flight.pos,cam.eye);`);
+ assert.ok(run("s.difficulty==='Ace'&&approach&&last&&s.phase==='won'&&V.len(delta)>8&&V.dot(cam.basis[2],V.unit(delta))>.99"));
+});
+test('the cockpit wire follows the timing frame and carries the dashed turn cue through the pillar',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);const next=wagerGate(1),paths=[],points=[];
+ const ctx={beginPath(){},moveTo(){},lineTo(){},stroke(){paths.push(this.strokeStyle)}};
+ world=[next];bolts=[];
+ renderer.project=q=>{points.push(dist(next.pos,q)/next.scale);return {x:.5,y:.5,z:500}};
+ drawProjectorContacts(ctx,800,600,()=>0,{contact:()=>[400,300]});`);
+ assert.ok(run("paths.length===17&&paths.every(color=>color==='#76dfff')"));
+ assert.ok(run('Math.max(...points)<1.131&&Math.max(...points)>1.129&&points.slice(1).every(d=>d>=1.005)'));
 });
 test('Wager no-show and gate clocks use flight time and survive reload',()=>{
  const run=loadWagerHeat();
@@ -170,6 +216,16 @@ test('the Bellwether meeting opens on landing, waits for evidence and resumes th
  run("bellRoomAction('receipt');for(let i=0;i<6;i++)updateBellMeeting(15)");
  assert.ok(run("p.quillProof==='receipt'&&p.quillAgreed&&lastPortTab==='concourse'&&bellLeg()==='convoy'"));
 });
+test('Rook remembers the route and the proof independently after Quill agrees to leave',()=>{
+ const run=loadWagerHeat();
+ run(`const paper={bellStation:true,oreChart:[1],oreApproach:'outer'};
+ const note=()=>notebookNote(paper);p.quillProof='print';`);
+ assert.ok(run("note().includes('Five cold rings')&&!note().includes('third line')"));
+ run("p.quillAgreed=true;save();startPilot('classic')");
+ assert.ok(run("note().includes('third line')&&!note().includes('lift receipt')"));
+ run("p.quillProof='receipt';paper.oreApproach='survey'");
+ assert.ok(run("note().includes('lift receipt')&&note().includes('Three broken coils')&&!note().includes('third line')"));
+});
 test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, then reveals the gunboat at the ambush fix',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -278,6 +334,24 @@ test('Greyhaven keeps the escort’s lane exit independent of the pilot, pays on
  assert.ok(run("delivered===7000&&p.credits===credits+7000&&home&&p.quillReturned&&p.mineWatchLost.join()==='1'"));
 });
 
+test('the Long Measure landing card keeps escort names and losses separate from the shift roll',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();`);
+ assert.ok(run("bellShip('pike1').name==='Ned Carrow · Two'&&bellShip('pike2').name==='Dinah Holt · Three'"));
+ assert.match(run('bellLandingCard()'),/Escort roll · 3\/3/);
+ run("p.mission.lostWatch=[2]");
+ assert.match(run("bellLossCaption('lostWing')"),/Dinah Holt/);
+ run("p.mission.lostWatch.push(0)");
+ assert.doesNotMatch(run("bellLossCaption('lostPike')"),/Dinah Holt/);
+ assert.match(run("bellLossCaption('losses')"),/Orla Pike · Dinah Holt/);
+ run("p.mineWatchLost=[2,0];p.quillReturned=true;p.mission=null");
+ assert.match(run('bellLandingCard()'),/Landing card · 1\/3.*Orla Pike · Lost on escort.*Ned Carrow · Reached Greyhaven.*Dinah Holt · Lost on escort/);
+ assert.doesNotMatch(run('bellLandingCard()'),/Bea North/);
+ run("p.mineWatchLost=[]");
+ assert.doesNotMatch(run('bellLandingCard()'),/Lost on escort/);
+});
+
 test('losing Quill after lane release restores the Greyhaven entry roster and loadout on retry',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,credits:3250,mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[2]}});
  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -329,6 +403,46 @@ test('the three hole interceptors arrive three seconds apart, including after a 
  assert.ok(run("bellShip('pike1').health===96&&bellShip('pike1').shield===12&&bellShip('quill').health===770"));
 });
 
+test('Pike checks the flight before giving orders and Quill reports a clear course after a fast rescue',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
+  const s=bellState(),call=(...lines)=>{radio=null;delete s.onAir;p.mission.bellCalls=lines;speakBell();return s.onAir};
+  for(const e of bellFoes())moveBell(e,.01);
+  hurt(bellShip('pike2'),1e6);`);
+ assert.equal(run("call('splitGuard','lostThree')"),'lostThree');
+ assert.match(run('reliefTelemetry()'),/Drive offline/);
+ run("hurt(bellShip('ambush-gun'),1e6);updateBell(.1)");
+ assert.equal(run("call('siege','screen','restart')"),'restart');
+ assert.match(run('reliefTelemetry()'),/2\/3 escorts/);
+ run("for(const e of bellFoes())hurt(e,1e6)");
+ assert.equal(run("call('screen','restart','fightersLeft')"),'pumpClear');
+});
+
+test('an early Dock waits through Quill’s reply, survives reload and starts the crossing once',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();setBellPhase('hole');const s=bellState();
+  s.windowEntry=JSON.parse(JSON.stringify(p));bellCall('window','clear');
+  flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
+  transitStart(bellHole());`);
+ assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
+ run("startPilot('classic')");
+ assert.ok(run('flight.gateQueued&&!transit'));
+ assert.equal(run("currentManeuver()"),'dock');
+ run("focusId=bellHole().id;keyFlight('F3',{});startPilot('classic')");
+ assert.ok(run("!flight.gateQueued&&currentManeuver()!=='dock'"));
+ run("transitStart(bellHole());maneuver('goto',bellShip('quill'));startPilot('classic')");
+ assert.ok(run("!flight.gateQueued&&currentManeuver()!=='dock'"));
+ run("transitStart(bellHole());manualFlight();startPilot('classic')");
+ assert.ok(run('!flight.gateQueued&&!transit'));
+ run("transitStart(bellHole());startPilot('classic')");
+ assert.ok(run('flight.gateQueued&&!transit'));
+ run(`for(let i=0;i<600&&!transit;i++){updateRadio(.1);updateBell(.1)}`);
+ assert.ok(run("transit?.e===bellHole()&&!flight.gateQueued&&bellState().completedCall==='joined'"));
+});
+
 test('Quill’s passage warnings follow the hole radii, survive reload and offer the cleared-screen retry',()=>{
  const run=game(true);
  run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
@@ -372,6 +486,16 @@ test('Quill needs the gunboat cleared and his transport at the hole, and lost pi
  assert.ok(run('holdBell(bellHole())'));
  run("bellShip('quill').pos=V.add(bellHole().pos,[250,70,60]);");
  assert.equal(run('holdBell(bellHole())'),false);assert.ok(run("bellLines('home').includes('lostPike')"));
+});
+
+test('the outer chart brings the surviving escort home and lets Quill tell the story of the letters',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',port:null,bellSurvey:true,greyhavenSurvey:1,oreApproach:'outer',
+  mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,system:'Leeds',lostWatch:[2,0]}});
+  spawnLocal();enterFlight();const s=bellState();
+  for(let i=0;i<650;i++){updateRadio(.1);updateBell(.1)}`);
+ assert.ok(run('s.surveyInbound&&s.laneOrdered&&s.returnEntry&&bellShip("pike1")&&!bellShip("pike0")&&!bellShip("pike2")'));
+ assert.equal(run("s.heard.join()"),'home,firstLetter,lastLetter');
 });
 
 test('Greyhaven convoy recovery uses the active lane and restores the surviving escort',()=>{
@@ -510,6 +634,8 @@ test('Hollis plots both approaches to the same mine and a pilot can skip the bro
    return !!ray(Math.PI)&&!ray(7*Math.PI/16);
   })`));
   assert.ok(run('dist(loggedFixes[3],mine.pos)<.001&&dist(loggedFixes[0],goal.pos)<.001&&bellFoes().every(e=>!sensorVisible(e)&&!isHostile(e))'));
+  assert.ok(run(`dist(loggedFixes[1],world.find(e=>innerOreCourse()?e.sparIndex===1:e.oreTip).pos)<.001&&
+   dist(loggedFixes[2],world.find(e=>e.channelLamp&&!!e.inshore===innerOreCourse()).pos)<.001`));
   run("updateBell(2.1);for(const e of bellFoes())moveBell(e,0)");
   assert.ok(run("bellFoes().length===5&&bellFoes().every(e=>sensorVisible(e)&&!isHostile(e))"));
   if(route==='survey'){
@@ -536,7 +662,8 @@ test('the ore survey fix hands Go To to the mine and combat waits for the record
   const waiting=bellState().phase==='challenge'&&bellState().onAir==='refuseBoarding';save();radio=null;startPilot('classic');tick();
   const resumed=radio.line===bellTalk.refuseBoarding[1];talking=false;
   for(let i=0;i<30&&bellState().phase!=='battle';i++)tick();
-  hurt(bellShip('battle-gun'),1e5);const guard=bellShip('battle-gun'),guarded=guard.health===guard.maxHealth*.9;
+  const choice=bellState().standoff&&bellFoes().every(e=>!isHostile(e))&&reliefTelemetry().includes('Hold or engage');
+  hurt(bellShip('battle-gun'),1e5);const guard=bellShip('battle-gun'),guarded=guard.health===guard.maxHealth*.9&&isHostile(guard);
   for(let i=0;i<100&&!bellState().weaponsFree;i++)tick();
   hurt(bellShip('battle-gun'),1e5);const released=bellShip('battle-gun')===undefined;
   const recorder=bellState().recorder;p.bots=0;p.mounts=[null];hurt(bellPort(),1e5);const lost=mode==='dead'&&page==='loss';
@@ -544,7 +671,33 @@ test('the ore survey fix hands Go To to the mine and combat waits for the record
   const retry=mode==='flight'&&bellState().phase==='challenge'&&dist(flight.pos,recorder.pos)<.01&&p.bots===recorder.stores.bots&&bellFoes().length===5&&p.kills===recorder.gear.kills;
 
  `);
- assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&guarded&&released&&lost&&persisted&&retry"));
+ assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&choice&&guarded&&released&&lost&&persisted&&retry"));
+});
+
+test('a passive Bellwether pilot can hear the order through a reload before the fighting starts',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,bellSurvey:true,mission:{source:'story',index:5,step:3,wagerRevision:4,n:0,system:'Dublin'}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();enterFlight();flight.pos=V.add(bellPosition,[0,0,5900]);updateBell(.1);
+ let talking=false;AudioDeck.isSpeaking=()=>talking;
+ const tick=()=>{updateRadio(1);updateBell(1)};
+ for(let i=0;i<100&&bellState().onAir!=='openFire';i++)tick();
+ talking=true;const oldPilot=JSON.parse(JSON.stringify(p));
+ maneuver('goto',bellPressureMark());flight.throttle=0;selectBell();save();radio=null;startPilot('classic');tick();
+ const helm=getE(flight.auto)?.bellMark==='Bellwether pressure doors'&&target()?.gunboat&&flight.throttle===0;
+ manualFlight();flight.throttle=.29;save();startPilot('classic');tick();
+ const manual=flight.auto==null&&flight.throttle===.29;
+ const gunboat=bellShip('battle-gun'),pos=gunboat.pos.slice();
+ for(let i=0;i<30;i++){tick();moveBell(gunboat,1)}
+ const held=bellState().standoff&&bellState().onAir==='openFire'&&dist(pos,gunboat.pos)===0&&
+   !bellFoes().some(isHostile)&&reliefTelemetry()==='Bellwether 100% · Hold or engage first';
+ talking=false;for(let i=0;i<30&&!bellState().weaponsFree;i++)tick();
+ const released=!bellState().standoff&&bellState().weaponsFree&&bellFoes().every(e=>isHostile(e));
+ save();startPilot('classic');`);
+ assert.ok(run("held&&released&&reliefTelemetry()==='Bellwether 100% · 5 hostiles'&&isHostile(bellShip('battle-gun'))"));
+ assert.ok(run('helm&&manual'));
+ run("delete oldPilot.loc.chartHelm;delete oldPilot.loc.manualDrive;localStorage.setItem(slotKey('classic'),JSON.stringify(oldPilot));startPilot('classic')");
+ assert.ok(run('bellState().standoff&&flight.throttle===0'));
 });
 
 test('the surviving mine watch regroups, holds for twenty seconds and takes separate berths across reloads',()=>{
@@ -669,4 +822,27 @@ test('shipyard retries retain rescued workers and lost wingmates and blend the r
  run(`yardCheckpoint('release');const originCamera=chaseCam(0);let initialShot=heronCamera(originCamera);expeditionState().age=4;let fullShot=heronCamera(originCamera);renderer.cam=fullShot;leaveFlightBroadcast();`);
  assert.equal(run('dist(originCamera.eye,initialShot.eye)'),0);assert.ok(run('dist(fullShot.eye,originCamera.eye)')>50);
  assert.equal(run('heronCameraActive()'),false);assert.ok(run('!!flight.broadcastReturn'));
+});
+
+test('Pike resumes the saved syllable after a higher-priority call, with a silent caption tail',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,
+ mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[]}});
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();let s=bellState();radio=null;
+ const offsets=[],[actor,line]=bellTalk.takeWing,voice=VoiceBank.key(line,actor);
+ let speaking=true;
+ AudioDeck.speak=(text,speaker,offset)=>{if(text===line)offsets.push(offset)};
+ AudioDeck.isSpeaking=()=>speaking;AudioDeck.recordedTime=k=>k===voice?1.75:null;
+ s.onAir='takeWing';bellSay('takeWing');updateRadio(1.75);save();startPilot('classic');s=bellState();
+ radio={line:'Stand by',speaker:'Traffic',priority:2,time:1};speakBell();
+ const held=radio.line==='Stand by'&&offsets.length===1;
+ radio=null;speakBell();
+ const resumed=radio.line===line&&Math.abs(radio.time-(4.56-1.75))<.001&&offsets.join() === '0,1.75';
+ openPage('log');const paused=!radio&&mode==='menu';back();speakBell();
+ const returned=mode==='flight'&&offsets.join()==='0,1.75,1.75';
+ speaking=false;updateRadio(2.5);save();startPilot('classic');s=bellState();speakBell();
+ const silent=offsets.length===3&&Math.abs(radio.time-.31)<.001;
+ updateRadio(.32);speakBell();const completed=s.completedCall==='takeWing'&&!s.recording&&!s.onAir;`);
+ for(const key of ['held','resumed','paused','returned','silent','completed'])assert.ok(run(key),key);
 });

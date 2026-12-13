@@ -25,11 +25,15 @@ const plasmaRockBounds={
  chip:[[-1.193,-.434,-1.390],[1.280,.361,1.480]]
 };
 const plasmaRockMeshes=new Map();
+// Slate, iron oxide, serpentine, weathered chalk and violet schist. Pigment
+// follows the strata in object space, so turning a stone turns its seams too.
+const plasmaMinerals=[[.55,.62,.69],[.77,.51,.34],[.38,.66,.56],[.76,.73,.59],[.58,.46,.63]];
 function plasmaRockSurface(size,variant,coarse=false){
  const key=size+'/'+variant+'/'+Number(coarse);
  if(plasmaRockMeshes.has(key))return plasmaRockMeshes.get(key);
  const [lo,hi]=plasmaRockBounds[size],limit=Math.hypot(...lo.map((n,i)=>Math.max(Math.abs(n),hi[i]))),
-  seed=hash('plasma fossil/'+size+'/'+variant),phase=(seed%6283)*.001,columns=coarse?16:48,bands=coarse?8:24;
+  seed=hash('plasma fossil/'+size+'/'+variant),phase=(seed%6283)*.001,columns=coarse?24:48,bands=coarse?12:24;
+ const stone=plasmaMinerals[(seed>>>8)%plasmaMinerals.length],grain=3+(seed>>>12)%7;
  // A split rim and uneven upper and lower strata give the slabs a direction.
  // Radial pleats run out from displaced nodules, with olive mineral films in the folds.
  function sample(a,b){
@@ -39,8 +43,10 @@ function plasmaRockSurface(size,variant,coarse=false){
   const ribs=(.5+.5*Math.cos(16*Math.atan2(v,u)+6*ring+phase))**3;
   const crease=Math.exp(-9*(ring-.48)**2)*ribs;
   const shift=.12*Math.sin(3*x+phase)*Math.cos(z*2-.3)+.09*z;
+  const layer=(x*Math.cos(phase)+z*Math.sin(phase)+.57*sb)*grain+.72*Math.sin(z*6+phase);
+  const band=Math.pow(.5+.5*Math.cos(layer*2),5);
   return {point:[x*edge+.10*z*z,sb*(.80+.23*crease+.12*Math.sin(2.7*x+phase))+shift,z*edge],
-   shade:.58+.27*crease+.09*Math.sin(9*x+4*z+phase)*Math.cos(6*z-2*x)};
+   shade:.65+.18*crease+.08*Math.sin(9*x+4*z+phase)*Math.cos(6*z-2*x)+.12*Math.cos(layer),band};
  }
  const rows=Array.from({length:bands+1},(_,j)=>Array.from({length:columns},(_,i)=>sample(2*Math.PI*i/columns,Math.PI*(j/bands-.5))));
  const mins=[Infinity,Infinity,Infinity],maxs=mins.map(()=>-Infinity);
@@ -55,7 +61,7 @@ function plasmaRockSurface(size,variant,coarse=false){
   v.point=v.point.map((n,k)=>lo[k]/limit+(n-mins[k])*stretch[k]);
  }
  const vertex=v=>{mesh.p.push(...v.point);mesh.n.push(...v.normal);
-  mesh.c.push(.53*v.shade,.65*v.shade,.37*v.shade);mesh.e.push(0)};
+  mesh.c.push(stone[0]*v.shade+.14*v.band,stone[1]*v.shade+.15*v.band,stone[2]*v.shade+.14*v.band);mesh.e.push(0)};
  for(let j=0;j<bands;j++)for(let i=0;i<columns;i++){
   const next=(i+1)%columns,a=rows[j][i],b=rows[j+1][i],c=rows[j+1][next],d=rows[j][next];
   if(j<bands-1){vertex(a);vertex(b);vertex(c)}
@@ -69,7 +75,11 @@ function addPlasmaRock(pos,size,model,axes,extra){
   model,r:form.r,scale:form.r,riftAxes:axes,ore:0,hp:size==='chip'?0:Infinity,...extra});
 }
 function setupPlasmaRocks(){
- const m=p.mission;m.plasmaRocks??=(!p.loc||p.port)&&!lairState().plasmaWatch.clock?1:0;
+ const m=p.mission;
+ // Only vary the attitude before launch. A pilot already in the field can
+ // be skimming a very thin face, or continuing from inside an older rock.
+ if(p.port&&!lairState().plasmaWatch.clock&&m.plasmaRocks===1)m.plasmaRocks=2;
+ m.plasmaRocks??=(!p.loc||p.port)&&!lairState().plasmaWatch.clock?2:0;
  if(!m.plasmaRocks)return false;
  flight.plasmaCells=new Map();flight.plasmaDrift=[];delete flight.plasmaCellKey;
  const run=lairState().plasmaWatch;
@@ -103,8 +113,17 @@ function updatePlasmaCells(eye,near=eye){
    const rocks=[];cells.set(key,rocks);if(!cube)continue;
    for(const [slot,stone] of plasmaStencil.entries()){
     const pos=mountToWorld(stone.offset,worldCenter,cube.basis,200);
-    const axes=stone.basis.map(axis=>worldWeaponAxis(axis,cube.basis));
-    rocks.push(addPlasmaRock(pos,stone.size,(cube.id+slot)%3,axes,{plasmaCube:worldCenter}));
+    if(p.mission.plasmaRocks===1){
+     const axes=stone.basis.map(axis=>worldWeaponAxis(axis,cube.basis));
+     rocks.push(addPlasmaRock(pos,stone.size,(cube.id+slot)%3,axes,{plasmaCube:worldCenter}));
+     continue;
+    }
+    // The cell fixes the centres, not the bedding planes of every rock.
+    // Both contact tests and rendering use this same repeatable orientation.
+    const roll=seeded('plasma tilt/'+key+'/'+slot);
+    const tilt=V.basis(roll()*Math.PI,(roll()-.5)*1.8,(roll()-.5)*1.6);
+    const axes=tilt.map(axis=>worldWeaponAxis(worldWeaponAxis(axis,stone.basis),cube.basis));
+    rocks.push(addPlasmaRock(pos,stone.size,Math.floor(roll()*9),axes,{plasmaCube:worldCenter}));
    }
   }
  }

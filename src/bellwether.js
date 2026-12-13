@@ -92,6 +92,23 @@ const bellClipSeconds={rendezvous:9.36,firstInterceptor:4.8,driveReport:6.56,cou
 function bellSay(key){const [speaker,line]=bellTalk[key];say(line,speaker,1);
  if(bellClipSeconds[key]&&radio?.line===line)radio.time=bellClipSeconds[key];
 }
+function rememberBellRecording(){
+ const s=p?.mission?.bellFlight,key=s?.onAir;
+ if(!key||!radio||radio.line!==bellTalk[key]?.[1])return;
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ s.recording={key,remaining:Math.max(0,radio.time)};
+ if(AudioDeck.isSpeaking()&&Number.isFinite(time))Object.assign(s.recording,{voice,time});
+}
+function resumeBellRecording(s){
+ const rec=s.recording,key=s.onAir;
+ if(rec?.key!==key||!Number.isFinite(rec.remaining)){bellSay(key);return}
+ const [speaker,line]=bellTalk[key];
+ // A finished recording may still have a short caption tail. Restore
+ // that time silently without issuing another order or delaying the lane.
+ if(rec.voice===VoiceBank.key(line,speaker)&&Number.isFinite(rec.time))say(line,speaker,1,rec);
+ else radio={speaker,line,priority:1,time:0};
+ radio.time=Math.max(0,rec.remaining);
+}
 function bellRoom(){const st=step();return st?.bellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.bellRoom:null}
 function bellLines(room){
  return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
@@ -101,7 +118,7 @@ const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight 
 function showBellWindow(view){
  const port=bellPort();if(!port||p.port!==port.name||!Object.hasOwn(bellWindowViews,view))return;
  delete flight.weighhouseCamera;
- showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse');
+ showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse',bellVisitPanel('window',view));
  renderBellWindow();
 }
 function renderBellWindow(){
@@ -159,7 +176,7 @@ function showBellRoom(){
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
  if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function bellRoomAction(action){
  const room=bellRoom();if(!room||lastPortTab!=='bell')return;
@@ -173,7 +190,9 @@ function bellRoomAction(action){
 }
 function addBellMine(){
  const axis=V.unit(V.sub((world.find(e=>e.inshore)?.pos||bellLamp),bellPosition));
- return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
+ const concourseNotice=p.quillReturned?'The skips are running again. Follow the yellow rail up to the weighhouse for the hoist, the channel light and the freight berth.':
+  'The weighhouse overlooks the ore hoist. From the far window you can see the channel light that guides ships through the spoil heaps.';
+ return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,concourseNotice,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
 }
 function bellHoistPose(port,rot,side,time=worldClock){
  const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
@@ -267,14 +286,14 @@ function bellSector(){
    const pos=V.add(along,V.add(V.mul(bearing[0],(i%2?1:-1)*(380+rand()*1080)),V.mul(bearing[1],(rand()-.5)*880)));
    add('rock','Bellwether copper spoil',pos,{fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:2,good:'Copper'});
   }
-  // The ore lane and its minefield remain after the miners move the station.
+  // The old line stays hazardous even when the crew reopens the weighhouse.
   for(let j=0;j<10;j++)for(const side of [-1,1]){
    const chargeId=j*2+(side>0?1:0);if(p.clearedBellCharges?.includes(chargeId))continue;
    const along=V.mix(fieldLamp,bellPosition,j/10),axis=bearing;
    add('rangeMine','Unclaimed mining charge',V.add(along,V.add(V.mul(axis[0],side*(180+47*(j%4))),V.mul(axis[1],(j%3-1)*67))),{r:9,scale:6,bellCharge:true,chargeId});
   }
-  if(p.chapter===5&&p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3)
-   addBellMine();
+  const defense=p.chapter===5&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3;
+  if(p.slot==='classic'&&(defense||p.quillReturned))addBellMine();
  }
 }
 function detonateBellCharge(e){
@@ -301,7 +320,10 @@ function bellState(){
  if(bellLandingFlight())return m.bellFlight;
  if(m.bellFlight?.leg!==leg){
   m.bellFlight={leg,phase:'start',time:0,ships:{},lost:[],heard:[],section:0};
-  if(leg==='inbound'&&m.bellTether&&p.greyhavenSurvey){
+  // The mine route determines the outbound geometry. Both charts bring
+  // the same crew home. Leave already active lane saves on their own relay.
+  if(leg==='inbound'&&p.greyhavenSurvey&&(m.bellTether||p.bellSurvey&&p.oreApproach==='outer')){
+   m.bellTether=true;
    m.bellFlight.surveyInbound=true;
    m.bellFlight.returnEntry=JSON.parse(JSON.stringify(p));
   }
@@ -366,6 +388,16 @@ function snapshotBell(){
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
+ if(p.mission?.bellFlight?.windowEntry&&bellLeg()==='convoy'){
+  // Earlier pilots kept this flag on the mission instead of the dock order.
+  if(p.mission.bellFlight.jumpQueued){
+   delete p.mission.bellFlight.jumpQueued;flight.gateQueued=true;
+  }
+  if(flight.gateQueued||p.loc?.queuedDock?.key==='gateQueued')flight.throttle=0;
+ }
+ // Early standoff saves omitted the held Go To order. Avoid spawning
+ // those pilots at the ship's default half throttle during the call.
+ if(p.mission?.bellFlight?.standoff&&!p.loc?.manualDrive&&!p.loc?.chartHelm)flight.throttle=0;
  const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
  if(bellLeg()==='station'){
   const s=bellState(),frames=world.filter(e=>e.oreFrame!==undefined),axis=V.unit(V.sub(bellTip,frames[0].pos));
@@ -384,12 +416,17 @@ function oreApproachPoint(frame){
  if(along>=0||along>-180&&side>frame.scale*1.5)return V.sub(frame.pos,V.mul(axis,240));
  return V.add(frame.pos,V.mul(axis,140));
 }
+function bellPressureMark(){return bellMark('Bellwether pressure doors',navigationPoint(bellPort()))}
+function bellApproachFix(e){
+ return e?.kind==='waypoint'&&bellLeg()==='station'&&
+  (e.oreEntry||e.oreFrame!=null||e.channelLamp||e.bellMark==='Bellwether pressure doors');
+}
 function bellObjective(){
  const s=bellState();
  if(s.leg==='station'){
   if(s.phase==='start')return innerOreCourse()?world.find(e=>e.oreEntry):bellLane();
   if(s.phase==='lamp')return world.find(e=>e.channelLamp&&!e.inshore);
-  return s.phase==='battle'?bellFoes()[0]||bellPort():bellMark('Bellwether pressure doors',navigationPoint(bellPort()));
+  return s.phase==='battle'?bellFoes()[0]||bellPort():bellPressureMark();
  }
  if(s.leg==='inbound'){
   if(s.surveyInbound&&!s.laneOrdered&&!s.section)return bellShip('quill')||bellLane();
@@ -437,7 +474,7 @@ function buildBell(){
  }else{
   const rally=s.surveyConvoy?bellRallyPoint():null;
   bellActor('quill','Quill · Long Measure',41,rally||V.add(base,[180,60,-200]),950,{hullIndex:U.ships.findIndex(ship=>ship.model===41),health:m.quillHull??950,r:16,scale:4.5,...(s.leg==='inbound'?m.convoyStores?.quill:null)});
-  for(const [i,name] of ['Orla Pike','Pike’s second escort','Bellwether tail guard'].entries())if(!m.lostWatch?.includes(i))
+  for(const [i,name] of bellEscortRoster.map(({name,call},i)=>i?name+' · '+call:name).entries())if(!m.lostWatch?.includes(i))
    bellActor('pike'+i,name,27,V.add(rally||base,[[-130,80,-60],[120,80,-60],[20,-40,-200]][i]),200,{gunSlots:2,turretSlots:0,fitClass:2,...(s.leg==='inbound'?m.convoyStores?.['pike'+i]:null)});
   if(s.surveyConvoy&&['start','run','ambush'].includes(s.phase)){
    const picket=V.add(bellConvoyFix(s),[0,125,0]);
@@ -469,9 +506,12 @@ function speakBell(dt=0){
  }
  if(tracked&&s?.onAir){
   const key=s.onAir;
-  if(!radio||radio.line!==bellTalk[key][1]){bellSay(key);return}
+  if(!radio||radio.line!==bellTalk[key][1]){
+   if(!(radio?.priority>=1&&radio.time>0))resumeBellRecording(s);
+   return;
+  }
   if(radio.time>0||AudioDeck.isSpeaking())return;
-  s.completedCall=key;if(key==='rendezvous')s.rendezvousAnswered=true;delete s.onAir;
+  s.completedCall=key;if(key==='rendezvous')s.rendezvousAnswered=true;delete s.onAir;delete s.recording;
   if(s.surveyInbound&&key==='home'){
    s.laneOrdered=true;s.reflection={key:'firstLetter',wait:12};
    if(bellLeg()==='inbound'&&!s.section)selectBell();
@@ -479,12 +519,16 @@ function speakBell(dt=0){
   else if(s.surveyInbound&&key==='pad')s.homeOrders=true;
  }
  if(!q?.length||radio?.priority>=1&&radio.time>0)return;
- while(q.length){const key=q.shift();if(key==='returnToWing'&&!s?.separated)continue;
-  if((key==='splitGuard'||key==='gunLeft')&&!bellShip('ambush-gun'))continue;
+ while(q.length){let key=q.shift();if(key==='returnToWing'&&!s?.separated)continue;
+  // A quick pilot can change the fight while another voice has the channel.
+  // Finish that voice, then check who can still obey the next instruction.
+  if(['siege','screen','splitGuard','gunLeft'].includes(key)&&!bellShip('ambush-gun'))continue;
+  if(key==='splitGuard'&&(!bellShip('pike1')||!bellShip('pike2')))continue;
+  if(key==='restart'&&!bellFoes().length)key='pumpClear';
   if(key==='fightersLeft'&&(s.phase!=='ambush'||!bellFoes().length))continue;
   if(key==='firstInterceptor'&&!bellFoes().some(e=>!e.gunboat))continue;
   if(bellTalk[key][0]==='Orla Pike'&&m.lostWatch?.includes(0))continue;
-  bellSay(key);if(tracked)s.onAir=key;break}
+  bellSay(key);if(tracked){s.onAir=key;delete s.recording}break}
 }
 function setBellPhase(phase){snapshotBell();const s=bellState();s.phase=phase;s.time=0;buildBell();selectBell();save()}
 function exitBellLane(e){
@@ -509,15 +553,20 @@ function boardBellLane(e){
 function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&!bellState().missedWindow&&e===bellHole()}
 function holdBell(e){
  if(!bellLeg()||p.system!==p.mission.system)return false;
+ if(bellCrossing(e)&&bellState().windowEntry&&inInteractionRange(e,flight.pos)&&
+    (bellState().completedCall!=='joined'||dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000)){
+  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+  flight.gateQueued=true;save();notify('Jump queued · waiting for the Long Measure.');return true;
+ }
  if(bellCrossing(e)&&dist(flight.pos,e.pos)<300&&dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;notify('Hold at the hole until the Long Measure joins you.');return true;
  }
  if((['gate','hole'].includes(e.kind)&&!bellCrossing(e))||e.kind==='station'||e.kind==='planet'){flight.auto=null;flight.cruise=false;flight.throttle=0;notify(bellOrders()[0]);return true}return false;
 }
-function finishBellLeg(){
+function finishBellLeg(arriving){
  const m=p.mission,q=bellShip('quill');if(q)m.quillHull=Math.max(1,q.health);
  if(bellLeg()==='convoy'){
-  if(m.bellFlight?.windowEntry)m.bellCalls=[];
+  if(m.bellFlight?.windowEntry||p.bellSurvey&&p.greyhavenSurvey&&p.oreApproach==='outer')m.bellCalls=[];
   m.convoyStores={};
   for(const e of world.filter(e=>e.bellRole&&!e.bellFoe&&!e.dead))m.convoyStores[e.bellRole]={health:e.health,shield:e.shield};
  }
@@ -526,7 +575,7 @@ function finishBellLeg(){
   e.mission=false;e.pastBell=true;delete e.bellRole;const port=bellLeg()==='station'?bellPort():bellLeg()==='inbound'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}
  }
- progressStage();save();
+ progressStage(arriving);save();
 }
 function bellOpponent(e){
  const nearestAt=(a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos);
@@ -630,7 +679,7 @@ function moveBell(e,dt){
  if(inbound?.surveyInbound&&moveBellInbound(e,inbound,dt))return true;
  if(bellLeg()==='station'){
   const s=bellState();if(p.bellSurvey&&e.bellFoe)e.cloak=bellRaidCloak(s);
-  if(s.phase!=='battle')return true;
+  if(s.phase!=='battle'||s.standoff)return true;
  }
  if(bellState().surveyConvoy&&e.bellRole.startsWith('ambush-')){
   e.cloak=bellPicketCloak(e,bellState());
@@ -719,7 +768,12 @@ function updateBellWindow(s,dt,from){
   if(s.completedCall==='missed'){s.windowLost=true;save();mode='dead';AudioDeck.stopVoice();deathPage()}
   return;
  }
- if(s.joinedWindow)return;
+ if(s.joinedWindow){
+  if(flight.gateQueued&&s.completedCall==='joined'&&dist(bellShip('quill')?.pos||bellPosition,bellHole().pos)<=1000){
+   flight.gateQueued=false;maneuver('dock',bellHole());
+  }
+  return;
+ }
  if(!s.windowOrdered){
   if(s.completedCall!=='clear'&&!(s.completedCall==='window'&&!bellShip('pike0')))return;
   s.windowOrdered=true;s.windowTime=0;save();
@@ -898,7 +952,7 @@ function updateBell(dt,from){
    }else{bellCall(bellShip('pike0')?'clear':'aloneClear');setBellPhase('hole')}
   }else if(s.phase==='hole'&&s.windowEntry)updateBellWindow(s,dt,from);
  }else if(s.leg==='inbound'){
-  if(s.surveyInbound)bellCall('countHome','home','takeWing');
+  if(s.surveyInbound&&!p.mission.lostWatch?.includes(0))bellCall('countHome','home','takeWing');
   else bellCall('home');
  }
 }
@@ -926,8 +980,14 @@ function updateSurveyedMine(s,from){
  }else if(s.phase==='challenge'||s.phase==='battle'){
   // speakBell removes a line from the queue when it actually starts playing.
   // The current call is saved and replays after a fresh browser session.
-  if(s.phase==='challenge'&&s.completedCall==='refuseBoarding')setBellPhase('battle');
-  if(s.completedCall==='openFire'&&!s.weaponsFree){s.weaponsFree=true;save()}
+  // The refusal gives Rook the initiative. Older saves already in
+  // combat have no standoff marker and must not suspend a live fight.
+  if(s.phase==='challenge'&&s.completedCall==='refuseBoarding'){
+   s.standoff=true;setBellPhase('battle');
+  }
+  if(s.completedCall==='openFire'&&!s.weaponsFree){
+   delete s.standoff;s.weaponsFree=true;save();
+  }
   if(s.phase==='battle'&&s.weaponsFree&&!bellFoes().length){
    s.clearTime??=s.time;
    if(s.time-s.clearTime>=2){
@@ -939,6 +999,7 @@ function updateSurveyedMine(s,from){
 }
 function bellOrders(){
  const s=bellState(),q=bellShip('quill');
+ if(s.standoff)return ['Cover the pressure doors.','Hold for the examiner’s order or engage first.'];
  if(s.leg==='station'&&s.clearTime!=null)return ['Hold for Bellwether docking clearance.','The pressure lock is cycling.'];
  if(s.leg==='station'&&innerOreCourse()&&s.phase==='start')return ['Fly to the old ore lane survey fix.','Bellwether also monitors direct approaches.'];
  if(s.leg==='station')return [({start:'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.',lamp:'Find the light in the minefield.',approach:'Fly to Bellwether Mine.',challenge:'Listen to the gunboat’s demand.',battle:'Defend the mine’s pressure doors.'})[s.phase],s.phase==='battle'?bellFoes().length+' hostile contacts · station hull '+Math.ceil((bellPort()?.health||0)/18)+'%':'Keep the channel lights in sight.'];
@@ -949,6 +1010,8 @@ function bellOrders(){
  if(s.leg==='inbound')return ['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
  if(s.windowEntry){
   if(s.missedWindow)return ['Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.'];
+  if(flight.gateQueued)return ['Jump queued · hold for Quill.','The Long Measure is lining up both drives.'];
+  if(!s.windowOrdered)return ['Approach the Greyhaven hole.','Dock queues the jump until Quill confirms the passage.'];
   if(s.warnedWindow&&!s.joinedWindow)return ['Return to the Greyhaven jump hole.','Close to 1 km · current range '+num(dist(flight.pos,bellHole().pos))+' m'];
   if(s.windowOrdered&&!s.joinedWindow)return ['Rendezvous at the Greyhaven jump hole.','Bring your drive within 1 km of the passage.'];
  }

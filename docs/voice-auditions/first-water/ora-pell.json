@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 702812882,
+  "record": {
+    "key": "Ora Pell\nI was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "line": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "speaker": "Ora Pell",
+    "text": "I was twenty-six the first time I saw water without a lid on it. Spent my whole shore leave sitting on a towel with my boots on.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ora Pell",
+      "slot": 1148331639,
+      "direction": "A woman in her late fifties. Deep clear alto, lightly worn, relaxed northern English. A freight foreman telling one person a secret at the end of her shift. She is gently amused at herself, then a little shy. Quiet conversational pace."
+    },
+    "scene": "first-water",
+    "audition_seed": 702812882
+  }
+}

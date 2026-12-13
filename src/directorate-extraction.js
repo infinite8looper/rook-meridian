@@ -211,7 +211,7 @@ function kesselRoomLines(room){
   if(!p.mission&&p.kesselConversation==='return')return ['copiesReady','pencil','choiceAgain'];
   return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport',...(p.mission?.kesselRevision>=2?['address','recognition']:[]),'folio','pad','collar'];
  }
- if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','forgive','terrace','rings'];
+ if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','slate','forgive','terrace','rings'];
  if(room==='terrace')return ['coat','trade','wire','consent','wet','leave'];
  if(room==='shop')return ['grease','list','manifest','plot',...(chartedForge()?['pressProof','pressDate','pressLift','pressType','pressKey']:[]),'cost','promise','carbon'];
  const report=p.kesselShipsDestroyed==null?null:p.kesselAnjaLost?'missing':p.kesselShipsDestroyed===(p.kesselShipTotal||3)?'signedFor':'remaining';
@@ -220,10 +220,124 @@ function kesselRoomLines(room){
 function kesselCurrent(room){
  return p.mission?.kesselLine||(!p.mission&&p.kesselBookmark)||kesselLines(room)[0];
 }
-function showKesselRoom(){
+function eisenmarkSlip(copy,back){
+ const six='<svg class="pencil-six" viewBox="0 0 74 94" role="img" aria-label="6"><path d="M58 8 C34 17 4 53 15 76 C22 92 48 84 55 65 C64 39 26 49 13 66 M13 65 Q13 69 17 74" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+ const face=back?
+  '<span>BRASS SPIRE &nbsp; / &nbsp; NIGHT DESK</span><strong>Sunday calls</strong>'+
+  '<div class="ring-tally">III &nbsp; III &nbsp; III &nbsp; III &nbsp; III</div><small>Last call &nbsp; / &nbsp; connected</small>':
+  '<span>EISENMARK &nbsp; / &nbsp; LOWER MARKET</span><strong>Bellfoundry Row</strong>'+
+  '<div>Upstairs &nbsp; · &nbsp; over the scales</div><small>Collect in person</small>'+six;
+ return '<article class="eisenmark-slip'+(copy?' carbon':'')+(back?' reverse':'')+'">'+face+
+  '<i>'+(copy?'N. K. &nbsp; / &nbsp; 02':'H. &nbsp; / &nbsp; 01')+'</i></article>';
+}
+function showKesselAddress(turning){
+ const m=p.mission,copy=p.kesselAddress==='copy',back=!!m.addressBack;
+ const d=kesselRooms.map,[actor,line]=kesselTalk.address;
+ ui.className='hearth-meeting address-reading';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+
+  (copy?'Kade’s copy':'The folded address')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  eisenmarkSlip(copy,back)+'<section class="hearth-dialogue"><span class="eyebrow">'+actor+'</span><p>'+esc(line)+
+  '</p><div class="actions">'+button(back?'Read the address':'Turn it over','kessel:turn','act')+
+  button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
+ ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
+}
+// Emil writes his own answer. Keep the room and the sound of the market,
+// and never send the chalk text to the voice or mouth animation systems.
+function showEmilReply(tab,room,returning){
+ const stopped=p.kesselReading==='stop';
+ const words=returning?'I remember the man at the door. I still don’t know his name. I thought you might like to know I kept my word.':
+  stopped?'I’ve let go. The brass is covered. You can stay where you are. I’ll move the scales.':
+  'Yes. I remember the man at the door. I don’t know his name. I won’t ask you for it, and I won’t put him in the book.';
+ const label=returning?'Give Emil the chalk back':stopped?'Make room on the counter':'Wipe the slate clean';
+ AudioDeck.stopVoice();
+ showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
+ ui.classList.add('weighing-slate');
+ const line=ui.querySelector('.hearth-dialogue p'),chalk=slateWriting(words);
+ if(chalk&&line?.insertAdjacentHTML&&!globalThis.matchMedia?.('(forced-colors: active)').matches){
+  line.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="emil-writing">'+chalk+'</div>'+
+   '<details class="slate-transcript"><summary>Transcript</summary></details>');
+  line.previousElementSibling.append(line);
+ }
+}
+// The harbour interceptors (press0…4) and the compositors who leave with
+// Riveter (rebel0…4) are separate watches. A missing hull is no death notice.
+function amberWatch(){
+ const lost=p.mission.kesselLost||[],missing=[],answering=[];
+ for(let i=0;i<5;i++)(lost.includes('press'+i)?missing:answering).push(i+1);
+ return {missing,answering};
+}
+function showPrintManifest(){
+ const {missing,answering}=amberWatch();
+ const names=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>Press '+(i+1)+'</b></li>').join('');
+ const ticks=missing.length?'':'<svg class="watch-ticks" viewBox="0 0 126 28" aria-hidden="true">'+
+  answering.map((n,i)=>'<g transform="translate('+(3+25*i)+' '+(i%2?2:0)+') rotate('+[-6,4,-3,6,-4][i]+' 10 12)">'+
+   '<path d="M0 11 L9 2 20 10 M2 10 L3 22 18 21 18 10 M5 14 l4 4 7 -10"/></g>').join('')+'</svg>';
+ const status=missing.length?'No reply from '+missing.join(', ')+'. Send the tug to the last suit signals.':
+  'All five answered. Release the tug to the freight lift.';
+ const note=missing.length?'Leave the space for the return time blank. The families get the first sheets off this press.':
+  'Five pencil ticks in the margin. Someone has drawn a little house around each one.';
+ AudioDeck.stopVoice();mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.shop.art);
+ ui.className='hearth-meeting address-reading';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Amber Rest · Print room</span><h1>Change of watch</h1></div>'+
+  button('Flight menu','pause','smallBtn')+'</header>'+
+  '<article class="eisenmark-slip press-sheet"><span>Harbour patrol &nbsp; / &nbsp; 5 interceptors</span>'+
+  '<div>'+ticks+'Answering &nbsp; '+(answering.join(' · ')||'None')+'</div><div class="tug-order">'+status+'</div>'+
+  '<strong>Yard flight</strong><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
+  '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
+  '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+
+  '</p><div class="actions">'+button(missing.length?'Pass the search order to the tug':'Send the tug to the lift','kessel:next','act primary')+'</div></section>';
+ ensurePadFocus();save();
+}
+function amberKeyOffer(){
+ // Only the surveyed yard has Niko's handoff and Anja's last call.
+ return !p.amberKey&&p.mission?.tidalBoarded&&p.kesselShipTotal===6&&p.kesselAnjaLost&&
+  p.mission.kesselLost?.includes('anja')&&p.kesselPlans==='Vigil';
+}
+function amberKeyReturn(){
+ return p.slot==='classic'&&p.amberKey==='aboard'&&p.chapter>=10&&p.system==='Frankfurt'&&p.port==='Bruchsal Base';
+}
+function morningKeyTag(){
+ return `<article class="eisenmark-slip morning-key">
+  <span>Amber Rest &nbsp; / &nbsp; Print hall</span>
+  <strong>For my sister</strong>
+  <div>Day shift. Lift the door as you turn.</div>
+  <svg viewBox="0 0 400 106" role="img" aria-label="Niko’s worn brass key, tied to the card with red cord">
+   <defs>
+    <linearGradient id="pressBrass" x2="0" y2="1">
+     <stop stop-color="#ffe6aa"/><stop offset=".21" stop-color="#b17639"/><stop offset=".4" stop-color="#ffe79c"/>
+     <stop offset=".72" stop-color="#994c1f"/><stop offset=".95" stop-color="#cb9754"/><stop offset="1" stop-color="#724227"/>
+    </linearGradient>
+    <path id="pressBlank" fill-rule="evenodd" d="M119 35h19l6 6h185l10 8v11h-13v13h-13V61h-10v19h-16V60h-10V49H144l-7 6h-18l-18 20H71L43 55V32l29-20h28Z M97 28H75L60 39v10l15 10h22l10-13v-6Z"/>
+   </defs>
+   <circle cx="14" cy="68" r="9" fill="#402d1c" stroke="#a17043" stroke-width="4"/>
+   <g transform="rotate(5 70 46)">
+    <use href="#pressBlank" fill="#4d2814" stroke="#452719" stroke-width="2" y="4"/>
+    <use href="#pressBlank" fill="url(#pressBrass)" stroke="#633c25" stroke-width="1.5"/>
+    <path fill="none" stroke="#fff0bd" stroke-width="1.6" d="M45 33l28-19h26l17 21M145 43h183M69 56l7 5h22l11-14"/>
+    <path stroke="#623417" stroke-width="2" d="M146 47h174M121 36v18m5-18v18m6-18v18M286 54l7 3m-3-6 6 3m11-5 5 3"/>
+   </g>
+   <path fill="none" stroke="#883723" stroke-width="4" d="M14 68Q39 71 66 42Q57 32 14 68M67 42l-6-7m8 5-9-8"/>
+  </svg><small>Press &nbsp; / &nbsp; 05</small><i>A. Reiss</i>
+ </article>`;
+}
+function returnAmberKey(){
+ if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!amberKeyReturn())return;
+ p.amberKey='delivered';
+ log('Amber Rest · Anja’s sister put Niko’s key in the lock. I had to lift the door by the handle before it would turn.');
+ currentReport='amber-shift';stationPage('news');save();
+}
+function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
+ if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
+ if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
+ if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
+  p.kesselAddress??=p.mission.addressCopied?'copy':'original';
+  mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
+  showKesselAddress(turning);return;
+ }
+ if(key.startsWith('radio/'))return showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
@@ -231,11 +345,18 @@ function showKesselRoom(){
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
- showPortDialogue('kessel',kesselRooms[room],key.startsWith('radio/')?kesselFlightTalk[key.slice(6)]:talk[key],buttons);
+ if(key==='missing'&&amberKeyOffer()){
+  buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
+  return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
+ }
+ showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
 }
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
  const m=p.mission,key=kesselCurrent(room);
+ if(action==='turn'&&m?.kesselRevision>=2&&key==='address'){
+  m.addressBack=!m.addressBack;showKesselRoom(true);return;
+ }
  if(!m&&(key==='offer'||key==='choiceAgain')){
   if(action==='later'){
    p.kesselConversation=key==='offer'?'decline':'deferAgain';
@@ -245,8 +366,21 @@ function kesselRoomAction(action){
   }else if(action==='sign')startMission('story',9,{signed:true});
   return;
  }
- if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
+ if(key==='missing'&&amberKeyOffer()){
+  if(!['next','carry'].includes(action))return;
+  p.amberKey=action==='carry'?'aboard':'mail';
+  log(p.amberKey==='aboard'?'Night Ferry · I promised Otto I’d take Niko’s key to Anja’s sister. Day shift, Amber Rest print room, Forge Vale.':
+   'Night Ferry · Otto sewed Niko’s key into the hem of the mail pouch. I wrote “Day shift, Amber Rest” on the tag.');
+ }
+ else if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
+ if(key==='slate')p.vahlSlateRead=true;
+ if(key==='manifest'&&chartedForge()){
+  const {missing}=amberWatch();
+  log(missing.length?'Amber Rest · Sent the tug to search for harbour interceptor'+(missing.length===1?' ':'s ')+missing.join(', ')+'. No word yet.':
+   'Amber Rest · Five harbour interceptors answered. Sent the tug to the lift.');
+ }
+ if(key==='address')delete m.addressBack;
  if(key==='carbon'){p.kesselPlans='Rook';log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.')}
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
  const lines=kesselLines(room),next=lines[lines.indexOf(key)+1];
@@ -351,7 +485,13 @@ function exitKesselLane(){
   selectExpedition();save();return true;
  }
  if(s.eisenmarkApproach){clearEisenmarkApproach(s);return true}
- if(s.eisenmarkInspection){s.eisenmarkInspection.rode=true;s.phase='inspect';selectExpedition();save();return true}
+ if(s.eisenmarkInspection){
+  // Relay 46 releases inside the inspection wall. Drop the drive here
+  // and let normal deceleration carry the ship off the lane. A pilot
+  // holding formation still follows the leader through the check.
+  if(flight.autoMode!=='formation'&&(s.eisenmarkInspection.hailed||dist(flight.pos,kesselPortal().pos)<7000))flight.throttle=0;
+  s.eisenmarkInspection.rode=true;s.phase='inspect';selectExpedition();save();return true;
+ }
  s.section++;
  if(!kesselLane()){s.section=0;s.route++;if(!kesselLane()){
   if(s.leg==='kesselPapers')kesselPhase('open');
@@ -647,8 +787,14 @@ function rememberKesselCalls(){
  m.kesselRecalled=calls.map(key=>'radio/'+key);m.expeditionCalls=[];delete m.kesselOnAir;
 }
 function kesselLog(){
- if(!p.kesselPlans)return '';
- return '<section class="section"><h2>Amber Rest construction plans</h2><p>'+(
+ const copy=p.kesselAddress==='copy';
+ const address=p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
+  '<p>'+(copy?'Kade kept the other copy. Hasumi heard him change the ribbon halfway through the six.':
+    'Hasumi folded it so many times I can see daylight through the street name.')+
+  ' Three rings meant he was still there. This time they spoke.</p>'+
+  '<div class="address-pages">'+eisenmarkSlip(copy,false)+eisenmarkSlip(copy,true)+'</div></details>':'';
+ if(!p.kesselPlans)return address;
+ return address+'<section class="section"><h2>Amber Rest construction plans</h2><p>'+(
   p.kesselPlans==='Vigil'?'Hasumi received Anja’s signed copy aboard Night Ferry.':'Rook carries a signed copy of the drawings. Von Kessel has the originals.')+'</p>'+
   (Number.isInteger(p.kesselShipsDestroyed)?'<p>Yard report · '+p.kesselShipsDestroyed+' of '+(p.kesselShipTotal||3)+' prototypes destroyed.</p>':'')+'</section>';
 }
@@ -660,11 +806,13 @@ function kesselVisit(){
  return p.cargo[warClaim.name]>0&&!p.kesselClaimFiled?'claim':null;
 }
 function kesselVisitKeys(){
- return kesselVisit()==='claim'?['ticket','carbonCopy','stamp']:[...(p.kesselReading==='stop'?['saw']:[]),'letter','pouch','answer'];
+ const greeting=p.kesselReading==='stop'?['saw']:p.vahlSlateRead&&p.kesselReading==='yes'?['slate']: [];
+ return kesselVisit()==='claim'?['ticket','carbonCopy','stamp']:[...greeting,'letter','pouch','answer'];
 }
 function showKesselVisit(){
  if(!kesselVisit())return;
  const keys=kesselVisitKeys(),key=keys[p.kesselVisitLine||0],last=key===keys.at(-1);
+ if(key==='slate')return showEmilReply('kesselVisit',kesselVisitRoom,true);
  showPortDialogue('kesselVisit',kesselVisitRoom,kesselTalk[key],button(last?'Leave the stall':'Continue','kesselVisit:next','act primary'));
 }
 function advanceKesselVisit(){

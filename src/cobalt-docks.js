@@ -78,6 +78,7 @@ function cobaltCorridorBusy(port,craft){
   return s.phase==='approach'||s.phase==='launch'||externalBay(port,slot)&&['docked','launchqueue'].includes(s.phase)||!vacatingMoor&&['queue','launchqueue'].includes(s.phase)&&s.ticket<(ticket??Infinity);
  });
 }
+function freightLatchSecure(closure){return closure>.92}
 function cobaltJawClosure(port,slot=2){
  const s=flight.sequence;
  if(cobaltBaySlot(flight,port)===slot){
@@ -102,7 +103,10 @@ function visitCobaltDocks(port,r){
  }
  const c=cobaltDockFrame(port,2,null),root=V.sub(c.mount,V.mul(c.axis,40));
  r.mesh('Cobalt mooring boom',()=>Landmarks.freightCoupler(10),root,4,c.basis,17);
- visitFreightJaws(r,'Cobalt medium jaw',c.mount,c.basis,3.8,cobaltJawClosure(port));
+ const closure=cobaltJawClosure(port),locked=freightLatchSecure(closure);
+ r.mesh('Cobalt pressure face',()=>Landmarks.freightFace(),c.mount,1,c.basis,23,'#ffffff','art/material-hull.webp');
+ r.mesh('Cobalt indicator '+locked,()=>Landmarks.freightFace(locked),c.mount,1,c.basis,17);
+ visitFreightJaws(r,'Cobalt medium jaw',c.mount,c.basis,3.8,closure);
 }
 function cobaltMoorCamera(port){
  const b=cobaltDockFrame(port,cobaltBaySlot(flight,port));
@@ -142,7 +146,14 @@ function resumeCobaltClearance(){
   const s=r.sequence,berthRoute=s.berthRoute?{...s.berthRoute,frame:berthFrame(port)}:undefined;
   flight.sequence={...s,berthRoute,port,done:r.kind==='dock'?()=>dockAt(port):finishLaunch};
   mode='approach';page='';focusId=port.id;showHUD();ui.classList.add('approaching');
-  if(s.kind==='launch')flight.projectorLaunchAt=s.surfaceAge!=null?null:simTime-s.t+(s.mooring?freightLatchTime:0);
+  if(s.kind==='launch'&&s.surfaceAge==null){
+   // Older saves may be partway through a reverse departure.
+   if(s.mooring){
+    Object.assign(flight.sequence,{yaw:s.endYaw,pitch:s.endPitch,roll:deckRoll(berthFrame(port).basis)});
+    approachPose(flight.sequence,s.t/s.duration);
+   }
+   startLaunchSeat(s.t+(s.climbElapsed||0));
+  }else if(s.surfaceAge!=null)flight.projectorLaunchAt=null;
   if(s.surfaceAge!=null)openCopperfieldLanding(flight.sequence);
  }else{
   if(r.ticket!=null){portQueueTicket=Math.max(portQueueTicket,r.ticket);flight.portRequest={port:port.id,kind:r.kind,ticket:r.ticket}}

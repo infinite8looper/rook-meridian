@@ -51,7 +51,7 @@ test('a signed carrier launch reaches the 2,700 m survey handoff and the live de
    guns:world.filter(e=>e.plasmaBattery&&!e.dead).length,
    reports:['dropEcho','shadow','pulse'].every(key=>reports.includes(key))};
  })())`));
- assert.ok(result.start>11000&&result.hp>0&&result.handedOver&&result.reports);
+ assert.ok(result.start>11000&&result.hp>0&&result.handedOver&&result.reports,JSON.stringify(result));
  assert.ok(result.arrival<=2700&&result.arrival>2650&&result.contact>0);
  assert.ok(result.reveal>result.contact&&result.guns===12);
 });
@@ -62,7 +62,7 @@ test('Continue frees an enclosed older hull and preserves the pose of the same p
   const trapped=[603.5114772808992,6567.4274498403975,40395.5448615728];
   flight.pos=trapped.slice();flight.yaw=.0605126;flight.pitch=-.4683206;flight.roll=-2.9711638;
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
-  p.mission.lairChart=1;lairState().phase='approach';watch().foldAt=36;watch().clock=87;
+  p.mission.lairChart=1;p.mission.plasmaRocks=1;lairState().phase='approach';watch().foldAt=36;watch().clock=87;
   maneuver('goto',lairObjective());save();startPilot('classic');
   const cleared=flight.pos.slice(),offset=dist(cleared,trapped),angles=[flight.yaw,flight.pitch,flight.roll];
   save();startPilot('classic');const stable=dist(cleared,flight.pos);
@@ -74,4 +74,27 @@ test('Continue frees an enclosed older hull and preserves the pose of the same p
  assert.equal(result.stable,0);
  assert.deepEqual(result.angles,[.0605126,-.4683206,-2.9711638]);
  assert.ok(result.helm&&result.travel>100&&result.hull>0);
+});
+
+test('a saved Lintel in the seam clears the upper plates before turning toward the next feed',()=>{
+ const run=launch();
+ run(`p.ship=56;watch().foldAt=1;cellPhase('feeds');buildLairFlight();
+  const f=flight,feed=expeditionShip('feed2');
+  const old=lairOffset([-5.0156,167.5706,755.9075]);
+  Object.assign(f,{pos:V.add(old,[.2,0,0]),direction:V.basis(1.39474,.12234,-.68359),vel:[10,0,0]});
+  sweepLairHull(old,f.pos);
+  const course=pos=>lairFeedDetour(feed,pos,V.unit(V.sub(feed.pos,pos)),dist(feed.pos,pos));
+  const lift=course(f.pos),rise=f.pos[1]-old[1];`);
+ assert.ok(run("rise>1&&rise<20&&lift[0]===f.pos[0]&&lift[1]>f.pos[1]&&lift[2]===f.pos[2]"));
+ assert.ok(run(`const next=course(lift)||feed.pos;
+  !lairSurface(f.pos,[0,1,0],dist(f.pos,lift))&&
+  !lairSurface(lift,V.unit(V.sub(next,lift)),dist(lift,next))`));
+});
+
+test('the vent approach steers around an intercepting patrol while ordinary crossing traffic retains priority',()=>{
+ const run=launch();
+ run(`const pilot=flight,vessel={kind:'enemy',pos:V.add(pilot.pos,[90,0,390]),r:20,vel:[-30,0,-30]};
+  const conflict=()=>trafficConflict(vessel,pilot,[0,0,1],100,780,true);`);
+ assert.ok(run('!conflict().yield&&!!conflict().center'));
+ assert.ok(run("vessel.kind='traffic';conflict().yield"));
 });

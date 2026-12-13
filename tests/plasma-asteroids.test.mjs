@@ -32,6 +32,7 @@ test('charted launch restores the same six-rock occupied cells around each of th
  assert.deepEqual(JSON.parse(run('JSON.stringify(flags)')),[[false,true],[false,true],[false,true]]);
  assert.ok(run('slots.length>45&&slots.length/eligible>.40&&slots.length/eligible<.60&&slots.every(([,g])=>g.length===6)'));
  assert.ok(run("sample.map(e=>e.plasmaRock).join()==='90,60,200,30,90,10'&&measured<1e-6&&empty===0&&stencilMatches&&restored&&excised&&core===0&&outside===0"));
+ assert.ok(run("new Set(rocks.map(e=>e.model)).size===9&&rocks.some(e=>Math.abs(e.riftAxes[1][1])<.8)"));
 });
 
 test('Ribbed rocks expose thin collision surfaces and moving fragments preserve their flight and contain no ore',()=>{

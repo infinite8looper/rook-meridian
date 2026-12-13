@@ -12,9 +12,39 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
  run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
  run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
+ run("lairAction('next');reopen()");
+ assert.equal(run("lairLine('offer')"),'messUnpaid');
+ assert.match(run('ui.innerHTML'),/Tell me again where you want me to put that cradle/);
+ assert.doesNotMatch(run('ui.innerHTML'),/clerk got paid/);
+ run("lairAction('next')");assert.equal(run("lairLine('offer')"),'messTerms');
  run("until('offer');lairAction('sign');until('messSize');reopen()");assert.equal(run("lairLine('offer')"),'messSize');assert.equal(run('p.mission.step'),0);
  run("until('aboard');lairAction('next');startPilot('classic')");assert.ok(run("p.system==='Omicron Beta'&&p.port===ferryName&&p.mission.step===1&&!p.lairDeferred"));
  run("p.mission=null;p.lairBookmark='source'");assert.equal(run("lairLine('offer')"),'messTerms');
+});
+test('a paid visit keeps the original reply across Continue and resets on another visit or departure',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,lairBookmark:'offer'});
+ stationFerry(p.system);spawnLocal();stationPage('bar');
+ const reopen=()=>{save();startPilot('classic');stationPage('bar')};
+ const advance=()=>lairAction('next');
+ lairAction('later');p.credits=0;p.gunWear={[p.gun]:[gunConditionScale(p.gun)*.77]};
+ const worn=serviceBody();repairGun(p.gun,0);`);
+ assert.ok(run("!p.lairServicePaid&&worn.includes('Lowest fitted integrity')&&worn.includes('23%')&&worn.includes('No hull work')"));
+ assert.ok(run("p.credits=10000;repairGun(p.gun,0)&&p.lairServicePaid&&!weakestFitting()"));
+ run('reopen();advance()');
+ assert.equal(run("lairLine('offer')"),'messReturn');
+ assert.match(run('ui.innerHTML'),/clerk got paid/);
+ // Legacy saves can carry the paid bookmark with no payment flag.
+ run('delete p.lairServicePaid;reopen();advance()');
+ assert.equal(run("lairLine('offer')"),'messTerms');
+ run("advance();p.lairServicePaid=true;lairAction('later')");
+ assert.ok(run("p.lairDeferred&&!('lairServicePaid' in p)"));
+ run(`equipAction('upgrade','armor');reopen();advance();advance();advance();lairAction('sign');
+ for(let i=0;i<15&&p.mission.step===0;i++)advance();
+ startPilot('classic');`);
+ assert.ok(run("p.mission.step===1&&!p.lairDeferred&&!('lairServicePaid' in p)"));
+ assert.match(run('ui.innerHTML'),/Your receipt’s under the clip/);
 });
 test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
  const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);
@@ -33,7 +63,7 @@ test('charted recovery flight holds the original carrier and wing fixes, cloaks 
  assert.equal(run('dist(pos,kade.pos)'),0);assert.equal(run('lairState().plasmaWatch.calls.length'),0);
  assert.ok(run('dist(carrier.pos,cellDrop())<.01&&carrier.pos[1]-lairCenter[1]===9663&&dist(cellPortal().pos,lairCenter)>12000'));
  run('tick(.02);tick(13);moveLairShip(kade,.1)');assert.equal(run('dist(pos,kade.pos)'),0);
- run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropCameraActive()'));
+ run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropFeedAvailable()&&!carrierDropCameraActive()'));
  run(`for(let i=0;i<100&&lairState().plasmaWatch.foldAt==null;i++)tick(.5);
  tick(2);const fraction=ferryCloakPlane(carrier).fraction,remaining=lairState().timeLeft;save();startPilot('classic')`);
  assert.ok(run('fraction>0&&fraction<1&&Math.abs(ferryCloakPlane(laneRoutePort(ferryName)).fraction-fraction)<1e-6&&remaining===lairState().timeLeft'));
@@ -157,14 +187,29 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
  assert.equal(run('r.faces.length'),1);assert.equal(run('r.faces[0].pos[2]'),-10);
 });
 
+test('the lab sounds on the switch or replay, never on a redraw or invalid action',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Minor',port:'Toledo',lairReading:'print',juniperSurvey:1,
+  mission:{source:'story',index:11,step:4,system:'Omicron Minor',lairRevision:1,lairLine:'sound'}});
+  const heard=[];sound=(name,detail)=>{if(name==='folio-reader')heard.push(detail.pairOnly)};
+  spawnLocal();stationPage('lair');lairAction('next');lairAction('listen')`);
+ assert.equal(run('heard.length'),0);
+ run("lairAction('sound');showLairRoom();lairAction('sound')");
+ assert.equal(run("lairLine('lab')"),'lit');
+ assert.equal(run('JSON.stringify(heard)'),'[false]');
+ run("lairAction('listen');lairAction('next');lairAction('listen')");
+ assert.equal(run('JSON.stringify(heard)'),'[false,false]');
+});
 test('Juniper’s requisition preserves the evidence, dealer reoffer and clearance across reloads',()=>{
  for(const reading of ['print','tape']){
   const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
    p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'${reading}',folioAwake:true,juniperSurvey:1});
    mountViewer=()=>{};spawnLocal();stationPage('evac');
    const advance=key=>{for(let i=0;i<30&&evacuationLine('offer')!==key;i++)evacuationAction('next')};
-   evacuationAction('next');`);
+   const heard=[];sound=(name,detail)=>{if(name==='folio-reader')heard.push(detail.pairOnly)};
+   evacuationAction('next');showEvacuationRoom();evacuationAction('listen');`);
   assert.equal(run("evacuationLine('offer')"),reading==='print'?'benchPhoto':'benchTape');
+  assert.equal(run('JSON.stringify(heard)'),reading==='print'?'[]':'[true,true]');
   run("advance('counter');save();startPilot('classic');stationPage('market')");
   assert.ok(run("lastPortTab==='evac'&&evacuationLine('offer')==='counter'&&storyBackdrop==='juniper-requisition'"));
   run("advance('hull');evacuationAction('later');");
@@ -299,7 +344,9 @@ test('the second capital ship can remain alive while the pilot breaks off and fi
  assert.ok(run("!!expeditionShip('secondHeavy')&&port.name==='Toledo'"));
  run(`mountViewer=()=>{};p.lairReading='tape';dockAt(port);showEvacuationRoom();for(let i=0;i<48&&evacuationLine('pad')!=='confirm';i++)evacuationAction('next');evacuationAction('next');`);
  assert.equal(run("evacuationLine('pad')"),'confirm');assert.equal(run('!!p.folioMounted'),false);
- run("evacuationAction('secure')");assert.ok(run("p.cellCustody==='Rook'&&p.folioMounted&&evacuationLine('pad')==='fasten'"));
+ run("const catches=[];sound=name=>catches.push(name);evacuationAction('secure');evacuationAction('secure')");
+ assert.ok(run("p.cellCustody==='Rook'&&p.folioMounted&&evacuationLine('pad')==='fasten'"));
+ assert.equal(run("catches.filter(n=>n==='folio-latch').length"),1);
 });
 test('an evacuation retry restores the scientists and they must physically dock before the pilot',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+startEvacuationLeg(3)+`const start=expeditionShip('lighter').pos.slice();flight.pos=V.add(start,[0,40,0]);updateEvacuationFlight(.1);moveEvacuationShip(expeditionShip('lighter'),15);hurt(expeditionShip('lighter'),1e6);`);

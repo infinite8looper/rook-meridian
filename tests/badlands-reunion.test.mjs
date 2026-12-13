@@ -91,3 +91,96 @@ for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket'
   assert.equal(run("vigilRescueLog().split('Strider’s repair berth').length-1"),1);
  });
 }
+
+for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','clock','eleven minutes slow']]){
+ test('the '+choice+' answer comes back to Hearth and the '+answer+' page survives the final chapter',()=>{
+  const run=rescuePilot(10);
+  run(`p.port=ferryName;p.striderFell=true;p.plateQuestion='${choice}';
+   p.mission.rescueLine='${choice==='ticket'?'linen':'letters'}';
+   mode='station';showPresidentialRoom();`);
+  assert.match(run('ui.innerHTML'),choice==='ticket'?/Address the reply/:/Slip the plate/);
+  assert.doesNotMatch(run('vigilRescueLog()'),/The second page/);
+  run("for(let i=0;i<16&&p.mission?.index===10;i++)doAction('president:next')");
+  assert.equal(run('p.chapter'),11);
+  assert.match(run('vigilRescueLog()'),/Hearth landing concourse/);
+  run("doAction('greyfinPost:open')");
+  assert.equal(run('p.greyfinPost'),'waiting');
+  run("p.chapter=ClassicStory.length;p.port='Manhattan';p.mission=null;save();reopen();doAction('dock:concourse');doAction('greyfinPost:cap')");
+  assert.equal(run('p.greyfinPost'),'waiting');
+  assert.match(run('ui.innerHTML'),/Read the letter/);
+  run("doAction('greyfinPost:open');reopen();doAction('dock:bar')");
+  assert.match(run('ui.innerHTML'),choice==='ticket'?/nurse’s father/:/dent under the S/);
+  assert.match(run('ui.innerHTML'),/speech she wrote/);
+  run(`doAction('greyfinPost:${answer}');doAction('greyfinPost:${answer==='clock'?'cap':'clock'}');`);
+  assert.ok(run('ui.innerHTML').includes(memory));
+  assert.match(run('ui.innerHTML'),/Take the copy/);
+  run("doAction('greyfinCopy')");
+  assert.equal(run('page'),'log');
+  assert.ok(run('ui.innerHTML').includes(memory));
+  run("reopen()");
+  assert.equal(run('p.greyfinPost'),answer);
+  assert.ok(run('vigilRescueLog()').includes(memory));
+  assert.equal(run('p.log.filter(s=>s.includes("page for Strider")).length'),1);
+  assert.doesNotMatch(run('ui.innerHTML'),/greyfinPost:/);
+ });
+}
+
+test('the visitors’ shutter seals on command and comes back latched without another closing stroke',()=>{
+ const run=rescuePilot(7);
+ run(`p.system='Alaska';p.port='Prison Station Mitchell';p.mission.system=p.system;
+ p.mission.rescueLine='alarm';mode='station';showPresidentialRoom();
+ let closures=0;sound=key=>{if(key==='ward-shutter')closures++};`);
+ assert.match(run('ui.innerHTML'),/president:shutter/);
+ assert.doesNotMatch(run("wardGlass('alarm',false)"),/class="ward-blades"/);
+ run("doAction('president:next')");
+ assert.equal(run('p.mission.rescueLine'),'alarm');
+ run("doAction('president:shutter')");
+ assert.equal(run('p.mission.rescueLine'),'curtain');
+ assert.match(run("wardGlass('curtain',true)"),/sealed closing/);
+ run('reopen()');
+ assert.equal(run('p.mission.rescueLine'),'curtain');
+ assert.match(run('wardGlass(p.mission.rescueLine,false)'),/class="ward-glass sealed"/);
+ run("doAction('president:next')");
+ assert.match(run('wardGlass(p.mission.rescueLine,false)'),/class="ward-blades"/);
+ assert.equal(run('closures'),1);
+});
+
+test('Rook waits for the stroke to finish, and a dismissed shutter cannot interrupt another scene',async()=>{
+ for(const dismissed of [false,true]){
+  const run=rescuePilot(7);
+  run(`p.system='Alaska';p.port='Prison Station Mitchell';p.mission.system=p.system;
+  p.mission.rescueLine='alarm';mode='station';showPresidentialRoom();
+  const panel={style:{},isConnected:true},spoken=[];
+  let latch;const finished=new Promise(resolve=>{latch=resolve});
+  const lookup=backdrop.querySelector.bind(backdrop);
+  backdrop.querySelector=q=>q==='.ward-blades'?{getAnimations:()=>[{finished}]}:lookup(q);
+  ui.querySelector=q=>q==='.hearth-dialogue'?panel:null;
+  AudioDeck.speak=(line,actor)=>spoken.push([actor,line]);
+  doAction('president:shutter');`);
+  assert.equal(run('panel.style.visibility'),'hidden');
+  assert.equal(run('spoken.length'),0);
+  await run(`panel.isConnected=${!dismissed};latch();finished`);
+  assert.equal(run('spoken.length'),dismissed?0:1);
+  if(!dismissed){
+   assert.equal(run('panel.style.visibility'),'');
+   assert.ok(run("JSON.stringify(spoken[0])===JSON.stringify(rescueTalk.curtain)"));
+  }
+ }
+});
+
+test('Orrel’s visitor pass admits the invited pilot to Hearth between jobs without lifting police orders or changing standing',()=>{
+ const run=rescuePilot(10);
+ run(`p.chapter=11;p.mission=null;p.port=null;p.greyfinPost='waiting';
+ spawnLocal();enterFlight();
+ const hearth=laneRoutePort('Manhattan'),police=portOwner(hearth);
+ p.rep[police]=-90;
+ const admitted=()=>dockingAllowed(hearth);
+ const normalOrder=policeHostileTo;`);
+ assert.ok(run("admitted()&&factionStanding(police)===-90&&greyfinPostLog().includes('visitor pass')"));
+ assert.ok(run("!dockingAllowed(laneRoutePort('Fort Bush'))"));
+ assert.ok(run("policeHostileTo=()=>true;!admitted()"));
+ assert.ok(run("policeHostileTo=normalOrder;p.mission={source:'board'};!admitted()"));
+ assert.ok(run("p.mission=null;p.greyfinPost='open';admitted()"));
+ assert.ok(run("p.greyfinPost='clock';!admitted()&&factionStanding(police)===-90"));
+ assert.ok(run("p.greyfinPost='waiting';p.slot='free';!admitted()"));
+});
