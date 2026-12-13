@@ -1153,7 +1153,7 @@ class SpaceRenderer{
   const image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
-  const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*.54,width,height];
+  const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
   this.surfacePlateRect=plate;
   if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
   let tex;

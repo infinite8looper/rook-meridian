@@ -7,7 +7,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] First Water explains the swimmer’s goal, the six signals, the lamp count and how to recover from a missed pull. Ship Repairs shows the fitted pilot hull. The hangar faces the exit and omits its own exterior shell.
 - [x] Start the powered departure looking down the berth in the cockpit. Check the major grid, fine grid, labels and wire sweep in sequence, the selected station astern and the uninterrupted handoff to manual flight. Run `scripts/play/sable-launch.mjs` and `scripts/play/sable-repairs.mjs` through the compiled play driver with `AMBER_PILOT` set to the docked night-class save. Repeat at 390 × 844.
-- [ ] Inspect the station astern and on approach, including the mooring socket, scale cues and silhouette against the Veil. Check the scripted Copperfield and Ember surface departures separately.
+- [x] Inspect the station astern and on approach, including the mooring socket, scale cues and silhouette against the Veil. Fly back into the same collar on both screen sizes.
+- [x] Keep the cockpit and ignition clock through the special Copperfield and Ember Rest climbs. Run `scripts/play/surface-launch.mjs` through the compiled driver. This starts a fresh Free Flight pilot on each expanded pad.
+- [ ] Improve the depth of the harbor climbs. Current outside views use a moving harbor panorama, air traffic, procedural cloud layers and a blend into the orbital approach. Check parallax, haze and altitude cues against the finished scene standard. The inhabited station decks still need more variety and contact shadows.
 - [x] Follow San’s passage badge to Jen with the gauge on each side of the shield. Compare the two receipts for a paid introduction at Cedar. The passage sample counts exposed flight seconds only.
 - [ ] Record and audition the remaining local dialogue. Keep the bar stories optional and check both earlier campaign histories before expanding them.
 

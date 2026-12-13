@@ -43,23 +43,108 @@ function surfacePadPose(s){
  if(s.port.name==='Baden-Baden')return emberPadPose(s.kind==='launch',s.surfaceAge);
  return (s.kind==='launch'?copperfieldLaunchPose:copperfieldLandingPose)(s.surfaceAge);
 }
+// A surface departure keeps the same instrument panel through the climb
+// and the orbital lock. The harbor camera samples the live quay beneath it.
+function openSurfaceClimb(s){
+ const port=s.port,here=dockVista?.port===port?dockVista:null;
+ const plan=here?.plan||portVistaPlan(sys(),port);
+ const camera=portApronCamera(port,plan);
+ if(here?.camera.atmosphere)camera.atmosphere=here.camera.atmosphere;
+ const elapsed=here?.elapsed??p.quayClock??0;
+ Art.cache(plan.horizon);
+ startLaunchSeat(s.surfaceAge);showHUD();ui.classList.add('approaching');
+ dockVista={port,plan,camera,elapsed,surfaceLights:here?.surfaceLights||(port.name==='Baden-Baden'?emberRestApronLights:null)};
+ renderPortVista();
+}
+function surfaceClimbCamera(v,s){
+ const t=s.surfaceAge,pose=surfacePadPose(s),duration=surfacePadDuration(s);
+ const altitude=Math.max(0,pose.offset[1]),travel=Math.hypot(pose.offset[0],pose.offset[2]);
+ const lift=clamp(altitude/(s.port.name==='Baden-Baden'?172:82),0,1);
+ const climb=smoothStep(clamp(t/duration,0,1)),forward=1-Math.exp(-travel/200);
+ const camera=v.camera;
+ camera.surfacePan=clamp(v.plan.pan+.11*forward*v.plan.handed,0,1);
+ camera.surfaceTilt=.82-.48*lift-.34*climb;
+ camera.surfaceZoom=.70-.13*forward-.08*climb;
+ const previous=surfacePadPose({port:s.port,kind:'launch',surfaceAge:Math.max(0,t-.05)});
+ flight.speed=dist(pose.offset,previous.offset)/.05;flight.vel=V.mul(flight.direction[2],flight.speed);
+ flight.throttle=pose.drive;
+ return {altitude,pose,cloud:smoothStep(clamp((t-duration+3.2)/2.65,0,1))};
+}
+// Integrate a short stack of turbulent layers along the departing sight
+// rays. Near wisps slide past faster and receive more light along their rim.
+function climbVapor(v,cloud,w,h){
+ const width=320,height=Math.min(480,Math.round(width*h/w));
+ if(!v.vapor||v.vapor.height!==height){
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  v.vapor={canvas,ctx,height,pixels:ctx.createImageData(width,height)};
+ }
+ const {canvas,ctx,pixels}=v.vapor,field=prepareVaporNoise(),sunset=v.port.name==='Baden-Baden';
+ const envelope=Math.sin(Math.PI*cloud),drift=cloud*18;
+ const layers=[0,1,2,3,4].map(i=>{
+  const z=.38+i*.26-.92*cloud;
+  return {size:Math.max(z,.03)*.43,weight:smoothStep(clamp(z/.3,0,1))*(1-i*.13),x:49*i+drift,y:87*i-drift*.3};
+ });
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  let sum=0;
+  for(const layer of layers){
+   const u=(x-width/2)*layer.size+layer.x,v=(y-height*.44)*layer.size+layer.y;
+   sum+=layer.weight*(plumeNoise(field,u,v)+.35*plumeNoise(field,u*2.56,v*2.56));
+  }
+  const t=4*(x+y*width),light=clamp(.62+sum*.23+.22*(x/width-y/height),0,1);
+  pixels.data[t]=sunset?103+152*light:91+140*light;
+  pixels.data[t+1]=sunset?80+124*light:103+128*light;
+  pixels.data[t+2]=sunset?112+66*light:124+99*light;
+  pixels.data[t+3]=255*envelope*clamp(.81+.26*sum,0,1);
+ }
+ ctx.putImageData(pixels,0,0);pen.drawImage(canvas,0,0,w,h);
+}
+function drawSurfaceClimb(v,s,climb){
+ if(!renderer.canvas.width)return;
+ const [w,h]=resizeOverlay(true);
+ if(!w||!h)return;
+ const {cloud,altitude,pose}=climb;
+ // Hold the live ground image only for this frame. Blend through a moving
+ // cloud bank beneath the glass, leaving the aim reference and deck intact.
+ if(cloud>0){
+  pen.save();pen.globalAlpha=1-cloud;pen.drawImage(renderer.canvas,0,0,w,h);pen.restore();
+  renderWorld(chaseCam(0));
+  if(cloud<1)climbVapor(v,cloud,w,h);
+ }
+ const frame=pilotPlateFrame(w,h),labels=projectorIgnition()?.labels??1;
+ if(labels&&projectorOnline()){
+  const ink=windshieldInk(w,h);
+  drawFlightInstruments(w,h,ink);
+  ink.save();ink.translate(w*.5,h*.38);ink.textAlign='center';
+  ink.font='600 12px ui-monospace, monospace';ink.fillStyle='#b3ffed';
+  const state=cloud>.24?'ORBITAL LOCK':pose.gear>0?'GEAR RETRACTING':'CLIMB';
+  projectedText(ink,cloud>.24?state:state+'   '+Math.round(altitude)+' m',0,-22);
+  ink.strokeStyle='#c1f4ef';ink.lineWidth=1.5;ink.beginPath();
+  ink.moveTo(-26,0);ink.lineTo(-9,0);ink.lineTo(0,-7);ink.lineTo(9,0);ink.lineTo(26,0);ink.stroke();
+  ink.restore();exposeWindshield(w,h,frame,labels);
+ }
+ paintPilot(w,h,frame);
+}
 function openCopperfieldLanding(s){
+ if(s.kind==='launch')return openSurfaceClimb(s);
  leaveDeck();setBackdrop('landing',s.port);ui.className='surface-landing';
- ui.innerHTML=button(s.kind==='launch'?'Skip liftoff':'Skip landing','skipapproach','smallBtn');
+ ui.innerHTML=button('Skip landing','skipapproach','smallBtn');
  renderPortVista();transitionCover(copperfieldSurfaceCover(s));
 }
 function copperfieldSurfaceCover(s){
- return s.kind==='launch'?smoothStep(clamp((s.surfaceAge-surfacePadDuration(s)+.65)/.65,0,1)):1-smoothStep(clamp(s.surfaceAge/.6,0,1));
+ return s.kind==='launch'?0:1-smoothStep(clamp(s.surfaceAge/.6,0,1));
 }
 function leaveCopperfieldSurface(s){
  const remaining=Math.max(0,surfacePadDuration(s)-s.surfaceAge);
  advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
- delete s.surfaceAge;
- // Traffic can clear the shutters while the surface camera follows the ship.
+ s.climbElapsed=s.surfaceAge;
+ delete s.surfaceAge;dockVista=null;
+ flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+ // Traffic can clear the shutters during the climb.
  s.launchDelay=planetRingTravel*(1-shutterOpening(s.port));
  s.duration=Math.max(3.8+s.launchDelay,projectorStartupSeconds);
- reserveShutters(s.port,s.duration);flight.projectorLaunchAt=simTime;
- showHUD();ui.classList.add('approaching');transitionCover(1);
+ reserveShutters(s.port,s.duration);
+ transitionCover(0);
 }
 function tickCopperfieldLanding(s,dt){
  const launch=s.kind==='launch',duration=surfacePadDuration(s);
@@ -69,6 +154,7 @@ function tickCopperfieldLanding(s,dt){
  if(!dockVista)openCopperfieldLanding(s);
  if(dockVista){dockVista.elapsed+=step;p.quayClock=dockVista.elapsed;renderPortVista()}
  transitionCover(copperfieldSurfaceCover(s));
+ if(launch&&(hudClock+=step)>.15){hudClock=0;updateHUD()}
  if(s.surfaceAge>=duration-1e-7){if(launch)leaveCopperfieldSurface(s);else finishApproach()}
 }
 function copperfieldPadStaging(layout,m,t,launch,aspect,scale){

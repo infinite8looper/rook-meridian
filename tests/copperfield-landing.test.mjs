@@ -55,16 +55,33 @@ test('launch Continue remembers the same surface shot, orbit opens the selected 
   run("mountViewer=()=>{};startPilot('free')");
   assert.equal(run('flight.sequence.kind'),'launch');
   assert.equal(run('flight.sequence.surfaceAge'),3.19);
-  assert.equal(run('flight.projectorLaunchAt'),null);
+  assert.ok(run("flight.view==='cockpit'&&Math.abs(simTime-flight.projectorLaunchAt-3.19)<.001&&projectorIgnition().labels>0&&projectorIgnition().wires===0"));
+  run('const powerOn=flight.projectorLaunchAt');
   const slot=run('p.planetRingBay');
   run(skip?'finishApproach()':'approachFrame(9.25-3.19)');
   assert.equal(run('flight.sequence.surfaceAge'),undefined);
   assert.equal(run('flight.sequence.t'),0);
   assert.equal(run('p.planetRingBay'),slot);
-  assert.ok(run('flight.projectorLaunchAt===simTime && flight.sequence.port.planetRingCycles[planetRingSlot(flight.sequence.port)]'));
+  assert.ok(run('flight.projectorLaunchAt===powerOn && flight.sequence.port.planetRingCycles[planetRingSlot(flight.sequence.port)]'));
   run('finishApproach()');
   assert.equal(run('p.port'),null);
   assert.equal(run('mode'),'flight');
   assert.ok(run("dist(flight.pos,berthFrame(laneRoutePort('Stuttgart')).exit)<.001"));
  }
+});
+
+for(const name of ['Stuttgart','Baden-Baden'])test(name+' keeps the flight deck running through the climb and an orbital save',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p.system='Stuttgart';p.port='${name}';spawnLocal();stationPage('concourse');launch();
+ for(let i=0;i<1500&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.04);
+ const power=flight.projectorLaunchAt,s=flight.sequence;
+ const tracks=[];
+ for(let i=0;i<10;i++){
+  approachFrame(surfacePadDuration(s)*.095);
+  tracks.push([s.surfaceAge,flight.speed,dockVista.camera.surfaceTilt,copperfieldSurfaceCover(s),flight.projectorLaunchAt,flight.view]);
+ }`);
+ assert.ok(run("tracks.every(([age,speed,tilt,cover,initial,view])=>age>0&&speed>=0&&tilt>=0&&tilt<=1&&!cover&&initial===power&&view==='cockpit')"));
+ assert.ok(run("tracks[0][2]>tracks[8][2]&&tracks.some(row=>row[1]>1)&&sensorReadout().includes('Orbital lock')"));
+ run('approachFrame(surfacePadDuration(s)-s.surfaceAge);approachFrame(.7);const elapsed=simTime-power;save();startPilot("free")');
+ assert.ok(run("flight.sequence.surfaceAge==null&&flight.view==='cockpit'&&Math.abs(simTime-flight.projectorLaunchAt-elapsed)<1e-5&&projectorIgnition()===null"));
 });

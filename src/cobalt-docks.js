@@ -148,7 +148,7 @@ function resumeCobaltClearance(){
     Object.assign(flight.sequence,{yaw:s.endYaw,pitch:s.endPitch,roll:deckRoll(berthFrame(port).basis)});
     approachPose(flight.sequence,s.t/s.duration);
    }
-   startLaunchSeat(s.t);
+   startLaunchSeat(s.t+(s.climbElapsed||0));
   }else if(s.surfaceAge!=null)flight.projectorLaunchAt=null;
   if(s.surfaceAge!=null)openCopperfieldLanding(flight.sequence);
  }else{

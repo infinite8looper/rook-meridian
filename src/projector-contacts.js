@@ -60,6 +60,8 @@ function projectorSlip(e){
  return e.forgeSlip||(e.forgeSocket?Number(e.forgeSocket.slice(9))+1:undefined);
 }
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
+ // Space contacts use orbital coordinates and cannot be resolved from the pad.
+ if(flight.sequence?.surfaceAge!=null)return;
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const slips=new Map(),focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);

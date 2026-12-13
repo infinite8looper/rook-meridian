@@ -605,7 +605,8 @@ function renderPortVista(){
  // The apron always looks out of the port. The external mooring camera
  // looks back at the hull and belongs to the arrival sequence.
  const surfaceShot=flight.sequence?.surfaceAge!=null;
- const stage=surfaceShot?surfacePadStage(v,flight.sequence):null;
+ const climbing=surfaceShot&&flight.sequence.kind==='launch';
+ const stage=surfaceShot&&!climbing?surfacePadStage(v,flight.sequence):null;
  if(v.plan.surface){
   if(v.plan.frame==='surface'&&v.frame){
    const plate=Art.image(v.plan.plate);
@@ -628,18 +629,14 @@ function renderPortVista(){
     v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
    }
   }
-  if(flight.sequence?.surfaceAge!=null&&v.port.name==='Baden-Baden'){
-   const t=flight.sequence.surfaceAge,launch=flight.sequence.kind==='launch',tracking=t>=2.75&&t<12.812;
-   const apron=launch&&stage?.apron;
-   const u=apron?0:launch?smoothStep(emberProgress(t,1.031,10.937)):tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
-   v.camera.surfacePan=clamp(v.plan.pan+(launch?.22*u:tracking?-.24+.24*u:t<2.75?.18:0),0,1);
-   v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(launch?1-.08*u:tracking?.91+.09*u:1));
-   // A small push-in applies to sky, painted deck, shadows and models together.
-   document.getElementById('game').style.setProperty('--landing-crop',String(apron?emberApronCrop(t):1));
-  }else if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
-   const age=flight.sequence.surfaceAge,track=smoothStep(clamp((age-1.218)/7.407,0,1));
-   const settle=smoothStep(clamp((age-5.717)/2.907,0,1));
-   document.getElementById('game').style.setProperty('--landing-crop',String(1+.12*track+.04*settle));
+  const climb=climbing?surfaceClimbCamera(v,flight.sequence):null;
+  if(climbing)renderer.projectorContacts=null;
+  else if(surfaceShot&&v.port.name==='Baden-Baden'){
+   const t=flight.sequence.surfaceAge,tracking=t>=2.75&&t<12.812;
+   const u=tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
+   v.camera.surfacePan=clamp(v.plan.pan+(tracking?-.24+.24*u:t<2.75?.18:0),0,1);
+   v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(tracking?.91+.09*u:1));
+   document.getElementById('game').style.setProperty('--landing-crop','1');
   }else if(flight.sequence?.surfaceAge!=null){
    const age=flight.sequence.surfaceAge,wide=age<copperfieldLandingCut;
    const track=smoothStep(clamp((age-2.062)/3.937,0,1)),lower=smoothStep(clamp((age-6.343)/4.059,0,1));
@@ -652,6 +649,7 @@ function renderPortVista(){
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
+  if(climbing)return drawSurfaceClimb(v,flight.sequence,climb);
  }else renderWorld(v.camera,true);
  if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
