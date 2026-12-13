@@ -5,8 +5,10 @@ For the original player requests, concrete implementation approaches and visual 
 ## Matching motion to the reference
 
 - [x] Capture [the Cedar Spire approach](http://127.0.0.1:8942/review/#cedar) from the same pilot before and after building the cliff, lit collar and occupied pavilions. Fly through the surveyed shaft and on to the receiving lock. Check both gallery choices.
-- [ ] Check the darker, slower Canvas view around the shaft. Keep the landmarks, collision clearance and mineral detail legible. Follow both choices through Sumi’s reply.
+- [ ] Check the darker, slower Canvas view around the shaft. Keep the landmarks, collision clearance and mineral detail legible.
 
+- [x] Verify both gallery choices through Sumi’s reply and both accounts on the following visit. Keep the actual missing roster across saves.
+- [x] Compare [the standing collar and shoulder](http://127.0.0.1:8942/review/#stance) separately from the front strap. Check for damage from pairing the camera recordings as well as differences from the painted scene.
 - [x] Add frame pinning, a room-camera stance check and shareable two-frame links. Test desktop and phone layouts with a real recorded take. See [the doorway comparison](http://127.0.0.1:8942/review/#stance).
 - [ ] Get Jeremy’s review at frames 25, 43, 67, 121 and 182. Check Senet’s nape, eyelids, hand, posture, strap contact and shirt hem. Compare Rook’s shoulders, the room window and set dressing to the detail of the door. Keep the original painted reference available. Do not propagate the actor treatment to other scenes before visual sign-off.
 - [x] Fly both Cinder searches from the actual missing roster and the Breadline drill from a safe receipt. Verify that each pilot returns individually, including after loading a save. See [the search desk](http://127.0.0.1:8942/review/#roster).

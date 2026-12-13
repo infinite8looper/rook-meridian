@@ -121,6 +121,40 @@ def check_take(path,dimensions,frames):
         raise ValueError(f"Dialogue duration mismatch in {path.name}")
 
 
+def verify_paired_detail(close,wide,pair):
+    """Check the extra encode independently from the comparison with the artwork."""
+    crops=json.loads((root/"scripts/art/door51.json").read_text())["materials"]
+    frame,={c["frame"] for c in crops.values()}
+
+    def luma(path,height):
+        data=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(path),
+            "-vf",f"select=eq(n\\,{frame-1}),extractplanes=y","-frames:v","1","-f","rawvideo","pipe:1"])
+        return Image.frombytes("L",(1672,height),data)
+
+    def grain(patch):
+        w,h=patch.size
+        horizontal=ImageChops.difference(patch.crop((1,0,w,h)),patch.crop((0,0,w-1,h)))
+        vertical=ImageChops.difference(patch.crop((0,1,w,h)),patch.crop((0,0,w,h-1)))
+        return (ImageStat.Stat(horizontal).sum[0]+ImageStat.Stat(vertical).sum[0])/(2*w*h-w-h)
+
+    source=luma(close,942)
+    room=luma(wide,942)
+    combined=luma(pair,1884)
+    regions={key:c["rect"] for key,c in crops.items()}
+    regions["listeners"]=[42,292,670,270]
+    changes={}
+    for key,(x,y,w,h) in regions.items():
+        bottom=key=="listeners"
+        before=(room if bottom else source).crop((x,y,x+w,y+h))
+        y+=942 if bottom else 0
+        after=combined.crop((x,y,x+w,y+h))
+        changes[key]=abs(grain(before)-grain(after))
+    worst=max(changes,key=changes.get)
+    print(f"Frame {frame} · largest change in adjacent luma after pairing {changes[worst]:.3f} ({worst})")
+    if changes[worst]>.4:
+        raise ValueError(f"Pairing changed detail in {worst}. Inspect the original camera and review export.")
+
+
 def paired_performance(work,frames,receipt):
     """Join the same frame indices, keeping the recorded take on one track."""
     close=work/"study-senet-turn.mp4"
@@ -131,8 +165,9 @@ def paired_performance(work,frames,receipt):
     verify_doorway_film(close,work/"study-senet-door.webp",frames)
     subprocess.run(["ffmpeg","-nostdin","-v","error","-y","-i",str(close),"-i",str(wide),
         "-filter_complex","[0:v][1:v]vstack=inputs=2[v]","-map","[v]","-map","0:a:0",
-        "-c:v","libx264","-crf","14","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(pair)],check=True)
+        "-c:v","libx264","-crf","6","-pix_fmt","yuv420p","-c:a","copy","-movflags","+faststart",str(pair)],check=True)
     check_take(pair,(1672,1884),frames)
+    verify_paired_detail(close,wide,pair)
     shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
     with Image.open(work/"reference.webp") as painting:
         if painting.size != (1672,941):

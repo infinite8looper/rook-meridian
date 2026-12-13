@@ -104,7 +104,9 @@ const areas={
  sleeve:['Wet cloth',701,555,142,151,'At frame 67, compare the long diagonal ridges, dark folds and small glints of rain on the same section of sleeve.'],
  cuff:['Rolled cuff',562,739,358,202,'Check how the turned hem sits over the folds and against the arm. Follow it through the turn.'],
  buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.'],
- sash:['Rain glass',383,0,263,626,'Watch the rain on the dry side of the doorframe and the space around the curls. Check for repeated panes.']
+ sash:['Rain glass',383,0,263,626,'Watch the rain on the dry side of the doorframe and the space around the curls. Check for repeated panes.'],
+ collar:['Neck and collar',614,298,324,166,'Pin frame 25 and step to 43 and 67. Look for the nape showing through the folded edge, a hard hairline and any gap under the jaw.'],
+ shoulder:['Shoulder buckle',563,411,288,175,'Watch the two ends of the roller, the rivets and the short leather loop. Check contact during the turn and compare the slope of the strap at frame 67.']
 };
 const params=new URLSearchParams(location.search);
 let tracing=params.get('trace')==='1';

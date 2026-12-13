@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
-import {compareDoor} from '../compare-door.mjs';
+import {compareDoor,door51} from '../compare-door.mjs';
 export default async function review(play){
  const read=play.evaluate,home=await read("location.href");
  const go=async url=>{await read("location.assign("+JSON.stringify(url)+");true");await play.wait(1250)};
@@ -142,8 +142,9 @@ export default async function review(play){
  page.search='?frame=67&area=shot';
  await go(page.href);
  await play.waitFor('!clip.seeking&&frame()===66&&clip.readyState>=2&&painting.naturalWidth>0');
- for(const key of ['face','hair','jacket','bench','yard','sleeve','cuff','buckle','sash']){
+ for(const key of Object.keys(door51.materials)){
   const index=await read('Object.keys(areas).indexOf('+JSON.stringify(key)+')+1');
+  assert.ok(index>0,'Regenerate the comparison page to include '+key);
   await play.clickSelector('#areas button:nth-child('+index+')');
   assert.ok(await read(`area==='${key}'&&frame()===66&&!clip.seeking`));
   const [rect,film,painting]=await read('[areas[area].slice(1,5), ...[...panels].map(sample)]');

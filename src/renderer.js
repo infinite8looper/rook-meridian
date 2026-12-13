@@ -609,7 +609,8 @@ class SpaceRenderer{
        // Wet canvas scatters the amber light along ridges of the
        // sleeve. Keep the falloff in world space as the arm bends.
        bool hide=em< -11.5&&em> -12.5;
-       bool twill=em< -10.5&&em> -11.5;
+       bool collar=em< -13.5&&em> -14.5;
+       bool twill=(em< -10.5&&em> -11.5)||collar;
        if(em< -12.5&&em> -13.5){
         // Dark brass picks up the bright workshop strip along the
         // cylinder and the cold yard at the opposite end of the arc.
@@ -617,6 +618,9 @@ class SpaceRenderer{
         float strip=pow(max(0.,1.-abs(ray.y-.42)),12.);
         result*=.44+.39*abs(ray.y);
         result+=strip*vec3(.70,.51,.29)+vec3(.26,.32,.42)*pow(max(ray.y,0.),8.);
+        // A worn roller reflects the long cold window between the lamps.
+        float window=pow(max(0.,1.-abs(ray.y+.18)),16.);
+        result+=vec3(.30,.36,.45)*window;
        }
        if(hide){
         // Oiled leather is darkest where the lamp grazes its grain.
@@ -666,6 +670,13 @@ class SpaceRenderer{
         // Diffuse spill from the grey yard keeps thread detail readable
         // on the shadow side without lifting the untextured metal studs.
         if(surfaceUV.x>=0.)result+=garment*vec3(.047,.066,.078);
+        if(collar){
+         // Light falls away inside the folded stand under the jaw. Its
+         // own UV strip keeps the fine threads fixed through the turn.
+         float cavity=smoothstep(1.33,1.38,loc.y)+.32*smoothstep(-.035,.04,loc.z);
+         result*=vec3(.96,.85,.76)*clamp(1.-.32*cavity,.55,1.);
+         result+=relief*1.24;
+        }
        }
        float gloss=cornea?1.6:twill?.19:em< -9.5?.62:em< -8.5?.21:.19;
        float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;

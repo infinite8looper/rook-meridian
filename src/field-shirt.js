@@ -113,28 +113,61 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
  mapSurfaceTriangles(m,bridge,m.p.length,(x,y,z)=>trim(skin,clamp(.5+x*5,0,1),clamp(.17+(1.367-y)*8,0,1)));
  cap(m,neck,edge,0,[0,1.24,0]);
 
+ // The stand rises behind the neck, with a shallow compressed fold where
+ // the head turns. Let the ends fall open along the shirt's V.
+ const divisions=48,opening=.30,sweep=Math.PI-opening;
  for(const side of [-1,1]){
   const leaves=[];
-  for(let j=0;j<=26;j++){
-   const t=j/26,a=side*(.53+(Math.PI-.53)*t);
-   const point=Math.exp(-(((t-.105)/.102)**2));
-   const rim=surface(a,1.359,.0015),edgePoint=surface(a,1.335-.052*point,.0043);
-   const up=V.add(rim,[.0025*Math.sin(a),.0085,.0025*Math.cos(a)]);
-   const roll=V.add(V.mix(up,edgePoint,.38),[.006*Math.sin(a),.003,.007*Math.cos(a)]);
-   leaves.push([up,roll,edgePoint]);
+  for(let j=0;j<=divisions;j++){
+   const t=j/divisions,a=side*(opening+sweep*t),s=Math.sin(a),c=Math.cos(a);
+   const back=smoothStep(clamp(t/.52,0,1)),tip=Math.exp(-(((t-.084)/.079)**2));
+   const crease=.0015*Math.sin(8*a)+.0007*Math.sin(19*a);
+   const rim=surface(a,1.359,.004);
+   const top=V.add(rim,[.003*s,.008+.014*back+crease,-.021*back+.006*c]);
+   const bottom=surface(a,1.329+.014*back-.057*tip,.006);
+   function fold(f,rise){
+    const p=V.mix(top,bottom,f),radius=rise+crease*Math.sin(f*Math.PI);
+    return V.add(p,[s*radius,0,c*radius]);
+   }
+   leaves.push([rim,top,fold(.06,.002),fold(.32,.004),fold(.51,.001),
+    fold(.63,.004),fold(.78,.006),bottom]);
   }
-  for(let j=1;j<leaves.length;j++)for(let k=0;k<2;k++){
-   const a=leaves[j-1],b=leaves[j],angle=side*(.53+(Math.PI-.53)*(j-.5)/26);
-   panel(collarCloth,[a[k],b[k],b[k+1],a[k+1]],angle,1.333,(j-1)/26,k/2,j/26,(k+1)/2);
+  const last=leaves[0].length-1;
+  // Cut one continuous strip. Average along the grain, but keep the
+  // underside independent at the turned lip so its normal cannot cancel.
+  const courses=[0,.02,.09,.32,.51,.63,.78,1];
+  const normals=leaves.map((leaf,j)=>leaf.map((_,k)=>{
+   if(!k)return null; // the lining uses the independently faced panel
+   const across=V.sub(leaves[Math.min(j+1,divisions)][k],leaves[Math.max(0,j-1)][k]);
+   const up=V.sub(leaf[Math.max(1,k-1)],leaf[Math.min(last,k+1)]);
+   return V.mul(V.unit(V.cross(across,up)),side);
+  }));
+  for(let j=1;j<leaves.length;j++){
+   const a=leaves[j-1],b=leaves[j],angle=side*(opening+sweep*(j-.5)/divisions);
+   panel(collarCloth,[a[0],b[0],b[1],a[1]],angle,1.333,(j-1)/divisions,1,j/divisions,0);
+   for(let k=1;k<last;k++){
+    const corners=[[j-1,k],[j,k],[j,k+1],[j-1,k+1]];
+    for(const index of side===1?[0,2,1,0,3,2]:[0,1,2,0,2,3]){
+     const [row,col]=corners[index],at=m.e.length*2;
+     m.p.push(...leaves[row][col]);m.n.push(...normals[row][col]);m.c.push(.61,.38,.17);m.e.push(-14);
+     const uv=trim(collarCloth,row/divisions,courses[col]);
+     m.uv[at]=uv[0];m.uv[at+1]=uv[1];
+    }
+   }
   }
-  seam(leaves.map(q=>q[2]),.00085,'#89633f');
-  // Topstitch just inside the pressed edge. Short runs leave a hole between
-  // stitches and follow the collar when the shoulder lifts.
-  const hem=leaves.map(q=>V.mix(q[2],q[1],.10));
-  for(let j=1;j<hem.length;j++){
-   const a=hem[j-1],b=hem[j],n=V.mul(outward(side*(.53+(Math.PI-.53)*(j-.5)/26),1.333),.0005);
+  seam(leaves.map(q=>q[4]),.00067,'#613c1e');
+  seam(leaves.map(q=>q[last]),.00115,'#573518');
+  seam(leaves.map(q=>q[1]),.00078,'#aa7037');
+  seam(leaves[0].slice(1),.001,'#84562f');
+  const eye=leaves[2][5],axis=V.unit(V.cross(V.sub(leaves[3][5],leaves[1][5]),V.sub(leaves[2][4],leaves[2][6])));
+  const face=V.add(eye,V.mul(axis,side*.0018));
+  tube(m,eye,face,.0031,.0027,'#b99062',12);
+  tube(m,face,V.add(face,V.mul(axis,side*.0004)),.00165,.00165,'#352719',10);
+  // Two rows of topstitching just inside the pressed edges.
+  for(const row of [2,last-1])for(let j=1;j<leaves.length;j++){
+   const a=leaves[j-1][row],b=leaves[j][row],n=V.mul(normals[j][row],.00035);
    const count=Math.max(1,Math.round(V.len(V.sub(b,a))/.0036));
-   for(let k=0;k<count;k++)tube(m,V.add(V.mix(a,b,k/count),n),V.add(V.mix(a,b,(k+.67)/count),n),.00033,.00033,'#a57c4d',5);
+   for(let k=0;k<count;k++)tube(m,V.add(V.mix(a,b,k/count),n),V.add(V.mix(a,b,(k+.67)/count),n),.00038,.00038,'#a57c4d',5);
   }
  }
  // The closed placket starts under the open collar. Each button sits forward
@@ -247,7 +280,11 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
    tube(m,point(x,y,.0065),point(x,-y,.0065),.001,.001,'#a68b64',8);
   }
   for(const row of [y,0,-y]){
-   tube(m,point(-width*.45,row,.0035),point(width*.45,row,.0035),.0041,.0041,row?'#564034':'#71573e',16);
+   const roller=row!==0&&height>.03,r=roller?.005:.0041;
+   tube(m,point(-width*.45,row,.0035),point(width*.45,row,.0035),r,r,roller?'#90705a':row?'#564034':'#71573e',24);
+   if(roller)for(const u of [-.385,-.31,.31,.385]){
+    tube(m,point(width*u-.0005,row,.0035),point(width*u+.0005,row,.0035),.0052,.0052,'#392c24',20);
+   }
    for(const x of [-width*.44,width*.44])
     tube(m,point(x,row,.004),point(x,row,.007),.0028,.002,'#be9573',10);
   }
@@ -338,8 +375,28 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
    const bead=V.add(base,V.mul(n,j>14&&j<40?.004:.0003)),radius=.00048+.00078*scatter();
    tube(m,V.sub(bead,V.mul(n,.0004)),V.add(bead,V.mul(n,.0009)),radius,radius*.42,'#987355',5,-10);
   }
-  for(const j of [5,12,36,42,48]){
-   const r=strap[j],pad=j===36,span=V.mul(V.sub(r.r,r.l),pad?.65:.52);
+  // A short leather keeper on the shoulder stops the loose end lifting.
+  const keeper=edgeRow.slice(12,15).map((row,i)=>{
+   const n=strap[25+i].n;
+   return row.map((p,k)=>V.add(p,V.mul(n,k===0||k===6?-.001:.0019)));
+  });
+  for(const i of [0,2]){
+   seam(keeper[i],.00115,'#432814');
+   seam(keeper[i].map(p=>V.add(p,V.mul(strap[25+i].n,.00088))),.00057,'#93633e');
+  }
+  for(let step=1;step<keeper.length;step++){
+   const r=strap[25+step],a=keeper[step-1],b=keeper[step];
+   for(let k=0;k<6;k++){
+    panel(leather,[a[k],a[k+1],b[k+1],b[k]],
+     r.a,r.h,k/6,.11*(step-1),(k+1)/6,.11*step,hide);
+   }
+  }
+  for(const k of [2,4]){
+   const stud=keeper[1][k];
+   tube(m,stud,V.add(stud,V.mul(strap[26].n,.0015)),.0025,.0018,'#c79964',9,-13);
+  }
+  for(const j of [5,12,34,42,48]){
+   const r=strap[j],pad=j===34,span=V.mul(V.sub(r.r,r.l),pad?.64:.52);
    const center=V.add(r.p,V.mul(r.n,pad?.006:.002));
    // The leather darkens under the raised metal, especially along
    // the stationary bridge and the two narrow sides.
