@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · Through Veil-13 with Kaoru
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** Keep server 71276. [Painting beside the performance](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shot#match) · [Folded collar](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=collar&pin=25#match) · [Listeners](http://127.0.0.1:8942/review/dec13-door58/?frame=121&area=face&pin=67&listeners=1#match) · [Twelve playable starts](http://127.0.0.1:8942/review/#cedar). Keep Door58 as a dated WebGL study for Jeremy. The changes since then are in the Canvas fallback. Read the previous entry, SENET-DOOR-STUDY.md and BACKGROUND-MOTION.md before doing more cast work. Preserve the static art until both camera angles merit replacement.
+
+**Current game.** c181bd11e248, bundle fa259e8536e411fa in /private/tmp/rook-ward27-game111. Private root /private/tmp/rook-dec12-tank-replot-site, game under quay-fa25. Rebuild using /private/tmp/rook-quay74-starts.json and /private/tmp/rook-quay74-publish.py. Watch1884 loaded every start and captured screenshots in the running game. 695 links verified. No public Pages update. Keep unrelated cargo, whitespace and untracked edits separate.
+
+**Verification.** BROWSER-QA.md records the Cedar comparison from one flight frame. The 80 focused tests passed. Canvas still warned at 18.7 fps, up from 15.8. WebGL ran at 55.8. Check performance in motion on other machines. Watch1886 verifies coverage and colour. The dual render is a diagnostic, not a performance measurement.
+
+**Next flight.** From the original letter in Ink203, Ink204 resupplied the Lintel, followed the scout and crossed Veil-13 with Kaoru Imai as relief lead in 131 seconds with no retries and full hull. Preserve Ink202 as Kade’s copy. Use Node 22 scripts/play/campaign-driver.mjs --from dist/review/dec13-ink204/checkpoints/veil-through.json --build /private/tmp/rook-ward27-game111 --port 8735 --chapters 10 --checkpoint-every-step --gpu metal --out dist/review/dec13-ink205 --veil-fleet. Follow CAMPAIGN-REBUILD.md through Eisenmark. New numbers from Watch1887, Ink205 and Door59.
+
 ## December 13 · The standing collar and two letters
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

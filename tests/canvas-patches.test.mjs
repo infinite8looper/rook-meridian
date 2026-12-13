@@ -53,6 +53,47 @@ test('scanlines agree with independent point-in-triangle sampling under translat
  }
 });
 
+test('opaque cliff spans wrap the atlas, tint the grain and keep lamps in depth order',()=>{
+ const parts=[{rockTile:{width:2,data:new Uint8ClampedArray([
+   200,0,0,255,0,160,0,255,0,0,120,255,100,100,100,255
+ ])},uv:[0,0,2,0,2,2,0,0,2,2,0,2]}];
+ const faces={first:[0,6,12],ink:[0,0,0xffa010],part:[0,0,0],textureAt:[0,6,-1],
+  lightInk:[0x80ffff,0x80ffff,0],xy:[7,9,11,9,11,13,7,9,11,13,7,13,7,9,9,9,7,11]};
+ const out=new Uint8ClampedArray(4*4*4);
+ patch.raster(faces,[2,0,1],0,3,7,9,4,4,out,parts);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const i=4*(4*y+x);
+  assert.deepEqual([...out.slice(i,i+4)],[
+   [100,0,0,255],[0,160,0,255],[0,0,120,255],[50,100,100,255]
+  ][(x%2)+2*(y%2)]);
+ }
+ patch.raster(faces,[0,1,2],0,3,7,9,4,4,out,parts);
+ assert.deepEqual([...out.slice(0,4)],[255,160,16,255]);
+ assert.deepEqual([...out.slice(-4)],[50,100,100,255]);
+});
+
+test('cliff spans stop at a cached picture, clipped face, blended colour or unsupported material',()=>{
+ const checks=run(`(()=>{
+  const patches=new CanvasPatches(),ctx={canvas:{width:64,height:64},drawImage(){}};
+  const calls=[];
+  patches.cliff={width:64,height:64,image:{data:[]},ctx:{putImageData(){}}};
+  patches.raster=(_,order,start,end)=>calls.push([start,end]);
+  growCanvasFaces(1600);
+  const {xy,first,size,ink,textureAt,order,lightInk,part}=canvasFaces;
+  for(let i=0;i<1600;i++){
+   order[i]=i;first[i]=6*i;size[i]=3;ink[i]=0;textureAt[i]=0;lightInk[i]=0xffffff;part[i]=0;
+   xy.set([-5,-3,12,2,10,10],i*6);
+  }
+  for(const [field,value] of [[size,0],[size,4],[ink,-1],[part,1],[lightInk,-1]]){
+   const saved=field[1520];field[1520]=value;
+   if(patches.rock(ctx,order,0,1600,[{rockTile:{}},{}])!==1520)throw Error('skipped barrier');
+   field[1520]=saved;
+  }
+  return calls;
+ })()`);
+ assert.deepEqual(Array.from(checks,x=>Array.from(x)),Array.from({length:5},()=>[0,1520]));
+});
+
 test('a fitting, projected material, transparent pane or clipped polygon breaks a run before its own record',()=>{
  const stops=run(`(()=>{
   const patches=new CanvasPatches(),result=[];

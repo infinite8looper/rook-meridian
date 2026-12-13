@@ -2155,9 +2155,10 @@ class SpaceRenderer{
      u-=Math.floor(u);v-=Math.floor(v);
      if(cliff){
       const gain=2.3/3;
-      redLight*=gain*(c[i]+c[i+3]+c[i+6]);
-      greenLight*=gain*(c[i+1]+c[i+4]+c[i+7]);
-      blueLight*=gain*(c[i+2]+c[i+5]+c[i+8]);
+      // Cool fill on the unlit side of the terrace, as in mode 16.
+      redLight=(redLight+.038)*gain*(c[i]+c[i+3]+c[i+6]);
+      greenLight=(greenLight+.038)*gain*(c[i+1]+c[i+4]+c[i+7]);
+      blueLight=(blueLight+.050)*gain*(c[i+2]+c[i+5]+c[i+8]);
      }else{
       const gain=plated?2.2:1.9;
       redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
@@ -2184,7 +2185,12 @@ class SpaceRenderer{
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
+  if(joined){
+   body.total=total;body.at=at;body.positive=positive;
+   const rockTile=cliff&&material&&!haze&&o.texture==='art/material-rock.webp'?
+    CanvasPatches.rockTexture(material):null;
+   body.parts.push({material,uv,haze,pointFog:chamber&&fog,rockTile});return false;
+  }
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   const order=sortCanvasFaces(total,positive);
   // The same four-sample raster works for distant metalwork with opaque
@@ -2210,11 +2216,13 @@ class SpaceRenderer{
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
   const dense=pictures&&total>3500&&typeof ImageData!=='undefined';
+  const cliff=dense&&parts.some(p=>p.rockTile);
   // Consecutive triangles often share a colour: the style is only set when it changes.
   let inked=-1;
   for(let k=0;k<total;k++){
    if(dense&&(!k||size[order[k-1]]===0)){
-    const end=(this.patches??=new CanvasPatches()).batch(paint,order,k,total);
+    const patches=this.patches??=new CanvasPatches();
+    const end=cliff?patches.rock(paint,order,k,total,parts):patches.batch(paint,order,k,total);
     if(end>k){k=end-1;continue}
    }
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
