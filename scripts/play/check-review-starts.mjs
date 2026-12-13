@@ -7,6 +7,8 @@ export default async function checkStarts(play){
  const manifest=JSON.parse(await readFile(process.env.REVIEW_MANIFEST,'utf8'));
  const realSlots="['classic','free','register'].map(slot=>localStorage.getItem(slotKey(slot)))";
  const before=await read(realSlots);
+ const version=await read("document.querySelector('script[src*=\"rook-meridian.js?v=\"]').src.split('?v=')[1]");
+ assert.match(version,/^[a-f0-9]{16}$/);
  for(const [index,{id,file,action}] of manifest.entries()){
   const {pilot}=JSON.parse(await readFile(file,'utf8'));
   const search=new URLSearchParams({review:String(index)});
@@ -14,6 +16,7 @@ export default async function checkStarts(play){
   await read("location.assign('/review-starts.html?"+search+"');true");
   await play.wait(1250);
   await play.waitFor("!!document.querySelector('#rehearse[open] button')");
+  assert.ok(await read(`document.querySelector('#rehearse small').textContent.includes('${version}')`));
   const selector='#rehearse nav button:nth-child('+(index+1)+')';
   assert.equal(await read("document.querySelectorAll('#rehearse button').length"),manifest.length);
   if(id)assert.ok(await read("document.querySelector('"+selector+"').matches('[aria-current]')"),id);

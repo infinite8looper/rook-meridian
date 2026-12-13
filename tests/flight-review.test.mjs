@@ -4,6 +4,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
+import {createHash} from 'node:crypto';
+import {reviewStarts} from '../scripts/play/review-starts.mjs';
+
+test('private starts identify the tested bundle and reject an older script under a fresh index',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-start-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const code='function validPilotRecord(){return true}';
+ const hash=createHash('sha256').update(code).digest();
+ const id=hash.toString('hex').slice(0,16),script=path.join(dir,'src/rook-meridian.js');
+ fs.mkdirSync(path.dirname(script));
+ fs.writeFileSync(script,code);
+ fs.writeFileSync(path.join(dir,'index.html'),`<head><script src="src/rook-meridian.js?v=${id}" defer></script></head><body></body>`);
+ const file=path.join(dir,'pilot.json');
+ fs.writeFileSync(file,JSON.stringify({pilot:{slot:'classic'}}));
+ const starts=[{file,id:'launch',title:'Sable',note:'Check the bearing.'}];
+ await reviewStarts(dir,starts);
+ const html=fs.readFileSync(path.join(dir,'review-starts.html'),'utf8');
+ assert.ok(html.includes('BUILD '+id)&&html.includes('integrity="sha256-'+hash.toString('base64')+'"'));
+ fs.writeFileSync(script,'old');
+ await assert.rejects(reviewStarts(dir,starts),/different builds/);
+});
 
 test('the local flight review includes only this run’s frames in capture order',t=>{
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'flight-review-'));
