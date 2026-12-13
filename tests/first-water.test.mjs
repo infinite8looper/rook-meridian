@@ -107,3 +107,32 @@ for(const [bell,answer,partner,rent] of [
   assert.equal(cold('p.credits'),2102-rent);
  });
 }
+
+for(const [port,cost,margin] of [['cedar',525,825],['silver',345,1005]]){
+ test('the '+port+' run pays the ordinary price and earns a workshop hour for the school',()=>{
+  const storage=new Map(),r=setup(storage);
+  r(`p.swimSchool={water:true,class:'night',floats:true,stroke:5};land('sable');
+    const engine=U.goods.find(g=>g.name==='Engine Components');
+     save();const charts=JSON.stringify([p.visited,p.charted,p.notebook]);`);
+  assert.equal(r('swimReturnOffers()'),'');
+  r("choose('5/1')");
+  assert.match(r("swimBody('bar')"),/1,350.*525.*345/);
+  assert.match(r("swimLog()"),/Both routes/);
+  assert.ok(r("!p.mission&&charts===JSON.stringify([p.visited,p.charted,p.notebook])"));
+  r("p.rep['Bounty Hunters Guild']=-80");
+  assert.match(r("swimReturnOffers()"),/will refuse/);
+  r("p.rep['Bounty Hunters Guild']=0;land('"+port+"')");
+  assert.ok(r("swimQuote(engine).includes(num("+margin+")+' cr per unit')"));
+  assert.ok(r("trade(engine.name,2,false)&&p.credits===2000-2*"+cost));
+  r("land('slate')");
+  assert.ok(r("!trade(engine.name,3)&&!p.swimSchool.motor"));
+  assert.match(r("swimBody('bar')"),/cover the winch repair/);
+  assert.ok(r("trade(engine.name,2)&&p.credits===2000+2*"+margin));
+  assert.match(r("swimBody('bar')"),/forty minutes/);
+  r("choose('tell');save()");
+  const cold=setup(storage,true);
+  assert.ok(cold("p.swimSchool.motor&&p.swimSchool.told&&!swimLog()&&!swimReturnOffers()"));
+  assert.match(cold("swimBody('bar')"),/old bearing/);
+  assert.ok(cold("!p.mission&&p.log.filter(l=>l.includes('motor shop')).length===1"));
+ });
+}

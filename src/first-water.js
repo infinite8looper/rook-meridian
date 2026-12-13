@@ -17,7 +17,8 @@ const swimLines={
  tank:'We’re opening a second pool at Sable Anchor. A public lesson gets us a free tank. For the price of one water drum we can have it after shift, with the shutters down.'
 };
 const swimPorts={
- slate:['Magellan','Freeport 4'],indigo:['Hudson','Dawson Base'],sable:['Galileo','Padua Base'],home:['New York','Manhattan']
+ slate:['Magellan','Freeport 4'],indigo:['Hudson','Dawson Base'],sable:['Galileo','Padua Base'],home:['New York','Manhattan'],
+ silver:['Shikoku','Deshima Station'],cedar:['Kepler','Ames Research Station']
 };
 function swimPort(){
  if(!breakfastPilot()||!p.port)return;
@@ -36,10 +37,13 @@ function swimWarning(key){
  return warning.length?'<p class="small">'+esc(warning.join(' '))+'</p>':'';
 }
 function swimOrder(name){
- if(!['Water','Diamonds','Consumer Goods','Mining Machinery'].includes(name)||!breakfastPilot())return;
+ if(!['Water','Diamonds','Consumer Goods','Mining Machinery','Engine Components'].includes(name)||!breakfastPilot())return;
  const school=p.swimSchool;
  if(!school&&p.system==='New York'&&p.port==='Fort Bush'&&name==='Mining Machinery')return ['slate','Via Wayfarer gate. Ask for Ora Pell at the bar.'];
  const port=swimPort();
+ if(['silver','cedar'].includes(port)&&name==='Engine Components'&&school?.crossed&&!school.told&&!school.motor){
+  return ['slate',(port==='silver'?'Go via Aster, then Red Mesa and Meridian.':'Go via Red Mesa and Meridian.')+' Sell at the regular counter before reporting to Ora.'];
+ }
  if(port==='slate'&&name==='Water'&&!school?.water)return ['indigo','Via Meridian and Cinder Reach. Ask Ora Pell about the tank at the bar.'];
  if(port==='indigo'&&name==='Diamonds'&&school?.class&&!school.floats)return ['home','The tool shops buy industrial stones. Pick up floats in Consumer Goods on the way back out.'];
  if(port==='home'&&name==='Consumer Goods'&&school?.class&&!school.floats)return ['sable','Via Red Mesa. The school needs a case of cork floats.'];
@@ -56,6 +60,28 @@ function swimSale(name){
  const port=swimPort();
  if(port==='indigo'&&name==='Water'&&!s.water){s.water=true;log('First water · Tavi Sess is waiting at the bar.')}
  if(port==='sable'&&name==='Consumer Goods'&&s.class&&!s.floats){s.floats=true;log('First water · Take the line at the bar.')}
+ if(port==='slate'&&name==='Engine Components'&&s.crossed&&!s.told&&!s.motor){
+  s.motor=true;log('First water · Freight matched your delivery with an hour in the motor shop.');
+ }
+}
+function swimReturnOffers(){
+ const s=p.swimSchool;
+ if(!s?.crossed||s.told||s.motor||!breakfastPilot())return '';
+ const at=swimPort(),name='Engine Components',good=U.goods.find(g=>g.name===name);
+ const bid=swimBid(name,'slate');
+ if(at==='slate'||p.cargo[name]>0)return '<p class="small">Slate Anchor pays '+num(bid)+' cr per unit of Engine Components. Sell before you see Ora and freight will cover the winch repair.</p>';
+ const quotes=['cedar','silver'].map(key=>{
+  const [system,port]=swimPorts[key];
+  const buy=quoteAt(good,systemByName(system),port).buy;
+  const short=key==='cedar';
+  const survey=short&&at==='sable'&&!knownPassage('Galileo','Kepler')&&chartOffers().some(s=>s.name===system)?chartPrice(system):0;
+  const via=short?'Aster hole':'Four Winds gate, then Aster';
+  return '<p class="small">'+via+' · '+esc(port)+' · '+num(buy)+' cr per unit'+
+   (survey?' · Aster survey at the bar, '+num(survey)+' cr':'')+'</p>'+swimWarning(key);
+ });
+ return '<details class="section"><summary>Freight for Ora · Two ways home</summary>'+
+  '<p>The winch motor at the next pool is seized. Slate Anchor pays '+num(bid)+' cr per unit of Engine Components. Bring in a shipment before you see Ora and freight will give the school an hour in the motor shop.</p>'+
+  quotes.join('')+'<p class="small">Both routes continue through Red Mesa and Meridian to Wayfarer. Check radiation on the way out.</p></details>';
 }
 function swimLead(){
  const s=p.swimSchool;
@@ -72,7 +98,7 @@ function swimInstructions(){
 }
 function swimLog(){
  const lead=swimLead();
- return lead?'<article class="card"><h3>First water</h3>'+swimInstructions()+'</article>':'';
+ return lead?'<article class="card"><h3>First water</h3>'+swimInstructions()+swimReturnOffers()+'</article>':'';
 }
 function swimDesk(){
  const port=swimPort(),s=p.swimSchool;
@@ -114,10 +140,12 @@ function swimBody(tab){
  if(desk==='notice')return card('<p>“'+swimLines.notice+'”</p>'+
   '<p>“'+swimLines.offer+'”</p><p class="small">Station bid · '+num(swimBid('Water','indigo'))+' cr per unit</p>'+swimWarning('indigo'),act('Take the school address','address'));
  if(desk==='waiting')return card('<p>“'+swimLines.waiting+'”</p>'+swimInstructions());
- if(desk==='home')return card(s.told?
+ if(desk==='home')return card((s.motor?(s.told?
+  '<p>Ora’s left you the old bearing. She’s threaded a bootlace through it and painted six yellow bars around the rim.</p>':
+  '<p>Ora spins the shaft of a winch motor with one finger. “Whole shop swore that would take a week. Took them forty minutes.”</p>'):'')+(s.told?
   (night?'<p>There’s a damp towel on Ora’s chair. The duty board has her down for a second lesson.</p>':
    '<p>Ora has put up a sheet for the next class. Her name is at the top, in very small letters.</p>'):
-  '<p>“'+swimLines.home+'”</p>',s.told?'':act(night?'I saw your boots by the ladder':'Tell her about the first length','tell'));
+  '<p>“'+swimLines.home+'”</p>'+swimReturnOffers()),s.told?'':act(night?'I saw your boots by the ladder':'Tell her about the first length','tell'));
  if(desk==='water'||desk==='floats'){
   const good=desk==='water'?'Water':'Consumer Goods';
   return card('<p>'+(desk==='water'?'“'+swimLines.water+'”':'“We have a pool and twelve nervous beginners. Did the floats come?”')+'</p>'+
@@ -130,8 +158,8 @@ function swimBody(tab){
   '<p class="small">Either way, bring Consumer Goods from Hearth for the floats. We sell diamonds here if you want a paying load home.</p>'+swimWarning('sable'),
   act('Hold an open lesson','open')+act('Book after hours · '+num(cost)+' cr','night',p.credits<cost));
  if(desk==='signed')return card((s.mail==='crew'&&!night?'<p>“'+swimLines.collection+'”</p>':'')+'<p>“'+(night?swimLines.private:swimLines.public)+'”</p>'+swimInstructions());
- if(desk==='finish')return card(night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
-  '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>');
+ if(desk==='finish')return card((night?'<p>The swimmer leaves her boots by the ladder and goes back for a second length. The toes are capped in the yellow enamel of Slate Anchor freight.</p>':
+  '<p>The grandstand is on its feet. A grey-haired man in a borrowed cap waves to his grandchildren from the far end.</p>')+swimInstructions()+swimReturnOffers());
  return card(swimLine(s),[-1,0,1].map((move,i)=>act(['Reel in','Hold','Pay out'][i],s.stroke+'/'+move)).join(''));
 }
 

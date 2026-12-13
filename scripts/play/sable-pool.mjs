@@ -37,6 +37,15 @@ export default async function pool(play){
  await play.shot('reflections');
  await click('swim:0/1');await lights(2);await play.shot('two');
  await click('swim:1/0');await lights(1);await play.shot('one');
+ for(const [i,move] of [[2,-1],[3,0],[4,1],[5,1]]){
+  await lights(move+2);await click('swim:'+i+'/'+move);
+ }
+ assert.equal(await read('swimDesk()'),'finish');
+ await play.shot('boots');
+ await play.clickSelector('.leftcard details.section summary');
+ await play.wait(350);
+ assert.ok(await read(`[...document.querySelectorAll('.leftcard details[open]')].some(d=>['Cedar Anchor','Silver Landing','525','345'].every(t=>d.textContent.includes(t)))`));
+ await play.shot('homeward');
  await click('dock:concourse');
  assert.equal(await read('document.querySelectorAll(".sable-pool").length'),0);
  play.assertNoErrors();
