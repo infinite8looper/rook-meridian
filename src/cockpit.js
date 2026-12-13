@@ -128,7 +128,7 @@ function reliefTelemetry(){
  if(weakest&&fraction<=.6)return weakest.name+' · Cover requested · '+Math.ceil(fraction*100)+'% hull';
  return crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
 }
-function cockpitConsole(g,hull,fit,wing){
+function cockpitConsole(g,hull,fit,wing,dose){
  const f=flight,ink='#dcf8ef',muted='#83a4a3';
  g.save();
  const bg=g.createLinearGradient(0,0,0,120);
@@ -191,7 +191,6 @@ function cockpitConsole(g,hull,fit,wing){
  for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,queue?76:85,width/20-1.5,5)}
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
- const dose=radiationReading();
  if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
  else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
  g.restore();
@@ -735,11 +734,15 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
   else delete deck.receiverRoll.dataset.wing;
   deck.lastWing=wing;
  }
+ // The port instrument normally refreshes on the slower HUD clock. At
+ // the edge of the launch screen the dose can change in a single frame.
+ const dose=radiationReading();
+ updateDosimeter(dose);
  if(mode==='flight'&&(flight.consolePage||radio?.time>0))return;
  const density=Math.max(width*deck.glassWidth/360,height*deck.glassHeight/120)*(devicePixelRatio||1);
  const scale=clamp(Math.ceil(density),2,4);
  if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
- const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing);
+ const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.

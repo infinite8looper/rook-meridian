@@ -34,6 +34,8 @@ export default async function sableLaunch(play,{lookBack=true}={}){
    mode,t:flight.sequence?.t,view:flight.view,boot:projectorIgnition(),target:target()?.name,
    forward:V.dot(flight.direction[2],renderer.cam.basis[2]),
    speed:V.dot(flight.vel,flight.direction[2]),
+   meter:document.querySelector('#dosimeter').hidden?'':document.querySelector('#dosimeter').textContent,
+   expected:radiationReading().loss||chartedFurnace()?'☢ '+radiationReport(radiationReading()):'',
    bank:renderer.fog.shelfWeather?.key,
    transmission:Math.exp(-renderer.fog.density*renderer.fog.skyFogPath),
    lit:!!projectorLayer&&!projectorLayer.hidden&&getComputedStyle(ui).opacity==='1'&&Number(getComputedStyle(projectorLayer).opacity)>=.9&&getComputedStyle(projectorLayer).visibility==='visible',
@@ -43,6 +45,7 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   })`);
   play.note(JSON.stringify(row));
   assert.equal(row.view,'cockpit');
+  assert.equal(row.meter,row.expected,'port dosimeter drift at '+t);
   assert.ok(row.forward>.9999&&row.speed>=0&&row.lit&&row.cover==='0');
   assert.equal(row.target,'Padua Base');
   assert.equal(row.bank,'Courier Veil');

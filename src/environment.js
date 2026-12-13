@@ -427,16 +427,20 @@ function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');
  return labels.length?'<small class="hazardStatus">'+esc(labels.join(' / '))+(environment.density?' · SENSOR INTERFERENCE':'')+'</small>':'';
 }
-function updateDosimeter(){
+function updateDosimeter(reading=radiationReading()){
  const button=$('#dosimeter');if(!button)return;
- const reading=radiationReading(),visible=!!(reading.loss||chartedFurnace());
- button.hidden=!visible;if(!visible)return;
+ const hidden=!(reading.loss||chartedFurnace());
+ if(button.hidden!==hidden)button.hidden=hidden;
+ if(hidden)return;
  cockpitLamps();
  const value=radiationReport(reading);
+ const pressed=String(!!(reading.band&&flight.cautionAcknowledged));
+ if(button.textContent==='☢ '+value&&button.getAttribute('aria-pressed')===pressed&&
+    button.getAttribute('data-band')===String(reading.band))return;
  button.textContent='☢ '+value;
  button.setAttribute('data-band',String(reading.band));
  button.setAttribute('aria-label',value+(reading.band?' · Acknowledge caution':' · Inspect ship status'));
- button.setAttribute('aria-pressed',String(!!(reading.band&&flight.cautionAcknowledged)));
+ button.setAttribute('aria-pressed',pressed);
 }
 function laneBrackets(e){const basis=V.basis(e.yaw||0,e.pitch||0,e.roll||0);return Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return mountToWorld([Math.sin(a)*1.47,Math.cos(a)*1.47,-.65],e.pos,basis,e.scale)})}
 function laneSegmentHit(from,to,e){const d=V.sub(to,from),len=V.len(d);return len>0&&!!transitFrameContact(e,from,V.mul(d,1/len),len)}
