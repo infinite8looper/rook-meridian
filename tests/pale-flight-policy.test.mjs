@@ -1132,3 +1132,20 @@ test('the dispatch pilot turns the carbon before copying a note, including slot 
  delete shop.draft;shop.letters++;await visit('station','watchcard:open','bellmail:2-passage');
  assert.deepEqual(actions,['watchcard:open','watchcard:turn','watchcard:copy-0','back','bellmail:0-passage','watchcard:open']);
 });
+
+test('the chart room visit sends the chosen sketch and respects a draft after reload',async()=>{
+ for(const fresh of [true,false]){
+  const {ctx,actions}=controls('bell-visit');
+  ctx.opt['bell-visit']='chart';ctx.ledger={event(){}};
+  const choices=fresh?[['bellmail:visit-1'],['bellmail:draw-loft','bellmail:draw-wing']]:[];
+  for(const items of [...choices,['bellmail:draw-loft','bellmail:send-chart']]){
+   const state={mode:'station',page:'station',p:{},dom:{tab:'dispatch',text:items[0]},buttons:items.map(action=>({action,label:action,hit:true}))};
+   const n=actions.length;
+   for(let j=0;j<2&&actions.length===n;j++){
+    ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,state);
+   }
+  }
+  assert.equal(ctx.state.personalSlot,'1');
+  assert.deepEqual(actions,[...choices.map(a=>a[0]),'bellmail:send-chart']);
+ }
+});

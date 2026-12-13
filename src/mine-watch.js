@@ -110,10 +110,69 @@ function bellVisit(i){
  if(p.slot!=='classic'||!p.quillReturned||!post?.read||!post.forwarded||!Array.isArray(p.mineWatchLost)||
     !bellMailSlots().includes(i)||!['memory','passage'].includes(choice))return null;
  const visit=bellVisits[i],chart=i===1&&choice==='passage';
- const [action,note]=visit[choice],view=chart?null:visit.view;
+ const [action,original]=visit[choice],view=chart?null:visit.view;
+ const drawing=chart&&salPicture(post);
+ const note=drawing?original+' '+drawing.kept:original;
  const place=chart?'Verdant Gate · Chart room':'Bellwether Mine · '+bellWindowViews[view];
  const here=chart?p.krellShelter&&p.system==='Tau-23'&&p.port==='Cali Base':p.system==='Dublin'&&p.port==='Bellwether Mine';
- return {action,note,place,view,here,done:!!post.visits?.[i]};
+ return {action,note,place,view,here,chart,done:!!post.visits?.[i]};
+}
+const salChart={id:'sal-chart',name:'Quill’s drawing for Sal'};
+const salPictures={
+ loft:{prompt:'Draw the split in the shutters',reply:'“Here? I’ve always wondered why she never came out on the gantry.”',
+  rook:'I told him how to find the split. He left the edges of the shutters so dark that you have to lean in, the way Sal did.',
+  kept:'We sent her the view from the loft.',caption:'Through the shutters'},
+ wing:{prompt:'Draw the view from my ship',reply:'“You were ahead. I’ll need you to mark where we were.”',
+  rook:'I held my thumb on the paper for the Long Measure. He drew Ned’s light first and worked his way back to my thumb.',
+  kept:'We sent her the view from my ship.',caption:'Looking aft'}
+};
+function salPicture(post=p?.bellPost){
+ return post?.chart==='loft'||post?.chart==='wing'?salPictures[post.chart]:null;
+}
+function salDrawing(){
+ return hasWatchCard()&&bellVisit(1)?.chart&&salPicture();
+}
+function salChartNote(){
+ return salPicture().rook+(p.bellPost.visits?.[1]?' Sal has the original. I took a scan before I sealed it.':' The original is on the table in the chart room. We can still change it.');
+}
+function salDesk(v){
+ const post=p.bellPost,drawing=salPicture();
+ if(v.done&&!drawing)return '<p>'+v.note+'</p>';
+ const open=button(v.done?'See the scan':'Examine the drawing','bellmail:look','act');
+ if(v.done)return '<p>'+v.note+'</p>'+open;
+ if(!drawing&&post.chart!=='desk')return '<p>Sal asked me to pass something on to Rowan.</p>'+button(v.action,'bellmail:visit-1','act');
+ const letter='<p><b>Sal</b> · “'+bellMail[1].passage[2]+'”</p>';
+ const choice=k=>button(salPictures[k].prompt,'bellmail:draw-'+k,'act');
+ if(!drawing)return letter+
+  '<p>Rowan turns off the chart lamp. A freighter is coming in. One small light shows through the mist on the glass.</p>'+
+  (post.enclosed?.[1]?'<p>I tell him about the pocket Sal found in Ned’s lining, just the right size for her shears.</p>'+
+   '<p><b>Quill</b> · “He cut that pocket out of the end of my map case. I gave him six inches. He took eight.”</p>':'')+
+  '<p><b>Quill</b> · “That’s just how his light looked. Rook, if I draw it for her, where should I be standing?”</p>'+
+  '<div class="row">'+choice('loft')+choice('wing')+'</div>';
+ return '<p><b>Quill</b> · '+drawing.reply+'</p><p>'+drawing.rook+'</p>'+
+  '<div class="row">'+open+choice(post.chart==='loft'?'wing':'loft')+'</div>'+
+  '<p>Turn the sketch over to see what Rowan wrote. He’ll let me keep a scan.</p>'+
+  button('Send the original to Sal','bellmail:send-chart','act primary');
+}
+function salDeskAction(action){
+ const v=bellVisit(1);
+ if(!v?.chart||!v.here||lastPortTab!=='dispatch')return;
+ const post=p.bellPost;
+ if(action==='look'&&salDrawing()){
+  notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',salChart.id]);openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});return;
+ }
+ if(v.done)return;
+ if(action==='visit-1'&&!post.chart)post.chart='desk';
+ else if((post.chart==='desk'||salPicture())&&['draw-loft','draw-wing'].includes(action)){
+  post.chart=action.slice(5);fileWatchCard();
+ }else if(action==='send-chart'&&salPicture())return completeBellVisit(1);
+ else return;
+ save();stationPage('dispatch');
+}
+function turnSalChart(){
+ if(page!=='notebook'||!salDrawing()||counter.view?.key!==salChart.id+'-'+p.bellPost.chart||counter.view.turn)return;
+ turnFieldObject(Math.cos(counter.heading)*Math.cos(counter.tilt)>=0,'Verdant Gate · '+salPicture().caption,'bellmail:turn-chart','Turn the drawing over');
 }
 function bellVisitPanel(tab,view){
  if(!p.bellPost?.read)return '';
@@ -126,7 +185,7 @@ function bellVisitPanel(tab,view){
  return bellMailSlots().map(i=>{
   const v=bellVisit(i);
   if(!v?.here||v.view!==view)return '';
-  const content=v.done?'<p>'+v.note+'</p>':button(v.action,'bellmail:visit-'+i,'act');
+  const content=v.chart?salDesk(v):v.done?'<p>'+v.note+'</p>':button(v.action,'bellmail:visit-'+i,'act');
   return '<article class="leftcard section bell-post"><div class="eyebrow">'+v.place+'</div>'+
    '<h2>'+bellMail[i].to+'</h2>'+content+'</article>';
  }).join('');
@@ -187,6 +246,8 @@ function bellMailPanel(tab){
   '<div class="bell-endings">'+side('memory')+side('passage')+'</div><small>Choose a closing paragraph. Your copy stays with the landing card.</small>');
 }
 function sendBellMail(action){
+ if(action==='turn-chart')return turnSalChart();
+ if(mode==='station'&&lastPortTab==='dispatch'&&['visit-1','draw-loft','draw-wing','look','send-chart'].includes(action))return salDeskAction(action);
  if(mode==='station'&&/^visit-[0-3]$/.test(action))return completeBellVisit(Number(action.at(-1)));
  if(mode!=='station'||lastPortTab!=='dispatch')return;
  const desk=bellMailDesk();
@@ -316,6 +377,7 @@ function watchCardMask(){
 }
 function fileWatchCard(){
  if(hasWatchCard())recordObservation('artifact',watchCard.id,watchCard.name,'Long Measure',{},'Leeds');
+ if(salDrawing())recordObservation('artifact',salChart.id,salChart.name,'Chart room',{},'Tau-23');
 }
 function watchCardNote(){
  const count=bellEscortRoster.filter((_,i)=>!p.mineWatchLost.includes(i)).length;
@@ -380,11 +442,16 @@ function watchCardAction(key){
 
 // A stiff carbon on a three-part fold. The clipped corner, binding notches
 // and bends belong to the sheet, so they reverse with the writing.
-function buildWatchCard({mesh,quad},mask){
+function buildWatchCard({mesh,quad},mask,chart=null){
  const m=mesh(),rows=72,cols=20;
- m.surfaceAtlas='paper/watch-card-'+mask;
+ m.surfaceAtlas=chart?'paper/sal-chart-'+chart:'paper/watch-card-'+mask;
  function point(i,j,side){
   const y=1.29-2.58*i/rows;
+  if(chart){
+   // Torn from a bound atlas and folded down the meridian for the post.
+   const x=4.4*(j/cols-.5)+(j===0?.019*(1+Math.sin(i*4.8)):0);
+   return [-x,y,.086*Math.abs(x)+.033*Math.sin(3*x+y)+.10*Math.max(0,x+y-2.44)**2+side*.009];
+  }
   const left=-2.2+.026*(i%3===1),right=2.2-Math.max(0,y-1.04);
   const x=left+(right-left)*j/cols;
   const crease=.23*(Math.max(0,y-.43)-Math.max(0,-y-.43));
@@ -459,6 +526,16 @@ function watchCardPaper(mask){
 // Dinah works in a print shop and fills out forms in square capitals.
 const watchPen={
  ' ':[5,''],'.':[3,'M1 12.6l.1 .3'],'—':[14,'M1 9L12 8.7'],
+ ',':[4,'M2 12Q3 14 0 16'],'’':[3,'M2 1L1 4'],
+ I:[8,'M1 2Q5 0 8 1M5 2L4 13M0 13Q4 12 8 13'],
+ N:[12,'M0 13Q2 11 2 1L10 13Q9 5 12 0'],
+ R:[11,'M1 2L1 13M0 2C12 -3 14 7 2 8Q6 7 9 12L12 13'],
+ b:[8,'M1 11Q0 5 2 0Q4 3 1 10C9 -2 11 18 1 12L9 10'],
+ f:[7,'M8 2C3 -5 2 8 2 16C2 20 -2 17 3 13M0 7L7 6'],
+ g:[9,'M7 6C2 3 -2 14 3 13L7 6Q8 20 2 18C-3 16 8 14 10 11'],
+ k:[8,'M2 0Q1 6 1 13M7 5L2 10Q4 8 6 12L9 13'],
+ v:[8,'M0 6L3 13Q8 8 6 6L9 7'],
+ w:[12,'M0 6Q0 19 5 7Q6 20 10 6L13 7'],
  E:[9,'M8 1Q-1 -1 1 4Q1 6 6 6Q-2 7 0 12Q2 15 9 11'],
  O:[11,'M5 2C1 -1 -3 15 5 13C12 12 13 -3 4 1L2 3'],
  S:[10,'M8 4C13 -4 -3 1 4 6Q12 10 6 13Q2 15 0 11'],
@@ -482,13 +559,13 @@ const watchPen={
  y:[8,'M0 6C-1 16 5 14 6 6Q7 20 2 18Q-2 16 9 11']
 };
 function signWatchLine(g,word,x,y,length,height,hand,rand){
- const ink=['#19304b','#46253b','#242045'][hand];
+ const ink=['#19304b','#46253b','#242045','#241c2c'][hand];
  const square=hand===2||typeof Path2D==='undefined'||[...word].some(c=>!watchPen[c]);
  const letters=[...(square?word.toUpperCase():word)];
  const width=c=>square?9:watchPen[c][0]+1;
- g.save();g.translate(x,y);g.rotate([-.017,.019,-.008][hand]);
+ g.save();g.translate(x,y);g.rotate([-.017,.019,-.008,.007][hand]);
  g.scale(length/letters.reduce((n,c)=>n+width(c),0),height/13);
- g.transform(1,0,[-.34,-.08,.02][hand],1,0,0);
+ g.transform(1,0,[-.34,-.08,.02,-.19][hand],1,0,0);
  g.lineCap=g.lineJoin='round';g.fillStyle=g.strokeStyle=ink;
  for(const c of letters){
   g.save();g.translate(0,.54*(rand()-.5));g.rotate((rand()-.5)*.082);
@@ -504,4 +581,130 @@ function signWatchLine(g,word,x,y,length,height,hand,rand){
   g.restore();g.translate(width(c),0);
  }
  g.restore();
+}
+
+function salInscription(loft=p.bellPost.chart==='loft'){
+ return ['Dear Sal,',...(loft?['I used to see a sliver of light','in the shutters on our way in.','Now I know who was up late.']:
+  ['I never saw him take his place.','I’d look up from the tables,','and there he was.']),
+  'I’ll look out for you, too.','Rowan'];
+}
+// A drypoint drawing in the blank space on the back of a coastal chart.
+// Draw both versions on demand. No canvas or pixels go into the save.
+function salChartPaper(loft){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=2048;
+ const g=canvas.getContext('2d'),rand=seeded('Rowan · from the chart room');
+ const pen='#2c2730',stock='#ead5a5',umber='#9f5d3a';
+ function line(x,y,a,b,c,w=1){
+  g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+ }
+ function dot(x,y,r,c){
+  g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+ }
+ function path(d,fill,stroke,w=1){
+  const p=new Path2D(d);
+  if(fill){g.fillStyle=fill;g.fill(p)}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}
+ }
+ function text(t,x,y,f,c=pen){g.fillStyle=c;g.font=f;g.fillText(t,x,y)}
+ function ship(x,y,scale){
+  g.save();g.translate(x,y);g.scale(scale,scale);
+  path('M-170 3L-137 -12L-110 -14L-94 -28L-53 -29L-49 -40L4 -39L16 -24L102 -22L124 -12L158 -11L163 7L113 17L-97 20L-124 11Z',pen,stock,2);
+  for(let i=0;i<8;i++){
+   const a=-91+i*24;
+   g.fillStyle=i%3?'#795849':'#ba8155';g.fillRect(a,-19,22,29);
+   for(let j=0;j<5;j++)line(a+4*j,-17,a+4*j,8,pen,1.5);
+   line(a,-19,a+19,-19,stock,2);
+   line(a,3,a+19,3,pen,4);
+  }
+  for(let i=0;i<5;i++)line(-48+i*9,-34,-42+i*9,-34,stock,3);
+  for(let i=0;i<3;i++)line(-145+i*11,-6,-139+i*11,-6,'#fff3c9',4);
+  line(-17,-39,-17,-62,pen,3);line(-22,-53,-11,-53,pen,2);
+  for(let i=0;i<4;i++)line(111,-8+i*5,152,-8+i*5,'#cb9568',2);
+  g.restore();
+ }
+ for(const back of [false,true]){
+  g.save();g.translate(0,back?1024:0);g.scale(1,1024/600);
+  const wash=g.createLinearGradient(0,0,1024,380);
+  for(const [t,c] of [[0,'#ae8a60'],[.15,stock],[.49,'#dec59d'],[.51,'#eddcb9'],[.92,'#dbc298'],[1,'#a7865b']])wash.addColorStop(t,c);
+  g.fillStyle=wash;g.fillRect(0,0,1024,600);
+  g.strokeStyle=umber;g.lineWidth=2;g.strokeRect(43,28,938,542);
+  if(back){
+   for(let i=0;i<23;i++)line(55+i*41,28,55+i*41,570,'#56523d48');
+   for(let i=0;i<13;i++)line(43,52+i*41,981,52+i*41,'#56523d48');
+   for(let i=1;i<7;i++){
+    g.beginPath();g.arc(757,296,32*i,0,Math.PI*2);g.strokeStyle='#77423190';g.lineWidth=2;g.stroke();
+   }
+   for(let i=0;i<64;i++){
+    const a=i*Math.PI/32,d=i%4?185:170;
+    line(757+Math.cos(a)*d,296+Math.sin(a)*d,757+193*Math.cos(a),296+193*Math.sin(a),umber);
+   }
+   for(let i=0;i<190;i++)dot(60+899*rand(),45+500*rand(),rand()**3*3+.5,'#44493995');
+   path('M64 393L240 263L408 299L626 137L755 295L848 212L946 248',null,umber,3);
+   text('VERDANT GATE',685,332,'bold 23px monospace',umber);
+   text('07  /  DRIFT-23',748,549,'bold 23px monospace');
+   g.save();g.translate(75,93);g.rotate(-.054);
+   g.fillStyle='#eedbb3ed';g.fillRect(-7,-31,595,447);
+   salInscription(loft).forEach((t,j)=>{
+    const width=[...t].reduce((n,c)=>n+(watchPen[c]?.[0]??8)+1,0);
+    signWatchLine(g,t,j===5?335:18,42+j*64,Math.min(559,width*(j===5?3.1:2.36)),j===5?47:35,3,rand);
+   });
+   path('M324 379Q443 346 554 371',null,pen,2);
+   g.restore();
+  }else{
+   g.save();g.beginPath();g.rect(61,46,902,435);g.clip();
+   const night=g.createLinearGradient(0,50,0,481);
+   night.addColorStop(0,'#272635');night.addColorStop(.56,'#655260');night.addColorStop(1,'#d59969');
+   g.fillStyle=night;g.fillRect(61,46,902,435);
+   for(let j=0;j<6400;j++){
+    const x=54+rand()*909,y=45+rand()*440;
+    line(x,y,x+4+rand()*39,y-3-6*rand(),j%4?'#1f152b3b':'#ffedbf45',1+rand());
+   }
+   for(let j=0;j<240;j++)dot(60+rand()*906,45+rand()*394,.5+rand()**3*2,'#fff2d9c9');
+   if(loft){
+    // The shutters overlook Bellwether's lit freight siding.
+    path('M230 425V369H309V351H428V397H616V360H742V451Z','#3b3039');
+    for(let j=0;j<36;j++)line(286+13*j,408,292+13*j,408,j%4?stock:umber,4);
+    for(let j=0;j<4;j++)line(666+10*j,360,666+10*j,311,pen,5);
+    line(588,315,742,305,pen,8);line(588,315,667,277,pen,3);
+    line(667,277,667,316,pen,6);line(608,314,608,357,pen,3);
+    path('M589 357H627L620 375H596Z',pen,stock,2);
+    dot(667,277,4,'#ffe1a2');
+    ship(537,260,.84);
+    for(let i=0;i<2;i++){
+     g.save();g.translate(i?1004:20,0);if(i)g.scale(-1,1);
+     path('M0 0H290L242 241L276 600H0Z',pen,'#bd8d67',6);
+     for(let j=0;j<12;j++){
+      const y=42*j;
+      line(0,y,243,y+26,'#796052',7);
+      line(0,y+6,243,y+32,'#120f1b',5);
+     }
+     g.restore();
+    }
+    path('M60 428L968 415L980 500H60Z',pen,stock,3);
+   }else{
+    g.save();g.translate(355,251);g.rotate(-.16);ship(0,0,1.48);g.restore();
+    path('M36 278Q289 434 535 426Q887 420 990 213L998 516H40Z',pen,stock,5);
+    path('M87 40L211 407L251 419L138 40Z',pen,'#976e55',4);
+    for(let i=0;i<17;i++)line(342+18*i,458,342+18*i,i%4?447:437,stock,2);
+   }
+   const x=loft?381:710,y=loft?181:237;
+   g.save();g.translate(x,y);g.rotate(-.18);
+   path('M-70 1L-26 -7L8 -9L28 -35L39 -34L33 -7L65 -5L51 5L22 9L-27 7Z',pen,stock,2);
+   g.restore();
+   const glow=g.createRadialGradient(x,y,0,x,y,75);
+   glow.addColorStop(0,'#fff9cb');glow.addColorStop(.17,'#ffc44c99');glow.addColorStop(1,'#ffaf3100');
+   dot(x,y,75,glow);dot(x,y,8,'#fffcea');
+   line(x-50,y,x+50,y,'#ffeca4',2);line(x,y-32,x,y+32,'#ffeca4',2);
+   g.restore();
+   text('FOR SAL   /   '+salPictures[loft?'loft':'wing'].caption.toUpperCase(),73,540,'bold 29px monospace');
+   text('R.Q.',835,541,'italic 44px Georgia,serif',umber);
+  }
+  for(let i=0;i<19000;i++){
+   const x=rand()*1024,y=rand()*600;
+   g.fillStyle=i%2?'#54352628':'#fff1c826';g.fillRect(x,y,1+rand()*5,1);
+  }
+  line(509,0,509,600,'#32131433',4);line(514,0,514,600,'#fff8e34a',2);
+  g.restore();
+ }
+ return canvas;
 }

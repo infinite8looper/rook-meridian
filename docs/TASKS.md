@@ -18,7 +18,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## The Long Measure
 
 - [x] [Turn the landing card](http://127.0.0.1:8942/review/#carbon). Check the eight possible crews, a removable enclosure, the private replies and the saved notebook. Keep the three personal notes private when everyone lands.
-- [ ] Compare the enclosed and plain letters at Juniper Hollow by flight. Carry Sal’s request to Quill at Verdant Gate. Try turning and reading the carbon on a physical phone.
+- [x] Carry Sal’s letter to Quill at Verdant Gate. Try both drawings, turn them over, send one to Sal and reopen the saved scan. Check that the two keys unlock the visit.
+- [ ] Compare the plain letter and enclosure by flight. Take the memory letter back to the canvas loft. Check the carbon and [Quill’s drawing](http://127.0.0.1:8942/review/#sal) on a physical phone. Ask a reader whether the illustration and handwriting make the loss clear without the walkthrough.
 - [x] Make Quill and the escort pilots identifiable in the cockpit. Compare the intact roster and one with a missing pilot. Check the live drive and hull reports, selection, formation and Dock lock on a saved crossing.
 - [x] Restore the missing radio orders on an old ambush save. Fly through the crossed link, follow both crews home and keep the two paid pilots for Krell.
 - [ ] [Try the crossing](http://127.0.0.1:8942/review/#convoy) without keyboard shortcuts on a physical phone. Check readability under fire, discoverability after the call, and whether the reunion reflects the crew that came back.

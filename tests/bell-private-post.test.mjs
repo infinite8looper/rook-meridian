@@ -106,9 +106,49 @@ test('Sal’s request travels to Quill, and only after the archive meeting',()=>
  assert.ok(run("!p.bellPost.visits"));
  run("p.krellShelter=true;stationPage('dispatch')");
  assert.match(run('ui.innerHTML'),/Give Quill Sal’s message/);
- run("sign('visit-1');save();startPilot('classic')");
+ run("sign('send-chart');sign('draw-loft');sign('visit-1');sign('send-chart');save();startPilot('classic');stationPage('dispatch')");
+ assert.ok(run("p.bellPost.chart==='desk'&&!p.bellPost.visits&&!salDrawing()"));
+ assert.match(run("ui.innerHTML"),/sliver|split in the shutters/);
+ assert.doesNotMatch(run("ui.innerHTML"),/six inches/);
+ run("sign('draw-loft');const drawingKey=JSON.stringify(['artifact',salChart.id]);const loft=notebookModel(p.notebook[drawingKey]);save();startPilot('classic');stationPage('dispatch')");
+ assert.ok(run("p.bellPost.chart==='loft'&&loft.mesh.surfaceAtlas==='paper/sal-chart-loft'&&!p.bellPost.visits"));
+ assert.match(run("salInscription().join(' ')"),/up late/);
+ run("sign('draw-wing');const wing=notebookModel(p.notebook[drawingKey]);stationPage('concourse');sign('send-chart')");
+ assert.ok(run("!p.bellPost.visits&&wing.key!==loft.key&&wing.mesh!==loft.mesh&&wing.mesh.surfaceAtlas==='paper/sal-chart-wing'"));
+ assert.match(run("salInscription().join(' ')"),/there he was/);
+ run("stationPage('dispatch');sign('send-chart');const logs=p.log.length;sign('draw-loft');sign('send-chart');save();startPilot('classic')");
  assert.ok(run('p.bellPost.visits[1]&&p.mission.step===9&&p.credits===credits'));
- assert.match(run('bellMailArchive()'),/drew the view for Sal/);
+ assert.ok(run("p.bellPost.chart==='wing'&&p.log.length===logs&&Object.values(p.notebook).filter(e=>e.id===salChart.id).length===1"));
+ assert.match(run('bellMailArchive()'),/drew the view for Sal.*view from my ship/);
+ assert.match(run('notebookNote(p.notebook[drawingKey])'),/took a scan/);
+});
+
+test('the map case offcut depends on Sal receiving Ned’s note and old visits remain settled',()=>{
+ const run=desk([1]);
+ run(`p.watchDraft=1;sign('1-passage');p.bellPost.forwarded=p.bellPost.read=true;
+ p.system='Tau-23';p.port='Cali Base';p.krellShelter=true;p.mission=null;stationPage('dispatch');sign('visit-1')`);
+ assert.match(run("ui.innerHTML"),/six inches/);
+ run("sign('draw-loft');sign('send-chart');const original=p.bellPost;delete original.chart;stationPage('dispatch');sign('visit-1')");
+ assert.ok(run('!salDrawing()&&!original.chart&&original.visits[1]'));
+ assert.match(run('ui.innerHTML'),/drew the view for Sal/);
+ assert.doesNotMatch(run('ui.innerHTML'),/See the scan|draw it for her/);
+});
+
+test('both inscriptions fit the pen alphabet and both sides of the chart carry readable UVs',()=>{
+ const run=desk([1]);
+ run(`for(const kind of ['wing','loft']){
+  const lines=salInscription(kind==='loft');
+  if(lines.some(line=>[...line].some(c=>!watchPen[c])))throw Error('Missing letter');
+  const sheet=Landmarks.salChart(kind),faces=[0,0];
+  for(let i=0;i<sheet.p.length;i+=3){
+   const u=sheet.uv[2*i/3],v=sheet.uv[2*i/3+1];
+   if(u===undefined)continue;
+   const side=+(v>.5);
+   if(!(u>0&&u<1&&v>0&&v<1)||Math.sign(u-.5)!==Math.sign((side?1:-1)*sheet.p[i]))throw Error('Mirrored inscription');
+   faces[side]++;
+  }
+  if(faces[0]<500||faces[1]!==faces[0]||!sheet.p.every(Number.isFinite))throw Error('Missing sheet');
+ }`);
 });
 
 test('each letter has one follow-up and the shift desk gets its own safe return',()=>{

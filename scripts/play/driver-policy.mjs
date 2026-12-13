@@ -1551,6 +1551,10 @@ export async function dockedPolicy(ctx, s) {
   if(opt['bell-visit']&&s.mode==='station'){
     const tab=opt['bell-visit']==='chart'?'dispatch':'bellWindow-'+opt['bell-visit'];
     if(s.dom.tab!==tab)return deskControl(ctx,s,'dock:'+tab,'Visit');
+    if(tab==='dispatch'){
+      const next=['bellmail:send-chart','bellmail:draw-loft'].find(a=>s.buttons.some(b=>b.action===a));
+      if(next){st.personalSlot='1';return deskControl(ctx,s,next,'Visit')}
+    }
     const act=s.buttons.find(b=>b.action?.startsWith('bellmail:visit-'));
     if(!act)throw Error('No pending letter for this window');
     st.personalSlot=act.action.at(-1);

@@ -1472,6 +1472,24 @@ AMBER_PILOT="$REVIEW/ice/checkpoints/juniper-replies.json" TAP=1 node scripts/pl
 
 On the reverse, use **Read the handwriting** for a transcript. The second check needs the pilot who sent an enclosure. It files the reply, reloads the pilot and checks that the same message appears with the card in the notebook.
 
+#### The light on Two
+
+Use a crossing in which Ned Carrow died. At Greyhaven send **The formation** to Sal. Her request follows the letter to Juniper whether or not Rook copied the message about her shears. File her answer, reach Verdant Gate and finish the archive meeting. Before getting the keys, check that the personal visit is unavailable. Afterward open Dispatch and give Quill her message. The anecdote about the end of his map case should only appear if Rook learned about the pocket.
+
+[Try the chart room](http://127.0.0.1:8942/review/#sal). Choose the shutters or the view looking aft. Examine both sides of the page, check the transcript and go back to Dispatch. The second choice replaces the draft. Sending fixes the inscription and the point of view. Only one artifact should remain in the notebook. The letter, the visit and the scan should agree after a reload. Check that a pilot who made the visit before the drawing was available still has the original notebook account.
+
+```sh
+AMBER_PILOT="$REVIEW/refuge/checkpoints/verdant-keys.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/sal-chart.mjs --output "$REVIEW/looking-aft"
+AMBER_PILOT="$REVIEW/refuge/checkpoints/verdant-keys.json" TAP=1 SAL_VIEW=loft node scripts/play-driver.mjs \
+  --scenario scripts/play/sal-chart.mjs --width 412 --height 886 --output "$REVIEW/shutters"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/refuge/checkpoints/verdant-keys.json" --bell-visit chart \
+  --checkpoint-every-step --max-minutes 3 --out "$REVIEW/posted"
+```
+
+Each short inspection saves and reopens both drafts, then compares the chosen drawing with the mailed copy in `review.html`. Repeat with `--canvas` at 844 × 390. The campaign driver chooses the shutters on a fresh visit, respects an existing draft and writes `visit-chart.json`. That pilot can continue with `--azure-crossing`.
+
 | Playthrough sequence | Browser implementation |
 | --- | --- |
 | Two agents follow the launch. Another group attacks at Stokes. A cruiser holds the gate until Tobias arrives with his former flying mates. [Greyhaven departure and gate fight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=13360s) | Rook can defer the job, refit, and return to the shop. After launch there are separate examiner, exchange, and gate encounters. The surviving examiners cloak and withdraw. Tobin’s reply at the gate depends on what Rook said at the counter. |
