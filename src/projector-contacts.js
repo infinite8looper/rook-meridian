@@ -135,7 +135,14 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
-  if(!anchors.length||e.kind==='rock'&&!primary||printed?.has(e.id))continue;
+  if(!anchors.length||printed?.has(e.id))continue;
+  // A resolved fragment can slip from the glass onto a pillar or the
+  // console. Keep the same range cue there, after navigational contacts.
+  if(e.kind==='rock'&&!primary){
+   if(!shape||apparent<6||q.z<1||q.z>1600)continue;
+   candidates.push({anchors,color:'#c3e4ea',text:'Rock',rank:3,range:dist(flight.pos,e.pos),rock:true});
+   continue;
+  }
   const slip=projectorSlip(e),range=dist(flight.pos,pilotSightFix(e));
   if(slip&&!primary){
    if(slip===focusedSlip||range>1200)continue;
@@ -154,15 +161,16 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
- let batteries=0;
- for(const {anchors,color,text,range,rank,battery} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+ let batteries=0,rockSlots=w<720?1:2;
+ for(const {anchors,color,text,range,rank,battery,rock} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
   // The emplacements ring the city. Keep every return on the shell,
   // but only print the nearest pair alongside any selected platform.
   if(battery&&batteries>=2)continue;
+  if(rock&&!rockSlots)continue;
   const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
   // Try both flanks of every visible contour before extending a leader.
   // Reserve long leaders for the selected contact and mission markers.
-  const rows=rank<=0?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:rank===1?[-9,10,-27,27,-49,49]:[-9,10,-27,27];
+  const rows=rank<=0?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:rank===1||rock?[-9,10,-27,27,-49,49]:[-9,10,-27,27];
   search:for(const dy of rows)for(const [x,y] of anchors)for(const dx of [9,-width-9]){
    const left=x+dx,cy=y+dy;
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
@@ -176,6 +184,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';projectedText(g,label,0,0,4.2);g.restore();
    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
    if(battery)batteries++;
+   if(rock)rockSlots--;
    placed.push({left,right:left+width,y:cy});break search;
   }
   if(placed.length>=8)break;

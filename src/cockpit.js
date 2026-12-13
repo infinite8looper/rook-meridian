@@ -1086,7 +1086,23 @@ function projectorMask(frame){
  }
  projectorMasks.set(im,mask);return mask;
 }
-function drawCockpitProjector(w,h,frame,fighterTray=false){
+// The painted mask is cached by canopy image. Switches that move inboard
+// on small screens need their current plate coordinates instead.
+function projectorControls(plate,layout){
+ if(plate.aft||!layout)return [];
+ const {fit,width,height}=plate;
+ const boxes=[];
+ if(layout==='portrait'||layout==='square'){
+  const y=cockpitControls(flightDecks[fit.frame],true).lamps[0][1];
+  boxes.push([271,y-13,146,26]);
+ }
+ if(layout==='portrait')boxes.push(...sillInserts(fit,width,height));
+ else if(fit.frame==='fighter')for(let i=0;i<2;i++)boxes.push(fighterRotorBox(i,layout,width,height));
+ else if(fit.frame==='courier')boxes.push(courierRepairBox(layout,width,height),courierManeuverBox(layout,width,height));
+ else if(fit.frame==='scout')boxes.push(scoutScanBox(layout,width,height),scoutTractorBox(layout,width,height));
+ return boxes;
+}
+function drawCockpitProjector(w,h,frame,layout=false){
  if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
  const plate=frame;
  if(plate.ink)({w,h,frame}=plate.ink);
@@ -1104,13 +1120,18 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  }
  const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(frame);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
+ const controls=projectorControls(plate,layout);
  const coverage=(x,y,caption=false)=>{
   const dx=x-w/2,dy=y-h/2;
   const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
   const v=Math.floor(((-dx*sin+dy*cos)-frame.top)*mask.height/frame.height);
   if(u<0||u>=mask.width||v<0||v>=mask.height)return 0;
   const index=v*mask.width+u;
-  return caption&&mask.displays?.[index]?0:mask.coverage[index*4+3]/255;
+  if(caption){
+   if(mask.displays?.[index])return 0;
+   for(const [x,y,w,h] of controls)if(u>=x-4&&u<=x+w+4&&v>=y-4&&v<=y+h+4)return 0;
+  }
+  return mask.coverage[index*4+3]/255;
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
@@ -1254,10 +1275,10 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
  // The auxiliary hardware projects above the painted sill and masks the
  // transparent windshield just as the original instrument bezels do.
- if(fighterTray){
+ if(layout&&plate.fit.frame==='fighter'){
   g.save();g.scale(width/w,height/h);g.translate(w/2,h/2);g.rotate(frame.roll);
   g.translate(frame.left,frame.top);g.scale(frame.width/700,frame.height/394);
-  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,fighterTray,plate.width,plate.height));
+  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,layout,plate.width,plate.height));
   g.restore();
  }
 }
@@ -1475,5 +1496,5 @@ function paintPilot(w,h,frame){
  const auxiliary=fit.frame==='fighter'?fighterRotorLayout(w,h,fit):fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
- drawCockpitProjector(w,h,frame,fit.frame==='fighter'&&auxiliary);
+ drawCockpitProjector(w,h,frame,w<h?'portrait':auxiliary);
 }

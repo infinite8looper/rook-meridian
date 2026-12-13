@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · Ranges on the cockpit frame
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Current review.** http://127.0.0.1:8942/review/ serves switchgap with 392 frames. Open /review-starts.html?start=launch to fly the Kestrel at Sable Anchor. Both MP4s were freshly generated from game build 9f7d367ebbee2c7b, with 240 frames and game audio at Sable and 108 frames for the Waylark ignition. Keep the local server at /private/tmp/rook-dec12-tank-replot-site up. The previous build passed all 41 isolated starts in watch872.
+
+**What changed.** The shell used to drop every unselected rock caption. Give the nearest resolved hidden rocks a range after all other contacts, two on desktop and one on narrow screens. Keep text off the auxiliary panels and switches even when they move to the sill. Watch874 showed an overlap with SIG. Watch875 and 877 flew out and back after the fix on portrait and desktop, with no page errors or warnings. 167 targeted tests passed. Frame 388 shows the remaining dark faces of the fragments against the Veil. Inspect the cloud lighting on a fresh Sable flight.
+
+**Campaign.** Pale871 refitted the Lintel from 465 to 706 hull, stocked 22 and 12, signed the order with 60,839 credits and reached ridge-ready. Pale876 took the same pilot into --ridge-defense from that checkpoint. See /private/tmp/rook-pale876.log and dist/review/dec12-pale876/checkpoints. The launch and contact with Amber Lead are frames 391–392. Check the defense outcome before --last-lighter.
+
 ## December 13 · The Folio answers
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

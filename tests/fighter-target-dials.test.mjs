@@ -50,6 +50,14 @@ test('each portrait tray leaves the centered sight open and has a foot on the lo
    for(const [width,height] of [[845,580],[1180,879],[1530,1050]]){
     const seats=sillSeats(frame,width,height);
     const lamps=cockpitControls(flightDecks[frame],true).lamps[0][1];
+    const plate={fit:{frame},width,height};
+    const boxes=projectorControls(plate,'portrait');
+    const covered=(u,v)=>boxes.some(([x,y,w,h])=>x<=u&&u<=x+w&&y<=v&&v<=y+h);
+    for(const [x,y] of cockpitControls(flightDecks[frame],true).lamps)
+     if(!covered(x,y+10))throw Error('unprotected indicator caption on '+frame);
+    for(const [x,y,w,h] of sillInserts(plate.fit,width,height))
+     if(!covered(x+w/2,y+h/2))throw Error('unprotected switch on '+frame);
+    if(projectorControls({...plate,aft:true},'portrait').length)throw Error('forward switches blocked aft contacts');
     for(const [x,y,w,h] of seats)rows.push({frame,gap:Math.max(x-350,350-x-w)*width/700,edge:y+h,lamps});
     if(frame==='fighter')for(let i=0;i<2;i++){
      const [x,y,w,h]=fighterRotorBox(i,'portrait',width,height);

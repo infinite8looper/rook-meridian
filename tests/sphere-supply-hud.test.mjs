@@ -143,6 +143,26 @@ test('the cockpit projector highlights a distant supply but respects its glass m
  run("world.pop();state().opened=0");assert.equal(run('read(1).marks'),0);
 });
 
+test('obscured rocks retain nearby ranges without covering the instruments or repeating a glass tag',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=objectiveId=null;
+  world=[900,400,700,1700,200].map((z,i)=>({id:10001+i,pos:[0,0,z],r:40,kind:'rock',name:'Fragment'}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.lens=[1,1];
+  renderer.project=p=>({x:.5,y:(p[2]+200)/1400,z:p[2]});
+  const shape={mesh:{p:[0,0,0]},basis:V.basis(),radius:40,scale:[1,1,1]};
+  renderer.projectorContacts=new Map(world.slice(0,4).map(e=>[e,shape]));
+  const rockTags=(width=800,printed=new Set(),monitor=false)=>{
+   const g=controller(),names=[];
+   g.measureText=t=>({width:5*t.length});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,width,600,(x,y,caption)=>!(monitor&&caption),{contact:q=>[q.x*width,q.y*600]},g,printed);
+   return names.join('|');
+  }`);
+ assert.match(run('rockTags()'),/^Rock +400 m\|Rock +700 m$/);
+ assert.match(run('rockTags(390)'),/^Rock +400 m$/);
+ assert.match(run('rockTags(800,new Set([10002]))'),/^Rock +700 m\|Rock +900 m$/);
+ assert.equal(run('rockTags(800,new Set(),true)'),'');
+});
+
 test('crowded platforms keep all wire returns and reserve a separate caption for the selected one',()=>{
  const run=city();
  run(`flight.pos=[0,0,0];focusId=objectiveId=null;
