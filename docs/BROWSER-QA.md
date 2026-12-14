@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Flying the cleared passage
+
+[Free Flight](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=lane) · [Greyfin’s turn](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=cruisers) · [First contact](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=clearance) · [Prison arrival](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=infirmary)
+
+Select the highlighted pilot. In Free Flight fly between the projected corners. **Mine lane** reports the closest wall, ceiling or floor of the charted opening. The centreline has 625 m of vertical clearance. Pitch gently upward under power. The reading turns amber near an edge and warns of drift if the present velocity would take you into the belt in the next two seconds. Level off while still in the opening. F5 switches to the chase view. Hold V to look aft. The forward guide should disappear.
+
+In Chapter Eleven leave the helm coupled to Greyfin and watch the two stern lights through the bend. The destination stays on the gate. In Free Flight, **Go To** and **Dock** route around the outer belt and through its actual opening. Manual steering remains available. A deliberate target inside the mined area can still take you into danger.
+
+Run `FROSTLINE_RETURN=1 node scripts/play-driver.mjs --scenario scripts/play/frostline-passage.mjs --width 1440 --height 900 --max-seconds 220 --output dist/review/mine-passage`. The driver stages a Free Flight ship near the roof to check drift and at survey point (55,800, 0, 8,000) for the F2 run. It samples the moving pilot against the field and flies back toward the shipyard until clear. Repeat at 390 × 844. Keep the resulting `lane.json` with that run’s capture.
+
+Before the change the same direct course spent 362 physics steps of 40 ms in the field. In a separate check a trigger reached a pilot seven metres below the ceiling. The regression test rebuilds this cell and checks the actual nearest triggers. It also follows courses over and under the basin and checks for a missed drift warning near the curved opening.
+
 ## Two watches at Amber Rest
 
 These are independent starts on this Mac. Select the highlighted pilot. To see a different rescue reflected in the paperwork, continue the same flight through the crossing and the carrier landing.

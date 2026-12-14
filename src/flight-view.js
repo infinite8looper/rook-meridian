@@ -839,6 +839,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
  // Keep the escort order readable while a radio or missile warning
  // occupies the console. Reserve the caption before placing ship tags.
  const escort=juniperCoverReading(),strip=fennStatus();

@@ -854,7 +854,9 @@ function engageFlightManeuver(kind,e,keepCourse){
    return true;
   }
  }
- notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name);
+ const via=kind!=='formation'&&p.system==='New York'&&chartedFrostline()&&frostlineCourse(flight.pos,e.pos);
+ const route=via?' · avoiding mine belt':'';
+ notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
  return true;
 }
 function manualFlight(announce=true){
@@ -886,6 +888,10 @@ function tangentFlightPoint(center,radius,from,forward,padding,globe){
 }
 function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;
+ // Keep the selected destination. Test nearby traffic and solid geometry
+ // against the leg we actually intend to fly through the belt.
+ const passage=p.system==='New York'&&chartedFrostline()&&f.autoMode!=='formation'&&frostlineCourse(f.pos,goal);
+ if(passage)goal=passage;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
@@ -1001,6 +1007,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
+ if(passage&&!waypoint){f.orbitalDetour=dist(f.pos,passage)>850;return passage}
  return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
 const wreckRegistry={

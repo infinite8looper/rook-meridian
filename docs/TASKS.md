@@ -168,6 +168,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Chapter eleven flight checks
 
+- [x] Follow Greyfin from the receiver, take the gate after Kade’s clearance, land after her, meet Ivers and close the shutter. Keep the ticket and missing-crew branches for comparison at the debriefing.
+- [x] [Fly the cleared mine lane](BROWSER-QA.md#flying-the-cleared-passage) in Free Flight, turn back toward the shipyard, check the projected lane markers and verify trigger clearance at the ceiling and basin.
+- [ ] Compare the unaided crossing with F4 at a higher difficulty and on a physical phone. Record how early a new player can read the bounds, react to the drift warning and recover. Verify the two-second warning under sustained turns and after leaving formation.
+
 - [x] Compare every wingman in the Zone 21 checkpoint with the original fighter and cruiser seats. Check the ten-second delay, the separate mine turns and a Continue during the delay. The flight regressions are in `tests/frostline-campaign-checkpoint.test.mjs`.
 - [x] Take the lower Badlands fold during the collector briefing with the wing still astern. Save during alignment and again during passage, then verify both newly spawned wingmates at the lower mouth. The original Texas departure still has its own escort requirement.
 - [x] Follow Strider and all four watch fighters to the 1,000 m Ithaca approach. Verify the observed hold, unobserved group expiry, Continue during both and independent F3. The original destination has no docking sphere. See `tests/badlands-relay.test.mjs`.
