@@ -53,7 +53,9 @@ export default async function checkIgnition(play){
  await play.shot('split');
  if(await read("!!document.querySelector('#pair')")){
   await play.clickSelector('#pair');
-  await play.waitFor("both.every((v,i)=>!v.paused&&v.currentTime>starts[i]+.4&&v.playbackRate===.5)");
+  await play.waitFor("both.every((v,i)=>!v.paused&&v.currentTime>starts[i]+.4&&v.playbackRate===1)");
+  await play.clickSelector('#slow');
+  await play.waitFor("both.every((v,i)=>!v.paused&&v.currentTime>starts[i]+.6&&v.playbackRate===.5)");
   await play.clickSelector('#hold');
   assert.ok(await read("both.every(v=>v.paused)&&Math.abs(previous.currentTime-starts[0]-film.currentTime+starts[1])<.18"));
   assert.ok(await read("document.documentElement.scrollWidth<=innerWidth&&both.every(v=>v.offsetWidth>0&&v.offsetHeight>0)"));
@@ -69,6 +71,8 @@ export default async function checkIgnition(play){
    assert.ok(await read("stamp.textContent.includes('Labels')&&elapsed.getAttribute('aria-valuetext')===stamp.textContent"));
    await read("clock.scrollIntoView({block:'start'});true");
    await play.shot('scrub');
+   await play.clickSelector('#slow');
+   assert.ok(await read('both.every((v,i)=>v.paused&&v.playbackRate===1&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)'));
   }
   await play.clickSelector('#hold');
   await play.waitFor('both.every(v=>!v.paused)');

@@ -2,6 +2,14 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Watch at flight speed
+
+[Desktop](http://127.0.0.1:8942/canopy-729e/) · [Portrait](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Try the current cockpit](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch)
+
+Choose **Compare both starts**. Watch the motion in the corners through a whole cycle. If the illusion fades, switch on **Half speed for both**. Drag **From first light** to pause, then copy **Link to this moment**. The link opens both films paused. The clock measures time since the first visible light in each cockpit.
+
+Watch739 and Watch743 recorded two departures apiece on 729e79501af9ca2c with the same pilot as Watch627 and Watch628. The portrait run Watch740 had a 133 ms gap while another review was underway. Both selected takes reported a longest ignition gap of 33 ms. Watch741 and Watch744 verified the speed change during playback and while paused, letter timing, looping, the lower arc and reopening the saved moment. These are Chrome recordings on the Mac. Eye fatigue, enclosure and performance on a physical phone still need feedback.
+
 ## Review a moment together
 
 [Desktop comparison](http://127.0.0.1:8942/arc-0786b/) · [Portrait comparison](http://127.0.0.1:8942/arc-mobile-0786b/) · [Launch at Sable Anchor](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=launch)

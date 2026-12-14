@@ -1,5 +1,13 @@
 # Local browser verification
 
+## The east apron in three takes
+
+[The cancelled Pages job](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208/job/151577797555) last reported frame 1,681 of 2,142. On the isolated release checkout in /private/tmp/rook-choir31-site, follow CONTRIBUTING.md and pages.yml. Use a new output root and leave the source fixed. The Mac uses Metal for these takes. The hosted runners use SwiftShader.
+
+The [local film](http://127.0.0.1:8942/apron-7911/hearth-east-apron.mp4) passed the cast, trolley, door and twelve-call checks. FFprobe counted 2,142 H.264 frames at 1080 × 676 and 18 fps, with 119 seconds of picture and 119 seconds of AAC sound. The 18 preview tests passed on release and development.
+
+The first experiment caught a bright bar through the windows in the second camera at frame index 714. The mismatch occupied 2.67% of colour channels at a threshold of 12. On the next frame the materials had loaded. The revised worker draws the preceding frame, awaits the visible art and allows the normal fade before the mesh observer starts. In /private/tmp/rook-takes67-2 the independently captured JPEGs at indices 714 and 1428 are byte identical across both joins. The rejected first experiment also failed the recipe check after the change. Keep those checks independent. A correct join does not approve the look of the characters. The head to neck transition, stiff shoulders, grip, contacts and room detail need review after Senet.
+
 ## The last minute at the depot
 
 [First contact](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=depot) · [Review the final minute](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape). Watch717 used the earned Watch605/fight-4--3.json with the stock Waylark in a muted 1200 × 750 Chrome session. I sent discrete keyboard, mouse and console inputs over a terminal and inspected live screenshots. No pauses, no automatic aiming driver and no changes to the simulation. Several seconds passed between inputs. These flights measure what the pilot can observe and how the checkpoint behaves. Human difficulty is still an open question.
@@ -19,7 +27,9 @@ Watch729 recorded build 729e79501af9ca2c with IN_PLACE=1 RESERVE=wing BRIDGE=lea
 
 For a combat retry use scripts/play/sable-research.mjs with AMBER_PILOT pointing to Watch721/recorder.json and RETRY_DEPOT set to lead, wing or split. COVER=1 asks Alder for a mark and assigns him cover from the roster after a split start. HOLD_SLOT=1 waits until the inbound mark is within 800 m. BREAK_SLOT=1 uses F4 and avoids afterburner. HOLD_REPORT=1 waits for contact within 1.6 km before opening the roster and stays with the marked ship until it goes down. A pass requires clearing the depot, checking the recorder is gone, saving and resuming at mark five.
 
-Watch731 chased the first mark almost two kilometres ahead. Watch732 and 733 tried to steer while still in formation and scored no kills. Watch734 broke away after holding the slot, lost Alder and scored two kills. Treat these as evidence about the automation. Keep player difficulty open.
+Watch731 chased the first mark almost two kilometres ahead. Watch732 and 733 tried to steer while still in formation and scored no kills. Watch734 broke away after holding the slot, lost Alder and scored two kills. Watch735 broke early and Watch736 stayed with a nearby fighter after dropping the first inbound. Both lost Alder. Watch737 used N again when the new target was not attacking a carrier. It lasted longer but still lost him.
+
+Watch738 repeated that last tactic with a 60 ms input interval. Set RETRY_DEPOT=split COVER=1 BREAK_SLOT=1 HOLD_REPORT=1. The stock Waylark cleared all eight and received credit for six. It used all twelve missiles and four batteries. The pilot finished with 100 hull and 83 shield. Both carriers were still flying, with Alder at 74.57 / 460 and Iona at 125.96 / 340. Kade had 250. The recorder cleared and clear.json reloaded at mark five without raiders. The driver finished with no errors or warnings. Treat these as evidence about the automation. Keep player difficulty open.
 
 ## The closed slot
 

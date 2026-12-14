@@ -195,10 +195,13 @@ export default async function research(play){
      await play.waitFor("currentManeuver()==='manual'");
     }
     let clear=false,report=0;
-    const stats=await fly(play,{maxMs:270000,noBurn:!!process.env.BREAK_SLOT,until:()=>clear,wantTarget:s=>s.tg?.hostile,onTick:async(s,stats)=>{
-     const [phase,priority,closing]=await read("[p.mission?.passage?.phase,objectiveId,!!obj()?.passageFoe&&!!passageOpponent(obj())]");
+    const stats=await fly(play,{maxMs:270000,tickMs:process.env.HOLD_REPORT?60:120,noBurn:!!process.env.BREAK_SLOT,until:()=>clear,wantTarget:s=>s.tg?.hostile,onTick:async(s,stats)=>{
+     const [phase,priority,closing,attacking]=await read("[p.mission?.passage?.phase,objectiveId,!!obj()?.passageFoe&&!!passageOpponent(obj()),!!target()?.passageFoe&&!!passageOpponent(target())]");
      clear=phase!=='fight';
-     if(!clear&&s.tg?.id!==priority&&(!s.tg?.hostile||!process.env.HOLD_REPORT&&closing&&Date.now()>report&&s.tg.dist>550)){
+     // When a marked inbound goes down, the scope can select a nearby
+     // fighter automatically. Return to a carrier attacker in that case.
+     const switchMark=process.env.HOLD_REPORT?!attacking:s.tg?.dist>550;
+     if(!clear&&s.tg?.id!==priority&&(!s.tg?.hostile||switchMark&&closing&&Date.now()>report)){
       await play.tap('KeyN');report=Date.now()+3200;
      }
      if(stats.ticks%70===0)play.note(JSON.stringify([s.hull,s.shield,s.tg?.name,

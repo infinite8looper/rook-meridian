@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Flight speed
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** [Desktop](http://127.0.0.1:8942/canopy-729e/) · [Portrait](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Launch](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch) · [The depot recorder](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape). [Review instructions](HOLOSPHERE.md). Compare both starts at normal speed, then slow both, pause and send a moment link. The study of enclosed displays and the second review are in HOLOSPHERE-RESEARCH.md. Physical phone and visual approval remain open.
+
+**Playtest.** c5bbd09b contains the recorder and receiver update. Watch738 cleared the retry with both carriers intact and resumed mark five without raiders. [QA record](BROWSER-QA.md#the-last-minute-at-the-depot). Six kills, all twelve missiles spent, four batteries. This measures the automated pilot. Keep first-time player difficulty open. Next inspect Alder’s cargo detailing in Watch729/distress.png. Use that flight and framing again.
+
+**Release.** Isolated preview fixes only on main 79117346. [New Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) started validation. Recheck before any release action. The previous run stopped after six hours in Hearth. The [replacement capture](BROWSER-QA.md#the-east-apron-in-three-takes) passed locally. Both overlaps now match exactly. Run 49339881085 still needs hosted capture, assembly, deployment and fresh media verification. The development equivalent of the recorder change is 6d86fe73. Leave existing unrelated edits and the review server intact.
+
 ## December 14 · The last minute
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

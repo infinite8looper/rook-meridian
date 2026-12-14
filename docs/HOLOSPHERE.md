@@ -1,12 +1,12 @@
 # Cockpit holosphere
 
-[Desktop comparison](http://127.0.0.1:8942/light-2215/) · [Portrait comparison](http://127.0.0.1:8942/latitude-8025/) · [Launch from Sable Anchor](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
+[Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Portrait comparison](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Launch from Sable Anchor](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
 
-On this Mac, choose **Compare both starts**. The earlier launch is on the left. Follow the two points of light from the overhead lamp, past the window posts and down under the switches. Pause both when they meet. Check the shape of the fine grid over the controls. Then choose **Replay from launch** for the current cockpit at normal speed. Does the light feel close to the seat? Which part of the arc, if any, feels flat or slips against the instruments?
+On this Mac, choose **Compare both starts**. Watch the corners at flight speed. Does the light feel close to the seat? Follow it from the instrument shelf, around the window posts and back under the switches. Try **Half speed for both** to see where it loses depth. You can change speed while paused without moving either picture.
 
-The desktop pair shows the change to the lower edge. The portrait pair isolates the later change to the moving scan. Watch where the sweep crosses the graduated side marks during the lettering and again during the wire pass. The sight should stay put even as the field curves toward the chair.
+Drag **From first light** to the moment you want to discuss. The arrow keys move both films by 0.05 seconds. Share **Link to this moment** and say which part of the field looks flat, slips against the cockpit or gets in the way. **Inspect the lower arc** magnifies the two places where the sparks meet.
 
-Each pair starts from the same pilot save. The player estimates first light from the recorded simulation clock and loops the ignition at half speed. It preserves the motion between captured frames. There can still be small differences in timing. The divider below compares nine stills by phase. See [the capture checks](BROWSER-QA.md#two-departures).
+Both departures use the same pilot save. The start times come from the compositor and simulation clocks. The player preserves the time between exposures. There can still be small differences in timing. The divider below compares nine stills by phase. See [the capture checks](BROWSER-QA.md#two-departures).
 
 ## Earlier lighting comparisons
 

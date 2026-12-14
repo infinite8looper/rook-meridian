@@ -92,7 +92,7 @@ ${width>=height?'@media(max-width:760px){.pair{grid-template-columns:100%}.pair 
 <p>${starter?'Watch the <a href="starter.png">NAV lamp under the windshield</a>. The charge should spread from its center and the fine lines should return to it.':'Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal.'} The second launch follows the return to the same berth.</p>
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
 ${rails.every(samples=>samples?.length)?`<p><button id="follow" aria-pressed="false">Loop the pulse</button> Follow the light from the center lamp down both side windows at half speed.${closed?' Watch the two sparks meet below the switches just before the labels appear.':''}</p>`:''}
-${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> '+(closed?'<button id="join">Inspect the lower arc</button> ':'')+'Follow both fields from first light to lock at half speed.</p>':''}
+${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> <button id="slow" aria-pressed="false" hidden>Half speed for both</button> '+(closed?'<button id="join">Inspect the lower arc</button> ':'')+'Watch both fields at flight speed first. Slow them down to follow the light around the seat.</p>':''}
 <div id="clock" hidden><label for="elapsed">From first light</label><input id="elapsed" type="range" min="0" step=".05" value="0" aria-label="Seconds from first light in both films"><span id="stamp"></span><a id="moment" hidden>Link to this moment</a></div>
 <section id="films"><div><video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video></div>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
@@ -113,7 +113,7 @@ function select(i){
 }
 for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>select(+button.dataset.step);
 const follow=pick('#follow'),film=pick('video'),pulseStart=${pulseStart},pulseEnd=${pulseEnd};
-const pair=pick('#pair'),hold=pick('#hold'),previous=pick('details video'),both=[previous,film];
+const pair=pick('#pair'),hold=pick('#hold'),slow=pick('#slow'),previous=pick('details video'),both=[previous,film];
 const starts=${JSON.stringify(starts)},end=${end??0};
 const clock=pick('#clock'),elapsed=pick('#elapsed'),stamp=pick('#stamp'),moment=pick('#moment');
 // Times are relative to each composited exposure of first light. A slider
@@ -145,17 +145,22 @@ function playPair(){
  for(const v of both)startFilm(v);
 }
 function resetPair(){
- both.forEach((v,i)=>{v.currentTime=starts[i];v.playbackRate=.5});
+ both.forEach((v,i)=>{v.currentTime=starts[i]});
 }
 function stopPair(){
  if(!pair||pair.getAttribute('aria-pressed')!=='true')return;
  clearLenses();
- pair.setAttribute('aria-pressed','false');hold.hidden=clock.hidden=true;
+ pair.setAttribute('aria-pressed','false');hold.hidden=slow.hidden=clock.hidden=true;
  pick('#films').classList.remove('pair');pick('details').open=false;
  film.ontimeupdate=null;
  for(const v of both){v.pause();v.controls=true;v.playbackRate=1}
 }
 if(pair){
+ function pairSpeed(half){
+  slow.setAttribute('aria-pressed',String(half));
+  for(const v of both)v.playbackRate=half?.5:1;
+ }
+ slow.onclick=()=>pairSpeed(slow.getAttribute('aria-pressed')!=='true');
  elapsed.max=Math.floor((end-starts[1])*20)/20;
  elapsed.oninput=()=>{
   const time=Number(elapsed.value);
@@ -171,7 +176,8 @@ if(pair){
  };
  function showPair(){
   loop(false);
-  pair.setAttribute('aria-pressed','true');hold.hidden=clock.hidden=false;markTime(0);
+  pair.setAttribute('aria-pressed','true');hold.hidden=slow.hidden=clock.hidden=false;markTime(0);
+  pairSpeed(false);
   pick('#films').classList.add('pair');pick('details').open=true;
   for(const v of both)v.controls=false;
   // Start both films at their own first ignition phase. Keep real timing
