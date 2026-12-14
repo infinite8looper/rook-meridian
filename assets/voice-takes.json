@@ -35128,5 +35128,14 @@
     "speaker": "Bryn Marsh",
     "direction": "Man in his late forties, deep worn voice, West Midlands English. Unhurried, affectionate and matter of fact.",
     "text": "I wore these boots to my wedding. The little copper studs let me feel the cage coming up."
+  },
+  "1078d8a264054cb41062.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 3188971597,
+    "speaker": "Jory Ness",
+    "direction": "Woman in her sixties with a soft low Scottish voice. Reflective, with distinct consonants and long vowels.",
+    "text": "When I close my eyes I can see the whole run to the pit. Even the one that\u2019s out."
   }
 }
