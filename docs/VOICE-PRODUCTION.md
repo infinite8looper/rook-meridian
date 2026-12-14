@@ -2,7 +2,7 @@
 
 ## Greyhaven quay
 
-The `quay-bakery` scene adds eight speaking parts and 87 lines. The catalog includes the three breakfast replies, the receipt and both later letters. The game only offers playback for installed clips. Generate candidates with the production environment and check the eight references before starting the second command.
+The `quay-bakery` scene adds eight speaking parts and 87 lines. The catalog includes the three breakfast replies, the receipt and both later reports. The game only offers playback for installed clips. [Wynn’s opening line](voice-auditions/quay-bakery/wynn-bell.mp3) is the 5.76 second VoiceDesign take, also installed as c515c3789ed247571b51. Preserve the selected files. Use the first command in a fresh directory to recast from scratch. Check all eight references before starting the second command. It skips installed lines.
 
 ```sh
 python scripts/audition-voices.py --speaker 'Wynn Bell' --speaker 'Kit Hobb' --speaker 'Sella Dunn' --speaker 'Bryn Marsh' --speaker 'Jory Ness' --speaker 'Lio Greaves' --speaker 'Alys Fen' --speaker 'Hal Cors' --limit 8 --output docs/voice-auditions/quay-bakery

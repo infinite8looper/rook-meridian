@@ -35092,5 +35092,14 @@
     "text": "I get through the old ticket hall with a mail cart most days. Had to carry the bags over a pile of bicycles today.",
     "reference_sha256": "dc5a55ec5f22c498a8fe471c13b038e9db2f795e8b8d0ed96b42bbac17c8c9c5",
     "reference_text": "I\u2019ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word."
+  },
+  "c515c3789ed247571b51.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 1317823476,
+    "speaker": "Wynn Bell",
+    "direction": "Woman in her fifties with a rich, husky northern English voice. Dry good humour. A baker chatting quietly across a counter.",
+    "text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }

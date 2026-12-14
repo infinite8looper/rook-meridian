@@ -4285,6 +4285,7 @@
       8:[14,17,17,14,17,17,14],G:[14,17,16,23,17,17,14],K:[17,18,20,24,20,18,17],
       L:[16,16,16,16,16,16,31],Q:[14,17,17,17,21,18,13],'.':[0,0,0,0,0,6,6],
       2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0],
+      3:[30,1,1,14,1,1,30],W:[17,17,17,17,21,21,10],F:[31,16,16,30,16,16,16],
       V:[17,17,17,17,17,10,4],E:[31,16,16,30,16,16,31],I:[31,4,4,4,4,4,31],
       S:[15,16,16,14,1,1,30],R:[30,17,17,30,20,18,17]
     };
@@ -4296,6 +4297,100 @@
       }
     };
     return {print,stamp};
+  }
+  // A single perforated pit check. The front and back meet at the rolled
+  // eye and the milled edge. Nothing spans the bore, even in silhouette.
+  function quayCheck({shaft,evi,sol}){
+    const m=mesh(),rand=grow((shaft==='East'?715:917)+Number(evi.slice(-2)));
+    const gold='#d49a50',light='#ffda8c',edge='#8a512c',ink='#412719',blue='#153943',patina='#537969';
+    const {print,stamp}=inspectionType(m,rand,ink),steps=112;
+    const circle=(r,z,y=0)=>Array.from({length:steps},(_,i)=>{
+      const a=TAU*i/steps;return [r*Math.cos(a),y+r*Math.sin(a),z];
+    });
+    const bore=.105,eye=.686;
+    recess(m,circle(bore,-.092,eye),circle(bore,.092,eye),ink);
+    join(m,circle(1,-.05),circle(1,.05),edge);
+    for(const s of [1,-1]){
+      const profile=[[1,.05,0,edge],[.977,.073,0,gold],[.945,.08,0,light],
+        [.93,.08,0,gold],[.917,.063,0,edge],[.9,.063,0,ink],[.89,.069,0,gold],
+        [.878,.069,0,light],[.872,.061,0,edge],[.164,.061,eye,gold],
+        [.153,.076,eye,ink],[.14,.094,eye,gold],[.121,.099,eye,light],[bore,.092,eye,edge]];
+      let prev;
+      for(const [r,z,y,c] of profile){
+        const cur=circle(r,z*s,y);
+        if(prev)for(let i=0;i<steps;i++){
+          const j=(i+1)%steps;
+          quad(m,prev[i],prev[j],cur[j],cur[i],y===eye&&z===.061?c:shade(c,.94+.1*rand()),0,[0,0,0]);
+        }
+        prev=cur;
+      }
+      const score=(x,y,a,len,w,col,z)=>{
+        const point=(t,d)=>[x+t*Math.cos(a)-d*Math.sin(a),y+t*Math.sin(a)+d*Math.cos(a),s*z];
+        quad(m,point(-len/2,0),point(0,w),point(len/2,0),point(0,-w),col,0,[0,0,0]);
+      };
+      // Short scratches follow the turning marks. Wear concentrates at
+      // the rim and the bearing surface where the hook touches the eye.
+      for(let i=0;i<840;i++){
+        const a=rand()*TAU,r=.852*(1-rand()**2),x=r*Math.cos(a),y=r*Math.sin(a);
+        if(Math.hypot(x,y-eye)<.194)continue;
+        score(x,y,a+1.5+rand()*.24,.012+.057*rand(),.0007+.0019*rand(),
+          i%29===0?patina:shade(gold,.69+.61*rand()),.062);
+      }
+      for(let i=0;i<steps;i++){
+        const a=i*TAU/steps,x=Math.cos(a),y=Math.sin(a);
+        const from=i%4===0?.797:.83;
+        score(.955*x,.955*y,a+.23,.027,.005,rand()<.14?patina:edge,.081);
+        if(Math.hypot(x*.816,y*.816-eye)<.219)continue;
+        score(from*x,from*y,a,i%4===0?.079:.034,.009,edge,.063);
+        score(from*x+.004*y,from*y-.004*x,a,i%4===0?.078:.032,.004,light,.0635);
+      }
+      for(const dir of [-1,1]){
+        for(let j=0;j<3;j++){
+          const y=.417+j*.062,len=.383-j*.069,x=dir*(.181+len/2);
+          score(x,y,dir*.09,len,.027,edge,.063);
+          score(x,y+.01,dir*.09,len,.013,light,.0635);
+        }
+        for(let i=0;i<55;i++){
+          const a=Math.PI/2+dir*rand()*1.52;
+          score(.132*Math.cos(a),eye+.132*Math.sin(a),a,.019,.002,rand()>.7?edge:light,.099);
+        }
+      }
+    }
+    for(let i=0;i<steps;i++){
+      const a=TAU*i/steps,x=Math.cos(a),y=Math.sin(a);
+      tube(m,[x,y,-.047],[x,y,.047],.008,.008,shade(gold,.56+.54*rand()),5);
+    }
+    // Each name belongs to a separate strip of fired enamel. The pins
+    // are domed above the strip and retain their own screwdriver slots.
+    for(const [name,time,y] of [['EVI',evi,.161],['SOL',sol,-.183]]){
+      const rim=(w,h,r,z)=>Array.from({length:32},(_,i)=>{
+        const a=(Math.floor(i/8)+i%8/7)*TAU/4;
+        return [(i<8||i>=24?w:-w)+r*Math.cos(a),y+(i<16?h:-h)+r*Math.sin(a),z];
+      });
+      const foot=rim(.605,.041,.106,.06),bevel=rim(.605,.041,.106,.078),
+        lip=rim(.605,.041,.094,.093),inset=rim(.605,.041,.084,.088);
+      join(m,foot,bevel,edge);
+      for(const [a,b,c] of [[bevel,lip,light],[lip,inset,edge]])for(let i=0;i<32;i++){
+        const j=(i+1)%32;quad(m,a[i],a[j],b[j],b[i],c,0,[0,y,0]);
+      }
+      cap(m,inset,blue,0,[0,y,0]);
+      for(const x of [-.635,.635]){
+        tube(m,[x,y,.087],[x,y,.098],.045,.04,ink,24);
+        tube(m,[x,y,.098],[x,y,.107],.039,.036,gold,24);
+        tube(m,[x,y,.107],[x,y,.112],.036,.027,light,24);
+        const d=rand()*.026-.013;
+        tube(m,[x-.018,y-d,.112],[x+.018,y+d,.112],.004,.004,ink,5);
+      }
+      stamp(name,-.538,y+.063,.021,light,1,.095);
+      stamp(time,-.076,y+.063,.021,'#e1f3e5',1,.095);
+    }
+    const centered=(word,y,size,c,side)=>stamp(word,-(word.length*6-2)*size/2,y+3*size,size,c,side,.064);
+    centered(shaft.toUpperCase(),-.52,.029,ink,1);
+    centered('LD.14',.195,.038,ink,-1);
+    centered('ONE',-.12,.023,ink,-1);
+    centered('LIFT',-.398,.031,ink,-1);
+    for(const y of [0,-.25])print(0,y,.99,.012,edge,-1,.064);
+    return m;
   }
   // Rook's notebook study of the two bells. The clamps and wrenched flats
   // stay on the bar. Each thumb paddle and striker turns on its own pin.
@@ -10859,6 +10954,7 @@
     havenCup:()=>cache.havenCup??=havenCup(),
     willowScales:()=>cache.willowScales??=buildWillowScales({mesh,box,tube,shade,grow}),
     bicycleBells:()=>cache['bicycle-bells']??=bicycleBells(),
+    quayCheck:mark=>cache['quay-check-'+mark.shaft+'-'+mark.evi+'-'+mark.sol]??=quayCheck(mark),
     nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

@@ -47,6 +47,24 @@ export default async function review(play){
  await press(b.action);
  await play.shot('matched');await press('quay:file');
  assert.ok(await read('p.quayPair.filed&&!!p.quayBreakfast.reply'));
+ await press('log');await press('quay:inspect');
+ await play.waitFor("page==='notebook'&&counter.view?.key===quayCheckId");
+ const check=await read("p.notebook[JSON.stringify(['artifact',quayCheckId])]");
+ const time=clock=>Number(clock.slice(0,2))*60+Number(clock.slice(3));
+ assert.deepEqual([check.shaft,time(check.evi),time(check.sol)],[a.shaft,a.time,b.time]);
+ await play.shot('brass');
+ await press('quay:turn');
+ await play.waitFor("!counter.view.turn&&Math.cos(counter.heading)<-.95");
+ if(process.env.ROOK_PHONE==='1'){
+  await play.phoneScreen(play.height,play.width);
+  await play.waitFor('turningPhone');
+  await play.phoneScreen(play.width,play.height,true);
+  await play.waitFor('!turningPhone');
+  assert.ok(await read('counter.view?.key===quayCheckId&&Math.cos(counter.heading)<-.95'));
+ }
+ await play.shot('reverse');
+ await press('back');await press('back');
+ assert.ok(await read("mode==='station'&&p.port==='LD-14'"));
  await travel('Leeds');
  await press('dock:bar');await press('talkresident:wynn');await press('quay:hand');
  await resume();

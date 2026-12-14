@@ -4,7 +4,9 @@ Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after
 
 ## One hook
 
-[Wynn at the bread oven](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=counter) · [Cedar Crossing pit office](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=office) · [The brass check](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=receipt)
+[Wynn at the bread oven](http://127.0.0.1:8942/brass-432/review-starts.html?start=counter) · [Cedar Crossing pit office](http://127.0.0.1:8942/brass-432/review-starts.html?start=office) · [Inspect the brass check](http://127.0.0.1:8942/brass-432/review-starts.html?start=brass) · [Hand it in](http://127.0.0.1:8942/brass-432/review-starts.html?start=receipt)
+
+Filing adds the check to Rook’s notebook. Both enamel strips carry the times the player picked. The shaft is stamped under them. Turn it over to find the station mark. Once Wynn has it, Rook keeps a study of the check. The next arrival adds Evi’s letter to the entry. The letter mentions the boots or the two envelopes, according to the contract.
 
 Greyhaven, after Tobin’s shop. Settle **Eight breakfasts** and ask the baker what became of the people who ate them. Wynn remembers who paid and asks Rook to get Evi and Sol onto the same mine cage. Pick up both applications. A personal job for one of the quay regulars can get them a signed reference and full wages from their first shift. Without a reference, the workers can still take a week on trial pay. In free flight or after the campaign, a successful personal job opens a version about two apprentices.
 

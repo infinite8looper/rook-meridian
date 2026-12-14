@@ -99,6 +99,7 @@ test('the pair keeps both signatures through Continue and leaves the pilot’s s
  assert.ok(after("!p.quayPair.letter&&ui.innerHTML.includes(quayLines.receipt)&&!quayNote().includes('finished')"));
  after("land(quayPit);land('Leeds');bakery()");
  assert.ok(after("p.quayPair.letter&&ui.innerHTML.includes(quayLines.trial)&&quayNote().includes('finished')"));
+ assert.ok(after("quayMail().includes('two envelopes')&&!quayMail().includes('boots')"));
  after("const entries=p.log.length;land('Leeds');bakery()");
  assert.equal(after("p.log.length"),after("entries"));
 });
@@ -134,4 +135,35 @@ test('only successful personal work earns a named reference and later work canno
  assert.ok(run("!p.quayPair.letter&&quayNote().includes('full wages')&&ui.innerHTML.includes(quayLines.receipt)"));
  run("land(quayPit);land('Leeds');bakery()");
  assert.ok(run("p.quayPair.letter&&ui.innerHTML.includes(quayLines.wages)&&quayNote().includes('boots')"));
+ assert.ok(run("quayMail().includes('boots')&&!quayMail().includes('envelopes')"));
+});
+
+test('the stamped brass check has a through hole and keeps the selected times on both sides of midnight',()=>{
+ const run=quay();
+ run(`const checkKey=JSON.stringify(['artifact',quayCheckId]);
+ act('pantry:baker');bakery();tin('take');land(quayPit);
+ p.quayPair.run=2;tin('wire1');tin('lens1');
+ if(p.notebook[checkKey])throw Error('issued before filing');
+ tin('file');const brass=p.notebook[checkKey];`);
+ assert.ok(run("brass.shaft==='West'&&brass.evi==='23:55'&&brass.sol==='00:05'&&!quayMail()"));
+ run(`save();act('slot:classic');act('log');tin('inspect');
+ const saved=p.notebook[checkKey],model=notebookModel(saved),metal=model.mesh;`);
+ assert.ok(run("page==='notebook'&&notebookChoice===checkKey&&ui.innerHTML.includes('quay:turn')&&notebookNote(saved).includes('00:05')"));
+ assert.ok(run("model.depthTest&&model.fitOrbit&&metal.p.length>40000&&metal.p.length===metal.n.length&&metal.c.every(Number.isFinite)"));
+ assert.ok(run(`metal.p.every((x,i,arr)=>i%3||Math.hypot(x,arr[i+1]-.686)>.104)`));
+ run("counter.view=model;counter.heading=.08;tin('turn')");
+ assert.ok(run('counter.view.turn.back&&Math.abs(counter.view.turn.delta)>3'));
+ run("tin('turn')");
+ assert.ok(run('!counter.view.turn.back'));
+ run(`const marks=new Set();
+ for(let run=0;run<18;run++){
+  const s=p.quayPair={run,filed:true};
+  const board=quayRoster(s);
+  s.wire=board.wire.findIndex(a=>a.shaft===(run%2?'East':'West')&&a.time<1440);
+  s.lens=board.lens.findIndex(b=>b.shaft===board.wire[s.wire].shaft&&b.time===board.wire[s.wire].time+10);
+  const stamp=quayStamp(),m=Landmarks.quayCheck(stamp);
+  if(!m.p.every(Number.isFinite)||m!==Landmarks.quayCheck(stamp))throw Error('invalid or unstable casting');
+  marks.add(m);
+ }`);
+ assert.equal(run('marks.size'),6);
 });

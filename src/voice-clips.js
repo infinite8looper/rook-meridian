@@ -2340,6 +2340,7 @@ Object.assign(VoiceBank.clips,{
   "Ruth Denby\nYou were right to send us back to the stacks. A little girl found the first glimmer in a photograph of somebody else\u2019s comet.": "assets/voices/8b3bc1739a2417ea5b8c.mp3",
   "Ruth Denby\nWe kept the shutter open for six nights. There\u2019s a ring of dust round the place. Light\u2019s still getting out to it.": "assets/voices/9b441cd31da7bef9336f.mp3",
   "Ruth Denby\nOne of the cleaners has asked for a key. I told her to bring a pencil.": "assets/voices/27f9a54d00c777db38c9.mp3",
+  "Wynn Bell\nMind that stool. I put the dough there to rise and I never remember till somebody sits down.": "assets/voices/c515c3789ed247571b51.mp3",
   "Ruth Denby\nA woman came in with a bicycle pump. She stood it by the door and asked if anybody had seen the rest of it.": "assets/voices/a6e28828c212fe4424d4.mp3",
   "Ruth Denby\nYour friend brought the boy\u2019s mother in for tea. The bicycle has two bells. One for each hand, she says.": "assets/voices/18c5d37af37cdf798bc9.mp3",
   "Ruth Denby\nThe pilot came back for his gloves. He wanted to know if the boy at the fire door got out. I wish I knew.": "assets/voices/415180a82ff4c2b96a02.mp3",

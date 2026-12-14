@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1317823476,
+  "record": {
+    "key": "Wynn Bell\nMind that stool. I put the dough there to rise and I never remember till somebody sits down.",
+    "line": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down.",
+    "speaker": "Wynn Bell",
+    "text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Wynn Bell",
+      "slot": 4113887809,
+      "direction": "Woman in her fifties with a rich, husky northern English voice. Dry good humour. A baker chatting quietly across a counter."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 1317823476
+  }
+}

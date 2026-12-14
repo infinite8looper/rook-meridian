@@ -172,6 +172,29 @@ function quayMatch(s){
  if(b.time-a.time!==10)return 'late';
  return 'together';
 }
+const quayCheckId='cedar-cage-check';
+function quayStamp(){
+ const s=p.quayPair;
+ if(!s?.filed||quayMatch(s)!=='together')return;
+ const roster=quayRoster(s),a=roster.wire[s.wire],b=roster.lens[s.lens];
+ return {shaft:a.shaft,evi:quayClock(a.time),sol:quayClock(b.time)};
+}
+function fileQuayCheck(){
+ const mark=quayStamp();
+ if(mark)recordObservation('artifact',quayCheckId,'One hook · Cage check','Cedar Crossing pit office',mark,'Leeds');
+}
+function quayCheckNote(e){
+ const where=p.quayPair?.returned?'I left the brass with Wynn. She let me take a rubbing first.':'The clerk put one check in my hand. I thought he’d forgotten the other.';
+ return where+' '+e.shaft+' shaft. Evi at '+e.evi+', Sol at '+e.sol+'. The man upstairs counts hooks. The woman who runs the cage counts names.';
+}
+function quayMail(){
+ const s=p.quayPair;
+ if(!s?.letter)return '';
+ const letter=s.sponsor?
+  'Wynn, the first week came in full. We meant to send you the money for the breakfasts. Then we saw the split behind your heel. Try the boots indoors first. Sol says I have to keep the receipt.':
+  'Wynn, you can take our names off the bread book. The trial finished Friday. They asked which of us wanted to take the money home. Sol said we’d like two envelopes. We’ve sent you the tops.';
+ return '<details class="quay-letter"><summary>Letter from Evi · Cedar Crossing</summary><p>'+esc(letter)+'</p><p>We still come up together. Take care of yourself.</p><p>Evi</p></details>';
+}
 function quayLetter(arrival){
  const s=p.quayPair;
  if(!s?.returned||s.letter||arrival<=s.arrival)return;
@@ -201,6 +224,7 @@ function quayLog(){
  const dest=quayDestination();
  return '<article class="section"><span class="eyebrow">Quay bakery · Greyhaven</span><h3>One hook</h3><p>'+esc(quayNote())+'</p>'+
   (s.sponsor?'<p>Work reference · '+esc(quayRoom.byId.get(s.sponsor).name)+'</p>':'')+
+  (quayStamp()?button('Inspect the brass check','quay:inspect','smallBtn'):'')+quayMail()+
   (dest?button('Show '+DisplayNames.text(dest.name)+' on chart','quay:locate','smallBtn'):'')+'</article>';
 }
 function quayAside(person){
@@ -222,7 +246,7 @@ function quayAside(person){
   const q=quayReferee();
   if(!s.sponsor&&q)actions=button('Enclose '+q.name+'’s reference','quay:sign','act');
  }
- return '<section class="quay-pair"><h3>One hook</h3><p>'+esc(line)+'</p>'+actions+
+ return '<section class="quay-pair"><h3>One hook</h3><p>'+esc(line)+'</p>'+actions+quayMail()+
   (s&&!s.filed?'<p>'+esc(quayNote())+'</p>':'')+
   (!s?.filed?'<p class="small">'+(s?.sponsor?'Reference enclosed. Both will earn a full wage from the first shift.':
     'They can start on trial pay. Finish a personal job for someone in this bar and ask Wynn to attach a reference for full pay before you file.')+'</p>':'')+'</section>';
@@ -247,6 +271,17 @@ function quayOffice(){
 }
 function quayAction(key){
  const s=p.quayPair;
+ if(key==='inspect'&&mode==='menu'&&page==='log'&&quayStamp()){
+  fileQuayCheck();notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',quayCheckId]);
+  openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  return;
+ }
+ if(key==='turn'&&page==='notebook'&&counter.view?.key===quayCheckId){
+  const back=counter.view.turn?!counter.view.turn.back:Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
+  turnFieldObject(back,'Cedar Crossing','quay:turn','Turn the check over');
+  counter.view.turn.back=back;return;
+ }
  if(key==='locate'&&mode==='menu'&&page==='log'){
   const dest=quayDestination();if(dest)showClassDestination(dest);return;
  }
@@ -264,7 +299,7 @@ function quayAction(key){
  }else if(s&&!s.filed&&p.port===quayPit&&lastPortTab==='concourse'){
   if(/^(wire|lens)[012]$/.test(key))s[key.slice(0,-1)]=Number(key.at(-1));
   else if(key==='file'&&quayMatch(s)==='together'){
-   s.filed=true;
+   s.filed=true;fileQuayCheck();
    const home=laneRoutePort('Leeds');if(home)rememberLocation(home,'Wynn’s bakery');
   }else return;
  }else return;
