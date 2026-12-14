@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The school line
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Ward at the desk](http://127.0.0.1:8942/school-28ef/review-starts.html?start=desk) · [The ticket in his pocket](http://127.0.0.1:8942/school-28ef/review-starts.html?start=ticket) · [After one tap](http://127.0.0.1:8942/school-28ef/review-starts.html?start=switch) · [Eight new voice takes](http://127.0.0.1:8942/school-28ef/docs/voice-review.html?scene=school-line). Local build 28ef68625207f643. In Night Ferry’s mess use the three stitches or ask Kade. Connect the last passenger to Mina privately or take the roll over the class speaker. Check Page one in Juniper Beacon after briefing. The school line needs the earlier ticket and register. Old pilots without them continue directly to briefing.
+
+**Checks.** See BROWSER-QA.md for earned flights, touch, playback, pilot log and reload. Watch236–240 cleared both intercom routes and all eight starts after Watch233 caught a clipped button. Ink52 cut relief to stern from 230 to 165 seconds by looking farther ahead at the streamed glass. 201 focused tests passed after shifting part of Senet’s neck turn into the shoulders. Peak angular step at 24 fps fell from .152 to .129 radians. Both door camera angles, faces, the new takes by ear, the holosphere and a physical phone still need human review.
+
+**Next.** Use scripts/play/campaign-driver.mjs --chapters 13 --home-gate from dist/review/dec14-ink53/checkpoints/gate-ready.json (Kade and handset) and dist/review/dec14-watch227/outbound.json (taps and speaker). Keep outside-sphere saves for the city and check the two personal outcomes on the return to Hearth. Leave private pilots and local comparison films out of the release.
+
 ## December 14 · Around the seat
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -1375,6 +1375,66 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .morning-key strong{font-style:italic;color:#263c5c}
 .juniper-leaf{--stock:#f3dfb8;--ink:#39302a;transform:rotate(-1.4deg);border-left:5px dotted #453526a6}
 .juniper-leaf strong{font-style:italic}
+#ui.address-reading:has(.school-phone){backdrop-filter:none;gap:12px;background:linear-gradient(95deg,#08141ec9,transparent 70%)}
+.school-phone{
+ width:min(100%,24em);padding:1.1em 1.35em 1.25em;align-self:center;margin-top:auto;
+ font:600 clamp(14px,min(1.35vw,2.2vh),19px)/1.25 var(--mono);color:#e7d9b6;
+ border:2px solid #141c21;border-radius:12px;box-shadow:inset 1px 2px 2px #adbfba82,inset -3px -4px 5px #040a0e,0 12px 20px #0009;
+ background:repeating-linear-gradient(174deg,#ffffff04 0 1px,#0b151b0a 1px 3px),linear-gradient(115deg,#465759,#293737 47%,#394648 75%,#293134)
+}
+.school-phone header,.school-card,.school-relay,.school-lines{display:flex;align-items:center;justify-content:space-between}
+.school-phone header,.school-lines{font-size:.85em;text-transform:uppercase;letter-spacing:.09em;text-shadow:0 2px #121a1e}
+.school-phone header:before,.school-phone header:after{content:'';width:.8em;height:.8em;border-radius:50%;background:linear-gradient(135deg,#b4ae90,#645e51 41%,#151c1b 43% 54%,#8c856e 56%,#414540);box-shadow:0 1px 3px #000}
+.school-note,.school-card{background:repeating-linear-gradient(0deg,transparent 0 1.25em,#527b8d40 1.25em calc(1.25em + 1px)),linear-gradient(112deg,#c3a977,#f4e2b9 54%,#ddc598);box-shadow:1px 3px 5px #0009;color:#453321}
+.school-note{margin:.9em 6% 0;padding:.5em .8em .8em;transform:rotate(2deg);border-inline:3px dotted #846a41}
+.school-note strong{display:block;font:italic 700 1.15em Georgia,serif;color:#294260}
+.school-card{position:relative;transform:rotate(-2deg);padding:.45em .8em;margin:-.3em 0 .85em}
+.school-card svg{width:49%}
+.school-card span{font-size:.82em}
+.school-card b{display:block;margin-top:.5em}
+.school-relay{gap:.5em;padding:.75em .9em;background:#101d1e;border-bottom:1px solid #96a29a;box-shadow:inset 0 3px 6px #0008}
+.school-relay i,.school-lines span:before{content:'';display:inline-block;width:.86em;height:.86em;border-radius:50%;background:radial-gradient(circle at 36% 28%,#9ca19b,#333f3c 32%,#121816 80%);box-shadow:0 0 0 2px #726042,0 0 0 4px #111a19}
+.school-relay i.sent,.school-lines .live:before{background:radial-gradient(circle at 36% 28%,white,#ffcf71 38%,#d2652b);box-shadow:0 0 0 2px #715630,0 0 .85em #ff912ec7}
+.school-relay [role=status]{margin-left:auto;font:inherit;font-size:.9em;color:#a0e7d0}
+.school-phone button{font:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:1px solid #b8ae83;border-radius:4px;min-height:44px}
+.school-phone button.school-relay{width:100%;padding:.75em .9em;background:linear-gradient(#293737,#142225);box-shadow:0 2px 2px #101413}
+.school-phone button:disabled{opacity:1;cursor:default}
+.school-phone button:is(:hover,:focus-visible):enabled{border-color:#ffe5b5;box-shadow:0 0 .65em #ffc57070}
+.school-phone button:active:enabled{transform:translateY(2px)}
+.school-phone button.school-jack{background:#192726;padding:0 .85em}
+.school-jack:before{content:'';display:inline-block;margin-right:.6em;width:.8em;height:.8em;border-radius:50%;background:#101917;box-shadow:inset 0 2px 2px black,0 0 0 2px #bf9d68}
+.school-lines{margin:.95em .6em 0}
+.school-lines span:before{margin-right:.6em}
+@media(prefers-reduced-motion:no-preference){
+ .school-phone.answering [role=status]{animation:school-return .18s .34s 3}
+ @keyframes school-return{0%{color:white;text-shadow:0 0 .6em #77ffe5}85%{color:#699786}}
+}
+@media(orientation:landscape){
+ #ui.address-reading:has(.school-phone){display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;column-gap:4vw}
+ #ui:has(.school-phone) .hearth-top{grid-column:1/-1}
+ #ui:has(.school-phone) .hearth-dialogue{align-self:end;justify-self:end}
+}
+@media(max-height:560px){
+ #ui.address-reading:has(.school-phone){padding:10px;gap:8px}
+ .school-phone{font-size:clamp(11px,2.8vh,14px);padding:1em}
+ #ui:has(.school-phone) .hearth-dialogue{padding:8px 12px}
+ #ui:has(.school-phone) .hearth-dialogue p{font-size:14px;margin:.35em 0 .65em}
+}
+@media(max-width:370px) and (max-height:700px){
+ #ui.address-reading:has(.school-phone){padding:8px;gap:6px}
+ #ui:has(.school-phone) .hearth-top{gap:4px}
+ #ui:has(.school-phone) .hearth-top h1{font-size:19px}
+ #ui:has(.school-phone) .hearth-top .eyebrow{font-size:10px;letter-spacing:.06em}
+ #ui:has(.school-phone) .hearth-top nav{flex-shrink:0}
+ .school-phone{width:min(100%,22em);font-size:12px;padding:.72em 1em}
+ .school-note{margin-top:.55em}
+ .school-card svg{width:42%}
+ .school-lines{margin:.64em 0 0}
+ #ui:has(.school-phone) .hearth-dialogue{padding:8px 12px}
+ #ui:has(.school-phone) .hearth-dialogue p{font-size:14px;line-height:1.3;margin:.36em 0 .55em}
+ #ui:has(.school-phone) .hearth-dialogue .actions{gap:6px}
+ #ui:has(.school-phone) .hearth-dialogue .act{font-size:13px;padding-inline:8px}
+}
 .juniper-leaf svg{display:block;width:100%;margin:.6em 0;background:repeating-linear-gradient(transparent 0 calc(1.3em - 1px),#315a792b calc(1.3em - 1px) 1.3em)}
 .juniper-leaf small{margin-top:0}
 @media(max-height:540px) and (orientation:landscape){

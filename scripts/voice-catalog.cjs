@@ -70,8 +70,11 @@ const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
 const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
 for(const [speaker,line] of sphere)add(line,speaker);
-const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.values(evacuationTalk)');
-for(const [speaker,line] of evacuation)add(line,speaker);
+const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.entries(evacuationTalk)');
+for(const [key,[speaker,line]] of evacuation){
+ add(line,speaker);
+ if(key.startsWith('school'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='school-line';
+}
 const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.entries(lairTalk)');
 for(const [key,[speaker,line]] of lair){
  add(line,speaker);

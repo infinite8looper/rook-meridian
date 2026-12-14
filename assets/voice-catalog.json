@@ -11546,6 +11546,150 @@
     }
   },
   {
+    "key": "Ellis Ward\nRemember that coffee you sent down to the phones? The night clerk sent the pot back with a cord in it. We can reach the first lift from here.",
+    "line": "Remember that coffee you sent down to the phones? The night clerk sent the pot back with a cord in it. We can reach the first lift from here.",
+    "speaker": "Ellis Ward",
+    "text": "Remember that coffee you sent down to the phones? The night clerk sent the pot back with a cord in it. We can reach the first lift from here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Ellis Ward\nGood thing you kept that ticket. I wrote the number of the first lift on the back. Here, take my seat.",
+    "line": "Good thing you kept that ticket. I wrote the number of the first lift on the back. Here, take my seat.",
+    "speaker": "Ellis Ward",
+    "text": "Good thing you kept that ticket. I wrote the number of the first lift on the back. Here, take my seat.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Nami Kade\nThe woman on the stairs was the schoolteacher. She was still looking for Mina when Mara pulled her aboard. Let’s give her the phone.",
+    "line": "The woman on the stairs was the schoolteacher. She was still looking for Mina when Mara pulled her aboard. Let’s give her the phone.",
+    "speaker": "Nami Kade",
+    "text": "The woman on the stairs was the schoolteacher. She was still looking for Mina when Mara pulled her aboard. Let’s give her the phone.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Nami Kade\nLook at your tracing, Elias. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "line": "Look at your tracing, Elias. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "speaker": "Nami Kade",
+    "text": "Look at your tracing, Elias. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Nami Kade\nI’ve got the page Otto gave me. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "line": "I’ve got the page Otto gave me. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "speaker": "Nami Kade",
+    "text": "I’ve got the page Otto gave me. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Ellis Ward\nSomeone’s tapping back. I can put her through to that bunk, or give her the speaker in the school car. Your call.",
+    "line": "Someone’s tapping back. I can put her through to that bunk, or give her the speaker in the school car. Your call.",
+    "speaker": "Ellis Ward",
+    "text": "Someone’s tapping back. I can put her through to that bunk, or give her the speaker in the school car. Your call.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Nami Kade\nShe asked if Mina had her coat. Then she sat down on the floor and listened to her read a whole page of her book.",
+    "line": "She asked if Mina had her coat. Then she sat down on the floor and listened to her read a whole page of her book.",
+    "speaker": "Nami Kade",
+    "text": "She asked if Mina had her coat. Then she sat down on the floor and listened to her read a whole page of her book.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "school-line"
+  },
+  {
+    "key": "Nami Kade\nShe started taking attendance. By the third name they’d caught on. They took turns calling out the names of the teachers.",
+    "line": "She started taking attendance. By the third name they’d caught on. They took turns calling out the names of the teachers.",
+    "speaker": "Nami Kade",
+    "text": "She started taking attendance. By the third name they’d caught on. They took turns calling out the names of the teachers.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "school-line"
+  },
+  {
     "key": "Orrel\nBring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
     "line": "Bring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
     "speaker": "Orrel",

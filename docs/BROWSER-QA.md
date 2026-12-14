@@ -1,5 +1,17 @@
 # Local browser verification
 
+## The school line
+
+December 14 · [The night clerk](http://127.0.0.1:8942/school-28ef/review-starts.html?start=desk) · [The saved ticket](http://127.0.0.1:8942/school-28ef/review-starts.html?start=ticket) · [One knock sent](http://127.0.0.1:8942/school-28ef/review-starts.html?start=switch) · [Pilot log](http://127.0.0.1:8942/school-28ef/review-starts.html?start=gate) · [Eight recordings](http://127.0.0.1:8942/school-28ef/docs/voice-review.html?scene=school-line)
+
+1. Ink47 flew Ink45’s lift-ready pilot to the carrier with the telephone desk ticket and Kade’s copy. Ink48–51 continued Ink42’s print and pencil tracing via --ridge-stores sign, --ridge-defense, --last-lighter and --lighter-escort. Use each earned four-flights.json with [school-line.mjs](../scripts/play/school-line.mjs) in AMBER_PILOT. The two original flights used build 03e2’s predecessor 0b930bcbd7ba6648.
+2. Try the intercom key and the dialogue controls. Save and reload after a single strike. Listen for three higher taps and check the lamps. Try ASSIST=1 after one knock. Select the handset or use CLASS=1 for the loudspeaker. Reload the result. Continue to the board and open the log after briefing. The log should have Ward’s introduction and Kade’s report for the actual choice. Check playback and stop.
+3. Watch225 exposed a portrait camera looking at Rook as Ward spoke. The mess now recognises the same full names that the voice tracks use. Watch227–229 repeated the desk line at 390 × 844, 844 × 390 and 1440 × 900. Watch230 and Watch231 took the other ticket on desktop and portrait. The tests use TAP=1 on the narrow viewports. Watch232 verified all eight starts in build 03e26ead27f0060b with the ordinary save slots unchanged. Watch233 caught a clipped Continue button on the 320 × 568 display. In 28ef68625207f643, Watch236 and Watch237 took opposite routes at that size, Watch238 used 390 × 844, and Watch239 used canvas at 1280 × 720. Watch240 repeated the eight starts with unchanged save slots. Physical phone review and listening by ear are open.
+
+### Across the glass
+
+[Join the relief pair](http://127.0.0.1:8942/school-28ef/review-starts.html?start=lift). The previous escort slowed down repeatedly at the near edge of each fragment. From dec14-ink47/checkpoints/lift-relief.json run --chapters 13 --lighter-escort. The pilot should keep station and still wait for the lighter to land first. Ink47 took 230 seconds from relief to the stern. Ink52 resumed the same pilot and took 165 seconds from the restored relief checkpoint to the stern, then landed. Both flights kept the radio exchange through the carrier call. The 940 m lookahead checks the same streamed stones the pilot sees. It leaves the immediate scenery, traffic, charging and wait-for-escort checks in force.
+
 ## Around the seat
 
 December 14 · [Desktop](http://127.0.0.1:8942/rim-light-0b93/) · [Portrait](http://127.0.0.1:8942/rim-mobile-0b93/) · [Play](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=launch)

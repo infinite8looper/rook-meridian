@@ -135,7 +135,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  e.waitingForSlot=false;
  if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
- let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
+ let direction=V.unit(delta);
+ const inGlass=e.evacTransport&&chartedJuniper()&&p.mission?.expeditionState?.liftRun?.relief;
+ if(inGlass)direction=liftGlassCourse(e,direction,distance);
+ const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
  const normal=npcHullSpec(e)?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
@@ -158,7 +161,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
- const pace=forming&&escortGap>230?normal*.45:e.cruise?565:normal;
+ const pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));

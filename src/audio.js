@@ -951,6 +951,18 @@
         n(duration,'bandpass',1860,950,.028,.047,1.2,.002);
         break;
       }
+      case 'school-answer':{
+        // A local strike and the softer, higher sound at the far end
+        // share the audio clock. Kade can take over partway through.
+        const finish=detail.finish||0;
+        for(let i=0;i<finish+3;i++){
+          const far=i>=finish,delay=i*.18+(far?.34:0);
+          const pitch=far?688:486,pan=far?.38:-.25;
+          t(delay,'sine',pitch,pitch-6,i===finish+2?.32:.12,far?.062:.085,.001,pan);
+          t(delay,'sine',pitch*2.7,pitch*2.68,.08,.031,.001,pan);
+        }
+        break;
+      }
       case 'pipe-knock':{
         // One spoon on steel. The short stroke damps the pipe with a thumb.
         const ring=detail.kind==='long'?.49:.105;

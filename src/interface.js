@@ -32,6 +32,9 @@ const storyPortraitPositions={
 };
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
+ // The flight deck uses full radio names. The mess was blocked using
+ // surnames, including for the steam anchored to each person's cup.
+ if(art==='night-ferry-mess')speaker=({'Ellis Ward':'Ward','Elias Rook':'Rook','Nami Kade':'Kade'})[speaker]||speaker;
  const cast=storyCastPositions[art],focus=cast?.[speaker],crop=storyPortraitPositions[art];
  shot.style.setProperty('--subject',(focus??50)+'%');
  shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:focus!=null?1.10:1.035);
@@ -692,6 +695,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='nightList'){nightListAction(k);return}
  if(a==='ropereply'){playRopeReply();return}
  if(a==='cuprecord'){playMessCup(k);return}
+ if(a==='schoolrecord'){playSchoolRecord(k);return}
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}

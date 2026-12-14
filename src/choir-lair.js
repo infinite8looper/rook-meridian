@@ -164,9 +164,9 @@ function lairLine(room){
 }
 // The loose leaf travels with Kade. The register travels with the teacher's
 // messenger. Keep the child's drawn signature identical on both documents.
+const juniperGlider='<path d="M12 48L83 18 149 31 89 35 84 62 96 65 70 69 78 60 79 36 13 50 81 20 84 10 88 23 145 32"/><path d="M22 49L26 55M26 47L31 54M30 46L35 52"/>';
 function juniperLeaf(register=false){
- const traced=p.juniperLeaf==='traced';
- const wing='<path d="M12 48L83 18 149 31 89 35 84 62 96 65 70 69 78 60 79 36 13 50 81 20 84 10 88 23 145 32"/><path d="M22 49L26 55M26 47L31 54M30 46L35 52"/>';
+ const traced=p.juniperLeaf==='traced',wing=juniperGlider;
  return `<article class="eisenmark-slip juniper-leaf${register?' carbon':''}">
   <span>${register?'Ridge school &nbsp; / &nbsp; Outbound':'O. von Kessel &nbsp; / &nbsp; Arrivals &nbsp; 01'}</span>
   <strong>${register?'Mina &nbsp; · &nbsp; Class 2':'L. Venn &nbsp; + 1'}</strong>
@@ -183,8 +183,11 @@ function juniperLeafLog(){
  const traced=p.juniperLeaf==='traced';
  const note=traced?'I held page one against the light and copied the glider. Three stitches on the left wing.':
   'Kade tucked Otto’s page inside her coat. I remember the last line. Boiler Court, door six. Knock low.';
- return '<details class="section"><summary>Juniper Beacon · Page one</summary><p>'+note+'</p>'+
+ return '<details id="school-record" class="section"><summary>Juniper Beacon · Page one</summary><p>'+note+'</p>'+
   (p.juniperRegister?'<p>Quill brought the register down to the ramp. Mina and her father were on the first lift.</p>':'')+
+  (p.schoolCall?.line?'<h3>The school line</h3><p>'+esc(schoolCallNote())+'</p>'+ropePlayer()+
+   '<div class="actions">'+button('Ward at the phone','schoolrecord:ward','smallBtn')+
+   button('Kade after the call','schoolrecord:kade','smallBtn')+button('Stop','schoolrecord:stop','smallBtn')+'</div>':'')+
   (traced||p.juniperRegister?'<div class="address-pages">'+juniperLeaf(!!p.juniperRegister)+'</div>':'')+'</details>';
 }
 // The pressure mark belongs to the old Hearth form. Ward adds the new

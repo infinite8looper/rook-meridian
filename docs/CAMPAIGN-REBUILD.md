@@ -10,6 +10,16 @@ Ward offers Rook the last cup. Send it to the people waiting by the phones or pu
 
 The loss screen offers the real recovery point and the original departure. Early rescue keeps the shrinking window. Once inside, the free retry returns to the upper lock with its own stores, time and cell still in the chamber. Starting again restores the purchases made before launch and a full window. The work order records what actually happened on the previous attempt.
 
+## The school line
+
+At Juniper the teacher sends her register with Quill. She keeps looking for Mina until Senet pulls her up the stairs of the last lighter. The pilot already knows something the teacher does not. Mina drew a glider beside her father’s entry on the first lift.
+
+Use the quiet stretch between the landing and the fleet briefing. Take the patch cord that came back with the coffee pot or use the number on the ticket Ward kept. The player sees the actual mark from the earlier page. If Rook traced it, he uses his own drawing. Otherwise Kade has the original. The three stitches tell the pilot what to knock on the pipe. Kade can finish the signal for a player who needs help. The reply comes back across the stereo field and on the intercom lamps.
+
+The player chooses whether to give the teacher a quiet conversation with Mina or the whole class on speaker. Kade hears a child reading in the first version and the children taking attendance for their teachers in the second. Hear her again under **Juniper Beacon · Page one**. The later visit to Boiler Court leaves Rook with a borrowed book or a new page from the register. The six vacancies on Slate’s board still belong to the flight crews. Nothing about this call resolves a missing passenger from Downriver.
+
+The [two flown variants](BROWSER-QA.md#the-school-line) are original conversations for the Rook Meridian cast. Old pilots who never saw the ticket or the register continue directly to the briefing.
+
 ## Under the keel
 
 The player needs to find Kade after the chamber even if the projector has failed. The transfer bell closes six ribbed leaves around the ship and indexes the collar while both volumes are sealed. The outside bearings return as the bell opens, provided the projector survived. At the lower outlet the cradle lowers the ship and turns it toward Kade. Light spills onto the escorts. Their wing tips flash in sequence before they leave the pocket.
