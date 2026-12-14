@@ -12,6 +12,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] [Light the metal from the projector](HOLOSPHERE-RESEARCH.md#light-on-the-metal). Check the same frame with and without reflections on WebGL and Canvas. Verify the grid, labels and wireframes in both automatically generated films.
+
 - [x] [Separate the arc from the overhead pipe and lamp](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp). Check the finished image at both sizes and on the second ignition. Bank while holding the selected contact behind the sill.
 - [x] [Connect the two side scales over the compass](BROWSER-QA.md#around-the-brow) and follow that rail with the glint. Check the forward and rear arcs, both departures and both sizes.
 
