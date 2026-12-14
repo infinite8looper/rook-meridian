@@ -1,5 +1,27 @@
 # Local browser verification
 
+## Through the ring
+
+[Fly the crossing](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=crossing) · [Start before the ambush](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=approach)
+
+Start on the unmodified Ink61 departure. Press N, then F3. Hold V to watch the wing take its places. Check both bomber tags and look for the three channels in the gate. After the jump, follow the same ships as they accelerate away. Releasing V returns the view to the wall. There should be no long texture streaks across the distant plating.
+
+December 14 · The two difficulty checks used modified copies of campaign pilots. Ink64 started at Night Ferry after selling the repair stock and buying a Broadback Pathfinder through the dealer. Ink65 resumed the Lintel at Ink60’s sighting with 43% hull and no nanobots. Run --home-gate with each. The driver reports the patrol count, distance from Ward to the nearest reserve, and Kade’s last aimed target once per second of the engagement. The target can persist after firing stops.
+
+The chapter ledger recorded 51 and 19 seconds of combat. Both kept two bombers. Ward returned to 95 m of the reserve. Kade aimed at the marked ship only on the damaged run. Both pilots crossed and neither lost more hull. These checks establish the escort behavior. They leave the risk to a human pilot an open balance question.
+
+Use [gate-wing.mjs](../scripts/play/gate-wing.mjs) with AMBER_PILOT pointing to sortie-open.json. The first fixed seats brought Lantern’s pilots within 14 m of one another. Switching seats while the ships were still in combat formation cleared the near side. Direct paths to the moon then brought Amber’s pilots within 7 m in simulation. The final approach keeps the same lanes open to the moon.
+
+In build f9ac08b634352138, Watch268 and Watch269 flew Ink65 and Ink64 in WebGL. Watch270 flew unmodified Ink61 in Canvas. All 12 survivors kept their lanes in each flight. Across those runs the smallest observed separation exceeded 45 m before the jump and was about 64 m after it. Rook stayed at least 57 m from the wing. WebGL averaged 60.7 and 59.8 frames per second. Canvas reported a low frame rate of 25.8. The missing seat and mid-formation reload are covered separately in sphere-escort-fittings.test.mjs.
+
+### Flight and rendering checks
+
+The first WebGL pass in Watch271 made the lenses look like a pair of eyes. Watch273 tested narrow channels. The later pass breaks the luminous lengths into smaller sections. The shape follows the ridges of material-choir.webp. The glass stays open inside the lip. The notebook, flight model and contact checks use the same detailed frame. The distant and Canvas draws use a smaller shell.
+
+On Canvas the CPU profile in Watch274 pointed to painting meshes. Timing by mesh in Watch275 showed 5.96 seconds in the 27,836-triangle sphere wall. Watch276 removed the distant radial streaks by repeating the wall texture at its physical scale instead of folding the coordinates at triangle corners. The new mechanism selects a filtered tile from the projected area. The close camera still gets the full pressure wells. Compare the moon views at the same zoom, especially the upper left horizon.
+
+Final build cc8d90abfd8b307d. Watch277 flew Ink61 on Canvas at 27.9 fps with the low frame rate warning. Watch278 and Watch279 flew Ink65 and Ink64 in WebGL at 59.9 and 60.8 fps. All three logs agree on the individual seat assignments before and after the jump. The closest observed pair was just over 45 m apart. Watch280 loaded the eight temporary starts including the crossing and checked that the ordinary slots were unchanged.
+
 ## Boiler Court
 
 December 14 · [The library stamp](http://127.0.0.1:8942/glider-2094/review-starts.html?start=book) · [Class Two](http://127.0.0.1:8942/glider-2094/review-starts.html?start=roll) · [Gate approach](http://127.0.0.1:8942/glider-2094/review-starts.html?start=approach)

@@ -914,6 +914,24 @@ class SpaceRenderer{
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
     vec3 serviceLight=vec3(0.);
+    if(mode==7&&shellSignal.w>0.){
+     // Carved shell. Read the grain in object space so it stays fixed
+     // through a bank. Bronze seams polish differently from the plates.
+     vec3 vein=detail(loc*2.16,normalize(localN));
+     float pore=clamp((vein.r-vein.b)*4.,0.,1.);
+     float metal=smoothstep(.035,.18,col.r-col.b);
+     caseMetal=mix(.28,.78,metal);
+     rough=mix(.52,.24,metal)-.10*pore;
+     albedo=pow(col*(.56+.78*mat+.28*vein),vec3(2.2));
+     float radius=length(loc.xy);
+     float angle=atan(loc.y,loc.x);
+     float wave=.5+.5*cos(3.*angle-2.*shellSignal.x);
+     float charge=shellSignal.y;
+     float moving=wave*wave*wave;
+     float lip=exp(-9.*abs(radius-1.29+.1*sin(angle*3.)));
+     serviceLight=vec3(.10,.85,.64)*(.022+.18*charge+.08*moving)*lip;
+     if(em>0.)serviceLight+=col*(.18+1.55*moving+1.8*charge);
+    }
     if(mode==8&&cityTime>=0.){
      // Deck plates and occupied galleries stay in city coordinates while
      // the camera flies underneath. Fade unresolved floors into broad light.
@@ -1781,7 +1799,7 @@ class SpaceRenderer{
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
    gl.uniform4f(this.loc(p,'stellarOffset'),...(offset||[0,0,0]),offset?1:0);
   }
-  if(mode===6)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||[0,0,0,0]);
+  if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
@@ -1957,12 +1975,27 @@ class SpaceRenderer{
   this.mappedMaterials.set(image,material);return material;
  }
  paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze,lightInk){
+  const dx1=xy[2]-xy[0],dy1=xy[3]-xy[1],dx2=xy[4]-xy[0],dy2=xy[5]-xy[1];
+  if(material.levels){
+   // Pixel area per tile, including the foreshortening at the horizon.
+   const area=(uv[at+2]-uv[at])*(uv[at+5]-uv[at+1])-(uv[at+4]-uv[at])*(uv[at+3]-uv[at+1]);
+   if(Math.abs(area)<1e-12)return;
+   const pixels=Math.abs((dx1*dy2-dx2*dy1)/area);
+   const side=2**clamp(Math.round(.5*Math.log2(pixels)),4,10);
+   if(side<material.image.width){
+    if(!material.levels[side]){
+     const image=orbitalTile(side,side),g=image.getContext('2d');
+     g.imageSmoothingQuality='high';g.drawImage(material.image,0,0,side,side);
+     material.levels[side]={image,pattern:orbitalTilePattern(ctx,image)};
+    }
+    material=material.levels[side];
+   }
+  }
   const {image,pattern}=material;
   const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
   const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
   const u2=uv[at+4]*image.width-u0,v2=uv[at+5]*image.height-v0,det=u1*v2-u2*v1;
   if(Math.abs(det)<.0001)return;
-  const dx1=xy[2]-xy[0],dy1=xy[3]-xy[1],dx2=xy[4]-xy[0],dy2=xy[5]-xy[1];
   const a=(dx1*v2-dx2*v1)/det,b=(dy1*v2-dy2*v1)/det,c=(dx2*u1-dx1*u2)/det,d=(dy2*u1-dy1*u2)/det;
   pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
   ctx.fillStyle=pattern;ctx.fill();
@@ -1979,6 +2012,7 @@ class SpaceRenderer{
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
   let material=base;
   if(base&&(chamber||panels||cliff))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&m.canvasRepeat)material=base.courses??={...base,levels:{},pattern:ctx.createPattern(base.image,'repeat')};
   if(base&&plated){
    // A panel projects to roughly 15–40 pixels across the quay. Filter the
    // sheet once so rivets smaller than a pixel do not sparkle during lift.
@@ -2087,6 +2121,7 @@ class SpaceRenderer{
    const bx=ox+m00*x+m01*y+m02*z,by=oy+m10*x+m11*y+m12*z,bz=oz+m20*x+m21*y+m22*z;
    x=p[i+6];y=p[i+7];z=p[i+8];
    const cx=ox+m00*x+m01*y+m02*z,cy=oy+m10*x+m11*y+m12*z,cz=oz+m20*x+m21*y+m22*z;
+   if(az<near&&bz<near&&cz<near)continue;
    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0,points=3,clear;
    if(!reveal&&az>=near&&bz>=near&&cz>=near){
     // Whole triangle ahead of the near plane: project without building a polygon.
@@ -2177,6 +2212,7 @@ class SpaceRenderer{
    faces.lightInk[total]=-1;
    if(mapped){
     let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
+    if(m.canvasRepeat){u-=Math.floor(u);v-=Math.floor(v)}
     if(tiled){
      u-=Math.floor(u);v-=Math.floor(v);
      if(cliff){

@@ -47,6 +47,46 @@ function sortieObjective(s){
  if(s.phase==='guard'&&s.gateSortie.marked)return expeditionShip('gateCapital')||evacGate();
  return expeditionShip('orrel');
 }
+// Four abreast in three ranks. Keep the same places in the receiving gate's
+// frame, including the vacant places of lost ships. The widest corner is
+// 55 m off axis and the last rank clears the receiving rim behind Rook.
+const homeGateRanks=[
+ ['kade','ward','otto','orrel'],
+ ['sortie1-0','sortie2-0','sortie1-1','sortie2-1'],
+ ['sortie3-0','sortie0-0','sortie3-1','sortie0-1']
+];
+function homeGateSeat(role){
+ for(const [rank,roles] of homeGateRanks.entries()){
+  const i=roles.indexOf(role);
+  if(i!==-1)return [i%2?-44:44,i<2?32:-32,-72-72*rank];
+ }
+}
+function closeGateWing(e,gate,dt){
+ // Key the final approach to the ring. A barrel roll by the pilot must
+ // not sling the wing across the line of the reserve.
+ const axis=transit?.e===gate?transit.axis:gateTravelAxis(gate,V.sub(gate.pos,flight.pos),flight.direction[2]);
+ const frame=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(clamp(axis[1],-1,1)));
+ if(!e.escortFit.gateSeat)assignGateSeats(frame);
+ followWingSlot(e,dt,e.escortFit.gateSeat,flight,frame,320);
+}
+function assignGateSeats(frame){
+ // Compute once after the fight, before anyone moves. Two straight paths
+ // cannot cross at equal progress if exchanging their ends would be longer.
+ // Each swap strictly decreases the sum of squared distances.
+ const wing=expeditionShips().filter(e=>!e.expeditionFoe&&e.escortFit);
+ const points=wing.map(e=>frame.map(v=>V.dot(v,V.sub(e.pos,flight.pos))));
+ const seats=wing.map(e=>homeGateSeat(e.expeditionRole));
+ let changed;
+ do{
+  changed=false;
+  for(let i=0;i<wing.length;i++)for(let j=i+1;j<wing.length;j++){
+   if(V.dot(V.sub(points[i],points[j]),V.sub(seats[i],seats[j]))>=-.001)continue;
+   [seats[i],seats[j]]=[seats[j],seats[i]];
+   changed=true;
+  }
+ }while(changed);
+ wing.forEach((e,i)=>{e.escortFit.gateSeat=seats[i]});
+}
 function sortieVictim(e,s){
  if(s.phase!=='guard'&&s.phase!=='open')return null;
  if(e.gateRaid!=null){
@@ -78,6 +118,10 @@ function moveSortieShip(e,s,dt){
    const axis=V.unit(delta),dir=npcSceneryDetour(e,gate,axis,d)||axis;
    steerPatrol(e,V.add(e.pos,V.mul(dir,d-2100)),pace,dt);
   }else if(leader)followWingSlot(e,dt,e.sortieSlot,leader);
+  return true;
+ }
+ if(!e.expeditionFoe&&s.phase==='open'){
+  closeGateWing(e,gate,dt);
   return true;
  }
  if(e.sortiePair===0||e.expeditionRole==='ward'&&s.phase==='guard'&&!expeditionHostiles().some(q=>q.gateRaid!=null)){

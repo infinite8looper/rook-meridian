@@ -46,11 +46,15 @@ function renderGateField(e,r,t){
  }
  r.field?.(field);
  if(e.choirGate){
-  r.mesh('choir-jump-frame',Models.choirGate,e.pos,e.scale,field.basis,7,'#ffffff','art/material-choir.webp');
+  const light={mode:7,signal:[field.phase,field.charge,0,1]};
+  const simple=!r.gl||dist(e.pos,r.cam.eye)>e.scale*42;
+  r.mesh(simple?'choir-jump-shell':'choir-jump-frame',()=>Models.choirGate(simple),e.pos,e.scale,field.basis,light,'#ffffff','art/material-choir.webp');
+  const side=V.dot(V.sub(r.cam.eye,e.pos),field.basis[2])<0?-1:1;
   for(let k=0;k<24;k++){
-   const a=Math.PI/2+k*Math.PI/12,radius=1.29+.10*Math.cos(3*(a-Math.PI/2)),wave=.5+.5*Math.cos(field.phase*2-k*Math.PI/4);
-   const ring=mountToWorld([radius*Math.cos(a),radius*Math.sin(a),.13],e.pos,field.basis,e.scale);
-   r.glow(ring,'#9ae7b6',e.scale*(.012+.035*wave+.05*field.charge));
+   const a=Math.PI/2+k*Math.PI/12,radius=1.29+.10*Math.cos(3*(a-Math.PI/2)),wave=.5+.5*Math.cos(field.phase*2-3*a);
+   const crest=Math.sin(k*Math.PI/8)**4;
+   const ring=mountToWorld([radius*Math.cos(a),radius*Math.sin(a),side*(.24+.44*crest)*.62],e.pos,field.basis,e.scale);
+   r.glow(ring,'#9ae7b6',e.scale*(.024+.083*wave**3+.065*field.charge));
   }
   return;
  }
@@ -167,8 +171,19 @@ function drawCanvasField(r,f){
   }
   ctx.restore();return;
  }
+ if(f.kind==='hypergate'){
+  // Keep the tunnel material inside the bore. The entry charge turns the
+  // flow faster without washing out the collar or the departing wing.
+  const disc=canvasTransitCloud();
+  if(disc){
+   ctx.save();ctx.beginPath();ctx.arc(0,0,.975,0,2*Math.PI);ctx.clip();
+   ctx.rotate(f.phase*.18+f.charge*.37);
+   ctx.globalAlpha=Art.opacity('art/transit-filaments.webp')*(.64+.30*f.charge);
+   ctx.drawImage(disc,-1,-1,2,2);ctx.restore();
+  }
+ }
  ctx.globalCompositeOperation='screen';
- const hue=f.kind==='hypergate'?155:f.kind==='lane'?173:209;
+ const hue=f.kind==='hypergate'?199:f.kind==='lane'?173:209;
  const grad=ctx.createRadialGradient(0,0,0,0,0,1);
  for(const [at,alpha] of [[0,.07],[.35,.015],[.69,.1],[.87,.34],[1,0]])grad.addColorStop(at,'hsla('+hue+',76%,64%,'+alpha*(.65+f.charge*.7)+')');
  ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);

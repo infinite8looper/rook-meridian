@@ -333,7 +333,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Carry both coffee replies, the glider and the school register to [the intercom](BROWSER-QA.md#the-school-line). Give the last passenger a choice of connections, a saved answer and a later consequence on Hearth.
 - [x] Fly both school connections through to the matching Hearth log entry. Leave a [working glider](BROWSER-QA.md#boiler-court) at arrivals with a repair and balance specific to each call.
 - [ ] Listen to all eight school recordings, especially Mina and Otto. Check the knocks, reply lamps and both sockets on a physical phone. Try the clamp and weight with one thumb.
-- [ ] Compare the revised home gate escort on a slower ship and with a pilot who reaches the mark below half hull. Check Kade comes to help and Ward covers the reserve.
+- [x] Compare [the home gate escort](BROWSER-QA.md#through-the-ring) on a slower ship and with a pilot below half hull. Check Kade comes to help, Ward covers the reserve and both bombers follow Rook.
+- [ ] Improve the Canvas crossing frame rate. Include the moon approach and compare frame times with the same ships in WebGL.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
 - [x] Fly the charted interior from the receiving lock to the five supplies and fifteen eight-gun platforms. Compare the failed and successful reference runs, restore the flight at three checkpoints, let the core draw the pursuing wing away and complete both reunion choices. Verify pardons, individual standings, settlement and a reloaded post-story pilot.

@@ -277,12 +277,12 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight) {
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
-  const basis=leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
+  const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
-  const correction=V.mul(delta,Math.min(1.3,180/Math.max(1,gap)));
+  const correction=V.mul(delta,Math.min(1.3,closingSpeed/Math.max(1,gap)));
   const desired=V.add(leader.vel,correction);
   ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));

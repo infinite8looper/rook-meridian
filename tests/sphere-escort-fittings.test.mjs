@@ -183,3 +183,40 @@ test('Ward goes back to the reserve and Kade helps a wounded leader after the sc
  run("p.hull=maxHull()*.4;moveSortieShip(ward,s,.1);moveSortieShip(actor('sortie2-0'),s,.1)");
  assert.ok(run("sortieVictim(kade,s)===cap&&!sortieVictim(ward,s)&&actor('sortie2-0').slotLeader==='pilot'"));
 });
+
+test('the reserve follows Rook even with a patrol still present, and a lost seat stays vacant across the gate',()=>{
+ const run=gateSortie();
+ run(`openBattle();hurt(actor('sortie3-1'),1e6);hurt(actor('gateCapital'),1e6);updateEvacuationFlight(.02);
+  const gate=evacGate(),wing=()=>expeditionShips().filter(e=>e.escortFit);
+  // openBattle jumps the player alone. Put Alpha at the end of its
+  // approach, with the reserve still two kilometres from the gate.
+  flight.pos=V.add(gate.pos,[-1050,0,0]);
+  const axis=gateTravelAxis(gate,V.sub(gate.pos,flight.pos),flight.direction[2]);
+  const frame=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
+  for(const e of wing())e.pos=mountToWorld(e.sortiePair===0?
+   [780,100,-950-e.passSlot*45]:e.sortieSlot,flight.pos,frame,1);
+  flight.vel=[0,0,0];
+  const seats=()=>wing().map(e=>e.expeditionRole+'@'+e.escortFit.gateSeat).sort().join(';');
+  const pullIn=()=>{for(const e of wing())moveSortieShip(e,expeditionState(),1/60)};
+  pullIn();const order=seats();
+  const assigned=wing().every(e=>e.slotLeader==='pilot'&&e.escortFit.gateSeat[2]<0);
+  save();startPilot('classic');
+  const restored=seats()===order;
+  flight.direction=V.basis(0,0,Math.PI);
+  for(let i=0;i<660;i++)pullIn();`);
+ assert.ok(run("assigned&&restored&&wing().length===11&&expeditionHostiles().length===6"));
+ assert.ok(run(`wing().every(e=>dist(e.pos,mountToWorld(e.escortFit.gateSeat,flight.pos,frame,1))<1&&
+   wing().every(q=>e===q||dist(q.pos,e.pos)>60))`));
+ run(`finishExpeditionLeg();arrive(gate.destination);
+   const out=expeditionState(),fwd=V.unit(V.sub(outerMoonFix,outerGateFix));
+   const aim=V.basis(Math.atan2(fwd[0],fwd[2]),Math.asin(fwd[1]));`);
+ assert.ok(run("order===seats()&&!actor('sortie3-1')&&wing().every(e=>dist(e.pos,mountToWorld(e.escortFit.gateSeat,out.origin,aim,1))<.01)"));
+ run(`const ships=wing();let closest=Infinity;
+  for(let i=0;i<400;i++){
+   out.outerFlight.clock+=.05;
+   for(const e of ships)moveOuterActor(e,out,.05);
+   for(const [i,e] of ships.entries())for(const q of ships.slice(i+1))closest=Math.min(closest,dist(q.pos,e.pos));
+  }
+  const pos=actor('ward').pos.slice();save();startPilot('classic')`);
+ assert.ok(run("closest>60&&order===seats()&&dist(pos,actor('ward').pos)<.01"));
+});

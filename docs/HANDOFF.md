@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Three ranks at the gate
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Take Alpha through the gate](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=crossing) in cc8d90abfd8b307d. Select the highlighted pilot, press N and F3 and hold V through release. [Earlier approach](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=approach) · [Launch](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=launch). See [Through the ring](BROWSER-QA.md#through-the-ring) for the cockpit comparison and exact pilots. The gate follows the original three ridges with raised scales, copper, channels and moving light. Look for the wing behind the ship before and after the jump.
+
+**Evidence.** Ink64 bought the slower Broadback on a copy of the carrier pilot. Ink65 started with staged damage and no bots. Ward returned to the reserve. Kade took the mark on the damaged run. Cinder used to stay behind despite the order. All survivors now take lanes based on where they finished the fight and keep them to the moon. Watch277–279 checked the gate and the moon with scripts/play/gate-wing.mjs from dist/review/dec14-ink{61,65,64}/checkpoints/sortie-open.json respectively. The two WebGL runs averaged near 60 fps. Canvas improved the wall surface but remains slow at 27.9. 307 targeted tests passed including the lost seat, save and release. Watch280 checked all local links and slot isolation. Unrelated working changes remain unstaged.
+
+**Next.** Check the current Pages receipt and release branch against development. Keep the private starts, test pilots and dist/review out of published files. Verify any integration in an isolated checkout and follow the live capture and comparison workflow. Remaining flight work includes Canvas performance and real player balance where the autopilot emerged untouched. See TASKS.md for listening, device and visual review, including the holosphere. Earlier glider pilots are below.
+
 ## December 14 · Boiler Court
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

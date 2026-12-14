@@ -398,7 +398,21 @@ const READS = Object.freeze({
        supplies:dig.lost.filter(key=>/^crystal[0-4]$/.test(key)).length,age:dig.age};
      if(p.port==='Manhattan'&&p.system==='New York'&&p.chapter>=12)o.p.reunion={
        line:evacuationRoom()==='home'?evacuationLine('home'):null,choice:p.orderContact,pardoned:!!p.pardonGranted,star:!!p.solitaryStar,roll:!!p.wardRollRead};
-     if(dig?.gateSortie)o.p.sortie={phase:dig.phase,heard:dig.gateSortie.heard,seen:dig.gateSortie.seenAt!=null,marked:!!dig.gateSortie.marked};
+     if(dig?.gateSortie){
+       const r=dig.gateSortie;
+       o.p.sortie={phase:dig.phase,heard:r.heard,seen:r.seenAt!=null,marked:!!r.marked};
+       if(dig.phase==='guard'&&mode==='flight'){
+         const ward=expeditionShip('ward'),kade=expeditionShip('kade'),mark=expeditionShip('gateCapital');
+         const bombers=expeditionShips().filter(e=>e.sortiePair===0);
+         o.p.sortie.cover={
+           t:Math.floor(r.clock-r.ambushAt),ship:ship().name,hull:Math.round(100*p.hull/maxHull()),
+           patrol:expeditionHostiles().filter(e=>e.gateRaid!=null).length,
+           bombers:bombers.length,wardGap:ward&&bombers.length?Math.round(Math.min(...bombers.map(b=>dist(b.pos,ward.pos)))):null,
+           kadeGap:kade&&mark?Math.round(dist(mark.pos,kade.pos)):null,kadeAim:kade?.escortFit?.target||null,
+           mark:mark?Math.round(mark.health):null
+         };
+       }
+     }
      if(dig?.liftRun)o.p.lift={phase:dig.phase,heard:dig.liftRun.heard,watch:!!dig.liftRun.watchDistance,
        relief:!!dig.liftRun.relief,waiting:!!dig.liftRun.waitForEscort,arrival:!!dig.liftRun.arrival,docked:!!dig.lightDocked};
      if(dig?.ridgeFlight)o.p.defense={phase:dig.phase,heard:dig.ridgeFlight.heard,waves:dig.ridgeFlight.waves};
@@ -1394,6 +1408,10 @@ async function main() {
     }
     if(opt['home-gate']&&s.mode==='flight'&&!s.f.sequence&&!s.f.transit&&!s.f.warp){
       const a=s.p.sortie,through=s.p.system==='Omicron Major'&&s.m?.index===12&&s.m.step===6;
+      if(a?.cover){
+        const sample='cover-'+a.cover.t;
+        if(!checkpointed.has(sample)){checkpointed.add(sample);say('gate cover',JSON.stringify(a.cover))}
+      }
       const key=through?'outside-sphere':a?'sortie-'+(a.phase==='guard'&&a.marked?'marked':a.phase==='approach'&&a.seen?'sight':a.phase):null;
       if(key&&!checkpointed.has(key)){
         say(key,a?.heard);checkpointed.add(key);await shot(key,s);await checkpoint(key);

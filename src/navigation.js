@@ -1222,14 +1222,20 @@ function canvasTransitCloud(){
 }
 function drawCanvasJumpTunnel(g,w,h,state){
  const cx=w*.5,cy=h*.5,radius=Math.hypot(w,h)*.65;
- g.save();g.globalAlpha=state.opacity;
+ const disc=canvasTransitCloud(),phase=state.phase*.47%1;
+ const opacity=disc?Art.opacity('art/transit-filaments.webp'):0;
+ // Fade the finished tunnel once. Applying the same fade to all three
+ // source-over draws kept the sky and the departing wing behind a veil.
+ const near=opacity*.86,far=near*smoothStep(phase),top=state.opacity*far;
+ const middle=state.opacity*near*(1-far),baseAlpha=state.opacity*(1-near)*(1-far);
+ g.save();g.globalAlpha=baseAlpha/(1-top-middle);
  const glow=g.createRadialGradient(cx,cy,0,cx,cy,radius);
  glow.addColorStop(0,'#d2e7fa');glow.addColorStop(.09,state.hole?'#7865ae':'#507bb0');glow.addColorStop(.4,'#182440');glow.addColorStop(1,'#050a16');g.fillStyle=glow;g.fillRect(0,0,w,h);
- const disc=canvasTransitCloud();if(disc){
+ if(disc){
   g.save();g.translate(cx,cy);g.rotate(Math.sin(state.phase*.45)*.12);
-  const base=Math.hypot(w,h)*2.05,phase=state.phase*.47%1,opacity=Art.opacity('art/transit-filaments.webp');
-  g.globalAlpha=state.opacity*opacity*.86;g.drawImage(disc,-base*(1+phase)/2,-base*(1+phase)/2,base*(1+phase),base*(1+phase));
-  const small=base*(.5+phase*.5);g.globalAlpha=state.opacity*opacity*smoothStep(phase)*.86;g.drawImage(disc,-small/2,-small/2,small,small);
+  const base=Math.hypot(w,h)*2.05;
+  g.globalAlpha=middle/(1-top);g.drawImage(disc,-base*(1+phase)/2,-base*(1+phase)/2,base*(1+phase),base*(1+phase));
+  const small=base*(.5+phase*.5);g.globalAlpha=top;g.drawImage(disc,-small/2,-small/2,small,small);
   g.restore();g.globalAlpha=state.opacity*(1-.62*opacity);
  }
  for(let i=0;i<32;i++){const q=(i/32+state.phase*.55)%1,r=12+radius*q*q;g.strokeStyle='rgba(145,190,255,'+(.025+.12*q)+')';g.lineWidth=1+q*3;g.beginPath();g.ellipse(cx,cy,r,r*.78,state.phase*.08,0,Math.PI*2);g.stroke();}
