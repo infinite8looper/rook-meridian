@@ -409,7 +409,8 @@ function drawCanvasGlobe(renderer,o){
  }else if(renderer.fog?.density){
   let pathLength=Math.max(0,distance-radius);
   if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
-  ctx.fillStyle=renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*.65*pathLength);
+  const column=Math.min(.65*pathLength,renderer.fog.orbitalColumn??Infinity);
+  ctx.fillStyle=renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*column);
   ctx.fillRect(0,0,w,h);
  }
  ctx.restore();

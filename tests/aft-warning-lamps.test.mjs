@@ -213,3 +213,32 @@ test('the reversing monitor follows only the final cockpit leg and yields to the
  assert.ok(run('!before&&reversing&&!chase&&switched&&released'));
  assert.ok(run("labels.some(x=>x.includes('PAD  52 m')&&x.includes('21 m/s'))"));
 });
+
+test('the first scan clears the banked sill, both warning switches and a new clearance message',()=>{
+ const run=aftPilot();
+ run(`const fit=cockpitFit(ship()),w=1440,h=900;
+  Art.images.set('art/cockpit-aft-'+fit.frame+'.webp',{complete:true,naturalWidth:1672,naturalHeight:941});
+  ui.querySelectorAll=()=>[];ui.addEventListener=()=>{};
+  class MutationObserver{
+   pending=[];
+   observe(target){if(target===notice)notice.watch=this}
+   takeRecords(){return this.pending.splice(0)}
+  }
+  class ResizeObserver{observe(){}unobserve(){}}
+  let visible=false,fading=false,endFade;
+  const transition={transitionProperty:'opacity',finished:{then(fn){endFade=fn}}};
+  const notice={closest:()=>true,classList:{contains:()=>visible},getAnimations:()=>fading?[transition]:[],
+   getBoundingClientRect:()=>({left:600,right:840,top:135,bottom:168,width:240,height:33})};
+  document.getElementById=id=>id==='toast'?notice:null;
+  const scan=()=>aftProjectorObstacles(w,h,pilotPlateFrame(w,h));
+  const calm=scan(),steady=scan();flight.controlBank=.93;
+  const bank=scan(),foe=add('enemy','Closing fighter',ahead(-260));
+  const frame=pilotPlateFrame(w,h),lit=aftProjectorObstacles(w,h,frame);
+  visible=true;notice.watch.pending.push({target:notice});const clearance=scan();
+  visible=false;fading=true;notice.watch.pending.push({target:notice});const outgoing=scan();
+  fading=false;endFade();const after=scan();
+  foe.dead=true;const quiet=scan();`);
+ assert.ok(run('calm.length===1&&calm===steady&&bank!==calm&&bank.length===1'));
+ assert.ok(run('lit.length===3&&frame.lampPoints.every(([x,y])=>lit.some(b=>x-22>=b.left&&x+22<=b.right&&y-22>=b.top&&y+22<=b.bottom))'));
+ assert.ok(run('clearance.length===4&&clearance[0].top===135-h/2&&outgoing.length===4&&after.length===3&&quiet.length===1'));
+});

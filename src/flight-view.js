@@ -733,10 +733,12 @@ function overlayFlight(){
    const scale=layout?.scale??1,ink=layout?.frame??frame;
    // The obstacle cache keeps the same array until a panel changes.
    // A moved card must invalidate a retained caption between scan ticks.
-   ink.panelBounds=aftWarningObstacles(w,h);
+   ink.panelBounds=aftProjectorObstacles(w,h,frame);
+   // Leave room for the tilted ends of the lettering and its dark outline.
+   const pad=10/scale;
    ink.panels=ink.panelBounds.map(b=>({
-    left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
-    top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
+    left:(b.left+w/2-pad)*scale,right:(b.right+w/2+pad)*scale,
+    top:(b.top+h/2-pad)*scale,bottom:(b.bottom+h/2+pad)*scale
    }));
   }else if(frame&&flight.consolePage){
    // The touch controls can rise above the painted screen. Exclude their

@@ -15,7 +15,9 @@ function juniperRecovery(s){
 }
 function chartedJuniper(){return p.system==='Omicron Minor'&&p.juniperSurvey}
 const juniperSun={pos:juniperFix(70523,30000,-62152),radius:1000,lightPos:juniperFix(52571,30000,-18588)};
-const juniperBank={name:'Juniper plasma bank',kind:'nebula',pos:juniperFix(-102,0,49),r:60000,color:'#285546',visibility:1500,
+// Sunlit ice and the star field shine through the same foreground layer.
+// Keep local vessels and scanners on the denser, short-range model.
+const juniperBank={name:'Juniper plasma bank',kind:'nebula',pos:juniperFix(-102,0,49),r:60000,color:'#285546',visibility:1500,orbitalColumn:470,
  cloudScatter:true,pockets:[{pos:juniperFix(2154,0,-1879),r:8000,edge:.2,visibility:19500},{pos:juniperFix(41116,0,-12528),r:7500,edge:.1,visibility:10000}]};
 const juniperField={...juniperBank,name:'Juniper glass',reach:1400,empty:.5,ore:'Alien Organisms'};
 const juniperStones=[[.6,.2,-.2,90],[.2,.8,.3,60],[.4,-.7,-.2,200],[-.3,-.3,.8,30],[-.2,-.1,-.6,90],[-.6,-.8,.7,10]];

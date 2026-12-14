@@ -261,7 +261,7 @@ class SpaceRenderer{
   // Use the regional sky's painted dust as the local cloud field. Both
   // surfaces and empty space converge to the same color along a sightline.
   const cloudLight=gloamingGL+`
-  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter,skyFogPath;uniform vec4 clearPocket,sheetEye;uniform mat3 sheet;
+  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter,skyFogPath,orbitalColumn;uniform vec4 clearPocket,sheetEye;uniform mat3 sheet;
   float cloudPath(vec3 ray,float distanceToHull){
     if(sheetEye.w>0.){
       vec3 v=sheet*ray;
@@ -1165,7 +1165,11 @@ class SpaceRenderer{
     if(threshold<meshDissolve)discard;
    }
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
+   if(fogDensity>0.){
+    float column=.65*cloudPath(-view,length(fromEye));
+    if(mode==1&&orbitalColumn>0.)column=min(column,orbitalColumn);
+    result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*column));
+   }
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
@@ -1877,7 +1881,10 @@ class SpaceRenderer{
   }
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);
-  if(mode===1)gl.uniform1f(this.loc(p,'cloudCover'),0);
+  if(mode===1){
+   gl.uniform1f(this.loc(p,'cloudCover'),0);
+   gl.uniform1f(this.loc(p,'orbitalColumn'),this.fog?.orbitalColumn||0);
+  }
   let firstLayers;
   if(orbital){
    const cloudBlend=orbital[2]?Art.opacity(orbital[2]):1;

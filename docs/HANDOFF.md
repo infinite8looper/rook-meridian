@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Ice behind the reserve
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Compare the actual flights](http://127.0.0.1:8942/juniper-953e/astern.html) · [Fly this crossing](http://127.0.0.1:8942/juniper-953e/review-starts.html?start=crossing) · [Launch at Sable](http://127.0.0.1:8942/juniper-953e/review-starts.html?start=launch) · [Desktop ignition](http://127.0.0.1:8942/light-2215/) · [Portrait ignition](http://127.0.0.1:8942/light-mobile-2215/). For the crossing press N then F3 and hold V. The depth of the holosphere and a physical phone still need review. See HOLOSPHERE-RESEARCH.md and the top of BROWSER-QA.md.
+
+**What changed.** Both HUD layers reserve the banked sill, active lamps and notices through the end of the fade. Independent review also caught the Rell receiver. Closed the gap in the layout and probe. Juniper’s sunlit ice planet now shares the finite optical column of the background sky. Two negative controls failed on the previous build. Final muted Chrome runs Watch428–431 passed in both renderers and two touch layouts. Watch432 checked the 13 review starts, Watch433 opened all twelve local comparison images. Build /private/tmp/rook-ward27-game290 is 953e096e3b5e8716. /private/tmp/rook-watch66-208.tap passed 419 tests before the receiver and fade changes. -209 passed 76 focused tests afterwards. Keep the unrelated changes here and in npc-cargo.js out of commits. Preserve the review pilots.
+
+**Next.** All six galleries in [release 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) were still recording at 12:17 UTC. Follow Both starts to send the verified main correction once they finish. Inspect a real Rell or patrol receiver and a police demand in the aft seat. Continue original port stories. On the visual side Watch429 release.png shows how flat the gate body looks in Canvas. Preserve the lit bore, jump direction and collision profile while giving the housing the level of structural and material detail in the art. Keep the flight timing checks under The rear rank.
+
 ## December 14 · The rear rank
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

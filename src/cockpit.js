@@ -1769,7 +1769,7 @@ function aftLampCenters(w,h,frame,lx,ly,size,blocked=[]){
   return nearest;
  });
 }
-const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj';
+const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj,#rell-link,#toast';
 function clearAftObstacleCache(){
  const cache=ui.aftLayout;if(!cache)return;
  cache.mutations?.disconnect();cache.resize?.disconnect();ui.removeEventListener?.('scroll',cache.invalidate,true);
@@ -1787,17 +1787,37 @@ function aftWarningObstacles(w,h){
      if(el===ui||el?.closest?.(aftObstaclePanels)){cache.invalidate();return}
     }
    };
+   cache.changed=changed;
    cache.mutations=new MutationObserver(changed);
    cache.mutations.observe(ui,{subtree:true,attributes:true,childList:true,characterData:true});
+   // Flight notices are siblings of the HUD, outside its observer.
+   const toast=document.getElementById?.('toast');
+   if(toast)cache.mutations.observe(toast,{subtree:true,attributes:true,childList:true,characterData:true});
    cache.resize=new ResizeObserver(cache.invalidate);
    ui.addEventListener('scroll',cache.invalidate,true);
   }
  }
+ // A new radio line or clearance can be posted on this very flight tick.
+ if(!cache.dirty&&cache.mutations?.takeRecords)cache.changed(cache.mutations.takeRecords());
  if(cache.mutations&&!cache.dirty&&cache.w===w&&cache.h===h)return cache.boxes;
  // A long station name can widen the target card after the range updates.
  // Resolve queued aliases before measuring its edge for this scan.
  DisplayNames.flush();
- const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj'));
+ const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > #rell-link:not([hidden]), :scope > .obj'));
+ const notice=document.getElementById?.('toast');
+ if(notice?.classList.contains('show'))nodes.add(notice);
+ else if(notice){
+  // The class comes off at the start of the fade. Keep the clearance
+  // until the actual opacity transition finishes or is interrupted.
+  const fade=notice.getAnimations?.().find(a=>a.transitionProperty==='opacity');
+  if(fade){
+   nodes.add(notice);
+   if(fade!==cache.fade){
+    cache.fade=fade;
+    fade.finished.then(cache.invalidate,cache.invalidate);
+   }
+  }
+ }
  const boxes=[];
  for(const e of nodes){
   if(!cache.nodes.has(e))cache.resize?.observe(e);
@@ -1812,6 +1832,10 @@ function aftWarningObstacles(w,h){
 function aftControlStyle(button,key,value){
  if(button.style[key]!==value)button.style[key]=value;
 }
+function aftWarningPoints(w,h,frame,boxes,sillBox){
+ const layout=aftSeatLayouts[frame.fit.frame],[lx,ly]=layout.lamp;
+ return aftLampCenters(w,h,frame,lx,ly,frame.height*layout.size,sillBox?[...boxes,sillBox]:boxes);
+}
 function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
  if(!warning.active){for(const button of ui.aftLamps||[])if(!button.hidden)button.hidden=true;return}
  if(!ui.aftLamps?.every(b=>b.isConnected)){
@@ -1825,9 +1849,8 @@ function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
    ui.appendChild(button);return button;
   });
  }
- const layout=aftSeatLayouts[frame.fit.frame],[lx,ly]=layout.lamp,size=frame.height*layout.size;
- const boxes=aftWarningObstacles(w,h);
- const points=aftLampCenters(w,h,frame,lx,ly,size,sillBox?[...boxes,sillBox]:boxes);
+ const size=frame.height*aftSeatLayouts[frame.fit.frame].size;
+ const points=frame.lampPoints??aftWarningPoints(w,h,frame,aftWarningObstacles(w,h),sillBox);
  g.save();g.translate(w/2,h/2);g.globalCompositeOperation='screen';
  g.globalAlpha=warning.acknowledged ? .34 : .38+.55*(.5+.5*Math.cos(simTime*6));
  const reasons=[];
@@ -1857,14 +1880,36 @@ function prepareAftSeat(w,h,frame){
  const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
  const sill=Math.round(h-py+26);
  if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
- frame.sill={x,py};
+ // The painted sill and both touch targets turn with the seat. Reserve
+ // the whole strip even when the warning divides it into ACK and FWD.
+ const scale=clamp(height/720,1.1,1.45),sillWidth=134*scale;
+ const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll)),dx=sillWidth*c/2+22*s,dy=sillWidth*s/2+22*c;
+ const box={left:x-w/2-dx,right:x-w/2+dx,top:py-h/2-dy,bottom:py-h/2+dy};
+ frame.sill={x,py,scale,sillWidth,box};
+}
+function aftProjectorObstacles(w,h,frame){
+ const boxes=aftWarningObstacles(w,h),cache=ui.aftLayout;
+ const moving=[frame.sill.box];
+ frame.warning=aftSeatWarning();
+ if(frame.warning.active){
+  frame.lampPoints=aftWarningPoints(w,h,frame,boxes,frame.sill.box);
+  for(const point of frame.lampPoints)if(point){
+   const [x,y]=point;moving.push({left:x-22,right:x+22,top:y-22,bottom:y+22});
+  }
+ }
+ // Preserve the scan cache while a switch stays within the same pixel.
+ // Round outward so each region includes the full clickable area.
+ const reserved=moving.map(b=>({left:Math.floor(b.left),right:Math.ceil(b.right),top:Math.floor(b.top),bottom:Math.ceil(b.bottom)}));
+ const last=cache.reserved;
+ if(cache.cards===boxes&&last.length===reserved.length&&reserved.every((b,i)=>
+  b.left===last[i].left&&b.right===last[i].right&&b.top===last[i].top&&b.bottom===last[i].bottom))return cache.obstacles;
+ cache.cards=boxes;cache.reserved=reserved;
+ return cache.obstacles=boxes.concat(reserved);
 }
 function paintAftSeat(w,h,frame){
- const {fit,im,width,height,left,top,roll,sill:{x,py}}=frame,g=pen;
+ const {fit,im,width,height,left,top,roll,sill:{x,py,scale,sillWidth,box}}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- const warning=aftSeatWarning(),{contact,threat:risk}=warning;
- // A handset's frame is short. Keep the sill legend large enough to read.
- const scale=clamp(height/720,1.1,1.45);
+ const warning=frame.warning??aftSeatWarning(),{contact,threat:risk}=warning;
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
@@ -1890,7 +1935,6 @@ function paintAftSeat(w,h,frame){
   });
   ui.appendChild(button);ui.aftReturn=button;
  }
- const sillWidth=Math.max(134*scale,120);
  // During a warning the illuminated text and FWD are separate controls.
  // Both follow the same bank pivot as their painted legends.
  const forwardWidth=warning.active?44:sillWidth;
@@ -1912,10 +1956,7 @@ function paintAftSeat(w,h,frame){
   aftControlStyle(ack,'width',(sillWidth-forwardWidth)+'px');aftControlStyle(ack,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
  }else if(ack&&!ack.hidden)ack.hidden=true;
  aftControlStyle(button,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
- // The sill turns with the seat. Its screen box follows directly from the
- // transform above, so measuring it never forces a layout in a banked turn.
- const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll)),dx=sillWidth*c/2+22*s,dy=sillWidth*s/2+22*c;
- updateAftWarningLamps(g,w,h,frame,warning,{left:x-w/2-dx,right:x-w/2+dx,top:py-h/2-dy,bottom:py-h/2+dy});
+ updateAftWarningLamps(g,w,h,frame,warning,box);
  drawCockpitProjector(w,h,frame);
 
 }

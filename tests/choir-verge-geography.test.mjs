@@ -62,3 +62,14 @@ test('a signed job keeps the legacy chart at Order Anchorage until a docked relo
  run("p.mission=null;save();startPilot('free')");
  assert.ok(run("p.port==='Order Anchorage'&&chartedJuniper()&&dist(cellColony,colony().pos)<.01&&colony().r===2000&&clear()"));
 });
+
+test('the sunlit world shares the plasma sky column while traffic and sensor limits still respond to the bank',()=>{
+ const {run}=game();
+ run(geography+`enterVerge();const bank=environmentAt(flight.pos),near=environmentAt(colony().pos);
+  const worldLight=Math.exp(-bank.density*bank.orbitalColumn);
+  const trafficLight=Math.exp(-bank.density*.65*bank.sensorRange);`);
+ assert.ok(run('bank.skyFogPath===bank.orbitalColumn&&worldLight>.15&&worldLight<.35'));
+ assert.ok(run('Math.abs(trafficLight-.05)<1e-7&&bank.sensorRange===1500&&near.sensorRange===19500'));
+ assert.ok(run('near.orbitalColumn===bank.orbitalColumn&&near.density<bank.density'));
+ assert.ok(run('!environmentAt(V.add(juniperBank.pos,[80000,0,0])).orbitalColumn'));
+});

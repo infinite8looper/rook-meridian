@@ -1,5 +1,26 @@
 # Local browser verification
 
+## The ice planet astern
+
+[Compare the flights](http://127.0.0.1:8942/juniper-953e/astern.html) · [Fly the crossing](http://127.0.0.1:8942/juniper-953e/review-starts.html?start=crossing)
+
+Press N, then F3 and hold V. In the rear view, find the ice planet just right of center. Read the names over the sill and around the clearance notice. After the crossing, follow the pilots past the edges of the radio and the speed display. The viewer switches between independent flights from the same pilot. Earlier uses 393441be4123a866. Current uses 953e096e3b5e8716. The phone views are the current game on desktop Chrome with touch emulation.
+
+To repeat, use scripts/play/aft-ink.mjs with the compiled driver and the sortie-open pilot from the next section. The script checks the transformed font bounds against the visible controls, including the fading notice, on every aft frame. It checks five CSS pixels of clearance. A contact may be counted on many frames. The script also reads the central square of the ice planet directly from the scene buffer during approach, before the projector is composited. Contrast is the 90th minus 10th percentile of brightness on a 0–255 scale. This detects a flat disc. Inspect the texture, light direction and apparent size by eye.
+
+| Watch | View | Aft frames | Labels within 5 px of controls | Ice contrast |
+| --- | --- | ---: | ---: | ---: |
+| 423 | Earlier WebGL, 1440 × 900 | 589 | 289 | 1.75 |
+| 424 | Earlier Canvas, 1440 × 900 | 382 | 160 | 0 |
+| 428 | WebGL, 1440 × 900 | 590 | 0 | 83 |
+| 429 | Canvas, 1440 × 900 | 364 | 0 | 92.25 |
+| 430 | Portrait, 390 × 844 | 586 | 0 | 84.25 |
+| 431 | Landscape, 844 × 390 | 583 | 0 | 75 |
+
+The earlier flights failed as expected. Those probes counted notices while the show class was present. The final probes also count the outgoing fade. The browser flights do not exercise an inbound police demand or the Rell receiver. Check these in their own missions. The sill and warning lamps share their computed geometry with the caption layout on the first frame. The VM test covers a banked warning, the arrival of a notice and the end of its fade.
+
+Watch418 identified the green disc as the ice world at 46.7 km of camera depth. Its material had been extinguished by the entire flight distance while the panorama used a finite foreground layer. Juniper now uses one optical column for the sunlit world and the sky. Traffic contrast, sensor limits, targeting and the clear pockets use the existing local visibility model. Other systems retain their own fog. At the comparison point the sensor read about 15 km in both builds.
+
 ## Through the Choir gate with the reserve
 
 [Try the crossing](http://127.0.0.1:8942/wing-3934/review-starts.html?start=crossing) · [Launch from Sable](http://127.0.0.1:8942/wing-3934/review-starts.html?start=launch) · [Compare projector starts](http://127.0.0.1:8942/light-2215/)
