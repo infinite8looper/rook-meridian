@@ -42,6 +42,14 @@ In Watch94 the eye moved from −1.36 mm to −0.03 mm at the sill and +1.57 mm 
 
 Use the Sable pilot and record-launch.mjs with BANK_TURN=1 at 1600 × 900, then run `node scripts/review-bank.mjs CAPTURE NEW_DIRECTORY`. This checks the new take for opposite pitch and bank, the same contact, three stills and a film, then builds the local player from that flight. Keep the previous take for comparison.
 
+## Moving away from the berth
+
+The banking study showed more depth than the launch. At launch the upper rail seemed attached to the lamp. The eye moved left and right during a bank and up and down in pitch, but its forward position was fixed. This made the first few seconds a poor demonstration of how close the shell is.
+
+Use the acceleration of the departure in `approachPose` to ease the eye back within the projected field. The seat takes up the load over 420 ms and allows at most 2.65 mm of travel. Delay the movement until release. Rebuild the projected paths as the eye moves. The sight and target bearings remain registered to the outside world. Reduced motion suppresses this movement. The separate surface lift and orbital climb retain their own camera paths.
+
+To judge the result, watch the right scale against the post while the fine winding returns. A change in perspective should be visible even if you ignore the glow. The launch trace samples the projected end of the scale each frame. That measures geometry. The film is needed to judge whether the line catches the eye and whether it feels like an enclosing field.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

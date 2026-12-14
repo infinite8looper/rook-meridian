@@ -20,6 +20,19 @@ test('lateral head motion saturates in the harness and respects reduced motion',
  assert.equal(run('projectorSway(.4)'),0);
 });
 
+test('launch loads the harness only under thrust and leaves the contact on its bearing',()=>{
+ const run=game();
+ run(`renderer.lens=[16/15,.6];flight.direction=renderer.cam.basis=V.basis();
+  const loadStroke=flight.sequence={kind:'launch',duration:6,launchDelay:2,start:[0,0,0],end:[0,0,440]};
+  function sample(t){loadStroke.t=t;return cockpitOptics(1600,900,{aft:false})}
+  const rest=sample(2),push=sample(2.45),rail=projectorScalePoint(1,0,false),markerUnderLoad={x:.87,y:.32,z:800};
+  const shift=rest.field(rail)[0]-push.field(rail)[0];`);
+ assert.ok(run('rest.setback===0&&sample(1).setback===0&&push.setback===.00265&&sample(5).setback===0&&sample(6).setback===0'));
+ assert.ok(run('shift>5&&shift<10&&JSON.stringify(rest.contact(markerUnderLoad))===JSON.stringify(push.contact(markerUnderLoad))'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('sample(2.45).setback'),0);
+});
+
 test('pitch moves the near grid independently of aim at any frame rate, even over the pole',()=>{
  const run=game();
  run(`renderer.lens=[16/15,.6];

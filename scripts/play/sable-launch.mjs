@@ -25,7 +25,7 @@ export function sightPixels(){
 // Observe the painted view throughout each departure, including the handoff.
 export function traceLaunch(){
  const data=window.__sableTrace={frames:0,first:null,last:0,issue:null,done:false,stages:[]};
- let axis,origin,previous=0;
+ let axis,origin,previous=0,railAtRest;
  function sample(){
   const s=flight?.sequence,leaving=s?.kind==='launch';
   if(!axis){
@@ -43,6 +43,14 @@ export function traceLaunch(){
   }
   data.frames++;previous=along;
   if(!leaving){data.done=true;return}
+  const optics=cockpitOptics(innerWidth,innerHeight,{aft:false});
+  const rail=optics.field(projectorScalePoint(1,0,false))[0];
+  railAtRest??=rail;
+  const load=data.load??={peak:0,drift:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  if(optics.setback>load.peak){
+   load.peak=optics.setback;load.drift=railAtRest-rail;load.t=s.t;
+  }
+  load.last=optics.setback;
   // Read the live clock on every display frame. Saving a screenshot can take
   // longer than a phase on a busy machine, especially during a screencast.
   const boot=projectorIgnition();
@@ -64,6 +72,8 @@ export async function checkTrace(play){
  assert.equal(trace.issue,null,'interrupted launch '+JSON.stringify(trace.issue));
  assert.ok(trace.done&&trace.frames>30&&trace.first<.55&&trace.last>trace.duration-.55,'incomplete cockpit observation');
  assert.deepEqual(trace.stages.map(s=>s.phase),[0,1,2,3],'missing, reversed or repeated ignition stage');
+ const {peak,drift,last,reduced}=trace.load;
+ assert.ok(last===0&&(reduced?peak===0:peak>0&&peak<=.00265&&drift>0),'missing or sustained launch load');
 }
 
 // A contact can move between the glass and the slower metal scan. Check

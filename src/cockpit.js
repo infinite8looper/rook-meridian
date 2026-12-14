@@ -1008,6 +1008,18 @@ function projectorScales(optics,aft){
 function projectorSway(bank){
  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:.0045*Math.tanh(bank*5);
 }
+// Differentiate the departure curve in approachPose. The harness loads
+// after the shutters open and relaxes as the drive throttles back. No
+// displacement for the separate surface lift or orbital lane.
+function projectorSetback(s){
+ if(s?.kind!=='launch'||s.surfaceAge!=null||s.berthRoute||!s.start||!s.end)return 0;
+ const delay=s.launchDelay||0,age=s.t-delay,duration=s.duration-delay-(s.orbitClimb?.duration||0);
+ if(!(age>0&&age<duration))return 0;
+ const q=age/duration;
+ const acceleration=(6*(1-2*q)*dist(s.start,s.end)/duration+(6*q-2)*(s.exitSpeed??35))/duration;
+ const settle=smoothStep(Math.min(1,age/.42,(duration-age)/.55));
+ return .00265*settle*smoothStep(clamp(acceleration/36,0,1));
+}
 function cockpitOptics(w,h,frame){
  // The harbour camera uses local coordinates while flight.direction
  // already describes the orbital departure. The pilot faces straight
@@ -1017,8 +1029,9 @@ function cockpitOptics(w,h,frame){
  const [sx,sy]=renderer.lens;
  // Head travel in metres within the seat, independent of the distance to
  // a contact. The same turn or lean moves metal and projected ink differently.
- const heave=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:flight.seatHeave||0;
- const offset=[projectorSway(flight.controlBank||0),heave-(frame.aft?0:flight.consoleLean||0)*.009,.0015];
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const heave=reduced?0:flight.seatHeave||0,setback=reduced?0:projectorSetback(flight.sequence);
+ const offset=[projectorSway(flight.controlBank||0),heave-(frame.aft?0:flight.consoleLean||0)*.009,.0015-setback];
  const eye=axes.map(a=>V.dot(offset,a));
  // The port coil lies outside an upright handset's field of view. The
  // narrow helm routes its starter through the inboard NAV indicator.
@@ -1042,7 +1055,7 @@ function cockpitOptics(w,h,frame){
   return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
  }
  return {
-  axes,width:w,height:h,sway:offset[0],rise:offset[1],source,
+  axes,width:w,height:h,sway:offset[0],rise:offset[1],setback,source,
   // Angle from the physical emitter to this pixel's intersection with the shell.
   emitterAngle:(u,v)=>{
    let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
@@ -1417,7 +1430,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // Cache the fine winding in the pilot's reference frame. System heading
  // can change every frame without moving the eye relative to the windings.
  const minorPose=optics.axes.flatMap(axis=>axis.map(v=>Math.round(v*2000)));
- minorPose.push(Math.round(optics.sway*10000),Math.round(optics.rise*10000),frame.aft,w,h,...renderer.lens);
+ minorPose.push(Math.round(optics.sway*10000),Math.round(optics.rise*10000),Math.round(optics.setback*20000),frame.aft,w,h,...renderer.lens);
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){
   const path=new Path2D(),spines=new Path2D();

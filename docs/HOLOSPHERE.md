@@ -1,5 +1,11 @@
 # Cockpit holosphere
 
+[Launch under thrust](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Launch on this Mac](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch)
+
+Start at normal speed. Watch the blue scale slide against the bronze window post as the ship pulls away. At quarter speed, follow the scale back to rest. The first return should give the impression of light passing behind your head and coming forward along both sides. Look for a gap between the lamp and the virtual rim above it. Check that the aiming marks still hold their bearing.
+
+## Earlier studies
+
 [Watch both departures](http://127.0.0.1:8942/arc-5987/) · [Portrait view](http://127.0.0.1:8942/arc-mobile-5987/) · [Bank and pitch](http://127.0.0.1:8942/bank-5987/) · [Fly the local study](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
 
 For the December 14 comparison choose **Manual flight** and drag across the lamp over the compass. Check whether you can follow the rim from one side window to the other after ignition. Both comparisons start from the same earlier build, before the change to the upper arc. In **Bank at half speed**, follow the line against the brass lamp, then follow the selected rock over the instruments. Judge the sense of depth at normal speed.
