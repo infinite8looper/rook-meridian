@@ -2345,6 +2345,8 @@ Object.assign(VoiceBank.clips,{
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
   "Bryn Marsh\nI wore these boots to my wedding. The little copper studs let me feel the cage coming up.": "assets/voices/3ce0d34dfef50ce2e48e.mp3",
   "Jory Ness\nWhen I close my eyes I can see the whole run to the pit. Even the one that\u2019s out.": "assets/voices/1078d8a264054cb41062.mp3",
+  "Lio Greaves\nI can account for every cup aboard my ship except the one you\u2019re drinking out of.": "assets/voices/10923ad5870c781ebbdb.mp3",
+  "Alys Fen\nI was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand.": "assets/voices/252ee95c14996af56640.mp3",
   "Ruth Denby\nA woman came in with a bicycle pump. She stood it by the door and asked if anybody had seen the rest of it.": "assets/voices/a6e28828c212fe4424d4.mp3",
   "Ruth Denby\nYour friend brought the boy\u2019s mother in for tea. The bicycle has two bells. One for each hand, she says.": "assets/voices/18c5d37af37cdf798bc9.mp3",
   "Ruth Denby\nThe pilot came back for his gloves. He wanted to know if the boy at the fire door got out. I wish I knew.": "assets/voices/415180a82ff4c2b96a02.mp3",

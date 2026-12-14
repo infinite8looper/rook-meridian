@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2496238419,
+  "record": {
+    "key": "Alys Fen\nI was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand.",
+    "line": "I was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand.",
+    "speaker": "Alys Fen",
+    "text": "I was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Alys Fen",
+      "slot": 2251027828,
+      "direction": "Woman in her forties with a resonant contralto and a light West Country English accent. Direct, practical and wry."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 2496238419
+  }
+}

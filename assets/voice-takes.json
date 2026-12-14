@@ -35137,5 +35137,23 @@
     "speaker": "Jory Ness",
     "direction": "Woman in her sixties with a soft low Scottish voice. Reflective, with distinct consonants and long vowels.",
     "text": "When I close my eyes I can see the whole run to the pit. Even the one that\u2019s out."
+  },
+  "252ee95c14996af56640.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 2496238419,
+    "speaker": "Alys Fen",
+    "direction": "Woman in her forties with a resonant contralto and a light West Country English accent. Direct, practical and wry.",
+    "text": "I was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand."
+  },
+  "10923ad5870c781ebbdb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 905931,
+    "speaker": "Lio Greaves",
+    "direction": "Older man, a clear light tenor with a trace of nasal resonance, southern English accent. Dryly amused stores officer trying to sound stern. Give every cup its own beat. Leave a small break after cup and pronounce aboard clearly. Smile at the last word.",
+    "text": "I can account for every cup aboard my ship except the one you\u2019re drinking out of."
   }
 }
