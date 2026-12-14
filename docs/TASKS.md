@@ -11,7 +11,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Juniper Beacon
 
 - [x] [Turn the field print or play the medical recorder](BROWSER-QA.md#the-two-readings). Preserve the selected evidence through Continue, the pilot log and Senet’s next question.
-- [ ] Check the recording route through the final sortie and follow the medical courier from the log in open play. Compare the crew-assisted and independent accounts and the recovered roll call. Check the recorded voices by ear.
+- [x] Check [the signed pass and engine change](BROWSER-QA.md#the-engine-the-cell-remembers), separate the two receipts and verify the latch on both ships. Play the three recorded ward cuts, Ivers’s clearance and Senet’s socket instruction. Check that the numbers and actions they describe are present.
+- [ ] Follow the recording route through the final sortie and find the medical courier from the log in open play. Compare the crew-assisted and independent accounts and the recovered roll call. Review the timing and balance of the dialogue against music in game.
 
 ## Matching motion to the reference
 

@@ -244,13 +244,20 @@ function showEvacuationRoom(){
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
  const labels={walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
- const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ const fitting=room==='pad'&&key==='confirm'&&p.ridgePass?.cleared;
+ const actions=fitting?button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy')+button('Ask Senet','evac:secure','act','Ask Senet to fit the core'):
+ key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
  ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
  if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
+ if(room==='offer'&&['secondLook','hull','sign','docket'].includes(key)){
+  if(key==='sign'||key==='docket')signRidgePass();
+  scene={...scene,paper:ridgeSlip(key)};
+ }
+ if(fitting)scene={...scene,paper:ridgeSlip(key)};
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
@@ -367,6 +374,19 @@ function evacuationAction(action){
   if(!['keep','later'].includes(action))return;
   p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
  }
+ if(room==='pad'&&key==='confirm'&&p.ridgePass?.cleared){
+  const direct=p.cradleEngine?.id===juniperEngine().id;
+  if(!['engine','cradle','secure'].includes(action))return;
+  if(action==='engine'&&!direct){
+   const hint=ui.querySelector('.ridge-slip em');
+   if(hint)hint.textContent='No match. Use the cradle copy.';
+   if(portMotion?.drawRoom===drawJuniperApron)portMotion.rejectedAt=portMotion.t;
+   sound('scan');return;
+  }
+  p.ridgePass.direct=direct&&action!=='cradle';
+  p.ridgePass.guided=action==='secure';
+  action='secure';
+ }
  if(action!==(key==='confirm'?'secure':'next'))return;
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf&&!p.juniperRegister){
   p.juniperRegister=true;
@@ -376,8 +396,16 @@ function evacuationAction(action){
  if(room==='home'&&key==='wardBar')p.wardRollRead=true;
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
- if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
+ if(room==='offer'&&key==='docket'){
+  signRidgePass();p.ridgePass.cleared=true;
+  setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
+ }
  if(key==='confirm'){
+  if(p.ridgePass?.cleared){
+   const pass=p.ridgePass;
+   pass.coupled=juniperEngine();
+   log(pass.number+' · '+(pass.direct?'Governor linked':'Cradle recording loaded')+' · core secured.');
+  }
   p.cellCustody='Rook';p.folioMounted=true;
   sound('folio-latch',{pan:.31,travel:apronJawTime,lock:apronLockTime});
  }

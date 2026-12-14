@@ -193,10 +193,7 @@ function wardOrderLog(){
   iona:'I asked Iona about a boat she’d had to leave behind. She told me why they put a light at each end of a tow. Here’s Ellis, all this time at the other end of mine.',
   crew:'I asked him once if the crew of the Alder had a say. His daughter was on second watch. She’d voted to go. I wonder if she knows about this slip.'
  };
- const charges=Array.isArray(order.charges)?order.charges.filter(c=>typeof c?.item==='string'&&Number.isSafeInteger(c.paid)&&c.paid>0):[];
- const receipt=charges.length?'<section class="ward-bill"><span class="eyebrow">Night Ferry · Purchases before signing</span>'+
-  charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
-  '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
+ const receipt=serviceReceipt(order,'Night Ferry · Purchases before signing');
  return '<details class="section" id="ward-order"><summary>Night Ferry · Ward’s work order</summary>'+
   '<p>I thought the clerk let me off the deposit because he liked me. Ellis had put his next pay on the line. He kept that piece of paper all the way from Hearth.</p>'+
   (Object.hasOwn(memory,p.wardReply)?'<p>'+memory[p.wardReply]+'</p>':'')+
@@ -433,6 +430,7 @@ function recoverLairCell(e){
   }
   tractorEffect(e);
  }
+ p.mission.cradleEngine=juniperEngine();
  e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
 function plasmaDeckNote(){
@@ -644,6 +642,9 @@ function landLairWing(){
  const m=p.mission,r=lairState().colonyRescue;
  if(r&&m.balancePaid==null){
   m.balancePaid=currentDef().reward;p.credits+=m.balancePaid;p.cellCustody='Juniper receiving';
+  // A flight saved before the recorder was fitted still arrives in the
+  // recovery ship. Once on the pad the pilot can change hulls.
+  p.cradleEngine=m.cradleEngine||juniperEngine();
   log('Juniper Beacon received the Choir cell · '+num(m.balancePaid)+' cr');
  }
  m.lairRecalled=(m.expeditionCalls||[]).slice();

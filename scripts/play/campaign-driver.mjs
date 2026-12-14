@@ -379,6 +379,10 @@ const READS = Object.freeze({
        if(p.chapter===12){
          const room=evacuationRoom();
          o.p.ridge={room,register:!!p.juniperRegister,mounted:!!p.folioMounted,fix:p.folioFix,line:room?evacuationLine(room):null,deferred:!!p.evacDeferred,cm:p.cm,projector:p.projectorIntegrity??1};
+         if(p.ridgePass?.cleared){
+          o.p.ridge.input=p.cradleEngine?.id===juniperEngine().id?'engine':'cradle';
+          o.p.ridge.coupled=p.ridgePass.coupled?.id;
+         }
        }
        const room=lairRoom();
        o.p.bench={room,leaf:p.juniperLeaf,line:room?lairLine(room):null,reading:p.lairReading,awake:!!p.folioAwake,custody:p.cellCustody,
@@ -1415,6 +1419,7 @@ async function main() {
       }
       if(ready){
         if(!a.mounted||b.custody!=='Rook'||b.leaf&&!a.register)throw Error('Check the core latch and school register');
+        if(a.input&&a.coupled==null)throw Error('Core mounted without a governor record');
         stopReason='Juniper Beacon · Quill has the helm';break;
       }
     }

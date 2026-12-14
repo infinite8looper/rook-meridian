@@ -953,13 +953,15 @@ test('the recall from the ridge takes priority over the surviving pursuit',async
 });
 
 test('the evacuation pilot uses the physical latch before looking at the register',async()=>{
- const {ctx,actions}=controls('last-lighter');ctx.ledger={event(){}};
- const s={mode:'station',page:'station',dom:{text:'Locker',tab:'evac'},p:{ridge:{room:'pad'}},
-  buttons:['evac:next','evac:secure'].map(action=>({action,hit:true,label:action}))};
- for(const line of ['confirm','apronCase']){
-  s.dom.text=s.p.ridge.line=line;await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ for(const input of [undefined,'cradle','engine']){
+  const {ctx,actions}=controls('last-lighter');ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{text:'Locker',tab:'evac'},p:{ridge:{room:'pad',input}},
+   buttons:['evac:next','evac:secure','evac:cradle','evac:engine'].map(action=>({action,hit:true,label:action}))};
+  for(const line of ['confirm','apronCase']){
+   s.dom.text=s.p.ridge.line=line;await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+  }
+  assert.deepEqual(actions,['evac:'+(input||'secure'),'evac:next']);
  }
- assert.deepEqual(actions,['evac:secure','evac:next']);
 });
 
 test('Quill gets the bay first, then the pilot requests clearance at Night Ferry',async()=>{

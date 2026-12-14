@@ -106,16 +106,32 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
 // Record the receipt only after the dealer has accepted the transaction.
 function payServiceDesk(price,item){
  p.credits-=price;
+ if(price>0&&p.slot==='classic'&&p.chapter===12&&p.system==='Omicron Minor'&&p.port==='Toledo'&&
+    p.evacDeferred&&!p.mission&&!p.ridgePass?.signed){
+  recordServiceCharge(openRidgePass(),item,price);
+ }
  // Keep the clerk's copy for this visit. Sales, locker transfers and
  // trades at other ports never count as money paid to the carrier.
  if(!(price>0)||!p.lairDeferred||p.port!==ferryName)return;
  p.lairServicePaid=true;
  if(!p.wardOrder?.guarantee)return;
- if(!Array.isArray(p.wardOrder.charges))p.wardOrder.charges=[];
- const charges=p.wardOrder.charges;
+ recordServiceCharge(p.wardOrder,item,price);
+}
+function recordServiceCharge(order,item,price){
+ if(!Array.isArray(order.charges))order.charges=[];
+ const charges=order.charges;
  const line=charges.find(row=>row?.item===item&&Number.isSafeInteger(row.paid));
  if(line){line.paid+=price;line.lots=(line.lots||1)+1}
  else charges.push({item,paid:price});
+}
+function serviceCharges(order){
+ return Array.isArray(order.charges)?order.charges.filter(c=>typeof c?.item==='string'&&Number.isSafeInteger(c.paid)&&c.paid>0):[];
+}
+function serviceReceipt(order,title){
+ const charges=serviceCharges(order);
+ return charges.length?'<section class="ward-bill"><span class="eyebrow">'+esc(title)+'</span>'+
+  charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
+  '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
 }
 function weakestFitting(){
  const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,

@@ -1399,7 +1399,7 @@ export async function dockedPolicy(ctx, s) {
   if(opt['lighter-escort']&&s.mode==='station'&&s.m?.step===3)
     return deskControl(ctx,s,'launch','Lighter');
   if(opt['last-lighter']&&s.mode==='station'&&s.p.ridge?.room==='pad')
-    return deskControl(ctx,s,s.dom.tab!=='evac'?'dock:evac':s.p.ridge.line==='confirm'?'evac:secure':'evac:next','Lighter');
+    return deskControl(ctx,s,s.dom.tab!=='evac'?'dock:evac':s.p.ridge.line==='confirm'?'evac:'+(s.p.ridge.input||'secure'):'evac:next','Lighter');
   if(opt['ridge-defense']&&s.mode==='station'&&s.m?.step===1)
     return deskControl(ctx,s,'launch','Ridge');
   if(opt['ridge-stores']&&s.mode==='station'&&s.p.ridge?.room==='offer'){

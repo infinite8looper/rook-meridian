@@ -210,7 +210,7 @@ function apronGlow(g,x,y,r,color,alpha){
  g.save();g.globalCompositeOperation='screen';g.globalAlpha=alpha;
  g.fillStyle=gradient;g.fillRect(x-r,y-r,2*r,2*r);g.restore();
 }
-function drawCoreLatch(g,t,elapsed,pulse=0){
+function drawCoreLatch(g,t,elapsed,pulse=0,rejected=false){
  const {travel,cam,sealed}=apronLatch(elapsed),{line,oval,metal}=runwayInk(g);
  const brass=metal(447,16,['#442a20','#eaaf64','#74432a','#351f1a','#945c33','#e7b367','#412821']);
  const steel=metal(450,9,['#d7cab7','#805e49','#231e22','#897569']);
@@ -235,7 +235,8 @@ function drawCoreLatch(g,t,elapsed,pulse=0){
  g.rotate((1-cam)*.61);
  line([[-4,0],[-2,26],[-6,33],[6,33],[2,26],[4,0]],'#261a17',1.3,metal(0,33,['#a1683c','#f6d597','#5b3927','#311e1c','#784b32','#efbb79']));
  line([[-1,4],[-1,25]],'#33211e',1.6);
- oval(0,31,3.7,3.7,'#231a1a');oval(0,31,2.3,2.3,sealed?'#98ffe7':'#ffb344');
+ oval(0,31,3.7,3.7,'#231a1a');oval(0,31,2.3,2.3,rejected?'#ff7159':sealed?'#98ffe7':'#ffb344');
+ if(rejected)apronGlow(g,0,31,13,'#ff3512',.91);
  g.restore();
  line([[794,419],[816,419]],'#251718',9);
  line([[794,418],[816,418]],metal(414,8,['#77553a','#f7c692','#553a2d','#251c1d']),6);
@@ -271,7 +272,7 @@ function drawJuniperApron(s,dt){
    s.patches.push(t=>{g.clearRect(x,y,width,height);paint(g,t)});
   };
   s.closedAt=p.folioMounted?-2:null;
-  patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt,s.pulse));
+  patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt,s.pulse,s.rejected));
   patch(656,104,110,108,(g,t)=>{
    for(let i=0;i<35;i++){
     const {x,y,radius,opacity}=apronPlume(i,t);
@@ -300,6 +301,8 @@ function drawJuniperApron(s,dt){
  }
  s.t+=dt;
  if(p.folioMounted&&s.closedAt==null){s.closedAt=still?-2:s.t;s.frame=-1}
+ const rejected=s.closedAt==null&&s.rejectedAt!=null&&s.t-s.rejectedAt<1.5;
+ if(rejected!==s.rejected){s.rejected=rejected;s.frame=-1}
  const pulse=apronIntervals(s);
  if(still&&s.pulse!==pulse)s.frame=-1;
  s.pulse=pulse;
