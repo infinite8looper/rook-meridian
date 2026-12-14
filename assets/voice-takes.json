@@ -35204,5 +35204,25 @@
     "text": "The first loaf comes out when the steam hits the lower windows of the watch office. I haven\u2019t wound that clock in years.",
     "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
     "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "d65fa6efaf07e5807a14.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3596592879,
+    "speaker": "Wynn Bell",
+    "text": "The factor and I shared a room above a flour mill for eleven years. She\u2019ll read a letter from me.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "92fc18ce529bd3e2d02d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2465994959,
+    "speaker": "Wynn Bell",
+    "text": "We write the price on the underside of the slate. If you have to ask, it\u2019s on me.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }
