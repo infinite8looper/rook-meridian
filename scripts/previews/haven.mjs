@@ -59,13 +59,22 @@ export async function hearthFilm(evaluate){
   updateHearthArrival(0);
   return hearthArrivalFrames.filter(f=>f.line).map(f=>({at:f.at,path:VoiceBank.clips[VoiceBank.key(f.line,f.speaker)]}));
  })()`);
- return {radio,frame(){},async finish(){
-  const s=await evaluate(`(()=>{const o=apronRecording;return {cast:[...o.cast],speakers:[...o.speakers],lines:o.lines.size,
+ async function observe(){
+  return evaluate(`(()=>{const o=apronRecording;return {cast:[...o.cast],speakers:[...o.speakers],lines:[...o.lines],
     reader:[...o.reader],start:o.trolley[0],end:o.trolley.at(-1),door:o.door,stop:o.admissionStill}})()`);
-  if(s.cast.length!==8||s.speakers.length!==3||s.lines!==12||s.reader.length!==3||Math.abs(s.start+13)>.02||
-     Math.abs(s.end-25)>.02||s.door<3.44||!s.stop)throw Error('Incomplete Hearth medical arrival '+JSON.stringify(s));
-  return 'eight passengers and crew, twelve recorded calls, thumbprint admission and 38 m of stretcher travel';
- }};
+ }
+ return {radio,frame(){},observe,async finish(){return verifyApron([await observe()])}};
+}
+
+// For distributed capture, combine observations from the frames actually
+// rendered. Do not count a line or a speaker twice across a join.
+export function verifyApron(samples){
+ const count=key=>new Set(samples.flatMap(s=>s[key])).size;
+ if(count('cast')!==8||count('speakers')!==3||count('lines')!==12||count('reader')!==3||
+    !(Math.abs(samples[0].start+13)<=.02)||!(Math.abs(samples.at(-1).end-25)<=.02)||
+    !samples.some(s=>s.door>=3.44)||!samples.some(s=>s.stop))
+  throw Error('Incomplete Hearth medical arrival '+JSON.stringify(samples));
+ return 'eight passengers and crew, twelve recorded calls, thumbprint admission and 38 m of stretcher travel';
 }
 
 export async function barFilm(evaluate){

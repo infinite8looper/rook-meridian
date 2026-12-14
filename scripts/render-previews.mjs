@@ -1,4 +1,5 @@
 import {cueHarborCrossing,captureWarehouseLaunch,verifyWarehouseLaunch,verifyEasternVents,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {apronRange,writeApronReceipt} from './previews/apron.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -14,11 +15,13 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
 import {scenes as gallery,recipes as scenes,previewFilename} from './previews/scenes.mjs';
 
-const {values}=parseArgs({options:{only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
+const {values}=parseArgs({options:{apron:{type:'string'},only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
 let crossing;
 const filmStills=['frostline-gate','jump-tunnel'];
 const names=values.video||values.audio?[]:values.only?.split(',')??Object.keys(gallery);
+const slice=values.apron!==undefined?apronRange(values.apron):null;
+if(slice&&names.join(',')!=='hearth-east-apron')throw Error('An apron worker records only Hearth');
 for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown preview '+name);
 if(values.list){console.log(names.join('\n'));process.exit(0)}
 const root=process.env.ROOK_CAPTURE_BUILD;
@@ -45,7 +48,7 @@ async function launchCaptureBrowser(bin){
  let lastError;
  for(let attempt=1;attempt<=2;attempt++){
   const dir=await mkdtemp(path.join(profile,'browser-'));
-  const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels);
+  const nativeStudy=process.platform==='darwin'&&!values.canvas&&(slice||names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels));
   const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
   const child=spawn(bin,['--headless=new', '--mute-audio','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
@@ -356,12 +359,29 @@ async function capture(name,url,take){
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
+   // Replay the same simulation steps as preceding workers without paying
+   // for duplicate pictures. Install the mesh observer only after the seek.
+   if(slice?.start){
+    // The bar behind the windows first comes into view midway through
+    // the walk. Give newly visible surfaces a real draw and decode before
+    // recording the overlap, just as they get on the uninterrupted take.
+    await evaluate(`(async()=>{
+     for(let i=0;i<${slice.start};i++)updateHearthArrival(1/${hz},i===${slice.start-1});
+     await Promise.all([...Art.images.values()].map(im=>im.decode()));
+    })()`);
+    await delay(500);
+   }
    const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate,scenes[name].sable);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
-   for(let i=0;i<frames;i++){
-    if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
-    if(!landing&&!harbor&&!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
+   const first=slice?.start??0;
+   for(let i=first;i<(slice?.end??frames);i++){
+    if(i===first||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
+    if(!landing&&!harbor&&!natural&&(!(opening||dialogue)||i>first))await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(slice){
+     const at=await evaluate("cinema?.chapter?.hearthArrival?hearthArrivalElapsed():null");
+     if(at==null||Math.abs(at*hz-i)>.001)throw Error('Hearth clock mismatch at frame '+i+': '+at);
+    }
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
@@ -370,6 +390,16 @@ async function capture(name,url,take){
     if(name==='copperfield-harbor-watch'&&i===6*hz)await captureCopperfieldWake(evaluate,send,dir);
     if(name==='copperfield-harbor-watch'&&[2,11,20].some(t=>i===t*hz))await captureCopperfieldGauge(evaluate,send,dir,i/hz);
     if(name==='copperfield-harbor-watch'&&i===Math.round(10.25*hz))await captureDimBow(evaluate,send,dir);
+   }
+   if(slice){
+    if(errors.length)throw Error(errors.join('\n'));
+    if(!first){
+     await capture(name,url,'hearthSound');
+     await rename(path.join(drafts,name+'.wav'),path.join(dir,'audio.wav'));
+    }
+    await writeApronReceipt(root,dir,slice,await film.observe(),film.radio);
+    await rename(dir,values.output);
+    return;
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
@@ -458,7 +488,7 @@ try{
  }
  if(failed.length)throw Error('Incomplete gallery: '+failed.join(', '));
  await mkdir(values.output,{recursive:true});
- for(const name of names)await rename(path.join(drafts,previewFilename(name)),path.join(values.output,previewFilename(name)));
+ if(!slice)for(const name of names)await rename(path.join(drafts,previewFilename(name)),path.join(values.output,previewFilename(name)));
 }finally{
  await closeCaptureBrowser(chrome);
  server.close();server.closeAllConnections();await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:200});await rm(drafts,{recursive:true,force:true});
