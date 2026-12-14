@@ -18,7 +18,7 @@ export default async function recordLaunch(play){
  if(tow&&(process.env.RELOAD||!['key','miss'].includes(process.env.MAY)))throw Error('Record a single tow from cable.json using MAY=key or MAY=miss');
  const flight=lock?chamber:tow?crossing:tracking?mailboat:banking?bank:launch;
  const filename=lock?'lock.mp4':tow?'tow.mp4':tracking?'mailboat.mp4':banking?'bank.mp4':'launch.mp4';
- const dir=mkdtempSync(join(play.output,'take-')),times=[];
+ const dir=mkdtempSync(join(play.output,'take-')),times=[],stills=[];
  let last=-Infinity;
  try{
   async function startTake(){
@@ -32,7 +32,22 @@ export default async function recordLaunch(play){
    });
    await play.wait(650);
   }
-  await flight({...play,async loadSave(file){
+  // A separate PNG request stalls the compositor stream for several frames.
+  // Bookmark the next live exposure instead, and export it after landing.
+  async function shot(name){
+   if(flight!==launch||!/^(launch-\d+|starter|second-grid|second-lock)$/.test(name))return play.shot(name);
+   const index=times.length,began=Date.now();
+   while(times.length===index){
+    if(Date.now()-began>2000)throw Error('Missing live exposure for '+name);
+    await play.wait(8);
+   }
+   const state=await play.evaluate('({simTime,mode,view:flight?.view??null})');
+   const file=join(play.output,name+'.png');
+   const row={t:play.wall(),name,file,captureMs:Date.now()-began,...state,exposure:index,filmSeconds:times[index]-times[0]};
+   stills.push(row);play.log.screenshots.push(row);
+   return file;
+  }
+  await flight({...play,shot,async loadSave(file){
    await play.loadSave(file);
    const pilot=createHash('sha256').update(typeof file==='string'?readFileSync(file):JSON.stringify(file)).digest('hex');
    const bundle=await play.evaluate(`document.querySelector('script[src*="rook-meridian.js"]')?.src.split('?v=')[1]`);
@@ -43,6 +58,14 @@ export default async function recordLaunch(play){
   if(banking)await play.wait(1200);
   if(lock)await play.wait(1800);
   await play.screencast(null);
+  if(stills.length){
+   const start=stills.find(s=>s.name==='launch-0').exposure,end=stills.find(s=>s.name==='launch-5').exposure;
+   const gap=Math.max(...times.slice(start+1,end+1).map((t,i)=>t-times[start+i]));
+   play.note('Longest gap during ignition '+Math.round(gap*1000)+' ms');
+  }
+  for(const row of stills){
+   execFileSync('ffmpeg',['-v','error','-y','-i',join(dir,row.exposure+'.jpg'),'-frames:v','1',row.file]);
+  }
   const duration=times.at(-1)-times[0];
   if(!(duration>10&&times.length/duration>12))throw Error('Insufficient live frames for a review take');
   const rows=times.map((t,i)=>'file '+i+'.jpg\noption framerate 1000\nduration '+((times[i+1]??t+.04)-t).toFixed(6));

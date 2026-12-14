@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Below the switches
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Sable Anchor](http://127.0.0.1:8942/seat-fa55/) · [Portrait](http://127.0.0.1:8942/seat-mobile-fa55/) · [Launch yourself](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch). Follow one spark over the brow to the switches. Both tips meet under the controls before lettering begins. Watch at full speed, then use Loop the pulse. The earlier film is the previous split pulse study. The local pages and earned pilots are private. The research agent’s references, how the optics work and the review procedure are in HOLOSPHERE-RESEARCH.md and HOLOSPHERE.md.
+
+**Evidence.** Build fa55426c9b42e06e. The first portrait take lost the tips. The final pass leaves a small hot center beyond the last graduation. Watch245 and Watch246 both launched, docked and launched again. The recorder takes the ignition stills from actual compositor frames to avoid interrupting the pulse. Watch247 and Watch248 checked both comparison pages. 82 flight, optics and projector tests passed. Physical devices, perceived enclosure, hand and face motion at the door and listening review are open.
+
+**Next.** Continue the two flights in The school line below. Take the pilots through the home gate and verify who remembers the school call after the last sortie. Review the [handset and speaker](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=switch) and retain the original saves.
+
 ## December 14 · The school line
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

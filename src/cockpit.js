@@ -979,24 +979,23 @@ function projectorGraticule(minor=false){
  }
  return arcs;
 }
-// Bend the tips of the two side scales into one continuous brow. Compress
-// positive elevations only. The derivative 1.24 - 1.11*y*y stays positive
-// up to the crown, so the rail can't double back above the side panes.
+// Curve the scales into a closed winding. Give the switches more clearance
+// than the compass. Both cubics have positive slope all the way to the poles.
 function projectorScalePoint(side,i,aft,tick=0){
  const [sx,sy]=renderer.lens,phase=i*Math.PI/150,y=Math.sin(phase);
  return V.mul(V.unit([side*(sx*.88-tick)*Math.cos(phase),
-  sy*(1.24*y-.37*Math.max(0,y)**3)-tick*y,aft?-1:1]),projectorRadius);
+  sy*(1.24*y-(y>0?.37:.29)*y**3)-tick*y,aft?-1:1]),projectorRadius);
 }
 function projectorScales(optics,aft){
  const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
  let drawing=false;
- for(let i=-56;i<=206;i++){
+ for(let i=-75;i<=225;i++){
   const q=optics.field(projectorScalePoint(1,i,aft));
   if(!q){drawing=false;continue}
   rail[drawing?'lineTo':'moveTo'](...q);drawing=true;
-  // Leave the brow clear of divisions above the bearing tape.
+  // Leave both the bearing tape and the switch bank clear of divisions.
   const index=Math.min(i,150-i);
-  if(index>36)continue;
+  if(Math.abs(index)>36)continue;
   const p=optics.field(projectorScalePoint(1,i,aft,index%8?.008:.022));if(!p)continue;
   const path=index%8?marks:taps;
   path.moveTo(...p);path.lineTo(...q);
@@ -1008,9 +1007,10 @@ function projectorScales(optics,aft){
 // the ends of the graduations, converging with the rail at the head.
 function projectorCrownPass(boot){
  if(!boot)return null;
- const t=(boot.age-.72)/1.18;
- if(t<=0||t>=1)return null;
- return {index:75-114*t,power:smoothStep(Math.min(1,t/.12,(1-t)/.2))};
+ const t=boot.age-.72;
+ if(t<=0||t>=1.46)return null;
+ // Meet below the switches, then discharge together before lettering starts.
+ return {index:75-150*Math.min(1,t/1.36),power:smoothStep(Math.min(1,t/.14,(1.46-t)/.15))};
 }
 function lightProjectorRails(field,optics,aft,factor,pass,radius){
  const {index,power}=pass;
@@ -1034,6 +1034,17 @@ function lightProjectorRails(field,optics,aft,factor,pass,radius){
   glow.addColorStop(0,'#fff3d3');glow.addColorStop(.13,'#a5e8ffac');
   glow.addColorStop(.43,'#56c5ff35');glow.addColorStop(1,'#3b9dff00');
   field.fillStyle=glow;field.fill();
+  // Past the last graduation the two traces have no illuminated ticks
+  // to follow. Keep a small hot core until the fronts meet on the sill.
+  if(index<-36){
+   const heat=smoothStep(Math.min(1,(-36-index)/20));
+   field.globalAlpha=heat*power;
+   const r=4.6/factor;
+   const spark=field.createRadialGradient(...head,0,...head,r*3);
+   spark.addColorStop(0,'#fff5cf');spark.addColorStop(.29,'#d1faff');
+   spark.addColorStop(.5,'#5dc4ff65');spark.addColorStop(1,'#5dc4ff00');
+   field.fillStyle=spark;field.fill();
+  }
   field.restore();
   const strip=field.createLinearGradient(...head,...tail);
   strip.addColorStop(0,'#ffefbd');strip.addColorStop(.18,'#c5f6ff');
@@ -1533,7 +1544,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // Taper before reaching the switches, never fill the area between tracks.
  const filament=field.createLinearGradient(0,0,0,h);
  filament.addColorStop(0,'#92e0ff');filament.addColorStop(.34,'#a6e9ff');
- filament.addColorStop(.62,'#c4f5ff');filament.addColorStop(1,'#63c1ff33');
+ filament.addColorStop(.62,'#c4f5ff');filament.addColorStop(.86,'#63c1ff51');filament.addColorStop(1,'#95e4ffb5');
  // The crown passes over polished brass and a hot lamp. A thin backing
  // on the upper arc keeps the core continuous through both highlights.
  const backing=field.createLinearGradient(0,0,0,h*.30);
@@ -1548,9 +1559,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const crown=motion&&projectorCrownPass(boot);
  if(crown)lightProjectorRails(field,optics,frame.aft,factor,crown,Math.min(w,h)*.14);
  // Hand off to the slower perimeter check as the two side pulses fade.
- if(motion&&fine>.7){
+ if(motion&&fine>.7&&!crown){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
-  const angle=2.44+2*Math.PI*(Math.min(age,period)/period+Math.max(0,age-period)/10);
+  const angle=Math.PI/2+2*Math.PI*(Math.max(0,Math.min(age,period)-2.4)/(period-2.4)+Math.max(0,age-period)/10);
   const pulse=optics.field(projectorScalePoint(frame.aft?-1:1,-angle*150/Math.PI,frame.aft));
   if(pulse){
    const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);

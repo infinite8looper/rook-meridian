@@ -2,6 +2,14 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Closing the lower edge
+
+In the split pulse study the light disappeared on each side of the instrument shelf. The mathematical path had a bottom, but it projected below the visible cockpit and the moving traces stopped short of it. Follow one of the two lights down from the center lamp. It should bend under the switches and meet the other light near the middle. After that, one quieter inspection pulse follows the perimeter.
+
+The lower arc uses the existing sphere, camera and lens. Its elevation bends slightly less than the upper arc so the lowest point sits below the switch labels. The two moving tips start 0.92 seconds after power, touch at 2.28 and go dark by 2.38. The moving light never changes the bearing of a contact. Reduced motion keeps the closed winding and omits the travelling highlights.
+
+Check a narrow screen in particular. Past the last tick on the scale, the projected sparks have no graduations left to light. The first portrait take lost both against the metal. A small white center now stays lit on the final stretch. Check for a single join, a readable instrument bank and a clear sightline. A geometric test can tell us that the path closes but only a player can judge whether it feels like sitting inside the field.
+
 ## What informed this pass
 
 - [The Star Citizen team's mobiGlas design notes](https://robertsspaceindustries.com/en/comm-link/engineering/14466-Design-Notes-MobiGlas) describe the parallax between projected screens and how the team combines 3D information and type. In Rook, the two graduated arcs share the pilot's eye position and the 28 cm shell with the contacts. A lean should move the scales relative to the instruments.

@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Below the switches
+
+December 14 · [Desktop film](http://127.0.0.1:8942/seat-fa55/) · [Portrait film](http://127.0.0.1:8942/seat-mobile-fa55/) · [Fly from the berth](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch)
+
+Use the [same pilot procedure](HOLOSPHERE.md#record-both-flights). For an older build without the lower pass, use PRE_CROWN=1 for the earlier recording only. Compare Watch210 and Watch211 to the new films. Watch241 and Watch242 tested the first closed path. At 390 × 844 the final 15 × 15 samples had only 27 and 26 bright pixels. The revised tips keep a luminous core after the last scale mark. Sample at both sides when the index passes 32, 0 and −62. Compare the last two tips with the discharged section at −26. Require at least 32 additional bright pixels in each patch. The four traces from Watch243 and Watch244 passed. Replaying them with the last measurement removed or the bright samples replaced by the reference counts failed as expected.
+
+While checking at half speed, watch for jumps near the light joining at the bottom. A separate request for a still interrupted the first recording. On the new recordings each launch still and its film time come from the same compositor stream. The side-by-side comparison still checks pilot, viewport, renderer and build before copying either film. The replay loop uses the recorded major grid and lettering times. Keep both local pilots and films private.
+
+Build fa55426c9b42e06e. Watch245 logged 1,075 frames at 1600 × 900 with a maximum 50 ms gap during ignition. Watch246 logged 1,076 at 390 × 844 with a maximum 33 ms gap. Both flew out, docked and restarted. Watch247 and Watch248 checked both films, all nine still pairs, the new loop and playback speeds. Watch249 checked all eight temporary pilot links without changing the ordinary save slots.
+
 ## The school line
 
 December 14 · [The night clerk](http://127.0.0.1:8942/school-28ef/review-starts.html?start=desk) · [The saved ticket](http://127.0.0.1:8942/school-28ef/review-starts.html?start=ticket) · [One knock sent](http://127.0.0.1:8942/school-28ef/review-starts.html?start=switch) · [Pilot log](http://127.0.0.1:8942/school-28ef/review-starts.html?start=gate) · [Eight recordings](http://127.0.0.1:8942/school-28ef/docs/voice-review.html?scene=school-line)

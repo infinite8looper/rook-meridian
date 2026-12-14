@@ -34,8 +34,15 @@ assert.equal(takes[0].pilot,takes[1].pilot,'Repeat the flight with exactly the s
 assert.notEqual(takes[0].bundle,takes[1].bundle,'Both takes came from the same build');
 assert.notEqual(takes[0].started,takes[1].started);
 const {width,height}=takes[1].viewport;
-const rails=JSON.parse(readFileSync(join(after,'log.json'),'utf8')).notes.some(row=>row.text.includes('"rails":['));
-const starter=width<height&&JSON.parse(readFileSync(join(after,'log.json'),'utf8')).screenshots.some(s=>s.name==='starter');
+const latest=JSON.parse(readFileSync(join(after,'log.json'),'utf8'));
+const rails=latest.notes.filter(row=>row.text.startsWith('{"launchTrace":')).map(row=>JSON.parse(row.text).launchTrace.rails);
+const closed=rails.every(samples=>samples?.some(sample=>sample.index<-62));
+const starter=width<height&&latest.screenshots.some(s=>s.name==='starter');
+// Align the replay to the recorded charge, independently of load time.
+const exposure=name=>latest.screenshots.find(s=>s.name===name)?.filmSeconds;
+const pulseStart=Math.max(0,(exposure('launch-1')??1.8)-.35);
+const pulseEnd=(exposure('launch-3')??4.15)-.25;
+assert.ok(pulseEnd>pulseStart);
 mkdirSync(out);
 if(starter)copyFileSync(join(after,'starter.png'),join(out,'starter.png'));
 for(const [i,dir] of [before,after].entries()){
@@ -61,7 +68,7 @@ footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{ma
 <header><div><span>ROOK MERIDIAN &nbsp; / &nbsp; SABLE ANCHOR</span><h1>Canopy ignition</h1></div><a href="1-launch.mp4">Open new film ↗</a></header>
 <p>${starter?'Watch the <a href="starter.png">NAV lamp under the windshield</a>. The charge should spread from its center and the fine lines should return to it.':'Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal.'} The second launch follows the return to the same berth.</p>
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
-${rails?'<p><button id="follow" aria-pressed="false">Loop the pulse</button> Watch the light divide over the center lamp, then follow it down both side windows at half speed.</p>':''}
+${rails.every(samples=>samples?.length)?`<p><button id="follow" aria-pressed="false">Loop the pulse</button> Follow the light from the center lamp down both side windows at half speed.${closed?' Watch the two sparks meet below the switches just before the labels appear.':''}</p>`:''}
 <video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
 <h2>Compare a phase</h2>
@@ -79,17 +86,17 @@ function select(i){
  pick('#current').src=pick('#right').href='1-'+shots[i]+'.png';
 }
 for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>select(+button.dataset.step);
-const follow=pick('#follow'),film=pick('video');
+const follow=pick('#follow'),film=pick('video'),pulseStart=${pulseStart},pulseEnd=${pulseEnd};
 function loop(on){
  if(follow)follow.setAttribute('aria-pressed',String(on));
- film.ontimeupdate=on?()=>{if(!film.seeking&&film.currentTime>3.9)film.currentTime=1.45}:null;
+ film.ontimeupdate=on?()=>{if(!film.seeking&&film.currentTime>pulseEnd)film.currentTime=pulseStart}:null;
 }
 if(follow)follow.onclick=()=>{
  const on=follow.getAttribute('aria-pressed')!=='true';
  loop(on);
  pick('details video').pause();
  film.playbackRate=on?.5:1;
- if(on)film.currentTime=1.45;
+ if(on)film.currentTime=pulseStart;
  film.play();
 };
 for(const button of document.querySelectorAll('[data-rate]'))button.onclick=()=>{

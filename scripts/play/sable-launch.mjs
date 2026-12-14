@@ -59,7 +59,7 @@ export function traceLaunch(){
    // on both rails twice while it travels down the sides of the cockpit.
    if(!load.reduced&&typeof projectorCrownPass==='function'){
     const pass=projectorCrownPass(boot),reads=data.rails??=[];
-    if(pass&&reads.length<2&&pass.index<32-32*reads.length){
+    if(pass&&pass.index<[32,0,-62][reads.length]){
      const layer=projectorLayer,g=layer.getContext('2d');
      const sample=index=>[-1,1].map(side=>{
       const [x,y]=optics.field(projectorScalePoint(side,index,false));
@@ -69,8 +69,10 @@ export function traceLaunch(){
       for(let i=0;i<ink.length;i+=4)if(ink[i]>155&&ink[i+1]>198&&ink[i+3]>175)n++;
       return n;
      });
-     // Use the same length of graduation two major divisions ahead.
-     reads.push({t:s.t,index:pass.index,pixels:sample(pass.index),ahead:sample(pass.index-16)});
+     // The two crests converge below the switches. Compare the last sample
+     // against the already discharged arc, away from the opposite crest.
+     const reference=reads.length<2?pass.index-16:-26;
+     reads.push({t:s.t,index:pass.index,pixels:sample(pass.index),reference:sample(reference)});
     }
    }
    const values=[boot.focus,boot.minor,boot.labels,boot.wires];
@@ -89,8 +91,8 @@ export async function checkTrace(play){
  play.note(JSON.stringify({launchTrace:trace}));
  assert.equal(trace.issue,null,'interrupted launch '+JSON.stringify(trace.issue));
  if(!trace.load?.reduced&&process.env.PRE_CROWN!=='1'){
-  assert.ok(trace.rails?.length===2&&trace.rails[0].index-trace.rails[1].index>16&&
-   trace.rails.every(r=>r.pixels.every((count,i)=>count>=r.ahead[i]+32)),
+  assert.ok(trace.rails?.length===3&&trace.rails[0].index-trace.rails[1].index>16&&trace.rails[2].index<-62&&
+   trace.rails.every(r=>r.pixels.every((count,i)=>count>=r.reference[i]+32)),
    'Missing moving light along a side rail '+JSON.stringify(trace.rails));
  }
  assert.ok(trace.done&&trace.frames>30&&trace.first<.55&&trace.last>trace.duration-.55,'incomplete cockpit observation');

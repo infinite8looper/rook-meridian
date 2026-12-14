@@ -48,9 +48,9 @@ export default async function checkIgnition(play){
  await play.shot('split');
  if(await read("!!document.querySelector('#follow')")){
   await play.clickSelector('#follow');
-  await play.waitFor("document.querySelector('video').currentTime>1.55&&document.querySelector('video').playbackRate===.5");
-  await read("document.querySelector('video').currentTime=3.88;true");
-  await play.waitFor("document.querySelector('video').currentTime<2");
+  await play.waitFor("film.currentTime>(typeof pulseStart==='number'?pulseStart:1.45)+.1&&film.playbackRate===.5");
+  await read("film.currentTime=(typeof pulseEnd==='number'?pulseEnd:3.9)-.02;true");
+  await play.waitFor("film.currentTime<(typeof pulseStart==='number'?pulseStart:1.45)+.55");
  }
  for(const rate of ['.25','.5','1']){
   await play.clickSelector('button[data-rate="'+rate+'"]');

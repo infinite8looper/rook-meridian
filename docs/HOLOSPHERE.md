@@ -1,5 +1,11 @@
 # Cockpit holosphere
 
+[Watch the circuit close](http://127.0.0.1:8942/seat-fa55/) · [Portrait](http://127.0.0.1:8942/seat-mobile-fa55/) · [Fly from Sable Anchor](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch)
+
+Start with **Replay from launch**, then **Loop the pulse**. Follow one spark over the brow, down the side and back under the switches. Do both sides seem to belong to one surface around you? Check the sight, side windows and navigation labels again in flight. Use **Watch the previous departure** to judge how much the lower edge adds.
+
+## Split pulse
+
 [Watch the light split](http://127.0.0.1:8942/rim-light-0b93/) · [Portrait](http://127.0.0.1:8942/rim-mobile-0b93/) · [Launch on this Mac](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=launch)
 
 Watch the first departure at normal speed. Then select **Loop the pulse**. The light at the top of the field divides and the nearest scale marks catch it one after another. Follow it past the window posts. Does the return sweep feel as though it comes from around the seat? Check whether the fine grid settles before the first bearings appear. Use **Replay from launch** to leave the loop.
@@ -62,6 +68,8 @@ The [field tests](../tests/holosphere.test.mjs) cover curvature, pole continuity
 The browser check follows actual glyphs and their outlines through both canvas transforms, retains the slower layer across frames and tests the visible DOM cards. Inspect the `aft` row in the log. A zero rock count on a narrow phone can be correct. Require a separate desktop run with a positive count before signing off on this case. Watch2133 sampled a rock in 51 of 196 frames and Watch2134 in 81 of 139. Watch2136 sampled 82 of 157 in the recorded take. Watch2139 checked 134 frames on the narrow phone with only the glass captions. No collisions in those passes. The test covers lettering. Inspect wires, leader lines and composition by eye.
 
 ### Record both flights
+
+During ignition, requesting a separate PNG can interrupt the recording just as the two tips meet. The Sable Anchor recorder now saves the next live compositor frame for each requested launch still. It logs the frame index and time in the film, then converts the captured JPEG to PNG after the recording. Use the regular launch scenario without recording for lossless standalone screenshots. Check the longest gap during ignition in the log and inspect the film at half speed. The loop follows the new recording’s exposure times.
 
 Include the first launch frame. The comparison starts there so the viewer can see the shell form. Choose half or quarter speed to replay from the beginning. Serve the comparison directory locally, set `IGNITION_REVIEW` to its URL and run [check-ignition.mjs](../scripts/play/check-ignition.mjs) through the play driver. Repeat at portrait width.
 

@@ -162,7 +162,7 @@ test('the charge splits at the brow, rounds both sides and clears before tags',(
    renderer.lens=[.6*w/h,.6];renderer.cam.basis=V.basis(aft?Math.PI:0);
    const optics=cockpitOptics(w,h,{aft}),contact={x:.6,y:.4,z:120};
    let previous=75;
-   for(let n=0;n<=114;n++){
+   for(let n=0;n<=134;n++){
     const pass=crestAt(.93+n*.01);
     if(!pass||pass.index>=previous||pass.power<=0||pass.power>1)return false;
     previous=pass.index;
@@ -173,13 +173,15 @@ test('the charge splits at the brow, rounds both sides and clears before tags',(
      if(n===0&&(Math.abs(u)>.02||v>-.4))return false;
      if(n===76&&Math.abs(u)<.42)return false;
      if(n===114&&v<.35)return false;
+     if(n===134&&(Math.abs(u)>.02||v<.46||v>=.5))return false;
     }
     const mark=optics.contact(contact);
     if(mark[0]!==.6*w||mark[1]!==.4*h)return false;
    }
    return true;
   }`);
- assert.ok(run('!crestAt(.91)&&!crestAt(2.11)&&!crestAt(2.5)&&!crestAt(6)'));
+ assert.ok(run('!crestAt(.91)&&!crestAt(2.4)&&!crestAt(2.5)&&!crestAt(6)'));
+ assert.ok(run('crestAt(2.29).index===-75&&crestAt(2.29).power>crestAt(2.36).power'));
  assert.ok(run('crestAt(1.4).power===1&&crestAt(1.7).power===1'));
  for(const size of ['390,844','1600,900'])for(const aft of [true,false])
   assert.ok(run('checkCrest('+size+','+aft+')'));
@@ -227,4 +229,21 @@ test('the upper winding connects both panes without leaving the viewport or fold
  }`);
  for(const size of ['390,844','1440,900','2560,1440'])for(const aft of [true,false])
   assert.ok(run('browCheck('+size+','+aft+')'));
+});
+
+test('the lower winding closes below the switch bank and stays in view under thrust',()=>{
+ const run=game();
+ run(`function lowerCheck(w,h,aft,bank){
+  renderer.lens=[.6*w/h,.6];flight.direction=V.basis();flight.controlBank=bank;
+  renderer.cam.basis=V.basis(aft?Math.PI:0);
+  flight.sequence={kind:'launch',t:1.2,start:[0,0,0],end:[0,0,900],duration:8};
+  const optics=cockpitOptics(w,h,{aft});
+  const arc=Array.from({length:151},(_,i)=>optics.field(projectorScalePoint(1,-i,aft)));
+  const seam=optics.field(projectorScalePoint(1,225,aft));
+  return Math.hypot(arc[75][0]-seam[0],arc[75][1]-seam[1])<1e-6&&
+   arc[75][1]>.94*h&&arc.every(([x,y],i)=>x>0&&x<w&&y>0&&y<h&&
+    (!i||(x-arc[i-1][0])*(aft?1:-1)>0));
+ }`);
+ for(const size of ['390,844','1600,900','2560,1440'])for(const aft of [true,false])
+  for(const bank of [-1,0,1])assert.ok(run('lowerCheck('+size+','+aft+','+bank+')'),[size,aft,bank].join());
 });
