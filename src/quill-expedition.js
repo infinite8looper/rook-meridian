@@ -707,6 +707,7 @@ function expeditionObjective(){
 function selectExpedition(keepTarget=false){
  const e=expeditionObjective(),current=target();
  if(frostlineTargeting()&&current&&current.id!==objectiveId)keepTarget=true;
+ if(current?.yardTow&&!current.dead&&currentPressFlight())keepTarget=true;
  objectiveId=e?.id;
  if(!current||!keepTarget&&(!isHostile(current)||!expeditionHostiles().length))focusId=e?.id;
 }
@@ -765,6 +766,7 @@ function finishExpeditionLeg(arriving){
  }
  if(p.mission.expeditionState?.veilDeparture)rememberVeilWing(p.mission.expeditionState);
  if(p.mission.expeditionState?.veilFleet)p.veilRoll=veilRoll(p.mission.expeditionState);
+ if(p.mission.expeditionState?.forgeSortie)closePressWatch();
  if(expeditionLeg()==='archEscape'&&p.mission.expeditionState?.cedarEscort)rememberCedarCrossing();
  if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();

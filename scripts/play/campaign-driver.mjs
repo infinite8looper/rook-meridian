@@ -356,6 +356,7 @@ const READS = Object.freeze({
        o.p.stall={key:kesselRoom()==='scales'?kesselCurrent('scales'):null,reading:p.kesselReading};
      }
      if(p.chapter===9&&p.port==='Holstein'&&kesselRoom()==='terrace')o.p.terrace=kesselCurrent('terrace');
+     if(p.chapter===9&&p.amberWatches?.aboard)o.p.pressArrivals=p.amberWatches.aboard.map(i=>pressFlightNames[i]);
      if(p.chapter===9&&p.port==='Bruchsal Base'&&kesselRoom()==='shop')o.p.shopLine=kesselCurrent('shop');
      if(p.chapter===9&&p.port==='Battleship Night Ferry'&&kesselRoom()==='deck')o.p.deckLine=kesselCurrent('deck');
      if(p.chapter===10&&p.port==='Battleship Night Ferry')o.p.ticket={
@@ -402,6 +403,7 @@ const READS = Object.freeze({
      if(dig?.forgeSortie){
        const a=dig.forgeSortie;
        o.p.yard={phase:dig.phase,lamp:dig.section,guide:a.pilots?.otto?.mark,heard:a.heard,first:a.firstSlip,
+         signals:yardPodReadings(),aboard:(p.mission.yardPatients||[]).filter(w=>w.state==='aboard').map(w=>w.name),
          impact:a.impactAt!=null,waiting:!!a.waiting,losses:dig.lost.filter(role=>role.startsWith('rebel')).length,
          crew:world.filter(e=>!e.dead&&/^rebel[0-9]+$/.test(e.expeditionRole)).map(e=>e.name)};
      }
@@ -1259,8 +1261,8 @@ async function main() {
     return shotQueue;
   };
   ctx.shot = shot;
-  const checkpoint = async name => {
-    const raw = await game.read('slot'); if (!raw) return null;
+  const checkpoint = async (name,snapshot) => {
+    const raw = snapshot??await game.read('slot'); if (!raw) return null;
     const file = path.join(opt.out, 'checkpoints', name + '.json'); fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ format: 'rook-meridian-pilot-3', pilot: JSON.parse(raw) })); say('checkpoint', file); return file;
   };
@@ -1582,11 +1584,32 @@ async function main() {
       if(key==='pressure-test-complete'){stopReason='Night Ferry · the deck is sealed';break}
     }
     if(opt['forge-yard']&&s.mode==='flight'&&s.m?.step===11&&!s.f?.transit&&!s.f?.sequence){
+      say('Press pilots across',s.p.pressArrivals);
       await shot('tidehaven-arrival',s);await checkpoint('tidehaven-arrival');
       stopReason='Tidehaven · through the border passage';break;
     }
     if((opt['forge-lights']||opt['forge-yard'])&&s.mode==='flight'&&s.p.yard){
       const a=s.p.yard;
+      if(opt['forge-yard']&&!s.f?.transit){
+        const inRange=a.signals.filter(w=>w.ready);
+        if(inRange.length){
+          await input.tap('KeyB','rescue the print crew');
+          say('Tractor',inRange.map(w=>[w.name,w.meters,w.air]));
+        }
+        for(const w of a.signals){
+          if(w.tow.startsWith('tow ')&&!checkpointed.has('tow-'+w.name)){
+            const raw=await game.read('slot'),saved=JSON.parse(raw||'null');
+            if(saved?.mission?.yardPatients?.some(row=>row.name===w.name&&row.pull?.haul>0)){
+              checkpointed.add('tow-'+w.name);await checkpoint('tow-'+w.name,raw);
+            }
+          }
+          const label='pod-'+w.name;
+          if(checkpointed.has(label))continue;
+          say(label,w.meters,w.air,w.tow);
+          checkpointed.add(label);await shot(label,s);await checkpoint(label);
+        }
+        if(a.aboard.length&&a.aboard.length!==prev?.p?.yard?.aboard?.length)say('Safe aboard',a.aboard);
+      }
       const key=['inbound','outbound'].includes(a.phase)?a.phase+'-'+(a.lamp+1):
         a.phase==='attack'&&a.first?'slip-'+a.first+'-lost-'+a.losses:'yard-'+a.phase;
       if(!checkpointed.has(key)){

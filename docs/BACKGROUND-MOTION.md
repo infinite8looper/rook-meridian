@@ -2,7 +2,7 @@
 
 ## Eisenmark channel study
 
-[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch1924/). The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
+[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch1938/). [Drag the divider](http://127.0.0.1:8942/review/dec13-watch1938/#compare) to line up the roof and cabin lamps. The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
 
 1. Survey the original waterline and the old wake. Split the silhouettes of the rails and bollards from the water. Restore a narrow strip of open water behind the hull using neighbouring ripples at source resolution, matching the gradient toward the sun. Keep the original artwork untouched.
 2. Build the two floats, wheelhouse, steelwork, cargo and fenders in metres. Project the source painting onto the surfaces from the surveyed position. Give narrow struts their own iron colour so they cannot pick up the sky. Check the ship from the side as it turns. The harbour still uses a fixed viewpoint.

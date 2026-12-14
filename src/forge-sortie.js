@@ -6,6 +6,15 @@ const forgeWingStart=[-16760,-70,-45417];
 const forgeEntryDelays={otto:5,anja:30,rebel0:25,rebel1:30,rebel2:15,rebel3:10,rebel4:35};
 const forgeBreaks={otto:[-21964,247,-45740],anja:[-21683,-518,-45669],left:[-21682,-26,-45061],right:[-21880,-13,-46416]};
 function buildForgeWing(s){
+ if(!s.forgeSortie.legacyStrike){
+  // An older save can already have signed the flight sheet. Only infer
+  // the watch if the pilot actually passed the order, never from silence.
+  if(!p.amberWatches&&p.log.some(line=>line?.startsWith?.('Amber Rest · Sent the tug to search for harbour interceptor')||
+    line==='Amber Rest · Five harbour interceptors answered. Sent the tug to the lift.')){
+   p.amberWatches={missing:amberWatch().missing};
+  }
+  spawnYardPods();
+ }
  kesselActor('anja','Anja Reiss · Riveter',25,[-751,-50,-42887],850);
  for(let i=0;i<5;i++){
   const side=i%2?1:-1,rank=Math.ceil(i/2);
@@ -50,7 +59,9 @@ function forgeSortieOrders(s){
  if(s.phase==='attack'){
   if(!s.forgeSortie.firstSlip)return ['Destroy a prototype at any occupied berth.','Otto and the print flight will engage the guard ships.'];
   const count=expeditionShips().filter(e=>e.expeditionRole.startsWith('rebel')).length;
-  return ['Provide cover for Anja.',count?count+' print-shop pilots still transmitting':'Listen for Anja’s orders.'];
+  const adrift=yardPodReadings().length;
+  return ['Provide cover for Anja.',adrift?'Tractor escape pods within '+displayDistance(tractorReach)+' · '+adrift+' signals':
+   count?count+' print-shop pilots still transmitting':'Listen for Anja’s orders.'];
  }
  if(s.phase==='outbound')return ['Follow the escape lights with Otto.','Lamp '+(s.section+1)+' of '+forgeBuoys.outbound.length];
  if(s.phase==='open')return ['Enter the border passage with Otto.','Use Dock at the marked jump hole.'];
@@ -168,6 +179,28 @@ function forgeDepartureCamera(s,chase){
 }
 
 const pressFlightNames=['Rika Mohn','Jens Palm','Ira Voigt','Lea Brand','Niko Stern'];
+// A lost fighter stops answering Anja. Its pilot can still reach the ferry.
+// Share the pressure bridge's real tow, air clock and cockpit range indicators.
+function releasePressPod(e){
+ const slot=e.passSlot;
+ if(e.expeditionRole!=='rebel'+slot||!pressFlightNames[slot])return;
+ const crew=p.mission.yardPatients??=[];
+ if(crew.some(w=>w.pressSlot===slot))return;
+ const name=pressFlightNames[slot].split(' ')[1],side=slot%2?1:-1;
+ crew.push({pressSlot:slot,name,state:'adrift',oxygen:90,
+  pos:V.add(e.pos,[0,e.r+8,0]),vel:V.add(V.mul(e.vel,.035),[side*2,1.4,0])});
+ spawnYardPods();
+ notify('Press '+(slot+1)+' · '+name+' ejected. Tractor within '+displayDistance(tractorReach)+' · 90 s air');
+}
+function closePressWatch(){
+ const crew=p.mission.yardPatients;
+ if(!crew?.some(w=>w.pressSlot!=null))return;
+ const aboard=crew.filter(w=>w.state==='aboard'&&w.pressSlot!=null).map(w=>w.pressSlot);
+ (p.amberWatches??={}).aboard=aboard;
+ delete p.mission.yardPatients;
+ log(aboard.length?'Forge Vale · Across with Otto and '+aboard.map(i=>pressFlightNames[i]).join(', ')+'.':
+  'Forge Vale · Otto and I crossed alone. I left the other arrival times blank.');
+}
 const pressLossOrders=[[2,15,'pressThreeGone'],[3,30,'pressFourGone'],[4,40,'pressFiveGone'],[0,45,'pressOneGone'],[1,55,'pressTwoGone']];
 const forgeOppositeSlip={3:5,4:9,5:3,6:7,7:6,9:4};
 const forgeBlastOrder={3:[7,4,9,6],4:[3,6,7,5],5:[9,6,7,4],6:[5,4,9,3],7:[9,3,5,4],9:[7,5,3,6]};
@@ -246,6 +279,7 @@ function moveForgeStrike(e,s,dt){
 }
 function updateForgeStrike(s,dt){
  const r=s.forgeSortie;
+ if(p.mission.yardPatients)updateYardPods(dt,false);
  for(const role of s.lost)if(role.startsWith('prototype'))releaseForgeSocket(role,dt);
  if(r.firstLossAt!=null&&r.clock-r.firstLossAt>=1)ruinForgeSlip(r.firstSlip);
  if(r.impactAt!=null)forgeChain(s);

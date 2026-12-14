@@ -301,6 +301,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Launch with Otto and defend Amber Rest with five local interceptors against two five-ship flights. Check reserve calls, pilot losses, mid-battle reloads, loss of contact and the working berth.
 - [x] Stage Otto, Anja and the five press pilots through the eleven inbound survey lights, build the ten defending capital ships and fit all four conditional interceptor groups.
 - [x] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
+- [x] Give the five print pilots a chance to survive the loss of their ships. Track the separate harbour order and the people aboard through the jump. Verify a saved tractor lock, individual pod selection, Go To and the [Night Ferry register](BROWSER-QA.md#two-watches-at-amber-rest).
+- [ ] Compare a flight that goes back for distant pods with a flight that heads straight for the escape lights. Check the cockpit during a five-pod rescue and review the sightlines and frame rate around the fitting slips. Inspect the air clock and individual tractor controls on a physical phone.
 
 - [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
 

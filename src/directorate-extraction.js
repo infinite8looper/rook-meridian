@@ -266,6 +266,66 @@ function amberWatch(){
  for(let i=0;i<5;i++)(lost.includes('press'+i)?missing:answering).push(i+1);
  return {missing,answering};
 }
+function amberOrderText(){
+ const missing=p.amberWatches?.missing;
+ if(!Array.isArray(missing))return '';
+ return missing.length?'Harbour patrol · The tug took the last suit bearings for '+missing.join(', ')+'. I left their return times blank.':
+  'Harbour patrol · All five checked in. The tug went back to the freight lift.';
+}
+function currentPressFlight(){
+ const s=p.mission?.expeditionState;
+ return s?.leg==='kesselYard'&&s.forgeSortie&&!s.forgeSortie.legacyStrike?s:null;
+}
+function pressWatchLog(active=false){
+ const s=currentPressFlight(),live=!!s;
+ const watch=p.amberWatches,across=Array.isArray(watch?.aboard);
+ if(live!==active||!live&&!watch)return '';
+ const rows=pressFlightNames.map((name,i)=>{
+  const pod=live&&p.mission.yardPatients?.find(w=>w.pressSlot===i);
+  const signal=pod?.state==='adrift'&&world.find(e=>!e.dead&&e.yardPatient===pod.name);
+  const action=signal&&!transit&&!warp&&!flight.sequence&&!signal.tractor?
+   (inTractorRange(signal)?button('Tractor','presstow:'+signal.id,'smallBtn','Recover '+name):
+    button('Target','lock:'+signal.id,'smallBtn','Select '+name+'’s pod')):'';
+  const range=signal?' · '+(signal.tractor?'Under tow':displayDistance(dist(tractorOrigin(),signal.pos))):'';
+  const status=across?(watch.aboard.includes(i)?'Crossed aboard':'No arrival recorded'):
+   pod?.state==='aboard'?'Safe aboard':pod?.state==='adrift'?Math.ceil(pod.oxygen)+' s air'+range:
+   live&&s.lost.includes('rebel'+i)?'Signal lost':live?'On frequency':'On the flight sheet';
+  return '<div class="equiprow veil-pilot'+(signal?' caution':'')+'"><div><strong>'+esc(name)+'</strong><div class="veil-signal">Press '+(i+1)+' · '+status+'</div></div>'+action+'</div>';
+ }).join('');
+ const title='Amber Rest · Change of watch';
+ return (live?'<section class="section veil-roll"><h2>'+title+'</h2>':'<details class="section veil-roll"><summary>'+title+'</summary>')+
+  (amberOrderText()?'<p>'+esc(amberOrderText())+'</p>':'')+
+  '<p>Yard flight · Anja Reiss, Riveter</p>'+rows+(live?'<p>Use Tractor All (B) within '+displayDistance(tractorReach)+
+   ' of an escape pod. The air clock keeps running until the pilot is inside. Stay with Otto.</p></section>':'</details>');
+}
+function towPressPilot(id){
+ if(mode!=='menu'||page!=='log'||!currentPressFlight()||transit||warp||flight.sequence)return;
+ const e=getE(Number(id));
+ if(!e?.yardTow||e.dead||e.tractor||!inTractorRange(e)||!tractorRoom(e))return;
+ stack.length=0;enterFlight(true,true);startSalvageTractor(e);
+}
+function pressWire(){
+ const aboard=p.amberWatches?.aboard;
+ if(!aboard?.length)return 'If you have heard from Riveter or any of the five on the yard flight, the night desk is taking calls. Ring twice. The first ring wakes the man who answers.';
+ const names=pressFlightNames.filter((_,i)=>aboard.includes(i));
+ const still=['Riveter',...pressFlightNames.filter((_,i)=>!aboard.includes(i))];
+ return 'The night desk has word from '+names.join(', ')+'. Rook picked up '+(names.length===1?'one pod':names.length+' pods')+
+  ' inside the yard. We are still taking calls about '+still.join(', ')+'. Ring twice. The first ring wakes the man who answers.';
+}
+function nightFerryRegister(){
+ const aboard=p.amberWatches.aboard;
+ const rows=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>'+(aboard.includes(i)?'Sick bay':'No reply')+'</b></li>').join('');
+ const notes=[
+  'Mohn had ink on her thumb. She left a print beside her name so we’d know it was her.',
+  'Palm asked three times what day it was. On the fourth try he asked for six sheets of paper.',
+  'Voigt asked about the boy at the lift. I told her what Lea said about the tin on his chair.',
+  'Brand made me read the list back. She found two letters the clerk had set upside down.',
+  'Stern keeps reaching for his key. I told him I’d seen Anja put it in her pocket.'
+ ];
+ const note=notes[aboard[0]]||'The receiving clerk drew a line through the spaces. Otto made him rub it out.';
+ return '<article class="eisenmark-slip press-sheet"><span>Night Ferry &nbsp; / &nbsp; Receiving desk</span>'+
+  '<strong>Yard flight</strong><ol>'+rows+'</ol><p>'+note+'</p><small>Copy for the families</small><i>E. Rook</i></article>';
+}
 function showPrintManifest(){
  const {missing,answering}=amberWatch();
  const names=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>Press '+(i+1)+'</b></li>').join('');
@@ -285,6 +345,7 @@ function showPrintManifest(){
   '<strong>Yard flight</strong><ol><li>Anja Reiss<b>Riveter</b></li>'+names+'</ol>'+
   '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
   '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+
+  ' Below it Anja has written, “If my crew have to eject in the yard, use your tractor. The bottles hold ninety seconds.”'+
   '</p><div class="actions">'+button(missing.length?'Pass the search order to the tug':'Send the tug to the lift','kessel:next','act primary')+'</div></section>';
  ensurePadFocus();save();
 }
@@ -345,6 +406,9 @@ function showKesselRoom(turning=false){
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
+ if(room==='deck'&&key==='copies'&&Array.isArray(p.amberWatches?.aboard)){
+  return showPortDialogue('kessel',{...kesselRooms.deck,paper:nightFerryRegister()},talk[key],buttons);
+ }
  if(key==='missing'&&amberKeyOffer()){
   buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
   return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
@@ -377,6 +441,7 @@ function kesselRoomAction(action){
  if(key==='slate')p.vahlSlateRead=true;
  if(key==='manifest'&&chartedForge()){
   const {missing}=amberWatch();
+  p.amberWatches={missing};
   log(missing.length?'Amber Rest · Sent the tug to search for harbour interceptor'+(missing.length===1?' ':'s ')+missing.join(', ')+'. No word yet.':
    'Amber Rest · Five harbour interceptors answered. Sent the tug to the lift.');
  }
@@ -756,6 +821,7 @@ function moveKesselShip(e,dt){
 }
 function kesselCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(s.forgeSortie&&!s.forgeSortie.legacyStrike&&/^rebel[0-4]$/.test(role))releasePressPod(e);
  if(s.veilFleet&&e.veilSlot>=2)notify(e.name+' · strike ship lost');
  if(role==='marta'&&(s.eisenmarkInspection||s.forgeConvoy)&&s.inspectionCheckpoint){
   (s.eisenmarkInspection||s.forgeConvoy).failed=true;transit=null;flight.auto=null;flight.throttle=0;save();mode='dead';deathPage();return true;
@@ -789,7 +855,7 @@ function rememberKesselCalls(){
 }
 function kesselLog(){
  const copy=p.kesselAddress==='copy';
- const address=veilFlightCard(false)+(p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
+ const address=pressWatchLog()+veilFlightCard(false)+(p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
   '<p>'+(copy?'Kade kept the other copy. Hasumi heard him change the ribbon halfway through the six.':
     'Hasumi folded it so many times I can see daylight through the street name.')+
   ' Three rings meant he was still there. This time they spoke.</p>'+

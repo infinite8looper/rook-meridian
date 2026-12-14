@@ -51,7 +51,7 @@ function availablePortReports(){
       'The pilot who took Otto through the survey lights brought back the morning key. Anja’s sister got the door open with a hand from him and an old trick of Niko’s. Lift as you turn.':
       'It took a pair of thread snips and most of the tea break to get the morning key out of the mailbag. Anja’s sister recognised the stitching. Otto still doubles back every fourth stitch.',
       'Jens left Wednesday in the type. We ran six copies for his mother before we changed the date. The lift boy took them up in his new gloves.',
-      'If you have heard from Riveter or any of the five on the yard flight, the night desk is taking calls. Ring twice. The first ring wakes the man who answers.']
+      pressWire()]
   });
   if(p.lanternInquiry?.route==='wire'){
     const {crews,ledger}=p.lanternInquiry;
