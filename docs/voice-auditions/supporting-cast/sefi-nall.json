@@ -1,0 +1,20 @@
+{
+  "record": {
+    "speaker": "Sefi Nall",
+    "text": "Can you tell my watch I\u2019ll miss the tide?",
+    "line": "Can you tell my watch I\u2019ll miss the tide?",
+    "profile": {
+      "id": "Sefi Nall",
+      "direction": "A young woman in her twenties speaking English with a light Australian accent, clear mid to high voice, worried about missing work, a quick soft request."
+    }
+  },
+  "source": "scripts/record-ward-roll.py",
+  "recipe": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "speaker": "Sefi Nall",
+    "text": "Can you tell my watch I\u2019ll miss the tide?",
+    "seed": 1944206148,
+    "direction": "A young woman in her twenties speaking English with a light Australian accent, clear mid to high voice, worried about missing work, a quick soft request.",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+  }
+}

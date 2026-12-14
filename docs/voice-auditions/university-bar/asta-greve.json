@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 902305300,
+  "record": {
+    "key": "Asta Greve\nI used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup.",
+    "line": "I used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup.",
+    "speaker": "Asta Greve",
+    "text": "I used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Asta Greve",
+      "slot": 4183905224,
+      "direction": "Woman in her late forties, clear warm low voice with a light Australian accent. A dispatcher telling an amusing story over coffee."
+    },
+    "scene": "university-bar",
+    "audition_seed": 902305300
+  }
+}

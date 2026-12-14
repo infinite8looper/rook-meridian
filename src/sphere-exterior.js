@@ -141,6 +141,9 @@ function buildOuterSphere(s){
  }
  outerSphereSeals(s);
  const entry=s.origin??=flight.pos.slice();
+ const forward=V.unit(V.sub(outerMoonFix,outerGateFix));
+ const yaw=Math.atan2(forward[0],forward[2]),pitch=Math.asin(forward[1]);
+ const frame=V.basis(yaw,pitch);
  // Rook takes point beyond the gate. Orrel's old command slot is now
  // Rook's own cockpit, so give him the clear port quarter opposite Otto.
  for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,role==='orrel'?[-53,-31,-109]:slot);
@@ -149,8 +152,13 @@ function buildOuterSphere(s){
   spawnWing(role,(g===0?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',V.add(slot,[i*-45,0,i*14]),g,i);
  }
  function spawnWing(role,name,type,slot,group,passSlot=0){
-  const pos=V.add(entry,V.add(slot,[role==='orrel'?75:0,65,40]));
-  spawnSphereEscort(role,name,type,pos,{outerSlot:slot,outerPair:group,passSlot},wing[role]);
+  const seat=wing[role]?.escortFit?.gateSeat||homeGateSeat(role);
+  const pos=mountToWorld(seat,entry,frame,1);
+  // Open out in the same lanes until the moon order. Sending ships
+  // directly back to their old patrol offsets crossed the two rear ranks.
+  const lane=mountToWorld([seat[0]*4,seat[1]*3,seat[2]],outerMoonFix,frame,1);
+  spawnSphereEscort(role,name,type,pos,{outerSlot:slot,outerLane:lane,outerPair:group,passSlot,
+   yaw,pitch,roll:0,vel:V.mul(forward,60)},wing[role]);
  }
  for(const [i,site] of outerBatterySites.entries()){
   rescueActor('outerBattery'+i,'Outer wall turret '+(i+1),39,site.slice(0,3),outerTowerHull,true,{
@@ -243,7 +251,7 @@ function outerVictim(e,s){
  if(e.expeditionRole==='kade'&&!s.outerFlight.centre)return null;
  return nearest(expeditionHostiles().filter(q=>(q.outerGuard!=null||q.outerRaid!=null)&&dist(q.pos,e.pos)<900),e.pos);
 }
-function sphereInterceptor(e){return e.outerGuard!=null||!!e.cityPatrol}
+function sphereInterceptor(e){return e.outerGuard!=null||!!e.cityPatrol||!!e.gatePatrol}
 function sphereInterceptorStores(e){return '7 shield batteries · '+e.guardBots+' repair nanobots'}
 function outerGuardReport(e){
  return {role:e.passSlot?'Assault wing':'Assault leader',activity:'Generator defense · D13',
@@ -297,7 +305,10 @@ function moveOuterActor(e,s,dt){
  if(e.spherePart)return true;
  const r=s.outerFlight;
  if(e.outerPair===0&&r.cutAt!=null){steerPatrol(e,V.add([0,480,0],e.outerSlot),565,dt);return true}
- if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
+ if(r.wingsAt==null){
+  const speed=60+225*smoothStep(Math.min(1,r.clock/2.5));
+  steerPatrol(e,e.outerLane,speed,dt);return true;
+ }
  if(e.outerPair===0){steerPatrol(e,cinderHoldingPoint(e,r),285,dt);return true}
  if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
  const victim=outerVictim(e,s);

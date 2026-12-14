@@ -3,7 +3,7 @@ const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',brokenRelay:'Relay sleeve',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
 function contactKind(e){return e?.companyPlatform||e?.cityGun!=null||fieldGasRefinery(e)?'installation':e?.kind}
-function contactClass(e){return e?.vesselClass||(e?.physicalPod?'Life sign':e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
+function contactClass(e){return longMeasureClass(e)||e?.vesselClass||(e?.physicalPod?'Life sign':e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
 function chartSelectedContact(){
  return [getE(chart.selected),target()].find(chartContactVisible)||world.find(chartContactVisible);
 }
@@ -82,6 +82,7 @@ function chartBestPath(local){
  return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>'+warning;
 }
 function chartControl(local){
+ if(wardSearchMarker(local))return '<span>Last transmission</span><b>Medical launch</b><span>At the marker</span><b>Find the launch on the target display. Tractor its spool into a free cargo space.</b>';
  if(!isChartPort(local)||local.gasGiant||local.uninhabited)return '<span>System authority</span><b>'+esc(Regions.profile(sys()).faction)+'</b>';
  const owner=portOwner(local),value=factionStanding(owner);
  let access=dockingAllowed(local)?'Eligible':'Refused';

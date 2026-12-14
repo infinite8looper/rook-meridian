@@ -51,7 +51,7 @@ function updateCoreLock(s,dt){
   bolts=[];debris=[];beamShots=[];eventsFX=[];flight.cam=null;
   if(lock.exit){
    fileShellCalls(r,key=>['coreSignal','coreCount','coreLight'].includes(key));
-   r.exitAt=r.clock;r.heard=r.heard.filter(key=>!key.endsWith('Hull10'));setupLairSector();s.phase='keel';s.age=0;delete s.ships.kade;delete s.ships.ward;
+   r.exitAt=r.clock;r.heard=r.heard.filter(key=>!key.endsWith('Hull10'));setupLairSector(V.add(under,[0,-240,0]));s.phase='keel';s.age=0;delete s.ships.kade;delete s.ships.ward;
    buildLairFlight();
   }else{
    fileShellCalls(r,key=>key.includes('Hull'));
@@ -61,7 +61,16 @@ function updateCoreLock(s,dt){
   updateEnvironment(0);selectExpedition();
  }
  const t=smoothStep(clamp((lock.age-3)/2.4,0,1));
- if(lock.exit)poseCoreLock(V.add(under,[0,-240-120*t,0]),0,-Math.PI/2,0);
+ if(lock.exit){
+  // The lift descends vertically. Once outside the throat, turn in the
+  // cradle to meet the wing instead of handing back an empty nadir view.
+  const pos=V.add(under,[0,-240-120*t,0]),lead=expeditionShip('kade');
+  const q=smoothStep(clamp((lock.age-3.17)/2.22,0,1));
+  const delta=lead&&V.sub(lead.pos,pos);
+  const heading=lead?Math.atan2(delta[0],delta[2]):Math.PI;
+  const pitch=lead?Math.atan2(delta[1],Math.hypot(delta[0],delta[2])):0;
+  poseCoreLock(pos,Math.PI+normAngle(heading-Math.PI)*q,-Math.PI/2+(pitch+Math.PI/2)*q,0);
+ }
  else poseCoreLock(V.mix(coreInlet,[20,31,1286],t),Math.PI,0,0);
  if(lock.age<5.4)return;
  delete r.lock;flight.cam=null;s.checkpoint=flight.pos.slice();selectExpedition();save();
@@ -70,15 +79,86 @@ function updateCoreLock(s,dt){
  // Save after the player has control, with no transition state in the retry slot.
  s.coreCheckpoint=JSON.parse(JSON.stringify(p));save();
 }
-function drawCoreLock(w,h){
- const lock=p.mission?.expeditionState?.plasmaWatch?.lock;if(!lock)return;
- const opacity=smoothStep(clamp((lock.age-1.7)/1.05,0,1))*smoothStep(clamp((4.5-lock.age)/1.1,0,1));
- if(!opacity)return;
- pen.save();pen.globalAlpha=opacity;pen.fillStyle='#151f29';pen.fillRect(0,0,w,h);pen.restore();
+// The exterior can be completely cold when loading a pilot in the chamber.
+// Spread first draws across the opaque portion of the exit. Keep this
+// renderer cursor out of the saved mission and the simulation clock.
+const coreLockDraws=new WeakMap();
+function coreLockWarmup(lock){
+ if(!lock?.exit||!lock.crossed||lock.age<3||lock.age>=3.4)return null;
+ let pass=coreLockDraws.get(lock);
+ if(!pass){
+  // The frame that crossed already rebuilt the sector and the rock field.
+  pass={next:0,until:0};coreLockDraws.set(lock,pass);
+ }else pass.until=performance.now()+7;
+ return pass;
+}
+function coreLockStroke(lock){
+ if(!lock)return 0;
+ return smoothStep(clamp((lock.age-1.32)/1.37,0,1))*smoothStep(clamp((4.94-lock.age)/1.46,0,1));
+}
+function coreLockSignal(){
+ const stroke=coreLockStroke(p?.mission?.expeditionState?.plasmaWatch?.lock);
+ return 1-smoothStep(clamp((stroke-.28)/.5,0,1));
+}
+function drawCoreLock(r,lock,hull){
+ const stroke=coreLockStroke(lock);
+ if(!stroke)return;
+ // The pressure bell travels with the cradle as it turns between volumes.
+ // Describe it in the bell's frame so crossing into a new coordinate
+ // system while sealed doesn't change the distance, phase or aperture.
+ const [right,up,forward]=r.cam.basis;
+ // An observer behind the cradle must see the whole ship on this side
+ // of the seal. Back the dish out along the optical axis and widen its
+ // travel with it. Never let the hidden world leak past a wide lens.
+ const depth=hull?Math.max(0,V.dot(V.sub(hull,r.cam.eye),forward)):0;
+ const far=Math.hypot(...r.lens),reach=13+1.4*far;
+ const scale=(1+depth/11)*Math.max(1,far/2.4);
+ const slide=scale*(1-stroke)**1.45*Math.max(19,far*reach);
+ const wheel=(lock.exit?1:-1)*smoothStep(clamp((lock.age-2.35)/1.55,0,1));
+ const center=V.add(r.cam.eye,V.mul(forward,depth+13-2*stroke-.44*Math.sin(Math.PI*wheel)));
+ // Both lamps ride the bell. Let the moving relief catch a raking key
+ // and blue bounce from the opposite side even in the dark of the shaft.
+ const axis=(x,y,z)=>V.unit(V.add(V.add(V.mul(right,x),V.mul(up,y)),V.mul(forward,z)));
+ const lights={ambient:[.18,.23,.24],rays:[
+  {axis:axis(-1,.65,-.45),rgb:[1.35,.98,.65]},
+  {axis:axis(1,-.16,-.55),rgb:[.28,.67,.92]}
+ ]};
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3+wheel*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
+  const radial=V.add(V.mul(right,c),V.mul(up,s)),tangent=V.add(V.mul(right,-s),V.mul(up,c));
+  const offset=V.add(center,V.mul(radial,slide));
+  r.mesh('choir-lock-petal',Landmarks.lockPetal,offset,scale,[radial,tangent,forward],{mode:7,lights},'#ffffff','art/material-choir.webp');
+ }
+ return lights;
 }
 function drawLairCore(r){
+ const s=p.mission.expeditionState;
+ if(s.phase==='coreExit'&&p.mission.lairChart){
+  // A cold save can resume on either side of pickup. Prepare the hull
+  // and its collision tree independently during the trip to the outlet.
+  prepareCoreExit(s);
+ }
  drawLairChamber(r);
  drawCoreField(r,p.mission.expeditionState.plasmaWatch);
+}
+const coreExitPrep=new WeakMap();
+function prepareCoreExit(s){
+ if(!coreExitPrep.has(s)){
+  const work=[()=>Landmarks.lockPetal(),()=>Landmarks.choirLair(true),()=>contactTree(Landmarks.choirLair(true))];
+  // Both escorts are close to the outlet. On a resume from inside the
+  // chamber even the hulls and attachment surfaces can still be cold.
+  for(const type of ['Defender','Anubis']){
+   const model=Models.shipIndex(type);
+   work.push(()=>shipMesh(model,'#4d9c85'),()=>shipMesh(model),()=>contactTree(shipMesh(model)));
+   const count=Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts));
+   for(let i=0;i<count;i++)work.push(()=>weaponSocketFrame(model,i,false,[0,0,0],V.basis(),3));
+   for(let i=0;i<2;i++)work.push(()=>weaponSocketFrame(model,i,true,[0,0,0],V.basis(),3));
+   for(const key of [true,'thruster','shield','mine','countermeasure'])work.push(()=>fixedSocket(model,0,key));
+  }
+  work.push(()=>Landmarks.outerBattery(false),()=>shipMesh(38,'#b94331'),()=>shipMesh(39,'#b94331'));
+  coreExitPrep.set(s,work);
+ }
+ coreExitPrep.get(s).shift()?.();
 }
 
 function fileShellCalls(r,keys){

@@ -37,6 +37,9 @@ function pilotAddresses(){
    if(!person||!memory?.talks)continue;
    const note=memory.introduced===false?'They wouldn’t talk to me.':
     id===haroSeat&&p.hearthPost?.card?.delivered?'He brought the sorting lamp from Hearth. '+postcardNote(p.hearthPost.card):
+    room===yardBellRoom&&id==='arlen'&&p.yardBells?yardBellNote():
+    room===laundryRoom&&id==='hettie'&&laundryOpen()?laundryNote():
+    room===scholarRoom&&id==='denby'&&nightClassState()?nightPlateNote():
     memory.missionTitle?memory.missionTitle+' · '+(memory.missionResult||'on file'):
     room===anchorRoom&&id==='paz'&&anchorRelief()?'I saw him get a hot breakfast.':
     room===anchorRoom&&id===p.anchorBell?'Took the lift bell for Paz.':person.intro;

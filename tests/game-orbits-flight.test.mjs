@@ -156,6 +156,29 @@ test('the standby dial uses the rolled ship axes and separates a rear return fro
  assert.ok(run('Object.values(bearing([0,0,0])).every(v=>v===false||Number.isFinite(v))'));
 });
 
+test('calls leave a live tracking key for local hostiles, even with a failed projector',()=>{
+ const run=game(true);
+ run(`mode='flight';flight.view='cockpit';flight.direction=V.basis(.7,-.33,.89);
+  prefs.difficulty='Ace';p.shield=0;takeHit(maxHull()*.60,'laser');
+  const makeReturn=(id,n,extra={})=>({id,name:id,kind:'enemy',mission:true,r:5,
+   pos:V.add(flight.pos,V.mul(flight.direction[0],n)),...extra});
+  const close=makeReturn('close',-310),far=makeReturn('far',890);
+  world=[far,close,makeReturn('veil',10,{cloak:1}),makeReturn('base',40,{structure:true}),
+   makeReturn('dead',50,{dead:true}),makeReturn('gone',60,{docked:true}),
+   makeReturn('neutral',70,{kind:'traffic',mission:false}),makeReturn('lost',3000)];
+  focusId='far';radio={time:5};const key={};ui.deck={threat:key};updateRadioThreat(key);`);
+ assert.ok(run("!projectorOnline()&&!key.hidden&&key.contact===close&&focusId==='far'"));
+ assert.match(run('key.textContent'),/2 HOSTILES · LEFT · 310 m/);
+ run("close.cloak=1;operateDeckInstrument('threat')");
+ assert.equal(run('focusId'),'far','a stale press cannot lock a vanished return');
+ run("close.cloak=0;operateDeckInstrument('threat')");
+ assert.equal(run('focusId'),'close');
+ run("flight.consolePage='Nav';updateRadioThreat(key)");
+ assert.ok(run('key.hidden&&!key.contact'));
+ run("flight.consolePage=null;radio.time=0;updateRadioThreat(key)");
+ assert.ok(run('key.hidden&&!key.contact'));
+});
+
 test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{
  const run=game(true,{sphereProjector:false});
  run(`mountViewer=()=>{};updateFlightConsole=()=>{};const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -167,13 +190,14 @@ test('the cabin projector starts online, survives shield hits and needs service 
  assert.ok(run("quote>0&&projectorIntegrity()===1&&p.credits===1000-quote&&supplies().repair[1]===0"));
  assert.ok(run("projectorGraticule().every(arc=>arc.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-9))"));
 });
-test('the winding and a contact on the same bearing share a curved surface as the pilot turns and leans',()=>{
+test('the winding moves with the eye while contacts stay on their glass bearings as the pilot turns and leans',()=>{
  const run=game();run(`flight.direction=V.basis();const w=1200,h=750,optics=aft=>cockpitOptics(w,h,{aft});
  const aligned=(aft,bank,lean)=>{
   renderer.cam.basis=V.basis(aft?Math.PI:0,.09,.06);flight.controlBank=bank;flight.consoleLean=lean;
   const opt=optics(aft),local=shellPoint(aft?Math.PI-.12:.12,.21),xyz=renderer.cam.basis.map(axis=>V.dot(local,axis));
-  const expected=opt.field(local),contact=opt.contact({x:.5+.5*xyz[0]/(renderer.lens[0]*xyz[2]),y:.5-.5*xyz[1]/(renderer.lens[1]*xyz[2]),z:7000});
-  return Math.hypot(expected[0]-contact[0],expected[1]-contact[1])<1e-7;
+  const q={x:.5+.5*xyz[0]/(renderer.lens[0]*xyz[2]),y:.5-.5*xyz[1]/(renderer.lens[1]*xyz[2]),z:7000};
+  const contact=opt.contact(q);
+  return Math.hypot(w*q.x-contact[0],h*q.y-contact[1])<1e-7;
  };`);
  assert.ok(run('aligned(false,0,0)&&aligned(false,.6,.9)&&aligned(true,-.5,0)'));
  run("renderer.cam.basis=V.basis();flight.consoleLean=0;flight.controlBank=0;const angle=shellPoint(.42,.32),rest=optics(false).field(angle);flight.consoleLean=1;const shifted=optics(false).field(angle)");
@@ -230,13 +254,37 @@ test('windshield tags, bearings and sights share projector power while the physi
 });
 test('successive projector fields expose alternating pixel rows in scan order',()=>{
  const run=game();
- run(`const rows=progress=>{
-  const visible=Array(8).fill(1),ctx={clearRect(x,y,w,h){visible.fill(0,y,y+h)}};
-  rasterProjectorInk(ctx,6,8,progress);return visible.join('');
+ run(`const rows=(progress,up=false)=>{
+  renderer.lens=[.45,.6];
+  let clip=0,center,edge=8,end=8;
+  const visible=Array(8).fill(1),ctx={
+   save(){},restore(){clip=0;end=8},beginPath(){},moveTo(){},stroke(){},closePath(){},
+   lineTo(x,y){if(x===3)center=y;edge=y},
+   clip(){if(edge)clip=Math.ceil(center);else end=Math.floor(center)},
+   clearRect(x,y,w,h){if(y+h>clip&&y<end)visible.fill(0,Math.max(clip,y),Math.min(end,y+h))}
+  };
+  rasterProjectorInk(ctx,6,8,progress,up);return visible.join('');
  };`);
  assert.equal(run('rows(0)'),'00000000');assert.equal(run('rows(.125)'),'10000000');
  assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
  assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
+ assert.equal(run('rows(.125,true)'),'00001000');assert.equal(run('rows(.375,true)'),'10001100');
+});
+test('projector copies include straddling bands, trailing strokes and the join margin',()=>{
+ const run=game();
+ run(`globalThis.matchMedia=()=>({matches:false});
+  let shifts=0,fades=0,strokes=0;
+  const ctx={save(){},restore(){},fillRect(){fades++},drawImage(){shifts++},
+    beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},stroke(){strokes++}};
+  const scan=field=>disturbProjectorInk(ctx,{},800,500,{field},1,{hit:1,strength:1,start:55,shift:2});
+  scan(()=>null);scan(()=>[-60,251]);scan(()=>[320,610]);`);
+ assert.equal(run('shifts'),0);
+ run(`scan(point=>[point[0]<0?-40:900,211]);scan(()=>[60,72]);scan(()=>[-30,251]);
+  const trailing=new Set(projectorRasterRow(61));
+  scan(point=>trailing.has(point)?[100,499]:[100,580]);`);
+ assert.equal(run('shifts'),4);
+ assert.equal(run('strokes'),12);
+ assert.equal(run('fades'),7);
 });
 test('a shield hit interrupts the glass ink and shell on the same raster clock',()=>{
  const run=game();run(`simTime=3;const idle=projectorInterference();takeHit(3,'laser');
@@ -250,6 +298,7 @@ test('a shield hit interrupts the glass ink and shell on the same raster clock',
   canopyProjection={layer:{width:800},ink:k,mask:null};pen.save=pen.restore=pen.drawImage=()=>{};
   exposeWindshield(800,500,{aft:false},1);`);
  assert.equal(run('idle'),null);assert.equal(run('hit.hit'),1);assert.ok(Math.abs(run('half.hit')-.5)<1e-8);assert.equal(run('clear'),null);
+ assert.ok(run('hit.start===84&&half.start>=60&&half.start<=61'));
  assert.equal(run('shifts'),0);assert.equal(run('fades.length'),2);assert.ok(run("fades[0].startsWith('rgba(0,0,0,0.3')"));
  assert.ok(run('recorded.length===1&&recorded[0][0]&&recorded[0][1]===hit.start'));
 });

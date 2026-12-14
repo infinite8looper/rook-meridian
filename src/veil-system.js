@@ -183,8 +183,7 @@ function recoverVeilFighter(fighter){
 }
 function veilSolidMesh(part){
  if(part==='Prison yard cradle')return Landmarks.prisonCradle();
- if(part==='Prison laboratory')return Landmarks.veilYardModule('lab');
- if(part==='Prison pressure works')return Landmarks.veilYardModule('works');
+ if(part==='Prison laboratory'||part==='Prison pressure works')return Landmarks.veilYardModule(part);
  if(part==='Tidal fitting hall')return Landmarks.quietLandingYard();
  if(part==='Tidal guard platform')return Landmarks.platform();
  if(part==='pump')return Landmarks.veilPump();

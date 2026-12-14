@@ -130,6 +130,12 @@ const rescueTalk={
  gateCrossfire:['Ward','Their ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.'],
  downriverHit:['Mira Rusk','Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.'],
  downriverHelp:['Mira Rusk','Greyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.'],
+ linnetLight:['Ward','The second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.'],
+ linnetFound:['Ward','She’s picked up your light. I’ve got the second boat back on course.'],
+ linnetGone:['Ward','I’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.'],
+ mayCaught:['Ward','The last boat’s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.'],
+ mayClear:['Ward','The line’s gone slack. I can see her running lights. She’s away.'],
+ mayLost:['Ward','I saw the boat break up. Keep listening for a raft. I’ll tell his father myself.'],
  downriverLast:['Mira Rusk','Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.'],
  noCarrier:['Ward','Downriver, come back. Mira, I have your third boat. Can you hear me?'],
  watchBoats:['Ward','Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?'],
@@ -285,19 +291,67 @@ function greyfinPostLog(){
  return '<details class="section" id="greyfin-letter"><summary>Hearth · The second page</summary>'+
   (p.greyfinPost==='waiting'?'':greyfinLetter())+
   (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
-   '<p>Strider’s sister has left a letter for me at passenger enquiries. Call at the Hearth landing concourse in Concord.</p>'+
+   (p.greyfinPost==='open'?'<p>I owe his daughter a page for her book. I can leave it at passenger enquiries on the Hearth landing concourse in Concord.</p>':
+    '<p>Strider’s sister has left a letter for me at passenger enquiries on the Hearth landing concourse in Concord.</p>')+
    '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';
+}
+const downriverNames=['Dipper','Linnet','Little May'];
+function downriverReturns(){
+ // Ward reads them in launch order. Both saved lists hold zero-based boat
+ // numbers, not arrival order. A missing return is no proof of a loss.
+ const boats=p.downriverBoats;
+ return downriverNames.map((name,i)=>{
+  const clear=Array.isArray(boats?.escaped)&&boats.escaped.includes(i);
+  const lost=Array.isArray(boats?.lost)&&boats.lost.includes(i);
+  const missing=i===1&&boats?.linnet?.outcome==='missing';
+  return {name,status:clear===lost?'unknown':clear?'clear':missing?'missing':'lost'};
+ });
+}
+function downriverBoatLog(){
+ const rows=downriverReturns().map(({name,status})=>{
+  const search=p.downriverDesk?.answer?'found by the search crew':'missing in the ice';
+  return status==='unknown'?'':'<li>'+name+' · '+(status==='clear'?'through the gate':status==='missing'?search:'lost')+'</li>';
+ }).join('');
+ return rows?'<p>I copied the names of Downriver’s boats into my book. I’ll want them when I get asked who came through.</p><ul>'+rows+'</ul>':'';
 }
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
  if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
- const deckStep=ClassicStory[10].steps.findIndex(stage=>stage.rescueRoom==='roster');
- const metStrider=p.chapter>=11||signed&&p.mission.step>=deckStep;
- const deck=metStrider?'<details class="section"><summary>Badlands · Strider’s repair berth</summary><p class="dim">Elias Rook · Personal flight log</p>'+
-  '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
- return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
+ const entry=(id,title,body)=>'<details class="section" id="vigil-'+id+'"><summary>'+title+'</summary><p class="dim">Elias Rook · Personal flight log</p>'+body+'</details>';
+ const through=room=>!signed||p.mission.step>ClassicStory[10].steps.findIndex(stage=>stage.rescueRoom===room);
+ // A migrated pilot can start at the gate without ever visiting the berth.
+ const question=['aunt','ticket'].includes(p.plateQuestion)?p.plateQuestion:null;
+ let pages='';
+ if(p.vigilSurvey||question||signed&&p.mission.ferryOrigin)pages+=entry('dispatch','Night Ferry · The presidential dispatch',
   '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
-  infirmaryTicket()+'<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck+greyfinPostLog();
+  infirmaryTicket()+'<p>Nami asked to be the first one to speak to her. I promised to keep the channel open.</p>');
+ const onDeck=signed&&step()?.rescueRoom==='roster';
+ if(onDeck||through('roster')&&(p.vigilSurvey||question)){
+  let berth='<p>There’s a line of washing across the lower dock. I could see the shirts from the hatch.</p>';
+  if(!onDeck||!p.mission.rescuePending?.includes(rescueLine('roster')))berth+='<p>We’d heard Strider on the radio all the way in. It was different seeing him there in his work boots.</p>';
+  if(question&&(!onDeck||p.mission.rescueLine==='ready')){
+   berth+=question==='ticket'?'<p>I asked how the ticket got out. A nurse sends her father shirts to wash. I’d been looking for a man with a fast ship.</p>':
+    '<p>I asked who got the plates left over the empty bunks. His sister had written to every family. All those letters sitting on her piano, waiting for him to say it was safe to post them.</p>';
+  }
+  pages+=entry('berth','Badlands · Strider’s repair berth',berth);
+ }
+ const reported=p.chapter>=11&&p.wardRecorder==='Vigil';
+ if(through('ward')&&(p.iversAboard||reported))pages+=entry('ward','Frostline · The visitors’ door',
+  (p.vigilSurvey?'<p>All that way with the two halves of a signature. In the end it was an empty saucer. Ada remembered the cakes Nami used to pinch off her tray. Nami remembered which ones.</p>':'')+
+  '<p>Nami took the president and the ward recorder aboard her fighter.</p>');
+ if(through('ward')){
+  const boats=downriverBoatLog();
+  if(p.striderFell||boats)pages+=entry('evacuation','Frostline · The return gate',
+   (p.striderFell?'<p>Strider stayed at the wheel. I kept the channel open till the last of Greyfin’s lights went out.</p>':'')+boats);
+ }
+ if(reported){
+  let report='<p>The Vigil has the ward records. Ivers made the last ten steps on her own.</p>';
+  if(p.striderFell)report+='<p>The first thing she asked for was writing paper. She was going to write to Strider’s sister herself.</p>';
+  if(question==='ticket')report+='<p>I asked her to send a reply back through the laundry, too. Somebody took a chance on us with that shirt.</p>';
+  if(question==='aunt')report+='<p>I slipped his plate into the envelope. I should have put a piece of card round the corners.</p>';
+  pages+=entry('report','Night Ferry · The open envelope',report);
+ }
+ return pages+greyfinPostLog()+nightListLog();
 }
 function rescueLines(room){
  const scenes={
@@ -718,15 +772,40 @@ function buildEvacuationBoats(){
   if(s.prisonEscape?i>=(s.prisonEscape.boatsAway||0)&&!s.ships['boat'+i]:(s.cover||0)<i*16)continue;
   if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
-  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
+  const name=s.prisonEscape?downriverNames[i]:'Greyfin evacuation boat '+(i+1);
+  rescueActor('boat'+i,name,1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
  }
+}
+function downriverCrossing(){
+ return downriverNames.filter((_,i)=>expeditionShip('boat'+i));
+}
+function downriverLosses(s,brief){
+ const missing=s.prisonEscape?.linnet?.outcome==='missing';
+ const lost=s.lost.filter(q=>/^boat[0-2]$/.test(q)&&!(missing&&q==='boat1')).length;
+ return (missing?' · Linnet missing':'')+(lost||!brief&&!missing?' · '+lost+' lost':'');
+}
+function downriverRadio(s){
+ if(!s?.prisonEscape?.boatsAway||!['blockade','evacuate'].includes(s.phase))return '';
+ const crossing=downriverCrossing();
+ if(crossing.length)return crossing.join(' · ')+' crossing';
+ return (s.evacuated?.length||0)+'/3 clear'+downriverLosses(s,true);
+}
+function downriverTally(s){
+ const crossing=downriverCrossing();
+ if(crossing.length)return crossing.join(' · ')+' still crossing';
+ return (s.evacuated?.length||0)+' of 3 boats clear'+downriverLosses(s,false);
 }
 function rescueOrders(){
  const s=expeditionState();
+ const tow=littleMayRequest(s);
+ if(tow)return [tow.fired==null?'Pull Little May free with the tractor (B).':'Hold within 1,500 m until the cable parts.',downriverTally(s)];
  if(s.prisonReturn)return recoveryFlightOrders(s);
  if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
- if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',(s.evacuated?.length||0)+' of 3 boats clear · '+(s.lost.filter(q=>q.startsWith('boat')).length)+' lost'];
- if(s.prisonEscape&&s.phase==='evacuate')return ['Cover the surviving boats.','Listen to Greyfin’s bridge channel.'];
+ if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverTally(s)];
+ if(s.prisonEscape&&s.phase==='evacuate'){
+  const active=downriverCrossing().length;
+  return [active?'Cover the surviving boats.':'Listen to Greyfin’s bridge channel.',downriverTally(s)];
+ }
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
  if(s.prisonArrival){
   if(s.phase==='berth')return ['Dock at the visitors’ ward.','Kade has cleared the visitors’ entrance.'];
@@ -901,7 +980,20 @@ function moveRescueShip(e,dt){
   followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
  }
  if(e.rescueBoat!==undefined){
+  if(e.rescueBoat===2&&s.prisonEscape?.may&&!s.prisonEscape.may.outcome){
+   holdLittleMay(e,s.prisonEscape,dt);return true;
+  }
+  if(e.rescueBoat===1&&s.prisonEscape?.linnet){
+   const light=s.prisonEscape.linnet;
+   if(!light.outcome){
+    // Give the launch a diverging course into the ice. A late signal
+    // means a longer return leg. The stored ship position survives Continue.
+    steerPatrol(e,rescueGateOffset([4900,1550,-600]),102,dt);return true;
+   }
+   e.signalFlash=false;
+  }
   if(steerPatrol(e,rescueGateOffset([(e.rescueBoat-1)*48,0,0]),165,dt)){
+   if(s.prisonEscape)log('Downriver · '+e.name+' through the gate.');
    (s.evacuated??=[]).push(e.rescueBoat);e.dead=true;delete s.ships[role];effect3D('jump',e.pos,26);save();
   }return true;
  }
@@ -950,6 +1042,7 @@ function rescueCasualty(e){
  if(e.recoveryEscort!=null||e.watchSlot!=null||e.arrayEscort){s.lost.push(role);delete s.ships[role];save();return true}
  if(e.rescueBoat!==undefined){
   delete s.ships[role];
+  if(e.rescueBoat===1&&s.prisonEscape?.linnet)s.prisonEscape.linnet.outcome='lost';
   if(s.prisonEscape){s.lost.push(role);log(e.name+' lost on the gate approach.');save();return true}
   s.cover=e.rescueBoat*16;
   notify(e.name+' lost · retrying the evacuation launch');buildEvacuationBoats();save();return true;

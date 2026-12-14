@@ -722,6 +722,33 @@ test('Hearth speech opens only the speaking face and the lower lip returns to it
  assert.ok(state.gap>.008&&state.gap<.020&&state.upperMove<.003&&state.noseMove<.0004&&state.rest<1e-6,JSON.stringify(state));
 });
 
+test('Senet’s turned collar meets at the nape with both textured leaves facing out',()=>{
+ const run=game();
+ const result=run(`(()=>{
+   const coat=Landmarks.hearthCoat('senet'),sides=new Set(),nape=new Map();
+   let reversed=0,holes=0,high=0;
+   for(let i=0;i<coat.e.length;i+=3){
+     if(coat.e[i]!==-14)continue;
+     const at=i*3,p=coat.p.slice(at,at+3),b=coat.p.slice(at+3,at+6),c=coat.p.slice(at+6,at+9);
+     const face=V.unit(V.cross(V.sub(b,p),V.sub(c,p)));
+     if(!(V.dot(face,coat.n.slice(at,at+3))>0))reversed++;
+     for(let j=i;j<i+3;j++){
+       const [x,y,z]=coat.p.slice(j*3,j*3+3),uv=coat.uv.slice(j*2,j*2+2);
+       if(uv.length!==2||!uv.every(n=>n>=.5&&n<=1))holes++;
+       high=Math.max(high,y);
+       if(Math.abs(x)<.00001&&z<0){
+         const key=[y,z].map(n=>n.toFixed(5)).join(',');
+         if(!nape.has(key))nape.set(key,new Set());
+         nape.get(key).add(Math.sign(p[0]+b[0]+c[0]));
+       }else sides.add(Math.sign(x));
+     }
+   }
+   return {reversed,holes,high,sides:sides.size,joined:[...nape.values()].filter(s=>s.size===2).length};
+ })()`);
+ assert.equal(result.sides,2);assert.ok(result.high>1.375&&result.high<1.392);
+ assert.ok(result.joined>=6);assert.equal(result.holes,0);assert.equal(result.reversed,0);
+});
+
 test('Senet closes her lips over the teeth and opens them over articulated crowns and tongue',()=>{
  const run=game();
  const views=run(`(()=>{

@@ -81,3 +81,61 @@ test('a firsthand scan and its saved notebook show an unarmed installation',()=>
  run("save();const read=JSON.parse(localStorage.getItem(slotKey('classic')));Object.assign(read.mission.expeditionState.ships.feed1.scanReport,{ship:'Waylark',weapons:[{name:'Brawley Mk I'}],capacitor:100});localStorage.setItem(slotKey('classic'),JSON.stringify(read));startPilot('classic');");
  assert.ok(run("feed(1).scanReport.ship===feed(1).name&&feed(1).scanReport.weapons.length===0&&feed(1).scanReport.capacitor===null"));
 });
+
+function lostFlight(){
+ const {run}=game({storage:new Map(),startFree:false});
+ run(setup.split('spawnLocal();')[0]+`
+  mountViewer=()=>{};p.port=ferryName;p.credits=5100;p.bats=3;p.bots=4;
+  p.wardOrder={guarantee:true,cup:{route:'pocket',source:'cupHome'}};
+  stationFerry(p.system);spawnLocal();stationPage('concourse');finishLaunch();
+  const run=lairState();run.timeLeft=175.5;run.lost.push('feed0');run.phase='feeds';
+  p.credits-=500;p.bats=1;p.bots=2;p.mission.phantomReceipts=['shell/guard'];
+  const lose=()=>takeHit(1e6,'pulse');
+ `);
+ return run;
+}
+
+test('the flight recorder offers a paid recovery with the same clock and progress',()=>{
+ const r=lostFlight();
+ r('lose()');
+ assert.ok(r("mode==='dead'&&page==='loss'"));
+ for(const label of ['2:56 to collapse','1 of 3','Recover ship','Restart from Night Ferry','still in the chamber'])assert.ok(r('ui.innerHTML').includes(label),label);
+ r("doAction('respawn');doAction('lairdeck')");
+ assert.ok(r("mode==='flight'&&!p.port&&p.credits===4350&&p.hull===maxHull()&&p.shield===maxShield()"));
+ assert.ok(r("p.bats===1&&p.bots===2&&lairState().lost.includes('feed0')&&lairState().timeLeft===175.5"));
+});
+
+test('a recorded upper lock supersedes paid recovery and shows the actual pickup and time rollback',()=>{
+ const r=lostFlight();
+ r(`run.phase='passage';run.timeLeft=236.39;
+    run.coreCheckpoint=JSON.parse(JSON.stringify(p));run.timeLeft=140;
+    p.credits-=300;p.mission.cellTaken=true;p.cellCustody='Rook';run.phase='keel';lose()`);
+ const screen=r('ui.innerHTML');
+ for(const label of ['3:57 to collapse','Retry from the upper lock','Collect it again','4,600 cr'])assert.ok(screen.includes(label),label);
+ assert.doesNotMatch(screen,/Recover ship|cell stays with you/);
+ r("doAction('respawn')");
+ assert.ok(r("mode==='flight'&&lairState().phase==='passage'&&lairState().timeLeft===236.39&&p.credits===4600&&!p.cellCustody"));
+});
+
+test('a voluntary departure retry rewinds cell custody, preserves the ticket and credits only the deck stores',()=>{
+ const r=lostFlight();
+ r("p.mission.cellTaken=true;p.cellCustody='Rook';run.phase='keel';lose()");
+ assert.match(r('ui.innerHTML'),/cell stays with you/);
+ r("doAction('lairdeck')");
+ assert.ok(r("mode==='station'&&p.port===ferryName&&p.mission.deckRetry&&!p.mission.apertureLost"));
+ assert.ok(r("p.bats===3&&p.bots===4&&p.credits===5100&&!p.cellCustody&&!p.mission.cellTaken"));
+ assert.match(r("ui.innerHTML"),/Your place on the line/);
+ r("startPilot('classic')");
+ for(const label of ['Cell recovered before loss','2:56 to collapse','Left aboard · 2 bots · 1','Ready now','Visit equipment dealer'])assert.ok(r('ui.innerHTML').includes(label),label);
+ r("finishLaunch()");
+ assert.ok(r("lairState().timeLeft===600&&!lairState().lost.length&&p.wardOrder.cup.route==='pocket'"));
+ assert.ok(r("p.mission.phantomReceipts.includes('shell/guard')"));
+});
+
+test('a missing or foreign deck record cannot replace a pilot on recovery',()=>{
+ const r=lostFlight();
+ r("run.deckPilot.system='New York';lose();doAction('lairdeck')");
+ assert.ok(r("mode==='dead'&&!ui.innerHTML.includes('lairdeck')"));
+ r("delete run.deckPilot;deathPage();doAction('lairdeck')");
+ assert.ok(r("mode==='dead'&&!ui.innerHTML.includes('lairdeck')"));
+});

@@ -85,3 +85,21 @@ test('automated flight and docking keep their own helm snapshots, and older driv
  run("old.loc.holeArrivalRest=true;localStorage.setItem(slotKey('free'),JSON.stringify(old));startPilot('free')");
  assert.equal(run('flight.throttle'),0);assert.equal(run('flight.speed'),0);
 });
+
+test('a manual flight keeps the selected chart bearing without following it on reload',()=>{
+ const storage=new Map(),{run}=game({storage});
+ run(`focusId=laneRoutePort('gate:Alaska').id;flight.pos=frostlineLanePoint(5300,525);
+  flight.vel=[0,51,0];save()`);
+ const key='sirius.pilot.3.free',pilot=JSON.parse(storage.get(key));
+ assert.equal(pilot.loc.manualDrive.focus.kind,'gate');
+ const cold=game({storage,startFree:false}).run;
+ cold("doAction('slot:free')");
+ assert.ok(cold("target()===laneRoutePort('gate:Alaska')&&!flight.auto&&frostlineLaneReading().warning"));
+ for(const invalid of [{system:'Alaska'},{focus:null},{focus:{kind:'gate',name:'Missing',pos:[0,0,0]}}]){
+  const record=structuredClone(pilot);
+  Object.assign(record.loc.manualDrive,invalid);storage.set(key,JSON.stringify(record));
+  const fallback=game({storage,startFree:false}).run;
+  fallback("doAction('slot:free')");
+  assert.ok(fallback("target()!==laneRoutePort('gate:Alaska')&&!flight.auto&&flight.vel[1]===51"));
+ }
+});

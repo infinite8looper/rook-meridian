@@ -29,6 +29,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
  if(details.winterRig){entry.winterRig=details.winterRig;if(details.fittingHealth)entry.fittingHealth=details.fittingHealth}
  if(details.veil13Rig){entry.veil13Rig=true;delete entry.veilPart}
+ if(details.yardCradle)entry.yardCradle=details.yardCradle;
  if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
@@ -67,6 +68,7 @@ function recordSortingOffice(source,system){
 }
 function recordPilotInventory(){
  // Earlier pilots can have the receipt without a model in the notebook.
+ recordKezTicket();recordLastCar();fileWatchCard();fileLampProof();
  if(p.noonCopy?.mail)recordSortingOffice('Dead letters',p.noonCopy.mail.system);
  observeWare('ship',p.ship,'Pilot registry');
  for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
@@ -142,7 +144,7 @@ function observeContact(e,source,system=p.system){
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,saffronStacked:e.saffronStacked,ashenwaldRig:e.ashenwaldRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
- if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
+ if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,...(e.yardCradle?{yardCradle:e.yardCradle}:{})},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.newgatePost)return recordObservation('installation',[system,e.name],e.name,source,{newgatePost:e.newgatePost},system);
@@ -271,8 +273,17 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ const beam=yardBellRecord(e);
+ if(beam)return 'I took the '+['low','middle','high'][beam.slot]+' note off the test wire. The clock on the beam said '+beam.time+'. You can hear the lift settling before the sound dies away.';
+ if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
+ if(e.id===lampProofId&&p.thirdLamp?.ending)return lampNotes()+' '+lampReply(p.thirdLamp.ending);
+ if(e.id===salChart.id&&salDrawing())return salChartNote();
+ if(e.id===watchCard.id&&hasWatchCard())return watchCardNote();
+ if(e.id===lastCarLog.id)return 'I watched Kez hold his bad hand against his coat. Now I know how he burned it.';
+ if(e.id===kezTicket.id)return kezTicketNote();
+ if(e.id===schoolModelId&&schoolBench())return schoolBenchNote();
  if(e.id==='bunk-hook')return bunkHookNote();
  if(e.id==='haven-cup')return havenCupNote();
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
@@ -284,7 +295,9 @@ function observationNote(e){
  }
  if(e.id==='onda-pass'){
   const marks=p.ondaMarks?' Five pencil strokes together on the back and a sixth off by itself. I keep wondering who made them wait.':'';
-  const reply=p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
+  const reply=p.yardWatchResult==='roll'?' Twelve keys, eleven faces. I’d have signed the sheet. Sumi made me check the radiator.':
+   p.yardWatchResult==='warn'?' Two long flashes. I never met Onda’s sister, but every apprentice on that scaffold knew her signal.':
+   p.yardPromise==='roll'?' Sumi still counts people by looking them in the face.':p.yardPromise==='warn'?' Two long flashes for the scaffold. I promised him.':'';
   return 'Onda clocked out at 06:12. Six pilots got through the night gate while Sumi kept the next watch talking.'+marks+reply;
  }
  if(e.id==='night-brass')return 'The clerk counted twelve before she let me turn the ring. Number 047 was Voss’s. You can still feel the four with a thumb. He handed it back fourteen years ago. Someone kept drawing his wages.';
@@ -300,7 +313,7 @@ function observationNote(e){
  }
  if(e.sortingOffice){
   const note='Thirty-six bins on the belt. When I was little I thought they had one for each street in Greyhaven. Tobin had me count the streets on our walk home.';
-  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line:note;
+  return p.noonCopy?.mail?note+' '+p.noonCopy.mail.line+birthdayNote():note;
  }
  if(e.ringGunScan)return "My last ring scan recorded four small station turrets. "+e.ringGunScan.map((v,i)=>'Turret '+(i+1)+': '+v+'%').join(' · ')+'.';
  if(e.recoveryFerry&&e.system==='Omicron Beta'){
@@ -401,7 +414,9 @@ function observationNote(e){
   const lane=e.oreApproach==='survey'?'Three broken coils on the inside route. The second one marks the bend.':'Five cold rings to the ore tip. Double back at the channel light.';
   const map='Denny drew this on a corner of the shift map. '+lane;
   if(!p.quillAgreed)return map+' A Directorate gunboat came through with its lights down.';
-  if(p.quillProof==='receipt')return map+' I handed Rowan the lift receipt. He ran a thumbnail under the date twice. When he gave it back, he folded it along the same crease.';
+  if(p.quillProof==='receipt')return map+(p.quillLog?
+   ' I handed Rowan the lift receipt and Tobin’s copy of the brake log. Both said 31 April. '+quillLogMemory():
+   ' I handed Rowan the lift receipt. He ran a thumbnail under the date twice. When he gave it back, he folded it along the same crease.');
   if(p.quillProof==='print')return map+' I got as far as the third line of Mara’s print. Rowan drew the correction in the dust on his sleeve before I could describe it.';
   return map;
  }
@@ -496,6 +511,10 @@ function observationNote(e){
    if(e.system==='Cortez'&&e.name==='Sinking Fund'&&breakfastPilot()&&breakfastNote()){
     return 'The insurers counted the gold. Dima wanted me to count the breakfasts. '+breakfastNote();
    }
+   if(e.system==='Kyushu'&&site?.note&&p.thirdLamp){
+    const k=Object.keys(lampWrecks).find(id=>lampWrecks[id]===e.name);
+    if(k&&p.thirdLamp[k])return site.note+' '+lampNotes();
+   }
    if(site?.note)return site.note;
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
    if(e.name==='Long Winter')return 'The ore lifts are empty. Two turret collars still carry the same foundry stamp. I sketched it beside the fix for Ferrybank.';
@@ -567,14 +586,19 @@ function scannedFittings(e){
 // when the model in the previous entry was spinning or highly magnified.
 let notebookOrbit;
 function releaseNotebookOrbit(){
+ stopWardRoll();
  if(!notebookOrbit)return;
  Object.assign(counter,notebookOrbit);notebookOrbit=null;
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder'].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
+ if(e.id===lampProofId){Object.assign(counter,{heading:.09,tilt:p.thirdLamp?.ending==='bell'?-.24:.09,spin:false,zoom:1});return}
+ if(e.id===schoolModelId){Object.assign(counter,{heading:Math.PI,tilt:.46,spin:false,zoom:1});return}
+ if(e.id==='night-plates'){Object.assign(counter,{heading:.21,tilt:.20,spin:false,zoom:1});return}
  if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
  if(e.id==='bunk-hook'){Object.assign(counter,{heading:.81,tilt:.15,spin:false,zoom:1});return}
@@ -583,8 +607,8 @@ function frameNotebookEntry(e){
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
  if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
- const paper=e.id==='voss-docket';
- Object.assign(counter,{heading:paper?(p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
+ const paper=e.id===salChart.id||e.id===watchCard.id||e.id==='voss-docket'||e.id===kezTicket.id||e.id===lastCarLog.id;
+ Object.assign(counter,{heading:paper?(e.id==='voss-docket'&&p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
 }
 function readHookStamp(){
  const rail=p.bunkRail;
@@ -605,19 +629,46 @@ function notebookPage(){
  if(!selected)return;
  const [key,e]=selected;notebookChoice=key;
  const school=e.source==='Swimming school'&&e.type==='station';
+ const drawing=e.id===salChart.id&&salDrawing();
  const firsthand=!((e.marketReport||school)&&e.model===undefined&&!e.landed);
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
- (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p'+(e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
+ (e.id===schoolModelId&&schoolBench()?'<section id="school-balance">'+schoolBalancePanel()+'</section>':'')+
+ (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
+ (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
+ (e.type==='artifact'&&e.id===wardSpool.id?'<section id="ward-roll">'+wardTranscript()+'</section>':'')+
+ (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
+ '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
+ '<h3>Rook’s notes</h3><p'+(e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
+ (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
  (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
- pumpArchive(e)+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ pumpArchive(e)+(e.sortingOffice?birthdayOffice():'')+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
 }
 function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id===schoolModelId&&schoolBench())return schoolBalanceModel(r);
+ if(e.type==='artifact'&&e.id===wardSpool.id)return wardMagazine(r);
+ if(e.id===lampProofId&&p.thirdLamp?.ending)return lampProofModel(r);
+ if(e.id===salChart.id&&salDrawing()){
+  const kind=p.bellPost.chart;
+  return {key:salChart.id+'-'+kind,mesh:Landmarks.salChart(kind),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
+ }
+ if(e.id===watchCard.id&&hasWatchCard()){
+  const mask=watchCardMask();
+  return {key:watchCard.id+'-'+mask,mesh:Landmarks.watchCard(mask),extra:readWatchLines,mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
+ }
+ if(e.id===lastCarLog.id)return {key:lastCarLog.id,mesh:Landmarks.havenBrakeLog(),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
+ if(e.id===kezTicket.id)return {key:kezTicket.id,mesh:Landmarks.kezTicket(),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40,extra:readTicketStamp};
+ if(e.id==='night-plates'&&nightClassState()){
+  const mark=nightClassState().window;
+  return {key:'night-plates-'+mark,mesh:Landmarks.nightPlates(mark),mode:35,desk:true,depthTest:true,fitOrbit:true};
+ }
  if(e.id==='bunk-hook')return {key:'bunk-hook',mesh:Landmarks.bunkHook(),mode:35,desk:true,depthTest:true,fitOrbit:true,extra:readHookStamp};
  if(e.id==='haven-cup')return {key:'haven-cup',mesh:Landmarks.havenCup(),mode:38,depthTest:true,desk:true,fitOrbit:true};
  if(e.id==='night-cylinder'&&cylinderState()){
@@ -698,7 +749,9 @@ function notebookModel(e,r){
  }
  if(e.veilPart){
   const mesh=veilSolidMesh(e.veilPart),tree=contactTree(mesh),size=4.4/Math.max(...V.sub(tree.hi,tree.lo)),position=V.mul(V.mix(tree.lo,tree.hi,.5),-size);
-  return {mesh,size,position,fieldOnly:true,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
+  // A long hull plate can be closer on average than a pane at its far end.
+  // Resolve fitted windows and pipework at each pixel on the software path.
+  return {mesh,size,position,fieldOnly:true,depthTest:!!mesh.canvasDepth,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
  }
  if(e.cedarRetreat){
   const port={...e,kind:'station',pos:[49,-1849,-31],yaw:-71*Math.PI/180,pitch:0,roll:2*Math.PI/180},basis=V.basis(port.yaw,port.pitch,port.roll),b=berthFrame(port);

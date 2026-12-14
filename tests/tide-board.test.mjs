@@ -56,3 +56,42 @@ test('The ferry bar respects dialogue inside a longer rumor and quotes bare spee
  assert.match(run("readRumor('“Watch the water.”')"),/<p>“Watch the water\.”<\/p>/);
  assert.match(run("readRumor('She says “West.” Then looks east.')"),/<p>She says “West\.” Then looks east\.<\/p>/);
 });
+
+test('A full hold blocks the ferry job until the pilot confirms one sale',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:7,rank:13,system:'Kyushu',port:'Kyushu',
+   credits:74794,azureSurvey:1,metHasumi:true,storyWork:{chapter:7,target:150000}});
+ p.visited.push(p.system);spawnLocal();p.cargo.Water=holdSize();stationPage('dispatch');
+ const offer=jobs()[0],quote=recoveryLots(offer,0,'board')[0];`);
+ assert.match(run('contractRestriction(offer)'),/recorder/);
+ assert.equal(run('quote.qty'),1);
+ run("doAction('job:0')");
+ assert.ok(run('!p.mission&&load()===holdSize()&&p.credits===74794'));
+ run("doAction('clearhold:'+quote.key);doAction('clearhold:'+quote.key)");
+ assert.ok(run('holdSize()-load()===1&&p.credits===74794+counterQuote(U.goods[quote.id]).sell&&!contractRestriction(offer)'));
+ run("doAction('job:0')");
+ assert.equal(run('step().kind'),'fieldSurvey');
+});
+
+test('The ferry leaves on the west tide and stops short of an unsafe east ramp',()=>{
+ const {run}=game();
+ run(`const rows=[{west:23,east:26,time:'06:00'},{west:26,east:24,time:'06:20'},
+ {west:24,east:20,time:'06:40'},{west:23,east:24,time:'07:00'}];
+ const trials=rows.map((_,i)=>tideTrial(rows,i)),poseAt=(i,u)=>tideTrialPose(trials[i],u,0);`);
+ assert.equal(run('trials[3]'),null);
+ assert.equal(run('tideTrial(rows,-1)'),null);
+ assert.equal(run('trials[0].short'),1);
+ assert.equal(run('trials[1].short'),4);
+ assert.ok(run('poseAt(0,1).x===-17.5&&poseAt(0,.5).speed===0'));
+ assert.ok(run('poseAt(1,1).x<15&&poseAt(1,1).speed===0'));
+ assert.equal(run('trials[2].margin'),0);
+ assert.equal(run('poseAt(2,.5).x'),0);
+ assert.equal(run('poseAt(2,.5).speed'),1);
+ assert.equal(run('poseAt(2,1).x'),17.5);
+ assert.equal(run('poseAt(2,1).speed'),0);
+ assert.equal(run('poseAt(2,0).bridge'),-1);
+ assert.equal(run('poseAt(2,1).bridge'),1);
+ assert.equal(run('poseAt(1,1).bridge'),0);
+ assert.ok(run('Array.from({length:101},(_,i)=>poseAt(2,i/100)).every(v=>!v.speed||!v.bridge)'));
+ assert.ok(run('Math.abs(poseAt(1,1).surface+.4)<1e-6'));
+});

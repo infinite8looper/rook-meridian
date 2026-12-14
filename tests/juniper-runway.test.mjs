@@ -33,7 +33,7 @@ test('the latch updates once with reduced motion and follows the viewport crop e
  run(`const lamps=[],parts=[],gradient=()=>({addColorStop(){}});
  document.createElement=()=>{
   const g=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,
-    fill(){if(['#ffb344','#98ffe7'].includes(this.fillStyle))lamps.push(this.fillStyle)}},
+    fill(){if(['#ffb344','#98ffe7','#ff7159'].includes(this.fillStyle))lamps.push(this.fillStyle)}},
     {get:(o,k)=>o[k]||(()=>{})});
   return {style:{},getContext:()=>g};
  };
@@ -42,9 +42,12 @@ test('the latch updates once with reduced motion and follows the viewport crop e
  p.folioMounted=false;drawJuniperApron(scene,0);drawJuniperApron(scene,.1);`);
  assert.equal(run('scene.el.style.left'),'72%');
  assert.equal(run('lamps.join()'),'#ffb344');
+ run('scene.rejectedAt=scene.t;drawJuniperApron(scene,.1);drawJuniperApron(scene,.1)');
+ assert.equal(run('lamps.join()'),'#ffb344,#ff7159');
+ assert.equal(run('scene.closedAt'),null);
  run('portrait=false;p.folioMounted=true;drawJuniperApron(scene,.1);drawJuniperApron(scene,.1)');
  assert.equal(run('scene.el.style.left'),'50%');
- assert.equal(run('lamps.join()'),'#ffb344,#98ffe7');
+ assert.equal(run('lamps.join()'),'#ffb344,#ff7159,#98ffe7');
  assert.equal(run('parts.length'),9);
 });
 

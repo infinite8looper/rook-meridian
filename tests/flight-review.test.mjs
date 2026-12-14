@@ -30,6 +30,9 @@ test('private starts identify the tested bundle and reject an older script under
  assert.ok(html.includes('interface-theme.css?v='+styleHash.toString('hex').slice(0,16)+'" integrity="sha256-'+styleHash.toString('base64')+'"'));
  const gameId='GAME '+(await builtGameFingerprint(dir)).slice(0,12);
  assert.ok(html.includes(gameId));
+ await assert.rejects(reviewStarts(dir,[{...starts[0],action:['log',42]}]),/sequence of menu actions/);
+ await reviewStarts(dir,[{...starts[0],action:['log','wardroll:open']}]);
+ assert.ok(fs.readFileSync(path.join(dir,'review-starts.html'),'utf8').includes('"action":["log","wardroll:open"]'));
  fs.writeFileSync(theme,'body{color:green}');
  await reviewStarts(dir,starts);
  const revised=fs.readFileSync(path.join(dir,'review-starts.html'),'utf8');
@@ -84,6 +87,10 @@ test('the painting comparison requires a matching live capture from this flight'
   assert.match(read(),/amber%20%231.webp/);
   assert.match(read(),/src="flight.webp" alt="Current game capture"/);
   assert.match(read(),/type="range"/);
+  assert.match(read(),/aria-label="Magnify detail in both frames"/);
+  assert.match(read(),/Show Reference painting/);
+  assert.match(read(),/Show Live flight/);
+  assert.match(read(),/Restore split/);
   assert.doesNotMatch(read(),/<take>/);
   writeFlightReview(dir,[],'Late arrival',study);
   assert.doesNotMatch(read(),/flight.webp|amber%20|type="range"/);
@@ -97,6 +104,7 @@ test('Earlier and revised game captures have independent sliders with no stale f
   writeFlightReview(dir,frames,'Shipyard',pairs);
   const read=()=>fs.readFileSync(path.join(dir,'review.html'),'utf8');
   assert.equal(read().match(/type="range"/g).length,2);
+  assert.equal(read().match(/data-view="split"/g).length,2);
   assert.match(read(),/id="compare-2"/);
   assert.match(read(),/aria-label="Cradle &quot;A&quot; comparison"/);
   assert.match(read(),/Earlier capture/);
@@ -104,4 +112,18 @@ test('Earlier and revised game captures have independent sliders with no stale f
   writeFlightReview(dir,frames.slice(1),'Shipyard',pairs);
   assert.doesNotMatch(read(),/bed.webp/);
   assert.equal(read().match(/type="range"/g).length,1);
+});
+
+test('comparison registers a cropped portrait camera before magnifying the reference',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'apron-view-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const frames=[{label:'Apron',file:path.join(dir,'live.png')}];
+  const camera={x:-1.05,y:-1.54,width:103.5,height:103.5,focusX:30,focusY:50};
+  const view={label:'Apron',title:'Crew',reference:path.join(dir,'crew.webp'),camera};
+  writeFlightReview(dir,frames,'Port',[view,{...view,camera:null}]);
+  const html=fs.readFileSync(path.join(dir,'review.html'),'utf8');
+  assert.ok(html.includes('left:-1.05%;top:-1.54%;width:103.5%;height:103.5%;object-position:30% 50%'));
+  assert.equal(html.match(/object-position:/g).length,1);
+  camera.focusX=NaN;
+  assert.throws(()=>writeFlightReview(dir,frames,'Port',view),/Invalid reference camera/);
 });

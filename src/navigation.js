@@ -367,12 +367,23 @@ function sensorReadout(){
   const fix=surfacePadDuration(climb)-climb.surfaceAge<2.4?'Orbital lock':height+' m above pad';
   return '<span class="minilabel">Departure</span><b>'+esc(climb.port.name)+'</b><small>'+fix+'</small>';
  }
- let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(pilotSightFix(e),flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
+ const e=target();if(!sensorVisible(e))return '';
+ const hostile=isHostile(e),convoy=longMeasureSlot(e)>=0,d=dist(pilotSightFix(e),flight.pos);
+ const s=hostile||convoy?Math.ceil(e.shield||0):null;
+ const h=convoy?longMeasureHull(e):(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
  return '<span class="minilabel">'+esc(maskedByPlate(e)?'Behind plating':hostile?reachTargetReport(e)||'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small><span data-sight-range>'+esc(displayDistance(d))+'</span>'+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+(e.scanReport.weapons.length===1?' EMPLACEMENT · ':' EMPLACEMENTS · ')+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+laneReadout(e)+collectorReadout(e)+(e.lanternMine?lanternLampReading(e):'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const sleeve=winterRelay(e);
  if(sleeve)return ['sensorcmd:KeyO',winterScanned(sleeve)?'Sleeve on file':flight.winterScan?'Sampling '+Math.floor(flight.winterScan.elapsed/3*100)+'%':'Scan sleeve',!winterScanReady(e)||!!flight.winterScan];
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ const bell=yardBellSlot(e);
+ if(bell>=0&&flight.yardPickup?.id===e.id)return ['sensorcmd:KeyO','Recording beam',true];
+ if(bell>=0)return ['sensorcmd:KeyO',d>380?'Approach to 380 m':p.yardBells.samples[bell]?'Hear beam again':'Record beam',locked||d>380];
+ if(wardSearchMarker(e)){
+  const contact=wardSignalContact();
+  return ['wardfollow',!contact?'Searching for launch':contact.artifactCase?'Target loose spool':'Approach launch',locked||!contact];
+ }
+ if(e.artifact===wardSpool.id)return ['tractortarget',!inTractorRange(e)?'Approach within '+fieldRange(e)+' m':load()>=holdSize()?'Free one cargo space':'Tractor spool',locked||!inTractorRange(e)||load()>=holdSize()];
  if(e.lanternMine&&lanternLampInRange(e)&&p.mission.outlaw.ice.replyAt==null)
   return ['sensorcmd:BracketRight','Flash back',locked||simTime<(flight.signalUntil||0)];
  if(collectorFormationRisk(e))return ['sensorcmd:manual','Break formation',locked];
@@ -409,8 +420,15 @@ function sensorAction(e,d){
  if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);
  if(e.havenSection)return ['sensorcmd:KeyO','Read section plates',locked||d>e.r+700];
+ if(e.watchAddress){
+  const state=p.mission?.expeditionState;
+  if(state?.phase!=='watch'||!state.heartwaterFlight||e.dead||watchAddress(state)!==e.watchAddress)return null;
+  return watchSensor(state,locked,d);
+ }
+ if(lampScanKey(e))return ['sensorcmd:KeyO',e.name==='Kite String'?'Copy lamp plate':'Read watch bell',locked||d>lampRange(e)];
  if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
+ if(longMeasureSlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!longMeasureFormation(e)];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
   return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||!inTractorRange(e)||!!e.tractor||!!e.salvaged||clamped];
@@ -439,7 +457,8 @@ function standbyBearing(delta,basis){
 }
 function paintStandbyBearing(cv,e){
  const {dx,dy,yaw,pitch,aft}=standbyBearing(V.sub(pilotSightFix(e),flight.pos),flight.direction);
- const g=cv.getContext('2d'),signal=aft?'#ffaf70':'#80ffdb';
+ const hostile=isHostile(e);
+ const g=cv.getContext('2d'),signal=hostile?'#ff947f':aft?'#ffaf70':'#80ffdb';
  g.setTransform(2,0,0,2,0,0);g.fillStyle='#06151b';g.fillRect(0,0,184,56);
  g.save();g.translate(28,28);g.strokeStyle='#467677';g.lineWidth=1;
  for(const r of [10,22]){g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.stroke()}
@@ -448,10 +467,10 @@ function paintStandbyBearing(cv,e){
  g.translate(dx,dy);g.rotate(Math.PI/4);g.fillStyle='#06151b';g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore();
  const turn=(v,minus,plus)=>Math.abs(v)<.05?'0°':(v<0?minus:plus)+' '+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+'°';
  const az=turn(yaw,'LEFT','RIGHT'),el=turn(pitch,'DOWN','UP');
- deckText(g,aft?'STANDBY · AFT':'STANDBY · FWD',60,13,12,signal);
+ deckText(g,(hostile?'HOSTILE':'STANDBY')+(aft?' · AFT':' · FWD'),60,13,12,signal);
  deckText(g,az,60,32,17,'#e5ffff');
  deckText(g,el,60,51,17,'#e5ffff');
- const label='Backup bearing from the nose · '+(aft?'aft':'forward')+' · '+az+' · '+el;
+ const label='Backup bearing from the nose · '+(hostile?'hostile · ':'')+(aft?'aft':'forward')+' · '+az+' · '+el;
  if(cv.title!==label){cv.title=label;cv.setAttribute('aria-label',label)}
 }
 // The radio, action list and schematic run at instrument cadence. Only
@@ -789,6 +808,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
  if(!e||e.dead){notify('Select a contact first.');return}
  if(transit||flight.sequence)return;
+ if(refuseVeilReturn(e))return;
  if(kind==='dock'&&refuseWrongAcademyRing(e))return;
  const hold=heldDockOrder();
  const replaced=hold&&(kind!=='dock'||e!==hold.target);
@@ -802,6 +822,14 @@ function maneuver(kind,e=target(),keepCourse=false){
 }
 function engageFlightManeuver(kind,e,keepCourse){
  const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
+ // Voll marks the passage before the escort has cleared it. Approach the
+ // rendezvous on either command, but never queue a jump past the convoy.
+ if(kind==='dock'&&state?.margravineSurvey&&state.phase==='guide'&&
+    expeditionLeg()==='defectors'&&p.mission.system===p.system&&e===expeditionPortal('hole','Leeds')){
+  // Repeated clearance requests must not restart the cruise drive.
+  if(flight.auto===e.id&&flight.autoMode==='goto')return true;
+  kind='goto';
+ }
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(kind==='dock'&&requestOuterLock(e))return true;
@@ -834,7 +862,9 @@ function engageFlightManeuver(kind,e,keepCourse){
    return true;
   }
  }
- notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name);
+ const via=kind!=='formation'&&p.system==='New York'&&chartedFrostline()&&frostlineCourse(flight.pos,e.pos);
+ const route=via?' · avoiding mine belt':'';
+ notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
  return true;
 }
 function manualFlight(announce=true){
@@ -866,6 +896,11 @@ function tangentFlightPoint(center,radius,from,forward,padding,globe){
 }
 function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;
+ // Keep the selected destination. Test nearby traffic and solid geometry
+ // against the leg we actually intend to fly through the belt.
+ const passage=p.system==='Alaska'?freightCutBearing(f.pos,auto,f.autoMode):
+  p.system==='New York'&&chartedFrostline()&&f.autoMode!=='formation'&&frostlineCourse(f.pos,goal);
+ if(passage)goal=passage;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
@@ -981,6 +1016,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
+ if(passage&&!waypoint){f.orbitalDetour=dist(f.pos,passage)>850;return passage}
  return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
 const wreckRegistry={
@@ -1186,14 +1222,20 @@ function canvasTransitCloud(){
 }
 function drawCanvasJumpTunnel(g,w,h,state){
  const cx=w*.5,cy=h*.5,radius=Math.hypot(w,h)*.65;
- g.save();g.globalAlpha=state.opacity;
+ const disc=canvasTransitCloud(),phase=state.phase*.47%1;
+ const opacity=disc?Art.opacity('art/transit-filaments.webp'):0;
+ // Fade the finished tunnel once. Applying the same fade to all three
+ // source-over draws kept the sky and the departing wing behind a veil.
+ const near=opacity*.86,far=near*smoothStep(phase),top=state.opacity*far;
+ const middle=state.opacity*near*(1-far),baseAlpha=state.opacity*(1-near)*(1-far);
+ g.save();g.globalAlpha=baseAlpha/(1-top-middle);
  const glow=g.createRadialGradient(cx,cy,0,cx,cy,radius);
  glow.addColorStop(0,'#d2e7fa');glow.addColorStop(.09,state.hole?'#7865ae':'#507bb0');glow.addColorStop(.4,'#182440');glow.addColorStop(1,'#050a16');g.fillStyle=glow;g.fillRect(0,0,w,h);
- const disc=canvasTransitCloud();if(disc){
+ if(disc){
   g.save();g.translate(cx,cy);g.rotate(Math.sin(state.phase*.45)*.12);
-  const base=Math.hypot(w,h)*2.05,phase=state.phase*.47%1,opacity=Art.opacity('art/transit-filaments.webp');
-  g.globalAlpha=state.opacity*opacity*.86;g.drawImage(disc,-base*(1+phase)/2,-base*(1+phase)/2,base*(1+phase),base*(1+phase));
-  const small=base*(.5+phase*.5);g.globalAlpha=state.opacity*opacity*smoothStep(phase)*.86;g.drawImage(disc,-small/2,-small/2,small,small);
+  const base=Math.hypot(w,h)*2.05;
+  g.globalAlpha=middle/(1-top);g.drawImage(disc,-base*(1+phase)/2,-base*(1+phase)/2,base*(1+phase),base*(1+phase));
+  const small=base*(.5+phase*.5);g.globalAlpha=top;g.drawImage(disc,-small/2,-small/2,small,small);
   g.restore();g.globalAlpha=state.opacity*(1-.62*opacity);
  }
  for(let i=0;i<32;i++){const q=(i/32+state.phase*.55)%1,r=12+radius*q*q;g.strokeStyle='rgba(145,190,255,'+(.025+.12*q)+')';g.lineWidth=1+q*3;g.beginPath();g.ellipse(cx,cy,r,r*.78,state.phase*.08,0,Math.PI*2);g.stroke();}

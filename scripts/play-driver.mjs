@@ -56,7 +56,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
 
 // code -> [key, shifted key, windowsVirtualKeyCode, location]
-const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],
+const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],Delete:['Delete','Delete',46],
  ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38],ArrowRight:['ArrowRight','ArrowRight',39],ArrowDown:['ArrowDown','ArrowDown',40],
  ShiftLeft:['Shift','Shift',16,1],ShiftRight:['Shift','Shift',16,2],ControlLeft:['Control','Control',17,1],AltLeft:['Alt','Alt',18,1],
  Backquote:['`','~',192],Minus:['-','_',189],Equal:['=','+',187],BracketLeft:['[','{',219],BracketRight:[']','}',221],Backslash:['\\','|',220],
@@ -305,7 +305,8 @@ export async function runPlay(scenario,options={}){
   async shot(name){
    const began=Date.now(),file=path.join(output,safeName(name)+'.png'),{data}=await send('Page.captureScreenshot',{format:'png',optimizeForSpeed:true});
    const captureMs=Date.now()-began;await writeFile(file,Buffer.from(data,'base64'));
-   const state=await evaluate("({simTime,mode,view:flight?.view??null})");
+   // Linked review pages have a media clock instead of a running simulation.
+   const state=await evaluate("typeof simTime==='undefined'?{page:location.pathname,mediaTime:document.querySelector('video')?.currentTime??null}:({simTime,mode,view:flight?.view??null})");
    log.screenshots.push({t:wall(),name,file,captureMs,...state});say('shot '+file+(captureMs>1500?' (capture took '+captureMs+' ms; the game kept running meanwhile)':''));return file;
   },
   async sequence(name,count=8,intervalMs=250){
@@ -386,7 +387,14 @@ export async function runPlay(scenario,options={}){
    if(log.gl.software)warn('Software GL ('+log.gl.renderer+'): frame rate is not representative of real hardware');
    say('renderer '+log.renderer+' · GL '+log.gl.renderer+' · '+log.chrome.version);
    await evaluate(pageHelpers);
-   await scenario(play);
+   // Opt in on a separate run. The sampling overhead can bias rate checks.
+   if(process.env.ROOK_CPU_PROFILE==='1'){
+    await send('Profiler.enable');
+    await send('Profiler.start');
+    await scenario(play);
+    const {profile}=await send('Profiler.stop');
+    await writeFile(path.join(output,'browser.cpuprofile'),JSON.stringify(profile));
+   }else await scenario(play);
   })()]);
  }catch(error){failure=error;log.failure=String(error?.stack||error)}
  finally{

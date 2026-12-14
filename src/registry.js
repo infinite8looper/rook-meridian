@@ -264,6 +264,8 @@ globalThis.Registry = (() => {
     "Ms. Aster": "Ms. Yarrow"
   };
   const vessels = {
+    // Protect the tender's name from the single-word family alias.
+    "Seventh Bell": "Seventh Bell",
     "Battleship Missouri": "Battleship Platte",
     "Battleship Yukon": "Battleship Koyukuk",
     "Battleship Rio Grande": "Battleship Red River",

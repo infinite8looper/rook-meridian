@@ -32,6 +32,10 @@ test('water covers the open channel and stays off the tower, moored ferry, quay 
   &&!portWaterContains(portAtmospheres['ember-rest'],742,310)
   &&portWaterContains(portAtmospheres.industrial,410,235)
   &&!portWaterContains(portAtmospheres.industrial,96,222)
+  &&!portWaterContains(portAtmospheres.industrial,949,221)
+  &&!portWaterContains(portAtmospheres.industrial,945,239)
+  &&portWaterContains(portAtmospheres.industrial,941,225)
+  &&portWaterContains(portAtmospheres.industrial,959,220)
   &&!portWaterContains(portAtmospheres.industrial,952,287)`));
 });
 

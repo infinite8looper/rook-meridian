@@ -62,7 +62,14 @@ test('the mining overlay follows the actual sector survey, clearing boundaries a
  run("arrive('Omega-41')");
  assert.ok(run("!chartMiningFields().some(f=>f.field==='Stellar Grave fragments')"));
  run("arrive('Alaska')");
- assert.ok(run("chartMiningFields().some(f=>f.good==='Water'&&f.voids.length===3)"));
+ // The old survey only counted the two pockets and the pass. Both arms
+ // of the freight route are now kept open even before finding the launch.
+ assert.ok(run(`(()=>{
+  const ice=chartMiningFields().find(f=>f.good==='Water'&&f.prisonCloud);
+  const openings=[...prisonIcePockets,prisonIcePass,...frostlineFreightCut];
+  return ice?.voids.length===openings.length&&openings.every(gap=>
+   ice.voids.includes(gap)&&!prisonIceClear(gap.pos,0));
+ })()`));
 });
 
 test('a pilot charts a mining volume at its actual altitude and retains it independently of a bought survey',()=>{

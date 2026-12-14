@@ -1074,6 +1074,24 @@ test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper a
  for(const k of ['map','gateApproach','clear','globe','surveyed','waiting','wake','tides','aboard','transfer','outside','harbourHail','hold','cancelled','approved'])assert.ok(run(k),k);
 });
 
+test('an early ring request or a saved hold before Vesper returns to a reachable ferry relay',()=>{
+ const run=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
+ spawnLocal(false,{e:{kind:'hole'},previous:'Tau-23',axis:[0,0,1]});enterFlight();
+ const s=expeditionState(),r=s.azureFlight,port=krellPort();
+ r.heard.push('azureArrival');r.course=r.outer=true;
+ flight.pos=berthFrame(port).exit.slice();flight.charge=1;
+ const denied=holdAzureBerth(s,port);`);
+ assert.ok(run('denied&&!r.waiting&&!heldDockOrder()&&flight.charge===0&&obj()===azureEntry(s)&&s.route===0'));
+ run('s.route=2;r.waiting=true;selectExpedition();updateAzureFlight(s)');
+ assert.ok(run('!r.waiting&&!r.tides&&s.route===1&&obj()===azureEntry(s)&&target()===obj()'));
+ assert.match(run('krellOrders()[0]'),/Willow Landing/);
+ run('flight.pos=obj().pos.slice();updateAzureFlight(s);updateAzureFlight(s)');
+ assert.ok(run("r.tides&&!r.harbour&&r.calls.filter(k=>k==='coast').length===1"));
+ run('exitKrellLane(azureEntry(s));flight.pos=berthFrame(port).exit.slice();updateAzureFlight(s);holdAzureBerth(s,port)');
+ assert.ok(run('s.route===2&&r.harbour&&r.waiting&&heldDockOrder().target===port'));
+});
+
 test('Hoshin’s surveyed factory network and freight concourse remain usable from either Azure passage',()=>{
  const run=game(true);
  run(`const saves=new Map();localStorage.getItem=key=>saves.get(key)||null;localStorage.setItem=(key,value)=>saves.set(key,value);
@@ -1169,6 +1187,7 @@ test('the shipyard pressure clocks, six-guard withdrawal, boarding car and armed
   updateYardFlight(131);s=expeditionState();r=s.heartwaterFlight;
   const retried=r.weapons&&r.remaining===130&&!r.first&&!p.mission.yardWatchConfirmed&&expeditionHostiles().length===10;
   const clock=yardObjective();flight.pos=V.add(clock.pos,[0,0,140]);signalYardWatch(clock);
+  const radiator=yardObjective();flight.pos=V.add(radiator.pos,[0,0,140]);signalYardWatch(radiator);
   function fightGuards(){for(let i=0;i<6;i++)hurt(yardShip('escort'+i),5000)}
   if(${guardsFirst})fightGuards();
   hurt(yardShip('battery1'),5000);updateYardFlight(2);const interrupted=r.first&&r.remaining==null;
@@ -1560,11 +1579,20 @@ test('Amber Crossing keeps all three ships separated and composed when the pilot
    return [...pair.map(e=>e.pos),flight.pos].map(pos=>SpaceRenderer.prototype.project.call({cam,lens},pos));
  };
  const shots=[];
- for(const angles of [[0,0,0],[1.8,-.32,.61]]){
+ for(const angles of [[0,0,0],[1.8,-.32,.61],[-2.6,1.35,-2.9]]){
    flight.direction=V.basis(...angles);
    for(let i=0;i<420;i++)for(const e of pair)moveHailingDefector(e,state,.05);
    if(dist(pair[0].pos,pair[1].pos)<16||pair.some(e=>dist(e.pos,flight.pos)<pilotModelRadius()+7))throw Error('Unsafe spacing');
-   for(const aspect of [1.6,.48])for(const age of [8,43])shots.push(frame(aspect,age));
+   const [side,rise]=vollCloseFrame();
+   for(const aspect of [1.6,.48,.4])for(const age of [8,26,43])shots.push(frame(aspect,age));
+   for(const e of pair){
+     const [,up,bow]=V.basis(e.yaw,e.pitch,e.roll);
+     if(V.dot(up,rise)<.96||V.dot(bow,side)>-.98)throw Error('Broadside lost on bank');
+     // Even a tiny residual drift across the fix can reverse the bearing.
+     e.pos=V.add(e.pos,V.mul(side,-.25));
+     moveHailingDefector(e,state,.05);
+     if(V.dot(bow,V.basis(e.yaw,e.pitch,e.roll)[2])<.9999)throw Error('Nose swung during station keeping');
+   }
  }`);
  const shots=JSON.parse(run('JSON.stringify(shots)'));
  for(const [lead,wing,rook] of shots){
@@ -1686,4 +1714,35 @@ test('a pilot-plotted course shows the right exit and keeps the choice through C
  transitStart(entry);updateTransit(transit.duration+1);
  const done=flight.auto===laneRoutePort('Leeds').id&&flight.localCourse.used[1]===escapeLane('Leeds → Stokes Mining Station').id;`);
  for(const key of ['initial','plotted','done'])assert.ok(run(key),key);
+});
+
+test('Voll’s marked passage accepts a docking approach before clearance without queuing a jump',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(q=>q.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState(),hole=expeditionPortal('hole','Leeds');
+ s.margravineSurvey=true;s.phase='guide';
+ maneuver('dock',hole);`);
+ assert.ok(run("flight.auto===hole.id&&flight.autoMode==='goto'&&!transit&&!expeditionCrossing(hole)"));
+ run("flight.charge=1.4;maneuver('dock',hole)");
+ assert.ok(run("flight.charge===1.4&&flight.auto===hole.id&&!transit"));
+ run("s.phase='intercept';maneuver('dock',hole)");
+ assert.ok(run("flight.auto==null&&!transit&&!expeditionCrossing(hole)"));
+ run("s.phase='hole';maneuver('dock',hole)");
+ assert.ok(run("flight.auto===hole.id&&flight.autoMode==='dock'&&expeditionCrossing(hole)"));
+});
+
+test('Greyhaven accepts an approach to the marked relay and waits for the freighter before coupling',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Leeds';p.port=null;p.greyhavenSurvey=true;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='homeward'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState(),run=s.homeFlight,ring=greyhavenEscortRing(false);
+ run.marked=true;flight.pos=V.add(ring.pos,[4100,0,0]);maneuver('dock',ring)`);
+ assert.ok(run("flight.auto===ring.id&&!transit&&!expeditionEntrance()"));
+ run("flight.pos=ring.pos.slice();maneuver('dock',ring)");
+ assert.ok(run("heldDockOrder()?.target===ring&&flight.auto==null&&!transit"));
+ run("manualFlight(false)");
+ assert.ok(run("!heldDockOrder()&&!run.waiting"));
+ run("maneuver('dock',ring);run.heard.push('homeBoard');updateGreyhavenHome(s)");
+ assert.ok(run("!heldDockOrder()&&run.open&&transit?.lane&&transit.e===ring"));
 });

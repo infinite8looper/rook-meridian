@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3938270767,
+  "record": {
+    "key": "Bren Yeo\nWould you turn that spoon over for me? Every time the lift comes up, it rattles.",
+    "line": "Would you turn that spoon over for me? Every time the lift comes up, it rattles.",
+    "speaker": "Bren Yeo",
+    "text": "Would you turn that spoon over for me? Every time the lift comes up, it rattles.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Bren Yeo",
+      "slot": 151743292,
+      "direction": "A man in his late fifties, light Irish accent, a soft and meticulous tenor, speaking slowly in English as he settles into his chair."
+    },
+    "scene": "yard-bells",
+    "audition_seed": 3938270767
+  }
+}

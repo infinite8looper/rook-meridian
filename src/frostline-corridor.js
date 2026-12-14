@@ -9,15 +9,180 @@ function frostlineMinefieldPoint(pos,origin=hazardZones.find(z=>z.frostline).ori
  const [x,y,z]=V.sub(pos,origin),c=Math.cos(2.43),s=Math.sin(2.43);
  return [x*c-z*s,y,z*c+x*s];
 }
-function insideFrostlineMines(pos){
- const [x,y,z]=pos;
- if(((x-81640)/20000)**2+(y/20000)**2+((z-2050)/30000)**2>=1)return false;
- if(((x-80122)/10000)**2+(y/2000)**2+((z-12444)/12000)**2<=1)return false;
+const frostlineBelt=[81640,0,2050],frostlineBasin=[80122,0,12444];
+const frostlineBeltRadii=[20000,20000,30000],frostlineBasinRadii=[10000,2000,12000];
+function frostlinePassageFrame([x,y,z]){
  const dx=x-71890,dz=z-15440,c=Math.cos(frostlineLaneAngle),s=Math.sin(frostlineLaneAngle);
- return Math.abs(dx*c-dz*s)>1250||Math.abs(y)>625||Math.abs(dx*s+dz*c)>9000;
+ return [dx*c-dz*s,y,dx*s+dz*c];
+}
+function frostlineInPassage(pos,margin=0){
+ const [across,up,along]=frostlinePassageFrame(pos);
+ return Math.abs(across)<=1250-margin&&Math.abs(up)<=625-margin&&Math.abs(along)<=9000-margin;
+}
+function frostlineEllipsoid(pos,center,radii,pad=0){
+ return [(pos[0]-center[0])/(radii[0]+pad),(pos[1]-center[1])/(radii[1]+pad),(pos[2]-center[2])/(radii[2]+pad)];
+}
+const frostlineTrigger=32;
+function insideFrostlineMines(pos,radius=0){
+ const outer=frostlineEllipsoid(pos,frostlineBelt,frostlineBeltRadii);
+ // Keep the whole trigger inside the belt, even on the shortest axis.
+ if(V.dot(outer,outer)>=(1-radius/20000)**2)return false;
+ const basin=frostlineEllipsoid(pos,frostlineBasin,frostlineBasinRadii);
+ const length2=V.dot(basin,basin);
+ if(length2<=1||frostlineInPassage(pos,-radius))return false;
+ if(!radius)return true;
+ // A tangent plane through the radial intersection separates the
+ // sphere from the gate basin. Its normal is the ellipsoid gradient.
+ const normal=basin.map((v,i)=>v/frostlineBasinRadii[i]);
+ return length2-Math.sqrt(length2)>radius*V.len(normal);
+}
+
+// Intersect a finite course with the unit sphere after scaling the survey
+// into ellipsoid coordinates. Both the approach and the exit use the same
+// check, including steep courses that look clear on the flat chart.
+function frostlineChord(a,b){
+ const v=V.sub(b,a),vv=V.dot(v,v);
+ if(vv<1e-16)return V.dot(a,a)<=1?[0,1]:null;
+ const t=-V.dot(a,v)/vv,near=V.add(a,V.mul(v,t)),depth=1-V.dot(near,near);
+ if(depth<=0)return null;
+ const span=Math.sqrt(depth/vv),lo=Math.max(0,t-span),hi=Math.min(1,t+span);
+ return hi>lo?[lo,hi]:null;
+}
+function frostlineClear(a,b,margin=160){
+ const outer=q=>frostlineEllipsoid(q,frostlineBelt,frostlineBeltRadii,margin);
+ const belt=frostlineChord(outer(a),outer(b));
+ if(!belt)return true;
+ // Remove the gate basin. The rest of the chord must fit in the cleared
+ // box. Each remaining interval is straight and the box is convex.
+ const basin=q=>frostlineEllipsoid(q,frostlineBasin,frostlineBasinRadii,-margin);
+ const hole=frostlineChord(basin(a),basin(b));
+ const fits=t=>frostlineInPassage(V.mix(a,b,t),margin);
+ const clear=(lo,hi)=>lo>=hi||fits(lo)&&fits(hi);
+ return hole?clear(belt[0],Math.min(hole[0],belt[1]))&&clear(Math.max(hole[1],belt[0]),belt[1]):clear(...belt);
+}
+function frostlineCourse(from,to){
+ const zone=hazardZones.find(z=>z.frostline);
+ if(!zone)return null;
+ const a=frostlineMinefieldPoint(from,zone.origin),b=frostlineMinefieldPoint(to,zone.origin);
+ if(frostlineClear(a,b)||insideFrostlineMines(b))return null;
+ // A pilot can pick a target closer to the wall than the cruising
+ // margin. Allow a final clear leg instead of circling the inner mark.
+ if(frostlineClear(a,b,0)&&(dist(a,b)<1800||frostlineInPassage(a)&&frostlineInPassage(b)||
+    [a,b].every(q=>V.len(frostlineEllipsoid(q,frostlineBasin,frostlineBasinRadii))<=1)))return null;
+ const outer=q=>frostlineEllipsoid(q,frostlineBelt,frostlineBeltRadii);
+ const outside=q=>{const u=outer(q);return V.dot(u,u)>=1};
+ const mouth=frostlineLanePoint(10200),inner=frostlineLanePoint(-1500);
+ const local=q=>frostlineMinefieldPoint(q,zone.origin);
+ const outward=outside(b);
+ if(!outside(a)){
+  if(insideFrostlineMines(a))return null;
+  // An outward pilot at the edge of the slot can turn toward the
+  // centreline without first reversing back toward the gate.
+  if(outward&&frostlineClear(a,local(mouth),0))return mouth;
+  return inner;
+ }
+ if(!outward&&frostlineClear(a,local(inner)))return inner;
+ if(!outward&&frostlineClear(a,local(mouth)))return mouth;
+ // Skirt the outside in scaled space if approaching from behind the
+ // belt. Fly the local tangent until the mouth is visible.
+ const start=outer(a),end=outer(outward?b:local(mouth));
+ const around=tangentFlightPoint([0,0,0],20000,V.mul(start,20000),V.unit(V.sub(end,start)),450,true);
+ return slateSurveyPoint(...V.add(frostlineBelt,[around[0],around[1],around[2]*1.5]));
 }
 function frostlineLanePoint(along,height=0){
  return slateSurveyPoint(71890+along*Math.sin(frostlineLaneAngle),height,15440+along*Math.cos(frostlineLaneAngle));
+}
+// The chart is flat. Read actual and projected clearance in all three
+// dimensions so a pilot can see the roof and floor on a manual crossing.
+function frostlineLaneReading(){
+ if(p.system!=='New York'||!chartedFrostline()||transit||warp)return null;
+ const zone=hazardZones.find(z=>z.frostline);if(!zone)return null;
+ const here=frostlineMinefieldPoint(flight.pos,zone.origin);
+ const [across,up,along]=frostlinePassageFrame(here);
+ if(along< -1800||along>11600||Math.abs(across)>3600||Math.abs(up)>2350)return null;
+ const future=frostlineMinefieldPoint(V.add(flight.pos,V.mul(flight.vel,2)),zone.origin);
+ const [x,y,z]=frostlinePassageFrame(future);
+ const margin=Math.min(1250-Math.abs(across),625-Math.abs(up));
+ const outside=insideFrostlineMines(here),drift=!frostlineClear(here,future,0);
+ // The basin opens at different depths above and below the lane axis.
+ // Retain the warning until the whole projected track is clear.
+ if((along<900||along>9000&&z>along)&&!outside&&!drift)return null;
+ // Find the first unsafe part of the whole course. Just checking its
+ // endpoint misses a brief crossing before re-entering the gate basin.
+ let seconds=null,correction=null;
+ if(drift||outside||margin<0){
+  let lo=0,hi=1;
+  if(drift&&!outside){
+   for(let i=0;i<9;i++){
+    const t=(lo+hi)/2;
+    if(frostlineClear(here,V.mix(here,future,t),0))lo=t;else hi=t;
+   }
+   seconds=2*lo;
+  }
+  const intercept=V.add(flight.pos,V.mul(flight.vel,seconds??0));
+  correction=V.sub(frostlineLanePoint(clamp(along+(z-along)*lo,-9000,9000)),intercept);
+ }
+ const label=outside?'MINE BELT · OFF COURSE':drift?'STEER · '+(seconds<.1?'<0.1':seconds.toFixed(1))+' s TO EDGE':
+  along>9000?'MINE LANE  '+displayDistance(dist(flight.pos,frostlineLanePoint(9000))):
+  margin<0?'ALIGN WITH MINE LANE':'MINE LANE · '+Math.floor(margin)+' m CLEAR';
+ return {along,label,seconds,correction,warning:!!correction,near:Math.min(margin,1250-Math.abs(x),625-Math.abs(y))<180};
+}
+function frostlineHelmAngle(correction,[right,up]){
+ const x=V.dot(correction,right),y=-V.dot(correction,up);
+ return Math.hypot(x,y)<.001?null:Math.atan2(y,x);
+}
+function drawFrostlineHelm(g,x,y,size,angle,seconds,color){
+ // The inner chevron points back to the cleared axis even when the
+ // brackets disappear below the sill. The outer arc drains in two seconds.
+ const r=size*.84;
+ g.save();g.translate(x,y);
+ g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+ g.fillStyle='#06131fe6';g.fill();g.strokeStyle='#c6dfdf70';g.lineWidth=1;g.stroke();
+ g.strokeStyle=color;g.lineWidth=2;
+ if(seconds!=null){
+  g.beginPath();g.arc(0,0,r,-Math.PI/2,Math.PI*(seconds-.5));g.stroke();
+ }
+ g.rotate(angle);g.beginPath();g.moveTo(-r*.4,-r*.5);g.lineTo(r*.33,0);g.lineTo(-r*.4,r*.5);
+ g.stroke();g.restore();
+}
+function drawFrostlinePassage(g,w,h,visible,occupied,label){
+ const reading=frostlineLaneReading();if(!reading)return;
+ const {along,warning,near}=reading,color=warning?'#ff9875':near?'#ffcd77':'#95eddf';
+ const c=Math.cos(frostlineLaneAngle),s=Math.sin(frostlineLaneAngle);
+ g.save();
+ // Brackets lie on the surveyed walls, not on fixed screen coordinates.
+ // Stop short of the camera plane when looking sideways or rolling over.
+ for(let gate=9000;gate>=1500;gate-=1500){
+  const range=Math.abs(along-gate);if(range>6800||range<180)continue;
+  const opacity=clamp(1-range/7100,.12,.85)*clamp((range-180)/650,0,1);
+  const at=(dx,dy)=>renderer.project(slateSurveyPoint(71890+gate*s+dx*c,dy,15440+gate*c-dx*s));
+  g.beginPath();
+  for(const i of [-1,1])for(const j of [-1,1]){
+   const a=at(i*1060,j*625),b=at(i*1250,j*625),d=at(i*1250,j*495);
+   if(Math.min(a.z,b.z,d.z)<50)continue;
+   g.moveTo(w*a.x,h*a.y);g.lineTo(w*b.x,h*b.y);g.lineTo(w*d.x,h*d.y);
+  }
+  g.save();g.globalAlpha*=opacity;
+  g.strokeStyle='#03151e';g.lineWidth=3;g.stroke();
+  g.strokeStyle=color;g.lineWidth=1.35;g.stroke();g.restore();
+ }
+ g.restore();
+ const angle=warning?frostlineHelmAngle(reading.correction,renderer.cam.basis):null;
+ const size=clamp(Math.round(w/110),11,15),offset=angle==null?0:size*1.2;
+ const half=Math.ceil(reading.label.length*size*.32+offset)+5;
+ for(const [x,y] of [[.29,.31],[.71,.31],[.5,.31],[.5,.23],[.5,.39]]){
+  const cx=w*x;
+  if(cx-half<6||cx+half>w-6)continue;
+  const slot=flightCaptionSlot(visible,occupied,cx,h*y,half,1,false);
+  if(!slot)continue;
+  if(warning){
+   slot.clearance=size*1.8;
+   g.save();g.fillStyle='#06131fa6';
+   g.fillRect(slot.x-half+offset*2,slot.y-size-1,2*(half-offset),size+5);g.restore();
+   if(offset)drawFrostlineHelm(g,slot.x-half+offset,slot.y-size*.32,size,angle,reading.seconds,color);
+  }
+  label(reading.label,slot.x+offset,slot.y,color,size);break;
+ }
 }
 function frostlineFenceMark(section){
  return chartedFrostline()?frostlineLanePoint([8950,6100,2650,-2650,-6900][section]):rescueFenceMarks[section];
@@ -46,10 +211,10 @@ function updateFrostlineMines(zone=hazardZones.find(z=>z.frostline)){
    const basis=V.basis(rotation([5,45,100,135]),rotation([8,40,90,158]),rotation([355,45,78,145]));
    for(const [i,slot] of frostlineMineSlots.entries()){
     const point=mountToWorld(slot,center,basis,175),id='frost/'+cell+'/'+i;
-    if(spent.has(id)||!insideFrostlineMines(point))continue;
+    if(spent.has(id)||!insideFrostlineMines(point,frostlineTrigger))continue;
     const [px,py,pz]=point,at=V.add(zone.origin,[px*c+pz*s,py,pz*c-px*s]);
     add('hazard','Exclusion mine',at,{frostlineCell:cell,fenceMine:id,hazardType:'minefield',r:7,scale:3.5,
-     health:22,trigger:32,damage:58,yaw:random()*Math.PI*2,pitch:random()*Math.PI,roll:random()*Math.PI});
+     health:22,trigger:frostlineTrigger,damage:58,yaw:random()*Math.PI*2,pitch:random()*Math.PI,roll:random()*Math.PI});
    }
   }
  }
@@ -237,7 +402,8 @@ function drawFrostlineChart(g,coord,width,height,labelZone){
  const ellipse=(cx,cz,rx,rz)=>Array.from({length:72},(_,i)=>{
   const t=i*Math.PI/36;return project(cx+rx*Math.cos(t),cz+rz*Math.sin(t));
  });
- const belt=ellipse(81640,2050,20000,30000),basin=ellipse(80122,12444,10000,12000);
+ const footprint=(center,radii)=>ellipse(center[0],center[2],radii[0],radii[2]);
+ const belt=footprint(frostlineBelt,frostlineBeltRadii),basin=footprint(frostlineBasin,frostlineBasinRadii);
  const ca=Math.cos(frostlineLaneAngle),sa=Math.sin(frostlineLaneAngle);
  const corridor=[[-1250,-9000],[1250,-9000],[1250,9000],[-1250,9000]].map(([across,along])=>
   project(71890+ca*across+sa*along,15440-sa*across+ca*along));

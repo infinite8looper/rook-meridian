@@ -86,9 +86,22 @@ function passageShipLighting(ordinary,basis,weight,linear){
   }))};
  }};
 }
-function drawExternalPilot(r,jump){
+function cradleLighting(sector,lamps,stroke){
+ // Fade the shaft out before changing sectors. The lamps must remain
+ // steady across the change of basis, even on the external fittings.
+ const t=smoothStep(clamp(stroke/.85,0,1));
+ const fade=(rays,k)=>rays.map(ray=>({axis:ray.axis,rgb:V.mul(ray.rgb,k)}));
+ return {sample(pos){
+  if(t===1)return lamps;
+  const sky=sector?.sample(pos);
+  if(!sky)return {...lamps,weight:t};
+  return {ambient:V.mix(sky.ambient,lamps.ambient,t),rays:[...fade(sky.rays,1-t),...fade(lamps.rays,t)]};
+ }};
+}
+function drawExternalPilot(r,jump,lamps,stroke){
  const drive=(jump?.surveyedTunnel||jump?.ordinaryHole)?smoothStep(jump.opacity):0,sector=r.systemLighting;
  if(drive)r.systemLighting=passageShipLighting(sector,flight.direction,drive,!!r.gl);
+ else if(lamps)r.systemLighting=cradleLighting(sector,lamps,stroke);
  r.canvasBody=r.gl?null:inLairCore()?coreFieldOrigin:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
 function drawPilotHull(r,jumpDrive=0){
@@ -117,6 +130,7 @@ function drawContact(e,r,camera,t){
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.veilPart){
   if(range<12000)visitVeilSolid(e,(key,mesh,pos,basis,size)=>r.mesh(key,mesh,pos,size,basis,17),t);
+  if(e.yardCradle&&flight.yardPickup?.id===e.id)yardBellLamps(e,r,rot);
   return;
  }
  if(e.scanStarted!==undefined&&range<1600)drawHullScan(e,r,rot,simTime);
@@ -164,12 +178,21 @@ function drawContact(e,r,camera,t){
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
   const signal=wagerFrameSignal(e),active=signal==='active',next=signal==='next';
   if(range<8500||active){
-   r.mesh('wager-race-frame-'+signal,()=>Landmarks.wagerFrame(signal),e.pos,e.scale,rot);
+   const near=!!r.gl&&range<e.scale*8;
+   r.mesh('wager-race-frame-'+signal+(near?'-close':''),()=>Landmarks.wagerFrame(signal,near),e.pos,e.scale,rot);
    const face=V.dot(V.sub(camera.eye,e.pos),rot[2])>=0?.08:-.08;
+   if(near&&active){
+    // Light from recessed emitters spills across the nearest lip.
+    for(let i=0;i<96;i++){
+     const a=(i+.5)*Math.PI/48;
+     r.glow(mountToWorld([Math.sin(a)*1.034,Math.cos(a)*1.034,face*.7],e.pos,rot,e.scale),[.23,.057,.008],e.scale*.21);
+    }
+   }
    for(let i=0;i<8;i++){
     const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.121,Math.cos(a)*1.121,face],e.pos,rot,e.scale);
     const sweep=active?Math.pow(.5+.5*Math.cos(t*3.8-a),4):0;
-    r.glow(pt,active?'#ffd68d':next?'#76dfff':'#ad966e',active?8+sweep*6:next?6:2.2);
+    const beacon=Math.min(24,Math.max(10,range*.012));
+    r.glow(pt,active?'#ffa344':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
    }
   }return;
  }
@@ -337,11 +360,13 @@ function drawContact(e,r,camera,t){
  }
  if(e.burnEpoch!==undefined)drawPaleGuardFuses(r,e,rot,range);
  if(e.kadeWing)drawCedarLandingLights(e,r,rot,range,t);
+ if(e.plasmaEscort)drawReturnWingLights(e,r,rot,range);
  if(vollWingSlot(e)===0&&e.model===15&&!genuine)
   r.mesh('voll-scorch',Models.vollTailDamage,e.pos,e.scale,rot);
  drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase)?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.walkerGas){if(e.rechargeAt>(p.walkerGasTime||0)||range>1300)break;const bloom=.87+.13*Math.sin(t*.69+e.id);r.glow(e.pos,'#ab6843',8*bloom);if(range<350)r.glow(V.add(e.pos,[2,-1,3]),'#dd967a',2.2);break}if(e.frostlineCell){drawFrostlineMine(e,r,camera,range,rot,t);break}if(e.oxygenKey){drawVeilOxygen(e,r,t,range);break}if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':
+ if(e.watchAddress)break; // physical devices are mounted on the landing hall
  if(e.dallasTow)drawDallasTractor(e,r);
  if(e.artifactCase){r.mesh('field-artifact-'+e.artifactCase,()=>Items.commodity({name:e.name,artifact:true}),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,'#dfa1ff',.55);break}
  if(e.burialSlot!==undefined){drawDawnLot(e,r,t);break}
@@ -360,14 +385,29 @@ function drawContact(e,r,camera,t){
  if(ordinarySalvage(e)){drawLooseCase(e,r,t,range);break}
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
+// Warm side light from the mining district. The opposite face of the
+// ship picks up the green cloud. Both stay fixed as the pilot banks.
+const greenwaterLights=(()=>{
+ const rays=[
+  {axis:V.unit([-.68,.61,.34]),rgb:[1.68,.95,.48]},
+  {axis:V.unit([.48,.19,-.82]),rgb:[.21,.43,.38]}
+ ];
+ const linear={weight:.87,ambient:[.099,.094,.088],rays};
+ const canvas={weight:linear.weight,ambient:linear.ambient.map(Math.sqrt),
+  rays:rays.map(r=>({...r,rgb:r.rgb.map(v=>Math.sqrt(v)*.74)}))};
+ return {sample:(_,gl)=>gl?linear:canvas};
+})();
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
+ // New Tokyo uses the same underlying panorama outside the race nebula.
+ if(p.system==='Dublin')camera={...camera,greenwater:true};
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
+ if(camera.greenwater)r.systemLighting=greenwaterLights;
  if(camera.amber)r.systemLighting=amberRakingLight(camera.amber,!!r.gl);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
@@ -376,9 +416,15 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // depth. Keep the surrounding sky in the regular Canvas pass.
  const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
   (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
- for(const e of world){
+ const warm=plasma&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
+ // Partial draws behind the closed lock must never feed the wireframe HUD.
+ if(warm)r.projectorContacts=null;
+ for(let i=warm?warm.next:0;i<world.length;i++){
+  if(warm&&performance.now()>=warm.until)break;
+  if(warm)warm.next=i+1;
+  const e=world[i];
   if(e===camera.interiorPort||e===coupling)continue;
-  r.projectorContact=scan?e:null;
+  r.projectorContact=r.projectorContacts?e:null;
   // In Canvas the shell and its attached perimeter installations need the
   // same triangle-depth pass when viewed along the curved surface.
   const lairSurface=p.mission?.lairChart&&(e.plasmaBattery||e.kind==='lairHull'&&!e.coreChamber);
@@ -388,7 +434,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.projectorContact=null;r.canvasBody=null;
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
- if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState)}
+ if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
  if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
@@ -419,7 +465,14 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(coupling){
   r.finish();r.beginForeground();drawContact(coupling,r,camera,t);
  }
- if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
+ const lock=!cinematic&&p.mission?.expeditionState?.plasmaWatch?.lock;
+ const stroke=coreLockStroke(lock);
+ let lamps;
+ if(stroke){
+  r.finish();r.beginForeground();
+  lamps=drawCoreLock(r,lock,external?flight.pos:null);
+ }
+ if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump,lamps,stroke);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
  r.finish(!!camera.opaqueDeck||!!coupling);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
@@ -439,7 +492,9 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
  return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),
   basis:[right,V.add(V.mul(up,c),V.mul(nose,s)),V.sub(V.mul(nose,c),V.mul(up,s))],fov};
  }
- const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));if(!f.cam||dist(eye,f.cam)>105)f.cam=eye;else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
+ const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));
+ if(!f.cam||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
+ else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
  f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
   const lockedEye=V.add(f.pos,V.add(V.mul(transit.axis,-16),V.mul(base[1],4.1)));
@@ -498,6 +553,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#missiles').textContent=(U.secondaries[p.secondary]?U.secondaries[p.secondary].name+' × '+p.missiles:'No launcher fitted')+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.homeward?(p.mission.patrol?.wardDiverted?'Dock at Foundry · Kade has your private channel':flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward and press F4 to join formation'):st.kind==='sweep'?(p.mission.patrol?.met?'Fly the search with Ward · F4 holds formation':'Rendezvous with Ward · select his fighter and press F4'):st.kind==='search'?'Fly to the marked sweep point · Ward is following your lead':st.kind==='statement'?'Hold within 900 m of Kestrel Four to receive her recorder fix':st.kind==='relief'?'Hold within 900 m of Cinder while the crews coordinate repairs':st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?'Approach Ward’s fighter · F4 joins formation':st.kind==='incident'?({approach:'Approach the Isar at Waystation Nine',arrival:'Monitor the diplomatic arrival',combat:'Engage the Vigil interceptors',search:'Recovery cutters are searching the debris',lane:'Dock with the marked trade lane to reach Fort Bush'})[p.mission.isar?.phase]:st.kind==='assault'?depotHint():st.kind==='rescue'?(p.mission.rescueEngaged?'Protect '+st.targetName+' · hull '+Math.ceil(world.find(e=>e.rescue)?.health||0)+' · '+p.mission.n+'/'+st.count+' cleared':p.mission.intercept?(st.prison?'Intercept Cinder 19 · F4 follows Ward':'Intercept Kestrel Four at the broken towers'):'Fly to the distress signal') :st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
+ if(p.yardBells&&!p.mission&&!routeEnd){
+  const orders=yardBellOrders();if(orders)[text,hint]=orders;
+ }
  if(!p.mission&&p.fennClaim?.course){text='Meet Nell at the Verdant Reach bar.';hint=p.system==='Colorado'?'Dock at Verdant Reach.':'Take the marked gate to Red Mesa.'}
  if(!p.mission&&p.willardCourse){text=kadeMeeting().text;hint='Private dispatch · Nami Kade';}
  if(!p.mission&&p.ashbyCourse){text='Meet Kade and Ward at the Hearth arrivals bar.';hint='Independent flight · local contracts remain available.'}
@@ -529,6 +587,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
+ if(searchActive()) [text,hint]=searchOrders(p.reliefSearch);
  if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
@@ -551,7 +610,49 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
- let cm=$('#comms');if(message){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(message.speaker)+'</span>'+esc(message.line)}else cm.classList.add('hidden')
+ let cm=$('#comms');
+ if(message){
+  // The radio replaces the orders display while Rusk is calling. Carry the
+  // launch name on the receiver for a pilot facing away from the boats.
+  const boat=downriverRadio(p.mission?.expeditionState);
+  cm.classList.remove('hidden');
+  cm.innerHTML='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(message.speaker)+
+   (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
+ }else cm.classList.add('hidden');
+ updateRadioThreat(ui.deck?.threat);
+ updateEvacuationKey(p.mission?.expeditionState);
+}
+function updateEvacuationKey(s){
+ const light=linnetRequest(s),tow=littleMayRequest(s);
+ let key=ui.querySelector('.linnet-key');
+ if(!light&&!tow){key?.remove();return}
+ const host=ui.deck?.center||ui;
+ if(!key){
+  key=document.createElement('button');key.type='button';key.className='linnet-key';
+  fitCockpitSwitch(key);
+ }
+ if(key.parentNode!==host)host.appendChild(key);
+ if(tow){
+  const r=s.prisonEscape,gap=dist(tractorOrigin(),expeditionShip('boat2').pos);
+  const pulling=tow.fired!=null,close=gap<=tractorReach;
+  const closing=flight.autoMode==='goto'&&getE(flight.auto)?.rescueBoat===2;
+  const action=pulling?'Pulling '+Math.floor(littleMayPull(r)*100)+'%':close?'Tractor (B)':
+   (closing?'Closing · ':'Approach · ')+Math.ceil(gap)+' m';
+  const label='Little May · '+action+' · '+Math.ceil(tow.until-r.clock)+'s';
+  if(key.textContent!==label)key.textContent=label;
+  key.title=label;key.dataset.action='maytow';key.dataset.phase=pulling?'pull':close?'tow':'approach';
+  key.disabled=pulling||!!(transit||warp||flight.sequence);
+  return;
+ }
+ key.dataset.action='decklamp:signal';
+ const now=s.prisonEscape.clock,waiting=light.replyAt!=null&&now<light.replyAt;
+ const stage=waiting?'wait':light.replyAt!=null?'reply':light.count?'second':'first';
+ const instruction={first:'Flash twice',second:'Flash again',wait:'Wait for reply',reply:'Flash once'}[stage];
+ const label='Linnet · '+instruction+' · '+Math.ceil(light.until-now)+'s';
+ if(key.textContent!==label)key.textContent=label;
+ key.title=label+' · Signal lamp (])';
+ key.dataset.phase=stage;
+ key.disabled=waiting||simTime<(flight.signalUntil||0)||!!(transit||warp||flight.sequence);
 }
 let canopyProjection=null;
 function windshieldInk(w,h){
@@ -615,7 +716,7 @@ function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
  if(chartedGammaStars())drawGammaLens(renderer,pen,w,h);
- screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
+ screenEffects(w,h);portalVFX(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
  const labelProgress=canopy?(projectorOnline()?(projectorIgnition()?.labels??1):0):1;
  const layout=frame&&projectorLayout(w,h,frame);
@@ -624,8 +725,11 @@ function overlayFlight(){
   // Rear instruments float over the glass. Share the lamp measurements
   // and map their screen-space bounds onto the projector's smaller raster.
   if(frame?.aft){
-   const scale=layout?.scale??1;
-   (layout?.frame??frame).panels=aftWarningObstacles(w,h).map(b=>({
+   const scale=layout?.scale??1,ink=layout?.frame??frame;
+   // The obstacle cache keeps the same array until a panel changes.
+   // A moved card must invalidate a retained caption between scan ticks.
+   ink.panelBounds=aftWarningObstacles(w,h);
+   ink.panels=ink.panelBounds.map(b=>({
     left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
     top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
    }));
@@ -641,6 +745,8 @@ function overlayFlight(){
 // The centre console belongs to the speaker during a call. Put the two
 // pressure-bridge transponders on the glass while the pilot can still act.
 function drawBridgeAir(w,h,g,visible,occupied){
+ const s=p?.mission?.expeditionState;
+ if(s?.heartwaterFlight&&s.phase==='watch')drawWatchMarks(w,h,g,visible,occupied,s);
  if(!p?.mission?.yardPatients)return;
  const pods=yardPodReadings();
  if(!pods.length)return;
@@ -768,8 +874,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();
  // The last second of mist is outside the windshield. Once the helm
  // releases, the pilot needs a full-strength sight on the receiving side.
- g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):1;
+ g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):coreLockSignal();
  drawBridgeAir(w,h,g,visible,occupiedLabels);
+ if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
@@ -809,6 +916,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
  // Keep the escort order readable while a radio or missile warning
  // occupies the console. Reserve the caption before placing ship tags.
  const escort=juniperCoverReading(),strip=fennStatus();

@@ -1,0 +1,20 @@
+{
+  "record": {
+    "speaker": "Kit Linn",
+    "text": "I can walk. Let her have my place.",
+    "line": "I can walk. Let her have my place.",
+    "profile": {
+      "id": "Kit Linn",
+      "direction": "A man around thirty with a low Canadian English voice. Soft-spoken, firm and reassuring, offering his seat to another passenger."
+    }
+  },
+  "source": "scripts/record-ward-roll.py",
+  "recipe": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "speaker": "Kit Linn",
+    "text": "I can walk. Let her have my place.",
+    "seed": 2925383880,
+    "direction": "A man around thirty with a low Canadian English voice. Soft-spoken, firm and reassuring, offering his seat to another passenger.",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+  }
+}

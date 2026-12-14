@@ -274,3 +274,21 @@ test('both cliffs preserve projected area and the new plate runs leave windows a
   assert.ok(report.stone.worst>.57&&report.metal.worst>.57,JSON.stringify(report));
  }
 });
+
+test('Continue restores the Sable projector clock and heading before the first HUD update',()=>{
+ const run=enter();
+ run(`p.ship=U.ships.findIndex(h=>h.registry==='Kestrel Expedition');p.cobaltBay=2;
+ p.port='Padua Base';mode='station';launch();
+ const phase=()=>{const boot=projectorIgnition();return boot?[boot.focus,boot.minor,boot.labels,boot.wires].findIndex(f=>f>0&&f<1):4};
+ let firstPaint;
+ const paint=showHUD;
+ showHUD=()=>{
+  if(mode==='approach'&&firstPaint==null)firstPaint=[phase(),flight.view,lookingBack(),V.dot(flight.direction[2],berthFrame(port('Padua Base')).axis)>.9999];
+  paint();
+ };`);
+ for(const [stage,t] of [.7,1.8,3,4.3,6.2].entries()){
+  run(`advance(${t});firstPaint=null;reload()`);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(firstPaint)')),[stage,'cockpit',false,true],'first HUD after reloading at '+t);
+  assert.equal(run('phase()'),stage);
+ }
+});

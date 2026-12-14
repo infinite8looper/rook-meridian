@@ -29,13 +29,29 @@ const portReports=[
 let currentReport=null;
 function availablePortReports(){
   const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(lastCarEvidence()&&p.lastCar?.reply){
+    const crew=p.lastCar.sent==='crew';
+    reports.push({
+      id:'fourth-lift',desk:'Hearth Evening Register',place:'Arrivals hall',
+      title:crew?'Correction · Haven Seven lift roster':'Did you ride the last car down?',
+      body:crew?[
+        'An earlier edition listed lift attendant Kez Marr among those who left their posts before the evacuation of Haven Seven. We withdraw that account and apologise to his family.',
+        'A sheet from the brake log, accepted by the inquiry on Monday, records a final descent under hand control. There were two passengers. The electric counter had stopped at the previous trip.',
+        'At the request of the lift crews, the two unsigned lines on the rescue roll will stay empty until both passengers have had a chance to come forward.'
+      ]:[
+        'The Haven lift crews would like to hear from a father and daughter who reached the apron in car four after the power went out. The father tore a sleeve on the way aboard a rescue shuttle.',
+        'A copy of the brake log has surfaced. The inquiry will hear the passengers in person if they come forward. Without their account the finding against the attendant stands.',
+        'Please leave a message at the arrivals desk. The claims office has no part in collecting names.'
+      ]
+    });
+  }
   if(p.slot==='classic'&&p.chapter>=10&&(p.amberKey==='delivered'||p.amberKey==='mail'))reports.push({
     id:'amber-shift',desk:'Amber Rest · Late edition',place:'Press hall, Forge Vale',title:'Thursday at last',
     body:[p.amberKey==='delivered'?
       'The pilot who took Otto through the survey lights brought back the morning key. Anja’s sister got the door open with a hand from him and an old trick of Niko’s. Lift as you turn.':
       'It took a pair of thread snips and most of the tea break to get the morning key out of the mailbag. Anja’s sister recognised the stitching. Otto still doubles back every fourth stitch.',
       'Jens left Wednesday in the type. We ran six copies for his mother before we changed the date. The lift boy took them up in his new gloves.',
-      'If you have heard from Riveter or any of the five on the yard flight, the night desk is taking calls. Ring twice. The first ring wakes the man who answers.']
+      pressWire()]
   });
   if(p.lanternInquiry?.route==='wire'){
     const {crews,ledger}=p.lanternInquiry;
@@ -45,6 +61,11 @@ function availablePortReports(){
       body:[sought+' Please send the watch time and the berth you used. Leave the passenger list out of your reply.',
         ledger?'The station log is safe. We still need the departures.':'Even an empty boat helps us account for a berth.']});
   }
+  if(p.noonCopy?.filed)reports.push({
+    id:'last-watch',desk:'Greyhaven Harbour Office',place:'Corrections',title:'Beckford’s last watch ran three seconds short of noon',
+    body:['The noon report entered in yesterday’s register was automatic. A hand transmission left Beckford at 11:59:57. The '+surveyNames[p.noonCopy.post].toLowerCase()+' recorded its arrival at '+p.noonCopy.stamp+'.',
+      'Els Linn brought in the time on the back of a bus ticket. We have amended the watch book. The ticket is here for collection. There are still two journeys on it.']
+  });
   if(fennClaimAvailable()&&p.fennClaim?.decision==='print')reports.push({
     id:'tow',desk:'Red Mesa Commercial',place:'Verdant Reach',title:'Port separates customs clearance from flight clearance',
     body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
@@ -57,6 +78,16 @@ function availablePortReports(){
       'The recorder shows that the tug held outside until 14:08:48. We withdraw the report and apologise to the captain and crew.',
       'Pilots should use the clamp time on the lower half of the new slip. The tug office will exchange old pads at no charge.']
   });
+  const launch=schoolBench()?.sent;
+  if(launch)reports.push(launch==='roof'?{
+    id:'school-roof',desk:'Boiler Court Gazette',place:'Hearth',title:'Friday wash moved to Thursday',
+    body:['The tenants of Boiler Court voted last night to clear the roof on Fridays for Class Two. Anyone wanting a wind reading before setting out can ring the school.',
+      'The first request came from the laundry downstairs. The answer was delivered through an upstairs window by glider.']
+  }:{
+    id:'school-sheds',desk:'Hearth Post',place:'Mail sheds',title:'Pilots lend Class Two a locker',
+    body:['The early crew has cleared a locker by the weather office for visiting pilots from Boiler Court. The new arrivals have already asked for a lower hook.',
+      'Friday’s bag included a letter carried the length of the sheds under a blue wing. The postmaster has agreed to honour the hand drawn stamp.']
+  });
   if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
     id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
@@ -65,6 +96,7 @@ function availablePortReports(){
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
+  if(report.id==='fourth-lift')return lastCarRecord();
   if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
   if(report.id==='beckford-enquiry')return lanternInquiryNote()+(p.beckfordLedger&&!p.lanternInquiry.ledger?' I found the log after we sent this.':'');
   if(report.id==='beckford'&&p.tobinGift){
@@ -73,6 +105,7 @@ function reportNote(report){
     else if(p.beckfordLedger)note='The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
     else note=p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
     if(p.noonCopy)note+=' I found Van Esch’s last handwritten line at the '+surveyNames[p.noonCopy.post].toLowerCase()+'. It came in at '+p.noonCopy.stamp+'. He’d washed all forty cups. Els folded it twice and put it in her coat.';
+    if(p.noonCopy?.filed)note+=' Els gave the harbour office the time. She kept the words.';
     if(p.lanternInquiry?.delivered&&p.wardLaunch?.answered)note+=' '+wardLaunchReply();
     if(p.noonCopy?.mail)note+=' '+p.noonCopy.mail.line;
     return note;

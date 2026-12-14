@@ -150,6 +150,24 @@ test('a label and a bearing avoid the panel on banked aft glass and recover when
  assert.ok(run('moved.y+5<=480&&clear&&free.y===490'));
 });
 
+test('first aft scan restores the cards and measures the full station name before painting',()=>{
+ const run=aftPilot();
+ run(`const order=[],fit=cockpitFit(ship());
+  Art.images.set('art/cockpit-aft-'+fit.frame+'.webp',{complete:true,naturalWidth:1672,naturalHeight:941});
+  let caption='Padua Base';
+  leaveDeck=()=>order.push('restore');
+  DisplayNames.flush=()=>{order.push('names');caption=DisplayNames.text(caption)};
+  ui.querySelectorAll=()=>[{getBoundingClientRect(){
+   order.push(caption);
+   const width=caption==='Sable Anchor Station'?170:155;
+   return {left:1425-width,right:1425,top:79,bottom:210,width,height:131};
+  }}];
+  const frame=pilotPlateFrame(1440,900);
+  const edge=aftWarningObstacles(1440,900)[0].left+720;`);
+ assert.equal(run('frame.aft&&Number.isFinite(ui.aftSill)&&edge===1255'),true);
+ assert.deepEqual(Array.from(run('order')),['restore','names','Sable Anchor Station']);
+});
+
 test('a steady warning reuses HUD bounds and switch state until content, visibility, size or the viewport changes',()=>{
  const run=aftPilot();
  run(`const counts={query:0,read:0,style:0,aria:0},watched=[],scrollHandlers={};

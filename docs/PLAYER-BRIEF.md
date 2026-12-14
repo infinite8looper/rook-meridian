@@ -22,6 +22,8 @@ Start one check by finishing the campaign and loading that pilot again. Use the 
 
 ## Imagen references for every rendering and animation
 
+December 13, in Jeremy’s words, “for scenes with moving water and background-- it looks weird if there are other elements, like people having a conversation, that would be expected to move but are staying still. that's why it'd be nice to have *everything* be modeled in 3d” and “but we need to check carefully to get the look to match the rendered (static) scenes. we can't lose quality”. Check the [whole shot](BACKGROUND-MOTION.md#the-whole-shot) before replacing the art. A person listening needs a performance too.
+
 Jeremy's December 7 direction applies to every animation and rendering, including normal flight, cockpits, stations, planetary surfaces, equipment, effects and character scenes. Start each visual treatment with an Imagen reference. Use the painting to guide and repeatedly correct the actual 3D content. Preserve the reference alongside the camera, frame dimensions and lighting conditions used for comparison. Senet at the service door is the pilot. Jeremy rejected the December 6 version. His sign-off on the revised pilot precedes a wider visual refresh.
 
 1. Inventory the picture from foreground to distance. Label the subject and silhouette, every distinct object, repeated fixtures, occlusion edges, surface materials, lights, cast shadows and atmospheric effects. Keep uncertain or hidden details marked as such.

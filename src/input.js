@@ -7,7 +7,7 @@ function items(){
 function ensurePadFocus(){if(!padActive)return;requestAnimationFrame(()=>{if(mode==='flight')return;let list=items();if(!list.includes(document.activeElement))list.find(e=>e.classList.contains('primary'))?.focus({preventScroll:true});if(!list.includes(document.activeElement))list[0]?.focus({preventScroll:true})})}
 function moveMenu(delta){let list=items();if(!list.length)return;let i=list.indexOf(document.activeElement);i=(i+delta+list.length)%list.length;list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=items().find(e=>e.classList.contains('primary'))||items()[0];c?.click()}
-function missionTarget(){let e=obj()||routeTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
+function missionTarget(){let e=obj()||routeTarget()||yardBellTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
@@ -256,7 +256,16 @@ function gameLoop(now){
  if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
   let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
-  if(mode==='flight'){renderFlightFrame(dt);if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
+  if(mode==='flight'){
+   const refresh=(hudClock+=dt)>.15;
+   if(refresh)hudClock=0;
+   // A new call can cover the previous scan. Mount the aft cards before
+   // measuring them. Mutation observers run only after this frame returns.
+   const aft=refresh&&flight.view==='cockpit'&&lookingBack();
+   if(aft){updateHUD();ui.aftLayout?.invalidate()}
+   renderFlightFrame(dt);
+   if(refresh&&!aft)updateHUD();
+  }
  }else if(mode==='menu'&&page==='wagerStart'){if(Math.floor(gameClock*3)!==Math.floor((gameClock-dt)*3))renderWagerStart()}else if(mode==='menu'&&page==='notebook'){viewerFrame(dt)}else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){const previousClock=worldClock;updatePortDeparture(dt);if(mode==='station'){const moor=dockedWalkerRig(),refinery=dockedVeil19Field();if(refinery){if(worldClock===previousClock)worldClock+=dt;renderVeil19Transfer(refinery);viewerFrame(dt)}else if(moor){if(worldClock===previousClock){worldClock+=dt;advanceDockedClaimTraffic(dt)}renderWalkerTransfer(moor,dt);viewerFrame(dt)}else if(lastPortTab==='president'&&presidentialRoom()==='roster')updateStriderReunion(dt);else if(lastPortTab==='bell'&&bellRoom()==='mine')updateBellMeeting(dt);else if(lastPortTab==='wager'&&wagerRoom()==='winner'&&p.mission.wagerRevision>=4)updateHollisPayout(dt);else if(p.recruitment&&lastPortTab==='bar')renderHearthBar(dt);else if(p.recruitment&&lastPortTab==='outfit')renderMotorPool(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='lantern')renderLanternWorkshop(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='tobin')renderTobinWorkshop(dt);else if(lastPortTab==='beckford'&&atBeckford())renderBeckfordLab(dt);else if(lastPortTab==='wickDeck')renderWickDeck(dt);else if(lastPortTab==='expedition'&&p.mission?.shopVisit)updateTobinHome(dt);else if(lastPortTab==='expedition'&&p.mission?.wickVisit)updateWickScene(dt);else if(lastPortTab==='expedition'&&p.mission?.goldenVisit)updateGoldenScene(dt);else if(lastPortTab==='arch'&&archRoom()==='chamber'&&p.mission?.cedarVisit?.location==='deck')renderCedarEscapeDeck();else if(lastPortTab.startsWith('cedarWindow-'))renderCedarWindow();else if(lastPortTab.startsWith('silverWindow-'))renderSilverWindow();else if(lastPortTab.startsWith('spireWindow-'))renderSpireWindow();else if(lastPortTab.startsWith('bellWindow-'))renderBellWindow();else if(lastPortTab.startsWith('wagerWindow-'))renderWagerWindow(dt);else{updatePortVista(dt,worldClock===previousClock);animatePort(dt);viewerFrame(dt)}}}else if(mode==='cine'&&cinema.chapter.haven){updateHavenOpening(dt)}else if(mode==='cine'&&cinema.chapter.hearthArrival){updateHearthArrival(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if((!f.holdDeckUntil||cinema.deckAge>=f.holdDeckUntil)&&cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
  if(mode==='flight'&&activeSphereFilm()&&!document.hidden)playSphereFilmSound(activeSphereFilm());
  else{silenceSphereFilm((mode==='menu'||mode==='flight')&&!!activeSphereFilm());tickSoundtrack(dt)}

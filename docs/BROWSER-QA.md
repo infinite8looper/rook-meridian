@@ -1,6 +1,522 @@
 # Local browser verification
 
+## Light on the metal
+
+[Desktop comparison](http://127.0.0.1:8942/brass-d8d4/) · [Portrait comparison](http://127.0.0.1:8942/brass-mobile-d8d4/). Earlier takes 245 and 246, new takes 281 and 282. The newer build is d8d449dc6177a307. Set AMBER_PILOT to dist/review/dec12-watch463/sable.json and RELAUNCH to 1. Run scripts/play-driver.mjs with scripts/play/record-launch.mjs at 1600 × 900 and 390 × 844 in separate fresh directories. Use scripts/compare-ignition.mjs with matching pilots and viewports. Run scripts/play/check-ignition.mjs against each local IGNITION_REVIEW URL with CHECK_LAMP=1.
+
+December 14 · Both launch and relaunch passed, with 1,049 desktop and 1,066 portrait frames recorded. Longest ignition gaps were 50 and 67 ms respectively. Watch283 and Watch284 played the comparisons and checked nine phases each. These are desktop Chrome tests at two sizes.
+
+Watch287–290 ran scripts/play/sable-reflection.mjs with that same pilot on WebGL and Canvas. The three moving samples each showed a peak gain above 100 alpha levels and zero pixels above the threshold outside the filtered metal stencil. The fourth sample measured zero at 2.72 s. Watch286 initially missed the portrait roof because the crest had already passed at 0.97 s. Sample it at 0.82 s and use the animation clock. See [research and review criteria](HOLOSPHERE-RESEARCH.md#light-on-the-metal).
+
+## Cedar Spire and the Serpent wing
+
+The [failed Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49127293475) timed out twice each at cedar-folio-launch and serpent-night-wing. Both completed locally even before the change. The gallery now submits meshes only once the pilot reaches the selected line or flight position. The crew still crosses the museum, takes the service lift, flies out of the station and meets Serpent One through the real game actions in their respective shots. The browser still draws the selected shot twice, with the second draw after image decoding. The 90 second timeout and one clean retry remain.
+
+December 14 · Chrome with SwiftShader, build cc8d90abfd8b307d. All seven Cedar audience and Serpent sortie stills completed. The night flight prepared in 11.5 seconds. FFmpeg measured structural similarity of 0.9993 for the Folio and 0.9998 for the wing between the original and revised local captures. Look for the Folio release control, all three landing struts and the dialogue. Check the Serpent One brackets, 27 m range and the knock on the pipe. These comparisons cover the local stills. Confirm the next Pages run separately.
+
+## Through the ring
+
+[Fly the crossing](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=crossing) · [Start before the ambush](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=approach)
+
+Start on the unmodified Ink61 departure. Press N, then F3. Hold V to watch the wing take its places. Check both bomber tags and look for the three channels in the gate. After the jump, follow the same ships as they accelerate away. Releasing V returns the view to the wall. There should be no long texture streaks across the distant plating.
+
+December 14 · The two difficulty checks used modified copies of campaign pilots. Ink64 started at Night Ferry after selling the repair stock and buying a Broadback Pathfinder through the dealer. Ink65 resumed the Lintel at Ink60’s sighting with 43% hull and no nanobots. Run --home-gate with each. The driver reports the patrol count, distance from Ward to the nearest reserve, and Kade’s last aimed target once per second of the engagement. The target can persist after firing stops.
+
+The chapter ledger recorded 51 and 19 seconds of combat. Both kept two bombers. Ward returned to 95 m of the reserve. Kade aimed at the marked ship only on the damaged run. Both pilots crossed and neither lost more hull. These checks establish the escort behavior. They leave the risk to a human pilot an open balance question.
+
+Use [gate-wing.mjs](../scripts/play/gate-wing.mjs) with AMBER_PILOT pointing to sortie-open.json. The first fixed seats brought Lantern’s pilots within 14 m of one another. Switching seats while the ships were still in combat formation cleared the near side. Direct paths to the moon then brought Amber’s pilots within 7 m in simulation. The final approach keeps the same lanes open to the moon.
+
+In build f9ac08b634352138, Watch268 and Watch269 flew Ink65 and Ink64 in WebGL. Watch270 flew unmodified Ink61 in Canvas. All 12 survivors kept their lanes in each flight. Across those runs the smallest observed separation exceeded 45 m before the jump and was about 64 m after it. Rook stayed at least 57 m from the wing. WebGL averaged 60.7 and 59.8 frames per second. Canvas reported a low frame rate of 25.8. The missing seat and mid-formation reload are covered separately in sphere-escort-fittings.test.mjs.
+
+### Flight and rendering checks
+
+The first WebGL pass in Watch271 made the lenses look like a pair of eyes. Watch273 tested narrow channels. The later pass breaks the luminous lengths into smaller sections. The shape follows the ridges of material-choir.webp. The glass stays open inside the lip. The notebook, flight model and contact checks use the same detailed frame. The distant and Canvas draws use a smaller shell.
+
+On Canvas the CPU profile in Watch274 pointed to painting meshes. Timing by mesh in Watch275 showed 5.96 seconds in the 27,836-triangle sphere wall. Watch276 removed the distant radial streaks by repeating the wall texture at its physical scale instead of folding the coordinates at triangle corners. The new mechanism selects a filtered tile from the projected area. The close camera still gets the full pressure wells. Compare the moon views at the same zoom, especially the upper left horizon.
+
+Final build cc8d90abfd8b307d. Watch277 flew Ink61 on Canvas at 27.9 fps with the low frame rate warning. Watch278 and Watch279 flew Ink65 and Ink64 in WebGL at 59.9 and 60.8 fps. All three logs agree on the individual seat assignments before and after the jump. The closest observed pair was just over 45 m apart. Watch280 loaded the eight temporary starts including the crossing and checked that the ordinary slots were unchanged.
+
+## Boiler Court
+
+December 14 · [The library stamp](http://127.0.0.1:8942/glider-2094/review-starts.html?start=book) · [Class Two](http://127.0.0.1:8942/glider-2094/review-starts.html?start=roll) · [Gate approach](http://127.0.0.1:8942/glider-2094/review-starts.html?start=approach)
+
+1. Use the Night Ferry pilots from [The school line](#the-school-line). Ink53 took Kade's help and used the handset. Watch227 worked the key and used the speaker. Continue with the Chapter 13 driver, saving at each step. Ink54–56 and Ink57–59 each flew the gate, the outer wall and the city in fa55426c9b42e06e. Each arrived at the Hearth bulletin with the original connection. At that point the pilots had 643 and 558 hull respectively.
+2. Repeat the approach with the handset pilot. The earlier two flights cleared the gate in 10 and 11 seconds of fighting. Check the orders stored at the sighting, the ambush and the open gate. Ink60 cleared the approach queue by the ambush but all the pairs rushed the marked objective. Ink61 resumed at that sighting on 2094429bc310e9b5. The driver counted 37 seconds in combat, with about 40 seconds between the ambush and the open gate. The pilot passed through to the wall. These are single runs with one loadout. A slow and damaged crossing still needs a flight.
+3. On 2094429bc310e9b5, use --after-watch keep with Ink56's hearth-return.json and --after-watch later with Ink59's. Read **Hearth · After the watch**. Check for page nine on the handset route and the register on the speaker route.
+4. Give each completed pilot to AMBER_PILOT for [boiler-court.mjs](../scripts/play/boiler-court.mjs). Inspect the patch, drop the wrong tip, save and reload. Correct the weight and return to the concourse. Pick the roof or sheds. Reopen the save and clip the matching local report. Reload the clipping and inspect the model from Artifacts. The weight should stay put.
+
+Ink62 and Ink63 finished both conversations. Watch258 used Ink62 at 1440 × 900. Watch259 used Ink63 in a 390 × 844 touch viewport. Watch260 repeated Ink63 in Canvas at 1280 × 720. Watch261 repeated Ink62 with taps at 320 × 568. The three balance keys fit on one line after scrolling to the controls on the smallest screen. All four finished without page errors or warnings. Watch262 opened all eight local pilots and verified that the ordinary slots were unchanged. These were browser checks on a Mac.
+
+## Below the switches
+
+December 14 · [Desktop film](http://127.0.0.1:8942/seat-fa55/) · [Portrait film](http://127.0.0.1:8942/seat-mobile-fa55/) · [Fly from the berth](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch)
+
+Use the [same pilot procedure](HOLOSPHERE.md#record-both-flights). For an older build without the lower pass, use PRE_CROWN=1 for the earlier recording only. Compare Watch210 and Watch211 to the new films. Watch241 and Watch242 tested the first closed path. At 390 × 844 the final 15 × 15 samples had only 27 and 26 bright pixels. The revised tips keep a luminous core after the last scale mark. Sample at both sides when the index passes 32, 0 and −62. Compare the last two tips with the discharged section at −26. Require at least 32 additional bright pixels in each patch. The four traces from Watch243 and Watch244 passed. Replaying them with the last measurement removed or the bright samples replaced by the reference counts failed as expected.
+
+While checking at half speed, watch for jumps near the light joining at the bottom. A separate request for a still interrupted the first recording. On the new recordings each launch still and its film time come from the same compositor stream. The side-by-side comparison still checks pilot, viewport, renderer and build before copying either film. The replay loop uses the recorded major grid and lettering times. Keep both local pilots and films private.
+
+Build fa55426c9b42e06e. Watch245 logged 1,075 frames at 1600 × 900 with a maximum 50 ms gap during ignition. Watch246 logged 1,076 at 390 × 844 with a maximum 33 ms gap. Both flew out, docked and restarted. Watch247 and Watch248 checked both films, all nine still pairs, the new loop and playback speeds. Watch249 checked all eight temporary pilot links without changing the ordinary save slots.
+
+## The school line
+
+December 14 · [The night clerk](http://127.0.0.1:8942/school-28ef/review-starts.html?start=desk) · [The saved ticket](http://127.0.0.1:8942/school-28ef/review-starts.html?start=ticket) · [One knock sent](http://127.0.0.1:8942/school-28ef/review-starts.html?start=switch) · [Pilot log](http://127.0.0.1:8942/school-28ef/review-starts.html?start=gate) · [Eight recordings](http://127.0.0.1:8942/school-28ef/docs/voice-review.html?scene=school-line)
+
+1. Ink47 flew Ink45’s lift-ready pilot to the carrier with the telephone desk ticket and Kade’s copy. Ink48–51 continued Ink42’s print and pencil tracing via --ridge-stores sign, --ridge-defense, --last-lighter and --lighter-escort. Use each earned four-flights.json with [school-line.mjs](../scripts/play/school-line.mjs) in AMBER_PILOT. The two original flights used build 03e2’s predecessor 0b930bcbd7ba6648.
+2. Try the intercom key and the dialogue controls. Save and reload after a single strike. Listen for three higher taps and check the lamps. Try ASSIST=1 after one knock. Select the handset or use CLASS=1 for the loudspeaker. Reload the result. Continue to the board and open the log after briefing. The log should have Ward’s introduction and Kade’s report for the actual choice. Check playback and stop.
+3. Watch225 exposed a portrait camera looking at Rook as Ward spoke. The mess now recognises the same full names that the voice tracks use. Watch227–229 repeated the desk line at 390 × 844, 844 × 390 and 1440 × 900. Watch230 and Watch231 took the other ticket on desktop and portrait. The tests use TAP=1 on the narrow viewports. Watch232 verified all eight starts in build 03e26ead27f0060b with the ordinary save slots unchanged. Watch233 caught a clipped Continue button on the 320 × 568 display. In 28ef68625207f643, Watch236 and Watch237 took opposite routes at that size, Watch238 used 390 × 844, and Watch239 used canvas at 1280 × 720. Watch240 repeated the eight starts with unchanged save slots. Physical phone review and listening by ear are open.
+
+### Across the glass
+
+[Join the relief pair](http://127.0.0.1:8942/school-28ef/review-starts.html?start=lift). The previous escort slowed down repeatedly at the near edge of each fragment. From dec14-ink47/checkpoints/lift-relief.json run --chapters 13 --lighter-escort. The pilot should keep station and still wait for the lighter to land first. Ink47 took 230 seconds from relief to the stern. Ink52 resumed the same pilot and took 165 seconds from the restored relief checkpoint to the stern, then landed. Both flights kept the radio exchange through the carrier call. The 940 m lookahead checks the same streamed stones the pilot sees. It leaves the immediate scenery, traffic, charging and wait-for-escort checks in force.
+
+## Around the seat
+
+December 14 · [Desktop](http://127.0.0.1:8942/rim-light-0b93/) · [Portrait](http://127.0.0.1:8942/rim-mobile-0b93/) · [Play](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=launch)
+
+Build 0b930bcbd7ba6648. Watch202 and Watch203 showed a faint streak over bright metal. Watch210 and Watch211 record the revised departure, docking and restart. Use the Kestrel save in dec12-watch463/sable.json with RELAUNCH=1 and record-launch.mjs as below. Compare against Watch160 and Watch161 using compare-ignition.mjs. Use PRE_CROWN=1 only if recapturing the older game without the moving crest. Watch217 and Watch218 checked the half-speed loop, all playback rates, both films and nine still pairs. Watch216 checked all seven temporary starts.
+
+The crest falls between the major and minor grid stills. In sable-launch.mjs, sample two 15 × 15 patches around each projected tip at about 1.37 and 1.70 seconds. Compare each to the same graduation two divisions ahead. Require 32 extra bright pixels at each tip. Watch214 measured at least 98 extra pixels at 1600 × 900. Watch215 measured at least 66 at 390 × 844. Watch212 and Watch213 failed as expected with only the call to lightProjectorRails disabled in a private build. The unlit ticks alone gave up to 17 extra pixels. Check on real hardware and review the illusion by eye.
+
+### Looking across the Lintel
+
+[Compare the three films](http://127.0.0.1:8942/cradle-0b93/) · [Play](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=light)
+
+Set LOCK_VIEW to chase, chase-rear, rear or cockpit in the crossing procedure below. Watch197 and Watch206 use Ink37 in chase view, on the previous and revised builds. Watch207 looks back from ahead of Ink30. Use those three directories in order with review-lock.mjs. Watch219 and Watch220 verified playback. The old shutter passed between the chase camera and the ship. The lamps now hold steady across the transfer. Watch198–201 covered both external directions, the rear cockpit and a Canvas chase before the wide apron correction. Watch208 covered the wider seal at 2400 × 640. Watch209 entered through the upper seal. Inspect the cell, both wing tips and engine lights before and after the transfer.
+
+### Carrying the ticket to Juniper
+
+Ink41 used Watch191/handover with --folio-bench tape. Ink42 restarted from Ink32/checkpoints/valley-pad with --folio-bench print --trace-glider. Both reached folio-awake with Senet. Watch169/handover had already given Kade the page. Ink40 discovered this at the end of the laboratory. Ink46 verified the driver now rejects the incompatible request before opening the pilot. On the tape route Ink43 signed at stores, Ink44 defended the ridge and Ink45 reached lift-ready with the register checked. These campaign flights used the preceding builds.
+
+## Under the keel
+
+December 14 · [Compare the three flights](http://127.0.0.1:8942/keel-40ec/) · [Damaged projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=dark) · [Working projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=light) · [Give Ward the cup](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=ward) · [Hear from the desk](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=phones).
+
+Both answers now have complete browser flights on separate copies of the same all-clear family ticket. Ink26–32 started after Rook pocketed the ticket. Ink33–39 picked up at the choice and sent it to the telephone desk. Each pilot deferred the job for a refit and signed on returning. The two refitted Lintels completed the three shell objectives without a loss in 261 and 263 seconds. The earlier unrefitted Lintel lost eight ships on those objectives and ran out of time. These runs establish a viable path for that pilot. A first-time player's understanding of the time pressure and the dealer is still an open question.
+
+Ink30 reached the cell with a broken projector. Ink37 retained the projector. Both took the cell out, made the folding passage, met all five formations and landed at Juniper. The pilots had 78% and 95% hull and each had 55,334 cr. Watch169 and Watch191 checked the two answers from the earned valley-pad saves, reloaded each punched ticket, handed the cell to Senet and played both recordings. Keep the older staged examples as isolated checks only.
+
+### Repeating the crossing
+
+1. Run [chamber-lock.mjs](../scripts/play/chamber-lock.mjs) with `AMBER_PILOT` set to the earned cell-coreExit.json and `LOCK_SHOTS=1`. Use `UPPER_LOCK=1` with cell-lip.json for entry. Watch178 lost the ship in combat before reaching the vent. Watch183 and Watch184 used the pilot's repair supplies and cleared it on both pilots. Watch188 checked the exit on portrait Canvas. The geometry test casts rays through all six moving leaves at four times across both transfers and three lens shapes.
+2. For the films, run [record-launch.mjs](../scripts/play/record-launch.mjs) with `TRACK_LOCK=1` at 1440 × 900 without taking intermediate screenshots. Watch175 used Ink30 on build 62e4361220465467. Watch189 and Watch190 captured Ink30 and Ink37 on 40ecf6a8a85959fd. The camera stayed in the cockpit. The long campaign runs supplied the pilots. The revised lock was replayed separately from those pilots. Run `node scripts/review-lock.mjs BEFORE AFTER SECOND_PILOT NEW_DIRECTORY` with the three take directories. The script checks matching pilots, build changes and viewports. Watch192 and Watch193 opened all three videos and tested seeking and replay at two speeds on desktop and portrait.
+3. For timing, omit both capture options. The slowest frame in the WebGL exit went from 72 ms in Watch165 to 45 ms in Watch177. Watch182 measured 119 ms in Canvas. With partial draws during the closed interval, Watch186 and Watch187 measured 57 and 51 ms. Each pair used the same pilot. These are local Chrome measurements on an M2 Max, with other game runs in progress. A 60 Hz frame takes 16.7 ms. Profile the first exterior draws and the release to manual flight next. A portrait browser viewport still needs a physical phone check.
+
+## Departure under thrust
+
+December 14 · [Desktop](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Play](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch)
+
+Watch160 and Watch161 recorded the same Kestrel pilot in build 62e4361220465467. Run `scripts/play/record-launch.mjs` with `AMBER_PILOT=dist/review/dec12-watch463/sable.json` and `RELAUNCH=1`. Use 1600 × 900 and 390 × 844. Include the return to the berth and second launch. Compare with Watch95 and Watch96 using `scripts/compare-ignition.mjs`. Watch163 and Watch164 played both films and checked all nine pairs on the comparison pages.
+
+The right scale moved inward 6.35 px on desktop and 1.19 px in portrait. Peak eye travel was 1.88 mm about 1.37 seconds after ignition. Travel returned to zero in all four launches. Both sizes showed the four ordered stages, a forward cockpit camera, a visible sight and bearing after startup, and no early tags. Desktop captured 823 frames over 38.44 s, portrait 1,036 over 38.19 s. Game frame rate was near 60 in both. The videos preserve elapsed time. Look at the live view for motion quality, particularly on a phone. See [the optical study](HOLOSPHERE-RESEARCH.md).
+
+## The last cup
+
+December 14 · [The families](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=families) · [Passenger enquiries](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=watch) · [The clinic](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=clinic) · [The night desk](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=phones) · [Ward](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=ward) · [Back on deck](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=refit)
+
+1. Use [last-cup.mjs](../scripts/play/last-cup.mjs) with the Chapter 12 starts from Ink11 or Ink16. Check both `POCKET=1` and the phone desk. For the clinic, Watch141 flew the return from Watch93’s Cedar Reach receipt with `RETURN=1`. Watch149 repeated it from the saved carrier arrival. The three physical tickets, choice, bookmark, dealer and replay controls have separate checks.
+2. The two landing starts are staged. They carry the watch records from Watch140 and Watch142 into the landed pilot from dec13-ink247. Watch144 and Watch148 read the two different callbacks, continued the handoff and replayed the recordings. The log shows the runway take only once heard. Check the timing and the reading of Pella’s name by ear.
+3. Use [lair-recovery.mjs](../scripts/play/lair-recovery.mjs) on Ink22’s shell-1 and dec13-ink245’s cell-keel. Cause a controlled loss. Watch152 checked the paid rescue, Watch150 the free upper lock. The latter rewinds from 208 s to 236 s and requires another pickup. Watch158 and Watch159 used `DECK=1`, reloaded the restored pilot, then launched with a new clock. Check the stores and remaining time before choosing a retry. The passenger list follows the work order on deck.
+4. Ink21 and Ink22 tried the unrefitted Lintel. The pilot lost eight ships during the shell objectives and ran out of time. A scripted result is only one indication of difficulty. Ink26 and Ink27 went through Ward’s refit option on a pilot who had kept the coffee ticket. Ink28 reached the same objectives. The clock and opponent strengths were unchanged.
+
+Watch162 opened all seven private starts from the latest build, including launch, and confirmed ordinary pilot slots stayed unchanged. These review links need the local server. No test pilots belong in the public build.
+
+## Getting within tractor range
+
+December 14 · [Reach Little May](http://127.0.0.1:8942/reach-9596/review-starts.html?start=approach) · [Lose the line](http://127.0.0.1:8942/reach-9596/review-starts.html?start=recover). Choose Approach on the console, then Tractor when it lights. In the second flight press B immediately, let the ship drift off, then try again.
+
+Run scripts/play/downriver-crossing.mjs at 390 × 844 with AMBER_PILOT set to dec14-watch101/cable.json, APPROACH=1 TAP=1 MAY=tap. These are separate tests starting from the same late distress call. Each places the ship once and retains the remaining time and evacuation results. The boat and the tender stay on their campaign tracks.
+
+- Watch133 showed the approach button joining formation. Watch134 added HOLD=1 to wait for a stop on the corrected helm. The Lintel slowed to 4 m/s about 977 m from Little May with 13.7 seconds to spare. Watch135 took the line as soon as it came within reach. In both flights the boat left alone.
+- RETRY=1 in Watch136 put the Lintel on an outbound heading. The beam dropped just beyond 1,500 m. The ship turned and took the cable again at 1,470 m with 17.1 seconds left on the same clock.
+- HOLD=1 RELOAD=1 in Watch137 restored the pilot during the pull. All four runs on 95960a794be3b200 brought the third boat through. Watch138 opened six review pilots and checked the ordinary save slots before and after.
+
+## Steering through Frostline
+
+December 14 · [Start level](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=lane) · [Approach the ceiling](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=roof) · [Approach the floor](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=floor) · [Join Greyfin](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=wing).
+
+Use scripts/play/frostline-helm.mjs in the play driver. It selects Ace in a temporary profile. For a gentle introduction choose the level start above, hold Arrow Up for about half a second, then release. The orange arrow points toward the lane center in the current view. Follow it with Arrow Down until the altitude settles. The arc gives time left on the current velocity. A turn can clear the warning before the ship levels out.
+
+- RESTORE=1 at 1440 × 900 and FLOOR=1 RESTORE=1 at 390 × 844. Each run places the Waylark once on the axis. Watch129 climbed at 51 m/s. Watch128 descended at 51 m/s. The first warnings came at 1.99 and 1.98 seconds, then 1.59 and 1.56 on reopening the pilot. Both kept the gate selected and recovered with about 55 m left. Watch121 had silently selected Waystation Nine instead. Keep the selected bearing separate from autopilot orders.
+- TURN=1 starts a right turn just before the ceiling warning. An earlier turn in Watch127 took the pilot out of the climb before the cue would appear. In Watch131 the warning appeared during the turn. The climb slowed from 50 to 13 m/s in 0.7 seconds and the timer yielded to the clearance reading. Check drift.png and bank.png alongside course.json.
+- MODE=wing with AMBER_PILOT set to dec14-ink3/checkpoints/convoy-fence.json. Watch130 used Contacts to select Greyfin, toggled F4 twice near the bend, then restored crossing.json underway. The pilot reached the next encounter with at least 521 m vertical clearance at the sampled positions inside the passage. No staged relocation on this route.
+
+Watch128–131 used bf7d27f02a45835b. The portrait test uses keyboard events in Chrome. Watch a new pilot on a physical phone before judging the touch response or the time available to read the cue.
+
+## The last cable
+
+December 14. [Compare both flights](http://127.0.0.1:8942/tow-dae5/) · [Try the tractor](http://127.0.0.1:8942/may-dae5/review-starts.html?start=cable).
+
+1. Watch101 resumed Watch84’s one-flash.json with LINNET=answer, MAY=tap, RELOAD=1 and TAP=1 at 390 × 844. Touch the receiver again when Ward asks for a tractor. The driver saves cable.json before the pull and reloads latched.json during it. The three launches reached the gate.
+2. Watch102 held V while pulling with B. The first metres of the field filled the rear window with jagged bends. Watch103 repeated the same pull after smoothing the disturbance along the beam and limiting the apparent width near the eye. The test in tractor-filament.test.mjs includes the kilometre span and verifies both drawing paths.
+3. Record two new flights with play-driver.mjs, the record-launch.mjs scenario, AMBER_PILOT pointing at cable.json, TRACK_TOW=1 and the same viewport. Set MAY=key on the first, MAY=miss on the second. Use separate output directories. Run `node scripts/review-tow.mjs ASSISTED UNASSISTED NEW_DIRECTORY`. It checks the pilot, build, renderer, viewport and contrasting outcomes. Watch109 and Watch110 recorded 466 and 694 live frames at 1600 × 900. Watch111 checked switching flights, seeking and half speed.
+4. For a different outcome start from Ink8’s outbound-blockade pilot. In Ink17 neither rescue received assistance. The checkpoint recorded the velocity and position of Linnet and the confirmed loss of Little May. Dipper made the gate. Ink18 landed at Night Ferry, Ink19 delivered the report. Watch108 corrected and sent the passenger list. Ink20 used that save with --greyfin-letter clock to fly to Hearth.
+5. [Open the rope room](http://127.0.0.1:8942/may-dae5/review-starts.html?start=strip). Use night-list.mjs and Ink20’s letter-clock.json with STRIP=watch, TAP=1 and a 390 × 844 viewport. Repeat from letter-open.json with STRIP=captain at 1440 × 900. Watch112 and Watch114 verified the two recordings by their playing voice keys, restored a partial selection, sent the chosen strip and identified the same return from the two chart views. Check the clock and waveform while switching recordings. The first portrait fixture exposed a clipped send key as audio decoded. The player now reserves that height before loading.
+
+6. Run linnet-post.mjs from each dispatched.json. Watch113 and Watch115 both landed at Cedar Reach, continued from the new save, checked that the clinic had found Linnet and that the search for the crew of Little May remained open. They verified the selected answer and the recording clock after pressing Play Ward’s reply. Compare [the one-handed knot](http://127.0.0.1:8942/may-dae5/review-starts.html?start=wards-note) with [the captain’s call](http://127.0.0.1:8942/may-dae5/review-starts.html?start=rusks-note) in **Pilot log → The night list**.
+
+## The missing launch
+
+December 14. [Answer Linnet](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=lamp) · [File the list](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=desk) · [Take the calls](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=replies) · [Plot the bearing](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=search) · [Fly to Cedar Reach](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=post) · [Read the search return](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=found).
+
+1. Use play-driver.mjs with [downriver-crossing.mjs](../scripts/play/downriver-crossing.mjs), LINNET=answer, RELOAD=1 and AMBER_PILOT pointing at the earned dec14-ink8 outbound-blockade.json. Watch84 continued after the first flash. Watch86 used that one-flash.json with LINNET=answer and TAP=1 at 390 × 844. Check the full order above the signal key and wait for the reply before the third flash.
+2. For the other route, fly from that same blockade with campaign-driver.mjs and --ward-outbound. Do not signal. Ink13 crossed with Dipper and Little May. Linnet went missing. Keep that pilot for --carrier-return and --recovery-report. Ink14 and Ink15 returned to Night Ferry. Watch87 used night-list.mjs to send the passenger list. Run --greyfin-letter clock with --chapters 12 on sent.json to fly to Hearth. Ink16 delivered the clock story.
+3. Watch90 used the resulting letter-clock.json in night-list.mjs on the narrow display. Watch91 used letter-open.json on desktop. The driver reads both SVG projections, tries an echo that fits only one, reloads the held report and sends the unique intersection. Check that the separate letter is still available if open. Watch88 was a layout fixture and is excluded from this story route.
+4. Run [linnet-post.mjs](../scripts/play/linnet-post.mjs) with Watch90’s dispatched.json. At this point in the campaign use **Plot best path** and request clearance with F3 on arrival. Watch93 flew the 32 km to Cedar Reach, reloaded the landing save and read the clinic report in **Pilot log → The night list**. Watch92 was the earlier fixture check.
+
+The earlier gate pilot predates recording the velocity vector. Its bearing is recovered from the saved position and the launch’s destination. See [The last cable](#the-last-cable) for a flight with a measured velocity and a confirmed boat destruction. Inconsistent old records have separate coverage in tests/linnet.test.mjs.
+
+## The night list
+
+December 14. [Try the telephone board](http://127.0.0.1:8942/night-edaa/review-starts.html?start=desk) · [Read the replies](http://127.0.0.1:8942/night-edaa/review-starts.html?start=replies) · [Test a missing record](http://127.0.0.1:8942/night-edaa/review-starts.html?start=trace) · [Watch the launches](http://127.0.0.1:8942/night-edaa/review-starts.html?start=boats). Local reviews use temporary storage. Recreate the starts on another machine from the checkpoints below.
+
+1. Run [night-list.mjs](../scripts/play/night-list.mjs) via play-driver.mjs with AMBER_PILOT set to a recovery-complete or letter-open checkpoint. The driver presses the actual keys, reloads a partial draft, tries boat drill order and corrects it. Repeat with TAP=1 at 390 × 844. Watch62 and Watch63 exposed a cropped correction. Watch66 and Watch67 checked the full message and each opened reply within the panel.
+2. For the ticket pilot use dec13-ink235/checkpoints/recovery-complete.json. Watch66 exported sent.json. Continue with campaign-driver.mjs, --chapters 12 and --greyfin-letter clock. The route in dec14-ink12 followed the two lanes to Hearth. Use its letter-clock checkpoint with night-list.mjs to collect the three calls after answering Strider’s sister. Watch77 verified all three read bits in storage, the log and the preserved clock answer.
+3. Watch68 used a **test copy** of the letter-open pilot with boat 2 through, 1 lost and 0 unreported. Verify three distinct results. The missing record must stay unresolved. tests/night-list.test.mjs checks every combination of the three returns, including a contradictory report. The simulation in tests/game-silver-frostline.test.mjs loses Linnet and verifies the two survivors after Continue.
+4. Run [downriver-crossing.mjs](../scripts/play/downriver-crossing.mjs) from dec14-ink8/checkpoints/outbound-blockade.json. Watch75 passed the order checks but the receiver hid them during Rusk’s call. Watch76 showed the second launch can fall between calls. The test now requires the actual name on the receiver or notice strip before the boat passes through. Keep the scope available between calls and give navigation warnings priority.
+
+Watch80 caught all three names but the unattended ship was destroyed before the last tally. The driver now uses the pilot’s shield batteries and nanobots when needed. On build edaa706be63aec42 Watch83 saw Dipper, Linnet and Little May in sequence. The orders switched to Greyfin’s bridge with three through and none lost. Watch81 collected the ticket pilot’s replies in portrait. Watch82 opened all seven local starts and checked the normal browser slots were untouched.
+
+### The second repair berth pilot
+
+Begin with the short-passage checkpoint in dec13-ink226. Use [ward-refit.mjs](../scripts/play/ward-refit.mjs) to buy armor and drive at the repair berth. Watch57 checked the 1,650 credit debit, the resulting 518.5 hull and a reload. The pilot asked about the missing crew. The restock on departure took the balance to 88,992.
+
+The dec14-ink runs used muted Chrome and the real flight clock. Follow the Chapter Eleven driver switches in order. Ink1–3 flew the inner fold, receiver and convoy. Ink4 fought through the gate watch, then the browser driver timed out after the gate opened. Ink5 resumed the saved gate-open checkpoint and made the crossing. Ink6–10 took the prison approach, ward visit, escape, carrier and interview. The earlier WebGL flight build contained a discarded software renderer experiment and predated the telephone board. Watch78 checked its actual post-interview save at the new desk.
+
+Ink8 recorded 242 flight seconds and four kills. All three boats got through. The 235 shield fell to 54 in one status sample and the hull fell from 518.5 to 499.75. A 10,000 credit payment brought the balance to 98,992. The ticket pilot had finished with full hull. The two runs differ in equipment and combat events. Keep pursuit strength unchanged until there are more trials. The machine was busy, so use the simulation clock for pacing.
+
+Ink11 flew to Hearth after the interview. See shots/ch12/033-pre-letter-open.webp for the dent under the S and 036-pre-letter-clock.webp for the slow clock. Compare with the ticket and umbrella answers from dec13-ink236. The letter remains separate from the telephone board.
+
+## Sable Anchor lamp
+
+December 14. Follow [the launch procedure](HOLOSPHERE.md#record-both-flights) with RELAUNCH=1 and LOOK_BACK=1. Watch59 and Watch58 compare builds 5be1458243d8dc07 and 9aa1dde4d88d130d at 1600 × 900. Watch61 and Watch60 repeat at 390 × 844. All four reached manual control, returned to the pad and launched again. Both new runs saw the aft hardware and station label with no overlap. Only the desktop run sampled an aft rock caption. Watch64 and Watch65 exercised both [comparison pages](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp), nine still pairs apiece and three playback speeds. The 78 holosphere, lens and orbital flight checks passed. A physical handset and visual approval are still outstanding.
+
+## Behind the pressure works
+
+Watch45 and Watch48 profiled the second pressure works in yard-flyby.mjs. The six trusses behind the tanks accounted for 1,253,958 face fills in 49 frames. The standalone opaque path now preserves the ordering and lighting of every triangle and samples four points per pixel. The whole frame falls back to Canvas paths if even one surface needs clipping, a projected texture or blending. The area limit keeps a large sparse truss on the path renderer.
+
+On December 14 build 5be1458243d8dc07, Watch50 and Watch51 repeated the Canvas pass at 1440 × 900. Compare the original [works](http://127.0.0.1:8942/review/dec14-watch42/works-near.png) with [the batched trusses](http://127.0.0.1:8942/review/dec14-watch50/works-near.png) above the tanks. The closest moving section measured 41 and 41.5 fps, up from 29.8 and 31. All 21 panes remained visible on both courses. Hardware and other activity affect these timings.
+
+Use ROOK_CPU_PROFILE=1 with play-driver.mjs on a separate diagnostic pass. On the Cedar approach Watch44 spent about a third of samples in the textured rock raster. Watch46 ran at 18.2 and 16.9 fps. An experimental change to normal lengths and panorama interpolation in Watch52 measured 17.4 and 17.9 fps. We dropped that experiment. The visual comparison in Watch55 retained the cliff grain, with 328 differing coverage pixels out of 452,007. Watch56 found substantial overlap within the opaque rock passes. Check the cost of hidden texture samples while retaining the four subpixel positions, aperture and lighting.
+
+## Along the windows
+
+[Fly from outside the lab](http://127.0.0.1:8942/glass-ba6b/review-starts.html?start=flyby) · [Compare cockpit views](http://127.0.0.1:8942/review/#glass)
+
+On December 14, Watch35 caught the same missing glass on the approach in Canvas that we had seen in the notebook. The nearer edge of a long wall displaced the more distant windows in the drawing order. Watch39 checked WebGL and Watch42 checked the new local depth buffer on Canvas in build ba6b208336d2810c. Watch38 repeated the notebook check. The flight path uses a separate buffer for each nearby opaque hull in turn, with the existing sun angle and fog. Distant silhouettes still use the smaller cached images.
+
+Run scripts/play/yard-flyby.mjs with the compiled play driver at 1440 × 900, first normally and then with --canvas. Set AMBER_PILOT to dec14-watch18/returned.json. These are three **seeded inspection flights**. The driver restores a stopped ship off the first laboratory at two angles and off the second pressure works, then uses W to approach each. Compare lab.png with lab-near.png and the same pair at broadside. Each Canvas pane must show glass at five of six sample positions to count. At least six of seven panes per section must pass. The old build in Watch41 failed with 5, 2 and 5. Watch42 passed with 7, 7 and 7 from both views. The Canvas runs varied in speed. Watch42 measured 42.8 and 51.9 fps at the lab and 36 fps off the works, dropping to 29.8 fps at the closest point.
+
+## The test chambers
+
+[Turn the tanks and laboratory](http://127.0.0.1:8942/works-638e/review-starts.html?start=models) · [Compare views](http://127.0.0.1:8942/review/#works) · [Fly past berth 2](http://127.0.0.1:8942/works-638e/review-starts.html?start=bells)
+
+December 14, build 638eb937a84d98f6. The [concept painting](art-reference/silver-harbor-modules.webp) is a design reference. All game views come from the compiled game. For this study we framed two isolated industrial silhouettes against a dark backdrop. We picked out the triple tank banks and elevated bridge first, then the paired valve wheels, seams and stencilled doors from Rook’s notes. On the laboratory, count the separate window bands, the two accordion joints, the dome and the twin aerials. Check the rails, shadow beneath the raised cabin and fine plumbing against the painting. Glass reflections, weathering and density of small fittings still fall short.
+
+1. Use the returned pilot from the music box run. In the notebook select Installations. Drag the pressure works around, select a test lab, then turn both ends toward you. Both doors should read 128 with an oxide red 8. At full zoom you can crop the ends. Back off one step to inspect the entire hull.
+2. For repeatable captures run scripts/play/yard-structures.mjs with the compiled play driver at 1440 × 900 and AMBER_PILOT pointing to dec14-watch18/returned.json. Repeat with --canvas. Watch22 shows the old shapes. Watch25 caught a black wedge over each row of windows in software. Watch27 and Watch28 show the corrected windows and numbered doors in Canvas and WebGL respectively. The software notebook uses per-pixel depth and the hull atlas on these two models. Check both a broadside and a three-quarter view.
+3. Run tests/yard-structures.test.mjs for contact rays and shared geometry. The pressure works and laboratory fit within their old clearance spheres. The industrial wrecks in other systems retain their original meshes. Watch24 flew the WebGL sounding route with the new geometry. Watch29 repeated it in Canvas after the material and depth changes. Both completed the house line, docking, reload and return visit. The close-up depth fix applies to the notebook. Inspect close flybys separately on the software path.
+
+## When the crews go home
+
+[Start with the welder](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=bells) · [Try the pins](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=pins) · [Compare captures](http://127.0.0.1:8942/review/#bells). These are local disposable pilots. The first start uses the repair desk to restore the damaged projector and opens Arlen’s table. A separate test flew without those repairs.
+
+1. Run scripts/play/yard-bells.mjs with the compiled play driver, AMBER_PILOT pointing at dec13-watch2200/ticket.json and a fresh capture directory. BELL_REPAIR=1 pays for service, BELL_BOOK=1 checks the pilot log and the matching interactive installation, BELL_RETURN=1 launches and docks again to hear Arlen’s next reply. BELL_END=home or wire selects the ending.
+2. With N, F2 and O, select each berth, approach and scan. Leave the target selected within 380 m for three seconds. The little lamps walk the length of the frame while the waveform grows. N and F3 return to the yard. Read the three clocks, deliberately enter the wrong tune, remove the pins and try again. Check the answer immediately, on loading the saved pilot and after the next landing.
+3. Run from returned.json with TAP=1 at 390 × 844 for the touch check. The helper scrolls controls into view and checks the real hit target. This does not test a physical phone.
+
+December 14, build 7bec041fcc6fd1a7. Watch18 repaired the ship for 142 credits at 1440 × 900 in WebGL. It recorded berths 2, 3 and 5, connected the house line, replayed the copy and the middle beam, then relaunched and landed. Watch21 at 1280 × 720 on Canvas flew with the projector out and left the box at home. Both used the actual apertures and reached the later reply without staging a position or a score. Watch19 touched the pins on the earlier returned pilot. Watch20 checked all six private starts including save isolation. Keep a listening review open. The two Kit retakes were installed between Watch18 and Watch20.
+
+
+## The receiving gallery
+
+[Compare the approach](http://127.0.0.1:8942/review/#gallery-approach) · [Take the controls](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=gallery) · [Launch with a working projector](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=launch)
+
+Select Cedar Spire, press N, then F3. The saved Lintel has lost the projector in battle. Watch the windows as the ship noses up, levels off and enters the lock. The previous cyan lights had space between them and the sky showed through the building. Look for continuous framing, dark recessed panes, brass lanterns and the green pennants in cedar-receiving-corridor.webp. The painting depicts the interior. The approach is a new exterior in that style.
+
+Run [the two Cedar flights](#silver-spire-and-the-cockpit-projector) with scripts/play/cedar-pass.mjs. In ee8f12d66423933f, Watch2262 and Watch2263 reached the desk without browser errors. The shaft and final approach measured 60 and 59.9 fps on WebGL, 38.2 and 36 fps on Canvas. At the cliff and turn Watch2261 measured 18.6 and 18.1 fps, Watch2264 measured 18.7 and 18.6. The software renderer still reports low frame rates there. Use fresh pilot loads for comparisons.
+
+The test in game-silver-frostline.test.mjs probes the backing across both galleries in both detail levels. It also checks the central aperture at 16 bearings and sweeps a Bale through 80 steps of its actual docking route. Watch2265 opened all ten local starts and confirmed that normal save slots remained unchanged.
+
+## Two questions for Ivers
+
+[With the crew’s help](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=assisted) · [On Rook’s own](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=president)
+
+Select the highlighted pilot and choose **Play my message** on the transfer spool. When the crew helped Rook find the cut, he thanks Ivers for pointing him to it. On the independent reading he remembers recognizing her voice. Play her answer. Both accounts end in the same signed corrections.
+
+The assisted pilot fought through the lock in Ink281 and finished the city in Ink279. Ink280 kept the invitation after the bulletin at Hearth. Watch2197 took the resulting Lintel from Hearth to Frostline, retrieved the spool, sent the question and landed at Cedar Harbor. The outgoing clip was **ask**. Watch2233 replayed it at 390 × 844 in build 15bdf6a99487b4a9. Watch2234 replayed **found** on the independent Jackal’s Watch2156 pilot at 1440 × 900. The game’s playback clock advanced for each recording and the reply interrupted the outgoing clip. Stop and closing the notebook both silenced the reply. The players share a hull registry and differ in their Juniper reading, ship and flight history.
+
+## The signal room at Willow Landing
+
+[Play the window](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=willow) · [Work the five switches](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=neri) · [Compare the rooms](http://127.0.0.1:8942/review/#willow)
+
+The station previously shared the ferry bar’s skyline and conversation group. The new station has a separate watch booth. The bell, tickets and abandoned jacket connect the room to Neri’s request. Lamp light falls on the stools from above, with a cool highlight on the bench facing the planet. The booth is empty. There are no frozen diners in front of the moving ships. The original ferry bar and its static figures remain on Azure Coast.
+
+1. Compare the old and new desk frames at 1672 × 941. The new art was generated from the ferry bar reference and encoded at its native size. Check the stool supports, jacket, bell contact, glimpse of the far world and the boundary of the pressure glass.
+2. Set a rocker. Choose **Look out over Azure Coast**. Traffic is drawn from local hulls with their flight liveries, surface wear, lights and engines. Each follows a straight line in three dimensions. These are staged passes on a local clock. The planet is part of the painting. Return to the bar, check the rocker and try Escape. Visit Concourse and check that the player’s ship appears again.
+3. Run scripts/play/willow-window.mjs with the pilot returned by third-lamp.mjs and again with the school ferry checkpoint. Use WILLOW_BEFORE=1 only for the old build, TAP=1 for touch, and --canvas for the fallback. The local gallery uses Watch2218 for the original, Watch2225 for the station, Watch2228 for the planet and Watch2229 for portrait. Watch2229–31 exercised the switch, window, focus, Escape and hangar at 390 × 844, 844 × 390 and 1672 × 941. Watch2223–24 used third-lamp-office.mjs to check both fees and castings before the final lighting adjustment. Check on a physical phone before signing off.
+
+## The borrowed shirt
+
+[Turn over the cuff](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=shirt) · [Choose how to send it](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=parcel) · [Meet Arlen](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=yard) · [Hand delivery](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=fox) · [Tender receipt](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=stamp)
+
+Choose the highlighted pilot. These local review copies do not write into the main game’s slots. Try a wrong bed first. Compare the three statements and play the reply from the person who names his sister. The clerk put the wrong surname on the ticket. Check the outcome in the notebook under Ward Transfer Spool.
+
+To repeat, use scripts/play/laundry.mjs with the play driver, an unread reply at Cedar Harbor as AMBER_PILOT, SHIRT_ROUTE=carry or tender and SHIRT_FLY=1. Allow 850 seconds per flight. Start the same driver from the resulting ticket.json to return. With SHIRT_FLY=0 it checks the conversation and saves the choice without taking off. Watch2206 and Watch2207 turned the tag over and checked the audio clock during the second bed on desktop and portrait. Watch2210 opened all twelve local pilots in the d13e build and checked slot isolation.
+
+On the original direct route, Watch2198 had over 33 km left at 657 seconds. Watch2200 and Watch2201 flew both choices from the saved departures through the ice passage. Both arrived in about 285 seconds with 404 hull. Watch2202 and Watch2203 flew the return from each actual yard ticket, then opened Hettie’s conversation. Both kept 404 hull. One pilot spent 160 credits and the other kept the full 81,300. The flight checks preceded the illustrated ticket. The local review copies use the resulting saves with the new artwork.
+
+## Around the brow
+
+[December 14 desktop](http://127.0.0.1:8942/shell-638e/) · [Portrait](http://127.0.0.1:8942/shell-mobile-638e/) · [Fly the current build](http://127.0.0.1:8942/works-638e/review-starts.html?start=launch)
+
+Build 638eb937a84d98f6. Watch31 and Watch32 repeated both launches with record-launch.mjs and RELAUNCH=1 from dec12-watch463/sable.json. At 1600 × 900 the recorder captured 1,004 live frames over 38.27 seconds. At 390 × 844 it captured 1,075 over 37.22 seconds. Both traces went from major grid to minor grid to tags to wires on each launch. At release the two layouts had 1,132 and 892 visible bearing pixels respectively and 134 reticle pixels each. Use scripts/compare-ignition.mjs with dec13-watch2157 or dec13-watch2193 as the earlier take for the matching viewport. Recheck playback and the slider with scripts/play/check-ignition.mjs. These are silent local recordings. The portrait run uses a desktop browser with a narrow viewport.
+
+[Desktop comparison](http://127.0.0.1:8942/brow-d13e/) · [Portrait comparison](http://127.0.0.1:8942/brow-mobile-d13e/) · [Fly from Sable Anchor](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=launch)
+
+Pick **Manual flight** and drag the divider across the lamp above the compass. The graduated arcs used to run out of view. Follow the glint up one side, across the brow and down the other. Check the same curve in the second launch. Is it visible against the pipework without getting in the way of the heading? See [the optical notes](HOLOSPHERE-RESEARCH.md).
+
+Watch2208 and Watch2209 each recorded two departures, a rear look and a docking from the Sable pilot in dec12-watch463. The desktop check found 36 frames with a rear rock caption and no instrument overlap. The narrower view had no such caption. Watch2211 checked the selected rock through the bank and back. Compare the fresh takes to Watch2183 and Watch2191 respectively.
+
+## Spherical canopy ignition
+
+[Desktop departures](http://127.0.0.1:8942/canopy-fe12/) · [Portrait departures](http://127.0.0.1:8942/canopy-1794/) · [Launch from Sable Anchor](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
+
+In portrait watch the NAV light below the left pair of switches. Watch2191 measured the center of the charge against the actual button on the 390 × 844 deck. The error was under 0.02 CSS pixels and the source reached full opacity. Watch2193 captured the same pilot in the earlier build. Watch2192 flew the two daylight lifts. Watch2195 and Watch2196 verified both movies and all nine pairs of stills. Use the driver from the corresponding revision when recording the old build. The current portrait test requires the new light.
+
+Select the highlighted pilot and launch. Watch the light move up the side posts. The fine lines should fill the curved field before the tags appear. Look for the reticle and wireframes. Check the physical displays during the sweep. After release hold **V** for the aft window. The rock caption should clear the armament card. Use **F3** to return to the berth and launch again.
+
+Watch2157 and Watch2183 used the same Kestrel pilot at 1600 × 900. The new take contains 971 live frames over 41.01 seconds. The two launch traces covered 480 and 487 frames and ran all four phases in order. The 136 frames facing aft showed no label collisions with the instrument cards. Watch2189 and Watch2190 played both films, all three speeds and nine frame pairs at desktop and portrait widths. See [the optical checks](HOLOSPHERE-RESEARCH.md). Physical phone review remains open.
+
+[Inspect the turn and shield hit](http://127.0.0.1:8942/review/#canopy). Watch2182 followed one rock from the glass to the sill and back. The scenario checks its projected bearing against the camera in all three positions. It checks the coordinates passed to the renderer. Inspect the images for any clipping at the join. Watch2184 measured 134 lit sight pixels following the last hit.
+
+[Compare the aft cards](http://127.0.0.1:8942/review/#aft-cards). Check the lower right corner when you first press V. Then watch the top right as the range changes. See [the rear view procedure](HOLOSPHERE.md#keep-captions-clear-of-the-rear-instruments) for the three separate failures behind these checks.
+
+## Six names at Frostline
+
+[From the gate](http://127.0.0.1:8942/roll-1794/review-starts.html?start=passage) · [Last 13 km](http://127.0.0.1:8942/roll-1794/review-starts.html?start=fold) · [At the signal](http://127.0.0.1:8942/roll-1794/review-starts.html?start=search) · [Open the spool](http://127.0.0.1:8942/roll-1794/review-starts.html?start=read) · [Laundry](http://127.0.0.1:8942/roll-1794/review-starts.html?start=laundry) · [Ivers](http://127.0.0.1:8942/roll-1794/review-starts.html?start=president)
+
+The pilot survived the final sortie with a broken projector. Press **Go To** on the chart. At the bend, use **Approach launch** on the backup display. In portrait the same command appears beside **Controls**. Wait for **Tractor spool**. Open the pilot log and choose **Read the six names**. Find the missing receiving stamp. Send one copy and land at Cedar Harbor. The reply opens from the concourse and stays in the notebook.
+
+Select **Play all** on the notebook page. Follow each lit name and the changing tape position. The nurse pauses for two pairs of knocks on bed six, then speaks again. Once the mail arrives, try switching from **Play my message** to **Play reply** before Rook finishes. Leave the page during a line. Any playing recording should stop. [Review the six mixes](http://127.0.0.1:8942/roll-1794/docs/voice-review.html?scene=ward-transfer) or [compare all five messages](http://127.0.0.1:8942/roll-1794/docs/voice-review.html?scene=ward-post).
+
+Run [ward-recording.mjs](../scripts/play/ward-recording.mjs) with an exported `aboard.json`. Watch2169 and Watch2170 checked the real media clock, all six cuts, names, response timing, knock count and stop controls at 1440 × 900 and 390 × 844. For the correspondence use the transfer scenario below with an unread `reply.json`. Watch2171 and Watch2172 checked both recipients with the independent reading.
+
+For a full replay set `AMBER_PILOT` to an exported classic pilot at Hearth after the reunion with the tape reading. Run [ward-transfer.mjs](../scripts/play/ward-transfer.mjs) through the play driver with `--max-seconds 1100`. The default takes the direct gate, opens Contacts and writes to the laundry. Repeat with `WARD_LANES=1 WARD_HELM=1 WARD_POST=ivers` and `--width 390 --height 844` for lanes, the center console and Ivers. Set `WARD_LAND=1` for delivery. The exported crossing, search, aboard, sent and reply saves can start shorter checks. Keep the six patients distinct from the pilot memorial.
+
+## The engine the cell remembers
+
+[Try the eight new starts](http://127.0.0.1:8942/review/#ridge). Take the highlighted temporary pilot. Each start loads a separate point in the flight.
+
+1. At [Orrel’s counter](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=engine), compare the holes above and below. Visit the dealer, take the Jackal Crown, then come back. [Check the new row](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=trade). The tractor cradle has the Lintel’s original reading.
+2. [Check the clearance](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=seal) for the refitted Lintel. Follow Ivers’s instruction to find the number. In Pilot log open the matching Juniper entry. The clerk’s lines total 9,416 credits, leaving 51,884 of 61,300. Ward’s earlier Night Ferry order still totals 44,478. The Jackal trade for this pilot had no remaining balance. Both the immediate signature and the exchange preserved 61,300.
+3. [Join the ridge flight](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=jackal). Break off when [Orrel calls you home](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=recall). The second vessel can remain overhead.
+4. On [the Jackal](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=archive), select **Live engine**. The small lamp on the open handle goes red. Select **Cradle copy** and watch the clamp close. On [the Lintel](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=live), the live engine works. **Ask Senet** lets her handle either connection. Check her entry in Rook’s log. [Fly with Quill](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lighter).
+
+Use [juniper-clearance.mjs](../scripts/play/juniper-clearance.mjs) in the compiled browser driver. Set `AMBER_PILOT` to a fresh `valley-pad.json` for the handover and add `JUNIPER_TRADE=1` to test the exchange. Use `ridge-ready.json` for the ledger, `apron-confirm.json` for coupling and `TAP=1` for touch input. The small landscape test starts at the concourse because its tabs used to leave less than one button’s height for the mission. On portrait check the actual position of the open handle below the slip. Watch2090–2093 and Watch2096–2099 checked both engines at 568 × 320, 320 × 568, 390 × 844 and 1440 × 900. Watch2110–2112 repeated the mismatch with touch emulation. A physical handset remains to be checked.
+
+## The two readings
+
+1. Follow the [escape](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=escape) and [relief wing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=relief) to [Juniper receiving](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=runway). Look for 10,000 credits on landing and the transfer of the cell from receiving to Senet.
+2. [Choose the evidence](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=evidence). On the [field print](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=negative), try a quarter turn and set it. Check the hint. Turn again to let the light through. On the [recorder](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=recorder), try Ward first. Find Ivers counting the occupied beds, mark the voice and replay the two notes. The transcript should be enough with audio off.
+3. Compare the pilot log after solving each yourself and after asking for help. Check the next chapter for the matching return mark or pair of pulses. After the campaign follow the recorded lead from the log to Frostline. Only collecting the spool should resolve the missing names.
+
+Use [folio-evidence.mjs](../scripts/play/folio-evidence.mjs) with `AMBER_PILOT` pointing to an earned `folio-choose.json`. Check 320 × 568, 568 × 320, 390 × 844 and 1440 × 900. The driver tries an incorrect answer, checks the centers of the buttons, follows the recorder head and returns both readings to the score. The temporary review gallery isolates each pilot. Use a normal campaign slot to check Continue.
+
+## The wheel gallery
+
+1. At [the northern vent](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=climb) select the objective with **N** and use **F2** for Go To. Follow the second light to the upper lock. Let the lock take control.
+2. From [the wheel gallery](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=wheel), select the power cell chamber and use Go To. Look toward the corner where the amber blade tips sweep past two green strips. The strips stay with the wall. The hull takes the wider route at the corner. Keep an eye on the radiation warning.
+3. In the vault use **B** to collect the cell. [This save](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=tow) starts during the tow. Select the lower lock and use Go To. Look for the plasma cloud and check that Rook has the cell when the shutter opens.
+
+Ink244 and Ink245 crossed the rotating gallery, recovered the cell and left the lower lock with 95% hull. The original tips cut into the hexagonal walls by up to 2.83 m in the sampled sweep. The revised wall has a bevel on both sides of a deeper channel. [The regression test](../tests/lair-chamber.test.mjs) traces 360 bearings from each outer tip plane against the rendered walls and requires at least five metres of clearance.
+
+For cold starts set `AMBER_PILOT` to the earned `cell-coreExit.json` and run [chamber-lock.mjs](../scripts/play/chamber-lock.mjs) in the compiled play driver. Keep the viewport at 1440 × 900. Do not take screenshots during timing. Watch2014 and Watch2015 recorded 325 and 319 ms for the slowest frame. Watch2016 attributed 274 ms to the first exterior draw. Direct buffer writes and staged drawing brought that down to 129 and 128 ms for the slowest frame of the crossing. Preparing the shell and collision data while the shutter is closed brought it to 68 and 78 ms in Watch2019 and Watch2020. These local Metal results still exceed a 60 Hz frame budget. Check slow phones and Canvas separately.
+
+## Ward’s old work order
+
+These temporary pilots contain Chapter Twelve spoilers. Choose the highlighted pilot after opening a link.
+
+1. [Turn the slip over](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=slip). Look for the thumbprint at the deposit line. Advance twice. The signature should come into view on the reverse. Repeat with reduced motion. Ward should wait for Rook to state his condition before writing anything else.
+2. [At the table](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=clerk) visit the dealer, then return. Spend something on the first visit, return again without paying, and sign. Compare Ward’s greeting with the accumulated charges. [Look under the signature](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=promise).
+3. Compare the [paid order](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=bill) and [direct signature](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=cradle) before launching. The former spent 44,478 of 99,642 credits and has 706 hull and 479 shields. The second has all the credits, 425 hull, 235 shields and no charges. Reopen the log after buying flight supplies. Only the earlier refit belongs on this receipt.
+4. [Resume the paid flight](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=survey). Follow the marker and listen for the change of course. To see startup from the beginning, launch from the deck in step 3. Check that the grid comes up before the tags.
+
+Use [ward-order.mjs](../scripts/play/ward-order.mjs) with the play driver and `AMBER_PILOT` set to a saved slip, signature or plasma deck. Watch1997 covered reduced motion. Watch1998–2001 covered the turn, including 320 × 568 and landscape. Watch2005–2008 checked both signatures, restored an older pilot and read the paid slip on desktop and phone widths. The browser sessions ran muted. Voice and physical phone checks remain open.
+
+## The return gate and Ward’s boat list
+
+These [temporary pilots](http://127.0.0.1:8942/review/#cedar) contain Chapter Eleven spoilers.
+
+1. [Leave the ward](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=outbound) or start with [Greyfin’s last transmission](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lastwatch). Listen to Ward count the lamps. Take the gate after clearance.
+2. At [Night Ferry](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=boats) compare the names with the transmission. Go back, then choose **Meet the president**. Reading the list must leave the interview at its saved line.
+3. [Finish the interview](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=envelope). In **Pilot log** compare the repair berth, the ward and **The open envelope**. The address appears after the interview. The letter stays sealed until the pilot visits [passenger enquiries](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=post). Write a page and check the blue copy.
+
+Run `scripts/play/downriver-log.mjs` with the play driver and `AMBER_PILOT` set to an earned `recovery-deck.json` and then `recovery-complete.json`. Repeat at 1440 × 900 and 390 × 844. Check widths, returns, the remembered question, unearned pages and the interview position. The ticket pilot flew the entire route. The alternate log check used a temporary copy with the question from the other earned berth conversation. Its full return flight remains open.
+
+## Flying the cleared passage
+
+[Free Flight](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lane) · [Greyfin’s turn](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=cruisers) · [First contact](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=clearance) · [Prison arrival](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=infirmary)
+
+Select the highlighted pilot. In Free Flight fly between the projected corners. **Mine lane** reports the closest wall, ceiling or floor of the charted opening. The centreline has 625 m of vertical clearance. Pitch gently upward under power. The reading turns amber near an edge and warns of drift if the present velocity would take you into the belt in the next two seconds. Level off while still in the opening. F5 switches to the chase view. Hold V to look aft. The forward guide should disappear.
+
+In Chapter Eleven leave the helm coupled to Greyfin and watch the two stern lights through the bend. The destination stays on the gate. In Free Flight, **Go To** and **Dock** route around the outer belt and through its actual opening. Manual steering remains available. A deliberate target inside the mined area can still take you into danger.
+
+Run `FROSTLINE_RETURN=1 node scripts/play-driver.mjs --scenario scripts/play/frostline-passage.mjs --width 1440 --height 900 --max-seconds 220 --output dist/review/mine-passage`. The driver stages a Free Flight ship near the roof to check drift and at survey point (55,800, 0, 8,000) for the F2 run. It samples the moving pilot against the field and flies back toward the shipyard until clear. Repeat at 390 × 844. Keep the resulting `lane.json` with that run’s capture.
+
+Before the change the same direct course spent 362 physics steps of 40 ms in the field. In a separate check a trigger reached a pilot seven metres below the ceiling. The regression test rebuilds this cell and checks the actual nearest triggers. It also follows courses over and under the basin and checks for a missed drift warning near the curved opening.
+
+## Two watches at Amber Rest
+
+These are independent starts on this Mac. Select the highlighted pilot. To see a different rescue reflected in the paperwork, continue the same flight through the crossing and the carrier landing.
+
+1. [Read the order](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=shift). The five harbour interceptors have already fought. Send the tug and read **Pilot log → Amber Rest · Change of watch**. Compare those numbers with the incoming crew.
+2. [Follow the lamps](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamps). Watch the staggered clearances. There are eleven lights each way.
+3. [Recover the crew](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=pods). The clock is paused in the log. Choose **Tractor** beside Jens Palm to return to flight and start his tow. **Target** selects a more distant pod. F2 engages Go To, and B attempts all pods within 1.5 km. Each bottle gives 90 seconds including tow time. Stay near Otto.
+4. [Check the receiving desk](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=arrival). This flight recovered Voigt, Palm and Mohn. The other two signals expired. After handing over the plans, mail the key, then tell Orrel you need a refit. Look for **Thursday at last** in News.
+
+Use the built play driver with `--scenario scripts/play/press-watch.mjs` and `AMBER_PILOT` pointing to the earned `shop-manifest.json`, `deck-copies.json` or `ticket-refit.json`. For `scripts/play/press-rescue.mjs` use Ink217’s `pod-Palm.json` with the adjacent checkpoints. The script looks for an actual saved pull, verifies recovery, selects another contact, saves via the flight menu and resumes the course. Its button check uses a copy with Palm’s beam released. In a new run distances and tow opportunities vary. A save with Palm in range and a more distant signal is required for this particular pair of actions.
+
+Watch1940–1941 used 1440 × 900 and 390 × 844 Chrome viewports. They resumed the saved tow, restored a targeted course and used the individual Tractor action. Watch1943 checked all five entries on the narrow receiving sheet. Watch1946 checked the original order and the archived harbour reply. Watch1949 and Watch1950 filed the newspaper story in both layouts and checked the names against the rescue record. Use the deferred offer after choosing to refit. Reopening the chapter transition takes you straight into Ward’s conversation. Ink217 measured 41.8 flight fps with one sample below ten. Inspect the light banks and fitting slip in motion before judging performance.
+
+## A moving harbour at Eisenmark
+
+[At the scales](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=scale) listen to Greta or take your hand back. [At the landing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=harbour) choose the highlighted pilot and open the apron. Watch the right side of the channel as the lighter enters. Follow the bow around the turn and behind the quay post. [At inspection](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=manifest) compare the tug’s account with the pilots who made it home.
+
+The [16-second film](http://127.0.0.1:8942/review/dec13-watch2137/#compare) comes from bundle `0f62aa89d0c04d20`. [Capture instructions and reference checks](BACKGROUND-MOTION.md#eisenmark-channel-study). The painted post stayed intact as the lighter went behind it. Removing its foreground mask changed the sampled colours by 51.3 levels on average. In the earlier Watch1987 performance check the harbour updated 23.8 times per game second at 1600 × 900, 23.5 at 390 × 844 and 20.3 using Canvas at 1600 × 900. Check actual phone performance separately.
+
+## Bringing strike flight home
+
+[At the clearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=strike) open **Flight menu → Pilot log**. Select **Send home** next to one pilot. Resume and check that the pilot turns away without towing Rook along. In [Yae’s breakaway](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=damage) watch her head for the return passage under fire. In [Eisenmark](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=signals) open **Pilot log → Veil-13 · Strike flight** to read Rook’s last signals.
+
+Use the same earned pilot from `veil-through.json` with the campaign driver’s `--veil-fleet`. Ink205 took 250 seconds with the old protective floor. Ink206 took 242 seconds after the damage change. Neither needed a retry. Yae broke away at 165 of 430 hull. Toru and Chiyo followed under fire. Makoto and Rei covered the passage. All five return crossings were recorded by the graveyard. Ink207 reached the market in a further 51 seconds.
+
+Run [veil-roll.mjs](../scripts/play/veil-roll.mjs) with the compiled play driver. Set `AMBER_PILOT` to a fresh `veil-screen.json` with all five ships, then to `eisenmark-inbound.json`. Use both 1440 × 900 and 390 × 844. Watch1896 and Watch1897 joined Yae’s formation, ordered her back from the menu, reloaded the saved pilot and measured at least 300 m of travel toward the hole with Rook off autopilot. Before that fix Rook followed her 6,009 m from Hasumi and failed the leg. Watch1893 and Watch1894 checked the read-only log after the crossing. Unit tests cover losses during withdrawal, late releases, rejected formation orders, independent navigation, checkpoint resets and old pilots.
+
+## Silver Spire and the cockpit projector
+
+[Twenty-two private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance through the receiving desk on Night Ferry. Select the highlighted pilot. These copies run in memory. Watch1942 loads each pilot in Chrome, checks the restored state and captures a fresh screenshot from game `6ac380bd7b28`.
+
+Compare the same earned pilot in [Watch1849](http://127.0.0.1:8942/review/dec13-watch1849/under.png) and [Watch1942](http://127.0.0.1:8942/review/dec13-watch1942/under.png). Inspect the cliff contour, seams over the lip, lit shaft collar and sheltered walks. The exterior shot is running in real time. Projectiles and the angle of the orbit can differ. Watch1851 measured 55.9 fps in WebGL and Watch1852 warned at 15.8 fps in Canvas. Watch1881 and 1882 repeated the 1440 × 900 flight with the revised renderer at 18.7 fps in Canvas and 55.8 fps in WebGL. These short runs on one Mac are indicative. Canvas remains darker and triggers a low rate warning. Measure close contact as well as the establishing shot on other machines.
+
+For a repeatable comparison run `scripts/play/cedar-canvas.mjs` with the compiled play driver, `--canvas --width 1440 --height 900` and AMBER_PILOT pointing to Ink189’s `cedar-shield.json`. Use a fresh output folder. This scenario draws one live frame twice and reads both buffers, so use a separate flight for timing. Compare `paths.png` with `mixed.png` at native size. Check the shaded clifftop, lights, ledges and ring. Thin pale lines crisscrossing the original rock came from drawing adjacent triangles as separate paths. Judge the grain away from those seams. The comparison covers the projected body alone. The flight shot includes sky, effects and HUD.
+
+Watch1870 recorded about 8,700 individual texture applications per frame on approach. Deferring the texture lookup until the full list was drawn was slower. Filtering a smaller texture lost grain. The final path interpolates the full atlas within each span and preserves four coverage samples. It stops before a clipped face, a translucent surface, a cached picture or an unsupported texture. Watch1886 measured 365 changed coverage pixels against 451,577 reference pixels at half opacity and mean absolute channel change of 3.06 out of 255. The comparison checks coverage and colour. It cannot establish how stable the image is during motion.
+
+For timing, run the same driver with `scripts/play/cedar-pass.mjs` and the same size. Use Ink189’s siege pilot for the cliff and turn. Use Ink193’s `cedar-feed-4.json` for the last approach. The second pilot selects the lock with N and requests docking with F3. Omit `--canvas` for WebGL.
+
+| Flight at 1440 × 900 | Before | With sparse tiles and integer lighting |
+| --- | --- | --- |
+| Cliff and turn in Canvas | 16.9 / 17.1 and 16.8 / 16.6 fps | 17.6 / 18.3 and 19.3 / 18.9 fps |
+| Shaft and lamps in Canvas | 38.1 / 37.5 fps | 38.4 / 38.0 fps |
+| Shaft and lamps in WebGL | — | 59.9 / 60 fps |
+
+Watch2251–57 alternated builds for the slower flight. These are short local measurements, sensitive to other activity. Watch2248 compared the previous resolve with the candidate on the same three live buffers. All covered pixels matched in RGB and coverage. Against independent paths Watch2249 saw 322 coverage changes on 451,045 pixels with a mean channel difference of 3.06. Keep the slower turn open.
+
+On December 14, Watch2 measured about 0.04 ms per frame in near clipping, 16.42 ms in triangle setup and filling spans, and 2.91 ms in resolve. Watch3 counted about 1.83 million textured sample writes, of which 371,000 landed on a covered sample. Trying to shade in reverse order did little for this view. Reading an entire RGBA texel at once and packing the opaque result reduced the cost of processing the same three buffers in Watch8 with zero visible differences. Tests exercise both aligned and misaligned byte views. On separate flights Watch9 and Watch12 measured 18.9 / 18.4 and 19.0 / 19.2 fps. Controls in Watch10 and Watch11 measured 19.1 / 18.8 and 18.6 / 18.2. The ranges overlap. Watch13 measured 37.4 and 35.1 fps on the close approach. The cliff still needs work. The play driver does not accept the campaign driver's CPU profiling flag.
+
+Ink189 flew from the ore lift to Cedar Spire in 122 seconds, including 66 seconds of combat and 49 seconds of autopilot. The pilot stayed in range without a recall. Five other ships were lost. From that run’s `silver-intercept.json`, Ink191 and Ink192 used `--silver-patrol --cpu-profile` with 1440 × 900 Metal Chrome. Before and after simplifying the formation updates and excluding stationary field rocks from the ship loop, the driver measured mean flight rates of 34.8 and 51.0 fps and minima of 7.3 and 12.4 fps. Both pilots arrived with full hull, five wing losses and no retries. Compare the same starting file when profiling again. This is one pair of real-time runs under load. The encounters took different lengths of time, so the means alone cannot isolate the effect of each change.
+
+Watch1842–44 caught differences when the displaced band was out of view but two trailing strokes remained on the glass. The final code checks the full extent of all three strokes including joins. Watch1846 compared all 128 addresses directly against the previous renderer. Watch1847–48 repeated the comparison with `scripts/play/projector-bands.mjs` at 1440 × 900 and 390 × 844. Both orientations used 52 copies instead of 128 with zero differing pixels in either viewport. This covers the hit effect on test canvases using live windshield ink, with extra stripes to reveal faults. It cannot establish the quality of the complete scene or physical phone performance.
+
+## Senet’s shoulder in the moving shot
+
+[Watch the turn](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=collar&pin=25#match) and compare the [shoulder](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shoulder#match) to the painting. Watch1859 and 1860 caught a loss of texture in the two-camera export of Door57. Watch1862 and 1863 passed the eleven-region comparison and listener checks in Door58 at 1440 × 900 and 390 × 844. Chrome emulation cannot establish physical handset performance. See [the method and remaining problems](SENET-DOOR-STUDY.md).
+
+At frame 67, collar brightness moved from 66.53 to 64.20 against 62.77 in the painting. Adjacent change improved from 4.90 to 5.11 against 7.33. Contrast fell from 27.27 to 25.96 against 29.70. Adjacent change around the shoulder went from 7.70 to 7.58 against 11.42. The standing collar now has an edge, but the two regions still lack texture. Passing the regression tolerances does not mean visual approval.
+
+## Senet and the search desk
+
+[Compare the painting and the performance](http://127.0.0.1:8942/review/#stance) or [fly a search](http://127.0.0.1:8942/review/#roster) on the review Mac. These links use game `4414c0ffd381` and JavaScript `fee17bf0f7cae3c9`. Earlier entries in the private gallery are dated comparison material. They do not establish the quality of the latest build.
+
+Watch1831 opened all eight in-memory pilot copies and took new screenshots with the live renderer. The gallery check found 666 valid links. Watch1826–29 and Watch1833–36 exercised the two synchronized cameras, pinning, restoring a frame pair, native crop measurements and comparison controls at 1440 × 900 and 390 × 844 in Chrome. The small viewport is an emulation. Check a handset separately. See [the study process](SENET-DOOR-STUDY.md).
+
+Watch1837 deliberately ran the comparison against the previous door50 recording. It exited with three expected differences against door51. The older take lost light on the sleeve and texture on both the sleeve and cuff. Comparing in the opposite direction also revealed a cost in the new take. [The rolled cuff](http://127.0.0.1:8942/review/dec13-door51/?frame=67&area=cuff#match) is brighter than before, reading 56.82 against 54.24 previously and 48.93 in the painting. Check the arm’s position, folds and shadows before making further lighting changes.
+
+Watch1813 recovered a Breadline practice capsule. Watch1814 returned Cinder 1, then Watch1815 loaded that result and returned Cinder 3. These were full cockpit runs on development builds, before the final workshop edits. The suggested crossing worked in each run. The Cinder receipt predates saved last positions. Watch1830 flew both bearings, recovered Sparrow 1 by beam and signed the pilot in at Brass Spire in 343 seconds. The first marker was 0.0 m from the recorded loss. Sparrow 4 remained on the desk. Check obstructed approaches separately. See [the search procedure](CAMPAIGN-REBUILD.md#two-empty-seats-at-brass-spire).
+
+### Checking the search route
+
+Watch1840 returned Sparrow 4 on the same pilot as Watch1830. Both real departures used the archived build before the route change. Watch1841 used a controlled pilot copy on the new build to exercise a specific obstruction. At Brass Spire set the hull registry to 85 with the first receipt from Cinder and a loss at [3900, -400, 460]. The previous route ran 177 m inside the station bound despite having clear endpoints. Reproduce the layout in `tests/relief-search.test.mjs`. For the full flight use `EXACT_SEARCH_FIX=1 TRACE_SEARCH_LEGS=1` with the [search driver](../scripts/play/README.md).
+
+The new layout kept the first bearing, moved the crossing and recovered the capsule in 130 seconds including the trip back and handover. The nearest measured sphere clearance was 31.6 m on the crossing over 1,786 frames and 62.5 m on the approach over 2,141 frames. Both limiting objects were pieces of basalt. These are rendered-frame observations of a single course. The driver does not measure the gaps between physics substeps. The runtime tests also check other seeds, mined basalt and a crossing through an offset stellar envelope.
+
+## The last car
+
+[Four playable starts on the review Mac](http://127.0.0.1:8942/review/#lastcar) use game `3b0cf0145cd32ad2`. Choose the highlighted pilot. The first two start at Cobalt Crossing after filing Tobin’s letter. Find **The last car** below Night shift. The other two begin after landing on Greyhaven and reveal the outcomes.
+
+* Compare [the ticket](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=ticket) with [the shuttle witness](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=ladder). Try one wrong entry and check the explanation. Can you tell who travelled in the car and why the date matters?
+* Compare [the crews’ copy](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=crews) with [the family’s copy](http://127.0.0.1:8942/lastcar-3b0c/review-starts.html?start=sister). Reply and compare News with the private letter. Reopen the Haven brake log in Rook’s notebook.
+
+Watch1655 and 1658 flew the two deliveries. Watch1661–65 checked the final notebook, correspondence and clipping controls in desktop WebGL, portrait emulation and Canvas. Watch1666–67 check the four gallery starts. See the [flight recipe](CAMPAIGN-REBUILD.md#the-last-car) for recapture.
+
+## Amber Crossing · art and flight
+
+[Compare the captured hail with the painting](http://127.0.0.1:8942/review/dec13-ink135/review.html#compare) on the review Mac. Click the forward glass, intake or the lit engines to enlarge the same part of both images. Press B with a control focused or use the buttons. Give the frame number, detail and which image you prefer. [Play from the hail](http://127.0.0.1:8942/amber-083d/review-starts.html?start=hail) to judge the approach, bank and changing reflection. Choose the highlighted pilot and let the camera run through Senet’s reply.
+
+Browser build `083d157ffb9cfabb` uses the same survey mesh on both sides of the crossing. Ink135 followed the crew from Wick Sound, heard the three pilots and compared the calls in the recorder. Watch1642–44 sampled all four points of the close shot at 412 × 886, desktop WebGL and desktop Canvas. The camera held all three hulls inside the frame. Canvas still gives a softer cloud and flatter plating. The leading ship's underside, fin angle, wear and exhaust still differ from the painting. This is an open visual review.
+
+[More starting points](http://127.0.0.1:8942/review/#amber) include the radio log and the crew’s breakfast in Greyhaven. See [the campaign capture recipe](CAMPAIGN-REBUILD.md#the-expedition) and the preceding Amber Crossing flight for fresh captures.
+
+## Kez’s half-ticket
+
+[Six playable starts](http://127.0.0.1:8942/review/#ticket) on the review Mac use game `8ba3c57bfdcc2d2d`. Choose the highlighted pilot.
+
+1. [Compare the stone at Wick Sound](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=paper). Examine the half-ticket, turn it over and read the date. Put it away. Did the same comparison return?
+2. [Hear Quill’s challenge at the mine](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=receipt). Inspect the ticket and put it away. Choose **Show the lift receipt**. The stamped side should be visible when Rook speaks. Check both Bellwether Mine and Kez’s half-ticket in the notebook after landing.
+3. [Try the ladder witness](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=ladder). This pilot can describe the field print. Neither the half-ticket nor the lift receipt should be offered.
+4. Fly the [evacuation](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=evacuation), launch from [Wick Sound](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=departure) or [check Voll’s story](http://127.0.0.1:8942/ticket-8ba3/review-starts.html?start=calls) in the radio log. These are separate pilots. The mine check uses an earlier ticket-bearing playthrough.
+
+Watch1621–22 showed the first framing at the table. Watch1623–28 checked the closer fit at 1440 × 900, 412 × 886 and 844 × 390, the notebook on a pre-existing save and the Canvas fallback at desktop size. Watch1629–30 replayed the mine decision using mouse and touch, reloaded the reverse and followed the receipt into the dialogue. Watch1633–34 opened all six starts at desktop and phone sizes. The images in the review come from watch1633. The new ticket uses procedural ink and paper. The room and people in the darkroom remain illustrated.
+
+## The Long Measure
+
+[Five starts on the review Mac](http://127.0.0.1:8942/review/#convoy) use script `e6fcab893f427986`. Select the highlighted save. During the [ambush](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=ambush), press **Long Measure** under the call. When the call ends, use **Controls → Nav → Convoy roster**. Selecting a ship should leave the helm and mission marker alone. Try **Form up**, then **Break away**. R follows the nearest hostile ship after the disruptor falls. N returns to the objective.
+
+Compare [the outer route](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=outer) with [the survey](http://127.0.0.1:8942/convoy-e6fc/review-starts.html?start=survey). In these particular flights Quill came through at 41% and 100% hull. Dinah is missing from the first and at 32% in the second. Losses depend on the fight. A separate survey flight lost Dinah too. Both arrivals paid 7,000 credits once and continued through the shop conversation.
+
+Watch1601 cancelled the queued order three ways and reloaded each save, then crossed without issuing another order. Watch1606–09 checked selection, row fit, formation and pending jump lock with desktop clicks and portrait touch input. Watch1610–11 hit the radio button while trying to open the Nav control. Watch1612–13 scoped the selector to the console and verified all five starts at 1440 × 900 and 412 × 886. The screenshots come from those starts. Watch1616–18 checked breaking away on both layouts, keeping the ship selected and leaving a queued order alone. See [replay procedure](CAMPAIGN-REBUILD.md#the-long-measure-and-the-letters).
+
+## The receiver and the Wager
+
+[Open four starts](http://127.0.0.1:8942/review/#wager) on the review Mac. Choose a highlighted pilot. Build `af090f173eb78130`. [Projector offline](http://127.0.0.1:8942/warning-af09/review-starts.html?start=radio) starts in combat with four nearby hostiles. Clear the selection with Delete and press TRACK during the opening call. Check that the call keeps playing while the standby instrument acquires the fighter. [Reproduce the mouse and touch checks](CAMPAIGN-REBUILD.md#a-call-under-fire-at-latchkey).
+
+[Return to the bar](http://127.0.0.1:8942/warning-af09/review-starts.html?start=watch), [fly the race](http://127.0.0.1:8942/warning-af09/review-starts.html?start=race) or [unfold the chart](http://127.0.0.1:8942/warning-af09/review-starts.html?start=chart). Watch the two pilots at the starting grid. After the finish, dock and listen for the callback to the story of the painted watch hand.
+
+## A single scene for visual review
+
+[Compare the sleeve with the painting](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match) and [play the same line](http://127.0.0.1:8942/door-0e42/review-starts.html?start=look) on the experimental branch. Press Continue once after Kade. Build `0e4281ad6f64ff31`. [Notes on the fit and outstanding differences](SENET-DOOR-STUDY.md#december-13--wet-canvas-and-the-forward-strap).
+
+## Sable Anchor and Four birthdays · game e507207f569f
+
+[Play the Sable launch](http://127.0.0.1:8942/post-e507/review-starts.html?start=launch) · [Watch the two departures](http://127.0.0.1:8942/review/dec13-watch1527/launch.mp4) · [Inspect the Kestrel in Repairs](http://127.0.0.1:8942/post-e507/review-starts.html?start=repairs)
+
+Select the highlighted pilot, then **Launch**. Let the 8.1 second departure play through. The exit stays ahead. The first lines spread at 0.2 seconds, the fine lines fill in at 1.4, the tags scan in at 2.4 and the wireframes follow at 3.75. The AFT arrow points back to Sable as the range increases. Press F3 to return. Launch again and watch for a fresh grid and sight before the end of the rail.
+
+Watch1527 recorded 1,015 live frames in 38.13 seconds at 1600 × 900. The camera traces sampled 479 and 487 frames. Watch1528 ran both departures at 390 × 844 with 480 and 487 samples. The first release had 1,093 visible bearing pixels on desktop and 888 in portrait, with 134 sight pixels in each. Watch1530 separated the sky, lining, ship and shadow in Repairs and Concourse at 1280 × 720. The shadow occupied rows 449–493 in both, with the deck starting at 449 of 506. No polygon on the wall was reproduced in that check. Keep the report open for different craft, views or devices.
+
+[Play Four birthdays](http://127.0.0.1:8942/review/#four-birthdays) · [Start at the counter](http://127.0.0.1:8942/post-e507/review-starts.html?start=post-tray)
+
+Choose **Dispatch**. Check the stamp on each envelope and try Clock loft first. Match two old addresses, reload and finish. Compare the phone call with carrying a reply. Both should pay once. To deliver the reply without the flight, choose **After her shift** and open the bar.
+
+Use the [earned counter save](CAMPAIGN-REBUILD.md#four-birthdays) as AMBER_PILOT with scripts/play/four-birthdays.mjs. Set POST_TOUCH=1 for touch and POST_REPLY=1 to carry a reply. Watch1524–1526 used 1600 × 900, 390 × 844 and 844 × 390. All reloaded halfway through and again after payment. In portrait scroll within the desk for the lower envelopes and the second decision. Watch1529 opened all seven starts from the gallery and checked their pilot states. These runs use Chrome with simulated touch. Physical phone review is open.
+
+## Three seconds to noon
+
+Use [the clock review](http://127.0.0.1:8942/review/#three-seconds) on this Mac. Game 03f314f3e026. Choose **The three clocks**, then Dispatch. Each clock starts on the arrival second. Reset one clock and check that the other two stay put. The letter with the early send time can be read directly. Try a printed copy first. The original stays with Els on either path. Compare **The bus ticket** in News with **A private letter** at Dispatch. Check that filing the time never puts her message in the paper.
+
+The campaign driver saves noon-desk before a handoff. Run `scripts/play/noon-clock.mjs` with `AMBER_PILOT=dist/review/dec13-ink58/checkpoints/noon-desk.json`. Use `CLOCK_FILE=1` for the published timestamp and `CLOCK_TOUCH=1` for taps. Watch1518 was a desktop run. Watch1519 used 844 × 390. Watch1520 and Watch1521 used ink59 at 390 × 844 and 320 × 640. The script checks the three times, recovers from a wrong selection, confirms the fee and saves the readings, letter and receipt separately. Watch1522 opened the five review pilots. Phone hardware still needs player review.
+
+## Flying on the backup bearing
+
+Use a damaged projector save from the ice-light checkpoint, before answering the lookout. Run `scripts/play/lantern-lamp.mjs` with `AMBER_PILOT=dist/review/dec13-ink47/checkpoints/ice-light.json`. Check station name, bearing, distance, blinking HOIST LAMP and Flash back on the right glass. In portrait use the center key. Compare Watch1490 with Watch1495–1497 at 1600 × 900, 390 × 844 and 844 × 390. Set `LAMP_TOUCH=1` for the phones. The driver clicks the visible key without scrolling and checks the actual returning crew count. Ink49 replayed the approach through landing. Ink50 repaired the projector and sent the enquiry. Ink51 took the sealed option without an earlier flash.
+
 ## Sable Anchor repair and departure review
+
+**Game 131445a3fa08** · [Watch both ignitions](http://127.0.0.1:8942/review/dec13-watch1507/launch.mp4) · [Try the same berth](http://127.0.0.1:8942/lamp-1314/review-starts.html?start=launch) · [Try the damaged projector](http://127.0.0.1:8942/lamp-1314/review-starts.html?start=lamp-watch)
+
+Watch1507 captured 1,045 new compositor frames over 38.12 s. The cockpit trace sampled 479 and 487 frames. Watch1508 repeated both at 390 × 844 with 481 and 487 samples. First release showed 1,136 and 892 bearing pixels respectively, with 134 reticle pixels in each. On every display frame the driver checks the camera and the order of the scans, in addition to the timed stills. At 0.2 s watch the main grid, at 1.4 s the finer divisions, at 2.4 s the names and sight and at 3.75 s the first wires. Sable falls behind the ship. The green AFT arrow is the bearing back to it. Watch1505 missed the timed major-grid still under concurrent load and was discarded. Watch1504 repeated both room and shadow checks on this build.
+
+**Kestrel hull update, game 6deee77898b9.** [Current departure and Repairs](http://127.0.0.1:8942/review/#departure) · [Cockpit recording](http://127.0.0.1:8942/review/dec13-watch1485/launch.mp4) · [Try the berth](http://127.0.0.1:8942/ward-6dee/review-starts.html?start=launch). Watch1484 checked the rotating hull, deck shadow and service actions. Watch1485 recorded 703 fresh compositor frames over 38.85 seconds, with 481 and 487 camera samples. Watch1486 covered portrait with 481 and 487 samples. At first release there were 1,142 and 893 visible bearing pixels and 134 reticle pixels in each view. Compare the alignment of the two starboard fittings with the local panel using `tests/gun-shoe-seating.test.mjs`. The previous lower footprint reached across the saddle by 0.1178 m. Both corrected seats measure under 0.002 m from their panel in the nine-point check.
 
 On game 8a49935b3b46, [watch the 38.69 second take](http://127.0.0.1:8942/review/dec13-watch1461/launch.mp4) or [launch from the medium berth](http://127.0.0.1:8942/brass-8a49/review-starts.html?start=launch). The clip uses 1,003 fresh compositor frames with the HUD. Use F3 to dock again. Leave the view controls alone and launch a second time. The AFT tag marks the station behind the pilot.
 
@@ -73,6 +589,14 @@ The Greyhaven, Wager, Riveter and Night Ferry stills require an optional camera.
 ```sh
 node scripts/generate-previews.mjs --only greyhaven-examiners,wager-formation,riveter-departure,night-ferry-flight-deck,night-ferry-cloak --output "$output"
 ```
+
+## The night launch
+
+For the Canvas comparison, run the same night-launch scenario twice at 1280 × 720 in quiet, separate browser runs. Watch1511 on the version before 53f865c8 measured 12.1 fps. Watch1512 on game 131445a3fa08 measured 29.8 fps. Both used the same pilot from ink41. These are local end-of-run samples. Use [the optimized lab](http://127.0.0.1:8942/lamp-1314/review-starts.html?start=ward-phone) for a visual check. Run `scripts/play/beckford-canvas.mjs` with `--canvas` to compare three successive poses with a fresh room and unculled actor spans. Watch1501 compared seven room meshes and 45 actor pieces. All three color and depth buffers matched exactly. Recheck after changing lamp, table shadows, clothing or hair.
+
+At [Beckford](http://127.0.0.1:8942/review/#night-launch), choose **Three crews** and **Answer the infirmary**. Listen for the same officer who called abandon ship. Check the meter during a pause in her speech. Try assigning the cook to the drying room. Ask for the report again, then choose the quiet room. The cord should settle with both ends fixed. Reload and check that the lamp and first cord stay connected. Finish the calls and **Call the mate**. Return to Van Esch, inspect the stone and check the lab line that was interrupted.
+
+Use an unmodified `beckford.json` from `--hearth-escape boats` or `--hearth-escape lane`. Set `AMBER_PILOT` to that export and run `scripts/play/night-launch.mjs` with the compiled play driver. Use `WARD_TOUCH=1` for taps. On game 6deee77898b9, Watch1480 used a desktop viewport, Watch1481 used 390 × 844, Watch1482 reached the lab without patients, and Watch1483 used 844 × 390. The scenario waits for the actual voice keys, misroutes a call, replays the report, hangs up, resumes, reloads after the first connection and checks the saved transfer. Test a physical phone separately. The earlier Canvas run on game 2 of the local build series completed at just 8.9 fps alongside other flights. Review its performance in isolation.
 
 ## The brass hooks
 
@@ -740,9 +1264,11 @@ Run `node scripts/play/quiet-window.mjs <build> <output> webgl --film` for the 4
 
 ## Juniper Rest pump terrace
 
+**Open visual issue.** Compare the `reference`, `first`, `second` and `third` PNGs for each viewport. In Watch1929 and Watch1930 the faces and Otto’s grip showed zero visible motion as light moved over roughly two thirds of the sampled wet stone. The coat grip falls outside the portrait crop. See [the measurement procedure](BACKGROUND-MOTION.md#checking-a-conversation-against-moving-water). This is a baseline for the cast review after Senet approval.
+
 In Chapter Ten, land at Juniper Rest and choose **Climb the green stairs**. At the right of von Kessel, water falls from the pipe and over the stepped spillway. Light breaks into foam at the lower lips. At the left, small wind-driven crests move across the harbor below the mooring rail. The wet stone between Rook and von Kessel reflects the moving light. The painted faces, boat, pipes and rails remain stationary. The narrow portrait framing shows the wet walkway between the two figures. Reduced-motion mode retains the original still.
 
-Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to enter the conversation from a chapter-appropriate Holstein concourse, record eight seconds of the scene at desktop and portrait sizes. Repeat with `canvas` for the fallback. The check measures changed photographed pixels against the three water masks, verifies that the normal station clock runs, advances the conversation and returns from the flight menu. The film samples the actual browser framebuffer at sixteen game-time frames per second. [Original terrace painting](../assets/art/juniper-pump.webp)
+Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to enter the conversation from a chapter-appropriate Holstein concourse, record eight seconds of the scene at desktop and portrait sizes. Repeat with `canvas` for the fallback. The check measures changed photographed pixels against the three water masks, verifies that the normal station clock runs, advances the conversation and returns from the flight menu. The film samples 32 frames per game second. Refraction updates 16 times per second and drips update 32 times. [Original terrace painting](../assets/art/juniper-pump.webp)
 
 ## Slate Landing noodle counter
 

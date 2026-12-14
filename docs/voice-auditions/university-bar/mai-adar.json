@@ -1,0 +1,24 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 4206648301,
+  "record": {
+    "key": "Mai Adar\nI\u2019m bidding for the old telescope. I have a buyer for everything except the stairs.",
+    "line": "I\u2019m bidding for the old telescope. I have a buyer for everything except the stairs.",
+    "speaker": "Mai Adar",
+    "text": "I\u2019m bidding for the old telescope. I have a buyer for everything except the stairs.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mai Adar",
+      "slot": 4278569919,
+      "direction": "A brisk woman in her thirties with a light London accent and a husky middle register. Dry wit and precise consonants."
+    },
+    "scene": "university-bar",
+    "audition_seed": 4206648301
+  }
+}

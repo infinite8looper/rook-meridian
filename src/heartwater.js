@@ -107,7 +107,7 @@ function heartwaterOrders(s){
  const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+'s pressure reserve';
  const pods=yardPodOrders();
  const detail=[guns+' batteries · '+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
- if(s.phase==='watch')return [p.yardPromise==='roll'?'Scan the night watch clock (O within 650 m).':'Signal the scaffold lamps (O within 650 m).',detail];
+ if(s.phase==='watch')return [watchOrders(s),detail];
  if(s.phase==='release')return ['Cover Glass Heron as she clears the cradle.',pods||'Sumi has the helm.'];
  return [guns?'Silence the yard batteries.':tally<6?'Hold the pressure bridge against the yard guard.':'Cover the boarding car.',detail];
 }

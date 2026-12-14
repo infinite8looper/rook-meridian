@@ -575,7 +575,8 @@ test('A missing relief number stays out of a returning crew’s formation, telem
  run(`recordPatrolMail({ship:'Tumbler',port:'Kyushu',system:'Kyushu',sent:3,lost:[1,3]});
  briefPatrolCrew(p.mission.def,4);
  updateBounty(45);leaveOne();updateBounty(9);updateBounty(25);
- const leadName=escortSeats()[0].name;damageEscort(escortSeats()[0],1e6);resumePilot();`);
+ const leadName=escortSeats()[0].name,lossPosition=escortSeats()[0].pos.slice();
+ damageEscort(escortSeats()[0],1e6);resumePilot();`);
  assert.match(run('p.mission.def.brief'),/Tumbler 1, Tumbler 3/);
  assert.equal(run('leadName'),'Tumbler 2');
  assert.equal(run('escortSeats()[0].name'),'Tumbler 4');
@@ -583,6 +584,10 @@ test('A missing relief number stays out of a returning crew’s formation, telem
  run("for(const e of enemies())destroyShip(e,false);updateRadio(5.002);resumePilot()");
  assert.equal(run("p.lastPatrolCall.lost.join()"),'2');
  assert.match(run('p.lastPatrolCall.line'),/Tumbler 2/);
+ assert.ok(run("dist(p.lastPatrolCall.fixes[2],lossPosition)===0&&!p.lastPatrolCall.fixes[1]"));
+ run("p.port=p.lastPatrolCall.port;stationPage('bar');doAction('reliefsearch:take')");
+ assert.equal(run('p.reliefSearch.name'),'Tumbler 2');
+ assert.equal(run('dist(p.reliefSearch.origin,lossPosition)'),0);
 });
 
 test('the theatre returns after a radio performance, even with the first letter still at another port',()=>{

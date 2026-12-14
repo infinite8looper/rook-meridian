@@ -331,11 +331,22 @@ function saveFieldHelm(r){
  if(auto?.portalIndex!=null)r.helm.portalIndex=auto.portalIndex;
  if(auto?.lairCell)r.helm.lairCell=true;
  if(auto?.constructionFrame)r.helm.frame=auto.constructionFrame;
+ if(p.mission?.yardPatients){
+  if(auto?.yardPatient)r.helm.podCourse=auto.yardPatient;
+  const selected=target();
+  if(selected?.yardPatient)r.helm.podTarget=selected.yardPatient;
+ }
 }
 function resumeFieldHelm(r){
  const h=r.helm;if(!h)return;
- const e=h.frame?world.find(q=>q.constructionFrame===h.frame):
+ const pod=name=>world.find(q=>q.yardPatient===name&&q.yardTow&&!q.dead);
+ const e=h.podCourse?pod(h.podCourse):h.frame?world.find(q=>q.constructionFrame===h.frame):
   h.lairCell?world.find(q=>q.lairCell&&!q.dead):h.role?expeditionShip(h.role):h.buoy?world.find(q=>q.forgeBuoy===h.buoy&&q.forgeMark===h.light):h.mark?world.find(q=>q.expeditionMark===h.mark):h.portal?(h.portalIndex!=null?world.find(q=>q.kind===h.portalKind&&q.destination===h.portal&&q.portalIndex===h.portalIndex):h.portalKind?expeditionPortal(h.portalKind,h.portal):krellPortal()):h.lane?resolveEscortLane(h.lane):h.port?laneRoutePort(h.port):null;
  if(e&&h.mode)maneuver(h.mode,e);
+ // A pilot can select one suit while the helm is flying toward another.
+ if(h.podTarget){
+  const selected=pod(h.podTarget);
+  if(selected)focusId=selected.id;
+ }
  Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
 }

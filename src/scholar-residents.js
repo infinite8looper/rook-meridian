@@ -1,0 +1,71 @@
+'use strict';
+
+// The public house stays open once Kade's table has cleared. The former
+// observatory cleaner keeps the counter and lends out the teaching plates.
+const scholarRoom=(()=>{
+ const watch='Bretonia Police',ore='Independent Miners Guild',freight='Gateway Shipping',
+  exchange='Border World Exports',carrier='Republican Shipping',clinic='Cryer Pharmaceuticals',guild='Bounty Hunters Guild';
+ const people=[
+  {id:'denby',name:'Ruth Denby',role:'Night tutor',faction:watch,rumors:[],
+   intro:nightClassLines.hello,returning:nightClassLines.again},
+  {id:'sey',name:'Arlo Sey',role:'Search pilot',faction:watch,misn:[.351002,.657737],rumors:[['chalk',0]],
+   refusal:['I know your registration. Leave the set on the table.','You’re still on the watch sheet.'],
+   intro:'Can you whistle? I need somebody to test this new hearing aid before I take it up.',
+   returning:'I could hear you coming from the other side of the quad.',
+   missionReplies:{active:'Keep talking when you go in. I can pick your voice out now.',
+    success:'Got every word of your call. I played it to the lad who made the earpiece.',
+    failed:'You dropped out halfway through a word. I kept trying to fill it in.',
+    abandoned:'I handed my set to the next watch. They get to wait this one out.'}},
+  {id:'greve',name:'Asta Greve',role:'Patrol dispatcher',faction:watch,misn:[.351002,.657737],rumors:[['beacon',0]],
+   refusal:['I saw what happened to the last patrol. I can’t give you their route.','You’ll have to ask at headquarters.'],
+   intro:'I used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup.',
+   returning:'He’s taller than I am now. Still blows on his soup in case there’s a boat.',
+   missionReplies:{active:'Your marker is the blue one. I keep it this side of my cup.',
+    success:'There’s a little patch of bare table where your marker used to be. Nice to see the wood again.',
+    failed:'I left your marker out. I knew you’d come back for it.',
+    abandoned:'I rubbed your name off. You’ll have to tell the relief crew why.'}},
+  {id:'finn',name:'Lo Finn',role:'Glass polisher',faction:ore,bribes:[ore,guild],rumors:[['grit',0]],
+   refusal:['They have your face on a notice at the quarry.','I’d like to keep my bench, thanks.'],
+   receipts:{[ore]:'They asked how steady your hands were. I said I’d seen you pour a drink.',[guild]:'I put your name on the inside of the lid. They’ll see it.'},
+   reportReceipts:{classMine:'Try the lower number first. The top one rings in the blasting shed.'},
+   intro:'Hold your hand out. That grey stuff in the creases is what we grind a mirror with.',
+   returning:'It gets in your gloves even if you leave them at home.',
+   bribeLines:{[ore]:'The quarry takes my word on a pilot.',[guild]:'I cut lenses for the warrant office. I can put a letter in the case.'},
+   knowledge:[['classMine',740,0]],reportLines:{classMine:'My last shipment came with a directory for Lantern Crossing. Need it?'}},
+  {id:'adar',name:'Mai Adar',role:'Optics buyer',faction:exchange,bribes:[exchange,watch],rumors:[['chalk',0]],
+   refusal:['I’ve had trouble collecting from your friends.','I’ll wait for the exchange to clear it.'],
+   receipts:{[exchange]:'You’re on the books. I put you down as careful with glass.',[watch]:'They stamped both copies. Keep yours dry.'},
+   intro:'I’m bidding for the old telescope. I have a buyer for everything except the stairs.',
+   returning:'I sold the stairs. The buyer’s coming to take measurements.',
+   bribeLines:{[exchange]:'The exchange will want a reference. I could write you one.',[watch]:'I can walk your papers over to the watch office.'}},
+  {id:'toll',name:'Solly Toll',role:'Night courier',faction:freight,bribes:[freight,carrier],rumors:[['post',0]],
+   refusal:['My dispatcher says we lost a whole bag on your last run.','Ask the night office to clear it.'],
+   receipts:{[freight]:'She wants you on the early run. Take a pillow.',[carrier]:'I got a reply before I got back to my stool. They’ll take you.'},
+   intro:'I’ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word.',
+   returning:'They’ve started slipping corrections under my door.',
+   bribeLines:{[freight]:'I can ask the dispatcher to put you on our list.',[carrier]:'The carriers share our sorting bay. Want me to take a letter over?'}},
+  {id:'row',name:'Neri Row',role:'Eye ward orderly',faction:clinic,bribes:[clinic],rumors:[['lamps',0]],
+   refusal:['I remember who came in on that last stretcher. Give me a minute.','I’m going back to the ward.'],
+   receipts:{[clinic]:'She said she knows your name. She sounded pleased.'},
+   reportReceipts:{classLab:'It folds into a little square. We used to make boats out of them.'},
+   intro:'We bring the patients out here on clear nights. They like to see how many moons they can count.',
+   returning:'One woman counted twelve. We finally worked out she’d included the lamps.',
+   bribeLines:{[clinic]:'I can get the ward sister to sign your clearance.'},
+   knowledge:[['classLab',630,0]],reportLines:{classLab:'Our shuttle book lists every service on Slate Crossing. Take a look?'}}
+ ];
+ return {port:'Cambridge',key:'regionalBar',people,byId:new Map(people.map(person=>[person.id,person])),
+  publicBroker:true,publicRound:true,density:5,liveBar:anchorBarBody,
+  aside:person=>person.id==='denby'?nightClassBody():'',
+  speech:person=>person.id==='denby'?nightClassSpeech():[],
+  weights:[[watch,60],[ore,8],[exchange,8],[freight,8],[clinic,8]],
+  seats:{counter:[1,3,1,0],map:[3,4,0,1],window:[8,5,-1,0],stairs:[7,1,0,1],bench:[4,1,0,1]},
+  seatNames:{counter:'University public house',map:'Map table',window:'Observatory window',stairs:'Back stairs',bench:'Long bench'},
+  reports:{classLab:['Cambridge','Cambridge Research Station'],classMine:['Cambridge','Cardiff Mining Facility']},
+  lines:{
+   chalk:'They still let you up the observatory steps after dark. Follow the little chalk moons. The last step’s a long one.',
+   beacon:'Take the lane out to Amber Crossing Command. You can see the convoy turn from the last ring.',
+   grit:'Lantern Crossing sends the grit in little paper packets. We send it back in mirrors.',
+   post:'A parcel for Greyhaven leaves here by the Crown gate. A letter in my pocket goes wherever I do.',
+   lamps:'The eye ward keeps a room on Slate Crossing. The windows there are dark enough to see the dust between stars.'
+  }};
+})();

@@ -145,7 +145,7 @@ function resumeCobaltClearance(){
  if(r.sequence){
   const s=r.sequence,berthRoute=s.berthRoute?{...s.berthRoute,frame:berthFrame(port)}:undefined;
   flight.sequence={...s,berthRoute,port,done:r.kind==='dock'?()=>dockAt(port):finishLaunch};
-  mode='approach';page='';focusId=port.id;showHUD();ui.classList.add('approaching');
+  mode='approach';page='';focusId=port.id;
   if(s.kind==='launch'&&s.surfaceAge==null){
    // Older saves may be partway through a reverse departure.
    if(s.mooring){
@@ -154,6 +154,9 @@ function resumeCobaltClearance(){
    }
    startLaunchSeat(s.t+(s.climbElapsed||0));
   }else if(s.surfaceAge!=null)flight.projectorLaunchAt=null;
+  // showHUD immediately updates instruments and touch controls. Give them
+  // the saved projector phase and forward pose on the very first update.
+  showHUD();ui.classList.add('approaching');
   if(s.surfaceAge!=null)openCopperfieldLanding(flight.sequence);
  }else{
   if(r.ticket!=null){portQueueTicket=Math.max(portQueueTicket,r.ticket);flight.portRequest={port:port.id,kind:r.kind,ticket:r.ticket}}

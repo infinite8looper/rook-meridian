@@ -104,9 +104,34 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
 // Record the receipt only after the dealer has accepted the transaction.
-function payServiceDesk(price){
+function payServiceDesk(price,item){
  p.credits-=price;
- if(price>0&&p.lairDeferred&&p.port===ferryName)p.lairServicePaid=true;
+ if(price>0&&p.slot==='classic'&&p.chapter===12&&p.system==='Omicron Minor'&&p.port==='Toledo'&&
+    p.evacDeferred&&!p.mission&&!p.ridgePass?.signed){
+  recordServiceCharge(openRidgePass(),item,price);
+ }
+ // Keep the clerk's copy for this visit. Sales, locker transfers and
+ // trades at other ports never count as money paid to the carrier.
+ if(!(price>0)||!p.lairDeferred||p.port!==ferryName)return;
+ p.lairServicePaid=true;
+ if(!p.wardOrder?.guarantee)return;
+ recordServiceCharge(p.wardOrder,item,price);
+}
+function recordServiceCharge(order,item,price){
+ if(!Array.isArray(order.charges))order.charges=[];
+ const charges=order.charges;
+ const line=charges.find(row=>row?.item===item&&Number.isSafeInteger(row.paid));
+ if(line){line.paid+=price;line.lots=(line.lots||1)+1}
+ else charges.push({item,paid:price});
+}
+function serviceCharges(order){
+ return Array.isArray(order.charges)?order.charges.filter(c=>typeof c?.item==='string'&&Number.isSafeInteger(c.paid)&&c.paid>0):[];
+}
+function serviceReceipt(order,title){
+ const charges=serviceCharges(order);
+ return charges.length?'<section class="ward-bill"><span class="eyebrow">'+esc(title)+'</span>'+
+  charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
+  '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
 }
 function weakestFitting(){
  const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
@@ -144,7 +169,7 @@ function repairGun(index,copy){
  if(!U.guns[index]||!(damage>0))return false;
  const cost=gunRepairCost(index,damage);
  if(p.credits<cost)return false;
- payServiceDesk(cost);p.gunWear[index][copy]=0;
+ payServiceDesk(cost,'Repair · '+U.guns[index].name);p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
 function launcherRepairCost(copy){
@@ -169,7 +194,7 @@ function launcherRepairRows(){
 function repairLauncher(copy){
  if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
  const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- payServiceDesk(cost);p.launcherWear[copy]=0;save();sound('select');return true;
+ payServiceDesk(cost,'Repair · '+U.secondaries[p.launcherOwned[copy]].name);p.launcherWear[copy]=0;save();sound('select');return true;
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
@@ -338,7 +363,7 @@ function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!
  if(cv.turn){
   const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
   counter.heading=turn.from+turn.delta*t;
-  counter.tilt=turn.tilt*(1-t)+.08*t+.12*Math.sin(t*Math.PI);
+  counter.tilt=turn.tilt*(1-t)+(turn.endTilt??.08)*t+(turn.lift??.12)*Math.sin(t*Math.PI);
   if(t===1)delete cv.turn;
  }
  if(cv.apron){renderApronInspection(cv);return}
@@ -372,8 +397,8 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){beginHullExchange(idx);return true}
- else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
- else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
+ else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost,o.name);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
+ else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price,o.name);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true
 }

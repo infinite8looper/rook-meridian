@@ -48,6 +48,8 @@ export async function reviewStarts(directory,examples){
  const starts=[];
  const ids=new Set();
  for(const {title,note,file,action,id} of examples){
+  if(action!=null&&![action].flat().every(step=>typeof step==='string'&&step.length))
+   throw Error('Expected a menu action or sequence of menu actions for '+title);
   const {pilot}=JSON.parse(await readFile(file,'utf8'));
   if(typeof title!=='string'||typeof note!=='string'||!['classic','free','register'].includes(pilot?.slot))throw Error('Expected an exported review pilot for '+title);
   if(id!==undefined){
@@ -81,7 +83,7 @@ export async function reviewStarts(directory,examples){
      localStorage.setItem(slotKey(pilot.slot),JSON.stringify(pilot));
      menu.remove();
      doAction('slot:'+pilot.slot);
-     if(action)doAction(action);
+     if(action)for(const step of [action].flat())doAction(step);
     };
    }
    menu.showModal();

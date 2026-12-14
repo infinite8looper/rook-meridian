@@ -2,6 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('the Silver Harbor cylinder plays the recorded sequence at its mechanical cadence, including before samples load',()=>{
+ const cue="AudioDeck.cue('yard-bell',0,{notes:[60,55,64]})";
+ const {run,notes}=audio(true);run(cue);
+ assert.deepEqual(notes.map(row=>[row[0],row[3],Math.round(row[2]*1000)]),
+  [['glock',72,5],['glock',67,555],['glock',76,1105]]);
+ const fallback=audio(),before=fallback.tones.length;
+ fallback.run(cue);
+ assert.deepEqual(fallback.tones.slice(before).map(t=>Math.round(t.begin*1000)),
+  [5,5,385,555,555,935,1105,1105,1485]);
+});
 test('the mounted Folio rings through the hull and the two catches have distinct impacts',()=>{
  const {run,notes,effects,advance}=audio(true);
  run("AudioDeck.cue('folio-hull',.31,{answer:false})");advance(.85);
@@ -331,4 +341,12 @@ test('an answer from a second person uses their own take and stops when Rook lea
  recorded[2].onended();
  assert.equal(recorded.length,3);assert.ok(recorded[1].paused);
  assert.equal(spoken.length,0);
+});
+
+test('Grebe’s short and long watch strokes use one bell with different damping',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.cue('watch-key',-.25,{long:false})");advance(.67);
+ run("AudioDeck.cue('watch-key',.25,{long:true})");
+ assert.deepEqual(notes.map(n=>[n[0],n[3],n[4]]),[['glock',74,.175],['glock',74,.51]]);
+ assert.ok(notes[0][6]<0&&notes[1][6]>0);
 });

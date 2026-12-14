@@ -73,6 +73,9 @@ const quietResidentRoom={key:'quietBar',arrivals:'quietBarArrivals',seats:quietB
 const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hearthResidentSeats,people:hearthResidents,byId:new Map(hearthResidents.map(q=>[q.id,q])),
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoomAt(system,port){
+ if(system==='Alaska'&&port===yardBellRoom.port&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13))return yardBellRoom;
+ if(system==='Alaska'&&port===laundryRoom.port)return laundryRoom;
+ if(system==='Cambridge'&&port==='Cambridge')return scholarRoom;
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
@@ -153,7 +156,9 @@ function quietEnterRoom(tab){
  if(!visit){
   const counters=room.port?(p.regionalBarArrivals??={}):p,arrivalKey=room.port||room.arrivals;
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
+  if(room===yardBellRoom&&p.yardBells?.ending==='wire')sound('yard-bell',{notes:p.yardBells.pins.map(i=>yardBellKeys[i])});
   if(room===verdantRoom)advanceSupper(arrival);
+  if(room===scholarRoom)nightClassReturn(arrival);
   if(room===anchorRoom&&p.harborWatch?.claim==='book'){
    p.harborWatch.claim='settled';
    log('The early boat · Six pay envelopes came in for the night crews. Nel and Dev will want to see me.');
@@ -250,6 +255,13 @@ function quietTalk(resident){
   if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
  if(residentRoom()===verdantRoom)supperVisit(person);
+ if(residentRoom()===laundryRoom&&person.id==='hettie'&&['ears','receipt'].includes(laundryStage()))p.wardPost.shown=true;
+ if(residentRoom()===scholarRoom&&person.id==='denby'){
+  const plates=nightClassState();
+  if(plates&&['dawn','echo'].includes(plates.phase)&&!plates.told){
+   plates.told=true;log('One light less · '+nightPlateNote());
+  }
+ }
  visit.reply=reply;save();
  AudioDeck.playConversation(person.name,residentDialogue(person,resident));
 }

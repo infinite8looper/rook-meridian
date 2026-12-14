@@ -135,7 +135,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  e.waitingForSlot=false;
  if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
- let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
+ let direction=V.unit(delta);
+ const inGlass=e.evacTransport&&chartedJuniper()&&p.mission?.expeditionState?.liftRun?.relief;
+ if(inGlass)direction=liftGlassCourse(e,direction,distance);
+ const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
  const normal=npcHullSpec(e)?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
@@ -158,7 +161,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
- const pace=forming&&escortGap>230?normal*.45:e.cruise?565:normal;
+ const pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
@@ -274,12 +277,12 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight) {
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
-  const basis=leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
+  const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
-  const correction=V.mul(delta,Math.min(1.3,180/Math.max(1,gap)));
+  const correction=V.mul(delta,Math.min(1.3,closingSpeed/Math.max(1,gap)));
   const desired=V.add(leader.vel,correction);
   ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));

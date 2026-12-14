@@ -3,7 +3,7 @@
 const contactBands=['Important','Ships','Solars','Loot','All'];
 let contactBand='All',statusProjection='Oblique';
 function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&p.mission.customs?.phase==='inspect'}
-function receiverBands(){return inspectionReceiver()?['Watch',...contactBands]:contactBands}
+function receiverBands(){return longMeasureWatch()?['Convoy',...contactBands]:inspectionReceiver()?['Watch',...contactBands]:contactBands}
 function frostlineTargeting(){
  const m=p?.mission,s=m?.expeditionState;
  if(m?.index!==10||m.system!==p.system)return null;
@@ -59,6 +59,7 @@ function contactDesignation(e){
  return contactObjective(e)?' · objective':'';
 }
 function bandContacts(band){
+ if(band==='Convoy')return world.filter(e=>longMeasureSlot(e)>=0&&sensorVisible(e)).sort((a,b)=>longMeasureSlot(a)-longMeasureSlot(b));
  const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
  return world.filter(e=>{
   if(!sensorVisible(e))return false;
@@ -266,6 +267,14 @@ function updateLiveSchematic(host,e){
 function updateLiveReturns(host){
  const list=host.querySelector('.live-returns'),band=flight.sensorBand||'Important';
  const contact=target(),selected=contact?.id;
+ if(band==='Convoy'){
+  const join=host.querySelector('[data-action="flightcmd:convoywing"]');
+  const attached=contact&&flight.auto===contact.id&&flight.autoMode==='formation';
+  const label=attached?'Break away':'Form up';
+  if(join.textContent!==label)join.textContent=label;
+  join.disabled=!longMeasureFormation(contact);
+  join.setAttribute('aria-pressed',String(!!attached));
+ }
  if(inspectionReceiver()){
   const readout=host.querySelector('.watch-readout'),scan=host.querySelector('[data-action="flightcmd:KeyO"]');
   if(readout&&scan){
@@ -297,7 +306,9 @@ function updateLiveReturns(host){
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
-  const reading=displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
+  const reading=band==='Convoy'?longMeasureReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
+  if(band==='Convoy')row.dataset.damage=e.driveOut||longMeasureHull(e)<40?'critical':longMeasureHull(e)<70?'damaged':'sound';
+  else delete row.dataset.damage;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

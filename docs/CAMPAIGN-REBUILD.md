@@ -2,6 +2,68 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The last cup
+
+The passenger list reaches the mess before Rook signs for the recovery flight. When all three boats make it, the families pay for a round. Pella’s nephew leaves two extra holes in the coffee ticket. If the Silver Harbor clinic confirmed Pella’s rescue, she scratches the names into it with her key. In the other documented cases the night desk sends the coffee. Missing or inconsistent boat records keep the earlier conversation.
+
+Ward offers Rook the last cup. Send it to the people waiting by the phones or put the ticket aside for Ward. The sender is fixed when the paper first changes hands. The choice survives the refit and any flight retry. After Ward hurts his hand at Juniper, he either passes on a message from the desk or asks Rook to put the cup in his other hand. Senet still has to receive the cell. Both recordings and the punched ticket stay in Ward’s order.
+
+The loss screen offers the real recovery point and the original departure. Early rescue keeps the shrinking window. Once inside, the free retry returns to the upper lock with its own stores, time and cell still in the chamber. Starting again restores the purchases made before launch and a full window. The work order records what actually happened on the previous attempt.
+
+## The school line
+
+At Juniper the teacher sends her register with Quill. She keeps looking for Mina until Senet pulls her up the stairs of the last lighter. The pilot already knows something the teacher does not. Mina drew a glider beside her father’s entry on the first lift.
+
+Use the quiet stretch between the landing and the fleet briefing. Take the patch cord that came back with the coffee pot or use the number on the ticket Ward kept. The player sees the actual mark from the earlier page. If Rook traced it, he uses his own drawing. Otherwise Kade has the original. The three stitches tell the pilot what to knock on the pipe. Kade can finish the signal for a player who needs help. The reply comes back across the stereo field and on the intercom lamps.
+
+The player chooses whether to give the teacher a quiet conversation with Mina or the whole class on speaker. Kade hears a child reading in the first version and the children taking attendance for their teachers in the second. Hear her again under **Juniper Beacon · Page one**. The later visit to Boiler Court leaves Rook with a borrowed book or a new page from the register. The six vacancies on Slate’s board still belong to the flight crews. Nothing about this call resolves a missing passenger from Downriver.
+
+The [two flown variants](BROWSER-QA.md#the-school-line) are original conversations for the Rook Meridian cast. Old pilots who never saw the ticket or the register continue directly to the briefing.
+
+## The crossing and Boiler Court
+
+On the run to the gate, Ward needs time to finish giving the order. The radio starts at 10.5 km. Keep the sighting at 6.5 km, contact at 2.5 km and the two seconds before the mark appears. The screening pairs break up the patrol. Ward then rejoins the reserve bombers while Rook clears the marked ship. Kade helps if Rook falls below half hull. Check both a quick arrival and a damaged arrival before tuning this again.
+
+At Hearth, the reason for the call comes back as something Rook can hold. Mina has made the glider on her father's page. In the private call she was reading a library book. Its stamp now covers a tear under the right wing. In the class call the children all signed a strip from the register. Look for it under the left wing. The two repairs pull the tips down on opposite sides, so knowing the answer for one pilot won't solve the other.
+
+Release the clamp, watch which tip falls and slide the weight toward the high wing. Back at arrivals, choose where Mina should fly. The school roof changes the laundry schedule. The mail sheds get the children a locker. The news desk has the story and Rook keeps the model. Earlier saves without a call don't invent a conversation.
+
+## Under the keel
+
+The player needs to find Kade after the chamber even if the projector has failed. The transfer bell closes six ribbed leaves around the ship and indexes the collar while both volumes are sealed. The outside bearings return as the bell opens, provided the projector survived. At the lower outlet the cradle lowers the ship and turns it toward Kade. Light spills onto the escorts. Their wing tips flash in sequence before they leave the pocket.
+
+The ship and pilot still have to make the run through the folding passage. Selecting the upper lock retry after a loss sends them back to the chamber before pickup. Check that the same coffee ticket is in Ward’s book after the retry, the jump, the five formations and the flight to Juniper.
+
+## The last cable
+
+Mira Rusk knew Lew’s father before Lew was born. He taught them both how to cast off. Her last call to Lew, Ward’s memory of his hands and the decision at the passenger desk come from that relationship.
+
+After sustained damage to Downriver, Little May can leave the cradle with a cable still fast to the ship. The receiver waits until the previous exchange finishes before starting Ward’s 22-second call for help. Close to 1,500 m and tap the tractor key or press **B**. Stay close while the beam reaches the hull and pulls against the cable. If you break range, you can try again until time runs out. The cargo hold need not be empty. Hold **V** near the gate to see the boat behind you.
+
+If the boat breaks up, its destruction is confirmed. Lew’s fate remains unknown. At Hearth his father wants something to play for his class. Hear both recordings, then send one. The next port brings a different answer for each choice. The boat remains on the search ledger even when the separate search for Linnet succeeds.
+
+## Linnet’s last bearing
+
+Damage to Downriver before the second boat launches cuts Linnet’s receiver. Ward needs two flashes, a pause for the boat to answer and a final flash to guide her in. Take the signal lamp on the panel or use the right bracket key. The luminous reply lasts less than a second. The console remembers it for the rest of the 29-second window. A healthy departure needs no intervention.
+
+If Linnet disappears into the ice, Ward keeps her last fix. At Hearth the family listening on the other end of the telephone tells Rook whose coat Pella is wearing. After all three calls, look at the four returns from above and from the side. Each angle leaves two possibilities. Compare the views to send one bearing to the watch. A mistaken choice stays at the desk. The next landing away from Hearth carries the clinic’s report, with a small request from Pella’s nephew.
+
+A confirmed destruction or an incomplete roster gives the family a search enquiry with no bearing to plot. The flight record preserves who actually crossed the gate, even if the search crew later brings someone home.
+
+## The night list
+
+At the Frostline gate Ward promises to find out who was on the boats. Carry that question into the next landing. Rook sees the names in flight and the order of the launches in the log. After the recovery interview the Night Ferry concourse and Hearth passenger enquiries share the same telephone board. The assignment is optional and remains open after the campaign. Read or replay Ward’s three messages and put one name on each launch. The first boat was already leaving when Pella caught the key. Lew stood on deck until Pella’s boat was away. The story of Rusk’s knot comes back in a call to Lew’s father.
+
+The board keeps unfinished work. It sends nothing on a wrong match. Each seat on the corrected list uses the pilot’s record for that particular boat. A missing or contradictory record needs checking. A lost boat opens a search and leaves the person’s fate unresolved. The families leave three individual replies at Hearth. Rook can keep them in the log alongside the page for Strider’s daughter. The list has no effect on the letter, the visitor pass, the player’s standing or the chapter reward. Use [the browser procedure](BROWSER-QA.md#the-night-list) to test both orders of business.
+
+## When the crews go home
+
+Evan Arlen’s daughter has stopped sleeping since the yard cut the test wire to the houses. The pilot who carried his shirt gets a line about the embroidered fox. He remembers a paid tender too. A new pilot can take the same job without ever meeting Hettie. The music box is a favor and leaves the contract slot free.
+
+Three of the six real orbital frames have recordings. One carries the low note, one the middle and one the high. The choices and clock order stay with the pilot even across a ship trade. The recorded notes appear with their inspection models in the notebook. Retargeting or drifting away interrupts the pickup. Arlen asks Rook to reconstruct the order the crews left from their shift clocks. The evidence is readable without sound. A wrong order is audible and reversible. A player can save with one pin in place.
+
+The choice after the test is permanent. Leave the box with the family or put it on the shared line. Arlen reports the result only after Rook returns on a subsequent landing. Only the house line sounds when returning to the yard. The pilot keeps a playable copy either way. See [flight evidence](BROWSER-QA.md#when-the-crews-go-home).
+
 ## Required evidence for each chapter
 
 For each chapter record the pace of its investigation, pressure, setbacks, travel, downtime and recovery. Record the reference timestamps used to judge those qualities. For the playable Rook chapter, track each conversation, flight, trigger, failure, landing, reward and progression gate. Mark unverified details explicitly. Watch the whole sequence at normal speed.
@@ -859,6 +921,16 @@ Widescreen 16:9 cinematic scene for a spaceflight game. Use the reference to pre
 </details>
 
 
+### The night launch
+
+At Beckford the same woman who ordered the lifeboats away can call Rook from the infirmary. Ada has found a tug behind the collection booms. The mate needs a place for each group of patients before she agrees to take them. The actual recovered boat numbers decide which jacks light up. Boat one has a cook who can’t bear the fan noise. Boat two needs a level transfer from the lock. The twins from boat three need somewhere warm. With no patients the laboratory conversation proceeds uninterrupted.
+
+The switchboard is available until the alarm. Put the phone down at any point to hear Van Esch again. The call resumes on the same patient with the earlier connections intact. A wrong room can be corrected without losing the previous handovers. **Call the mate** sends the request. A connected cord alone never proves anyone boarded. The pilot log distinguishes unfinished work, the requested transfer and a reply.
+
+At Lantern Anchor, decide whether to ask after the tug. If the hoist gallery burns, check for the reply at Tobin’s counter. The private route keeps the question off the harbour wire. Only a written message from the mate confirms the patients crossed. The details in it depend on which boats the pilot recovered. The answer says nothing about Van Esch’s fate.
+
+In the paired December 13 playthroughs, the pilot with all three connections answered the lookout with a damaged projector, paid for a repair and sent an unsigned enquiry. The gallery burned. The transmission stayed on hold through the jump. Tobin found the reply at the counter and Rook told him about the stone. The other pilot brought no patients, never flashed back, carried a sealed enquiry and stayed quiet at the shop. Each received the promised 25,000 credits once. The lifts, tray and reply persisted in the homecoming saves. Use [the lookout](http://127.0.0.1:8942/review/#hoist) to try the two approaches.
+
 ### Beckford to Greyhaven
 
 | Original playthrough | Playable route in Rook Meridian |
@@ -983,13 +1055,15 @@ The pilot has just come home. Give Rook time to work and decide how much of Beck
 
 After the visit to Tobin, look under **Dispatch → Local contracts**. Els Linn knows whether Rook carried a private enquiry, used the harbour wire or came to her without the lookout’s help. She used to get a personal line on the weather sheet. Take three bearings, locate the missing buoy and read its delay register. At the desk, work back from each reception time. The automatic sheets went out at noon. Van Esch used to write to her three seconds early. Els lets you try again and pays 4,800 credits when you hand her the right copy. Read the Beckford report in the notebook before and after the visit.
 
+The three clocks at Dispatch retain the receipt time on a brass hand. **Wind back** subtracts that relay’s delay. Reset it to compare the arrival again. Read the copy with the white hand three ticks short of noon. If Rook can do the subtraction, the sheet can also be read immediately. A wrong selection shows the printed signature. The hand settings and the personal message survive Continue. Els keeps the original and pays 4,800 credits either way. Filing the time adds a correction to News that can be clipped. Only the time and post are public. Keeping it private leaves the bulletin unchanged.
+
 #### Dead letters
 
 Once Els has her sheet, check the mission terminal at Greyhaven. When the board has a local installation assignment, one of the sites can be the old post office. It holds a forwarding list for the letters in Els’s drawer. You can take any other assignment or return on a later visit. The posting keeps the original fee, opposition and support. The route panel shows the distance from the berth and, when a lane shortcut exists, estimates how much flying remains outside the lanes. Choose **Controls → Nav → Plot intercept** after launch to take the live route.
 
 Select the marked platform and scan within 2 km before the site is lost. Getting the addresses is optional. The fee is due on completion of the posted job. Check crew mail at Greyhaven or read Rook’s notes on Beckford to see what Els did with the letters. An address alone says nothing about who survived.
 
-Use the site and homecoming save from [the lookout flight](#the-hoist-lamp-and-the-lookout). The second run needs a visit with the corresponding terminal posting. The pilot buys batteries if short, reads the assignment and uses the cockpit controls. The checkpoint records the actual outcome including the cost of consumables.
+Use the site and homecoming save from [the lookout flight](#the-hoist-lamp-and-the-lookout). The second run needs a local installation posting. The pilot buys batteries if short and uses Refresh board up to six times when the office is absent. The driver records the fee, cost of consumables and actual rank. If Rook still needs earnings at the end, continue from the mail-paid save with another job or trade run. The university checkpoint requires Kade’s call and a plotted course.
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
@@ -998,6 +1072,39 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
   --from "$REVIEW/noon/checkpoints/noon-paid.json" --checkpoint-every-step \
   --dead-letters --max-minutes 8 --out "$REVIEW/post"
+```
+
+#### Four birthdays
+
+Saving the forwarding list in **Dead letters** gives the names in Els’s drawer a destination. A pilot who missed the scan keeps the original payment and can still reach the university by trading or taking another contract. There is no story requirement to carry the post.
+
+Look in **Notebook → Installations → Greyhaven orbital sorting office** after payment. The office can route Rook to a berth. Take the registered post job at Greyhaven under **Dispatch → Local contracts**. Four cards fit in the pilot’s pocket even with a full hold. At Juniper Crossing the clerk knows Pip’s first room. Follow the crossed-out addresses from there to find his boat. Try the wrong card or leave the desk halfway through. The ink and the seals should survive Continue.
+
+Pip can call his mother from the office, or send a reply with Rook. Both pay 2,100 credits once. If carrying the reply, fly back on your own time using the same notebook route and speak to Els at the Greyhaven bar. File the note and read it in the port notebook. It should be possible to take Kade’s call even with a letter still in your pocket.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/post/checkpoints/mail-paid.json" --checkpoint-every-step \
+  --four-birthdays reply --max-minutes 9 --out "$REVIEW/cards"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/cards/checkpoints/counter.json" --four-birthdays phone --out "$REVIEW/phone"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/cards/checkpoints/signed.json" --four-birthdays return --out "$REVIEW/reply"
+```
+
+#### One light less
+
+The university pub has a life outside Kade’s interview. After Wick Sound, Ruth Denby remembers making the cushion for Mara’s chair. The box under her stool holds two photographs taken a winter apart. The observatory used to pay Ruth to clean the building. One evening a teacher called in sick and she had the only key. Her students now have a question about a missing star.
+
+Choose **Bar → Ruth Denby → Take the two plates** on Scholar’s Reach after the evacuation or in Free Flight. Move the blue guide stars onto the gold ones. Switch winters and look for a round light that disappears. A scratch on the glass changes too. A mistake gets a response and another look.
+
+Rook chooses what the class will do next. One question leads to an old picture of a comet in the archive on Slate Crossing Station. The other leads to six nights of dust observations on Lantern Crossing Station. Use **Pilot log → One light less** to locate the desk after launch. Read the date and shape or the pointing direction and shutter state on the concourse. Bring the result back to Ruth. The notebook keeps the plates, the address book remembers her and her final observation waits for the conversation. The two outcomes are exclusive on a given pilot. The trip leaves the contract slot available.
+
+To replay both paths use independent Free Flight exports at the university with a fresh class. Replace the paths and output directories on each run. The driver imports the pilot, uses the controls, chooses a misleading window and a wrong desk sample, reloads and flies both legs in real time.
+
+```sh
+AMBER_PILOT=/path/to/first.json CLASS_FLIGHT=1 CLASS_QUESTION=before node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 1440 --height 900 --max-seconds 820 --output dist/review/class-before
+AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 390 --height 844 --max-seconds 820 --output dist/review/class-after
 ```
 
 #### The table at Scholar’s Reach
@@ -1072,6 +1179,24 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 Repeat from `comparison.json` with a fresh output directory. The dated print, notebook page and stone should return together. The driver follows the conversation through the perimeter alarm and saves `apron.json` at the launch prompt.
 
+#### Following Kez’s half-ticket
+
+At Hearth ask Kez who was supposed to sign for the stone. He hands Rook part of a tailor’s ticket. The job on the face concerns the lining of a lift coat. On the reverse the Haven clerk has stamped the apron transfer with an impossible date. That imprint is the lift receipt in Rook’s recorded line at Bellwether. A player who asked how Kez found the ship instead knows about the ladder and never received the ticket.
+
+With the paper in hand, `--wick-glass` now opens it after the stone comparison. `--quill-proof receipt` inspects it before offering it to Quill. The drivers save both faces, including `ticket-back.json` and `quill-ticket-back.json`. Reading the stamp and giving Quill the receipt are separate decisions. The field print remains an option until the player selects a proof.
+
+For an isolated browser check use an earned `comparison.json` from Wick Sound, a `quill-choice.json` from the mine or an older docked pilot with the ticket for the notebook. The scenario opens the paper, tests the on-screen bounds of the object, turns it, and in the two conversations restores the game’s own autosave before putting it away.
+
+```sh
+AMBER_PILOT="$REVIEW/print/checkpoints/comparison.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs --output "$REVIEW/ticket"
+AMBER_PILOT="$REVIEW/receipt/checkpoints/quill-choice.json" TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs \
+  --width 412 --height 886 --output "$REVIEW/ticket-mine"
+AMBER_PILOT="$DOCKED_PILOT" BOOK=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/kez-ticket.mjs --output "$REVIEW/ticket-book"
+```
+
 #### From the perimeter channel to Tobin’s counter
 
 The pilot has two reasons to doubt an approaching stranger. Seven contacts have just destroyed the place that took the crew in. The voice on the stranger’s transmitter may also be the one that told a second pilot to hold fire. Give the player time to recognize her before Senet speaks. Test the recorder separately from the run through the blockade, since opening it ends that test flight.
@@ -1094,6 +1219,18 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 The recorded calls are under **Pilot log → Radio recordings**. A pilot from before the intercepted order can still fly the crossing. Omit `--compare-calls` and start the crossing at `survey-crossed.json` in that case. Recheck the first shot from the launch deck, the pressure jets between flashes, the crew’s jump order, the moment the cloak comes off and the cockpit handback under fire. On the second pass skip the broadside manually. It should stay skipped even when the escorts are gone.
 
 Use `recorder/review.html#compare` to wipe between the [Amber Crossing painting](art-reference/amber-crossing.webp) and the frame from this run. The painting is a 1586 × 992 design study based on an earlier game frame. Only the live shot comes from the flight. The comparison is omitted if the pilot misses the exchange. Match the lead’s port silhouette and worn rudder at roughly 30% across and 42% down, the second pilot at 65% and 25%, and Rook’s two lit engines at 77% and 71%. Check the canopy glints, panel joints, cooling slots, aerials, scorched tail, running lights, blue edge light and oblique amber key against the dark cloud. Account for a distant ally when present. Watch the whole approach and the slow camera move before judging the still. Hull wear, reflections and the tail profile still differ from the painting.
+
+Use the hail save from that same recorder flight to check the camera in motion. Start each pass with an untouched copy of the same pilot so the ship, bank, approach and crew match. Repeat with `--width 412 --height 886` and with `--canvas`, each in its own output directory.
+
+```sh
+AMBER_PILOT="$REVIEW/recorder/checkpoints/hail.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/amber-hail.mjs --width 1440 --height 900 \
+  --max-seconds 90 --output "$REVIEW/hail-wide"
+```
+
+The probe projects the hull vertices at 9, 14, 26 and 40 seconds from the start of the close approach while the shot is active. Check the logged boundaries and sight angles for clipping and abrupt turns. In the recorder, move the divider to the canopy or the drive grille, click the detail and press B to compare the enlarged images at the same position. Restore split returns the divider. Check the surface joins and reflections at original size using the image links. The projection check cannot judge shading, exhaust or moving fittings.
+
+At Amber Crossing, Voll marks the Greyhaven hole before it is safe to jump. Select it with N and press F3. The ship approaches and holds for the freighter. Further requests leave cruise charging. The crew still has to clear the passage before a jump. Reproduce the early request with `AMBER_PILOT=/path/to/guide.json node scripts/play-driver.mjs --scenario scripts/play/amber-approach.mjs --max-seconds 96 --output dist/review/amber-approach` using an earned `--amber-crossing` guide save. At Greyhaven, requesting Dock on the marked third relay flies the approach and holds an early arrival until Kade gives clearance. Cancel with manual flight to stay out of the lane.
 
 At Greyhaven follow relay three, land and enter the shop from the concourse. Keep the rack turning while Senet waits. Check GA 4716, read the back, turn it over and return to the rack. The camera should remember the viewing angle. Save on either side and sign directly while reading on the second pass. At the next safe stop, check **Golden Anchor research panels** in the notebook. Repeat with the other answer at the trench and without comparing the print. Only the slip Nell handled should carry the six and two marks. The receipt belongs to the existing record. The optional reading should never gate delivery.
 
@@ -1128,9 +1265,32 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in a separate output directory. The `hold` branch needs one unit of Food Rations. All three runs start from the same pre-decision save. The post run selects Cobalt Crossing Station in the local chart’s port directory and requests a berth after the lane ride. The driver checks that the reply can be filed. For manual review, revisit Greyhaven on the notebook’s planet page after saving and loading. Check that the reply is still there and the bill stays settled.
 
+#### The last car
+
+After filing **Eight breakfasts**, scroll down the concourse to Tobin’s request. One of Senet’s students found three waybills with the same number. Use the evidence Kez gave Rook at Hearth to identify his last passengers. With the ticket, turn the paper over and compare both the lift and the date. With the ladder account, compare the passengers and the damaged sleeve. A wrong choice stays crossed off with an explanation. You can leave the papers in the notebook and come back under Artifacts.
+
+Check both sides of the brake log. Send the original to Kez’s sister or the lift crews. Keep the scan. Put in at a different port to receive Tobin’s reply. Try answering straight away, or file the letter and answer from the Haven brake log later. Look in News for the Hearth Evening Register. Check what the public can read and what stays in Rook’s own records. Filing a clipping twice should leave a single copy.
+
+These checks use a real pilot at Cobalt Crossing and the exact save written by each preceding run. Use `FAMILY=1` on the first command to send the original to the family. Run both Hearth choices in separate output directories. The flight uses the local chart and **Best path + dock**.
+
+```sh
+AMBER_PILOT="$REVIEW/post/checkpoints/post-filed.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --output "$REVIEW/logbook"
+AMBER_PILOT="$REVIEW/logbook/sent.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --max-seconds 335 --output "$REVIEW/letter"
+AMBER_PILOT="$REVIEW/letter/received.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/last-car.mjs --output "$REVIEW/clipping"
+```
+
+To stay with Voss instead, use `logbook/sent.json` to begin Low Water. Returning to the same berth leaves the reply in transit. The next landing elsewhere delivers it. Completing this correspondence leaves Quill’s proof decision, rank, cargo and mission slot alone.
+
 #### Low Water
 
-From the filed letter, take **Lost consignment** at Cobalt Crossing. Leave three units of space in the hold. In Controls → Nav, plot a recovery course to each of the two fixes. Scan the abandoned freighter inside 520 m and Pilgrim Six inside 700 m. Hail the carrier within 900 m once the shield is down or its escort is gone. Tractor the cases, plot the return course and request docking on final approach.
+Answer the breakfast bill and read **Night shift** below it. Voss used to work at the outer pump and remembers how long six hours on the crank can be. **Show Cobalt Crossing on chart** selects the station and leaves the pilot in charge of plotting the trip. The lead is also in the pilot log and at Dispatch. There is no obligation to take the job. The next call still depends on earnings.
+
+At Cobalt Crossing, read **Lost consignment** from the note at Dispatch. Check the number of cases. An ordinary recovery needs one free place per case before departure. The desk can sell the missing quantity from a stack at the dealer’s current price. Each sale requires an explicit choice. The ordinary market is still available. The bonded locker is separate. On an older accepted job, reopen Dispatch to check remaining space after any partial pickup.
+
+In Controls → Nav, plot a recovery course to each of the two fixes. Scan the abandoned freighter inside 520 m and Pilgrim Six inside 700 m. Hail the carrier within 900 m once the shield is down or its escort is gone. Tractor the cases, plot the return course and request docking on final approach.
 
 Call Voss at Dispatch and sign the delivery. The fee is already yours when you decide whether to connect him to the pump room. Let the water come through, file the recording and open Pilot log → Rook’s notebook → Stations → Cobalt Crossing Station. Replay the shift beneath Rook’s note. Leaving the desk mid-call lets you start the listening sequence again. Signing without calling Voss gives the ordinary receipt.
 
@@ -1140,11 +1300,18 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --checkpoint-every-step --max-minutes 12 --out "$REVIEW/pump"
 ```
 
-Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who sent a crate of rations to the baker finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
+Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. On December 13 the pilot who sent rations had one free space. The driver sold two Food Rations for 100 credits, recovered three seals and collected 2,850 credits. The filed pilot had seven paid contracts, 75,424 credits and another 13,354 in net worth to gain before the next call. The driver sells only spare rations for this flight. A pilot with insufficient rations needs a different cargo decision.
+
+Replay just the decisions with a disposable pilot in a current build. Use the build's play driver and the checkout's scenario. Repeat with the breakfast, water-paid and shift-filed exports for the chart, the call and the next posting. Try a full hold by taking the breakfast option that leaves the bill with Tobin. This check refreshes the board twice and tests split sales when the pilot has Oxygen and Food Rations.
+
+```sh
+AMBER_PILOT="$REVIEW/post/checkpoints/post-filed.json" node "$SITE/scripts/play-driver.mjs" \
+  --scenario scripts/play/night-shift.mjs --width 390 --height 844 --output "$REVIEW/shortfall"
+```
 
 #### The missing pay sheet
 
-Load the pilot who filed the night shift recording. The next board offers **Bring them back**. In Equipment, use the two spare guns in the inventory. Fit a Yellowjacket, repair the hull, refill shields and stock the new magazine. The departure pilot in the measured run spent 4,845 credits across equipment, consumables and repairs. The flight used one disruptor round.
+Load the pilot who filed the night shift recording. Read **Bring them back** from the Night shift note. An eligible local sponsor can keep the missing lead on a refreshed board without taking away another offer. Signing without calling Voss, or closing his line before the crew starts the pump, gives up the personal introduction. The ordinary jobs still rotate. In Equipment, use the two spare guns in the inventory. Fit a Yellowjacket, repair the hull, refill shields and stock the new magazine. The departure pilot in the measured run spent 4,845 credits across equipment, consumables and repairs. The flight used one disruptor round.
 
 Plot the custody course from Nav. In Ironmere, read the tracker, hear Voss, then follow the last fix. The courier can still escape. Hailing within 700 m during a drive interruption secures the original sheet. Breaking up the ship leaves a live capsule to rescue but destroys the evidence. Bring the passenger home. On the return, watch for two more contacts near the receiving lock.
 
@@ -1165,20 +1332,35 @@ The pilot has a reason to look closely at the board. A lower offer can have more
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
-  --from "$REVIEW/hearing/checkpoints/signed-court.json" --crew-patrol Spindle \
+  --from "$REVIEW/hearing/checkpoints/signed-court.json" --crew-patrol nearest \
   --checkpoint-every-step --max-minutes 10 --out "$REVIEW/spindle"
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
   --from "$REVIEW/spindle/checkpoints/patrol-paid.json" --crew-return \
   --checkpoint-every-step --max-minutes 8 --out "$REVIEW/yard"
 ```
 
-The roster above comes from the signed court pilot. A different board can use a different callsign. Use quotes for names with spaces. Check the recorded rank before the second command. If Kade has already called, the first flight produces its own `wager-course.json`. Otherwise the return flight reads the bar message, sells the hold, refits and launches. In the observed return flight the sale of six units of mining machinery earned the call. Another flight earned it on the spot. Drops, damage and repair costs vary. Use ordinary trade or another job if the sale falls short.
+Use `nearest` to pick the shortest listed patrol from the current board, measured from the berth to the first contact. It may have a larger opposing flight or less support. The December 13 pilot saw Cinder at 70.4 km, Tin Roof at 56.6 km and Latchkey at 15.7 km. To follow a particular crew use its name, as in `--crew-patrol Spindle` or `--crew-patrol "Tin Roof"`. Reloading a signed flight with `nearest` keeps the original crew. A requested name that is absent reports the available postings. Check the recorded rank before the second command. If Kade has already called, the first flight produces its own `wager-course.json`. Otherwise the return flight reads the bar message, sells the hold, refits and launches. In the observed return flight the sale of six units of mining machinery earned the call. Another flight earned it on the spot. Drops, damage and repair costs vary. Use ordinary trade or another job if the sale falls short.
+
+Two pilots from the same custody decision reached Kade’s call on December 13. Both flew with Latchkey and all three relief ships came back. One made rank 11 in space. The other needed to sell six Basic Alloy, three Oxygen and ten Construction Machinery at Cobalt Crossing for 1,435 credits. The second pilot’s paid save still had a hostile nearby. Request the return course immediately. The fifteen seconds spent holding still after the payment were enough to lose the shield and take hull damage. At the bar, read the children’s count before filing the letter.
 
 Kade’s route starts at the pilot’s location. From Cobalt Crossing, the planner picks up the return lane to Greyhaven followed by the outbound leg to the Crownwell gate. A pilot near an intermediate relay can join there in the direction of the gate. Check a reload in the first lane, then check that the next target advances only once. Pilots already at the gate can proceed directly.
 
+#### A call under fire at Latchkey
+
+Use an earned `reserve.json` from the patrol with a failed projector. The scene begins under fire. The nearest visible hostile ship is on the TRACK key above the radio transcript. It may be different from the mission target. The button reads the direction relative to the nose and the ship’s roll. Selecting it leaves the radio call in progress. The backup dial gives the precise angles and marks hostile returns in red. The radar returns after the call.
+
+```sh
+AMBER_PILOT="$REVIEW/patrol/checkpoints/reserve.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/radio-contact.mjs --width 1440 --height 900 --output "$REVIEW/receiver"
+TAP=1 AMBER_PILOT="$REVIEW/patrol/checkpoints/first-contact.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/radio-contact.mjs --width 416 --height 898 --output "$REVIEW/receiver-touch"
+```
+
+Check the restored call and the original continuous flight separately. A roaming interceptor may keep firing after the patrol pays out. Reloading after payment may repopulate the area without that same fighter.
+
 #### The watch and the fare
 
-Fly the Spindle pilot to the Wager. For a second run substitute `--hollis-visit fare` and leave out `--reoffer`. Use a new output directory for each run. The questions are about Mae’s last lap and Quill’s unusual fare. The pilot can walk away. When Rook comes back the bartender should recognize the reservation and Hollis should remember which question Rook asked.
+Fly the pilot who received Kade’s call to the Wager. For a second run substitute `--hollis-visit fare` and leave out `--reoffer`. Use a new output directory for each run. The questions are about Mae’s last lap and Quill’s unusual fare. The pilot can walk away. When Rook comes back the bartender should recognize the reservation and Hollis should remember which question Rook asked.
 
 ```sh
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
@@ -1193,6 +1375,17 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 ```
 
 Try a reload on a lane and another from `hollis-declined.json`. For the race, follow the launch on the gallery camera, watch both pilots take the grid, then acknowledge race control. Engage cruise and boost together. Leave room at the turns for drift. Follow the continuous gold ring. The blue segments mark the following bend. The pilot steers through all 22 crossings by mouse and leads the turn when the next ring is in sensor range. The last one is back through the starting frame. Hollis’s pace depends on the bend and the length of the leg. The race clock runs through cruise interruptions. A second loss ends the attempt. Look for the actual return to the landing deck and `payout.json` before counting a win.
+
+#### Greenwater lighting review
+
+Use the same earned clearance on every pass. The race driver pairs the first clearance it actually captured with `assets/art/hovis.webp` in `$REVIEW/heat/review.html#compare`. A flight restored after the start has no clearance to compare. To check several viewports without repeating the trip, run the browser driver against the build under review.
+
+```sh
+AMBER_PILOT="$REVIEW/heat/checkpoints/heat-1-clearance.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/greenwater-grid.mjs --width 1440 --height 900 --output "$REVIEW/grid"
+```
+
+Open `$REVIEW/grid/review.html#compare`. The script loads the actual pilot and takes both pictures on that run. It clicks the same acknowledgement a player sees. Repeat at 412 × 886, then at 1280 × 800 with `--canvas`, each in a fresh directory. Inspect both ships above the card, the platform behind Hollis, aft plating, cloud detail and gate lights. The artwork shows a moving pass from a different angle. Compare the lighting and materials, then use the cockpit frame to judge how well the dashed blue signal separates from the cloud. Check a second pilot with a failed projector so the projected guidance cannot hide an unreadable ring. Follow a full lap for continuity, route clearance and frame time.
 
 On the deck check the callback to the earlier question and unfold the chart. The two approaches are independent of the earlier question. Repeat with `--hollis-chart outer` to choose the five-ring lane. Check that the plot changes, copy it and reload `bell-chart.json`. Verify that the four entries in Rook’s notebook match the flight ahead, including the channel light. The flight recordings belong in private review.
 
@@ -1210,6 +1403,24 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 ```
 
 For the alternate outcome use `--quill-proof print` from the same berth and change the output folder. Only pilots who kept the lift ticket at Hearth can show it here. Listen to Quill before presenting the evidence. Check that Rook’s notes give the selected route and the detail that caught Quill’s attention. The new memory appears after he agrees to come along. The matching save is `quill-agreed.json`.
+
+A pilot who kept the ticket and matched the waybill in The Last Car can show both papers. The original brake log stays where the pilot sent it. Rook has Tobin’s copy. Use the same pilot for all three choices.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/mine/checkpoints/mine-berth.json" --quill-proof both \
+  --checkpoint-every-step --max-minutes 4 --out "$REVIEW/both"
+AMBER_PILOT="$REVIEW/both/checkpoints/quill-choice.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/bell-papers.mjs --width 412 --height 886 --output "$REVIEW/papers"
+AMBER_PILOT="$REVIEW/mine/checkpoints/mine-clear.json" BELL_CYCLE=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/bell-apron.mjs --width 1440 --height 900 --output "$REVIEW/apron"
+```
+
+With `BELL_CYCLE=1`, follow the moving load through four quarter turns, check all three windows and return to Quill. Compare the live shots to the painting in `apron/review.html`. Repeat at 412 × 886 and with `--canvas` at 844 × 390. Omit the variable for the shorter pass. See [the motion checks](BACKGROUND-MOTION.md#check-the-load-against-the-set).
+
+The touch example uses the lift crews’ reply. Repeat at 844 × 390. Reload `quill-log-front.json` and return to the ticket. Its stamp should still face you. Compare the date on the ledger and turn it to Kez’s writing. The button to show both papers commits the choice. Let the full recording play. Rook’s silent note waits for the reader before Quill speaks again. Check the other recipient separately. On the ladder route only the field print is available.
+
+Open `$REVIEW/apron/review.html#compare`. Repeat with the portrait dimensions and with `--canvas` in fresh folders. The first comparison registers the untouched painting to the live camera at the rail. Magnify the glove, wrench and crate edge. Check the dialogue, gradient and crop. This conversation still uses the painting. The second and third comparisons show the 3D lock and crane from other angles. Judge those by the light, wear, structural depth and material detail. From the weighhouse follow one complete trip out and back. Watch for supports hiding the skip, cables detaching and view changes inconsistent with the exterior. Preserve each live run and record any failed match by frame number.
 
 On the surveyed approach, Go To transfers from the survey fix to the pressure doors. On the outer approach it follows five unpowered frames before turning back at the light. The watch can also challenge a ship that skips the lane and comes within six kilometres of the mine. Let the line in progress finish when Pike interrupts the chatter. When she refuses to put Quill in a launch, Rook gets the initiative. If Rook holds fire, the formation must stay quiet through the examiner’s last word. If Rook hits a hostile ship first, the fight begins immediately. The cockpit shows this choice and the mine’s hull even during a call. Check both paths across a reload. Older saves already in combat continue fighting.
 
@@ -1234,6 +1445,19 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 * On the surveyed route, press Dock at the hole before Quill confirms the link. Reload `convoy-survey-hole-queued.json`. Dock should stay lit until both drives are ready and the jump should proceed without another press. In separate runs cancel via Dock, Manual or Go To, then reload immediately. The cancelled jump must stay cancelled.
 * Fly both arrivals with the surviving crew. The outer route retains its longer outbound course. Check who speaks, who clears the last relay and who takes the lane back. Confirm that the voices and names on the landing card agree. Pike, Ned Carrow and Dinah Holt fly the escort. The four crew on the mine’s shift roll defended the doors in the preceding sortie.
 * Docking pays 7,000 credits once. Enter Tobin’s shop, let the conversation finish and keep `krell-invitation.json` for chapter seven. Check the Bellwether Mine entry in the station notebook after the delivery. The landing card and shift roll should preserve their own losses.
+
+To test the cockpit from a surveyed flight, keep the exported orders as written by the game. Run from the repository root with the browser driver in the same build used for flight. The first two runs verify four visible rows when everyone is still alive. Repeat on a return with a loss to check the surviving call numbers.
+
+```sh
+export AMBER_PILOT="$REVIEW/escort/checkpoints/convoy-survey-ambush.json"
+node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/convoy-roster.mjs \
+  --width 1440 --height 900 --output "$REVIEW/roster"
+TAP=1 node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/convoy-roster.mjs \
+  --width 412 --height 886 --output "$REVIEW/roster-phone"
+export AMBER_PILOT="$REVIEW/escort/checkpoints/convoy-survey-hole-queued.json"
+node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/convoy-roster.mjs --output "$REVIEW/held"
+node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/convoy-queue.mjs --output "$REVIEW/crossing"
+```
 
 #### Earning the next dispatch
 
@@ -1293,6 +1517,41 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
 * Continue from `azure-outer-0-riding.json` using `--azure-crossing` in a fresh directory. Kade should reach the connecting line, remember the tide boards, then meet Hasumi at the ferry bar. Compare `hasumi-paid.json` against the uninterrupted flight. Check payment, net worth and the outstanding rank requirement.
 * For personal visits later, dock with an unanswered invitation and use `--bell-visit channel`, `berth` or `hoist` at Bellwether, or `--bell-visit chart` at Verdant Gate. Check that the letter and the visit agree and that the action clears on return.
 
+#### The landing card and the reply
+
+Start with [the private post](http://127.0.0.1:8942/review/#carbon). At Greyhaven Dispatch choose **Check the landing card**. Verify each call against the actual escort crossing. Turn the card over or drag it until you can read the pencil. Copy the intended recipient’s line, then go Back. You can remove the enclosure without discarding the letter. The closing paragraph sends the envelope. Open the next family’s envelope separately. If everyone landed, only the signed list is offered to the shift desk. The crew’s messages stay private.
+
+Run the shop flight above twice from the same invitation. Add `--watch-enclose` to one flight and give it its own output directory. Use a fresh invitation or a save before the first envelope goes out. The option applies to every letter in the run. Check the signed copy at `bell-posted.json`. Continue both pilots through Drift and Juniper Hollow. Compare the versions at `juniper-replies.json`. The copied line gets its own answer alongside the answer to the closing paragraph. Keep both letters in Rook’s notebook and follow the personal visit for the chosen closing paragraph. The station record and carbon should agree after reloading. If you eventually give Len the carbon, the notebook holds a scan.
+
+For a shorter inspection use the earned `shop-farewell.json` before sending any mail. This checks the names, turn, draft removal, reload, send and archive with a temporary pilot. Repeat with `ENDING=passage` and at 844 × 390 with `--canvas`. Check that the stamp, signatures and controls stay clear of one another. Use fresh output folders.
+
+```sh
+AMBER_PILOT="$REVIEW/shop/checkpoints/shop-farewell.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/watch-card.mjs --width 412 --height 886 --output "$REVIEW/carbon"
+AMBER_PILOT="$REVIEW/ice/checkpoints/juniper-replies.json" TAP=1 node scripts/play-driver.mjs \
+  --scenario scripts/play/watch-card.mjs --width 412 --height 886 --output "$REVIEW/reply"
+```
+
+On the reverse, use **Read the handwriting** for a transcript. The second check needs the pilot who sent an enclosure. It files the reply, reloads the pilot and checks that the same message appears with the card in the notebook.
+
+#### The light on Two
+
+Use a crossing in which Ned Carrow died. At Greyhaven send **The formation** to Sal. Her request follows the letter to Juniper whether or not Rook copied the message about her shears. File her answer, reach Verdant Gate and finish the archive meeting. Before getting the keys, check that the personal visit is unavailable. Afterward open Dispatch and give Quill her message. The anecdote about the end of his map case should only appear if Rook learned about the pocket.
+
+[Try the chart room](http://127.0.0.1:8942/review/#sal). Choose the shutters or the view looking aft. Examine both sides of the page, check the transcript and go back to Dispatch. The second choice replaces the draft. Sending fixes the inscription and the point of view. Only one artifact should remain in the notebook. The letter, the visit and the scan should agree after a reload. Check that a pilot who made the visit before the drawing was available still has the original notebook account.
+
+```sh
+AMBER_PILOT="$REVIEW/refuge/checkpoints/verdant-keys.json" node scripts/play-driver.mjs \
+  --scenario scripts/play/sal-chart.mjs --output "$REVIEW/looking-aft"
+AMBER_PILOT="$REVIEW/refuge/checkpoints/verdant-keys.json" TAP=1 SAL_VIEW=loft node scripts/play-driver.mjs \
+  --scenario scripts/play/sal-chart.mjs --width 412 --height 886 --output "$REVIEW/shutters"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 7 --gpu metal \
+  --from "$REVIEW/refuge/checkpoints/verdant-keys.json" --bell-visit chart \
+  --checkpoint-every-step --max-minutes 3 --out "$REVIEW/posted"
+```
+
+Each short inspection saves and reopens both drafts, then compares the chosen drawing with the mailed copy in `review.html`. Repeat with `--canvas` at 844 × 390. The campaign driver chooses the shutters on a fresh visit, respects an existing draft and writes `visit-chart.json`. That pilot can continue with `--azure-crossing`.
+
 | Playthrough sequence | Browser implementation |
 | --- | --- |
 | Two agents follow the launch. Another group attacks at Stokes. A cruiser holds the gate until Tobias arrives with his former flying mates. [Greyhaven departure and gate fight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=13360s) | Rook can defer the job, refit, and return to the shop. After launch there are separate examiner, exchange, and gate encounters. The surviving examiners cloak and withdraw. Tobin’s reply at the gate depends on what Rook said at the counter. |
@@ -1321,6 +1580,8 @@ The photograph and the shop key reappear in later dialogue. After the ferry meet
 
 The original sortie includes more radio traffic, longer character performances, and finer encounter scripting. The browser rooms use original illustrated scenes and player-paced recorded exchanges.
 
+On the Azure approach, a pilot can fly straight to the ring and miss Kade’s call near Vesper. Requesting the berth too early must clear the docking order and mark the outstanding ferry relay. An old save waiting at the ring after both lanes needs the first harbour relay at Willow Landing. That relay lies inside the 15 km call radius. Fly back, listen for the tide call once and ride in again. A pilot who already heard the call can hold at the ring for clearance or cancel manually.
+
 ## Chapter Eight · The Glass Heron
 
 ### The wait for Hasumi
@@ -1336,7 +1597,16 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
   --from "$REVIEW/school/checkpoints/tide-strip.json" --tide-board boat \
   --checkpoint-every-step --max-minutes 3 --out "$REVIEW/school-boat"
+AMBER_PILOT="$REVIEW/school/checkpoints/tide-strip.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/tide-table.mjs \
+  --width 1440 --height 900 --output "$REVIEW/tide-model"
 ```
+
+For the third command place a copy of scripts/play-driver.mjs under the private build’s scripts directory. Keep that directory and the checkpoints out of the public site. Repeat with TAP=1 and 412 × 886, then with --canvas and 844 × 390, using new output folders.
+
+On a full ship, the offer should explain why the recorder needs space. Dispatch lists single-unit offers. Only the player’s chosen sale goes through. The browser replay takes one such quote on its disposable pilot. Check that the other freight stays aboard. A second pickup in flight can fill the hold again.
+
+The harbour model reads the same strip as Neri. Reject a shallow west reading immediately. If east is shallow at arrival, stop off the pier with the gate up. For the valid departure, stow the bridge before moving and lower it only after the ferry comes alongside. Scrubbing the model never advances the campaign. The player can give Neri their decision immediately. Reload between the valid test and the handoff to check that the correct sailing survives.
 
 * Read the reference clock and the repeaters. Pick the clock outside tolerance in the field receiver. Track the recorder through ejection and recovery, including the moment it disappears behind the cockpit sill. Leave one cargo unit free.
 * At Dispatch use the corrected depths, reading west at departure and east one row later. Try each kind of grounding, then check the right sailing. Neri offers a drawing. Both decisions pay 7,200 credits once. At Slate Landing, check the sender and file the letter. Read it again under Azure Coast in the notebook.
@@ -1353,7 +1623,63 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 
 * Use `--chapters 8-9 --inspection-slip copy` and a separate `--inspection-slip lend` run from `spire-hold.json`. The chapter boundary falls before Sumi’s visit. Look over the freight quay until the sleeve meets the cargo hatch. Check the front mark against the countersignature and turn the slip during Sumi’s line. Verify the receiver, payment and coat pegs in `after-shift.json`. The missing crew and the night roll have different lines.
 
-* From `after-shift.json` use `--chapters 9 --spire-contract 'Tumbler patrol'`. Check the dispatch against the earlier retirement letter, including any missing call signs. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
+* Check the actual board from `after-shift.json` before selecting a chapter nine posting. The latest pilot had `--chapters 9 --spire-contract 'Cinder patrol'` available. Tumbler was absent. From `spire-paid.json` use `--chapters 9 --spire-mail` to chart home and read the new post. The driver checks the letter again in the station notebook before saving `spire-filed.json`.
+
+### Two empty seats at Brass Spire
+
+[Fly the search](http://127.0.0.1:8942/review/#roster). The Cinder pilots bet on the order they land in. Their previous letter at Stokes reported everyone home. This time four took off and only two came back. Read the bar receipt and take the watch for Cinder 1. The original letter stays in the notebook after a recovery. The desk adds a return entry. Cinder 3 still has a blank space on the roster.
+
+* Launch and choose Controls → Nav → Search. Within 500 m of the first marker slow below 80 m/s for two seconds. The receiver fills while the reading holds. Breaking the speed limit restarts the reading.
+* Fly across that line. The second marker suggests a position. A different position works if the smaller crossing angle is at least 35°, the readings are at least 1.5 km apart and the signal is within 9.6 km. Hold the same slow speed to resolve the fix.
+* Approach the capsule and use B within 1.5 km. The beam has to reach it and haul it back. Return via Search and sign the pilot in at the original bar. The crew can use that number on later departures. Existing contracts retain the numbers on their paperwork. There is no credit payment, rank gain, cargo slot or extra contract completion.
+* Accepting another assignment suspends a watch. The log retains the instructions. Dispatch can take the watch back before pickup. A safe crew offers one practice recovery when no one from that crew is missing. Try Breadline at Azure Coast.
+
+To reproduce, use an earned pilot with a local crew receipt. New departures record the location of a loss. An old letter without a recording uses a sweep outside the issuing port. The two Cinder recoveries used an older letter. The Tumbler fixture in terminal-missions.test.mjs checks a recorded position.
+
+The next live posting was Sparrow patrol. Four pilots departed. The watch kept separate positions for Sparrow 1 and 4. On the unfiled letter branch, Watch1830 flew the first bearing to the recorded position of Sparrow 1, 24.6 km from Brass Spire. The crossing, tow and handover took just under six minutes including the flight home. The original loss letter stayed intact and the return list gained only 1. The pilot still had 147,864 credits and rank 16. The [Sparrow start](http://127.0.0.1:8942/rescue-fee1/review-starts.html?start=sparrow) comes from the separate filed letter branch, with both pilots still out.
+
+Watch1840 loaded the first handover and recovered Sparrow 4 from the second recorded position in 322 seconds. Both numbers were back in service. The pilot still had the same rank and credits. The underlying letter continues to record the two original losses.
+
+The desk now surveys both proposed legs, including the parts of the basalt field that will appear as Rook flies. It can change the crossing without moving the recorded signal. A pilot may still choose a different crossing. Fly the first and last legs using normal obstacle avoidance and watch for traffic throughout the search. A course that has already been accepted stays on its original coordinates after a reload.
+
+```sh
+AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" \
+ node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/relief-search.mjs \
+ --width 1440 --height 900 --output "$REVIEW/first-pilot"
+```
+
+Repeat from `first-pilot/filed.json` with a fresh output directory if another crew member is missing. Compare the roster, mission count, save and balance. The real browser test uses the suggested crossing. The free crossing, an interrupted pull and a saved course have separate runtime tests.
+
+### The night watch at Quiet Landing
+
+[Play the two routes](http://127.0.0.1:8942/review/#night-yard). Use the highlighted pilot. Watch the target display or press O within 650 m. The pressure reserve keeps running while Rook honours the promise.
+
+* Warning. A long flash lights all three crane lamps for 1.6 seconds. The switch becomes available again after another 0.9 seconds. Wait for Flash again. Sumi acknowledges the second pulse. Check the signature on the inspection slip at Brass Spire.
+* Roll. Scan the clock above the office. Twelve workers punched out but only eleven reached Sumi. The contact moves to the north radiator. Scan it to find the apprentice. He leaves his initials on the slip. Masu and Iri are separate members of the bridge crew.
+* Reload `watch-first-flash.json` or `watch-short-roll.json`. Check the contact, the command and the saved progress. Failure restores the armed checkpoint. Compare Onda’s pass in Rook’s notebook before and after keeping the promise. Older raids keep the original single action.
+
+On December 13, ink171 and ink172 flew the Serpent diversion. Ink173 and ink174 cleared the cradle in 205 and 209 seconds, bringing both crew aboard. Ink175 and ink176 escorted them to the picket, and ink177 and ink178 docked. Ink179 lent the original after the warning. Ink180 kept the original and copied the code after the roll. Both reached Sumi’s after-shift visit with the two passengers recorded, rank 15 and 125,691 credits. Keep both pilots to check later consequences. See the current handoff for local paths.
+
+### The third lamp
+
+[Play Neri’s request](http://127.0.0.1:8942/review/#lamp). After the school ferry job, open the bar on Azure Coast or Willow Landing. Later campaign pilots and free pilots can also find the request in surveyed Azure Coast space. Both ships must be present for the offer. Accept while between jobs. The bearings use no contract slot or cargo space. The family names, wrong finding in the inquiry, signal and decision are original to this story.
+
+1. Launch and choose Controls → Nav. The archive gives locations only. Fly to Kite String and Seventh Bell in either order and use Scan within 650 m. Check both holds before and after. Reload between scans. Plot a return to either bar.
+2. Each strip contains three marks. The middle one survived on both. Use the switches to set five lengths, listen and try the lock. Verify both wrong answers give a clue about the appropriate strip. Reload with the lock open. Payment is still pending.
+3. Make separate copies before choosing. Cut the names of Ise and Tam or cast the school bell. Check for exactly 6,400 credits, the reply and one casting proof in Artifacts. Rotate the proof. Play the call and check the long and short raised marks match the controls and the clapper settles. Confirm no repeat payment after reload.
+
+Use the private build and isolated pilot paths described above. Set WEST_FIRST=1 for the tender first. Give the driver time to fly both legs. A default five-minute timeout expires during the second approach.
+
+```sh
+AMBER_PILOT="$REVIEW/school/checkpoints/ferry-filed.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/third-lamp.mjs \
+  --max-seconds 1000 --width 1440 --height 900 --output "$REVIEW/lamps"
+AMBER_PILOT="$REVIEW/lamps/return.json" \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/third-lamp-office.mjs \
+  --width 1440 --height 900 --output "$REVIEW/foundry"
+```
+
+The front desk run produces record.json and one reply per casting. Repeat with TAP=1 at 412 × 886, then with --canvas at 844 × 390 in separate directories. The campaign driver also accepts --coast-contract from Willow Landing. Pick a patrol actually offered there. This driver returns to Azure Coast after payment. A patrol letter belongs at its issuing bar.
 
 ### From the counter to the shipyard
 
@@ -1363,7 +1689,7 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 | Juni explains Hakkera’s position. Ozu wants the governor aboard the same ship that interests Juni. [Shinagawa meeting](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=15828s) | Hasumi’s lead takes the pilot from Azure Coast to Slate Landing. At the noodle counter Kade explains who risks being questioned if Hasumi intervenes. Onda’s time card introduces the woman who protected his colleagues and still works at the yard. Rook can ask for a scaffold warning or a roll call, then defer departure to trade or refit. |
 | At 3h29m the equipment dealer is still available. The ships launch, take the Honshu line, rendezvous in green space with the waiting wing, and cross into blue space. The original checks Ozu’s lane exit, his distance from the hole twice, and the attendance of Juni, Ozu and Dragon Two for the crossing. [Original bar, launch and crossing](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=12381) · [Formation and flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L500-L670) | Onda, Kade and Kaoru exchange fifteen calls during a 77 km flight. Onda must reach the last relay before the diversion. Kaoru’s watch responds inside 9 km, and Onda calls from inside 800 m. Serpent Two, Kade and Onda must reach the aperture. Saving during lane travel restores each ship. |
 | In blue Honshu space a fourth Blood Dragon is already on station. Ozu orders the group to the transport. Eight cloaked Rheinland fighters flank the ship. The reveal checks Ozu’s distance at 8 km and his formation break at 3 km. [Recorded search and reveal](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=12706) · [Scout, guard positions and triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L652-L827) | Haruto picks up Serpent Four waiting at the oxygen siding. The Heron is berthed 24.6 km beyond the arriving wing. The three cloud banks have distinct colours, 2 km interior visibility and surveyed clear pockets. Nine calls cover the yard crew and the museum consignment. Eight guards shed their cloaks when Onda sights the transport. The five identification calls give Rook time to locate the guns against the gantry. |
-| The original marks two armed platforms. There are separate 130-second deadlines for disabling each. A six-guard loss triggers the capture sequence. [Platform orders and deadlines](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L796-L919) · [First and second platform falls](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L1221-L1246) | Rook scans Sumi’s clock or signals the lamps and attacks the guns while the Serpents engage the fighters. Losing the pressure reserve restores the armed checkpoint. Masu and Iri can be tractored after the first gun falls. The second opens the boarding route. Six downed guards send the survivors into retreat. The pressure car crosses and Sumi reports from the bridge before the Heron casts off. |
+| The original marks two armed platforms. There are separate 130-second deadlines for disabling each. A six-guard loss triggers the capture sequence. [Platform orders and deadlines](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L796-L919) · [First and second platform falls](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L1221-L1246) | Rook follows up a missing worker at the north radiator after reading Sumi’s clock, or sends two long flashes at the scaffold lamps. Rook attacks the guns while the Serpents engage the fighters. Losing the pressure reserve restores the armed checkpoint. Masu and Iri can be tractored after the first gun falls. The second opens the boarding route. Six downed guards send the survivors into retreat. The pressure car crosses and Sumi reports from the bridge before the Heron casts off. |
 | The captured freighter passes the last siding without cruise and turns for the western hole. When Ozu is within 18 km, four fighters approach from 2,425–2,500 m off the player. The freighter breaks formation. After all four fall, Ozu calls from 800 m and the crossing requires Juni, Ozu, the transport and the player. [Recorded second fight, jump and patrol](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=13060) · [Siding, interception and jump orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L903-L1051) | Sumi clears the siding and leads Kade, Onda and the surviving Serpents through the blue cloud. Rook can fly alongside the wheelhouse. Four Directorate fighters interrupt the passage. Sumi reports at half or one-fifth hull strength. Onda calls when his own ship reaches the mouth, and the western hole waits for all four required ships. A reloaded escort keeps its moving formation, damage, losses and Rook’s helm. |
 | A friendly picket flies to within 500 m of the pilot. After the fifth of nine transmissions, the transport heads for a mooring 1,078 m from the rock base. The player reaching 2 km opens landing. The original pays 10,000 credits on entering the cityscape and sets 23 faction standings. [Arrival and landing footage](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=13200) · [Mission triggers and accounts](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M08/m08.ini#L1040-L1166) | Miki Ito challenges the crest and recognizes Onda. Kade’s fifth call sends the Heron toward the station. F3 takes Rook through the receiving cut. The watch gallery looks onto Sumi’s ship while its freight link extends. A landing save preserves hull, shields, quay position, credited payment, standing and any calls interrupted by an early landing. The independent crew recovery award is 1,600 credits per rescued worker at debrief. |
 | Kyoto is built inside a rock, in a 100 km nebular field. The four holes lead to Honshu, Tohoku, Hokkaido and Sigma-13. Six guns guard three of them. The nebula clears from 1.3 km visibility to 10 km around the station. [System survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/KU06/ku06.ini) · [Cloud settings](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/SOLAR/NEBULA/ku06_okamura_cloud.ini) · [Asteroid field](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/SOLAR/ASTEROIDS/ku06_okamura_rock_asteroid_field.ini) | Brass Spire uses the surveyed holes, watch batteries, berth and field clearings. Mineable basalt cells load around the pilot throughout the field. Mining a fragment removes it on subsequent visits. The same station and visitor opening appear in flight, the collision sweep, the watch gallery and Rook’s notebook. |
@@ -1381,11 +1707,15 @@ From `bore-through.json` run `--cedar-feeds` to target the four generators and r
 
 The last moment before launch is `cedar-lift.json`. From `cedar-departed.json` use `--cedar-west` to join Kade, clear her pursuers and escort the survivors across. Compare the sight with the actual moving ship as each gunboat comes to rest. From `cedar-home.json` try `--cedar-supper handle` or `--cedar-supper hearing`. Check Yae’s reply when Sumi calls the roll. Reload `cedar-supper.json` at Brass Spire with the account, marks, missing names and reply intact.
 
+December 13 runs under `dist/review/dec13-ink*` kept two distinct histories. From Ink189’s shield checkpoint, Ink190 crossed the bore and Ink193 reached the gallery with 289 hull. Ink194 photographed the test mark and Ink195 remembered it. Both left with Rook holding the Folio and Onda lost. Each save has the expected photo flag. Keep those two copies for the western escort and Sumi’s reply. After the exterior rebuild, Ink196 flew from the same Ink189 checkpoint to the upper light in 63 seconds with 390 hull and six batteries. Ink197 reached the gallery in another 54 seconds with 392 hull, three nanobots and no batteries. Neither leg required a retry. The losses differed, so keep this replay separate.
+
 **Building the receiving lock and lift.** Use the opening in apron-rock for framing and the warmth, valve and ginkgo pennant in cedar-receiving-corridor for identity. The ImageGen pass kept the sky transparent, the bottom quarter free of people and equipment and the pressure arch sill near row 735 of 941. Encode the 1672 × 941 RGBA plate as apron-cedar.webp at WebP quality 94. Match the live vista to the .563 horizon in hangarDecks.cedar. Check the ship against the sill at both edges of the opening.
 
 For the lift, build the four-metre floor plates, heat pipes, cages and observation walk in cedarServiceDeck. Check the landing gear, cart, lamp reflections and shadows from the active ship. In the first study the underlying pad broke through the floor. Raising the floor from −8.4 to −8.14 and bringing the wall inside the braces cleared the intersections. Recheck with `ROOK_CAPTURE_BUILD=<private-build> node scripts/render-previews.mjs --only cedar-folio-launch --output dist/review/<new-directory>`. Repeat with `--canvas` into a different directory. WebGL mode 37 hid a sorting fault in the fallback view. The Canvas pass needs the opaque deck depth buffer or whole triangles of wall and floor cover the fittings. Keep both views for comparison with the earned pilot on the last lift line.
 
-From the filed Tumbler letter pilot, try `--chapters 9 --spire-contract 'The Understudy'`. Scan a marked first-wave ship before reserves arrive. Check the title and the theatre’s new booking against its last letter at Azure Coast. Use `--spire-mail` on the paid checkpoint for the journey home. A pilot who has earned rank 16 can use `--chapters 9 --onda-table --reoffer` from Brass Spire. Compare Onda’s account of the signature with the decision in the hold, leave the table, come back, read the chart and copy its bearing. The copy should remain in the station notebook. Check the cockpit on departure too. The passage can be marked before Onda finishes speaking but he still has to arrive.
+Read the actual postings first. The December 13 pilot flew Cinder followed by Sparrow to earn rank 16. Neither Tumbler nor The Understudy appeared on that board. If The Understudy is posted, scan a marked first-wave ship before reserves arrive. Compare the theatre’s new booking with its last letter at Azure Coast. Use `--spire-mail` on the paid checkpoint for the journey home.
+
+From Brass Spire at rank 16 use `--chapters 9 --onda-table --reoffer`. Ink186 took the filed Sparrow branch through the invitation, hesitation, [return to Onda’s table](http://127.0.0.1:8942/rescue-fee1/review-starts.html?start=onda), chart and signature. The search desk still offered Sparrow 1 when Rook returned to the bar. Compare Onda’s account of the signature with the decision in the hold. Check the notebook copy and cockpit on departure. The passage can be marked before Onda finishes speaking but he still has to arrive.
 
 | Playthrough reference | Browser encounter |
 | --- | --- |
@@ -1416,7 +1746,15 @@ Chrome runs used the ship’s targeting, primary weapons, missiles, autopilot, d
 
 **Fly the two invitations.** Start from the preceding `cedar-supper.json` with `--chapters 10 --folded-address`. Give Sumi the first visit. After the account of the door, check her line about Aki if she was lost. After the account of Onda’s father, follow the envelope from the woman in the back to Rook’s conversation with Kade. Use `--reoffer` on a separate run and return to the table. Compare the warm original with the blue copy, turn the slip over, reload `address-reverse.json` and find both faces in the pilot log. A save signed before the paper was introduced can continue without one.
 
+**December 13 evidence.** Follow the two pilot histories under `dist/review/dec13-ink*`. Do not substitute one save for the other. [Playable starts for the gallery and both returns](http://127.0.0.1:8942/review/#cedar) on the review Mac.
+
+- Ink194 → 198 → 199 → 202. Photograph the marks, escort Kade west, tell Sumi about the door. The escort returned in 257 seconds without a retry. Sumi remembered the bad batch of tags. On the next visit she mentioned the empty place for Aki. Defer and return for Kade’s blue copy.
+- Ink195 → 200 → 201 → 203. Remember the valve, return in 277 seconds without a retry and give the account of Onda asking after his father. Sumi recognized the valve by the desk. The next visit led to the envelope and Kade’s conversation about the photograph. Accept immediately to receive Hasumi’s original. Both pilots finished the invitation with 101,882 credits and Kade holding the Folio.
+- Use `scripts/play/lift-reply.mjs` with AMBER_PILOT pointing to either `cedar-supper.json` and `scripts/play/folded-address.mjs` for either `address-reverse.json`. Watch1857–58 and 1866–67 checked Yae’s report after reload, including Kaoru rescued and Aki still missing. Watch1864–65 and 1868–69 checked the saved reverse face, the flip, revised mission step, both pages in the pilot log and unchanged credits, account, evidence and custody. Both used 1440 × 900 and 390 × 844 Chrome. The campaign runs listened through the timed scenes. The reload scenario advances the last few lines with Continue.
+
 **Follow the scout.** Run `--veil-departure` from `address-signed.json` to refill supplies, wait for Hasumi and watch the scout cross first. Use `--veil-fleet` from `veil-through.json`. Verify the relief pilot’s identity, the survivors, the change of orders as reserves arrive and the turn for home. From `eisenmark-inbound.json`, use `--eisenmark-ring`. Read the cockpit label and compare it with Orders. The fourth position on this line is relay 50 on Eisenmark’s survey. The route toward the waterworks uses 40 through 46. Keep the local grid indices for coupling and the survey numbers for pilots.
+
+**The five lights.** The strike pilots keep assembly protection until Hasumi gives the attack order. From then on, Rook can release individual ships from the Pilot log. Releasing one pilot costs the wing their cover. At 40% hull the pilot makes the decision. The others hold until Rook clears the fleet by 4 km. Each flies the return passage under fire. Hasumi and the scout still guide Rook to the far border. Read [the flight record](BROWSER-QA.md#bringing-strike-flight-home) after crossing. A last signal heading home does not prove a crossing or a rescue. Keep the original pilot names distinct from the earlier Silver Spire roster.
 
 **The scales and the pump.** Fly the classic chapter ten pilot with `--from` pointing at each preceding checkpoint. From `eisenmark-market.json`, play `--vahls ask` and reload `emil-read.json` with `--vahls stop`. Read Emil’s own words in both versions and check the silence when he writes. Save the slate and return to the families’ desk after the campaign. From `tin-kettle.json` use `--tin-kettle`. Watch the throttle as the examiner releases Marta. Look for her ship on both sides of the gate. From `forge-arrival.json`, run `--juniper-ring` through both lanes and wait for Marta at the ring. From `juniper-terrace.json`, visit `--pump-keeper` and follow the path of the water from the lip down to the paving. From `with-otto.json`, run `--amber-rest`. Follow the approach call, count the defenders, check the reserve wave and keep Otto in range until the press hall takes him in.
 
@@ -1603,7 +1941,12 @@ The layered tunnel material and the close-up of Orrel’s private number are ori
 
 ### Forge Vale print flight and withdrawal
 
-Rika, Jens, Ira, Lea and Niko share the Amber Rest morning shift. Their lines at the print works establish the keys and work gloves they bring up again over the radio. Each fighter follows its own clearance through the first channel. Losing the five pilots changes Anja’s orders. Rook can choose any of six occupied berths for the first strike. Anja’s approach to its paired berth is physical. After impact the next five hulls go in groups of one, two and two. Each corresponding structure fails two seconds after its hull. Otto takes the second eleven-light passage to the secret border crossing. The six-branch regression covers a reload during the explosions. The browser route through both channels uses regular flight controls and weapons. Continue the comparison on the Hamburg side through the Night Ferry docking and debrief.
+The two watches now have separate records. When Rook passes the order to the tug, the pilot log keeps the harbour numbers even after the flight history rolls over. At the yard, each final transmission leaves a drifting rescue pod at that pilot’s ship. Read the air and distance in the cockpit, use the pilot log to select a signal or tow one pilot, or use Tractor All. The 90 seconds include the time spent locking and hauling. A late tow can fail. The same pilot can choose a different rescue on replay. The first time the flight reaches the far side, the register records only the pilots who finished the tow. A lost signal leaves a name unconfirmed.
+
+Ink214–215 restored the order before signing. Ink216 reached all eleven lamps and the yard on the preceding pilot. Ink217 broke the ship at berth four, recovered Voigt and Palm there, then picked up Mohn with 24 seconds left during the withdrawal. Two other signals were beyond tractor range and went quiet. Ink218 restored the older log’s tug order at the open passage and verified all three arrivals in Tidehaven. Ink219 followed Otto to the carrier and checked the signed copy and the list at the receiving desk. The desk clerk’s note refers to the first pod released among those recovered. The newspaper names the people who crossed and asks after the others. See [the playable checks](BROWSER-QA.md#two-watches-at-amber-rest).
+
+
+Ena Mohn, Jens Palm, Ira Voigt, Lea Brand and Niko Stern share the Amber Rest morning shift. The voice catalogue uses Rika for Ena. Their lines at the print works establish the keys and work gloves they bring up again over the radio. Each fighter follows its own clearance through the first channel. Losing radio contact with the five ships changes Anja’s orders. Their pilots can still be recovered. Rook can choose any of six occupied berths for the first strike. Anja’s approach to its paired berth is physical. After impact the next five hulls go in groups of one, two and two. Each corresponding structure fails two seconds after its hull. Otto takes the second eleven-light passage to the secret border crossing. The six-branch regression covers a reload during the explosions. The browser route through both channels uses regular flight controls and weapons. Continue the comparison on the Hamburg side through the Night Ferry docking and debrief.
 
 
 ### Tidehaven ambush and the carrier transfer
@@ -1641,18 +1984,19 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 11 | `return-crossing.json` | `--carrier-return` | Follow the white lights. Protect Kade before the carrier appears. Watch the reveal and berth frame rates separately. |
 | 11 | `recovery-deck.json` | `--recovery-report` | Compare the repair berth question with the action at the envelope. Check the recorder, credit balance and invitation at the end. |
 | 12 | `recovery-complete.json` or `letter-open.json` | `--greyfin-letter cap` or `--greyfin-letter clock` | Optional family errand. Select Hearth in the port directory, plot the flight and read the letter on the concourse. Use the earlier carrier save to continue straight to the next briefing. |
-| 12 | `recovery-complete.json`, `watch-offer.json` or `watch-dealer.json` | `--watch-mess sign` or `--watch-mess refit` | Check who speaks over the two cups. Take the dealer option before signing and return to the same order. Signing lands on the plasma deck. |
-| 12 | `watch-dealer.json` from the Brass Spire Lintel route | `--watch-mess lintel` | Inspect fitted integrity. Service the ship, upgrade protection and power, buy a Violet Lance VII and fit recovered equipment. Return through the concourse. Compare the answer to Ward and the slip on the flight deck with `--watch-mess sign` from the same save. |
+| 12 | `recovery-complete.json`, `watch-offer.json` or `watch-dealer.json` | `--watch-mess sign` or `--watch-mess refit` | Check who speaks over the two cups. Watch the slip turn over. Take the dealer option before signing and return to the same order. Signing lands on the plasma deck. |
+| 12 | `watch-dealer.json` from the Brass Spire Lintel route | `--watch-mess lintel` | Inspect fitted integrity. Service the ship, upgrade protection and power, buy an eligible primary and fit suitable spare equipment from the locker. The choices depend on the pilot’s standing and salvage. Return through the concourse. Compare the answer to Ward and [the paid order on the flight deck](BROWSER-QA.md#wards-old-work-order) with `--watch-mess sign` from the same save. |
 | 12 | `plasma-deck.json`, `survey-start.json` or `survey-contact.json` | `--plasma-survey` | Restock on deck. Watch the carrier’s exit through the cloud, follow the survey marker after the flank call and let Ward identify the live shell. |
 | 12 | `survey-feeds.json` or `shell-1.json` | `--shell-feeds` | Select each marked generator through the crowd, watch reserve use and check the remaining flight clock on the way to the northern vent. Look for `shell-climb.json` to verify all three. If time expires, check `aperture-lost.json` on the carrier, the work order, stores and cash balance. Relaunch with `--plasma-survey`. |
 | 12 | `shell-climb.json`, `cell-lip.json`, `cell-passage.json` or `cell-tow.json` | `--cell-chamber` | Follow the climb and approach lights. Release controls in the lock, check the revolving blades and changing light in the galleries, then tractor the live cell and find the exit beneath the shell. |
 | 12 | `cell-keel.json` or `escape-open.json` | `--cell-escape` | Get moving as soon as the lower airlock releases the ship. Wait for Ward’s course, then dock with the folding passage. A lost ship can send you back inside the chamber. Check the cell and remaining stores on the far side. |
 | 12 | `cell-home.json` or `juniper-homeward.json` | `--juniper-recovery` | Fight alongside the relief wing. Check the fifth group, hull, projector and supplies, then listen for Kade’s promise on the approach to the valley. Land and check the payment on the apron. |
-| 12 | `valley-pad.json`, `lab-door.json` or `folio-choose.json` | `--folio-bench print` or `--folio-bench tape` | Pass Otto’s page to Kade or add `--trace-glider` to keep a pencil copy. Hand the cell to Senet, choose evidence and sound the intervals. Check who has the cell and which reading the pilot remembers at `folio-awake.json`. |
+| 12 | `valley-pad.json`, `lab-door.json` or `folio-choose.json` | `--folio-bench print` or `--folio-bench tape` | Pass Otto’s page to Kade or add `--trace-glider` to keep a pencil copy. Hand the cell to Senet, examine the evidence and sound the intervals. Add `--crew-reading` to ask for help with that reading. Check custody, the chosen source and who solved it at `folio-awake.json`. After the campaign, compare Rook’s messages to Ivers on both tape routes. |
+| 12 | `folio-negative-1.json` or `folio-recorder-0.json` | Continue with the same bench option | Check the half-finished reading. The print has turned once or the recorder has Ward’s first cut selected. Continue should restore the transcript silently. Compare the answering notes with the two pulses in the next chapter. [Review both choices](BROWSER-QA.md#the-two-readings). |
 | 13 | `folio-awake.json`, `ridge-benchTape.json` or `ridge-benchPhoto.json` | `--ridge-stores inspect` | Tap the near light in error, read Senet’s hint, then align the square or follow the answering pulse. Check `ridge-pin.json` and the new bearing. Compare portrait and landscape. |
 | 13 | `folio-awake.json`, `ridge-pin.json` or `ridge-hull.json` | `--ridge-stores sign` or `--ridge-stores refit` | Sign immediately or visit the dealer and service the existing ship. Check the repair receipt, ammunition and clearance. `ridge-launch.json` is still on the runway call. Use `ridge-ready.json` for the sortie. |
 | 13 | `ridge-ready.json` or `defense-capital.json` | `--ridge-defense` | Defend the runway with Amber and Kiln. Follow the launch vessel as it appears. When recalled, disengage and return with the surviving patrols still overhead. |
-| 13 | `last-lighter.json` or `apron-confirm.json` | `--last-lighter` | Secure the core and check the boarding list. Compare the mark in Quill’s case with the page from the arrival watch. Confirm custody before the escort in `lift-ready.json`. |
+| 13 | `last-lighter.json` or `apron-confirm.json` | `--last-lighter` | Check the two serials on [the flight pass](BROWSER-QA.md#the-engine-the-cell-remembers). Link the live engine if the rows match or use the cradle copy after a trade. Compare the mark in Quill’s case with the page from the arrival watch. Confirm custody before the escort in `lift-ready.json`. |
 | 13 | `lift-ready.json`, `lift-relief.json` or `lift-stern.json` | `--lighter-escort` | Allow at least seven minutes. Join Quill within 300 m. Check the crossing of the relief pair and the two lights on the stern. The lighter should disappear into the bay before Rook requests clearance. |
 | 13 | `four-flights.json` or `briefing-deckWait.json` | `--four-flights` | Follow Kade from the mess to the briefing. Listen for Rook’s promise to Ward and Otto’s reason for joining. Stop back on the flight line at `gate-ready.json`. |
 | 13 | `gate-ready.json` or `sortie-approach.json` | `--home-gate` | Join Orrel en route to the gate. Follow the marked objective when the patrol appears. Cross as soon as the gate opens and check for `outside-sphere.json`. |
@@ -1731,6 +2075,10 @@ The fifth radio call arms the rendezvous save. Kade must come strictly inside 2,
 
 The exclusion field uses six spiked mines per 350-metre cell, drawn out to 1.2 km. Its outer ellipsoid has radii of 20, 20 and 30 km. An eighteen-kilometre approach slot and a separate elliptical volume surrounding the jump gate stay clear. The local chart draws both openings. Mine placement is repeatable on return visits. Each spent charge retains its identity. Free pilots and returning campaign pilots can revisit the field after the story. [Original minefield](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/SOLAR/ASTEROIDS/li01_zone21_mine_field.ini) · [Approach slot](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L9897-L9906) · [Gate exclusion](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L1442-L1448)
 
+At Frostline, the flight computer projects the surveyed corners of the slot and the distance to its nearest side, ceiling or floor. A pilot steering by hand can see a two-second drift warning. Go To and Dock keep the chosen destination while finding a clear approach through the slot or around the belt. Nearby ships and solid objects still take precedence on each leg. Formation retains the flight leader’s course. A pilot who deliberately targets something in the field can enter it.
+
+The chart, the flight computer and the field share the same survey. A charge whose trigger would reach through the wall, out of the belt or into the arrival basin is omitted. A fixed cutoff along the lane used to hide a warning high above the gate opening. It now stays on while the projected course intersects the field. [Flight checks and review pilots](BROWSER-QA.md#flying-the-cleared-passage)
+
 ### Chapter eleven · Frostline gate watch
 
 Kade’s attack order arms the 4 km recall when she finishes speaking. Her second line in the hacking exchange starts a fresh recall, and her final gate-clearance line cancels it. Both measure from her ship. On crossing outside 4 km, Rook has 20 seconds before the first check. Getting back inside or gaining at least 900 m toward Kade’s current position resets the four-warning allowance. If Rook is still outside and Kade has a combat target, she can call again every 20 seconds. The fourth completed warning fails the mission. Joining Kade’s formation suppresses the call. Continue preserves the pilot’s previous position, the grace deadline, warning count and the active transmission. The original failure strings distinguish leaving the enemy ships (24196) from leaving the friendly ships (24197). The ordinary 50-second hack ends before four fresh warnings could finish. [Attack trigger](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L2391-L2409) · [Hacking and clearance triggers](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L2505-L2563) · [Retail timer, progress and completed calls](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/MissionAct.cpp#L1496-L1705)
@@ -1774,6 +2122,8 @@ The second cruiser’s damage is independent of Rook’s distance from the gate.
 Strider’s departure call arms Kade’s 8 km progress check toward the return gate. Greyfin’s own entry inside 8 km after the pursuit call cancels it. Kade’s order to cover Downriver starts a separate 6 km check around the moving Greyfin. It ends when Strider finishes explaining why he must hold the helm. Once Kade opens the way home, Ward directs Rook to the gate until the crossing into Hearth. This last trigger uses a 1 m radius around the gate datum. The shared 20-second checks allow 900 m of closing progress. Four completed warnings fail the objective. Kade and Ward share a formation on departure and break it during the defense. The ordinary flight save retains the current check and recording, and Retry returns to the prison-departure recorder. [Outbound order](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3045-L3072) · [Gate sighting and defense](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3177-L3245) · [Captain’s helm](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3315-L3326) · [Final order and system entry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3396-L3434) · [Distance and completion rules](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/MissionAct.cpp#L1525-L1679)
 
 ### Chapter Eleven · Meridian pursuit and carrier settlement
+
+**Read the names back.** The tender launches Dipper, Linnet and Little May in that order. The saved boat numbers identify the launches even if they reach the gate in a different order. Omit a boat with no reliable return. On the recovery deck, **Ward’s boat list** opens Rook’s record without advancing the conversation. The interview adds his response to Ivers when he hands over the recorder. The earlier question about the laundry or the missing crew changes what Rook writes down. Keep Strider’s sister’s letter private until he visits the desk. [Browser route](BROWSER-QA.md#the-return-gate-and-wards-boat-list).
 
 On returning, the HUD marks Kade and Ward immediately. Ward’s completed call adds the mouth waypoint. The pilot entering the 5 km sphere reveals four separately marked capital ships even if the radio is still occupied. Ward’s exchange with the president clears the waypoint for the defense. Orrel’s completed invitation reveals the carrier bearing and Kade’s next recording clears the berth. An unrelated selected ship stays under the sight through these orders and ordinary Continue. Kade checks progress toward the passage (2 km, canceled at the 5 km contact) and, after clearance, toward Night Ferry (1 m). A fourth completed warning fails the flight. Retry returns to the receiving gate with the surviving escort. The source reuses a Buffalo Base failure string for the passage; Rook’s failure names the destination the player was ordered to reach. [Mouth and combat directives](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3491-L3642) · [Carrier clearance](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M11/m11.ini#L3747-L3770)
 

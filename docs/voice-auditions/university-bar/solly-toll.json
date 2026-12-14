@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2603828792,
+  "record": {
+    "key": "Solly Toll\nI\u2019ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word.",
+    "line": "I\u2019ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word.",
+    "speaker": "Solly Toll",
+    "text": "I\u2019ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Solly Toll",
+      "slot": 1912663198,
+      "direction": "Man in his early thirties, gentle slow American Midwest delivery. A soft bass voice with a sleepy smile."
+    },
+    "scene": "university-bar",
+    "audition_seed": 2603828792
+  }
+}

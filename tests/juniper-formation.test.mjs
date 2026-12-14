@@ -33,6 +33,32 @@ test('the lighter skirts fragments on either side without turning back into the 
  assert.ok(run('course(60)[0]<0&&course(-60)[0]>0&&course(60)[2]>.75&&course(-60)[2]>.75&&!course(105)'));
 });
 
+test('the survey lighter chooses a steady passage past several pieces of glass before braking range',()=>{
+ const {run}=game();
+ run(`world=[];
+ const lighter={pos:[0,0,0],vel:[0,0,180],r:19},north=[0,0,1];
+ const field=[[0,0,580,60],[155,0,680,90],[-120,40,830,100]].map(([x,y,z,r])=>
+  add('rock','Glass',[x,y,z],{r,juniperCell:'cell'}));
+ const pick=()=>liftGlassCourse(lighter,north,9000),course=pick();
+ const coast=V.mul(lighter.vel,.42);`);
+ assert.ok(run('course[2]>.85&&course[2]<1&&Math.abs(V.len(course)-1)<1e-8'));
+ assert.ok(run('field.every(e=>raySphere(coast,course,e.pos,e.r+lighter.r+64)===null)'));
+ assert.ok(run('lighter.pos[2]+=10;pick()===course'));
+ assert.ok(run('liftGlassCourse(lighter,north,300)===north'));
+ assert.ok(run('field.forEach(e=>e.dead=true);lighter.pos[2]+=40;pick()===north'));
+});
+test('an obstructed survey does not disable the near-field helm or the escort wait',()=>{
+ const {run}=game();
+ run(`world=[];p.system='Omicron Minor';p.juniperSurvey=1;
+ const state={phase:'run',liftRun:{relief:true}};
+ p.mission={expeditionState:state};
+ const lighter=add('traffic','Survey lighter',[0,0,0],{r:19,scale:8,evacTransport:true,
+  yaw:0,pitch:0,vel:[0,0,78],cruise:true});
+ const obstacle=add('rock','Glass',[55,0,100],{r:60,juniperCell:'cell'});
+ const port=add('station',ferryName,[0,0,4000],{r:120,carrier:true,scale:80,yaw:Math.PI});
+ flight.pos=[0,0,-980];moveLiftShip(lighter,state,1/30);`);
+ assert.ok(run('state.liftRun.waitForEscort&&lighter.cruiseDisabled>0&&!lighter.cruise&&lighter.vel[0]<0'));
+});
 test('Slate’s pair of lamps marks the stern on approach and the fittings stay clear of the landing path',()=>{
  const {run}=game();
  run(`const port={id:99,name:ferryName,kind:'station',carrier:true,scale:80,r:180,pos:[315,44,831],yaw:1,pitch:.1,roll:.5};

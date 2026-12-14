@@ -180,3 +180,34 @@ test('the four loaner stills reach the selected bay view through the actual hand
   assert.equal(run('p.recruitment.bayMoment.age'),3.5);
  }
 });
+
+for(const name of ['cedar-folio-launch','serpent-night-wing','serpent-gate-line']){
+ test(name+' reaches its cue before submitting meshes and draws again after art loads',async()=>{
+  const run=game();
+  run(readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8'));
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();mountViewer=()=>{};
+   const cues=[],controls=[],lookup=ui.querySelector.bind(ui);
+   ui.querySelector=selector=>{
+    const button=lookup(selector),match=selector.match(/data-action="arch:([^"]+)"/);
+    if(match)button.click=()=>{controls.push(match[1]);archRoomAction(match[1])};
+    return button;
+   };
+   const submit=renderer.mesh=()=>cues.push(p.mission.cedarVisit?archLines('chamber')[p.mission.archLine]:
+    transit?.lane?'gate':radio?.flightOrder);
+   renderWorld=()=>renderer.mesh();renderPortVista=()=>{};
+   overlayFlight=()=>{};renderFlightFrame=()=>renderer.mesh();
+  `);
+  await run('preparePreview('+JSON.stringify(scenes[name])+')');
+  assert.ok(run('renderer.mesh===submit'));
+  if(name==='cedar-folio-launch'){
+   assert.ok(run("p.cedarTagPhoto&&controls.includes('galleryDoor')&&controls.includes('backLift')&&p.mission.cedarVisit.location==='deck'"));
+   assert.deepEqual(Array.from(run('cues')),['cedarRestraint','cedarRestraint']);
+  }else{
+   const wing=name==='serpent-night-wing',cue=wing?'serpentRoster':'gate';
+   assert.deepEqual(Array.from(run('cues')),[cue,cue]);
+   assert.ok(run(wing?"expeditionState().serpentFlight.met&&focusId===yardShip('serpent0').id":"transit.lane&&dist(flight.pos,gridRing([serpentGateLine,3]).pos)<470"));
+  }
+ });
+}

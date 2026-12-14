@@ -6,6 +6,55 @@ const liftFlights=[
  ['Bell',[2986,0,-2385]],['Glass',[2886,0,-2185]],['Lantern',[3086,0,-2185]],
  ['Slate',[11146,0,-9037]]
 ];
+// In the bank Quill can see several fragments ahead. Sail a clear chord
+// around the group instead of dropping the drive at each near edge. The
+// short-range helm still checks the actual bearing on every frame.
+const liftLeadSpeed=208;
+const liftBearings=new WeakMap();
+function liftGlassCourse(e,forward,distance){
+ const horizon=Math.min(940,distance);
+ if(horizon<420)return forward;
+ const last=liftBearings.get(e),held=last&&V.dot(last.axis,forward)>.995;
+ if(held&&dist(last.pos,e.pos)<38)return last.course;
+ const origin=V.add(e.pos,V.mul(e.vel||[0,0,0],.42)),rocks=[];
+ for(const body of world){
+  if(!body.juniperCell||body.dead)continue;
+  const delta=V.sub(body.pos,origin),along=V.dot(delta,forward);
+  const radius=body.r+e.r+64;
+  if(along<0||along>horizon+radius||V.dot(delta,delta)-along*along>(radius+along*.68)**2)continue;
+  rocks.push({delta,radius,range:V.dot(delta,delta)});
+ }
+ // Project the coasting distance first. A late reversal cannot clear a
+ // rock which the hull is already passing on its current velocity.
+ function clear(axis){
+  return rocks.every(({delta,radius,range})=>{
+   const d=V.dot(delta,axis);
+   return d<=0||range-d*d>=radius*radius;
+  });
+ }
+ let course=forward;
+ if(!clear(forward)){
+  const previous=held?last.course:forward;
+  const right=V.unit(V.cross(Math.abs(forward[1])>.9?[1,0,0]:[0,1,0],forward));
+  const up=V.cross(forward,right);
+  let best=-Infinity;
+  // Prefer holding the existing turn over zigzagging between two
+  // equivalent gaps. Still let a much straighter track win.
+  if(held&&clear(previous)){course=previous;best=V.dot(course,forward)+.84}
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,side=V.add(V.mul(right,Math.cos(a)),V.mul(up,Math.sin(a)));
+   for(let j=1;j<=7;j++){
+    const axis=V.unit(V.add(forward,V.mul(side,.09*j)));
+    if(!clear(axis))continue;
+    const score=V.dot(axis,forward)+.82*V.dot(axis,previous);
+    if(score>best){best=score;course=axis}
+    break;
+   }
+  }
+ }
+ liftBearings.set(e,{pos:e.pos.slice(),axis:forward,course});
+ return course;
+}
 const liftCallSeconds={liftCommand:7.84,liftWing:7.12,flank:7,climb:7,liftBreak:5.68,pikaJoin:9.04,pikaQuery:3.12,
  pikaCount:8.56,pikaAnswer:3.52,liftRecall:10.64,quiet:7,reply:8,carrier:6,liftFinal:7.84,liftGate:5.44,received:7};
 function buildJuniperLift(s){

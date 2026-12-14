@@ -1,0 +1,420 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Senet · Two views of the workshop</title>
+<style>
+body{margin:auto;padding:1rem;max-width:74rem;background:#141818;color:#ece3d7;font:1rem/1.5 system-ui}
+a{color:#b2d8da}h1,h2{font-size:1.4rem}video{display:block;margin:auto;max-height:75vh;max-width:100%}
+button{padding:.5rem .75rem;background:#263030;color:inherit;border:1px solid #546661;font:inherit;border-radius:.2rem;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#eed19d;color:#182221}
+div{text-align:center;margin:.8rem auto}img,canvas{display:block;width:100%}figure{margin:0;position:relative}
+#game{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}input{width:min(74vw,40rem);vertical-align:middle}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left;font-size:.9rem;color:#eed19d}
+#pair canvas{min-width:0}
+#sequence{margin:1.5rem 0;scroll-margin:1rem}
+#sequence summary{color:#eed19d;font-size:1.25rem;cursor:pointer}
+#sheet{display:grid;gap:1rem .65rem;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+#sheet canvas{margin-bottom:.3rem;background:#0c1010}
+#sheet a{display:block;text-decoration-color:#739a9b;text-underline-offset:.2rem}
+#sheet :is(a:hover,a:focus-visible) canvas{outline:2px solid #eed19d}
+@media(max-width:780px){#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#motion{max-width:84rem;margin:1rem auto}
+#motion div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#motion canvas{margin:.4rem auto}
+#motion canvas[hidden]{display:none}
+#motion p{max-width:66ch}
+#pair.wipe[hidden],#pair[hidden]{display:none}
+#traces{max-width:var(--detail-width);margin:auto}
+#traces figcaption{margin:.6rem 0}
+#detail{margin:1rem auto;max-width:42rem;font-size:.94rem}
+#detail summary{color:#eed19d;cursor:pointer}
+#listeners{max-width:670px;margin:1rem auto}
+#listeners nav{margin:.4rem auto}
+#detail table{width:100%;font-variant-numeric:tabular-nums;text-align:right}
+#detail th:first-child{text-align:left}
+#traces .live{color:#6fdeff}#traces .art{color:#ffb364}
+#pair.wipe{display:block;position:relative;max-width:var(--detail-width);margin-inline:auto}
+#pair.wipe figure{font-size:0}
+#pair.wipe figure:first-child{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#pair.wipe:after{content:"";position:absolute;top:0;bottom:0;left:var(--split);width:1px;background:#ffdfa6;z-index:2;pointer-events:none}
+#pair.wipe.full:after{display:none}
+#pair.wipe{cursor:ew-resize;touch-action:pan-y;user-select:none}
+#slide{width:min(48vw,35rem)}#match{scroll-margin:1rem}
+#flip{min-width:9.5em}#restore{min-width:7em}
+#share{display:inline-block;width:3em;text-align:right;font-variant-numeric:tabular-nums}
+#mix:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}
+@media(max-width:580px){#pair{grid-template-columns:1fr}body{padding:.6rem}button{font-size:.93rem}}
+</style>
+<h1>Senet at the service door · Two cameras</h1>
+<p>Experimental study. Watch the game camera above and Rook, Kade and Tobin below, from left to right. Sound starts muted. <a href="#match">Compare a frame with the painting</a> · <a href="#sequence">See the whole turn</a></p>
+<video src="workshop.mp4" muted controls playsinline preload="auto" aria-label="Synchronized game and workshop views"></video>
+<div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
+<p>Full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
+<h2 id="match">Check the moving shot against the painting</h2>
+<p>Choose a detail and step through the performance. In Split view, drag the divider or press B to flip between the game and the painting. Restore returns the divider to its last position. Share the frame link to point out a mismatch.</p>
+<nav id="areas" aria-label="Detail"></nav>
+<nav><button data-step="-1">−1</button><button data-step="1">+1</button>
+<button id="toggle">Play</button><button id="wipe" aria-pressed="false">Split view</button>
+<button id="edges" aria-pressed="false" aria-controls="traces">Trace outlines</button>
+<button id="listen" aria-pressed="false" aria-controls="listeners">Show listeners</button>
+<button id="pin" aria-pressed="false" aria-controls="motion">Pin frame</button>
+<output></output> <a id="mark" href="#match">Frame link</a></nav>
+<section id="motion" hidden>
+<div><figure><span></span><canvas></canvas><canvas></canvas></figure>
+<figure><span></span><canvas></canvas><canvas></canvas></figure></div>
+<label><input type="checkbox" id="stance" style="width:auto"> Check Senet’s full stance in the room camera</label>
+<p>Step or play to compare the same area over time. Choose Show listeners to include their reactions. Watch for sliding feet, frozen expressions and changes in light. The painting stays below.</p>
+</section>
+<section id="listeners" hidden>
+<canvas width="670" height="270" aria-label="Rook, Kade and Tobin in the same frame"></canvas>
+<nav aria-label="Dialogue cues">
+<button data-at="2.20">Tram</button><button data-at="3.29">Nobody</button>
+<button data-at="4.08">Apron</button><button data-at="6.45">Long way</button>
+<button data-at="7.56">Case</button>
+</nav>
+<p>From left to right, watch Rook, Kade and Tobin. Step through the pauses and check who reacts, where they look and whether their hands stay on the counter.</p>
+</section>
+<div id="mix" hidden><label>Game <span id="share"></span> <input type="range" min="0" max="100" id="slide" aria-label="Percent of frame showing the game"></label>
+<button id="flip" aria-keyshortcuts="B">Show game</button><button id="restore">Restore</button></div>
+<div id="pair"><figure>Game film<canvas></canvas></figure><figure>Original painting<canvas></canvas></figure></div>
+<figure id="traces" hidden>
+<canvas aria-label="Game and painting outlines at the same scale"></canvas>
+<figcaption><b class="live">Blue · game</b> &nbsp; <b class="art">Amber · painting</b> &nbsp; <b>White · overlap</b><br>
+Check where contours separate at rest. Movement, different lighting and compression also shift edges. Toggle outlines off to judge texture and colour.</figcaption>
+</figure>
+<p id="guide"></p>
+<details id="detail">
+<summary>Compare light and texture in this crop</summary>
+<p id="region"></p>
+<table hidden>
+<thead><tr><th>Source</th><th>Light</th><th>Contrast</th><th>Fine detail</th></tr></thead>
+<tbody></tbody>
+</table>
+<p>Light is average brightness from 0 to 255. Contrast measures the spread around that average. Fine detail measures the average brightness change between adjacent pixels. These readings use source pixels before display scaling. They can help locate lost texture. Motion, outlines, grain and video compression also affect them. Check the picture before adjusting a material.</p>
+</details>
+<details id="sequence">
+<summary>The painting and five moments in the turn</summary>
+<p>The camera stays fixed in these shots. Check the hairline against the window, then the jaw against the collar. Select a frame to compare it at a larger size. Include the frame number and the part that looks wrong in your feedback.</p>
+<nav aria-label="Compare five frames"></nav>
+<p role="status"></p>
+<div id="sheet"></div>
+</details>
+<h2>Check the stills</h2>
+<figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
+<div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
+<p>RECEIPT</p>
+<script>
+const clip=document.querySelector('video'),slider=document.querySelector('input[aria-label="Width of game still"]');
+slider.oninput=()=>document.querySelector('#game').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';
+const frame=()=>Math.min(FRAMES-1,Math.floor(clip.currentTime*24+.00001));
+const painting=document.querySelector('img'),panels=document.querySelectorAll('#pair canvas');
+const edges=document.querySelector('#edges'),traces=document.querySelector('#traces');
+const areas={
+ face:['Eyes and mouth',606,98,386,306,'Check the gaze, the jaw hinge and how the lips cover the teeth.'],
+ hair:['Hair',505,0,490,345,'Follow the outer curls against the glass and the strands across her cheek.'],
+ jacket:['Collar and harness',443,327,614,491,'Check the neck seam, strap depth, fasteners and the folds pulling from the shoulder.'],
+ bench:['Workbench',0,0,498,689,'Compare the lamp cage, gauge, drawer pulls and cast shadows.'],
+ yard:['Yard',953,27,704,745,'Check the rain, depth of the gantry, landing gear, railing and reflections.'],
+ shot:['Full frame',0,0,1672,941,'Compare the silhouette and lighting across the whole frame.'],
+ sleeve:['Wet cloth',701,555,142,151,'At frame 67, compare the long diagonal ridges, dark folds and small glints of rain on the same section of sleeve.'],
+ cuff:['Rolled cuff',562,739,358,202,'Check how the turned hem sits over the folds and against the arm. Follow it through the turn.'],
+ buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.'],
+ sash:['Rain glass',383,0,263,626,'Watch the rain on the dry side of the doorframe and the space around the curls. Check for repeated panes.'],
+ collar:['Neck and collar',614,298,324,166,'Pin frame 25 and step to 43 and 67. Look for the nape showing through the folded edge, a hard hairline and any gap under the jaw.'],
+ shoulder:['Shoulder buckle',563,411,288,175,'Watch the two ends of the roller, the rivets and the short leather loop. Check contact during the turn and compare the slope of the strap at frame 67.'],
+ turn:['Head and shoulders',445,0,698,565,'Compare the silhouette against the window, the tilt of the eyes and the space between jaw and collar.']
+};
+// Read the original camera directly. Sampling the stacked export here would
+// hide any detail lost in the second encode. Leave playback and pin untouched.
+const sequence=document.querySelector('#sequence'),sheet=document.querySelector('#sheet');
+const progress=sequence.querySelector('[role=status]'),cues=[25,43,67,121,182];
+const sources=new Map();
+let regionKey='turn',loadingSheet=false;
+function renderSheet(){
+ const [,x,y,w,h]=areas[regionKey];
+ for(const button of sequence.querySelectorAll('button'))button.setAttribute('aria-pressed',button.dataset.region===regionKey);
+ sheet.replaceChildren();
+ for(const n of [0,...cues]){
+  const source=sources.get(n);
+  const tile=document.createElement('a'),c=document.createElement('canvas');
+  tile.href=n?'?frame='+n+'&area='+regionKey+'#match':'reference.webp';
+  c.width=w;c.height=h;
+  if(source)c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
+  tile.append(c,n?'Frame '+n:'Painting');sheet.append(tile);
+ }
+}
+for(const key of ['turn','face','jacket','shot']){
+ const button=document.createElement('button');
+ button.textContent=areas[key][0];button.dataset.region=key;
+ button.onclick=()=>{regionKey=key;renderSheet()};
+ sequence.querySelector('nav').append(button);
+}
+async function loadSheet(){
+ if(!sequence.open||loadingSheet||sources.has(cues.at(-1)))return;
+ loadingSheet=true;renderSheet();
+ const camera=document.createElement('video');
+ camera.muted=true;camera.playsInline=true;
+ function ready(event){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(fail,20000);
+   function clear(){clearTimeout(timer);camera.onerror=null;camera.removeEventListener(event,done)}
+   function fail(){clear();reject(new Error('Camera unavailable'))}
+   function done(){clear();resolve()}
+   camera.onerror=fail;camera.addEventListener(event,done);
+  });
+ }
+ try{
+  progress.textContent='Reading the original camera…';
+  await painting.decode();
+  sources.set(0,painting);renderSheet();
+  const loaded=ready('loadedmetadata');camera.src='study-senet-turn.mp4';camera.load();await loaded;
+  for(const n of cues){
+   const sought=ready('seeked');camera.currentTime=(n-.5)/24;await sought;
+   if(Math.floor(camera.currentTime*24)!==n-1)throw new Error('Frame missing');
+   const c=document.createElement('canvas');c.width=camera.videoWidth;c.height=camera.videoHeight;
+   c.getContext('2d').drawImage(camera,0,0);sources.set(n,c);renderSheet();
+  }
+  progress.textContent='';
+ }catch{
+  progress.textContent='Could not read every frame. Close and reopen this section to retry.';
+ }finally{
+  camera.removeAttribute('src');camera.load();loadingSheet=false;
+ }
+}
+sequence.ontoggle=loadSheet;
+function showSequence(){
+ if(location.hash!=='#sequence')return;
+ sequence.open=true;sequence.scrollIntoView();
+}
+window.addEventListener('hashchange',showSequence);
+document.querySelector('a[href="#sequence"]').onclick=()=>{sequence.open=true};
+showSequence();
+const params=new URLSearchParams(location.search);
+let tracing=params.get('trace')==='1';
+const listeners=document.querySelector('#listeners'),listen=document.querySelector('#listen');
+listeners.hidden=params.get('listeners')!=='1';
+listen.setAttribute('aria-pressed',!listeners.hidden);
+listen.onclick=()=>{
+ listeners.hidden=!listeners.hidden;
+ listen.setAttribute('aria-pressed',!listeners.hidden);
+ draw();
+};
+for(const b of listeners.querySelectorAll('button'))b.onclick=()=>seek(Math.floor(Number(b.dataset.at)*24));
+let area=Object.hasOwn(areas,params.get('area'))?params.get('area'):'face';
+const pair=document.querySelector('#pair'),wipe=document.querySelector('#wipe');
+const mix=document.querySelector('#mix'),slide=document.querySelector('#slide');
+const pin=document.querySelector('#pin'),motion=document.querySelector('#motion');
+const stance=document.querySelector('#stance');
+stance.checked=params.get('stance')==='1';
+stance.onchange=draw;
+let pinned=null;
+function pinFrame(){
+ if(clip.seeking||clip.readyState<2)return;
+ clip.pause();
+ const image=document.createElement('canvas');
+ image.width=clip.videoWidth;image.height=clip.videoHeight;
+ image.getContext('2d').drawImage(clip,0,0);
+ pinned={n:frame()+1,image};
+}
+pin.onclick=()=>{
+ if(pinned)pinned=null;else pinFrame();
+ draw();
+};
+function motionPair(n,x,y,w,h){
+ motion.hidden=!pinned;
+ pin.textContent=pinned?'Unpin frame':'Pin frame';
+ pin.setAttribute('aria-pressed',String(!!pinned));
+ if(!pinned)return;
+ const figures=motion.querySelectorAll('figure');
+ for(const [i,source] of [pinned.image,clip].entries()){
+  const [main,room]=figures[i].querySelectorAll('canvas');
+  figures[i].querySelector('span').textContent=i?'Current · '+n:'Pinned · '+pinned.n;
+  const paint=(c,a,b,width,height)=>{
+   if(c.width!==width||c.height!==height){c.width=width;c.height=height}
+   c.getContext('2d').drawImage(source,a,b,width,height,0,0,width,height);
+  };
+  if(stance.checked)paint(main,1240,942+249,420,660);
+  else paint(main,x,y,w,h);
+  room.hidden=listeners.hidden;
+  if(!room.hidden)paint(room,42,942+292,670,270);
+ }
+}
+const flip=document.querySelector('#flip'),restore=document.querySelector('#restore');
+let lastSplit=50;
+const initial=Number(params.get('split'));
+let split=params.has('split')&&Number.isInteger(initial)&&initial>=0&&initial<=100;
+if(split)slide.value=initial;
+function link(){
+ document.querySelector('#mark').href='?frame='+(frame()+1)+'&area='+area+(split?'&split='+slide.value:'')+(tracing?'&trace=1':'')+(pinned?'&pin='+pinned.n+(stance.checked?'&stance=1':''):'')+(listeners.hidden?'':'&listeners=1')+'#match';
+}
+function divider(){
+ const percent=Number(slide.value);
+ mix.hidden=!split||tracing;
+ pair.hidden=tracing;traces.hidden=!tracing;
+ traces.style.setProperty('--detail-width',Math.max(areas[area][3],710)+'px');
+ edges.setAttribute('aria-pressed',String(tracing));
+ wipe.setAttribute('aria-pressed',String(split));
+ pair.classList.toggle('wipe',split);
+ pair.classList.toggle('full',percent===0||percent===100);
+ if(percent>0&&percent<100)lastSplit=percent;
+ flip.textContent=percent===100?'Show painting':'Show game';
+ restore.textContent='Restore '+lastSplit+'%';
+ pair.style.setProperty('--split',percent+'%');
+ pair.style.setProperty('--detail-width',Math.max(areas[area][3],710)+'px');
+ slide.setAttribute('aria-valuetext',percent+'% game, '+(100-percent)+'% painting');
+ document.querySelector('#share').textContent=percent+'%';
+ link();
+}
+edges.onclick=()=>{
+ tracing=!tracing;
+ if(tracing)clip.pause();
+ divider();draw();
+};
+wipe.onclick=()=>{split=tracing||!split;tracing=false;divider()};
+flip.onclick=()=>{slide.value=slide.value==='100'?0:100;divider()};
+restore.onclick=()=>{slide.value=lastSplit;divider()};
+window.addEventListener('keydown',e=>{
+ if(tracing||!split||e.key.toLowerCase()!=='b'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ flip.click();
+});
+slide.oninput=divider;
+function move(e){
+ const box=pair.getBoundingClientRect();
+ slide.value=Math.round(100*(e.clientX-box.left)/box.width);
+ divider();
+}
+let dragging=null;
+pair.onpointerdown=e=>{
+ if(!split||!e.isPrimary||e.button!==0)return;
+ dragging=e.pointerId;pair.setPointerCapture(e.pointerId);move(e);
+};
+// Some browsers drop capture on the first move. Follow only the
+// pointer that began on the image, including drags beyond the edge.
+window.addEventListener('pointermove',e=>{
+ if(dragging!==e.pointerId)return;
+ if(split&&(e.buttons&1))move(e);else dragging=null;
+});
+for(const event of ['pointerup','pointercancel']){
+ window.addEventListener(event,e=>{if(dragging===e.pointerId)dragging=null});
+}
+window.addEventListener('blur',()=>{dragging=null});
+// Inspect the same unscaled source pixels as the split view. A short
+// separable box filter suppresses grain before measuring local contrast.
+// No automatic image registration. A misplaced post should stay misplaced.
+function contours(c,w,h){
+ const pixels=c.getContext('2d').getImageData(0,0,w,h).data;
+ const lum=new Uint8Array(w*h),smooth=new Uint8Array(w*h);
+ for(let i=0,j=0;i<lum.length;i++,j+=4)
+  lum[i]=(54*pixels[j]+183*pixels[j+1]+19*pixels[j+2])>>8;
+ for(let y=0;y<h;y++)for(let i=y*w+1;i<(y+1)*w-1;i++)
+  smooth[i]=(lum[i-1]+lum[i]+lum[i+1])/3;
+ for(let i=w;i<lum.length-w;i++)lum[i]=(smooth[i-w]+smooth[i]+smooth[i+w])/3;
+ smooth.fill(0);
+ for(let y=3;y<h-3;y++)for(let i=y*w+3;i<(y+1)*w-3;i++){
+  const dx=lum[i+2]-lum[i-2],dy=lum[i+2*w]-lum[i-2*w];
+  smooth[i]=Math.min(255,Math.max(0,(Math.sqrt(dx*dx+dy*dy)-12)*4));
+ }
+ return smooth;
+}
+function overlay(w,h){
+ const out=traces.querySelector('canvas');
+ out.width=w;out.height=h;
+ const ctx=out.getContext('2d'),result=ctx.createImageData(w,h);
+ const game=contours(panels[0],w,h),art=contours(panels[1],w,h);
+ for(let i=0,j=0;i<game.length;i++,j+=4){
+  const a=art[i],b=game[i];
+  result.data[j]=8+a+.2*b;
+  result.data[j+1]=14+.61*a+.78*b;
+  result.data[j+2]=21+.12*a+b;
+  result.data[j+3]=255;
+ }
+ ctx.putImageData(result,0,0);
+}
+// Read the two uncomposited canvases only on demand and at rest.
+// A clipped divider and the overlaid edge map must not change the sample.
+const detail=document.querySelector('#detail');
+function sample(c){
+ const w=c.width,h=c.height;
+ const rgba=c.getContext('2d').getImageData(0,0,w,h).data;
+ const row=new Float32Array(w);
+ let sum=0,squares=0,edges=0;
+ for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+  const level=.2126*rgba[k]+.7152*rgba[k+1]+.0722*rgba[k+2];
+  sum+=level;squares+=level*level;
+  if(x)edges+=Math.abs(level-row[x-1]);
+  if(y)edges+=Math.abs(level-row[x]);
+  row[x]=level;
+ }
+ const mean=sum/(w*h);
+ return [mean,Math.sqrt(Math.max(0,squares/(w*h)-mean*mean)),edges/((w-1)*h+w*(h-1))];
+}
+function measure(){
+ if(!detail.open)return;
+ const table=detail.querySelector('table'),region=document.querySelector('#region');
+ table.hidden=!clip.paused||clip.seeking||clip.readyState<2||!painting.naturalWidth;
+ if(table.hidden){region.textContent='Pause on a frame to measure this area.';return}
+ const [name,x,y,w,h]=areas[area];
+ region.textContent=name+' · Frame '+(frame()+1)+' · '+w+' × '+h+' pixels at ('+x+', '+y+')';
+ const body=table.tBodies[0];
+ body.replaceChildren();
+ for(const [i,c] of panels.entries()){
+  const row=body.insertRow(),label=document.createElement('th');
+  label.scope='row';label.textContent=i?'Painting':'Film';row.append(label);
+  for(const value of sample(c))row.insertCell().textContent=value.toFixed(1);
+ }
+}
+detail.ontoggle=measure;
+clip.onseeking=measure;
+function draw(){
+ const [,x,y,w,h,hint]=areas[area];
+ const n=frame()+1;
+ for(const label of document.querySelectorAll('output'))label.value='Frame '+n+' / FRAMES';
+ link();
+ document.querySelector('#guide').textContent=n<=24?'The camera is still moving into place. Compare alignment from frame 25.':hint;
+ if(clip.seeking||clip.readyState<2||!painting.naturalWidth)return;
+ motionPair(n,x,y,w,h);
+ // The second camera occupies the lower half of the paired film.
+ if(!listeners.hidden)listeners.querySelector('canvas').getContext('2d').drawImage(clip,42,942+292,670,270,0,0,670,270);
+ for(const [i,source] of [clip,painting].entries()){
+  const c=panels[i];
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
+ }
+ if(tracing&&clip.paused)overlay(w,h);
+ if(clip.paused)measure();
+}
+function seek(n){
+ clip.pause();clip.currentTime=(Math.max(0,Math.min(FRAMES-1,n))+.5)/24;
+}
+for(const [key,[name]] of Object.entries(areas)){
+ const button=document.createElement('button');
+ button.textContent=name;button.setAttribute('aria-pressed',key===area);
+ button.onclick=()=>{
+  area=key;divider();
+  for(const b of document.querySelectorAll('#areas button'))b.setAttribute('aria-pressed',b===button);
+  draw();
+ };
+ document.querySelector('#areas').append(button);
+}
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>seek(frame()+Number(b.dataset.step));
+const toggle=document.querySelector('#toggle');
+toggle.onclick=()=>clip.paused?clip.play():clip.pause();
+function playFrame(){
+ draw();if(!clip.paused)requestAnimationFrame(playFrame);
+}
+clip.onplay=()=>{tracing=false;divider();measure();toggle.textContent='Pause';playFrame()};
+clip.onpause=()=>{toggle.textContent='Play';draw()};
+clip.onseeked=clip.onloadeddata=painting.onload=draw;
+function start(){
+ const n=Number(params.get('frame')),still=Number(params.get('pin'));
+ function current(){
+  if(Number.isInteger(n)&&n>=1&&n<=FRAMES)seek(n-1);
+  draw();
+ }
+ if(Number.isInteger(still)&&still>=1&&still<=FRAMES){
+  clip.addEventListener('seeked',()=>{pinFrame();current()},{once:true});
+  seek(still-1);
+ }else current();
+}
+divider();
+if(clip.readyState)start();else clip.onloadedmetadata=start;
+</script></html>

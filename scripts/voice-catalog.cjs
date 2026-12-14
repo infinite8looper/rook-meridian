@@ -70,12 +70,22 @@ const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
 const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
 for(const [speaker,line] of sphere)add(line,speaker);
-const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.values(evacuationTalk)');
-for(const [speaker,line] of evacuation)add(line,speaker);
-const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.values(lairTalk)');
-for(const [speaker,line] of lair)add(line,speaker);
-const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','utf8')+'\nObject.values(rescueTalk)');
-for(const [speaker,line] of rescue)add(line,speaker);
+const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.entries(evacuationTalk)');
+for(const [key,[speaker,line]] of evacuation){
+ add(line,speaker);
+ if(key.startsWith('school'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='school-line';
+}
+const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.entries(lairTalk)');
+for(const [key,[speaker,line]] of lair){
+ add(line,speaker);
+ if(key.startsWith('cup'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='last-cup';
+}
+const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','utf8')+'\nrescueTalk');
+for(const [key,[speaker,line]] of Object.entries(rescue)){
+ add(line,speaker);
+ if(key.startsWith('linnet'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='linnet';
+ if(key.startsWith('may'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='little-may';
+}
 const kessel=vm.runInNewContext(fs.readFileSync('src/directorate-extraction.js','utf8')+'\n[...Object.values(kesselTalk),...Object.values(kesselFlightTalk),...Object.values(kesselDeckTalk)]');
 for(const [speaker,line] of kessel)add(line,speaker);
 const arch=vm.runInNewContext(fs.readFileSync('src/arch-sortie.js','utf8')+'\nObject.values(archTalk)');
@@ -98,6 +108,20 @@ const ward=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObjec
 for(const [speaker,line] of ward){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-launch';
+}
+const nightClass=vm.runInNewContext(fs.readFileSync('src/night-class.js','utf8')+'\nObject.values(nightClassLines)');
+for(const line of nightClass){
+ add(line,'Ruth Denby');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ruth Denby')).scene='night-class';
+}
+const scholars=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
+ scholarRoom.people.slice(1).map(q=>[q.name,q.intro,q.returning,...q.refusal,
+  ...q.rumors.map(([key])=>scholarRoom.lines[key]),
+  ...[q.missionReplies,q.bribeLines,q.receipts,q.reportReceipts,q.reportLines].flatMap(rows=>Object.values(rows||{}))])
+`,{nightClassLines:{},anchorBarBody:null});
+for(const [speaker,...dialogue] of scholars)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='university-bar';
 }
 const eyelets=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\nObject.values(eyeletLines)');
 for(const [speaker,line] of eyelets){
@@ -304,6 +328,47 @@ for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess 
   add(line,speaker);
   lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-sort';
  }
+}
+const {wardLines,letters}=vm.runInNewContext(fs.readFileSync('src/folio-evidence.js','utf8')+
+ '\n({wardLines:wardTransfers.map(([name],i)=>({name,...wardTrack(i)})),letters:Object.values(wardLetters)})',{wardSpool});
+for(const [i,{name,line,call,response}] of wardLines.entries()){
+ add(line,'Frostline infirmary');
+ const record=lines.at(-1);
+ record.scene='ward-transfer';
+ record.parts=[['Infirmary nurse',call],[i===5?'Infirmary nurse':name,response]];
+}
+for(const [speaker,line] of letters){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='ward-post';
+}
+const laundry=vm.runInNewContext(fs.readFileSync('src/frostline-laundry.js','utf8')+'\n({laundryLines,laundryCrew})',{anchorBarBody:null});
+for(const [speaker,words] of [['Hettie March',Object.values(laundry.laundryLines)],
+ ...laundry.laundryCrew.map(q=>[q.name,[q.intro,q.returning,q.rumor,...(q.refusal||[]),
+  ...[q.bribeLines,q.receipts,q.reportLines,q.reportReceipts].flatMap(group=>Object.values(group||{}))]])]){
+ for(const line of words){
+  add(line,speaker);
+  lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='laundry';
+ }
+}
+const bells=vm.runInNewContext(fs.readFileSync('src/yard-bells.js','utf8')+'\n({yardBellLines,yardBellRoom})',{anchorBarBody:null});
+for(const q of bells.yardBellRoom.people){
+ const words=[q.intro,q.returning,...(q.refusal||[]),...q.rumors.map(([id])=>bells.yardBellRoom.lines[id]),
+  ...[q.bribeLines,q.receipts,q.reportLines,q.reportReceipts].flatMap(group=>Object.values(group||{}))];
+ if(q.id==='arlen')words.push(...Object.values(bells.yardBellLines));
+ for(const line of words){
+  add(line,q.name);
+  lines.find(r=>r.key===VoiceBank.key(line,q.name)).scene='yard-bells';
+ }
+}
+const nightList=vm.runInNewContext(fs.readFileSync('src/downriver-desk.js','utf8')+'\nnightListLines');
+const ropeRoom=vm.runInNewContext(fs.readFileSync('src/downriver-desk.js','utf8')+'\nropeRoomLines');
+for(const line of Object.values(ropeRoom)){
+ add(line,'Ellis Ward');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='rope-room';
+}
+for(const line of Object.values(nightList)){
+ add(line,'Ellis Ward');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='night-list';
 }
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

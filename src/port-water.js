@@ -5,7 +5,7 @@ const portWaterSurveys={
  industrial:{horizon:148,near:275,sun:.882,solarDisc:[925.2,104,6],
   // Emitter ellipse in the painting, then the start, end and spread of its reflected streak.
   lamps:[{source:[166,171,4,4],trail:[198,240,8]},{source:[337,170,4,4],trail:[186,242,8]},{source:[453,164,3,4],trail:[181,215,6]}],
-  shore:[[65,200],[119,199],[221,187],[227,201],[289,202],[301,197],[302,186],[423,179],[527,176],[575,174],[576,181],[612,180],[615,172],[676,167],[678,172],[704,172],[710,166],[772,165],[775,183],[846,186],[867,180],[875,164],[887,162],[888,166],[906,166],[909,161],[977,162],[978,169],[1012,170],[1016,175],[1040,176],[1040,219],[970,219],[966,228],[949,229],[935,261],[923,278],[795,279],[792,278],[780,277],[780,285],[678,285],[670,281],[450,265],[443,274],[399,275],[392,269],[327,268],[320,262],[296,260],[283,253],[214,247],[211,250],[155,246],[153,238],[70,235]],
+  shore:[[65,200],[119,199],[221,187],[227,201],[289,202],[301,197],[302,186],[423,179],[527,176],[575,174],[576,181],[612,180],[615,172],[676,167],[678,172],[704,172],[710,166],[772,165],[775,183],[846,186],[867,180],[875,164],[887,162],[888,166],[906,166],[909,161],[977,162],[978,169],[1012,170],[1016,175],[1040,176],[1040,219],[966,219],[964,228],[955,228],[954,221],[952,219],[947,219],[944,222],[944,243],[935,243],[928,270],[923,278],[795,279],[792,278],[780,277],[780,285],[678,285],[670,281],[450,265],[443,274],[399,275],[392,269],[327,268],[320,262],[296,260],[283,253],[214,247],[211,250],[155,246],[153,238],[70,235]],
   holes:[[[94,184],[99,184],[99,237],[94,237]],[[341,265],[354,264],[357,279],[340,279]],[[371,266],[388,266],[387,279],[371,279]]]},
  'ember-rest':{horizon:278,near:518,sun:.953,solarDisc:[918.4,246.6,11.5],
   lamps:[{source:[503,275,3,4],trail:[320,374,7]},{source:[603,291,9,12],trail:[320,401,13]},{source:[707,270,4,5],trail:[321,378,8]}],
@@ -133,15 +133,24 @@ function preparePortWater(base,profile,seed,travellingCrests=false){
 function portWaterWave(x,y,time,survey,center,phase,field,breakers=false){
  const depth=clamp((y-survey.horizon)/(survey.near-survey.horizon),.09,1.5);
  const across=(x-center)/depth,ahead=96/depth;
- const a=.039*across+.113*ahead+time*1.54+phase;
- const b=-.064*across+.165*ahead+time*1.91-phase;
- const c=.139*across+.245*ahead+time*2.56+phase*.4;
+ // At Eisenmark long, even crests read as parallel stripes across the
+ // channel. Cross the swell with two shorter trains in water space.
+ // Keep this field in step with the shader and the hull's four samples.
+ const chop=survey.shortChop;
+ const u=chop?Math.sin(.086*across-.052*ahead+time*.83+phase):0;
+ const v=chop?Math.sin(.131*across+.027*ahead-time*1.22):0;
+ const a=.039*across+.113*ahead+time*1.54+phase+1.2*u;
+ const b=-.064*across+.165*ahead+time*1.91-phase+v-.55*u;
+ const c=.139*across+.245*ahead+time*2.56+phase*.4+.86*v+.63*u;
  const d=.018*across-.069*ahead+time*.98;
  const swell=Math.sin(a)+.57*Math.sin(b)+.32*Math.sin(d);
  const slope=Math.cos(a)*.53+Math.cos(b)*.33+Math.cos(c)*.28;
  field[0]=depth*(2.9*Math.sin(b)+1.15*Math.cos(c)+.65*Math.sin(d));
  field[1]=depth*(2.7*swell+.53*Math.sin(c));
  field[2]=slope*smoothStep(clamp((depth-.09)/.16,0,1));
+ if(chop){
+  field[0]*=.65;field[1]*=.42;field[2]*=.68+.19*u*v;
+ }
  if(breakers){
   // Short wind ripples cross the swell. Only their intersections with a
   // steep face catch a brief broken highlight in the final shading pass.
@@ -303,7 +312,7 @@ function openPortWaterGPU(){
  const sources=[
   'attribute vec2 position;varying vec2 uv;void main(){uv=vec2(.5+.5*position.x,.5-.5*position.y);gl_Position=vec4(position,0.,1.);}',
   `precision highp float;
-   varying vec2 uv;uniform sampler2D photo,mask,wakeSlopes;uniform bool wakeActive;uniform vec2 size,origin,scale;
+   varying vec2 uv;uniform sampler2D photo,mask,wakeSlopes;uniform bool wakeActive,shortChop;uniform vec2 size,origin,scale;
    uniform vec3 lampDark;uniform float center,horizon,nearWater,sun,phase,time,crestLight;
    void main(){
     float alpha=texture2D(mask,uv).a;if(alpha==0.){gl_FragColor=vec4(0.);return;}
@@ -312,9 +321,16 @@ function openPortWaterGPU(){
     float x=(pos.x-center)/depth,z=96./depth;
     float a=.039*x+.113*z+time*1.54+phase,b=-.064*x+.165*z+time*1.91-phase;
     float c=.139*x+.245*z+time*2.56+phase*.4,d=.018*x-.069*z+time*.98;
+    float slopeScale=1.;
+    if(shortChop){
+     float u=sin(.086*x-.052*z+time*.83+phase),v=sin(.131*x+.027*z-time*1.22);
+     a+=1.2*u;b+=v-.55*u;c+=.86*v+.63*u;
+     slopeScale=.68+.19*u*v;
+    }
     float swell=sin(a)+.57*sin(b)+.32*sin(d);
     float slope=(.53*cos(a)+.33*cos(b)+.28*cos(c))*smoothstep(.09,.25,depth);
     vec2 bend=depth*scale/size*vec2(2.9*sin(b)+1.15*cos(c)+.65*sin(d),2.7*swell+.53*sin(c));
+    if(shortChop){bend*=vec2(.65,.42);slope*=slopeScale;}
     if(wakeActive){
      vec2 wake=(255.*texture2D(wakeSlopes,uv).ra-128.)/127.;
      bend+=wake*vec2(2.,2.8)*scale/size;slope+=dot(wake,vec2(.42,.36));
@@ -341,7 +357,7 @@ function openPortWaterGPU(){
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const pos=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
  const uniforms={};
- for(const name of ['photo','mask','wakeSlopes','wakeActive','size','origin','scale','center','horizon','nearWater','sun','phase','time','lampDark','crestLight'])uniforms[name]=gl.getUniformLocation(program,name);
+ for(const name of ['photo','mask','wakeSlopes','wakeActive','shortChop','size','origin','scale','center','horizon','nearWater','sun','phase','time','lampDark','crestLight'])uniforms[name]=gl.getUniformLocation(program,name);
  const textures=['photo','mask','wakeSlopes'].map((name,i)=>{
   const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -357,6 +373,7 @@ function paintPortWater(w,time,viewport){
   updateHarborWake(w,time);
   if(w.wake.boat.bowWave)addHarborBowWave(w,time);
   if(w.warehouseLaunch)addWarehouseWash(w,time);
+  if(w.barge)eisenmarkBargeWash(w,time);
  }
  for(let j=0;j<w.lamps.length;j++)w.dark[j]=portWindowDarkness(w.lamps[j],Math.floor(time*12+1e-7)/12);
  if(renderer?.gl&&portWaterGPU===undefined)portWaterGPU=openPortWaterGPU();
@@ -376,6 +393,7 @@ function paintPortWater(w,time,viewport){
   gl.uniform2f(u.size,w.width,w.height);gl.uniform2f(u.origin,w.x,w.y);gl.uniform2f(u.scale,w.sx,w.sy);
   gl.uniform1f(u.center,w.pw*.5);gl.uniform1f(u.horizon,w.survey.horizon);gl.uniform1f(u.nearWater,w.survey.near);
   gl.uniform1f(u.sun,w.survey.sun);gl.uniform1f(u.phase,w.phase);
+  gl.uniform1i(u.shortChop,w.survey.shortChop?1:0);
   gl.uniform1f(u.crestLight,w.travellingCrests?96:0);pass.scene=w;
  }
  gl.uniform1i(u.wakeActive,w.wake?.active?1:0);

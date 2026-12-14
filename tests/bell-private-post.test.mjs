@@ -106,9 +106,49 @@ test('Sal’s request travels to Quill, and only after the archive meeting',()=>
  assert.ok(run("!p.bellPost.visits"));
  run("p.krellShelter=true;stationPage('dispatch')");
  assert.match(run('ui.innerHTML'),/Give Quill Sal’s message/);
- run("sign('visit-1');save();startPilot('classic')");
+ run("sign('send-chart');sign('draw-loft');sign('visit-1');sign('send-chart');save();startPilot('classic');stationPage('dispatch')");
+ assert.ok(run("p.bellPost.chart==='desk'&&!p.bellPost.visits&&!salDrawing()"));
+ assert.match(run("ui.innerHTML"),/sliver|split in the shutters/);
+ assert.doesNotMatch(run("ui.innerHTML"),/six inches/);
+ run("sign('draw-loft');const drawingKey=JSON.stringify(['artifact',salChart.id]);const loft=notebookModel(p.notebook[drawingKey]);save();startPilot('classic');stationPage('dispatch')");
+ assert.ok(run("p.bellPost.chart==='loft'&&loft.mesh.surfaceAtlas==='paper/sal-chart-loft'&&!p.bellPost.visits"));
+ assert.match(run("salInscription().join(' ')"),/up late/);
+ run("sign('draw-wing');const wing=notebookModel(p.notebook[drawingKey]);stationPage('concourse');sign('send-chart')");
+ assert.ok(run("!p.bellPost.visits&&wing.key!==loft.key&&wing.mesh!==loft.mesh&&wing.mesh.surfaceAtlas==='paper/sal-chart-wing'"));
+ assert.match(run("salInscription().join(' ')"),/there he was/);
+ run("stationPage('dispatch');sign('send-chart');const logs=p.log.length;sign('draw-loft');sign('send-chart');save();startPilot('classic')");
  assert.ok(run('p.bellPost.visits[1]&&p.mission.step===9&&p.credits===credits'));
- assert.match(run('bellMailArchive()'),/drew the view for Sal/);
+ assert.ok(run("p.bellPost.chart==='wing'&&p.log.length===logs&&Object.values(p.notebook).filter(e=>e.id===salChart.id).length===1"));
+ assert.match(run('bellMailArchive()'),/drew the view for Sal.*view from my ship/);
+ assert.match(run('notebookNote(p.notebook[drawingKey])'),/took a scan/);
+});
+
+test('the map case offcut depends on Sal receiving Ned’s note and old visits remain settled',()=>{
+ const run=desk([1]);
+ run(`p.watchDraft=1;sign('1-passage');p.bellPost.forwarded=p.bellPost.read=true;
+ p.system='Tau-23';p.port='Cali Base';p.krellShelter=true;p.mission=null;stationPage('dispatch');sign('visit-1')`);
+ assert.match(run("ui.innerHTML"),/six inches/);
+ run("sign('draw-loft');sign('send-chart');const original=p.bellPost;delete original.chart;stationPage('dispatch');sign('visit-1')");
+ assert.ok(run('!salDrawing()&&!original.chart&&original.visits[1]'));
+ assert.match(run('ui.innerHTML'),/drew the view for Sal/);
+ assert.doesNotMatch(run('ui.innerHTML'),/See the scan|draw it for her/);
+});
+
+test('both inscriptions fit the pen alphabet and both sides of the chart carry readable UVs',()=>{
+ const run=desk([1]);
+ run(`for(const kind of ['wing','loft']){
+  const lines=salInscription(kind==='loft');
+  if(lines.some(line=>[...line].some(c=>!watchPen[c])))throw Error('Missing letter');
+  const sheet=Landmarks.salChart(kind),faces=[0,0];
+  for(let i=0;i<sheet.p.length;i+=3){
+   const u=sheet.uv[2*i/3],v=sheet.uv[2*i/3+1];
+   if(u===undefined)continue;
+   const side=+(v>.5);
+   if(!(u>0&&u<1&&v>0&&v<1)||Math.sign(u-.5)!==Math.sign((side?1:-1)*sheet.p[i]))throw Error('Mirrored inscription');
+   faces[side]++;
+  }
+  if(faces[0]<500||faces[1]!==faces[0]||!sheet.p.every(Number.isFinite))throw Error('Missing sheet');
+ }`);
 });
 
 test('each letter has one follow-up and the shift desk gets its own safe return',()=>{
@@ -120,4 +160,78 @@ test('each letter has one follow-up and the shift desk gets its own safe return'
    if(!losses.length)assert.doesNotMatch(run("bellMailArchive()"),/carbon|second kettle|message to Quill/);
   }
  }
+});
+
+test('one folded landing card per pilot, with different print for all eight rosters',()=>{
+ const run=desk([]);
+ run(`const cardRenderKeys=new Set();
+ for(let mask=0;mask<8;mask++){
+  p.mineWatchLost=[2,0,1].filter(i=>mask&(1<<i));
+  recordPilotInventory();recordPilotInventory();
+  const list=Object.values(p.notebook).filter(e=>e.id===watchCard.id);
+  if(list.length!==1||list[0].system!=='Leeds')throw Error('Card registration');
+  const view=notebookModel(list[0]),m=view.mesh,faces=[0,0];
+  cardRenderKeys.add(view.key);
+  if(m!==Landmarks.watchCard(mask)||m.surfaceAtlas!=='paper/watch-card-'+mask)throw Error('Wrong carbon');
+  for(let i=0;i<m.p.length;i+=3){
+   const u=m.uv[i*2/3],v=m.uv[i*2/3+1];
+   if(u===undefined)continue;
+   const side=+(v>.5),x=m.p[i];
+   if(!(u>0&&u<1&&v>0&&v<1)||Math.sign(u-.5)!==Math.sign(side?x:-x))throw Error('Reversed type');
+   faces[side]++;
+  }
+  if(faces[0]<500||faces[1]!==faces[0]||!m.p.every(Number.isFinite))throw Error('Incomplete two-sided sheet');
+ }`);
+ assert.equal(run('cardRenderKeys.size'),8);
+ run("delete p.quillReturned;p.notebook={};recordPilotInventory()");
+ assert.ok(run("!Object.values(p.notebook).some(e=>e.id===watchCard.id)"));
+});
+
+test('only the addressed line can be copied, removed, saved and forwarded',()=>{
+ const run=desk([2,0,1]);
+ run(`mountViewer=e=>{counter.view=e?notebookModel(e):null};
+ const openCard=()=>watchCardAction('open'),copyLine=i=>watchCardAction('copy-'+i);
+ const readLine=()=>{counter.heading=Math.PI;counter.tilt=0;counter.view.extra()};
+ const panel=$('#watch-card-actions');panel.contains=()=>false;
+ openCard();copyLine(0);`);
+ assert.equal(run('p.watchDraft'),undefined);
+ run('readLine();copyLine(1)');
+ assert.equal(run('p.watchDraft'),undefined);
+ run('copyLine(0);back();startPilot("classic");stationPage("dispatch")');
+ assert.equal(run('p.watchDraft'),0);
+ assert.match(run('ui.innerHTML'),/Spanner in the lamp tin/);
+ run("copyLine(0);sign('0-passage');openCard();readLine();copyLine(1);back();sign('2-memory')");
+ assert.ok(run('p.watchDraft===1&&!p.bellPost.enclosed'));
+ run("sign('1-passage');openCard();readLine();copyLine(2);back();sign('2-memory')");
+ assert.equal(run('JSON.stringify(p.bellPost.enclosed)'),'{"1":true,"2":true}');
+ assert.doesNotMatch(run('bellMailArchive()'),/handkerchief|second pocket|spacing was better/);
+ run('p.bellPost.forwarded=true;save();startPilot("classic")');
+ assert.match(run('bellMailArchive()'),/Blue shears.*second pocket.*Keep the type standing.*spacing was better/);
+ assert.doesNotMatch(run('bellMailArchive()'),/Spanner|handkerchief/);
+ assert.ok(run('p.credits===credits&&p.mission.step===1&&p.watchDraft===undefined'));
+});
+
+test('shift desk gets only the public list and Len keeps the original after a visit',()=>{
+ const run=desk([]);
+ run(`mountViewer=e=>{counter.view=e?notebookModel(e):null};watchCardAction('open');
+ watchCardAction('copy-3');back();sign('3-memory');p.bellPost.forwarded=true;`);
+ assert.match(run('bellMailArchive()'),/Signed arrival list.*hoist cabins/);
+ assert.doesNotMatch(run('bellMailArchive()'),/shears|Spanner|type standing/);
+ run("p.mineWatchLost=[2];p.bellPost={sent:{2:'passage'},visits:{2:true}}");
+ assert.match(run('notebookNote(watchCard)'),/Len has the carbon.*scan/);
+});
+
+test('the pen hands cover both messages and the three transcripts survive a manual turn',()=>{
+ const run=desk([1]);
+ run(`const inkPaths=[];
+ globalThis.Path2D=class{constructor(path){inkPaths.push(path)}};
+ const paper=watchCardPaper(2);
+ const area=$('#watch-card-actions');area.contains=()=>false;
+ counter.view=notebookModel(watchCard);counter.tilt=0;counter.heading=Math.PI*.52;readWatchLines();`);
+ assert.ok(run('!counter.view.readLines&&paper.width===1024&&paper.height===2048'));
+ assert.ok(run("inkPaths.length===watchLines.slice(0,2).map(([to,line,name])=>to+'—'+line+name).join('').replaceAll(' ','').length"));
+ run('counter.heading=Math.PI;readWatchLines()');
+ assert.ok(run("counter.view.readLines&&[0,1,2].every(i=>area.innerHTML.includes(watchCardExcerpt(i)))"));
+ assert.match(run('area.innerHTML'),/Copy the line for Sal Carrow/);
+ assert.doesNotMatch(run('area.innerHTML'),/copy-0|copy-2/);
 });

@@ -83,6 +83,7 @@
   }
   function servicePanel(m,a,b,c,d,color,inside,station,face){
     let normal=unit(cross(sub(b,a),sub(c,a)));if(dot(normal,sub(a,inside))<0)normal=mul(normal,-1);
+    // body() sends both edges in station order, k to k+1 on each row.
     const at=(u,v,h)=>add(between(between(a,b,u),between(c,d,u),v),mul(normal,h));
     const plate=(u0,u1,v0,v1,h,col)=>quad(m,at(u0,v0,h),at(u1,v0,h),at(u1,v1,h),at(u0,v1,h),col,0,inside);
     plate(.14,.85,.18,.78,.002,'seam');wearQuad(m,at(.16,.20,.004),at(.83,.20,.004),at(.83,.76,.004),at(.16,.76,.004),mix(color,'edge',.18),inside);
@@ -313,9 +314,13 @@
     const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
+    const survey=family==='rhein'&&level===1;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
-    const cockpitZ=family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
-    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]],hull,mix(hull,'steel',.61),'gun');
+    const cockpitZ=survey?.12:family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
+    const forebody=survey?[[1.07,width*.70,.19,.022],[1.65,width*.4,.09,.006],[2.16,.036,.021,0]]
+      :[[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]];
+    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody],hull,mix(hull,'steel',.61),'gun');
+    if(survey)tube(m,[0,0,2.14],[0,0,2.43],.017,.006,'edge',8);
     // A bolted access cover and paired cooling slots on the aft pressure bulkhead.
     body(m,0,[[-1.807,width*.34,height*.38,-.02],[-1.793,width*.37,height*.41,-.02],[-1.778,width*.37,height*.41,-.02]],'gun','dark');
     body(m,0,[[-1.814,width*.30,height*.34,-.02],[-1.806,width*.32,height*.36,-.02]],'steel',mix(hull,'steel',.65));
@@ -334,7 +339,7 @@
         tube(m,[side*.20,floor+.016,cockpitZ-.38],[side*.17,floor+.016,cockpitZ+.33],.022,.016,'steel');
         box(m,[side*.14,floor+.025,cockpitZ-.02],[.045,.04,.33],'seam');
       }
-    }else cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
+    }else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06);
     // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
     if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
@@ -371,13 +376,16 @@
       }
       if(strippedWings)tornWingRoot(m,s,Math.abs(podX)+radius*.98,hull);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
-      const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
+      // Removable flat armour around the survey drives. Seat the side
+      // thruster on the outer flat and omit the civilian circular bands.
+      if(survey)body(m,podX,cowling,hull,mix(hull,'gun',.22),'gun',true);
+      const skin=survey?null:curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
       if(family==='star')civilianDrivePanels(m,podX,s,cowling,skin,hull);
-      const aftSeat=skin(cowling[1],s>0?0:Math.PI);
+      const aftSeat=survey?[podX+s*cowling[1][1],cowling[1][3],cowling[1][0]]:skin(cowling[1],s>0?0:Math.PI);
       maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
       const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
       maneuverNozzle(m,[s*bowWidth,.037,bowZ],s,true,mix(hull,'steel',.34));
-      for(const row of [cowling[1],cowling[3]]){
+      if(skin)for(const row of [cowling[1],cowling[3]]){
         for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
       }
       // Engine-side cowling with thermal strips and staged inlet vents.
@@ -398,9 +406,15 @@
       }
       if(!surveyed&&!strippedFins&&!['outlaw','corsair','border','rhein'].includes(family)){
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
-        fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
+        const rudder=[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]];
+        fin(m,rudder,.057,hull,accent);
+        if(family==='star')civilianRudderTrim(m,rudder,hull);
       }
-      if(panel&&(family==='corsair'||family==='rhein')) {
+      if(panel&&survey){
+        // The survey wing folds down level with the side intakes.
+        const p=panel[0];
+        fin(m,[[p[0]*.86,p[1],p[2]+.45],[p[0],p[1]+.14,p[2]+.18],[p[0],p[1]+.14,p[2]-.16],[p[0]*.86,p[1],p[2]-.18]],.064,hull,accent);
+      }else if(panel&&(family==='corsair'||family==='rhein')) {
         const p=panel[0];
         fin(m,[[p[0]*.86,p[1]-.07,p[2]+.58],[p[0]*1.02,p[1]+.44,p[2]+.24],[p[0]*1.05,p[1]+.36,p[2]-.26],[p[0]*.86,p[1]-.07,p[2]-.18]],.099,hull,accent);
       }
@@ -415,7 +429,7 @@
         fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
       }
     }
-    if(family==='rhein'&&level===1)surveyRudder(m,hull,height);
+    if(survey)surveyRudder(m,hull,height);
     else if(['border','corsair','rhein','order'].includes(family))
       fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
     if(level===2||family==='order')engine(m,0,-.065,-1.83,.185,hull,'amber');
@@ -434,11 +448,13 @@
           tube(m,a,add(a,[side*.006,0,0]),.008,.006,'edge',6);
         }
       }
-      for(let j=0;j<6;j++){
-        const z=-.91+j*.086;
-        box(m,[side*1.132,.035,z],[.084,.226,.092],'gun');
-        for(const y of [-.06,.01,.08])box(m,[side*1.181,y,z],[.015,.016,.075],'steel');
-      }
+      // Deep grille with a rolled lip and recessed cross braces.
+      box(m,[side*1.132,.035,-.70],[.102,.255,.502],'gun');
+      box(m,[side*1.187,.035,-.70],[.016,.219,.457],'black');
+      for(let j=-4;j<=4;j++)
+        box(m,[side*1.199,.035,-.70+j*.05],[.014,.211,.012],j%2?'gun':'steel');
+      for(let j=-2;j<=2;j++)
+        box(m,[side*1.211,.035+j*.057,-.70],[.018,.009,.465],Math.abs(j)===2?hull:'gun');
     }
     for(const [z,tip] of [[-.32,.72],[-.46,.91],[-.59,1.04]]){
       tube(m,[0,.4,z],[0,tip,z-.07],.012,.004,'steel',6);
@@ -460,8 +476,40 @@
     }
     return m;
   }
+  function civilianRudderTrim(m,p,hull){
+    const center=mean(p);
+    for(const side of [-1,1]){
+      const at=(u,v,h)=>add(between(between(p[0],p[1],v),between(p[3],p[2],v),u),[side*(.0285+h),0,0]);
+      const plate=(a,b,c,d,h,color)=>quad(m,at(a,c,h),at(b,c,h),at(b,d,h),at(a,d,h),color,0,center);
+      // Hinged balance tab, exposed pivot covers and a worn fleet stencil.
+      plate(.74,.97,.34,.96,.004,'seam');
+      plate(.76,.95,.36,.94,.006,mix(hull,'steel',.44));
+      for(const v of [.42,.84])tube(m,at(.75,v,.002),at(.75,v,.012),.016,.013,'edge',6);
+      plate(.04,.10,.29,.94,.004,'steel');
+      for(const u of [.18,.27,.36])plate(u,u+.05,.70,.90,.004,'gun');
+      plate(.45,.63,.76,.84,.004,'gun');
+    }
+  }
   function civilianDrivePanels(m,x,side,rings,skin,hull){
     m.surfaceAtlas='art/hearth-motor-pool-metals.webp';
+    // Exposed ceramic petals run from the nozzle collar into the first
+    // armoured casing. Split the shell on the same stations as curvedShell.
+    const aft=(t,a,lift)=>{
+      const row=skin.section(0,t);
+      return add(skin(row,a),[lift*Math.cos(a),lift*Math.sin(a),0]);
+    };
+    const center=[x,rings[0][3],rings[0][0]+.18];
+    for(let i=0;i<24;i++){
+      const a=i*TAU/24,b=(i+1)*TAU/24;
+      for(const [u,v,lift,col] of [[.24,.33,.014,'edge'],[.33,.50,.010,'gun'],[.50,.86,.011,i%4?'steel':'#aa7448'],[.86,.94,.015,'dark']]){
+        const gap=u===.24?0:.011;
+        quad(m,aft(u,a+gap,lift),aft(u,b-gap,lift),aft(v,b-gap,lift),aft(v,a+gap,lift),col,0,center);
+      }
+      if(i%3===0){
+        tube(m,aft(.39,a,.009),aft(.81,a,.016),.012,.009,'#be8658',6);
+        tube(m,aft(.74,a,.008),aft(.74,a,.027),.015,.013,'edge',6);
+      }
+    }
     // Form each removable cover around the actual drive casing. A reveal,
     // a rolled flange and two captive latches remain visible at bay distance.
     for(const section of [1,2,3]){
@@ -472,8 +520,9 @@
         const low=.052,high=.93,span=.72,center=[x,(a[3]+b[3])*.5,(a[0]+b[0])*.5];
         for(let k=0;k<6;k++){
           const start=az+span*k/6,end=az+span*(k+1)/6,first=m.p.length;
+          const finish=index===0?mix(hull,'gun',.37):section===1&&index===1?'#c26835':hull;
           for(const [u,v] of [[low,.48],[.48,high]])
-            quad(m,at(u,start,.012),at(v,start,.012),at(v,end,.012),at(u,end,.012),hull,0,center);
+            quad(m,at(u,start,.012),at(v,start,.012),at(v,end,.012),at(u,end,.012),finish,0,center);
           mapSurfaceTriangles(m,first,m.p.length,(px,y,z)=>{
             const t=(z-a[0])/(b[0]-a[0]),r=row(t);
             const arc=Math.atan2((y-r[3])/(r[2]+.012),side*(px-x)/(r[1]+.012));
@@ -1586,34 +1635,112 @@
       if(i===segments-1)quad(m,p[1],p[2],p[6],p[5],col,em,inside);
     }
   }
-  function choirGate() {
-    const m=mesh(),limbs=3;
+  function choirGate(simple=false) {
+    const m=mesh(),steps=simple?20:64;
+    m.choirCollar=true;
     const point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
-    for(let arm=0;arm<limbs;arm++){
-      const origin=Math.PI/2+arm*TAU/limbs;
-      // The collar grows into three curved buttresses. Its underside remains
-      // continuous all the way around the opening.
-      for(let j=0;j<32;j++){
-        const t=j/32,end=(j+1)/32;
-        function station(u){
-          const a=origin+TAU*u/limbs,crown=Math.pow(Math.max(0,Math.sin(Math.PI*u)),4);
-          const radius=1.29+.10*Math.cos(TAU*u),outer=1.65+1.35*crown;
-          const reach=.24+.44*crown,twist=.03+.17*crown;
-          return [point(a,radius,-reach*.54),point(a,radius,reach*.54),point(a+twist*.45,radius+.19,reach),
-            point(a+twist,outer-.16,reach*.54),point(a+twist,outer,.02),point(a+twist,outer-.12,-reach*.77),
-            point(a+twist*.45,radius+.22,-reach),point(a,radius-.02,-reach*.64)];
+    // Each crown turns slightly as it grows. Sample the same shell for
+    // the nacre plates, recessed channels and copper veins on both cheeks.
+    function shell(u,t,side,lift=0){
+      const wave=Math.sin(Math.PI*u)**4;
+      const bore=1.29+.10*Math.cos(TAU*u),rim=1.65+1.35*wave;
+      const angle=Math.PI/2+TAU*u/3+(.03+.17*wave)*t;
+      const arch=.24+.44*wave;
+      return point(angle,bore+(rim-bore)*t,side*(lift+arch*(.49+.39*Math.sin(Math.PI*t)+.10*(1-t))));
+    }
+    const core=(u,t)=>between(shell(u,t,1),shell(u,t,-1),.5);
+    const strips=simple?[0,.16,.76,1]:[0,.048,.092,.15,.24,.39,.58,.78,.95,1];
+    const shellColors=simple?['#476766','#657873','#93795c']:
+      ['#b59566','#233f3d','#558782','#213232','#5f766f','#738378','#596762','#3b504d','#a08054'];
+    for(let j=0;j<steps*3;j++){
+      const u=j/steps,v=(j+1)/steps,mid=(u+v)*.5;
+      for(const edge of [0,1]){
+        quad(m,shell(u,edge,-1),shell(v,edge,-1),shell(v,edge,1),shell(u,edge,1),
+          edge?'#37403e':'#204440',0,core(mid,edge?.76:.2));
+      }
+      for(const side of [-1,1]){
+        for(let i=1;i<strips.length;i++){
+          const a=strips[i-1],b=strips[i];
+          quad(m,shell(u,a,side),shell(v,a,side),shell(v,b,side),shell(u,b,side),
+            shellColors[i-1],0,core(mid,(a+b)*.5));
         }
-        const a=station(t),b=station(end),inside=point(origin+TAU*(t+end)/(2*limbs),1.47,0);
-        for(let face=0;face<8;face++){
-          const next=(face+1)%8,color=['#40483c','#819076','#707660','#566455','#363f35','#66705a','#8d9877','#465842'][face];
-          quad(m,a[face],a[next],b[next],b[face],tint(color,.87+.13*Math.sin(j*5+face)),0,inside);
-          if(face===2||face===5){
-            const q=(x,y)=>between(between(a[face],a[next],y),between(b[face],b[next],y),x);
-            const lift=p=>[p[0],p[1],p[2]+(face===2?.008:-.008)];
-            quad(m,lift(q(.08,.20)),lift(q(.08,.27)),lift(q(.91,.27)),lift(q(.91,.20)),j%4?'#344a43':'#9aa98b',.08,inside);
+        // The light sits in the lip, with a return strip on the inside of
+        // the bore. Broken lengths make the direction of travel legible.
+        const gap=simple?.10:.035,lo=u+gap/steps,hi=v-gap/steps;
+        const bead=(along,t)=>shell(along,t,side,.009);
+        quad(m,bead(lo,.055),bead(hi,.055),bead(hi,.084),bead(lo,.084),
+          j%4?'#55d4ad':'#bcf8cf',.42,core(mid,.07));
+      }
+      if(simple)continue;
+      const lining=(u,z)=>{
+        const p=shell(u,0,1);
+        return [p[0]*.994,p[1]*.994,p[2]*z];
+      };
+      for(const z of [-.74,0,.74]){
+        quad(m,lining(u,z-.075),lining(v,z-.075),lining(v,z+.075),lining(u,z+.075),
+          z===0?'#72dab0':'#b8905f',z===0?.24:0,core(mid,.2));
+      }
+      if(j%2===0)quad(m,lining(u,-.61),lining(u+.006,-.61),lining(u+.006,.61),lining(u,.61),
+        '#997855',0,core(mid,.2));
+    }
+    if(simple){m.canvasTileScale=.73;return m}
+    // Overlapping scales standing proud of the dark base. Cross sections
+    // terminate under rolled edges, including along the narrow saddle.
+    for(const side of [-1,1])for(let arm=0;arm<3;arm++){
+      for(let i=0;i<24;i++){
+        const center=arm+(i+.5)/24;
+        const bend=Math.sin(TAU*center)*.039;
+        const span=Math.sin(Math.PI*center)**4;
+        const profile=(f,w)=>{
+          const u=center+bend*f+w*(.020-.001*f);
+          const t=.19+(.74+.024*Math.sin(Math.PI*i/2))*f;
+          const height=(.012+.021*span)*Math.sin(Math.PI*(.05+.90*f));
+          return shell(u,t,side,.006+height*(1-w*w));
+        };
+        for(let k=0;k<8;k++){
+          const a=k/8,b=(k+1)/8;
+          for(const w of [-1,1]){
+            const p=profile(a,w),q=profile(b,w),r=profile(b,0),s=profile(a,0);
+            const inside=core(center,.5);
+            quad(m,p,q,r,s,tint(w===1?'#617872':'#546f68',.91+.05*Math.cos(i*2.1)),0,inside);
+          }
+          if(i%2===0){
+            const vein=(x,w)=>add(profile(x,w),[0,0,side*.006]);
+            quad(m,vein(a,-.13),vein(b,-.13),vein(b,.13),vein(a,.13),'#b79257',0,core(center,.5));
           }
         }
-        if(j%4===0)tube(m,a[1],a[2],.009,.013,'#cabda0',6);
+      }
+      // Three long keels split around a light well. The bronze spines follow
+      // the changing curvature of the crown all the way into the collar.
+      const at=(f,w,lift=0)=>shell(arm+.5+w,.12+.86*f,side,.08+lift);
+      for(const sign of [-1,1]){
+        for(let k=0;k<24;k++){
+          const line=(f,edge)=>{
+            const width=.007+.029*Math.sin(Math.PI*f)**2;
+            const flare=.041*Math.sin(Math.PI*f)**3;
+            return at(f,sign*(width+edge*.012+flare),edge===0?.047:-.045);
+          };
+          const a=k/24,b=(k+1)/24,inside=core(arm+.5,.5);
+          for(const edge of [-1,1])quad(m,line(a,0),line(b,0),line(b,edge),line(a,edge),
+            edge>0?'#a6855b':'#48514b',0,inside);
+        }
+      }
+      // A stepped channel between the spines narrows at both ends.
+      // All of its edges are in shell coordinates, including the undercut.
+      const lip=[[-1,-.09],[-.90,.002],[-.81,.01],[-.73,-.015],[-.51,-.015],
+                 [-.42,.024],[-.29,.045],[-.2,.020],[0,.025]];
+      const stain=['#2f423f','#bf9c62','#71573b','#182c2d','#436464','#98a797','#30544d','#58e0be'];
+      for(const sign of [-1,1])for(let k=0;k<32;k++){
+        const edge=(n,i)=>{
+          const f=.055+.89*n/32,s=Math.sin(Math.PI*(.03+.94*n/32));
+          const [w,h]=lip[i];
+          return at(f,sign*w*(.003+.070*s*s),h-.058*(1-s));
+        };
+        for(let i=0;i<lip.length-1;i++){
+          const emit=i===7&&k%4===1?.27:0;
+          const color=i===7&&!emit?'#163538':stain[i];
+          quad(m,edge(k,i),edge(k+1,i),edge(k+1,i+1),edge(k,i+1),color,emit,core(arm+.5,.5));
+        }
       }
     }
     return m;
@@ -2224,5 +2351,5 @@
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

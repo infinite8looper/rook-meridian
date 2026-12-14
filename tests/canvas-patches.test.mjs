@@ -53,6 +53,72 @@ test('scanlines agree with independent point-in-triangle sampling under translat
  }
 });
 
+test('opaque cliff spans wrap the atlas, tint the grain and keep lamps in depth order',()=>{
+ const parts=[{rockTile:{width:2,data:new Uint8ClampedArray([
+   200,0,0,255,0,160,0,255,0,0,120,255,100,100,100,255
+ ])},uv:[0,0,2,0,2,2,0,0,2,2,0,2]}];
+ const faces={first:[0,6,12],ink:[0,0,0xffa010],part:[0,0,0],textureAt:[0,6,-1],
+  lightInk:[0x80ffff,0x80ffff,0],xy:[7,9,11,9,11,13,7,9,11,13,7,13,7,9,9,9,7,11]};
+ const out=new Uint8ClampedArray(4*4*4);
+ patch.raster(faces,[2,0,1],0,3,7,9,4,4,out,parts);
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const i=4*(4*y+x);
+  assert.deepEqual([...out.slice(i,i+4)],[
+   [100,0,0,255],[0,160,0,255],[0,0,120,255],[50,100,100,255]
+  ][(x%2)+2*(y%2)]);
+ }
+ patch.raster(faces,[0,1,2],0,3,7,9,4,4,out,parts);
+ assert.deepEqual([...out.slice(0,4)],[255,160,16,255]);
+ assert.deepEqual([...out.slice(-4)],[50,100,100,255]);
+});
+
+test('cliff spans stop at a cached picture, clipped face, blended colour or unsupported material',()=>{
+ const checks=run(`(()=>{
+  const patches=new CanvasPatches(),ctx={canvas:{width:64,height:64},drawImage(){}};
+  const calls=[];
+  patches.cliff={width:64,height:64,image:{data:[]},ctx:{putImageData(){}}};
+  patches.raster=(_,order,start,end)=>calls.push([start,end]);
+  growCanvasFaces(1600);
+  const {xy,first,size,ink,textureAt,order,lightInk,part}=canvasFaces;
+  for(let i=0;i<1600;i++){
+   order[i]=i;first[i]=6*i;size[i]=3;ink[i]=0;textureAt[i]=0;lightInk[i]=0xffffff;part[i]=0;
+   xy.set([-5,-3,12,2,10,10],i*6);
+  }
+  for(const [field,value] of [[size,0],[size,4],[ink,-1],[part,1],[lightInk,-1]]){
+   const saved=field[1520];field[1520]=value;
+   if(patches.opaque(ctx,order,0,1600,[{rockTile:{}},{}])!==1520)throw Error('skipped barrier');
+   field[1520]=saved;
+  }
+  return calls;
+ })()`);
+ assert.deepEqual(Array.from(checks,x=>Array.from(x)),Array.from({length:5},()=>[0,1520]));
+});
+
+test('a standalone truss keeps the whole draw on paths if even the last face needs a special material',()=>{
+ const result=run(`(()=>{
+  const patches=new CanvasPatches(),ctx={canvas:{width:920,height:480},drawImage(){}};
+  const calls=[];
+  patches.cliff={width:512,height:256,image:{data:[]},ctx:{putImageData(){}}};
+  patches.raster=(_,order,start,end,x,y,w,h)=>calls.push([end,x,y,h]);
+  growCanvasFaces(4300);
+  const {order,first,ink,size,textureAt,xy}=canvasFaces;
+  for(let i=0;i<4300;i++){
+   order[i]=i;first[i]=i*6;ink[i]=0;size[i]=3;textureAt[i]=-1;
+   xy.set([208,51,616,90,330,223],i*6);
+  }
+  for(const [field,fail] of [[size,4],[ink,-1],[textureAt,0]]){
+   const prev=field[4299];field[4299]=fail;
+   if(patches.opaque(ctx,order,0,4300)!==0)throw Error('partial patch');
+   field[4299]=prev;
+  }
+  if(patches.opaque(ctx,order,0,4300)!==4300)throw Error('missed open frame');
+  xy[5]=460;
+  if(patches.opaque(ctx,order,0,4300)!==0)throw Error('oversized sparse patch');
+  return calls;
+ })()`);
+ assert.deepEqual(Array.from(result,r=>Array.from(r)),[[4300,208,51,172]]);
+});
+
 test('a fitting, projected material, transparent pane or clipped polygon breaks a run before its own record',()=>{
  const stops=run(`(()=>{
   const patches=new CanvasPatches(),result=[];
@@ -107,4 +173,45 @@ test('a queued contact applies its turn around the projected centre and restores
  const transform=[.99,.06,-.06,.99,470.25,302];
  paint(ctx,['boat',-7,-8,2000,transform]);paint(ctx,['lamp',64,36,300]);
  assert.deepEqual(calls,[['save'],['transform',...transform],['drawImage','boat',-7,-8],['restore'],['drawImage','lamp',64,36]]);
+});
+
+test('every byte of the rock atlas under every light level agrees with straight RGB, including the extremes',()=>{
+ const w=256,pixels=new Uint8ClampedArray(w*w*4),out=new Uint8ClampedArray(pixels.length);
+ const faces={first:[],ink:[],part:[],textureAt:[],lightInk:[],xy:[]};
+ const uv=[],order=[],parts=[{rockTile:{width:w,data:pixels},uv}];
+ for(let y=0;y<w;y++){
+  for(let x=0;x<w;x++)pixels.set([x,255-x,x,255],4*(w*y+x));
+  const y1=y+1;
+  for(const tri of [[0,y,w,y,w,y1],[0,y,w,y1,0,y1]]){
+   order.push(order.length);faces.first.push(faces.xy.length);faces.xy.push(...tri);
+   faces.ink.push(0);faces.part.push(0);faces.textureAt.push(uv.length);
+   faces.lightInk.push((y<<16)|((255-y)<<8)|(255-y));uv.push(...tri.map(q=>q/w));
+  }
+ }
+ patch.raster(faces,order,0,order.length,0,0,w,w,out,parts);
+ for(let y=0;y<w;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x);
+  assert.equal(out[i],Math.round(x*y/255));
+  assert.equal(out[i+1],Math.round((255-x)*(255-y)/255));
+  assert.equal(out[i+2],Math.round(x*(255-y)/255));
+  assert.equal(out[i+3],255);
+ }
+ // Reuse the previous full page for two isolated slivers. The intervening
+ // blocks must cease to contribute to the window and the open shaft.
+ patch.raster(faces,[1,510],0,2,0,0,w,w,out,parts);
+ assert.equal(out[3],255);
+ assert.equal(out[4*(w*128+128)+3],0);
+ assert.equal(out.at(-1),255);
+});
+
+test('packed atlas lookups respect slice offsets and preserve byte order on unaligned views',()=>{
+ const colors=[183,68,7,255,4,176,120,255,45,90,233,255,109,180,24,255];
+ const faces={first:[0,6],xy:[0,0,2,0,2,2,0,0,2,2,0,2],ink:[0,0],part:[0,0],textureAt:[0,6],lightInk:[0xffffff,0xffffff]};
+ for(const offset of [1,4]){
+  const data=new Uint8ClampedArray(32).fill(93),input=new Uint8ClampedArray(32).fill(13);
+  const pixels=input.subarray(offset,offset+16);pixels.set(colors);
+  const mesh={uv:[0,0,1,0,1,1,0,0,1,1,0,1],rockTile:{width:2,data:pixels}};
+  patch.raster(faces,[0,1],0,2,0,0,2,2,data.subarray(offset,offset+16),[mesh]);
+  assert.deepEqual([...data],[...Array(offset).fill(93),...colors,...Array(16-offset).fill(93)]);
+ }
 });

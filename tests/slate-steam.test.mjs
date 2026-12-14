@@ -50,5 +50,7 @@ test('the mess follows Ward, Kade and Rook without moving either cup relative to
  assert.equal(run("JSON.stringify(turn('Ward'))"),'[0.11,"11%",[309]]');
  assert.equal(run("JSON.stringify(turn('Kade'))"),'[0.96,"96%",[]]');
  assert.equal(run("JSON.stringify(turn('Rook'))"),'[0.52,"52%",[608]]');
+ for(const name of ['Nami Kade','Ellis Ward','Elias Rook'])
+  assert.equal(run(`JSON.stringify(turn('${name}'))`),run(`JSON.stringify(turn('${name.split(' ')[1]}'))`));
  assert.equal(run("camera.clientWidth=1400;JSON.stringify(turn('Kade'))"),'[0.5,"50%",[309,608]]');
 });

@@ -20,6 +20,18 @@ globalThis.DisplayNames=(()=>{
  const pattern=new RegExp('\\b(?:'+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');
  const text=s=>Registry.text(String(s??'')).replace(pattern,key=>map[key]);
  function rewrite(root){if(root.nodeType===3){const value=text(root.nodeValue);if(value!==root.nodeValue)root.nodeValue=value;return}for(const child of root.childNodes||[])rewrite(child)}
- if(typeof MutationObserver!=='undefined'){const root=document.getElementById('ui');new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')rewrite(r.target);else for(const node of r.addedNodes)rewrite(node)}}).observe(root,{childList:true,subtree:true,characterData:true});}
- return {text,map};
+ function translate(records){
+  for(const r of records){
+   if(r.type==='characterData')rewrite(r.target);
+   else for(const node of r.addedNodes)rewrite(node);
+  }
+ }
+ let observer;
+ if(typeof MutationObserver!=='undefined'){
+  observer=new MutationObserver(translate);
+  observer.observe(document.getElementById('ui'),{childList:true,subtree:true,characterData:true});
+ }
+ // Read the same names the player will see when sizing panels mid-frame.
+ function flush(){if(observer)translate(observer.takeRecords())}
+ return {text,map,flush};
 })();

@@ -167,6 +167,29 @@
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
     if(clip){voiceKey=VoiceBank.key(line,speaker);voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
+  // Read the installed performance for the passenger desk. Keep only the
+  // small level strip once decoded. Playback stays on the dialogue channel.
+  const strips=new Map();
+  async function voiceStrip(key){
+    const clip=VoiceBank.clips[key];
+    if(!ctx||!clip)return null;
+    if(strips.has(key))return strips.get(key);
+    try{
+      const response=await fetch(clip);
+      if(!response.ok)return null;
+      const audio=await ctx.decodeAudioData(await response.arrayBuffer());
+      const pcm=audio.getChannelData(0),levels=new Float32Array(192);
+      const stride=pcm.length/levels.length;
+      for(let i=0;i<levels.length;i++){
+        let energy=0;
+        for(let j=Math.floor(i*stride);j<Math.floor((i+1)*stride);j++)energy+=pcm[j]*pcm[j];
+        levels[i]=Math.sqrt(energy/stride);
+      }
+      const peak=Math.max(.001,...levels);
+      const strip={seconds:audio.duration,levels:levels.map(x=>Math.sqrt(x/peak))};
+      strips.set(key,strip);return strip;
+    }catch{return null}
+  }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';
     if(/bar|room|base|station|planet|land|city|interior/.test(name)) return 'port';
@@ -749,6 +772,30 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'yard-bell': {
+        // Contact mic under steel. A hard attack, a long body resonance
+        // and a short, slightly sharp overtone follow each clock strike.
+        for(const [i,key] of detail.notes.entries()){
+          const offset=i*.55,f=440*2**((key-69)/12);
+          n(offset,'bandpass',3400,840,.069,.064,1.5,.002);
+          t(offset,'sine',f*1.004,f,1.32,.088,.008);
+          t(offset,'sine',f*2.72,f*2.709,.72,.033,.003);
+          t(offset+.38,'sine',87,42,.26,.043,.026);
+          n(offset+.39,'lowpass',470,110,.23,.058,.7,.012);
+          samples?.note('glock',effects,at+offset,key+12,1.12,volume*.19,p,.003);
+        }
+        break;
+      }
+      case 'watch-key': {
+        const duration=detail.long?.51:.175;
+        n(0,'bandpass',3100,910,.046,.055);
+        if(!samples?.note('glock',effects,at,74,duration,volume*.23,p,.004)){
+          t(0,'sine',592,587,duration,.13,.003);
+          t(0,'sine',1610,1590,duration*.64,.035,.002);
+        }
+        n(duration,'bandpass',1540,680,.04,.034);
+        break;
+      }
       case 'folio-reader': {
         // Two short mechanical strikes. The cell sustains the second pitch
         // unaided, with a much higher, slightly inharmonic glass attack.
@@ -904,6 +951,18 @@
         n(duration,'bandpass',1860,950,.028,.047,1.2,.002);
         break;
       }
+      case 'school-answer':{
+        // A local strike and the softer, higher sound at the far end
+        // share the audio clock. Kade can take over partway through.
+        const finish=detail.finish||0;
+        for(let i=0;i<finish+3;i++){
+          const far=i>=finish,delay=i*.18+(far?.34:0);
+          const pitch=far?688:486,pan=far?.38:-.25;
+          t(delay,'sine',pitch,pitch-6,i===finish+2?.32:.12,far?.062:.085,.001,pan);
+          t(delay,'sine',pitch*2.7,pitch*2.68,.08,.031,.001,pan);
+        }
+        break;
+      }
       case 'pipe-knock':{
         // One spoon on steel. The short stroke damps the pipe with a thumb.
         const ring=detail.kind==='long'?.49:.105;
@@ -930,5 +989,5 @@
     if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

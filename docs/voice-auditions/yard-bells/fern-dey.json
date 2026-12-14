@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2484475627,
+  "record": {
+    "key": "Fern Dey\nI used to send people across the ice for a living. Now I have to ride along once a week.",
+    "line": "I used to send people across the ice for a living. Now I have to ride along once a week.",
+    "speaker": "Fern Dey",
+    "text": "I used to send people across the ice for a living. Now I have to ride along once a week.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Fern Dey",
+      "slot": 252562867,
+      "direction": "A woman in her mid thirties, clear Canadian English with a dry smile, speaking quickly and intimately across a cafe table."
+    },
+    "scene": "yard-bells",
+    "audition_seed": 2484475627
+  }
+}

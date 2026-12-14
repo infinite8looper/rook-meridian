@@ -14,6 +14,37 @@ Options: `--canvas` (Canvas 2D fallback), `--software` (SwiftShader instead of h
 `--width 1440 --height 900`, `--max-seconds 300` (aborts a hung run), `--output <dir>`.
 `CHROME_BIN` overrides the browser. Node 22 or later, no npm dependencies.
 
+Set `ROOK_CPU_PROFILE=1` for a separate diagnostic flight. Chrome writes
+`browser.cpuprofile` into the scenario output directory. Inspect the file
+in the Performance panel. Measure frame rates on a second run with sampling
+off. Keep the pilot, renderer, viewport and route the same.
+
+### Check cockpit interference
+
+Run `node scripts/play-driver.mjs --scenario scripts/play/projector-bands.mjs --width 1440 --height 900 --output dist/review/check-bands`. Repeat with 390 × 844 in a separate output directory. The scenario takes the live windshield ink in both seats, adds stripes to expose any gaps, and compares all 128 scan addresses against the unculled effect at that viewport size. Use normal motion settings so interference is enabled.
+
+### Compare the service door and fly a patrol search
+
+Use a freshly generated [two-camera study](../../docs/SENET-DOOR-STUDY.md) served on localhost. The comparison driver opens the recorded game, checks the frame links and writes the crop measurements and listener checks to `stance.json`. Repeat at 390 × 844 with a fresh output directory to exercise touch controls.
+
+```sh
+SENET_REVIEW=http://127.0.0.1:8942/review/dec13-door51/ \
+ node scripts/play-driver.mjs --scenario scripts/play/senet-frame-review.mjs \
+ --width 1440 --height 900 --output dist/review/check-door
+```
+
+Change the URL to the new capture for each take. This checks each crop against the door51 measurements and the original painting. To compare two saved runs, use `node scripts/compare-door.mjs current/stance.json previous/stance.json`. A nonzero exit calls for inspection. Keep both recordings until the change has been reviewed.
+
+Start [the search](../../docs/CAMPAIGN-REBUILD.md#two-empty-seats-at-brass-spire) at the issuing bar with a patrol receipt. Use a copy of an earned pilot. For a known clear recorded loss, set `EXACT_SEARCH_FIX=1` to require exact coordinates. Leave it unset for practice, older saves or sites where terrain forces the marker away from the recorded loss. A long sweep through rocks can take more than five minutes.
+
+```sh
+AMBER_PILOT="$REVIEW/checkpoints/spire-filed.json" EXACT_SEARCH_FIX=1 \
+ node scripts/play-driver.mjs --scenario scripts/play/relief-search.mjs \
+ --max-seconds 780 --output dist/review/check-search
+```
+
+For the dense basalt crossing at Brass Spire, add `TRACE_SEARCH_LEGS=1` to the command. Start before the first reading. The driver samples the flight once per animation frame on both suggested legs. It reports the smallest gap between the ship's bounding sphere and nearby planets, stations or rocks, including newly loaded basalt. Only use the trace for local, uninterrupted flights. The check does not model every hull fitting or test other pilots’ routes. The controlled layout in `tests/relief-search.test.mjs` uses registry 85, a first Cinder letter and recorded coordinates [3900, -400, 460].
+
 Each run starts its own static server on an ephemeral port and its own Chrome with
 `--remote-debugging-port=0` and a temporary profile, so several runs can share a machine. Chrome, the
 server and the profile are removed on success, error, timeout, SIGINT and SIGTERM.

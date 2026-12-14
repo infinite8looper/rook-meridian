@@ -67,6 +67,14 @@ const evacuationTalk={
  liftFinal:['Slate Lead','There are the two white lamps on the stern. I am leaving you the whole approach. It has been a long way since Foundry, Elias.'],
  liftGate:['Nami Kade','Night Ferry has our names. Let the lighter go inside, then take the same opening. I will meet you below.'],
  deckSeat:['Nami Kade','All the chairs in the mess are stacked against the wall. Ward must have brought the crews straight to the briefing. Come on.'],
+ schoolDesk:['Ellis Ward','Remember that coffee you sent down to the phones? The night clerk sent the pot back with a cord in it. We can reach the first lift from here.'],
+ schoolPocket:['Ellis Ward','Good thing you kept that ticket. I wrote the number of the first lift on the back. Here, take my seat.'],
+ schoolStairs:['Nami Kade','The woman on the stairs was the schoolteacher. She was still looking for Mina when Mara pulled her aboard. Let’s give her the phone.'],
+ schoolTrace:['Nami Kade','Look at your tracing, Elias. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.'],
+ schoolPage:['Nami Kade','I’ve got the page Otto gave me. See the stitches in the wing? One knock for each stitch. That’s how the children call each other through the pipes.'],
+ schoolLine:['Ellis Ward','Someone’s tapping back. I can put her through to that bunk, or give her the speaker in the school car. Your call.'],
+ schoolBunk:['Nami Kade','She asked if Mina had her coat. Then she sat down on the floor and listened to her read a whole page of her book.'],
+ schoolClass:['Nami Kade','She started taking attendance. By the third name they’d caught on. They took turns calling out the names of the teachers.'],
  deckRoll:['Orrel','Bring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.'],
  deckWait:['Ellis Ward','The bomber crews have the longest wait. They can see the whole fight from their holding orbit, and they have to sit on their hands until you call.'],
  deckPromise:['Elias Rook','At Foundry I heard a bomber crew waiting for a bearing like that. I remember how quiet it got. I will make the call.'],
@@ -165,16 +173,67 @@ function hearthReunionLog(){
  if(p.juniperRegister)lines.push(p.juniperLeaf==='traced'?
   'Mina made me draw her glider again on the back of my pardon. Four stitches this time. She’d caught the other wing on the door at Boiler Court.':
   'Kade took me to Boiler Court. She knocked low, just as Otto had written. A little hatch swung open at knee height and Mina asked if we had brought her glider.');
+ if(p.schoolCall?.line==='bunk')lines.push('Mina’s teacher lent me the book she read over the phone. On page nine there’s a pencil mark where I could hear her father helping with a word.');
+ if(p.schoolCall?.line==='class')lines.push('The school register hangs in the hall at Boiler Court. The children put the teachers on the last page. Next to each name, in a different hand, someone has written “Here.”');
+ if(schoolParcel())lines.push(schoolBench()?schoolBenchNote():'There’s a parcel for me at Hearth arrivals. The address is in Mina’s handwriting.');
  if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
  if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
  return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';
+}
+// The passenger roll and the missing flight crews are separate records.
+// A pilot can receive the coffee from any of the three Downriver outcomes.
+function schoolCallLines(){
+ const cup=p.wardOrder?.cup;
+ if(!p.juniperRegister||!cup?.delivered||!['desk','pocket'].includes(cup.route))return [];
+ return [cup.route==='desk'?'schoolDesk':'schoolPocket','schoolStairs',
+  p.juniperLeaf==='traced'?'schoolTrace':'schoolPage','schoolLine',
+  p.schoolCall?.line==='class'?'schoolClass':'schoolBunk'];
+}
+function schoolCallNote(){
+ const call=p.schoolCall;
+ return (call.assisted?'Nami finished the signal.':'I tapped three times on the pipe.')+
+  (call.line==='class'?' Class Two took the roll on the first lift. I could hear the teachers calling back from the mess.':
+   ' Mina read to her teacher over the bunk phone. Ellis held the cord up so nobody would trip on it.');
+}
+function playSchoolRecord(which){
+ if(page!=='log'||!p.schoolCall?.line||!ui.querySelector('#school-record[open]'))return;
+ if(which==='stop')return AudioDeck.stopConversation();
+ const keys=schoolCallLines();
+ const key=which==='ward'?keys[0]:which==='kade'?keys.at(-1):null;
+ if(!key)return;
+ const [speaker,line]=evacuationTalk[key];
+ AudioDeck.playConversation(speaker,[line]);
+ readRopeStrip([speaker,line],'#school-record');
+}
+function schoolPhone(key){
+ const traced=p.juniperLeaf==='traced',desk=p.wardOrder.cup.route==='desk';
+ const calling=key==='schoolTrace'||key==='schoolPage',choosing=key==='schoolLine';
+ const {taps=0,line}=p.schoolCall||{};
+ const lights=[1,2,3].map(i=>'<i class="'+(i<=taps?'sent':'')+'"></i>').join('');
+ const lamp=(route,label)=>choosing?button(label,'evac:jack-'+route,'school-jack','Connect '+label):
+  '<span class="'+(line===route?'live':'')+'">'+label+'</span>';
+ const canTap=calling&&taps<3;
+ const relay=canTap?'button type="button" data-action="evac:key" aria-label="Knock once on the signal key"':'div';
+ const plate='<aside class="school-phone" aria-label="Night Ferry intercom">'+
+  '<header>NF &nbsp; / &nbsp; Mess <span>Lift 01</span></header>'+
+  '<div class="school-note"><small>'+(desk?'Night desk · Patch cord':'E. Ward · Coffee № 0486')+'</small>'+
+  '<strong>First lift &nbsp; / &nbsp; 217</strong></div>'+
+  '<div class="school-card"><svg viewBox="4 4 153 72" role="img" aria-label="Glider with three stitches at the left wing"><g fill="none" stroke="'+(traced?'#544637':'#174c89')+'" stroke-width="2.3" stroke-linejoin="round">'+juniperGlider+'</g></svg>'+
+  '<span>'+(traced?'Rook’s copy':'Otto’s page')+'<b>Mina · Class 2</b></span></div>'+
+  '<'+relay+' class="school-relay">'+lights+'<span role="status">'+(line?'Connected':taps===3?'Answer · 3 taps':taps?taps+' sent':calling?'Tap here':'Line clear')+'</span></'+(canTap?'button':'div')+'>'+
+  '<div class="school-lines">'+lamp('bunk','Bunk 06')+lamp('class','Class 2')+'</div></aside>';
+ const action=(label,id,primary=false)=>button(label,'evac:'+id,primary?'act primary':'act');
+ const buttons=canTap?action('Knock once','knock',true)+action('Ask Kade','next'):
+  choosing?action('Mina’s handset','next',true)+action('Class speaker','class'):
+  action(calling?'Take the call':key==='schoolBunk'||key==='schoolClass'?'Join the briefing':'Continue','next',true);
+ return {plate,buttons};
 }
 function evacuationLines(room){
  if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
  if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
   'glass','wing','hull','sign','docket','padWind','pump','alarm','leave','key','launch'];
  if(room==='pad')return [...(p.mission.evacRecalled||[]),'socket',p.lairReading==='tape'?'tape':'print','confirm','fasten','manifest','apronRamp','apronCase','apronSeat','count'];
- return [...(p.mission.evacRecalled||[]),'deckSeat','board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
+ return [...(p.mission.evacRecalled||[]),'deckSeat',...schoolCallLines(),'board','deckRoll','alpha','deckWait','deckPromise','ask','answer','ready'];
 }
 function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
 // Registration marks on the 800 x 450 Folio plate. Keep the tap targets and
@@ -244,13 +303,25 @@ function showEvacuationRoom(){
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
  const labels={walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
- const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ const fitting=room==='pad'&&key==='confirm'&&p.ridgePass?.cleared;
+ const actions=fitting?button('Live engine','evac:engine','act','Link the live engine')+button('Cradle copy','evac:cradle','act','Load the cradle copy')+button('Ask Senet','evac:secure','act','Ask Senet to fit the core'):
+ key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
  ['benchPhoto','benchTape'].includes(key)?folioReader(key==='benchTape'):
  button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
  let scene=evacuationRooms[room];
+ if(room==='briefing'&&schoolCallLines().includes(key)){
+  const {plate,buttons}=schoolPhone(key);
+  return showPortDialogue('evac',{...scene,title:'The school line',place:'Night Ferry · crew mess',art:'night-ferry-mess',paper:plate},
+   evacuationTalk[key],buttons);
+ }
  if(key==='pin'&&p.folioFix)scene={...scene,title:p.folioFix==='guided'?'Senet’s bearing':p.folioFix==='echo'?'The answering light':'The corner of the print'};
  if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
   scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
+ if(room==='offer'&&['secondLook','hull','sign','docket'].includes(key)){
+  if(key==='sign'||key==='docket')signRidgePass();
+  scene={...scene,paper:ridgeSlip(key)};
+ }
+ if(fitting)scene={...scene,paper:ridgeSlip(key)};
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
@@ -335,6 +406,42 @@ function lightFolioNetwork(camera){
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
+ if(room==='briefing'&&schoolCallLines().includes(key)){
+  if(key==='schoolPage'||key==='schoolTrace'){
+   if(action==='key')action='knock';
+   if(!['knock','next'].includes(action))return;
+   const call=p.schoolCall??={taps:0};
+   if(action==='knock'){
+    if(call.taps>=3)return;
+    sound('pipe-knock',{pan:-.25,kind:++call.taps===3?'long':'short'});
+    if(call.taps===3)sound('school-answer');
+    // Keep the instructor's recording and the keyboard focus through
+    // each stroke. Only change the controls when the far end answers.
+    const panel=ui.querySelector('.school-phone');
+    if(panel){
+     panel.querySelector('i:not(.sent)').classList.add('sent');
+     panel.querySelector('[role="status"]').textContent=call.taps===3?'Answer · 3 taps':call.taps+' sent';
+     if(call.taps===3){
+      panel.querySelector('.school-relay').disabled=true;
+      panel.classList.add('answering');
+      ui.querySelector('.hearth-dialogue .actions').innerHTML=schoolPhone(key).buttons;
+      ensurePadFocus();
+     }
+    }
+    save();return;
+   }
+   if(call.taps<3){
+    sound('school-answer',{finish:3-call.taps});
+    call.taps=3;call.assisted=true;
+   }
+  }else if(key==='schoolLine'){
+   if(action==='jack-bunk')action='next';
+   if(action==='jack-class')action='class';
+   if(!['next','class'].includes(action)||p.schoolCall?.taps!==3)return;
+   p.schoolCall.line=action==='class'?'class':'bunk';
+   log('Night Ferry · '+schoolCallNote());sound('lamp-switch');action='next';
+  }
+ }
  if(action==='flip'){
   const board=ui.querySelector('.ferry-board.assigned');
   if(room==='briefing'&&board){
@@ -367,6 +474,19 @@ function evacuationAction(action){
   if(!['keep','later'].includes(action))return;
   p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
  }
+ if(room==='pad'&&key==='confirm'&&p.ridgePass?.cleared){
+  const direct=p.cradleEngine?.id===juniperEngine().id;
+  if(!['engine','cradle','secure'].includes(action))return;
+  if(action==='engine'&&!direct){
+   const hint=ui.querySelector('.ridge-slip em');
+   if(hint)hint.textContent='No match. Use the cradle copy.';
+   if(portMotion?.drawRoom===drawJuniperApron)portMotion.rejectedAt=portMotion.t;
+   sound('scan');return;
+  }
+  p.ridgePass.direct=direct&&action!=='cradle';
+  p.ridgePass.guided=action==='secure';
+  action='secure';
+ }
  if(action!==(key==='confirm'?'secure':'next'))return;
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf&&!p.juniperRegister){
   p.juniperRegister=true;
@@ -376,8 +496,16 @@ function evacuationAction(action){
  if(room==='home'&&key==='wardBar')p.wardRollRead=true;
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
- if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
+ if(room==='offer'&&key==='docket'){
+  signRidgePass();p.ridgePass.cleared=true;
+  setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
+ }
  if(key==='confirm'){
+  if(p.ridgePass?.cleared){
+   const pass=p.ridgePass;
+   pass.coupled=juniperEngine();
+   log(pass.number+' · '+(pass.direct?'Governor linked':'Cradle recording loaded')+' · core secured.');
+  }
   p.cellCustody='Rook';p.folioMounted=true;
   sound('folio-latch',{pan:.31,travel:apronJawTime,lock:apronLockTime});
  }

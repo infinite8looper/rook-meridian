@@ -32,6 +32,9 @@ const storyPortraitPositions={
 };
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
+ // The flight deck uses full radio names. The mess was blocked using
+ // surnames, including for the steam anchored to each person's cup.
+ if(art==='night-ferry-mess')speaker=({'Ellis Ward':'Ward','Elias Rook':'Rook','Nami Kade':'Kade'})[speaker]||speaker;
  const cast=storyCastPositions[art],focus=cast?.[speaker],crop=storyPortraitPositions[art];
  shot.style.setProperty('--subject',(focus??50)+'%');
  shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:focus!=null?1.10:1.035);
@@ -77,7 +80,7 @@ function setStoryBackdrop(art){
 function setBackdrop(cls,port=null){
  if(portMotion?.drawRoom)portMotion=null;
  storyBackdrop=null;dockVista=null;
- backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
+ backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
  overlay.style.display=cls?'none':'block';
  $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
@@ -94,6 +97,9 @@ function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='men
 function openPage(key,push=true){
  if(page==='notebook')releaseNotebookOrbit();
  if(push)stack.push(descriptor());
+ if(mode==='flight'||key==='log'){
+  clearTimeout(notify.timer);$('#toast').classList.remove('show');
+ }
  if(mode==='flight'){
   save();
   const bell=p.mission?.bellFlight?.recording;
@@ -106,6 +112,7 @@ function openPage(key,push=true){
  resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
  if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='addresses')addressBookPage(push);else if(key==='about'||key==='references')referencePage()}
 function back(){
+ if(page==='log')AudioDeck.stopConversation();
  if(page==='notebook')releaseNotebookOrbit();
  if(mode==='station'&&counter.view?.apron){closeApronInspection();return}if(mode==='station'&&ui.classList.contains('apron-view')){toggleApronView();return}if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven cost Elias Rook his ship. The man who owes him a fortune is in hospital. Nami Kade has a convoy job for him.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
@@ -133,6 +140,7 @@ function stationTabs(){
 function stationPage(tab,receipt){
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+ if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -166,16 +174,18 @@ function stationPage(tab,receipt){
  if(tab==='departure'&&atDeparturePad()){showDeparturePad();return}
  if(tab==='warning'&&atWillardMeeting()){openWarningRoom();return}
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
+ const watch=tab==='concourse'&&p.port===ferryName&&inLairPocket()&&p.mission.lairChart;
  if(tab==='concourse'){
   const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);
   const waiting=!p.mission&&waitingForHollis();
   const next=p.mission?currentDef().title:p.slot==='free'?'Local contracts':waiting?'Independent flight':allStory()[p.chapter]?.title||'Independent contracts';
   const detail=p.mission?'Read your current assignment.':waiting?progressionSummary():'Review story briefings and local contracts.';
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
-  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||sys().description)+'</p></div>';
-  const post=tobinPantryCard();
-  const watch=p.port===ferryName&&inLairPocket()&&p.mission.lairChart;
-  body=post+(watch?plasmaDeckNote():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
+  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
+  const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
+  const shift=showShift?nightShiftCard():'',car=lastCarPost();
+  const post=tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
+  body=post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
    '<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>';
@@ -188,7 +198,11 @@ function stationPage(tab,receipt){
  }
  if(tab==='concourse'&&carrierBroker(p.port)&&lairRoom())body+=brokerBody();
  if(tab==='concourse'&&lairRoom()){const d=lairRooms[lairRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:lair','act primary')+'</article>'+body}
- if(tab==='concourse'&&presidentialRoom()){const d=presidentialRooms[presidentialRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:president','act primary')+'</article>'+body}
+ if(tab==='concourse'&&presidentialRoom()){
+  const room=presidentialRoom(),d=presidentialRooms[room];
+  const boats=room==='report'&&downriverBoatLog()?button('Ward’s boat list','downriverCopy','act'):'';
+  body='<article class="leftcard section"><h2>'+d.title+'</h2><div class="actions">'+button(d.button,'dock:president','act primary')+boats+'</div></article>'+body;
+ }
  if(tab==='concourse'&&kesselRoom()){const d=kesselRooms[kesselRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:kessel','act primary')+'</article>'+body}
  if(tab==='concourse'&&archRoom()){const d=archRooms[archRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body}
  if(tab==='concourse'&&yardRoom()){const d=yardRooms[yardRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:yard','act primary')+'</article>'+body}
@@ -202,6 +216,7 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}
+ if(tab==='concourse')body=nightClassDesk()+body;
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
@@ -214,14 +229,15 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
+  if(tab==='concourse'&&!watch)body=nightListInvitation()+body;
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
  if(['concourse','bar'].includes(tab)&&amberKeyReturn())body='<article class="leftcard section"><span class="eyebrow">Morning shift</span><h2>The print room</h2><p>A woman in a blue apron is trying to slip the latch with a printer’s rule. She has Anja’s hands.</p>'+button('Give Niko’s key to Anja’s sister','returnAmberKey','act primary')+'</article>'+body;
  const atSupper=tab==='bar'&&residentRoom()===verdantRoom&&residentVisit()?.selected;
- if(tab==='bar')body=(atSupper?'':tugOfficeReply())+postWindow()+patrolMail()+body;
+ if(tab==='bar')body=(atSupper?'':tugOfficeReply())+postWindow()+birthdayReturn()+patrolMail()+searchDesk()+body;
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
- if(tab==='bar')body=eyeletDesk()+body;
+ if(tab==='bar')body=lampBody()+eyeletDesk()+body;
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
  if(tab==='bar'&&residentRoom()===anchorRoom&&!residentVisit()?.selected)body=anchorWatchDesk()+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
@@ -232,14 +248,21 @@ function stationPage(tab,receipt){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
+ if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
+ if(tab==='nightList')body=nightListDesk();
+ if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
   '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
+ if(atWillowSaloon(tab))openWillowSaloon();
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
- if(tab==='dispatch')paintBountyCharts();
+ if(tab==='dispatch'){
+  paintBountyCharts();
+  if(p.mission?.def?.tideBoard&&surveyDeskReady())mountTideTable(p.mission);
+ }
  mountViewer();
 }
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){
@@ -256,10 +279,10 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  const localSponsors=p.arrivalStandings&&dispatchVendorRows[p.port]?.[1]>0;
  const residents=localSponsors?dispatchEmployers():[];
  if(localSponsors&&!residents.length)return [];
- const offers=picks.map((k,slot)=>{
- const boardKey=[p.system,p.port,boardSeed,p.contracts,k,slot].join('/'),i=hash(boardKey)%3;
- const sealed=(k===1||k===10)&&(hash(boardKey+'/sealed')>>>16)%4===0;
- const dest=(k===3||k>=8&&!(k===10&&i===0))?sys().links[Math.floor(rand()*sys().links.length)]||p.system:p.system,place=systemByName(dest);
+ function posting(k,slot,shift=false){
+ const boardKey=shift?'night-shift/'+k:[p.system,p.port,boardSeed,p.contracts,k,slot].join('/'),i=shift?2:hash(boardKey)%3;
+ const sealed=!shift&&(k===1||k===10)&&(hash(boardKey+'/sealed')>>>16)%4===0;
+ const dest=shift?(k===1?p.system:'Manchester'):(k===3||k>=8&&!(k===10&&i===0))?sys().links[Math.floor(rand()*sys().links.length)]||p.system:p.system,place=systemByName(dest);
  let employer=portOwner(p.port),targetFaction=Regions.profile(place).rival;
  if(localSponsors){
   const peaceful=[4,5,7].includes(k);
@@ -269,7 +292,7 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
   const rivals=dispatchRivals(employer,dest);
   targetFaction=rivals[Math.floor(seeded(boardKey+'/opponent')()*rivals.length)]||null;
  }
- const ct=2+Math.floor(rand()*2),writNumber=1+Math.floor(rand()*90),steps=[
+ const ct=shift?3:2+Math.floor(rand()*2),writNumber=1+Math.floor(rand()*90),steps=[
  bountySteps(ct),
  k===1?[recoveryStep(sealed?3:i,sealed?1:ct,boardKey)]:[],
  k===2?[boardEscortStep(escortOrigin(p.port)||world.find(hasFixedBerth),i)]:[],
@@ -279,14 +302,24 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  k===6?strikeSteps(i,p.port,p.system,[p.port,p.system,boardSeed,p.contracts,slot].join('/')):[],
  k===7?trialSteps(i,p.port,p.system):[],
  k===8?warrantSteps(i,p.system,p.port,dest,[p.system,p.port,dest,boardSeed,p.contracts,slot].join('/')):[],
- k===9?arrestSteps(i,p.system,p.port,dest,[p.system,p.port,dest,boardSeed,p.contracts,slot,writNumber].join('/')):[],
+ k===9?arrestSteps(i,p.system,p.port,dest,shift?boardKey:[p.system,p.port,dest,boardSeed,p.contracts,slot,writNumber].join('/')):[],
  k===10?[disposalStep(sealed?3:i,p.system,p.port,dest,[p.system,p.port,dest,boardSeed,p.contracts,slot].join('/'))]:[],
  k===11?borderSteps(i,p.system,p.port,dest,[p.system,p.port,dest,boardSeed,p.contracts,slot].join('/')):[]][k].slice();
  for(const stage of steps)stage.system??=dest;
  if([1,4,5].includes(k))steps.push({kind:'dock',...(k===1?{radio:'Lane control — '+recoveryRadio.return}:{}),...([4,5].includes(k)?{fieldHandoff:true}:{}),system:p.system,targetName:p.port,text:'Return to '+p.port+' for payment.'});
- return {title:sealed?criticalFreight[steps[0].criticalId][0]:[['Dead reckoning','Clear the approach','Broken formation'],['Black-box recovery','Cold cargo','Lost consignment'],['Precious freight','Short-haul escort','Convoy watch'],['Sealed manifest','Priority courier','Diplomatic pouch'],['Silent relay','Signal drift','Telemetry sweep'],['Three-point fix','Deep-field echoes','Survey chain'],['Silence the battery','Clear the siege','Gun platform'],['Courier circuit','Thread the needle','Against the clock'],['Marked commander','Flight leader warrant','Command interception'],['Live warrant','Prisoner transfer','Bring them back'],['Burn the cache','Contraband purge','Evidence disposal'],['Across the border','Relay interdiction','Foreign pursuit']][k][i],brief:['Freight crews reported an attack beyond the rings. Fly to their last fix, identify the marked raiders and clear the route. Dispatch pays on confirmation in space.',k===1?recoveryBrief(steps[0]):'',escortBriefs[i]+' Protect the run to '+steps[0].destination+(steps[0].inspection?' via the outer freight seal checkpoint':'')+'. Join formation, cover the crossing and see the freighter into its berth. Payment on arrival.',courierJobs[i].brief+' Deliver to '+place.base+' in '+dest+'. Reserve one cargo unit.','A repeater is corrupting traffic timestamps. Calibrate against the time standard, test both clocks, isolate the faulty unit and return its recorder. Reserve one cargo unit.','A missing weather buoy is still transmitting. Take bearings at three listening posts, locate the buoy and bring its weather archive back to dispatch.',strikeBriefs[i],boardTrials[i].brief,warrantCases[i].lead+' '+(k===8?'Trace '+steps[0].commander+' in '+DisplayNames.text(dest)+'. ':'')+(i===2?'Reserve one cargo unit and return the original drum here.':'Dispatch settles in space on confirmation.'),k===9?arrestBrief(steps[0])+' '+steps[0].pilot+' is wanted alive. Bring the escape pod aboard with your tractor. The receiving desk at '+p.port+' holds your payment.':'',k===10?disposalBrief(steps[0]):'',borderBriefs[i]+' File the inspection at '+p.port+' for payment.'][k],kind:kinds[k],rankRequired:[1,1,2,1,1,2,5,1,6,6,3,5][k],employer,targetFaction,system:dest,reward:Math.round((1400+k*90+ct*270+rand()*700+(steps[0].allowance||0))/50)*50,...(k===1?{issuer:p.port,recoverySeed:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),...(k===0?{issuer:p.port,bountySeed:[dest,p.port,boardSeed,p.contracts,i].join('/')}:{}),...(k===4||k===5?{fieldSeed:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),steps}
- }).filter(Boolean);
- const extra=berthInquiry()||paleSearchJob()||noonCopyJob()||tideBoardJob();
+ return {title:sealed?criticalFreight[steps[0].criticalId][0]:[['Dead reckoning','Clear the approach','Broken formation'],['Black-box recovery','Cold cargo','Lost consignment'],['Precious freight','Short-haul escort','Convoy watch'],['Sealed manifest','Priority courier','Diplomatic pouch'],['Silent relay','Signal drift','Telemetry sweep'],['Three-point fix','Deep-field echoes','Survey chain'],['Silence the battery','Clear the siege','Gun platform'],['Courier circuit','Thread the needle','Against the clock'],['Marked commander','Flight leader warrant','Command interception'],['Live warrant','Prisoner transfer','Bring them back'],['Burn the cache','Contraband purge','Evidence disposal'],['Across the border','Relay interdiction','Foreign pursuit']][k][i],brief:['Freight crews reported an attack beyond the rings. Fly to their last fix, identify the marked raiders and clear the route. Dispatch pays on confirmation in space.',k===1?recoveryBrief(steps[0]):'',escortBriefs[i]+' Protect the run to '+steps[0].destination+(steps[0].inspection?' via the outer freight seal checkpoint':'')+'. Join formation, cover the crossing and see the freighter into its berth. Payment on arrival.',courierJobs[i].brief+' Deliver to '+place.base+' in '+dest+'. Reserve one cargo unit.','A repeater is corrupting traffic timestamps. Calibrate against the time standard, test both clocks, isolate the faulty unit and return its recorder. Reserve one cargo unit.','A missing weather buoy is still transmitting. Take bearings at three listening posts, locate the buoy and bring its weather archive back to dispatch.',strikeBriefs[i],boardTrials[i].brief,warrantCases[i].lead+' '+(k===8?'Trace '+steps[0].commander+' in '+DisplayNames.text(dest)+'. ':'')+(i===2?'Reserve one cargo unit and return the original drum here.':'Dispatch settles in space on confirmation.'),k===9?arrestBrief(steps[0])+' '+steps[0].pilot+' is wanted alive. Bring the escape pod aboard with your tractor. The receiving desk at '+p.port+' holds your payment.':'',k===10?disposalBrief(steps[0]):'',borderBriefs[i]+' File the inspection at '+p.port+' for payment.'][k],kind:kinds[k],rankRequired:[1,1,2,1,1,2,5,1,6,6,3,5][k],employer,targetFaction,system:dest,reward:shift?(k===1?2850:8150):Math.round((1400+k*90+ct*270+rand()*700+(steps[0].allowance||0))/50)*50,...(k===1?{issuer:p.port,recoverySeed:shift?boardKey:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),...(k===0?{issuer:p.port,bountySeed:[dest,p.port,boardSeed,p.contracts,i].join('/')}:{}),...(k===4||k===5?{fieldSeed:[dest,p.port,boardSeed,p.contracts,i].join('/')} : {}),steps}
+ }
+ const offers=picks.map((k,slot)=>posting(k,slot)).filter(Boolean);
+ // Keep all three random slots. Only supply a missing lead, through the
+ // same resident sponsors, opposition and standing rules as the other jobs.
+ if(p.port===pumpPort){
+  const lead=nightShiftLead(),k=lead==='bearings'?1:lead==='payroll'?9:0;
+  if(k&&!offers.some(o=>nightShiftPosting(o,lead))){
+   const extra=posting(k,'shift',true);
+   if(extra)offers.push(extra);
+  }
+ }
+ const extra=berthInquiry()||paleSearchJob()||noonCopyJob()||birthdayJob()||tideBoardJob();
  return extra?[extra,...offers]:offers;
 }
 function canCharterToMission(){
@@ -295,7 +328,7 @@ function canCharterToMission(){
   !(m.ashbyRevision||m.willardRevision||m.departureRevision||m.quillRevision||
     m.wagerRevision||m.krellRevision||m.yardRevision||m.archRevision||m.kesselRevision||m.rescueRevision||m.lairRevision||m.evacRevision);
 }
-function dispatchBody(){if(borderDeskReady())return '<article class="leftcard">'+borderRegister()+button('File border inspection','borderreceipt','act primary')+'</article>';if(arrestDeskReady())return arrestDeskBody();if(warrantReceiptReady())return '<article class="leftcard">'+warrantDossier()+button('File dispatch drum','warrantreceipt','act primary')+'</article>';if(trialDeskReady())return trialDeskBody();if(strikeReceiptReady())return '<article class="leftcard">'+strikeRegister()+button('File original with Voss','strikereceipt','act primary')+'</article>';if(courierDeskReady())return courierDeskBody();if(atFreightDesk())return freightDeskBody();if(surveyDeskReady())return surveyDeskBody();if(p.mission){let d=currentDef();return '<article class="leftcard"><span class="eyebrow">Active assignment / '+esc(p.mission.system)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(step().text)+'</p><div class="actions">'+button('Return to flight','launch','act primary')+(canCharterToMission()?button('Charter to mission system','transfer'):'')+(p.mission.source==='job'&&!p.mission.terminalClosing?button(p.mission.fieldSurvey?.survivor?'Leave survivor with local medics · forfeit fee':'Abandon contract','abandon'):'')+'</div></article>'}
+function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDeskReady())return '<article class="leftcard">'+borderRegister()+button('File border inspection','borderreceipt','act primary')+'</article>';if(arrestDeskReady())return arrestDeskBody();if(warrantReceiptReady())return '<article class="leftcard">'+warrantDossier()+button('File dispatch drum','warrantreceipt','act primary')+'</article>';if(trialDeskReady())return trialDeskBody();if(strikeReceiptReady())return '<article class="leftcard">'+strikeRegister()+button('File original with Voss','strikereceipt','act primary')+'</article>';if(courierDeskReady())return courierDeskBody();if(atFreightDesk())return freightDeskBody();if(surveyDeskReady())return surveyDeskBody();if(p.mission){let d=currentDef();return '<article class="leftcard"><span class="eyebrow">Active assignment / '+esc(p.mission.system)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(step().text)+'</p>'+recoveryPrep(d,-1,'active')+'<div class="actions">'+button('Return to flight','launch','act primary')+(canCharterToMission()?button('Charter to mission system','transfer'):'')+(p.mission.source==='job'&&!p.mission.terminalClosing?button(p.mission.fieldSurvey?.survivor?'Leave survivor with local medics · forfeit fee':'Abandon contract','abandon'):'')+'</div></article>'}
  let story=p.slot!=='free'?allStory()[p.chapter]:null,main=story?'<article class="leftcard section"><span class="eyebrow">Chapter '+story.number+' / '+esc(story.system)+'</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.brief)+'</p><div class="actions">'+button(story.system===p.system?'Attend briefing':'Accept & plot route','acceptstory','act primary')+(story.system!==p.system?button('Rendezvous in '+story.system,'charterstory'):'')+'</div></article>':p.slot!=='free'?'<div class="leftcard section"><span class="eyebrow">Campaign complete</span><h2>Sirius is yours.</h2><p>Keep your ship, explore the sector, and take contracts from any port.</p></div>':'';
  if(story?.steps[0]?.briefing==='willard')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Meet me at Hearth</h2><p>'+esc(story.steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Go to the landing apron':'Plot the return to Hearth','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='willard'&&p.willardBookmark)main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Terraforming station</h2><p>Kade is waiting aboard California Minor.</p>'+button('Resume the rendezvous','acceptstory','act primary')+'</article>';
@@ -319,7 +352,7 @@ function dispatchBody(){if(borderDeskReady())return '<article class="leftcard">'
  if(waitingForHollis())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Senet is developing the field prints</h2><p>The darkroom is set up at Tobin’s. Take local work or trade while Senet studies the stone. Kade will call at pilot rank 11.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(waitingForQuill())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is looking for Quill</h2><p>Trade, take a contract or sell salvage while Kade follows the scientist’s lead. Her next dispatch opens at pilot rank 9.</p><p>'+esc(progressionSummary())+'</p></article>';
  const commissions=jobs(),postings=terminalJobs();
- return surveyReceiptBody()+main+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?'<p>No resident employer will issue a commission at your current standing.</p>':'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
+ return surveyReceiptBody()+main+nightShiftCard(commissions)+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?'<p>No resident employer will issue a commission at your current standing.</p>':'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+(!contractRestriction(j,true)?recoveryPrep(j,i):'')+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
 }
 function hullListPrice(i){
  const hull=U.ships[i];return (p.port==='Battleship Night Ferry'||p.port==='Toledo'&&p.slot==='classic'&&p.chapter===12)&&hull.registry==='Anubis'?1100:hull.price;
@@ -333,7 +366,7 @@ function purchaseShip(exchange=null){
  const quote=exchange||hullExchangeQuote(selectedShip,{});
  if(p.ship===selectedShip||hullExchangeProblem(quote,s))return;
  for(const line of quote.lines)if(line.sell)tradeCommodity(line.id,line.sell,true);
- exchangeShieldPackage();inventoryCounts();p.credits-=cost;p.hullSerial=(p.hullSerial||0)+1;
+ exchangeShieldPackage();inventoryCounts();payServiceDesk(cost,'Hull exchange · '+s.name);p.hullSerial=(p.hullSerial||0)+1;
  preloadFlightDeck(s);
  if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;p.ship=selectedShip;p.shipyardFittings=true;p.weaponStandby={};p.turretMounts=(p.turretMounts||[]).filter(i=>U.guns[i]?.turret&&U.guns[i].tier<=s.weaponClass).slice(0,s.turrets||0);p.mounts=(p.mounts||[p.gun]).filter(i=>U.guns[i]&&U.guns[i].tier<=s.weaponClass).slice(0,s.mounts);if(!p.mounts.length){p.mounts=[0];p.gunStock=p.gunStock||{};p.gunStock[0]=Math.max(1,p.gunStock[0]||0);if(!p.gunOwned.includes(0))p.gunOwned.push(0)}p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
  p.warrantHullChanged=true;if(factionStanding('Bounty Hunters Guild')<0)p.rep['Bounty Hunters Guild']=0;
@@ -406,14 +439,17 @@ function missileSupply(){
  return [count+' rounds · '+item.spec.name+' ('+p.missiles+' aboard)',item.price*count,ammoRestriction(item.spec)||(count?'':'Magazine full'),count];
 }
 function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:missileSupply(),mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
-function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;payServiceDesk(q[1]);if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
- else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;payServiceDesk(price);p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
+function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;payServiceDesk(q[1],q[0].split(' (')[0]);if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
+ else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;payServiceDesk(price,spec[0]+' · '+(level+1));p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
+function localBarRumor(owner){
+ return barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+}
 function barBody(){
  const port=sys().ports?.find(o=>o.name===p.port),owner=port?.owner||localProfile.faction;
  const place=port?.type==='planet'?(p.port==='Kyushu'?'Ferry bar':'Port bar'):'Station bar';
- const rumor=barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+ const rumor=localBarRumor(owner);
  const line=rumor.includes('“')?rumor:'“'+rumor+'”';
  const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+barRoundButton()+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
 let recorderOffset=0,recorderLines;
@@ -464,10 +500,13 @@ function recorderPage(){
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+swimLog()+knockLog()+winterLog()+cylinderLog()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+supperLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+winterLog()+cylinderLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+supperLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
+function deathPage(){
+ const deck=lairDeckRecord();
+ if(deck)return lairRecoveryPage(deck);
+ if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
  const failure=p.mission.expeditionState.prisonReturn?.recallFailed;
  page='loss';shell('Meridian flight recorder',frostlineRecallFailure[failure]||'Ship lost on the return from Frostline',button('Retry from the receiving gate','respawn','act primary'));return
  }if(p.mission?.expeditionState?.prisonCheckpoint){
@@ -541,10 +580,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='swim'){swimAction(k);return}
+ if(a==='lamplog'){lampAction(k);return}
  if(a==='breakfast'){breakfastAction(k);return}
  if(a==='coat'){coatAction(k);return}
  if(a==='blackout'){blackoutAction(k);return}
  if(a==='winter'){winterAction(k);return}
+ if(a==='glider'){schoolBenchAction(k);return}
+ if(a==='classplate'){nightClassAction(k);return}
  if(a==='cylinder'){cylinderAction(k);return}
  if(a==='sorn'){knockAction(k);return}
  if(a==='anchorwatch'){anchorWatchAction(k);return}
@@ -559,6 +601,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
+ if(a==='wardTransfer'){traceWardTransfer();return}
+ if(a==='wardroll'){wardRollAction(k);return}
+ if(a==='yardbell'){yardBellAction(k);return}
+ if(a==='laundry'){laundryAction(k);return}
+ if(a==='wardfollow'){followWardSignal();return}
  if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
   notebookGroup='station';notebookChoice=ondaBookKey;openPage('notebook');
   const roll=ui.querySelector('.silver-roll');
@@ -573,6 +620,9 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='commnew'||a==='commold'){recorderOffset+=a==='commnew'?-12:12;recorderPage();return}
   if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
  }
+ if(a==='ticket'){ticketAction(k);return}
+ if(a==='watchcard'){watchCardAction(k);return}
+ if(a==='lastcar'){lastCarAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}
@@ -601,7 +651,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='courierdesk'){courierDeskAction(k);return}
  if(a==='courierseal'){transmitCourierSeal();return}
  if(a==='recoveryhandoff'){freightHandoff(k);return}
+ if(a==='birthday'){birthdayAction(k);return}
+ if(a==='postreply'){postBirthdayReply();return}
  if(a==='surveyhandoff'){surveyHandoff(k);return}
+ if(a==='reliefsearch'){searchAction(k);return}
  if(a==='patrolmail'){filePatrolMail(k);return}
  if(a==='tidemail'&&mode==='station'&&lastPortTab==='concourse'&&tideLetterWaiting()){
   p.tideBook.letter=tideLetter();log(p.tideBook.letter);stationPage('concourse');save();return;
@@ -627,12 +680,23 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='evac'){evacuationAction(k);return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
- if(a==='greyfinCopy'&&mode==='station'&&greyfinMemory()){
+ if(mode==='station'&&(a==='greyfinCopy'&&greyfinMemory()||
+   a==='downriverCopy'&&lastPortTab==='concourse'&&presidentialRoom()==='report'&&downriverBoatLog())){
   openPage('log');
-  const copy=$('#greyfin-letter');
+  const copy=$(a==='downriverCopy'?'#vigil-evacuation':'#greyfin-letter');
   if(copy){copy.open=true;copy.querySelector?.('summary')?.focus?.({preventScroll:true});copy.scrollIntoView?.({block:'start'})}
   return;
  }
+ if(a==='wardOrder'&&mode==='station'&&p.port===ferryName&&inLairPocket()&&p.wardOrder?.guarantee){
+  openPage('log');
+  const entry=$('#ward-order');
+  if(entry){entry.open=true;entry.querySelector?.('summary')?.focus?.({preventScroll:true});entry.scrollIntoView?.({block:'start'})}
+  return;
+ }
+ if(a==='nightList'){nightListAction(k);return}
+ if(a==='ropereply'){playRopeReply();return}
+ if(a==='cuprecord'){playMessCup(k);return}
+ if(a==='schoolrecord'){playSchoolRecord(k);return}
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}
@@ -644,6 +708,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='bell'){bellRoomAction(k);return}
  if(a==='wager'){wagerRoomAction(k);return}
  if(a==='expedition'){expeditionRoomAction(k);return}
+ if(a==='shiftchart'){showPumpPort();return}
  if(a==='pantry'){answerTobinBill(k);return}
  if(a==='refuge'){outlawRoomAction(k);return}
  if(a==='beckford'){beckfordAction(k);return}
@@ -676,6 +741,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}
  if(a==='tractortarget'){collect(true);return}
+ if(a==='maytow'&&mode==='flight'&&!warp&&!transit&&!flight.sequence){
+  const s=p.mission?.expeditionState;
+  if(littleMayRequest(s)){
+   if(dist(tractorOrigin(),expeditionShip('boat2').pos)>tractorReach)towLittleMay(s,true);
+   else collect();
+  }
+  return;
+ }
  if(a==='resumecourse'||a==='dropcourse'){releasedCourseAction(a==='resumecourse');return}
  if(a==='skipapproach'){finishApproach();return}if(a.startsWith('hud')&&pilotControls.some(([id])=>id===a.slice(3))){pilotCommand(a.slice(3));return}
  if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
@@ -684,7 +757,9 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='silverhull'){inspectSilverHull();return}
  if(a==='retryslatedock'){retrySlateApproach();return}
  if(terminalDeskAction(a,k))return;
+ if(a==='clearhold'){sellRecoveryLot(k);return}
  if(a==='commission'){showCommissionBrief(Number(k));return}
+ if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
  if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}
@@ -700,6 +775,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
  if(a==='rumor'||a==='round'){barRoundAction(a);return}
  if(a==='addressmap'||a==='addressview'){addressBookAction(a,k);return}
+ if(a==='veilreturn'){callVeilPilot(k);return}
+ if(a==='presstow'){towPressPilot(k);return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}cancelMailCourses();routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else{routeEnd=null;cancelMailCourses();}save();mapPage();return}
  if(a==='localcourse'||a==='lanedock'){
   const destination=getE(+k),dock=a==='lanedock';

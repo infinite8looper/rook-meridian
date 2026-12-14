@@ -74,7 +74,7 @@ function addPlasmaRock(pos,size,model,axes,extra){
  return add('rock',size==='chip'?'Drifting Choir fragment':'Ribbed Choir stone',pos,{fieldRock:true,plasmaRock:size,
   model,r:form.r,scale:form.r,riftAxes:axes,ore:0,hp:size==='chip'?0:Infinity,...extra});
 }
-function setupPlasmaRocks(){
+function setupPlasmaRocks(arrival){
  const m=p.mission;
  // Only vary the attitude before launch. A pilot already in the field can
  // be skimming a very thin face, or continuing from inside an older rock.
@@ -91,7 +91,8 @@ function setupPlasmaRocks(){
   flight.plasmaDrift[i]=addPlasmaRock(e.pos.slice(),'chip',e.model,plasmaChipBasis(e),{
    vel:e.vel.slice(),turn:e.turn,turnRate:e.turnRate,turnAxis:e.turnAxis.slice()});
  }
- updatePlasmaCells(p.port?cellDrop():p.loc?.pos||cellDrop());
+ // During the airlock handoff p.loc still belongs to the chamber.
+ updatePlasmaCells(arrival||(p.port?cellDrop():p.loc?.pos||cellDrop()));
  return true;
 }
 function updatePlasmaCells(eye,near=eye){

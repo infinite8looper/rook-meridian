@@ -676,6 +676,15 @@ async function preparePreview(scene){
      ui.querySelector('[data-action="expedition:'+key+'"]').click();
    }
    if(tobinHomeLines[p.mission.quillLine||0]!==scene.cue)throw Error('Wrong Greyhaven conversation');
+   if(scene.roomCamera){
+    // Diagnostic angle only. Keep the close-up's actual timing, poses,
+    // props and lighting while checking the people outside its frame.
+    const begin=renderer.begin;
+    renderer.begin=function(cam,...args){
+     if(cam.enclosedWorkroom)Object.assign(cam,lookAt([-1.64,1.36,2.14],[-1.64,1.20,-.27],1.26));
+     return begin.call(this,cam,...args);
+    };
+   }
    if(!p.mission.shopVisit||!ui.querySelector(scene.cue==='shopRack'?'[data-action="expedition:receipt"]':'.hearth-dialogue'))throw Error('Missing workshop action');
    for(let i=0;i<(scene.elapsed??12);i++)updateTobinHome(.2);
   }finally{renderer.mesh=submit}
@@ -895,14 +904,16 @@ async function preparePreview(scene){
  }else if(scene.kind==='cedarAudience'){
   mission(8,'archRoom','chamber');
   Object.assign(p.mission,{archRevision:2,cedarVisit:{location:'corridor'}});
-  spawnLocal();stationPage('arch');
-  const keys=()=>archLines('chamber'),line=()=>keys()[p.mission.archLine||0];
-  for(let i=0;i<keys().length&&line()!==scene.cue;i++){
-   const key=line(),action=({cedarMark:'photograph',cedarDesk:'galleryDoor',shut:'backLift'})[key]||'next';
-   const control=ui.querySelector('[data-action="arch:'+action+'"]');
-   if(!control)throw Error('Missing gallery action at '+key);control.click();
-  }
-  if(line()!==scene.cue||!ui.querySelector('.hearth-dialogue p'))throw Error('Gallery visit did not reach '+scene.cue);
+  withoutPreviewMeshes(()=>{
+   spawnLocal();stationPage('arch');
+   const keys=()=>archLines('chamber'),line=()=>keys()[p.mission.archLine||0];
+   for(let i=0;i<keys().length&&line()!==scene.cue;i++){
+    const key=line(),action=({cedarMark:'photograph',cedarDesk:'galleryDoor',shut:'backLift'})[key]||'next';
+    const control=ui.querySelector('[data-action="arch:'+action+'"]');
+    if(!control)throw Error('Missing gallery action at '+key);control.click();
+   }
+   if(line()!==scene.cue||!ui.querySelector('.hearth-dialogue p'))throw Error('Gallery visit did not reach '+scene.cue);
+  });
   paint=p.mission.cedarVisit.location==='deck'?renderCedarEscapeDeck:()=>{};
  }else if(scene.kind==='cedarWindow'){
   p.system='Tohoku';p.port="Takase's Arch";spawnLocal();stationPage('concourse');
@@ -1078,20 +1089,24 @@ async function preparePreview(scene){
   paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='serpentSortie'){
   mission(7,'expedition','yardOutbound');p.mission.yardRevision=2;p.port='Shinagawa Station';
-  spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
-  const state=expeditionState(),run=state.serpentFlight;let stage='',ready=false;
-  for(let i=0;i<4200;i++){
-   updateFlight(.05);
-   if(!transit){
-    const next=run.met?'wing':run.diverted?'meeting':run.pilotOut?'release':run.marked?'gate':'orders';
-    if(next!==stage){
-     stage=next;if(next==='gate')maneuver('dock',yardLane());else if(next==='meeting')maneuver('goto',yardObjective());
-     else if(next==='release'||next==='wing')manualFlight();
+  withoutPreviewMeshes(()=>{
+   spawnLocal();stationPage('concourse');launch();
+   for(let i=0;i<600&&mode==='approach';i++)approachFrame(.2);
+   if(mode!=='flight')throw Error('The Serpent flight failed to clear the station');
+   const state=expeditionState(),run=state.serpentFlight;let stage='',ready=false;
+   for(let i=0;i<4200;i++){
+    updateFlight(.05);
+    if(!transit){
+     const next=run.met?'wing':run.diverted?'meeting':run.pilotOut?'release':run.marked?'gate':'orders';
+     if(next!==stage){
+      stage=next;if(next==='gate')maneuver('dock',yardLane());else if(next==='meeting')maneuver('goto',yardObjective());
+      else if(next==='release'||next==='wing')manualFlight();
+     }
     }
+    if(scene.shot==='gate'?transit?.lane&&dist(flight.pos,gridRing([serpentGateLine,3]).pos)<470:run.met&&radio?.flightOrder==='serpentRoster'){ready=true;break}
    }
-   if(scene.shot==='gate'?transit?.lane&&dist(flight.pos,gridRing([serpentGateLine,3]).pos)<470:run.met&&radio?.flightOrder==='serpentRoster'){ready=true;break}
-  }
-  if(!ready)throw Error('The Serpent flight missed '+scene.shot);
+   if(!ready)throw Error('The Serpent flight missed '+scene.shot);
+  });
   if(scene.shot==='wing'){
    const lead=yardShip('serpent0'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
    flight.pos=mountToWorld([-16,7,-20],lead.pos,basis,1);

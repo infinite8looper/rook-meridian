@@ -37,8 +37,10 @@ test('F3 at the cleared lower berth opens and saves the Strider reunion immediat
  assert.ok(run('opened&&onDeck()&&line()===landingLine&&vigilRescueLog().includes("Strider’s repair berth")'));
  // The last approach call can finish after landing. Keep it ahead of the meeting.
  assert.ok(run("landingLine==='berth'&&p.mission.rescuePending.includes('berth')"));
+ assert.doesNotMatch(run('vigilRescueLog()'),/work boots|piano|shirts to wash/);
  run("doAction('president:next')");
  assert.equal(run('line()'),'boots');
+ assert.match(run('vigilRescueLog()'),/work boots/);
 });
 
 test('a saved reunion uses the playing recording offset and restores muted reading time',()=>{
@@ -78,6 +80,7 @@ for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket'
   assert.ok(run("line()==='choose'&&!p.plateQuestion&&lastPortTab==='president'"));
   run(`doAction('president:${choice}');reopen();`);
   assert.ok(run(`p.plateQuestion==='${choice}'&&line()==='${choice}'`));
+  assert.doesNotMatch(run('vigilRescueLog()'),/piano|shirts to wash|visitors’ door|return gate/);
   run('frames(125)');
   assert.equal(run('line()'),answer);
   run('doAction("president:next");frames(90)');
@@ -89,8 +92,51 @@ for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket'
   assert.ok(run("afterReload==='concourse'&&notice&&market==='market'&&desk==='outfit'&&fee>0&&repaired"));
   assert.ok(run("departure==='launch'&&mode==='flight'&&!p.port&&expeditionLeg()==='rescueShortcut'&&p.mission.step===4"));
   assert.equal(run("vigilRescueLog().split('Strider’s repair berth').length-1"),1);
+  assert.match(run('vigilRescueLog()'),choice==='ticket'?/shirts to wash/:/on her piano/);
+  assert.doesNotMatch(run('vigilRescueLog()'),choice==='ticket'?/on her piano/:/shirts to wash/);
  });
 }
+
+test('the ward, the captain and the three boat numbers enter the log only as the returns come in',()=>{
+ const run=rescuePilot(7);
+ run(`p.system='Alaska';p.port='Prison Station Mitchell';p.mission.system=p.system;
+ p.mission.rescueLine='cabin';mode='station';showPresidentialRoom();`);
+ assert.doesNotMatch(run('vigilRescueLog()'),/empty saucer|return gate|open envelope/);
+ run("doAction('president:next');reopen()");
+ assert.match(run('vigilRescueLog()'),/empty saucer/);
+ assert.doesNotMatch(run('vigilRescueLog()'),/stayed at the wheel|Dipper|Linnet|Little May/);
+ run('p.striderFell=true');
+ assert.match(run('vigilRescueLog()'),/stayed at the wheel/);
+ assert.doesNotMatch(run('vigilRescueLog()'),/Dipper|open envelope/);
+ run(`p.mission.step=9;p.system=p.mission.system='New York';p.port=null;
+ p.downriverBoats={escaped:[2,0],lost:[1]};save();reopen();logPage();`);
+ assert.match(run('ui.innerHTML'),/id="vigil-evacuation".*Dipper · through the gate.*Linnet · lost.*Little May · through the gate/s);
+ assert.doesNotMatch(run('vigilRescueLog()'),/open envelope|writing paper|The second page/);
+});
+
+test('read Ward’s boat list at recovery without starting the interview or losing its place',()=>{
+ const run=rescuePilot(10);
+ run(`p.port=ferryName;p.striderFell=true;p.iversAboard=true;p.mission.rescueLine='name';
+ mode='station';stationPage('concourse')`);
+ assert.doesNotMatch(run('ui.innerHTML'),/downriverCopy/);
+ run('p.downriverBoats={escaped:[2,1,0],lost:[]};stationPage("concourse")');
+ assert.match(run('ui.innerHTML'),/Ward’s boat list/);
+ run('doAction("downriverCopy")');
+ assert.match(run('ui.innerHTML'),/Dipper · through the gate.*Linnet · through the gate.*Little May · through the gate/s);
+ run('back();doAction("dock:president")');
+ assert.ok(run('lastPortTab==="president"&&rescueLine("report")==="name"&&p.iversAboard'));
+});
+
+test('a legacy pilot gets no invented berth, missing boat, letter or presidential response',()=>{
+ const run=rescuePilot(9);
+ run(`delete p.vigilSurvey;delete p.mission.ferryOrigin;p.iversAboard=true;
+ p.downriverBoats={escaped:[1,2,9],lost:[2]};`);
+ const log=run('vigilRescueLog()');
+ assert.match(log,/Linnet · through the gate/);
+ assert.doesNotMatch(log,/Dipper|Little May|work boots|empty saucer|stayed at the wheel|open envelope/);
+ run('p.mission=null;p.chapter=ClassicStory.length;delete p.iversAboard;delete p.downriverBoats');
+ assert.equal(run('vigilRescueLog()'),'');
+});
 
 for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','clock','eleven minutes slow']]){
  test('the '+choice+' answer comes back to Hearth and the '+answer+' page survives the final chapter',()=>{
@@ -103,12 +149,16 @@ for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','c
   run("for(let i=0;i<16&&p.mission?.index===10;i++)doAction('president:next')");
   assert.equal(run('p.chapter'),11);
   assert.match(run('vigilRescueLog()'),/Hearth landing concourse/);
+  assert.match(run('vigilRescueLog()'),/id="vigil-report".*writing paper/s);
+  assert.match(run('vigilRescueLog()'),choice==='ticket'?/reply back through the laundry/:/his plate into the envelope/);
+  assert.doesNotMatch(run('vigilRescueLog()'),/nurse’s father|dent under the S|owe his daughter/);
   run("doAction('greyfinPost:open')");
   assert.equal(run('p.greyfinPost'),'waiting');
   run("p.chapter=ClassicStory.length;p.port='Manhattan';p.mission=null;save();reopen();doAction('dock:concourse');doAction('greyfinPost:cap')");
   assert.equal(run('p.greyfinPost'),'waiting');
   assert.match(run('ui.innerHTML'),/Read the letter/);
   run("doAction('greyfinPost:open');reopen();doAction('dock:bar')");
+  assert.match(run('vigilRescueLog()'),/owe his daughter a page/);
   assert.match(run('ui.innerHTML'),choice==='ticket'?/nurse’s father/:/dent under the S/);
   assert.match(run('ui.innerHTML'),/speech she wrote/);
   run(`doAction('greyfinPost:${answer}');doAction('greyfinPost:${answer==='clock'?'cap':'clock'}');`);

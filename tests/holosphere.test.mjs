@@ -1,0 +1,264 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from './helpers/legacy-game.mjs';
+
+test('the starter catches raised metal and leaves the view and display apertures unlit',()=>{
+ const run=game();
+ run(`
+  const w=32,h=8,data=new Uint8ClampedArray(w*h*4),out=new Uint8ClampedArray(data.length);
+  const display=new Uint8Array(w*h),at=x=>4*w+x;
+  for(let i=0;i<w*h;i++)data.set([100,100,100,255],i*4);
+  for(const x of [4,10,16,22])data.set([170,170,170,255],at(x)*4);
+  data[at(10)*4+3]=0;data[at(16)*4+3]=128;display[at(22)]=255;
+  projectorMetalResponse({width:w,height:h,data},display,out);
+  const gain=x=>out[at(x)*4+3];
+ `);
+ assert.ok(run('gain(4)>gain(27)*8&&gain(27)>0&&gain(4)<220'));
+ assert.ok(run('!gain(10)&&!gain(16)&&!gain(22)'));
+});
+
+test('the raster bows around the pilot at both resolutions and each address advances monotonically',()=>{
+ const run=game();
+ run(`renderer.lens=[1.07,.6];
+ const lines=Array.from({length:21},(_,i)=>projectorScanRow(1920,1080,i/20));
+ const small=projectorScanRow(960,540,.25);`);
+ assert.ok(run(`lines[0].every(q=>q[1]<0)&&lines[20].every(q=>q[1]>1080)&&
+  lines.every((row,i)=>row.every(([x,y],j)=>!i||y>lines[i-1][j][1]))`));
+ assert.ok(run(`lines[5][0][1]<lines[5][24][1]-50&&lines[15][48][1]>lines[15][24][1]+50&&
+  small.every((q,j)=>q.every((n,k)=>2*n===lines[5][j][k]))`));
+});
+
+test('lateral head motion saturates in the harness and respects reduced motion',()=>{
+ const run=game();
+ assert.ok(run('projectorSway(.12)>.002&&projectorSway(.12)<.003&&projectorSway(3)<=.0045&&projectorSway(.4)===-projectorSway(-.4)'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('projectorSway(.4)'),0);
+});
+
+test('launch loads the harness only under thrust and leaves the contact on its bearing',()=>{
+ const run=game();
+ run(`renderer.lens=[16/15,.6];flight.direction=renderer.cam.basis=V.basis();
+  const loadStroke=flight.sequence={kind:'launch',duration:6,launchDelay:2,start:[0,0,0],end:[0,0,440]};
+  function sample(t){loadStroke.t=t;return cockpitOptics(1600,900,{aft:false})}
+  const rest=sample(2),push=sample(2.45),rail=projectorScalePoint(1,0,false),markerUnderLoad={x:.87,y:.32,z:800};
+  const shift=rest.field(rail)[0]-push.field(rail)[0];`);
+ assert.ok(run('rest.setback===0&&sample(1).setback===0&&push.setback===.00265&&sample(5).setback===0&&sample(6).setback===0'));
+ assert.ok(run('shift>5&&shift<10&&JSON.stringify(rest.contact(markerUnderLoad))===JSON.stringify(push.contact(markerUnderLoad))'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('sample(2.45).setback'),0);
+});
+
+test('pitch moves the near grid independently of aim at any frame rate, even over the pole',()=>{
+ const run=game();
+ run(`renderer.lens=[16/15,.6];
+  function lift(hz){
+   const f={pitch:1.46,yaw:0,roll:0};
+   for(let i=0;i<hz;i++)steerPilot(f,0,1/hz,0,1/hz);
+   return f.seatHeave;
+  }
+  flight.direction=renderer.cam.basis=V.basis();
+  const lens=aft=>cockpitOptics(1600,900,{aft});
+  const center=lens(false),mark=[0,0,projectorRadius],rock={x:.2,y:.8,z:10};
+  flight.seatHeave=lift(30);`);
+ assert.ok(run('Math.abs(lift(144)-lift(30))<1e-10&&lift(30)>-.002&&lift(30)<-.0015'));
+ assert.ok(run('lens(false).rise===lens(true).rise&&center.field(mark)[1]-lens(false).field(mark)[1]>4'));
+ assert.ok(run('V.len([lens(false).contact(rock)[0]-320,lens(false).contact(rock)[1]-720,0])<.001'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('lens(false).rise'),0);
+});
+
+test('the narrow helm starts its charge on the inboard NAV lamp across the four cockpit families',()=>{
+ const run=game();
+ run(`flight.direction=V.basis(.7,.2);renderer.cam.basis=flight.direction;
+  flight.controlBank=.12;
+  function lampError(w,h){
+   renderer.lens=[.6*w/h,.6];
+   return Math.max(...Object.keys(flightDecks).map(frame=>{
+    const width=w*2.48,height=h*1.04,roll=.003;
+    const f={fit:{frame},width,height,left:-width/2,top:-height/2,roll};
+    const optics=cockpitOptics(w,h,f);
+    const [sx,sy]=optics.field(V.mul(optics.source,projectorRadius));
+    const x=width*(313/700-.5),y=height*((flightDecks[frame].center[0][1]-21)/394-.5);
+    const c=Math.cos(roll),s=Math.sin(roll);
+    const angle=optics.emitterAngle(2*sx/w-1,1-2*sy/h);
+    return Math.max(Math.abs(w/2+x*c-y*s-sx),Math.abs(h/2+x*s+y*c-sy),angle*1000);
+   }));
+  }`);
+ for(const size of ['320,640','390,844','768,1024'])assert.ok(run('lampError('+size+')<.1'));
+});
+
+test('the lamp and windings stay in the seat frame while the harbour gives way to orbit',()=>{
+ const run=game();
+ run(`renderer.lens=[.96,.6];flight.direction=V.basis(1.9,.3);
+  renderer.cam.basis=flight.direction;
+  function canopySample(){
+   const optics=cockpitOptics(1440,900,{aft:false});
+   return [optics.emitterAngle(0,0),...projectorGraticule().map(arc=>optics.field(arc[0]))];
+  }
+  const orbit=canopySample();
+  flight.sequence={kind:'launch',surfaceAge:0};
+  renderer.cam.basis=V.basis(-.2,-.14);`);
+ assert.ok(run(`const matches=()=>canopySample().flat().every((n,i)=>Math.abs(n-orbit.flat()[i])<1e-7);
+  matches()`));
+ assert.ok(run('flight.sequence.surfaceAge=8;renderer.cam.basis=flight.direction;matches()'));
+ assert.ok(run('delete flight.sequence.surfaceAge;matches()'));
+ assert.ok(run('renderer.cam.basis=V.basis(-.2,-.14);!matches()'));
+});
+
+test('the holosphere wraps above and below the forward glass and rear lookout without folding',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.controlBank=0;flight.consoleLean=0;
+  renderer.lens=[.96,.6];
+  function inspect(aft){
+   renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const {field}=cockpitOptics(1440,900,{aft});
+   const middle=aft?48:0;
+   const windings=projectorGraticule();
+   const rows=windings.slice(windings.length/2);
+   // The second line above the sight and its reflection below.
+   const a=rows[rows.length/2+1],b=rows[rows.length/2-2];
+   const point=(path,step)=>field(path[(middle+step+96)%96]);
+   for(const side of [-1,1]){
+    if(point(a,side*8)[1]-point(a,0)[1]<24)return false;
+    if(point(b,0)[1]-point(b,side*8)[1]<24)return false;
+   }
+   for(const minor of [false,true])for(const arc of projectorGraticule(minor)){
+    for(const p of arc)if(Math.abs(V.len(p)-projectorRadius)>1e-8)return false;
+    const vertical=Math.abs(arc[0][0])>1e-6;
+    const coord=vertical?1:0;
+    for(let i=1;i<=14;i++){
+     // Both halves must advance away from the centre, including at the corners.
+     for(const side of [-1,1]){
+      const center=point(arc,0)[coord];
+      const edge=point(arc,i*side),prev=point(arc,(i-1)*side);
+      if(edge&&prev&&Math.abs(edge[coord]-center)<=Math.abs(prev[coord]-center))return false;
+     }
+    }
+   }
+   return true;
+  }`);
+ assert.ok(run('inspect(false)'));
+ assert.ok(run('inspect(true)'));
+});
+
+test('the advancing charge reaches each bearing once before fine lines and tags',()=>{
+ const run=game();
+ const angles=run(`Array.from({length:121},(_,i)=>{
+  simTime=.2+i/100;return projectorIgnition(0).front;
+ })`);
+ assert.equal(angles[0],0);
+ assert.equal(angles.at(-1),Math.PI);
+ for(let i=1;i<angles.length;i++){
+  assert.ok(angles[i]>angles[i-1]&&angles[i]-angles[i-1]<.09);
+ }
+});
+
+test('readback winds from aft to port and closes before the first caption',()=>{
+ const run=game();
+ const trace=run(`Array.from({length:101},(_,i)=>{
+  simTime=1.4+i/100;
+  return projectorIgnition(0);
+ })`);
+ assert.equal(trace[0].readback,Math.PI);
+ assert.equal(trace.at(-1).readback,0);
+ for(let i=1;i<trace.length;i++){
+  assert.equal(trace[i].front,Math.PI);
+  assert.equal(trace[i].labels,0);
+  assert.ok(trace[i].readback<trace[i-1].readback);
+ }
+ assert.ok(trace[50].readback>.5&&trace[50].readback<1);
+});
+
+test('the charge splits at the brow, rounds both sides and clears before tags',()=>{
+ const run=game();
+ run(`flight.direction=renderer.cam.basis=V.basis();
+  function crestAt(t){simTime=t;return projectorCrownPass(projectorIgnition(0))}
+  function checkCrest(w,h,aft){
+   renderer.lens=[.6*w/h,.6];renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const optics=cockpitOptics(w,h,{aft}),contact={x:.6,y:.4,z:120};
+   let previous=75;
+   for(let n=0;n<=134;n++){
+    const pass=crestAt(.93+n*.01);
+    if(!pass||pass.index>=previous||pass.power<=0||pass.power>1)return false;
+    previous=pass.index;
+    for(const side of [-1,1]){
+     const [x,y]=optics.field(projectorScalePoint(side,pass.index,aft));
+     const u=x/w-.5,v=y/h-.5;
+     if(u*side*(aft?-1:1)<=0||Math.hypot(u,v)<.39)return false;
+     if(n===0&&(Math.abs(u)>.02||v>-.4))return false;
+     if(n===76&&Math.abs(u)<.42)return false;
+     if(n===114&&v<.35)return false;
+     if(n===134&&(Math.abs(u)>.02||v<.46||v>=.5))return false;
+    }
+    const mark=optics.contact(contact);
+    if(mark[0]!==.6*w||mark[1]!==.4*h)return false;
+   }
+   return true;
+  }`);
+ assert.ok(run('!crestAt(.91)&&!crestAt(2.4)&&!crestAt(2.5)&&!crestAt(6)'));
+ assert.ok(run('crestAt(2.29).index===-75&&crestAt(2.29).power>crestAt(2.36).power'));
+ assert.ok(run('crestAt(1.4).power===1&&crestAt(1.7).power===1'));
+ for(const size of ['390,844','1600,900'])for(const aft of [true,false])
+  assert.ok(run('checkCrest('+size+','+aft+')'));
+});
+
+test('peripheral graduations bow inward on the shell in either seat at phone and capped raster sizes',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.consoleLean=0;flight.controlBank=0;
+  function inspectScale(w,h,aft){
+   renderer.lens=[.6*w/h,.6];
+   renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const layout=projectorLayout(w,h,{left:0,top:0,width:w,height:h})||{w,h};
+   const optics=cockpitOptics(layout.w,layout.h,{aft});
+   if(optics.width!==layout.w||optics.height!==layout.h)return false;
+   for(const side of [-1,1]){
+    const distance=(i,tick=0)=>{
+     const p=projectorScalePoint(side,i,aft,tick),q=optics.field(p);
+     if(!q||Math.abs(V.len(p)-projectorRadius)>1e-8)return NaN;
+     return Math.abs(2*q[0]/layout.w-1);
+    };
+    const mid=distance(0);
+    if(!(mid>.8&&mid<.95&&distance(0,.022)<mid))return false;
+    if(!(distance(-32)<mid-.12&&distance(32)<mid-.12))return false;
+   }
+   return true;
+  }`);
+ for(const aft of [false,true])for(const [w,h] of [[390,844],[1600,900],[2560,1440]]){
+  assert.ok(run(`inspectScale(${w},${h},${aft})`));
+ }
+});
+
+test('the upper winding connects both panes without leaving the viewport or folding across the compass',()=>{
+ const run=game();
+ run(`function browCheck(w,h,aft){
+  renderer.lens=[.6*w/h,.6];
+  flight.direction=V.basis();
+  renderer.cam.basis=V.basis(aft?Math.PI:0,0);
+  const optics=cockpitOptics(w,h,{aft});
+  const points=Array.from({length:151},(_,i)=>projectorScalePoint(1,i,aft));
+  const projected=points.map(optics.field);
+  return points.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-8)&&
+   projected.every(([x,y],i)=>x>0&&x<w&&y>0&&y<h&&(!i||
+    ((x-projected[i-1][0])*(aft?1:-1)>0&&(y-projected[i-1][1])*(i>75?1:-1)>0)))&&
+   projected[75][1]>.06*h&&projected[75][1]<.07*h&&Math.abs(projected[75][0]-w*.5)<1;
+ }`);
+ for(const size of ['390,844','1440,900','2560,1440'])for(const aft of [true,false])
+  assert.ok(run('browCheck('+size+','+aft+')'));
+});
+
+test('the lower winding closes below the switch bank and stays in view under thrust',()=>{
+ const run=game();
+ run(`function lowerCheck(w,h,aft,bank){
+  renderer.lens=[.6*w/h,.6];flight.direction=V.basis();flight.controlBank=bank;
+  renderer.cam.basis=V.basis(aft?Math.PI:0);
+  flight.sequence={kind:'launch',t:1.2,start:[0,0,0],end:[0,0,900],duration:8};
+  const optics=cockpitOptics(w,h,{aft});
+  const arc=Array.from({length:151},(_,i)=>optics.field(projectorScalePoint(1,-i,aft)));
+  const seam=optics.field(projectorScalePoint(1,225,aft));
+  return Math.hypot(arc[75][0]-seam[0],arc[75][1]-seam[1])<1e-6&&
+   arc[75][1]>.94*h&&arc.every(([x,y],i)=>x>0&&x<w&&y>0&&y<h&&
+    (!i||(x-arc[i-1][0])*(aft?1:-1)>0));
+ }`);
+ for(const size of ['390,844','1600,900','2560,1440'])for(const aft of [true,false])
+  for(const bank of [-1,0,1])assert.ok(run('lowerCheck('+size+','+aft+','+bank+')'),[size,aft,bank].join());
+});

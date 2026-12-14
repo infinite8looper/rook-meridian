@@ -71,7 +71,7 @@ function buyPilotThruster(spec,mount){
  if(restriction){notify(restriction);return false}
  const locker=pilotThrusterLocker();
  if(p.credits<spec.price||!spec.price&&locker.cases.some(c=>c.id===spec.id))return false;
- const c={key:locker.next++,id:spec.id,wear:0};locker.cases.push(c);payServiceDesk(spec.price);
+ const c={key:locker.next++,id:spec.id,wear:0};locker.cases.push(c);payServiceDesk(spec.price,spec.name);
  if(!p.hardwareOwned.thruster.includes(c.id))p.hardwareOwned.thruster.push(c.id);
  if(mount)return mountPilotThruster(c);
  log('Stowed · '+spec.name);save();return true;
@@ -93,7 +93,7 @@ function servicePilotThruster(command,key){
   (p.hardware??={}).thruster=emptyThruster.id;delete p.thrusterLocker.selected;
  }else if(command==='repair'){
   const cost=thrusterRepairCost(c);if(!cost||p.credits<cost)return false;
-  payServiceDesk(cost);c.wear=0;
+  payServiceDesk(cost,'Repair · '+thrusterModel(c.id).name);c.wear=0;
  }else if(command==='sell'&&!installed){
   p.credits+=thrusterResale(c);removeThrusterCase(c);
  }else return false;

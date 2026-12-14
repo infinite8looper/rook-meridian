@@ -292,7 +292,9 @@ class SpaceRenderer{
     int tone=mod(tag,2.)>.5&&roll<47.?(roll<25.?5:4):roll<13.?1:roll<25.?2:roll<35.?3:0;
     ${hullFinishTones.slice(1).map((v,i)=>'if(tone=='+(i+1)+')col*=vec3('+v.map(x=>x.toFixed(3)).join(',')+');').join(' ')}
    }
-   if(jointRotation.w>0.&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
+   // The loose ends at the nape belong to the skull, even below the jaw.
+   bool hairTip=fittedSpeech>.5&&aE== -10.;
+   if(jointRotation.w>0.&&!hairTip&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
@@ -333,6 +335,7 @@ class SpaceRenderer{
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
+  uniform vec4 bellSkips;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -403,6 +406,13 @@ class SpaceRenderer{
      vec3 paint=col*(.64+.43*max(0.,dot(nn,key))+.10*dot(nn,high)+.036*fleck);
      vec3 highlight=vec3(.65,.86,1.)*(window*.58+edge*.36)+vec3(1.,.87,.65)*glint;
      result=shade*(paint+gloss*highlight);
+   }else if(mode==39){
+     // Taut blue linen. A bench lamp moves with the observer so the
+     // binding on the underside is as legible as the upper rib tape.
+     float lamp=max(0.,dot(nn,normalize(view+vec3(.34,.29,.15))));
+     vec3 weave=sin(loc*vec3(541.,227.,689.));
+     float thread=.035*weave.x*weave.z+.028*weave.y;
+     result=col*(.52+.55*lamp+thread)+vec3(.07,.13,.17)*pow(1.-lamp,3.);
    }else if(mode==35){
      // The grooves turn with the lathe axis of each pay token. The two
      // soft boxes stay still as the reader turns the ring under them.
@@ -434,13 +444,15 @@ class SpaceRenderer{
      float edge=min(2.2-abs(page.x),1.29-abs(page.y));
      float scorch=1.-smoothstep(.68,.98,length(page-vec2(-2.2,1.29))+.036*fleck);
      float diffuse=.75+.24*abs(dot(nn,view))+.035*page.y+.012*fibre+crease+.105*(fleck-.5);
-     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-(mode==33?.53*scorch:0.);
+     diffuse*=1.-.21*exp(-max(0.,edge)*19.)-(mode==33&&atlasReady==0. ? .53*scorch : 0.);
      if(mode==36){
       float eye=length(page-vec2(1.86,.94));
       diffuse*=1.-.17*exp(-abs(eye-.22)*40.)-.085*smoothstep(1.93,2.2,abs(page.x));
       if(eye<.18)diffuse+=.33*pow(abs(dot(nn,normalize(view+vec3(-.7,.6,.45)))),12.);
      }
-     result=col*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
+     vec3 paper=col;
+     if(atlasReady>0.&&surfaceUV.x>=0.)paper=texture2D(surfaceAtlas,surfaceUV).rgb;
+     result=paper*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
    }else if(mode==32){
      // At the locks the ship's own inspection light is the only direct
      // source. The short falloff keeps the far side of the wheel in shadow.
@@ -603,8 +615,84 @@ class SpaceRenderer{
       if(i==2&&em< -7.9){
        bool cornea=fittedSpeech>.5&&surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
        float halfCos=max(0.,dot(nn,normalize(view+normalize(delta))));
-       float gloss=cornea?1.6:em< -9.5?.62:em< -8.5?.21:.19;
-       float hardness=cornea?128.:em< -9.5?56.:em< -8.5?40.:24.;
+       // Wet canvas scatters the amber light along ridges of the
+       // sleeve. Keep the falloff in world space as the arm bends.
+       bool hide=em< -11.5&&em> -12.5;
+       bool collar=em< -13.5&&em> -14.5;
+       bool twill=(em< -10.5&&em> -11.5)||collar;
+       if(em< -12.5&&em> -13.5){
+        // Dark brass picks up the bright workshop strip along the
+        // cylinder and the cold yard at the opposite end of the arc.
+        vec3 ray=reflect(-view,nn);
+        float strip=pow(max(0.,1.-abs(ray.y-.42)),12.);
+        result*=.44+.39*abs(ray.y);
+        result+=strip*vec3(.70,.51,.29)+vec3(.26,.32,.42)*pow(max(ray.y,0.),8.);
+        // A worn roller reflects the long cold window between the lamps.
+        float window=pow(max(0.,1.-abs(ray.y+.18)),16.);
+        result+=vec3(.30,.36,.45)*window;
+       }
+       if(hide){
+        // Oiled leather is darkest where the lamp grazes its grain.
+        // Catch the worn edges with a narrow, broken reflection.
+        vec3 nap=garment-texture2D(tex,atlas,2.).rgb;
+        float glint=smoothstep(-.024,.055,nap.r);
+        vec3 worn=texture2D(tex,vec2(.52,.52)+.083*fract(loc.xy*13.+loc.z*vec2(4.,9.))).rgb;
+        vec3 grain=worn-texture2D(tex,vec2(.52,.52)+.083*fract(loc.xy*13.+loc.z*vec2(4.,9.)),2.).rgb;
+        result=result*vec3(.74,.64,.58)+nap*.8+grain*.95;
+        result+=vec3(.37,.26,.16)*glint*pow(halfCos,16.);
+       }
+       bool lock=em< -9.5&&em> -10.5&&fittedSpeech>.5;
+       if(lock){
+        // Warm backlight on the damp locks and a colder reflection of
+        // the doorway. Break up the highlights with the strand texture.
+        float edge=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
+        float brass=max(0.,dot(nn,normalize(delta)));
+        float sky=max(0.,dot(nn,normalize(vec3(.48,.81,-.32))));
+        // Break up the continuous rim along each coil. The damp
+        // patches stay in the local frame through the head turn.
+        float bead=sin(dot(loc,vec3(471.,239.,-328.)))*sin(dot(loc,vec3(253.,-576.,181.)));
+        float rain=(.26+.74*smoothstep(.055,.155,garment.r))*(.41+2.66*smoothstep(.14,.73,bead));
+        result*=vec3(.94,.79,.68);
+        result+=vec3(.83,.41,.128)*rain*pow(brass,3.);
+        float scatter=edge*sqrt(edge);
+        result+=vec3(.76,.38,.104)*scatter*brass*rain;
+        result+=rain*edge*(vec3(1.32,.73,.30)*brass+vec3(.17,.22,.28)*sky);
+        result+=rain*vec3(.34,.36,.43)*pow(max(0.,dot(nn,normalize(view+vec3(.48,.81,-.32)))),96.);
+       }
+       if(cornea){
+        result+=garment*.34*lidShade;
+       }else if(em> -8.1&&em< -7.9&&fittedSpeech>.5){
+        // The skin receives warm reflected light from the timber jamb.
+        // Keep the cast shadow under the jaw and the pores in the atlas.
+        vec3 fine=garment-texture2D(tex,atlas,1.75).rgb;
+        float warmth=smoothstep(.06,.38,garment.r);
+        float wrap=max(0.,dot(nn,normalize(delta)+view*.35));
+        result+=fine*.34+warmth*garment*vec3(.19,.069,.016)*(.39+.82*wrap);
+        result+=vec3(.33,.22,.147)*warmth*pow(halfCos,82.);
+       }
+       if(twill){
+        float wrap=max(0.,dot(nn,normalize(delta)+.28*view));
+        // Recover short threads from the next coarser weave samples.
+        // Both samples recede with distance. Unmapped beads keep
+        // their own material and catch the lamp separately.
+        vec3 relief=garment-texture2D(tex,atlas,2.).rgb;
+        if(surfaceUV.x>=0.)result+=relief*.91;
+        result=result*vec3(1.16,1.01,.89)+garment*vec3(1.08,.83,.63)*wrap*workLamps[i].w;
+        result*=.68+.35*smoothstep(-.35,.48,dot(nn,normalize(delta)));
+        result+=garment*vec3(.34,.23,.15)*max(0.,dot(nn,view));
+        // Diffuse spill from the grey yard keeps thread detail readable
+        // on the shadow side without lifting the untextured metal studs.
+        if(surfaceUV.x>=0.)result+=garment*vec3(.047,.066,.078);
+        if(collar){
+         // Light falls away inside the folded stand under the jaw. Its
+         // own UV strip keeps the fine threads fixed through the turn.
+         float cavity=smoothstep(1.33,1.38,loc.y)+.32*smoothstep(-.035,.04,loc.z);
+         result*=vec3(.96,.85,.76)*clamp(1.-.32*cavity,.55,1.);
+         result+=relief*1.24;
+        }
+       }
+       float gloss=cornea?1.6:twill?.19:lock?.30:em< -9.5?.62:em< -8.5?.21:.19;
+       float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;
        result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
       }
      }
@@ -760,7 +848,7 @@ class SpaceRenderer{
     result=col*lines;
    }
    else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);density*=materialScale;vec3 mat=detail(loc*density,normalize(localN));
-    if(mode==3&&fault.w>0.&&hasTex>0.){
+    if((mode==3||mode==14)&&fault.w>0.&&hasTex>0.){
      // The ordinary detail map is smaller than a pixel across most of a
      // belt. Anchor the larger mineral seams in the fragment's own fault
      // plane so that the strata continue across faces and turn with it.
@@ -826,6 +914,24 @@ class SpaceRenderer{
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
     vec3 serviceLight=vec3(0.);
+    if(mode==7&&shellSignal.w>0.){
+     // Carved shell. Read the grain in object space so it stays fixed
+     // through a bank. Bronze seams polish differently from the plates.
+     vec3 vein=detail(loc*2.16,normalize(localN));
+     float pore=clamp((vein.r-vein.b)*4.,0.,1.);
+     float metal=smoothstep(.035,.18,col.r-col.b);
+     caseMetal=mix(.28,.78,metal);
+     rough=mix(.52,.24,metal)-.10*pore;
+     albedo=pow(col*(.56+.78*mat+.28*vein),vec3(2.2));
+     float radius=length(loc.xy);
+     float angle=atan(loc.y,loc.x);
+     float wave=.5+.5*cos(3.*angle-2.*shellSignal.x);
+     float charge=shellSignal.y;
+     float moving=wave*wave*wave;
+     float lip=exp(-9.*abs(radius-1.29+.1*sin(angle*3.)));
+     serviceLight=vec3(.10,.85,.64)*(.022+.18*charge+.08*moving)*lip;
+     if(em>0.)serviceLight+=col*(.18+1.55*moving+1.8*charge);
+    }
     if(mode==8&&cityTime>=0.){
      // Deck plates and occupied galleries stay in city coordinates while
      // the camera flies underneath. Fade unresolved floors into broad light.
@@ -928,6 +1034,16 @@ class SpaceRenderer{
       vec3 fresnel=f0+(1.-f0)*pow(1.-vh2,5.);
       vec3 reflectance=(1.-fresnel)*(1.-metal)*albedo/3.14159+dist2*geom*fresnel/max(.004,4.*incidence*nv);
       float visibility=mode==31?refineryCastShadow(loc,vec3(dot(ray,orient[0]),dot(ray,orient[1]),dot(ray,orient[2]))):1.;
+      if(bellSkips.y>0.&&abs(loc.x)>1.4&&loc.y<.1){
+       // Project the middle section of the hopper along each sun ray.
+       vec2 skip=loc.x<0.?bellSkips.xy:bellSkips.zw;
+       vec3 sun=vec3(dot(ray,orient[0]),dot(ray,orient[1]),dot(ray,orient[2]));
+       float h=skip.y-.064-loc.y;
+       vec2 offset=loc.xz-vec2(sign(loc.x)*1.655,skip.x);
+       vec2 edge=abs(offset+sun.xz*h/max(.001,sun.y))-vec2(.103,.082);
+       float blur=.006+.13*h;
+       if(sun.y>.001)visibility*=smoothstep(-blur,blur,max(edge.x,edge.y));
+      }
       linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
@@ -1000,6 +1116,14 @@ class SpaceRenderer{
       linear+=vec3(.24,.93,.84)*power*(vein*(1.2+2.5*front)+front*(.027+.12*em));
      }
     }
+    if(bellSkips.y>0.&&abs(loc.x)>1.4&&loc.y<.1){
+     // Sky occlusion beneath the load softens as the ram retracts.
+     vec2 skip=loc.x<0.?bellSkips.xy:bellSkips.zw;
+     vec2 offset=vec2(abs(loc.x)-1.655,loc.z-skip.x);
+     float clearance=max(0.,skip.y-.12-loc.y);
+     vec2 gap=max(abs(offset)-vec2(.078,.070),vec2(0.));
+     linear*=1.-.88*exp(-8.*clearance-55.*dot(gap,gap));
+    }
     if(workLamps[0].w>0.){
      for(int i=0;i<3;i++){
       if(workLamps[i].w<=0.)continue;
@@ -1028,7 +1152,24 @@ class SpaceRenderer{
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  uniform vec3 cloudAxis;
+  uniform float greenwater;
   ${cloudLight}
+  // Two banks at different inclinations. Sample in direction space so the
+  // dust holds still through a banked turn, including over the sky seam.
+  vec3 raceCloud(vec3 sky,vec3 d){
+   vec3 weights=pow(abs(d),vec3(4.));
+   weights/=dot(weights,vec3(1.));
+   vec3 p=d*.63+vec3(.64,.33,.71)+.037*sin(d.zxy*9.);
+   float tuft=dot(weights,vec3(texture2D(interstellarMap,p.zy).r,texture2D(interstellarMap,p.xz).r,texture2D(interstellarMap,p.xy).r));
+   float bank=d.y+.21*d.z+.09*sin(6.*d.z+2.*d.x)+.34*(tuft-.46);
+   float green=1.-smoothstep(.03,.51,abs(bank));
+   float violet=1.-smoothstep(.02,.26,abs(bank-.32*d.z+.15*sin(5.*d.z)));
+   float light=smoothstep(.19,.87,tuft);
+   vec3 glow=mix(vec3(.025,.44,.25),vec3(.38,.13,.36),violet*violet);
+   vec3 gas=glow*(.14+.86*light)*max(green,.81*violet);
+   return sky+(.59*sky+gas)*interstellarMix;
+  }
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){
    vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;
@@ -1041,6 +1182,7 @@ class SpaceRenderer{
    float depth=(portalZ-eye.z)/d.z;
    if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
   }
+  if(greenwater>.5&&interstellarMix>0.)sky=raceCloud(sky,d);
   if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
   sky+=spaceDust*(.36+.64*pow(max(0.,1.-abs(d.y)),3.));
   if(city*districtMix>0.){
@@ -1078,7 +1220,15 @@ class SpaceRenderer{
     sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
-  gl_FragColor=vec4(sky*backgroundGain,1.);}`);
+  // Keep the stars and cloud in world space through the Amber dolly.
+  // A violet toe preserves colour in shadow as the lens stops down.
+  vec3 exposed=sky*backgroundGain;
+  if(backgroundGain<1.){
+   float incidence=max(0.,dot(d,cloudAxis));
+   float bank=.42*pow(incidence,19.)+.69*pow(incidence,105.);
+   exposed+=(1.-backgroundGain)*(vec3(.023,.032,.069)+sky*(vec3(-.055,-.037,.038)+bank*vec3(.95,.82,1.1)));
+  }
+  gl_FragColor=vec4(exposed,1.);}`);
   this.mineInstancing=gl.getExtension('ANGLE_instanced_arrays');
   if(this.mineInstancing)this.mineShader=program(commonGL+`attribute vec3 aP,aN,aC,right,up;attribute vec4 pose;varying vec3 col;
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
@@ -1344,7 +1494,8 @@ class SpaceRenderer{
     let baked=null;
     if(!city&&filamentMix>0){
      this.canvasSkies??=new Map();
-     if(!this.canvasSkies.has(image)){
+     const key=camera.greenwater?'race-cloud':image;
+     if(!this.canvasSkies.has(key)){
       const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
       const g=layer.getContext('2d',{willReadFrequently:true});
       // Resample one cloud tile to its actual sky footprint before repeating it.
@@ -1353,10 +1504,18 @@ class SpaceRenderer{
       g.drawImage(image,0,0);g.scale(layer.width/(14*tile.width),layer.height/(7*tile.height));
       g.globalCompositeOperation='soft-light';g.globalAlpha=.87;g.fillStyle=g.createPattern(tile,'repeat');
       g.fillRect(0,0,14*tile.width,7*tile.height);
+      if(camera.greenwater){
+       g.resetTransform();g.globalCompositeOperation='screen';g.globalAlpha=.46;
+       const color=g.createLinearGradient(0,0,0,layer.height);
+       for(const [at,tint] of [[0,'#000'],[.37,'#14081d'],[.49,'#087950'],[.6,'#551e4a'],[.7,'#000']])color.addColorStop(at,tint);
+       g.fillStyle=color;g.fillRect(0,0,layer.width,layer.height);
+       g.globalCompositeOperation='overlay';g.globalAlpha=.85;
+       g.drawImage(filaments,0,0,layer.width,layer.height);
+      }
       if(this.canvasSkies.size>=2)this.canvasSkies.delete(this.canvasSkies.keys().next().value);
-      this.canvasSkies.set(image,layer);
+      this.canvasSkies.set(key,layer);
      }
-     baked=this.canvasSkies.get(image);
+     baked=this.canvasSkies.get(key);
     }
     const heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5,sw=image.width*.36,sh=sw*h/w,
      cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
@@ -1435,7 +1594,7 @@ class SpaceRenderer{
     c.restore();
    }
    if(camera.backgroundGain<1){
-    c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#000';c.fillRect(0,0,w,h);c.restore();
+    c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#040713';c.fillRect(0,0,w,h);c.restore();
    }
    if(star&&!star.directional){
     const point=this.project(star.pos);
@@ -1461,6 +1620,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
+  if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
@@ -1468,6 +1628,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):systemLighting?.unlitSky?-1:0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);
   gl.uniform1i(this.loc(this.sky,'interstellarMap'),4);gl.uniform1f(this.loc(this.sky,'interstellarMix'),filamentMix);
+  gl.uniform1f(this.loc(this.sky,'greenwater'),camera.greenwater?1:0);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,district||this.white);gl.uniform1i(this.loc(this.sky,'districtMap'),2);
   gl.uniform1f(this.loc(this.sky,'districtMix'),districtMix);gl.uniform1f(this.loc(this.sky,'cityHere'),cityHere?1:0);gl.uniform1f(this.loc(this.sky,'cityThrough'),cityThrough?1:0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
@@ -1527,8 +1688,13 @@ class SpaceRenderer{
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const fields=m.speechShape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
-     const at=i*fields;data.set(m.p.slice(3*i,3*i+3),at);data.set(m.n.slice(3*i,3*i+3),at+3);
-     data.set(m.c.slice(3*i,3*i+3),at+6);const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
+     // A single large hull has hundreds of thousands of vertices. Copy
+     // directly into its GPU buffer without three temporary arrays per vertex.
+     const at=i*fields,j=i*3;
+     data[at]=m.p[j];data[at+1]=m.p[j+1];data[at+2]=m.p[j+2];
+     data[at+3]=m.n[j];data[at+4]=m.n[j+1];data[at+5]=m.n[j+2];
+     data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
+     const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(m.speechShape&&6*i<m.speechShape.length)for(let k=0;k<6;k++)data[at+12+k]=m.speechShape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
@@ -1551,8 +1717,12 @@ class SpaceRenderer{
   const finish=material?.hullFinish;
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
-  if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
+  const bellSkips=material?.bellSkips;
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
+  if(bellSkips||this.hadSkips){
+   gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
+  }
   if(mode===32){
    const lamps=this.systemLighting;
    for(const [i,lamp] of lamps.lamps.entries()){
@@ -1629,7 +1799,7 @@ class SpaceRenderer{
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
    gl.uniform4f(this.loc(p,'stellarOffset'),...(offset||[0,0,0]),offset?1:0);
   }
-  if(mode===6)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||[0,0,0,0]);
+  if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
@@ -1805,12 +1975,27 @@ class SpaceRenderer{
   this.mappedMaterials.set(image,material);return material;
  }
  paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze,lightInk){
+  const dx1=xy[2]-xy[0],dy1=xy[3]-xy[1],dx2=xy[4]-xy[0],dy2=xy[5]-xy[1];
+  if(material.levels){
+   // Pixel area per tile, including the foreshortening at the horizon.
+   const area=(uv[at+2]-uv[at])*(uv[at+5]-uv[at+1])-(uv[at+4]-uv[at])*(uv[at+3]-uv[at+1]);
+   if(Math.abs(area)<1e-12)return;
+   const pixels=Math.abs((dx1*dy2-dx2*dy1)/area);
+   const side=2**clamp(Math.round(.5*Math.log2(pixels)),4,10);
+   if(side<material.image.width){
+    if(!material.levels[side]){
+     const image=orbitalTile(side,side),g=image.getContext('2d');
+     g.imageSmoothingQuality='high';g.drawImage(material.image,0,0,side,side);
+     material.levels[side]={image,pattern:orbitalTilePattern(ctx,image)};
+    }
+    material=material.levels[side];
+   }
+  }
   const {image,pattern}=material;
   const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
   const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
   const u2=uv[at+4]*image.width-u0,v2=uv[at+5]*image.height-v0,det=u1*v2-u2*v1;
   if(Math.abs(det)<.0001)return;
-  const dx1=xy[2]-xy[0],dy1=xy[3]-xy[1],dx2=xy[4]-xy[0],dy2=xy[5]-xy[1];
   const a=(dx1*v2-dx2*v1)/det,b=(dy1*v2-dy2*v1)/det,c=(dx2*u1-dx1*u2)/det,d=(dy2*u1-dy1*u2)/det;
   pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
   ctx.fillStyle=pattern;ctx.fill();
@@ -1821,12 +2006,13 @@ class SpaceRenderer{
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
-  const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
+  const chamber=o.mode===32,plated=(o.mode===7||o.mode===17)&&!!m.canvasTileScale;
   const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
   const tiled=chamber||plated||!!panels||cliff,uv=panels||(tiled?coreMaterialUV(m):m.uv);
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
   let material=base;
   if(base&&(chamber||panels||cliff))material=base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')};
+  if(base&&m.canvasRepeat)material=base.courses??={...base,levels:{},pattern:ctx.createPattern(base.image,'repeat')};
   if(base&&plated){
    // A panel projects to roughly 15–40 pixels across the quay. Filter the
    // sheet once so rivets smaller than a pixel do not sparkle during lift.
@@ -1867,6 +2053,14 @@ class SpaceRenderer{
   const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
+  // A long, oblique wall can hide its own glazing when sorted by face
+  // centres. Keep the normal scene order and depth-test just this hull.
+  if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
+   const ratio=Math.min(1,1440/w,900/h),tw=Math.round(w*ratio),th=Math.round(h*ratio);
+   if(!this.hullRaster||this.hullRaster.width!==tw||this.hullRaster.height!==th)this.hullRaster=new DeckRaster(tw,th);
+   this.hullRaster.drawSolid(this,o,light,haze,extent,offset);
+   return false;
+  }
   let tile=null,left=0,top=0,side=0,views=null,picture=null;
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
@@ -1927,6 +2121,7 @@ class SpaceRenderer{
    const bx=ox+m00*x+m01*y+m02*z,by=oy+m10*x+m11*y+m12*z,bz=oz+m20*x+m21*y+m22*z;
    x=p[i+6];y=p[i+7];z=p[i+8];
    const cx=ox+m00*x+m01*y+m02*z,cy=oy+m10*x+m11*y+m12*z,cz=oz+m20*x+m21*y+m22*z;
+   if(az<near&&bz<near&&cz<near)continue;
    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0,points=3,clear;
    if(!reveal&&az>=near&&bz>=near&&cz>=near){
     // Whole triangle ahead of the near plane: project without building a polygon.
@@ -1984,6 +2179,13 @@ class SpaceRenderer{
    if(plated&&lighting){
     redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
    }
+   if(o.bellSkips&&Math.abs(p[i])>1.4&&p[i+1]<.1){
+    const k=p[i]<0?0:2;
+    const dx=Math.max(0,Math.abs(Math.abs((p[i]+p[i+3]+p[i+6])/3)-1.655)-.078);
+    const dz=Math.max(0,Math.abs((p[i+2]+p[i+5]+p[i+8])/3-o.bellSkips[k])-.070);
+    const shade=1-.65*Math.exp(-8*Math.max(0,o.bellSkips[k+1]-.12-p[i+1])-55*(dx*dx+dz*dz));
+    redLight*=shade;greenLight*=shade;blueLight*=shade;
+   }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
     const localNormal=[0,1,2].map(k=>(n[i+k]+n[i+3+k]+n[i+6+k])/scale[k]);
@@ -2010,13 +2212,15 @@ class SpaceRenderer{
    faces.lightInk[total]=-1;
    if(mapped){
     let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
+    if(m.canvasRepeat){u-=Math.floor(u);v-=Math.floor(v)}
     if(tiled){
      u-=Math.floor(u);v-=Math.floor(v);
      if(cliff){
       const gain=2.3/3;
-      redLight*=gain*(c[i]+c[i+3]+c[i+6]);
-      greenLight*=gain*(c[i+1]+c[i+4]+c[i+7]);
-      blueLight*=gain*(c[i+2]+c[i+5]+c[i+8]);
+      // Cool fill on the unlit side of the terrace, as in mode 16.
+      redLight=(redLight+.038)*gain*(c[i]+c[i+3]+c[i+6]);
+      greenLight=(greenLight+.038)*gain*(c[i+1]+c[i+4]+c[i+7]);
+      blueLight=(blueLight+.050)*gain*(c[i+2]+c[i+5]+c[i+8]);
      }else{
       const gain=plated?2.2:1.9;
       redLight*=gain*c[i];greenLight*=gain*c[i+1];blueLight*=gain*c[i+2];
@@ -2043,7 +2247,12 @@ class SpaceRenderer{
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
+  if(joined){
+   body.total=total;body.at=at;body.positive=positive;
+   const rockTile=cliff&&material&&!haze&&o.texture==='art/material-rock.webp'?
+    CanvasPatches.rockTexture(material):null;
+   body.parts.push({material,uv,haze,pointFog:chamber&&fog,rockTile});return false;
+  }
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   const order=sortCanvasFaces(total,positive);
   // The same four-sample raster works for distant metalwork with opaque
@@ -2053,6 +2262,10 @@ class SpaceRenderer{
   if(patch){
    (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
    if(!body)picture.tile=tile;
+  }else if(!tile&&o.mode===17&&total>=1500&&typeof ImageData!=='undefined'&&
+    (this.patches??=new CanvasPatches()).opaque(paint,order,0,total)===total){
+   // Distant trusses can otherwise require thousands of path fills per frame.
+   return false;
   }else{
    if(tile){paint.setTransform(1,0,0,1,-left,-top);paint.clearRect(left,top,side,side)}
    this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
@@ -2069,11 +2282,13 @@ class SpaceRenderer{
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
   const dense=pictures&&total>3500&&typeof ImageData!=='undefined';
+  const cliff=dense&&parts.some(p=>p.rockTile);
   // Consecutive triangles often share a colour: the style is only set when it changes.
   let inked=-1;
   for(let k=0;k<total;k++){
    if(dense&&(!k||size[order[k-1]]===0)){
-    const end=(this.patches??=new CanvasPatches()).batch(paint,order,k,total);
+    const patches=this.patches??=new CanvasPatches();
+    const end=cliff?patches.opaque(paint,order,k,total,parts):patches.batch(paint,order,k,total);
     if(end>k){k=end-1;continue}
    }
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];

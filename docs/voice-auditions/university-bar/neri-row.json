@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 599988650,
+  "record": {
+    "key": "Neri Row\nWe bring the patients out here on clear nights. They like to see how many moons they can count.",
+    "line": "We bring the patients out here on clear nights. They like to see how many moons they can count.",
+    "speaker": "Neri Row",
+    "text": "We bring the patients out here on clear nights. They like to see how many moons they can count.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Neri Row",
+      "slot": 1305539816,
+      "direction": "Woman in her early twenties with a lyrical Welsh English accent. Bright, conversational, with an easy laugh and a soft voice."
+    },
+    "scene": "university-bar",
+    "audition_seed": 599988650
+  }
+}

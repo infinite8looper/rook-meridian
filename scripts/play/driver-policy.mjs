@@ -10,6 +10,18 @@ const PORT = ['station', 'planet'], PASSAGE = ['gate', 'hole', 'lane'], SHIP = [
 const MANEUVER_KEY = { goto: 'F2', dock: 'F3', wing: 'F4' };
 
 /* ---------- flight ---------- */
+// Repeating a depleted recorder save can strand the test pilot indefinitely.
+// Count actual losses at the same milestone. Never change the stored ship.
+export function retryChoice(state,s){
+ const primary=s.buttons.find(b=>b.hit&&/primary/.test(b.cls));
+ const start=s.buttons.find(b=>b.hit&&b.action==='respawn');
+ if(primary?.action!=='retrysphere'||!start){delete state.sphereFailure;return primary||start}
+ const mark=s.p?.wall?'wall'+s.p.wall.feeds:'city'+s.p?.city?.supplies;
+ if(state.sphereFailure===mark){delete state.sphereFailure;return start}
+ state.sphereFailure=mark;
+ return primary;
+}
+
 async function replenishEscort({input,state:st},s){
   if(s.p.shield<s.maxShield*.3&&s.p.bats&&every(st,'lastBat',5000))await input.tap('KeyF','shield battery');
   if(s.p.hull<s.maxHull*.55&&s.p.bots&&every(st,'lastBot',5000))await input.tap('KeyG','nanobots');
@@ -398,7 +410,7 @@ export async function flightPolicy(ctx, s) {
     if(r.phase==='release')return input.hold([],f.keys);
     const watch=s.contacts.find(c=>c.id===f.objective&&c.kind==='beacon');
     if(watch&&watch.d<640&&f.focus===watch.id){
-      if(every(st,'signalWatch',1500))await input.tap('KeyO','contact the night watch');
+      if(r.watchAction!==null&&every(st,'signalWatch',1500))await input.tap('KeyO',r.watchAction||'contact the night watch');
       return;
     }
     if(r.confirmed)return input.hold([],f.keys);
@@ -610,7 +622,8 @@ export async function flightPolicy(ctx, s) {
     await input.hold([],f.keys);
     return;
   }
-  if(ctx.opt['office-log']){
+  if(ctx.opt['four-birthdays']&&!s.p.birthday.active&&(f.localCourse||f.auto!=null||st.awaitingBerth))return;
+  if(ctx.opt['office-log']||ctx.opt['four-birthdays']&&!s.p.birthday.active){
     if(!every(st,'openNotebook',900))return;
     const key=['flightcmd:notebook','console:Ship','console:Helm'].map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
     if(key&&await input.click(key,'inspect the sorting office'))ledger.event(s,'press',key.label);
@@ -786,7 +799,7 @@ export async function flightPolicy(ctx, s) {
   }
   if(ctx.opt['hearth-ledger']&&!s.p.apronCourse)return;
   const errand=!s.m&&(ctx.opt['hearth-ledger']&&s.p.apronCourse||ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade||ctx.opt['voss-visit']&&s.p?.quillRoute);
-  if((errand||crossing||ctx.opt['copper-table']&&s.m?.kind==='dock')&&address!=null){
+  if((errand||crossing||(ctx.opt['four-birthdays']||ctx.opt['copper-table'])&&s.m?.kind==='dock')&&address!=null){
     if(f.localCourse){st.chartLeg=s.p.system;return}
     if(st.chartLeg!==s.p.system){
       if(f.focus!==address){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
@@ -1095,7 +1108,8 @@ async function fight(ctx, s, hostiles) {
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
   // In the Spire's crossing patrols, start a corkscrew on contact.
   // Stagger the two axes so the ship never stops for both reversals.
-  if (!blocked && (ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900) {
+  if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
+       ctx.opt['outer-wall']&&s.p.wall?.marked&&focus.d<1100)) {
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
   } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
@@ -1257,15 +1271,21 @@ async function tugDesk(ctx,s){
 // Repeat the chapter 12 refit on the same Lintel Rook bought at Brass Spire.
 // Derive each next click from the current receipt so reloads cannot rebuy gear.
 function watchRefit(s){
-  const {up,cm,owned,turrets}=s.p.refit,bank=s.p.fittings.primary;
+  const {up,cm,owned,turrets,models}=s.p.refit,bank=s.p.fittings.primary;
   const find=a=>s.buttons.find(b=>b.action===a),active=a=>find(a)?.cls.includes('active');
-  if(bank[0]===172&&bank.includes(37)&&turrets.includes(221))return null;
+  const {primary,spare,turret}=models;
+  if(primary==null)throw Error('No eligible lead emitter at Night Ferry');
+  const add=spare!=null&&bank.filter(Number.isInteger).length<4;
+  const addTurret=turret!=null&&!turrets.some(Number.isInteger);
+  if(bank[0]===primary&&!add&&!addTurret)return null;
   if(!find('armtab:guns'))return 'service';
-  if(!owned.includes(172)){
+  if(!owned.includes(primary)){
     if(active('armtab:upgrades')){
-      for(const k of ['repairgun:3:0','repairgun:5:0','repairgun:37:0','repairgun:221:0','repairlauncher:1']){
+      for(const k of [...bank.slice(1),spare,turret].filter(Number.isInteger).map(i=>'repairgun:'+i+':0')){
         if(find(k))return k;
       }
+      const launcher=s.buttons.find(b=>!b.disabled&&b.action.startsWith('repairlauncher:'));
+      if(launcher)return launcher.action;
       for(const [k,level] of Object.entries({armor:3,shield:4,reactor:5}))if(up[k]<level)return 'upgrade:'+k;
       if(s.p.bats<22)return 'supply:bats';
       if(s.p.missiles<8)return 'supply:missiles';
@@ -1273,11 +1293,11 @@ function watchRefit(s){
     }else if(up.armor<3||up.shield<4||up.reactor<5||s.p.bats<22||s.p.missiles<8||cm<6)return 'armtab:upgrades';
   }
   if(!active('armtab:guns'))return 'armtab:guns';
-  const stock=owned.includes(172)?'stock:hold':'stock:dealer';
+  const stock=owned.includes(primary)?'stock:hold':'stock:dealer';
   if(!active(stock))return stock;
-  const id=bank[0]!==172?172:!bank.includes(37)?37:221;
+  const id=bank[0]!==primary?primary:add?spare:turret;
   if(!active('pickware:'+id))return 'pickware:'+id;
-  return !owned.includes(id)?'transact':id===172?'fit:primary':id===37?'fit:add':'fit:turret';
+  return !owned.includes(id)?'transact':id===primary?'fit:primary':id===spare?'fit:add':'fit:turret';
 }
 
 async function deskControl(ctx,s,action,task){
@@ -1287,6 +1307,10 @@ async function deskControl(ctx,s,action,task){
   if(!target.hit){
     const panel=s.panel;
     if(!panel)throw Error('Covered '+task+' control '+action);
+    if(task==='letters'){
+      if(st.mailScrollAction!==action){st.mailScrollAction=action;st.mailScrolls=0}
+      if(++st.mailScrolls>12)throw Error('Cannot scroll to '+action+' on the Greyhaven board');
+    }
     const list=action.startsWith('readposting:')?s.postings:action.startsWith('pickware:')?s.catalog:null;
     if(list){
       if(Math.abs(list.y-panel.y)<panel.h*.45){
@@ -1297,8 +1321,10 @@ async function deskControl(ctx,s,action,task){
     }
     // The item preview captures wheel events for zoom. Scroll from the
     // lower margin beside the price and quantity controls.
-    await input.move(panel.x,panel.y+panel.h*.42);
-    await input.wheel(Math.sign(target.y-panel.y)*Math.min(panel.h*.76,Math.abs(target.y-panel.y)));
+    // The posting list consumes wheel events separately from the board.
+    await input.move(task==='letters'?panel.x+panel.w*.47:panel.x,panel.y+panel.h*.42);
+    const y=task==='letters'&&list?list.y:target.y;
+    await input.wheel(Math.sign(y-panel.y)*Math.min(panel.h*.76,Math.abs(y-panel.y)));
     await sleep(350);return;
   }
   if(!every(st,'deskAction',1300))return;
@@ -1306,10 +1332,14 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(task==='letters')st.mailScrolls=0;
+    if(action==='birthday:home')st.awaitingBerth=true;
     if(action==='retryslatedock')st.slateRetries=(st.slateRetries||0)+1;
     if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
+    if(action==='ticket:close')st.checkedTicket=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
+    if(action==='refreshjobs'&&task==='letters')st.mailRefreshes=(st.mailRefreshes||0)+1;
     if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
   }
   await sleep(350);
@@ -1382,7 +1412,7 @@ export async function dockedPolicy(ctx, s) {
   if(opt['lighter-escort']&&s.mode==='station'&&s.m?.step===3)
     return deskControl(ctx,s,'launch','Lighter');
   if(opt['last-lighter']&&s.mode==='station'&&s.p.ridge?.room==='pad')
-    return deskControl(ctx,s,s.dom.tab!=='evac'?'dock:evac':s.p.ridge.line==='confirm'?'evac:secure':'evac:next','Lighter');
+    return deskControl(ctx,s,s.dom.tab!=='evac'?'dock:evac':s.p.ridge.line==='confirm'?'evac:'+(s.p.ridge.input||'secure'):'evac:next','Lighter');
   if(opt['ridge-defense']&&s.mode==='station'&&s.m?.step===1)
     return deskControl(ctx,s,'launch','Ridge');
   if(opt['ridge-stores']&&s.mode==='station'&&s.p.ridge?.room==='offer'){
@@ -1411,7 +1441,10 @@ export async function dockedPolicy(ctx, s) {
   }
   if(opt['folio-bench']&&s.mode==='station'&&s.p.bench?.room){
     const key=s.p.bench.line,trace=key==='leaf'&&opt['trace-glider']&&!s.p.bench.leaf;
-    const action=trace?'trace':key==='choose'?opt['folio-bench']:key==='sound'?'sound':'next';
+    const guided=opt['crew-reading']&&['negative','recorder'].includes(key);
+    const action=guided?'next':trace?'trace':key==='choose'?opt['folio-bench']:key==='sound'?'sound':
+      key==='negative'?(s.p.bench.turn===2?'file':'turn'):
+      key==='recorder'?(s.p.bench.cue===1?'file':s.p.bench.cue==null?'cue0':'cue1'):'next';
     return deskControl(ctx,s,s.dom.tab==='lair'?'lair:'+action:'dock:lair','Folio');
   }
   if(opt['watch-mess']&&s.mode==='station'&&s.p.messLine){
@@ -1540,6 +1573,10 @@ export async function dockedPolicy(ctx, s) {
   if(opt['bell-visit']&&s.mode==='station'){
     const tab=opt['bell-visit']==='chart'?'dispatch':'bellWindow-'+opt['bell-visit'];
     if(s.dom.tab!==tab)return deskControl(ctx,s,'dock:'+tab,'Visit');
+    if(tab==='dispatch'){
+      const next=['bellmail:send-chart','bellmail:draw-loft'].find(a=>s.buttons.some(b=>b.action===a));
+      if(next){st.personalSlot='1';return deskControl(ctx,s,next,'Visit')}
+    }
     const act=s.buttons.find(b=>b.action?.startsWith('bellmail:visit-'));
     if(!act)throw Error('No pending letter for this window');
     st.personalSlot=act.action.at(-1);
@@ -1552,6 +1589,10 @@ export async function dockedPolicy(ctx, s) {
     return press(s.buttons.some(b=>b.action==='krell:ink')?'krell:'+opt['cedar-flight']:'krell:next');
   }
   if(opt['quill-home']&&s.mode==='station')return deskControl(ctx,s,s.dom.tab==='bell'?'bell:next':'dock:bell','Reunion');
+  if(opt['watch-enclose']&&s.page==='notebook'){
+    const copy=s.buttons.find(b=>b.action?.startsWith('watchcard:copy-'));
+    return deskControl(ctx,s,s.p.shop.draft!=null?'back':copy?.action||'watchcard:turn','Landing card');
+  }
   if(opt['shop-key']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Tobin');
     if(s.dom.tab==='krell'){
@@ -1563,6 +1604,7 @@ export async function dockedPolicy(ctx, s) {
       if(s.dom.tab!=='dispatch')return press('dock:dispatch');
       const next=s.buttons.find(b=>b.action?.startsWith('bellmail:')&&b.action.endsWith('-'+opt['watch-mail']));
       if(!next)throw Error('Missing Bellwether correspondence');
+      if(opt['watch-enclose']&&s.p.shop.draft==null)return press('watchcard:open');
       return press(next.action);
     }
     if(!s.m&&(!s.p.shop.deferred||st.serviced))return press(s.dom.tab==='concourse'?'dock:krell':'dock:concourse');
@@ -1626,9 +1668,20 @@ export async function dockedPolicy(ctx, s) {
     if(s.m)return press('launch');
     if(s.p.cargo)return weatherDesk(ctx,s);
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
-    const label=opt['spire-contract']||opt['coast-contract']||opt['crew-patrol']+' patrol';
-    const job=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes(label));
-    if(!job)throw Error('Missing posting for '+label);
+    const rows=s.buttons.filter(b=>b.action?.startsWith('readposting:'));
+    if(opt['crew-patrol']==='nearest'&&!st.selectedCrew){
+      // Read actual route lengths even when a long issuing faction pushes
+      // the distance past the end of the driver's shortened button label.
+      const patrols=rows.filter(b=>!b.disabled&&b.posting?.endsWith(' patrol')).map(b=>({
+        crew:b.posting.slice(0,-7),km:Number(b.fix?.match(/([\d.]+) km$/)?.[1])
+      })).filter(o=>Number.isFinite(o.km)).sort((a,b)=>a.km-b.km);
+      if(!patrols.length)throw Error('No local patrol distances on this board');
+      st.selectedCrew=patrols[0].crew;
+      ctx.say('Nearest patrol',st.selectedCrew,patrols[0].km+' km');
+    }
+    const label=opt['spire-contract']||opt['coast-contract']||(st.selectedCrew??opt['crew-patrol'])+' patrol';
+    const job=rows.find(b=>opt['crew-patrol']&&b.posting?b.posting===label:b.label.includes(label));
+    if(!job)throw Error('Missing posting for '+label+'. Available: '+rows.map(b=>b.posting||b.label).join(', '));
     if(job.pressed!=='true')return press(job.action);
     return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
   }
@@ -1644,9 +1697,11 @@ export async function dockedPolicy(ctx, s) {
       return press(opt.payroll==='court'?'arrestreceipt:court':'arrestreceipt');
     }
     if(s.m)return press('launch');
-    // Use the two spares already in this pilot’s locker.
-    const {primary,launcher}=s.p.fittings;
-    const spare=[3,5].find(i=>!primary.includes(i));
+    // The returns from Wick have different salvage. Use the signed pilot's
+    // actual locker and stop when the ship has no more open positions.
+    const {primary,launcher,spares=[]}=s.p.fittings;
+    const spare=primary.filter(Number.isInteger).length<3?
+      [3,5,...spares].find(i=>spares.includes(i)):undefined;
     if(spare!=null){
       if(!find('armtab:guns'))return press('dock:outfit');
       if(!active('armtab:guns'))return press('armtab:guns');
@@ -1680,6 +1735,12 @@ export async function dockedPolicy(ctx, s) {
     if(!s.m){
       const offer=s.buttons.find(b=>b.offer?.includes('outer pumping station'));
       if(!offer)throw Error('No Low Water posting');
+      if(offer.disabled){
+        const prefix='clearhold:'+offer.action.split(':')[1]+',board,';
+        const lot=s.buttons.find(b=>b.action?.startsWith(prefix)&&b.label?.includes('Food Rations'));
+        if(!lot)throw Error('Low Water unavailable or no spare rations to sell');
+        return press(lot.action);
+      }
       return press(offer.action);
     }
     if(!s.p.freight.reply)return press('recoveryhandoff:call');
@@ -1687,6 +1748,22 @@ export async function dockedPolicy(ctx, s) {
     return;
   }
   const proof=opt['quill-proof'];
+  // The torn claim is optional. Inspect it after the stone, and at the
+  // apron before choosing the receipt. A loaded reverse may still be turning.
+  if(s.mode==='station'&&(opt['wick-glass']||proof)&&s.p?.ticket){
+    const t=s.p.ticket;
+    if(proof==='both'&&s.buttons.some(b=>b.action==='bell:turn')){
+      if(!t.side)return deskControl(ctx,s,'bell:next','Quill');
+      return deskControl(ctx,s,t.brake==='back'?'bell:turn':'bell:both','Quill');
+    }
+    if(t.side){
+      if(t.side==='back'&&!t.read)return;
+      if(t.side==='back'&&proof==='both')return deskControl(ctx,s,'bell:compare','Quill');
+      return deskControl(ctx,s,t.side==='front'?'ticket:turn':'ticket:close','ticket');
+    }
+    if(!st.checkedTicket&&(proof==='receipt'||proof==='both'||s.p.dig?.reading)&&s.buttons.some(b=>b.action==='ticket:open'))
+      return deskControl(ctx,s,'ticket:open','ticket');
+  }
   if(proof&&s.mode==='station'&&!s.p.quill.agreed){
     if(s.buttons.some(b=>b.action==='bell:print'))return deskControl(ctx,s,'bell:'+proof,'Quill');
     return;
@@ -1706,7 +1783,7 @@ export async function dockedPolicy(ctx, s) {
     }
     const note=s.journal;
     if(proof){
-      if(!note?.text.includes(proof==='receipt'?'lift receipt':'third line'))throw Error('Missing notebook memory');
+      if(!note?.text.includes(proof==='both'?'brake log':proof==='receipt'?'lift receipt':'third line'))throw Error('Missing notebook memory');
       await shot('bell-proof-'+proof,s);st.readProof=true;return;
     }
     if(exhibit){
@@ -1798,13 +1875,14 @@ export async function dockedPolicy(ctx, s) {
     if(!/cancel launch/i.test(s.buttons.find(b=>b.action==='launch')?.label||''))return deskControl(ctx,s,'launch','expedition');
     return;
   }
-  if(opt['office-log']&&s.page==='notebook'){
+  if((opt['office-log']||opt['four-birthdays'])&&s.page==='notebook'){
     const group=s.buttons.find(b=>b.action==='bookgroup:installation');
     if(!group)throw Error('No installations recorded');
     if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'notebook');
     const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes('orbital sorting office'));
     if(!row)throw Error('Missing Greyhaven sorting office');
     if(!row.cls.includes('active'))return deskControl(ctx,s,row.action,'notebook');
+    if(opt['four-birthdays'])return deskControl(ctx,s,'birthday:home','post');
     if(!every(st,'inspectBelt',2300))return;
     const orbit=s.buttons.find(b=>b.action==='orbit:right'&&b.hit);
     if(!orbit)throw Error('Missing notebook turntable');
@@ -1814,6 +1892,22 @@ export async function dockedPolicy(ctx, s) {
       st.turnedOffice=true;
     }
     return;
+  }
+  if(opt['four-birthdays']){
+    const press=action=>deskControl(ctx,s,action,'post');
+    if(s.page==='map')return press(localPlotAction(ctx,s));
+    if(s.mode==='station'){
+      if(opt['four-birthdays']==='return'){
+        if(s.p.port!=='Leeds')return press('launch');
+        return press(s.dom.tab==='bar'?'postreply':'dock:bar');
+      }
+      if(s.p.birthday.active&&s.p.port==='Leeds')return press('launch');
+      if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+      if(!s.p.birthday.active)return press(s.buttons.find(b=>b.offer?.includes('Four birthdays'))?.action);
+      const address=['Broom store','Wash house','Clock loft','Pilot steps'][s.p.birthday.count];
+      return press(address?s.buttons.find(b=>b.action?.startsWith('birthday:')&&b.label.includes(address))?.action:
+        'birthday:'+opt['four-birthdays']);
+    }
   }
   if(opt['voss-visit']){
     const visit=action=>deskControl(ctx,s,action,'university');
@@ -1835,6 +1929,10 @@ export async function dockedPolicy(ctx, s) {
     if(s.p.bats<5)return press(s.buttons.some(b=>b.action==='supply:bats')?'supply:bats':'service');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
     const notice=s.buttons.find(b=>b.action?.startsWith('readposting:')&&b.label.includes('Dead letters'));
+    // A fresh visit can have no installation posting. Use the same visible
+    // board control as the pilot, and stop if the desk never offers one.
+    if(!notice&&(ctx.state.mailRefreshes||0)<6&&s.buttons.some(b=>b.action==='refreshjobs'&&!b.disabled))
+      return press('refreshjobs');
     if(!notice)throw Error('No sorting office on this visit');
     if(notice.pressed!=='true')return press(notice.action);
     return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
@@ -1843,7 +1941,17 @@ export async function dockedPolicy(ctx, s) {
     const press=action=>deskControl(ctx,s,action,'ferry');
     if(s.m&&s.m.kind!=='dock')return press('launch');
     if(s.dom.tab!=='dispatch')return press('dock:dispatch');
-    if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('The shallow crossing'))?.action);
+    if(!s.m){
+      const offer=s.buttons.find(b=>b.offer?.includes('The shallow crossing'));
+      if(!offer)throw Error('Missing school ferry contract');
+      if(s.p.freeHold===0){
+        const prefix='clearhold:'+offer.action.split(':')[1]+',board,';
+        const quote=s.buttons.find(b=>b.action?.startsWith(prefix)&&/^Sell 1 × /.test(b.label)&&!b.disabled);
+        if(!quote)throw Error('No single-unit quote for the school ferry recorder');
+        return press(quote.action);
+      }
+      return press(offer.action);
+    }
     const card='surveyhandoff:'+opt['tide-board'];
     if(s.buttons.some(b=>b.action===card))return press(card);
     const rows=[...s.dom.text.matchAll(/\d\d:\d\d\s+([\d.]+) m\s+([\d.]+) m/g)];

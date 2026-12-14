@@ -23,9 +23,18 @@ function visitTractorStrand(from,tip,loot,time,draw){
  const dither=.5*Math.min(1,reach,travel);
  end=V.add(end,[dither*tractorNoise(seed+3,clock),dither*tractorNoise(seed+4,clock),0]);
  const span=dist(from,end),steps=Math.floor(span/5)+1;
+ // A continuous disturbance travels down the field. Independent metre-wide
+ // offsets every five metres made the first few spans whip across the helm.
+ // Sample by distance from the socket so paying out more line never stretches it.
+ const phase=time*4+(seed%29),wave=i=>tractorJitter(seed+i*13,phase,1);
+ let cell=-1,left,rightSample;
  let previous=from;
  for(let i=1;i<=steps;i++){
-  const point=i===steps?end:V.add(V.mix(from,end,i/steps),tractorJitter(seed+i*13,clock,Math.min(1,span*.2)));
+  const reach=span*i/steps,u=reach/24,k=Math.floor(u);
+  if(k!==cell){left=rightSample||wave(k);rightSample=wave(k+1);cell=k}
+  const radius=Math.min(.74,reach*reach*.00065,(span-reach)*.09);
+  const jitter=V.mul(V.mix(left,rightSample,smoothStep(u-k)),radius);
+  const point=i===steps?end:V.add(V.mix(from,end,i/steps),jitter);
   draw(previous,point,false);
   previous=point;
  }
@@ -62,8 +71,13 @@ function queueTractorStrand(renderer,from,tip,color,owner,loot){
   // The shorter arc diamonds extend by 1.2 and use the whole half-length.
   const ray=renderer.clipBeam({from:a,to:b,color,width:length*(spark ? .6 : .3125),filament:true,spark});
   if(!ray)return;
+  const pos=V.mix(ray.from,ray.to,.5);
+  // Bound the apparent width where the socket comes close to the eye.
+  // Apply the same limit before either renderer builds the luminous quad.
+  const depth=V.dot(V.sub(pos,renderer.cam.eye),renderer.cam.basis[2]);
+  ray.width=Math.min(ray.width,Math.max(.21,depth)*renderer.lens[1]*.044);
   if(renderer.gl){renderer.rays.push(ray);return}
-  const pos=V.mix(ray.from,ray.to,.5),proj=renderer.project(pos);
+  const proj=renderer.project(pos);
   const body=inChamber?coreFieldOrigin:dist(pos,owner.pos)<=hullRadius?owner:dist(pos,loot.pos)<=loot.r?loot:null;
   renderer.faces.push({...ray,card:true,pos,proj,owner:body});
  });

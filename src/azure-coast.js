@@ -59,6 +59,18 @@ function azureObjective(s){
  if(!s.azureFlight.course)return expeditionShip('kade');
  return azureEntry(s)||krellPort();
 }
+function resumeAzureCourse(s){
+ // At the capital the Vesper call cannot fire. Send an early arrival
+ // back to the outstanding relay. The first harbour relay itself is
+ // within the Vesper radius, so the approach also works after a reload.
+ delete s.azureFlight.waiting;
+ if(s.route>=2)s.route=1;
+ selectExpedition();
+ notify(!s.azureFlight.course?'Stay with Kade for the ferry frequency.':
+  s.route?'Vesper missed · return to the harbour relay at Willow Landing.':
+  'Vesper missed · join the marked factory relay.');
+ save();
+}
 function updateAzureFlight(s){
  const r=s.azureFlight,kade=expeditionShip('kade');
  queueFlightOrders(r,'azureArrival');
@@ -67,6 +79,7 @@ function updateAzureFlight(s){
   r.outer=true;queueFlightOrders(r,'azureWake');save();
  }
  if(r.outer&&!r.tides&&dist(flight.pos,vesperFix)<=15000){r.tides=true;queueFlightOrders(r,'coast');save()}
+ if(!r.tides&&!transit&&(r.waiting||s.route>=2))resumeAzureCourse(s);
  if(r.tides&&!r.harbour&&dist(flight.pos,chartOrigin(krellPort()))<=5000){
   r.harbour=true;queueFlightOrders(r,'azureHorizon','azureClear');sound('reward');save();
  }
@@ -77,9 +90,10 @@ function updateAzureFlight(s){
 }
 function holdAzureBerth(s,e){
  if(!inInteractionRange(e,flight.pos))return false;
- flight.auto=null;flight.throttle=0;flight.cruise=false;
+ flight.auto=null;flight.throttle=0;flight.charge=0;flight.cruise=false;
  const r=s.azureFlight;
- if(!r.waiting){r.waiting=true;notify(r.tides?'Holding at the orbital ring for Kade.':'Kade’s ferry course passes Vesper.');save()}
+ if(!r.tides){resumeAzureCourse(s);return true}
+ if(!r.waiting){r.waiting=true;notify('Holding at the orbital ring for Kade.');save()}
  return true;
 }
 const azureClipSeconds={azureArrival:5.68,azureWake:5.52,coast:6.1,azureHorizon:6.32,azureClear:6.32};

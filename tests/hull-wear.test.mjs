@@ -2,6 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the civilian dorsal hatch spans both rails at each station, including the chipped corner',()=>{
+ const {run}=game();
+ for(const model of [0,1]){
+  const hull=run(`Models.ship(${model})`);
+  const verts=[];
+  // The first tagged hatch includes the separately shaded chip.
+  hull.wearFaces.forEach((tag,i)=>{
+   if((tag>>1)===2)for(let k=i*9;k<i*9+9;k+=3)verts.push(hull.p.slice(k,k+3));
+  });
+  const stations=verts.map(p=>p[2]);
+  for(const z of [Math.min(...stations),Math.max(...stations)]){
+   const rail=verts.filter(p=>p[2]===z).map(p=>p[0]);
+   assert.ok(Math.min(...rail)<-.18&&Math.max(...rail)>.18);
+  }
+ }
+});
+
 test('an older pilot keeps its registered finish across landing, reloading and cancelling an exchange; a replacement hull gets another finish',()=>{
  const {run}=game();
  run(`mountViewer=()=>{};p.port='Manhattan';p.ship=7;p.rank=40;p.bots=0;p.bats=0;

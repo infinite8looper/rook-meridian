@@ -156,6 +156,7 @@ globalThis.SIRIUS_ART={
   "art/sunward-briefing.webp": "assets/art/sunward-briefing.webp",
   "art/slate-receiving-deck.webp": "assets/art/slate-receiving-deck.webp",
   "art/bar.webp": "assets/art/bar.webp",
+  "art/willow-saloon.webp": "assets/art/willow-saloon.webp",
   "art/chase-anubis.webp": "assets/art/chase-anubis.webp",
   "art/chase-banshee.webp": "assets/art/chase-banshee.webp",
   "art/chase-barracuda.webp": "assets/art/chase-barracuda.webp",

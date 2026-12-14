@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eisenmark · Across the fitting yard</title><link rel="icon" href="data:,">
+<style>
+body{max-width:72rem;margin:auto;padding:1rem;background:#10191e;color:#f1e9db;font:1rem/1.48 system-ui}
+header{font:small monospace;letter-spacing:.14em;color:#fbc387}h1{margin:.3rem 0;font-size:clamp(1.5rem,4vw,2.5rem)}
+video,canvas{display:block;width:100%;height:auto}video{max-height:68vh;background:#081114}
+#views{display:grid;grid-template-columns:1fr 1fr;gap:1rem}figure{margin:0;min-width:0}
+figcaption{padding:.3rem 0}a,small{color:#9bdfdd}
+button{margin:.4rem .3rem 0 0;font:inherit;color:inherit;border:1px solid #7da2a7;background:#1b333a;padding:.55rem}
+button:hover,button:focus{cursor:pointer;color:#1a252c;background:#fbc387}
+#compare{max-width:55rem;margin:2rem auto}
+#split{position:relative;--cut:50%;background:#081114;overflow:hidden}
+#split canvas+canvas,#split input,#split::after{position:absolute;inset:0;margin:0}
+#split canvas+canvas{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#split input{opacity:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#split::after{content:'';left:var(--cut);border-left:1px solid #fff5db;pointer-events:none}
+#split:focus-within{outline:2px solid #fbc387;outline-offset:3px}
+#ends{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+#ends button{margin-right:0}output{font-size:.9rem;text-align:center}
+p{max-width:78ch}@media(max-width:690px){#views{grid-template-columns:1fr}}
+</style>
+<header>ROOK MERIDIAN / EISENMARK</header>
+<h1>Across the fitting yard</h1>
+<p>Follow the barge from the right of the apron. Look through the open steelwork, then follow the two streams of foam back to the stern. As the ship clears the cranes, watch the water where its reflection used to be.</p>
+<video src="{{film}}" muted controls playsinline preload="metadata" poster="{{poster}}"></video>
+<nav aria-label="Film cues"><button data-at="3">3 s · Painted position</button><button data-at="11">11 s · Wake</button><button data-at="15">15 s · Channel</button></nav>
+<section id="compare">
+<h2>Compare the wheelhouse</h2>
+<p>Drag across the hull or use the arrow keys. The painting is on the left and the game at 3 s is on the right. Check the roofline, the light in the cabin and the water below the bow.</p>
+<div id="split">
+<canvas width="460" height="206"></canvas><canvas width="460" height="206"></canvas>
+<input type="range" min="0" max="100" value="50" aria-label="Amount of original painting visible">
+</div>
+<div id="ends"><button data-cut="100">Painting</button><button data-cut="50">Split</button><output></output><button data-cut="0">Game</button></div>
+</section>
+<h2>The same stretch of water</h2>
+<p>These crops show the original art and the live harbour before the apron camera zooms in. Select a crop for its full frame. Compare the hull and wheelhouse, then check the far quay after the ship passes.</p>
+<section id="views"></section>
+<p><a href="{{film}}">Open the full recording</a> · <small id="receipt"></small></p>
+<script>
+const clip=document.querySelector('video');
+const split=document.getElementById('split'),slider=split.querySelector('input');
+function divide(value){
+ slider.value=value;
+ split.style.setProperty('--cut',slider.value+'%');
+ const desc=slider.value+'% painting';
+ slider.setAttribute('aria-valuetext',desc);
+ document.querySelector('output').textContent=desc;
+}
+slider.oninput=()=>divide(slider.value);
+for(const b of document.querySelectorAll('[data-cut]'))b.onclick=()=>divide(b.dataset.cut);
+divide(50);
+for(const b of document.querySelectorAll('[data-at]'))b.onclick=()=>{clip.pause();clip.currentTime=Number(b.dataset.at)};
+for(const [shot,label] of [['original','Original painting'],['station-plate','3D hull at the painted position'],['clearing-plate','Eight seconds later'],['departed-plate','After the passage']]){
+ const el=document.createElement('figure'),a=document.createElement('a'),c=document.createElement('canvas'),title=document.createElement('figcaption');
+ a.href=shot+'.png';a.setAttribute('aria-label',label+' · full frame');title.textContent=label;
+ c.width=460;c.height=206;a.append(c);el.append(a,title);document.querySelector('#views').append(el);
+ const image=new Image();
+ image.onload=()=>{
+  c.getContext('2d').drawImage(image,1515,259,c.width,c.height,0,0,c.width,c.height);
+  if(shot==='original'||shot==='station-plate'){
+   split.children[shot==='original'?1:0].getContext('2d').drawImage(c,0,0);
+  }
+ };
+ image.src=a.href;
+}
+fetch('film.json').then(r=>r.json()).then(r=>{
+ document.querySelector('#receipt').textContent='Game '+r.version+' · '+r.frames+' frames at '+r.fps+' fps';
+});
+</script></html>

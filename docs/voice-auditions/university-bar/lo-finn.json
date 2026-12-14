@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3475878141,
+  "record": {
+    "key": "Lo Finn\nHold your hand out. That grey stuff in the creases is what we grind a mirror with.",
+    "line": "Hold your hand out. That grey stuff in the creases is what we grind a mirror with.",
+    "speaker": "Lo Finn",
+    "text": "Hold your hand out. That grey stuff in the creases is what we grind a mirror with.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Lo Finn",
+      "slot": 1940381248,
+      "direction": "A man in his late twenties from Dublin. Clear quick tenor with a playful lift. Quiet conversation, no background noise."
+    },
+    "scene": "university-bar",
+    "audition_seed": 3475878141
+  }
+}

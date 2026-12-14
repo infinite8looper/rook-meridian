@@ -174,6 +174,113 @@ function losePrisonShip(s,role,size){
  effect3D('detonation',e.pos,size);burst(e.pos,'#ffc588',38,size*.7);soundAt('explosion',e.pos,{size});
  e.dead=true;delete s.ships[role];if(!s.lost.includes(role))s.lost.push(role);
 }
+// The after compartment feeds the second launch's radio. Until there
+// is evidence of a hit, all three boats can use their ordinary courses.
+// Once launched the boat relies on its own optics, not the tender.
+function linnetRequest(s){
+ const run=s?.prisonEscape,light=run?.linnet;
+ return light&&!light.outcome&&run.clock<light.until&&expeditionShip('boat1')?light:null;
+}
+function answerLinnet(s){
+ const light=linnetRequest(s);if(!light)return;
+ const run=s.prisonEscape;
+ if(light.replyAt!=null){
+  if(run.clock<light.replyAt)return;
+  light.outcome='guided';
+  queueFlightOrders(run,'linnetFound');
+  log('Linnet answered my lamp. She’s turning back towards the gate.');
+ }else if(++light.count===2)light.replyAt=run.clock+2.1;
+ save();
+}
+function updateLinnet(s){
+ const run=s.prisonEscape,light=run.linnet;
+ if(!light||light.outcome)return;
+ const boat=expeditionShip('boat1');
+ if(!boat)return;
+ boat.signalFlash=light.replyAt!=null&&run.clock>=light.replyAt&&run.clock<light.replyAt+.85;
+ if(run.clock<light.until)return;
+ // Out of optical range in the ice. Leave a last fix for Ward. This
+ // is a missing launch, not an explosion or a confirmed casualty.
+ light.outcome='missing';light.fix=boat.pos.slice();light.drift=boat.vel.slice();
+ boat.dead=true;delete s.ships.boat1;s.lost.push('boat1');
+ queueFlightOrders(run,'linnetGone');
+ log('Linnet disappeared into the ice. I sent Ward the last position I had.');
+ save();
+}
+// Sustained hits can jam the aft reel. Give the boat the loose length of
+// cable, then hold it there. The receiver only handles one request at a time.
+function littleMayRequest(s){
+ const may=s?.prisonEscape?.may;
+ return may?.until!=null&&!may.outcome&&expeditionShip('boat2')?may:null;
+}
+function towLittleMay(s,approach=false){
+ const may=littleMayRequest(s);if(!may)return false;
+ const boat=expeditionShip('boat2'),r=s.prisonEscape;
+ if(dist(tractorOrigin(),boat.pos)>tractorReach){
+  if(!approach)return false;
+  // Little May is registered as traffic. A formation order would follow
+  // her all the way to the gate after the cable breaks.
+  if(flight.auto!==boat.id||flight.autoMode!=='goto')maneuver('goto',boat);
+  return true;
+ }
+ if(may.fired!=null||r.clock>=may.until)return true;
+ focusId=boat.id;may.fired=r.clock;may.reach=dist(tractorOrigin(),boat.pos)/tractorReachSpeed;
+ sound('tractor');save();return true;
+}
+function littleMayPull(r){
+ const m=r.may;
+ return m.fired==null?0:clamp((r.clock-m.fired-m.reach)/2.4,0,1);
+}
+function holdLittleMay(e,r,dt){
+ const m=r.may,delta=V.sub(tractorOrigin(),m.stop),pull=littleMayPull(r);
+ const point=V.add(m.stop,V.mul(V.unit(delta),Math.min(68,V.len(delta)*.6)*pull*pull));
+ steerPatrol(e,point,88,dt);
+}
+function drawLittleMay(r,s){
+ const run=s?.prisonEscape,m=run?.may;
+ if(!m||m.outcome)return;
+ const boat=expeditionShip('boat2'),ship=expeditionShip('tender');
+ if(!boat||!ship)return;
+ const a=V.add(ship.pos,[22,-20,54]),b=boat.pos;
+ const bend=Math.min(12,Math.max(0,dist(a,m.stop)-dist(a,b))*.27);
+ let prev=a;
+ for(let i=1;i<=10;i++){
+  const q=V.mix(a,b,i/10);
+  q[1]-=Math.sin(i*Math.PI/10)*bend;
+  r.beam(prev,q,'#db8b49',.55);prev=q;
+ }
+ r.glow(b,'#ffb05c',5+2*Math.sin(run.clock*6));
+ if(m.fired==null)return;
+ const socket=tractorOrigin(),gap=dist(socket,b);
+ const tip=V.mix(socket,b,Math.min(1,(run.clock-m.fired)*tractorReachSpeed/Math.max(.01,gap)));
+ r.beam(socket,tip,tractorColor,5,{owner:flight,loot:boat});
+}
+function updateLittleMay(s){
+ const r=s.prisonEscape,m=r.may;
+ if(!m||m.outcome)return;
+ const boat=expeditionShip('boat2');
+ if(!boat){m.outcome='lost';return}
+ if(!r.heard.includes('downriverLast')||linnetRequest(s))return;
+ if(m.until==null){
+  queueFlightOrders(r,'mayCaught');
+  if(radio?.orderBook!==r||radio.flightOrder!=='mayCaught')return;
+  m.until=r.clock+22;save();
+ }
+ if(m.fired!=null&&dist(tractorOrigin(),boat.pos)>tractorReach){
+  delete m.fired;delete m.reach;notify('Little May · beam lost. Move closer and retry.');save();
+ }
+ const clear=littleMayPull(r)>=1&&m.fired+m.reach+2.4<=m.until;
+ if((clear||r.clock>=m.until)&&flight.auto===boat.id&&flight.autoMode==='goto'){
+  flight.auto=null;flight.autoMode=null;flight.throttle=0;flight.cruise=false;flight.charge=0;
+ }
+ if(clear){
+  m.outcome='free';m.clearAt=r.clock+1.5;
+  queueFlightOrders(r,'mayClear');log('The tractor tore Little May’s cable loose.');save();
+ }else if(r.clock>=m.until){
+  m.outcome='lost';losePrisonShip(s,'boat2',13);
+  queueFlightOrders(r,'mayLost');log('Little May broke up alongside Downriver. Watch for a raft.');save();
+ }
+}
 function updatePrisonGateBattle(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),tender=expeditionShip('tender');
  const elapsed=r.clock-r.blockedAt;
@@ -190,16 +297,29 @@ function updatePrisonGateBattle(s){
  const away=r.heard.includes('downriverLast')||speaking==='downriverLast'?3:
   r.heard.includes('downriverHelp')?2:speaking==='downriverHelp'?1:0;
  if(away>(r.boatsAway||0)){
-  r.boatsAway=away;buildEvacuationBoats();save();
+  const launch=away>=2&&(r.boatsAway||0)<2;
+  const last=away===3;
+  r.boatsAway=away;buildEvacuationBoats();
+  if(last&&r.tenderHits>=40&&tender&&expeditionShip('boat2')){
+   r.may={stop:V.add(tender.pos,[56,-32,194])};
+  }
+  if(launch&&r.fireAt!=null&&expeditionShip('boat1')&&!r.linnet){
+   r.linnet={count:0,until:r.clock+29};
+   queueFlightOrders(r,'linnetLight');
+  }
+  save();
  }
- if(r.heard.includes('downriverLast')&&r.lostAt==null){
+ updateLinnet(s);
+ updateLittleMay(s);
+ const clear=!r.may||r.may.outcome==='lost'||r.clock>=r.may.clearAt;
+ if(clear&&r.heard.includes('downriverLast')&&r.lostAt==null){
   r.lostAt=r.clock;losePrisonShip(s,'tender',137);p.mission.rescueTenderLost=true;log('CNS Downriver lost at the Frostline gate.');save();
  }
  if(r.lostAt!=null&&r.clock-r.lostAt>=2&&s.phase==='blockade'){
   queueFlightOrders(r,s.evacuated?.includes(2)?'noCarrier':'watchBoats','emptyChannel','takeBridge','askCourse','ramCourse','askHelm','manualHelm','hearBoats','wheelTurns','promiseLetter','keepNames');
   rescuePhase('evacuate');
  }
- if(r.heard.includes('keepNames')&&!r.boatReply){
+ if(r.heard.includes('keepNames')&&!r.boatReply&&!linnetRequest(s)){
   const surviving=3-s.lost.filter(role=>/^boat[0-2]$/.test(role)).length;
   r.boatReply=['boatsNone','boatsOne','boatsTwo','boatsThree'][surviving];
   queueFlightOrders(r,r.boatReply,'turnAway','goodbye');save();
@@ -324,6 +444,7 @@ function drawPrisonHullFires(e,renderer,basis,time){
   }
  }
 }
-const prisonEscapeTimes={wardOutbound:8.08,wakeLights:7.84,wardGunboat:6.4,wardContact:4.72,blue:7.28,insideScreen:5.12,holdWakes:8.72,
+const prisonEscapeTimes={linnetLight:9.76,linnetFound:5.04,linnetGone:5.52,mayCaught:8.64,mayClear:4.72,mayLost:5.6,
+ wardOutbound:8.08,wakeLights:7.84,wardGunboat:6.4,wardContact:4.72,blue:7.28,insideScreen:5.12,holdWakes:8.72,
  watchBoats:5.04,boatsThree:6.48,boatsTwo:7.36,boatsOne:3.92,boatsNone:5.28,
  gateSilhouette:6.4,downriverBridge:8.16,guardDownriver:4.96,gateCrossfire:7.04,downriverHit:6.32,downriverHelp:7.6,downriverLast:6.32,noCarrier:4.88,emptyChannel:5.6,takeBridge:6.32,askCourse:2.96,ramCourse:7.92,askHelm:3.52,manualHelm:7.68,hearBoats:3.52,wheelTurns:5.2,promiseLetter:2.72,keepNames:4.96,turnAway:3.44,strikeFlash:1.76,gatePassage:5.36,gateRecall:4.96,goodbye:8.0,gap:8.32};

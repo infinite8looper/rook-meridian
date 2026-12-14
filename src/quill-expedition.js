@@ -707,6 +707,7 @@ function expeditionObjective(){
 function selectExpedition(keepTarget=false){
  const e=expeditionObjective(),current=target();
  if(frostlineTargeting()&&current&&current.id!==objectiveId)keepTarget=true;
+ if(current?.yardTow&&!current.dead&&currentPressFlight())keepTarget=true;
  objectiveId=e?.id;
  if(!current||!keepTarget&&(!isHostile(current)||!expeditionHostiles().length))focusId=e?.id;
 }
@@ -756,6 +757,7 @@ function finishExpeditionLeg(arriving){
  if(p.mission?.expeditionState?.prisonEscape){
   const s=p.mission.expeditionState;stopFrostlineRecall(s.prisonEscape);rememberPrisonWing(s);
   p.downriverBoats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};
+  if(s.prisonEscape.linnet)p.downriverBoats.linnet=s.prisonEscape.linnet;
  }
  if(p.mission?.expeditionState?.vigilFold){p.mission.foldCrossed=true;p.zone21Survey=1}
  const run=p.mission?.expeditionState?.wickAssault;
@@ -764,6 +766,8 @@ function finishExpeditionLeg(arriving){
   p.mission.serpentShields=Object.fromEntries(expeditionShips().filter(e=>!e.dead&&!e.expeditionFoe).map(e=>[e.expeditionRole,e.shield]));
  }
  if(p.mission.expeditionState?.veilDeparture)rememberVeilWing(p.mission.expeditionState);
+ if(p.mission.expeditionState?.veilFleet)p.veilRoll=veilRoll(p.mission.expeditionState);
+ if(p.mission.expeditionState?.forgeSortie)closePressWatch();
  if(expeditionLeg()==='archEscape'&&p.mission.expeditionState?.cedarEscort)rememberCedarCrossing();
  if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
@@ -811,6 +815,15 @@ function holdExpedition(e){
   }
  }
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
+ // Kade marks relay three well before she clears it. Let Dock fly the
+ // approach. If we arrive early, keep the request at the mouth of the lane.
+ const home=expeditionState().homeFlight;
+ if(home?.marked&&!home.open&&expeditionState().phase==='start'&&e.kind==='lane'&&e===greyhavenEscortRing(false)){
+  if(!inInteractionRange(e,flight.pos))return false;
+  flight.auto=null;flight.cruise=false;flight.throttle=0;
+  if(!home.waiting){home.waiting=true;notify('Holding at relay three for Kade and Senet');save()}
+  return true;
+ }
  if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
  }

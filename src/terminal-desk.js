@@ -86,6 +86,7 @@ function showCommissionBrief(index){
   '<dl><div><dt>Employer</dt><dd>'+esc(job.employer)+'</dd></div><div><dt>Destination system</dt><dd>'+esc(job.system)+'</dd></div>'+
   '<div><dt>Pilot rank</dt><dd>'+job.rankRequired+'</dd></div><div><dt>Payment</dt><dd>'+num(job.reward)+' cr</dd></div></dl>'+
   (restriction?'<p>'+esc(restriction)+'</p>':'')+
+  (!contractRestriction(job,true)?recoveryPrep(job,index,'brief'):'')+
   '<div class="actions">'+button('Accept contract','job:'+index,'act primary','Accept '+job.title,!!restriction)+button('Return to board','dock:dispatch','act')+'</div></article>';
  shell(p.system+' / '+sys().house,p.port,body,'',stationTabs(),'landing');paintBountyCharts();
 }

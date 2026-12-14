@@ -11,7 +11,10 @@ function warehouseViewedTrack(time,lift){
  return {...track,stern:[stern[0]-x,stern[1],Math.max(1,stern[2]-z)],elevation:y};
 }
 function warehouseLaunchPose(time,w){
- const track=warehouseViewedTrack(time,w.lift),{stern,right,forward,elevation=0}=track;
+ return harborLoadedPose(warehouseViewedTrack(time,w.lift),time,w,.7,10.4,1);
+}
+function harborLoadedPose(track,time,w,back,front,beam){
+ const {stern,right,forward,elevation=0}=track,mid=(back+front)*.5;
  if(stern[2]<18||elevation>stern[2]*.48)return null;
  function waterAt(side,along){
   const x=stern[0]+right[0]*side+forward[0]*along,z=stern[2]+right[2]*side+forward[2]*along;
@@ -19,10 +22,10 @@ function warehouseLaunchPose(time,w){
   portWaterWave(u,v,time,w.survey,520,w.phase,s);
   return .025*s[1]+copperfieldWakeElevation(w,u,v);
  }
- const aft=waterAt(0,.7),fore=waterAt(0,10.4),port=waterAt(-1,5.55),starboard=waterAt(1,5.55);
- const fy=(fore-aft)/9.7,ry=(starboard-port)*.5;
+ const aft=waterAt(0,back),fore=waterAt(0,front),port=waterAt(-beam,mid),starboard=waterAt(beam,mid);
+ const fy=(fore-aft)/(front-back),ry=(starboard-port)/(2*beam);
  const head=V.unit([forward[0],fy,forward[2]]),up=V.unit(V.cross(head,[right[0],ry,right[2]]));
- return {elevation,stern:[stern[0],(aft+fore+port+starboard)*.25-5.55*fy,stern[2]],axes:[V.cross(up,head),up,head]};
+ return {elevation,stern:[stern[0],(aft+fore+port+starboard)*.25-mid*fy,stern[2]],axes:[V.cross(up,head),up,head]};
 }
 function warehouseProjection(mesh,pose,scale,mirror=false){
  return mesh.points.map(([s,h,a])=>{
@@ -63,6 +66,9 @@ function warehouseRaster(projected,mesh,bounds,paint){
 function prepareWarehouseLaunch(image){
  const mesh=copperfieldLaunchMesh(),f=V.unit([.865,0,.502]),r=[f[2],0,-f[0]];
  const pose={stern:[14.3038,0,130.3797],axes:[r,[0,1,0],f]};
+ return prepareHarborMesh(image,mesh,pose);
+}
+function prepareHarborMesh(image,mesh,pose){
  const original=warehouseProjection(mesh,pose,warehousePhotoScale),opposite=warehouseProjection(mesh,pose,warehousePhotoScale,true);
  const ref=warehouseRaster(original,mesh,warehouseFrameBounds(original),null),tile=motionCanvas(ref.width,ref.height),ctx=tile.getContext('2d');
  ctx.drawImage(image,-ref.left,-ref.top,1040*warehousePhotoScale,347*warehousePhotoScale);
@@ -90,6 +96,7 @@ function warehouseLaunchFrame(launch,pose){
    source=paintedPixel(opposite,ai,bi,ci,a,b,c);mix=.78;
   }
   const color=colors.get(face),dest=4*i;
+  mix=face.paintWeight??mix;
   for(let k=0;k<3;k++)data[dest+k]=source>=0?color[k]*(1-mix)+rgba[source+k]*mix:color[k];
   data[dest+3]=255;
  });
@@ -188,6 +195,10 @@ function paintWarehouseBrokenWater(g,time,lift){
  g.restore();
 }
 function paintWarehouseWater(g,frame,w,time){
+ paintHarborMeshWater(g,frame,w,time);
+ paintWarehouseBrokenWater(g,time,w.lift);
+}
+function paintHarborMeshWater(g,frame,w,time,roughness=0){
  const s=warehousePhotoScale,{sprite,left,top,width,height,depth}=frame;
  const hull=warehouseShadow(frame.points,w.survey.solarDisc,frame.elevation);
  g.save();g.fillStyle='rgba(26,31,36,.14)';g.beginPath();
@@ -204,12 +215,13 @@ function paintWarehouseWater(g,frame,w,time){
    const rows=Math.min(4,y+1),distance=(foot-y)/s,v=seam+distance*.86,field=[];
    portWaterWave(col,v,time,w.survey,520,w.phase,field);
    sampleHarborWake(w,col*w.sx-w.x,v*w.sy-w.y,field);
-   const dx=field[0]*Math.min(1,distance*.24);
+   const dx=field[0]*Math.min(1,distance*.24)*(1+roughness);
+   if(roughness)g.globalAlpha=.34*Math.exp(-distance*roughness/7);
    g.save();g.translate(col+dx,v);g.scale(1,-1);
    g.drawImage(sprite,x,y-rows+1,cw,rows,0,-rows*.86/s,(cw+.2)/s,rows*.86/s);g.restore();
   }
  }
- g.restore();paintWarehouseBrokenWater(g,time,w.lift);
+ g.restore();
 }
 // Sweep short sections of the two shoulders through the shared optical/height
 // field. Each section stays on the water where the stern actually emitted it.
@@ -228,23 +240,27 @@ function addWarehouseWash(w,time){
    const A=side?warehouseWakeBank(previous,side,age-.55):warehousePropellerPoint(previous,age-.55);
    const B=side?warehouseWakeBank(track,side,age):warehousePropellerPoint(track,age);
    const amplitude=side?warehouseShoulderStrength(track,side):-.50*warehousePropellerLoad(track);
-   const ax=(A[0]-left)/dx-.5,ay=(A[1]-top)/dy-.5,bx=(B[0]-left)/dx-.5,by=(B[1]-top)/dy-.5;
-   const vx=bx-ax,vy=by-ay,len=Math.hypot(vx,vy);
-   if(len<.001)continue;
-   const nx=-vy/len,ny=vx/len,falloff=.79+.028*age;
-   for(let y=Math.max(0,Math.floor(Math.min(ay,by)-2));y<=Math.min(wake.height-1,Math.ceil(Math.max(ay,by)+2));y++){
-    for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-2));x<=Math.min(wake.width-1,Math.ceil(Math.max(ax,bx)+2));x++){
-     const u=((x-ax)*vx+(y-ay)*vy)/(len*len);
-     if(u<0||u>=1)continue;
-     const v=((x-ax)*nx+(y-ay)*ny)/falloff,crest=strength*amplitude*Math.exp(-v*v);
-     const i=y*wake.width+x,slope=-135*v*crest;
-     wake.data[2*i]=clamp(wake.data[2*i]+Math.round(nx*slope),0,255);
-     wake.data[2*i+1]=clamp(wake.data[2*i+1]+Math.round(ny*slope),0,255);
-     if(wake.elevation)wake.elevation[i]+=.095*crest*(1-.6*v*v);
-     wake.active=true;
-    }
-   }
+   addHarborWashSegment(wake,A,B,age,strength*amplitude,left,top,dx,dy);
   }
   previous=track;
+ }
+}
+
+function addHarborWashSegment(wake,A,B,age,power,left,top,dx,dy){
+ const ax=(A[0]-left)/dx-.5,ay=(A[1]-top)/dy-.5,bx=(B[0]-left)/dx-.5,by=(B[1]-top)/dy-.5;
+ const vx=bx-ax,vy=by-ay,len=Math.hypot(vx,vy);
+ if(len<.001)return;
+ const nx=-vy/len,ny=vx/len,falloff=.79+.028*age;
+ for(let y=Math.max(0,Math.floor(Math.min(ay,by)-2));y<=Math.min(wake.height-1,Math.ceil(Math.max(ay,by)+2));y++){
+  for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-2));x<=Math.min(wake.width-1,Math.ceil(Math.max(ax,bx)+2));x++){
+   const u=((x-ax)*vx+(y-ay)*vy)/(len*len);
+   if(u<0||u>=1)continue;
+   const v=((x-ax)*nx+(y-ay)*ny)/falloff,crest=power*Math.exp(-v*v);
+   const i=y*wake.width+x,slope=-135*v*crest;
+   wake.data[2*i]=clamp(wake.data[2*i]+Math.round(nx*slope),0,255);
+   wake.data[2*i+1]=clamp(wake.data[2*i+1]+Math.round(ny*slope),0,255);
+   if(wake.elevation)wake.elevation[i]+=.095*crest*(1-.6*v*v);
+   wake.active=true;
+  }
  }
 }

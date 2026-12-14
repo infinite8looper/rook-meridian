@@ -121,6 +121,7 @@ function scanShip(e){
  if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':e.outerRaid!=null?'Outer sphere patrol':'City defense')+' · D10',magazines:sphereInterceptorStores(e)});
  if(e.escortFit)updateSphereEscortReport(e);
  if(e.outerGuard!=null)Object.assign(e.scanReport,outerGuardReport(e));
+ if(e.gatePatrol)Object.assign(e.scanReport,outerGuardReport(e),{activity:'Home gate patrol · D13'});
  if(e.frontierSlot!=null){
   Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',activity:'Frontier patrol · D19',magazines:'No shield batteries or repair nanobots',shieldType:'No shield fitted'});
   for(const registry of ['Nomad Energy Blaster','Nomad Energy Cannon']){

@@ -1,0 +1,20 @@
+{
+  "record": {
+    "speaker": "Mina Sol",
+    "text": "Here. Put my stick where I can get at it.",
+    "line": "Here. Put my stick where I can get at it.",
+    "profile": {
+      "id": "Mina Sol",
+      "direction": "An older woman in her late sixties with a textured warm Irish alto. Slightly breathless but insistent, speaking directly to the orderly standing beside her."
+    }
+  },
+  "source": "scripts/record-ward-roll.py",
+  "recipe": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "speaker": "Mina Sol",
+    "text": "Here. Put my stick where I can get at it.",
+    "seed": 1498484113,
+    "direction": "An older woman in her late sixties with a textured warm Irish alto. Slightly breathless but insistent, speaking directly to the orderly standing beside her.",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+  }
+}

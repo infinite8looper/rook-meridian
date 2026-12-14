@@ -21,6 +21,19 @@ export default async function surfaceLaunch(play){
    assert.equal(sample[1],'cockpit');
    assert.deepEqual(sample.slice(6),[true,false,'0','block']);
    if(tag==='seat'||tag==='power'||tag==='lift')assert.equal(sample[5],0,'early windshield tag');
+   if(tag==='power'||tag==='lift'){
+    // Labels have not started. A valid clock with the lamp pointing away
+    // from the seat can still leave the entire projection transparent.
+    const coverage=await read(`(()=>{
+     const {width:w,height:h}=projectorLayer;
+     const data=projectorLayer.getContext('2d').getImageData(0,0,w,h).data;
+     let lit=0;
+     for(let i=3;i<data.length;i+=4)if(data[i]>40)lit++;
+     return lit/(w*h);
+    })()`);
+    play.note(key+' '+tag+' illuminated fraction '+coverage);
+    assert.ok(coverage>.0001,key+' ignition out of view');
+   }
    if(tag==='raster')assert.ok(sample[5]>0&&sample[5]<1,'missing label sweep');
    if(tag==='seat'||tag==='climb'){
     const harbor=await read(`(()=>{

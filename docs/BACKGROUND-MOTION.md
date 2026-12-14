@@ -1,6 +1,100 @@
 # Environmental motion in painted scenes
 
+## Eisenmark channel study
+
+[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch2137/). [Drag the divider](http://127.0.0.1:8942/review/dec13-watch2137/#compare) to line up the roof and cabin lamps. The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
+
+1. Survey the original waterline and the old wake. Split the silhouettes of the rails and bollards from the water. Restore a narrow strip of open water behind the hull using neighbouring ripples at source resolution, matching the gradient toward the sun. Keep the original artwork untouched.
+2. Build the two floats, wheelhouse, steelwork, cargo and fenders in metres. Project the source painting onto the surfaces from the surveyed position. Give narrow struts their own iron colour so they cannot pick up the sky. Check the ship from the side as it turns. The harbour still uses a fixed viewpoint.
+3. Sample the waves under the boat and move its shadow and reflection with the hull. Leave the two trails behind at their own positions. Check the empty channel after it passes and the turn behind the quay post. A second pass caught the top of a U-shaped rail flexing with the water near the right edge. Inspect stationary structures around the whole perimeter.
+4. For a fresh take, set `BUILD` to the isolated game build, `PILOT` to the earned `tin-kettle.json` and `TAKE` to a new output directory. From the repository root with ffmpeg on PATH run
+
+   ```sh
+   AMBER_PILOT="$PILOT" EISENMARK_FILM=1 node "$BUILD/scripts/play-driver.mjs" \
+     --scenario scripts/play/eisenmark-barge.mjs --width 1600 --height 900 --output "$TAKE"
+   ```
+
+Serve the output over HTTP. Each frame comes from the game at a fixed time between seconds 485 and 501. The 24 fps movie shows the intended timing. Check the live rate separately in `film.json` and in the playable game. The script also captures the turn, the empty reach and the water before compositing. Repeat without `EISENMARK_FILM` for phone and Canvas checks. This is a single ship study. Moored craft, buildings and the distant shoreline still rely on the painting.
+
+### Matching the open steelwork and reflected lights
+
+In the capture above, compare the painting with the actual harbour texture at second 488. That instant is three seconds into the clip. The camera crop alone can hide the high mast and a gap under a pontoon. Check the full texture, then watch the apron at normal speed. The foreground tug has its own timetable.
+
+The capture script writes `lighter.json` alongside each new take. It samples a 224 × 96 patch starting at (1600, 320) in the 2172 × 724 art. Re-register those landmarks if the painting changes. **Error** is mean absolute RGB difference on a 0–255 scale. **Bias** retains the sign. **Detail** compares the sum of horizontal and vertical neighbour differences. **Warm** compares excess red over blue beyond 32 levels. A ratio of one can still hide a misplaced light.
+
+| Area | Earlier error | Revised error | Revised detail relative to art |
+|---|---:|---:|---:|
+| Mast | 23.90 | 19.95 | 0.96 |
+| Upper truss | 28.59 | 20.57 | 0.64 |
+| Windows | 16.66 | 16.01 | 0.84 |
+| Bow | 18.68 | 9.35 | 0.86 |
+| Rubbing rail | 9.53 | 6.17 | 0.85 |
+| Bow wash | 37.81 | 26.59 | 1.18 |
+| Reflected lamps | 22.38 | 19.67 | 1.03 |
+
+The baseline was Watch1970. Watch1974 brought the mast down but moved the lamps aft. Watch1977 put too much dark iron over the wheelhouse. In Watch1982 the straight lines in the water were obvious on the wide shot. Watch1987 uses two shorter crossing wave trains and smaller vertical displacement. Watch2137 recaptured the same seven results from bundle `0f62aa89d0c04d20` at second 488 and measured 16.9 live updates per game second during concurrent flight checks. Watch2004 measured only 12.9 during concurrent checks. Isolated repeats on that earlier build measured 24.0 at desktop size and 19.8 at phone width. Compare frames 0, 72, 168, 240, 300 and 383 of the decoded film. Check that the lights stay under the panes, the wakes stay behind and the empty channel retains brushwork. Watch the upper truss and the bright wash closely. Those still need visual review. Keep the painted people in the game until the separate service door performance passes review.
+
+## Checking a conversation against moving water
+
+The [terrace check](../scripts/play/juniper-terrace.mjs) captures three frames under one camera and lights. It then clears the water canvases, captures the painting underneath and restores the water. Keep the layers in place. Hiding their parent altered browser resampling of the faces, even with a still camera.
+
+Read `regions` in each layout’s JSON. `moving` counts pixels changing by more than two levels on any colour channel from the first frame. `different` compares each frame against the painting. A null region was out of shot. In this take both faces match the artwork at that threshold but neither responds when the other speaks. Passing the water boundary tests leaves that issue open. Do not use the count as an animation target. Review contact and timing against the actual line, including the listener’s reaction. As actors become independent models, isolate the water for the existing leak test and evaluate character movement in the full composition.
+
+## A check before changing a painted shot
+
+Keep the original image and the last reviewed moving take. A new version must stand up to **both**. Recreate the same lens, time of day, camera position, dialogue cue and output resolution. Match one patch of fine texture and two fixed landmarks before comparing motion. Record the actual running scene, then [pin a frame in the service-door study](http://127.0.0.1:8942/review/#stance). Compare the beginning, the largest movement and the return to rest. Repeat from an angle that shows hands, feet and the full set. Projected pictures can conceal missing geometry from a single viewpoint.
+
+For a conversation near water, review the speaker, listener and reflection on the same clock. At each pause, check eye focus, breathing, weight on the feet and contact with props. Check that ripples, smoke, flags, rain, lit windows and traffic remain consistent through the pause. A frozen painted person in an active room fails that check. Keep the approved artwork in place until the whole replacement passes visual review. Use the pin and frame links to document objections. Contrast and edge readings can reveal losses, but adding high-frequency noise can raise those readings without recovering any material detail.
+
+Use [the service door](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shot&trace=1#match) as the first test. Pause after the camera settles, select a region and choose Trace outlines. A blue contour beside an amber one can indicate that the modeled object sits in the wrong place. Check a stationary landmark on each side of the character before adjusting the pose. Use the split view and B to verify the underlying images. Wet highlights, compression and motion can also separate contours. White overlap alone cannot establish material quality, acting or approval. Keep the painting and save a Frame link with the reviewer’s observation.
+
+For a new moving environment, test the interactions separately before combining them with the cast. At [Azure Coast Dispatch](http://127.0.0.1:8942/review/#tides), watch the west boarding bridge close before the boat moves, check the wake against the hull through acceleration and compare the east signal and landing on the two runs. At rest the boat, rain and water should still move. Pause or scrub to inspect the travelling reflection and contact shadow. The harbour model has a different viewpoint from the ferry bar. The distant sheds are layered scenery and this model does not qualify the conversation or its background for replacement.
+
+For any multi-camera review, compare each source recording to its part of the export before judging textures. A second video encode softened the sleeve in Door57 enough to fail the artwork comparison. Check small patches inside the material as well as larger regions across the seams. Include a patch of the listeners. Preserve the uncombined recordings. [Reproduction and measured export loss](SENET-DOOR-STUDY.md).
+
+## The whole shot
+
+Jeremy wants fully modeled scenes that retain the detail of the original painting. Adding a shuttle outside a window makes two motionless people inside much easier to notice. Keep the existing artwork available until the entire replacement meets the visual target. Start with the single service-door study before changing another cast or location.
+
+1. Save the reference, live build ID, camera, aspect, time and dialogue cue. Inventory every person, prop, reflection and visible light source by depth. Mark where a person hides the set. Rebuild the area revealed when they move, including the floor pattern, shadows and reflected scene. Check for a second copy of the actor or a mirrored patch of scenery.
+2. Match the camera first. Use several landmarks at different depths, then compare head and hand positions, silhouettes, fabric folds, hairline, light direction and fine material detail. Inspect both the full view at playing size and unscaled crops. Blink between frames as well as sliding the divider. A feature surviving on the still background says nothing about the quality of its 3D replacement.
+3. For a conversation, record an uninterrupted view of both people in addition to the chosen close-up. Mark who has the floor, where the other looks, which word triggers a reaction, and when their attention returns. Let the eyes lead the head. Use breathing, balance changes, blinks and small purposeful gestures with different timing for each person. Check the quieter person through the other’s entire line. A reaction before the cue, a looping nod and complete stillness all fail this check. Check feet and palms against their supports and faces against the recorded take.
+4. Repeat the matched shot through the largest movement, including the first and last seconds. Review the environment at the same times. For example, a passing vessel should be occluded by the rail and reflected in water, its wake should arrive later, and a wet surface should respond when an actor passes a lamp. Use the same pose and clock for each interaction. Review at normal speed first, then at individual frames. Check phone framing, renderer fallback and a real transition back to play.
+5. Log unresolved differences against the exact frame and keep the earlier version accessible. Ask Jeremy to review the study before rolling it out. A successful capture, speech timing test or moving background alone cannot clear the visual review.
+
+For Senet, run `python3 scripts/review-senet-door.py --output dist/review/door-candidate --study-label "Experimental model"` from the candidate checkout with Pillow, ffmpeg and the browser tools installed. Use a new output folder per build. In **Spoken performance**, pause after the turn, set the divider and select **Link to this frame**. The link stores the zero-based movie frame and percentage covered by the game. Frame numbers displayed to the reviewer start at one. The painting depicts one pose, so use it to judge registration only at the matching pose. The close-up cannot establish what a listener outside the frame is doing.
+
+### Checking a crop before replacing artwork
+
+Use the Bellwether procedure in [Campaign rebuild](CAMPAIGN-REBUILD.md) to make an alignment check with the original art still in the game. Read the rendered camera rectangle after the transition settles, divide its bounds by the viewport dimensions, and record the horizontal and vertical background positions in percent. Use the original file as the reference. The review applies the same cover crop and magnifies both layers around the same screen point. This assumes an axis-aligned camera and a centered or percentage-positioned cover image. A perspective shot needs its own surveyed camera.
+
+On the first Bellwether line the desktop and portrait camera boxes both enlarge the painting by 3.5 percent, but the picture is centered at 50 percent on desktop and 30 percent on the narrow phone. Check the doorway seams on the freighter, the shaft of the wrench, the headlamp and the top of the ore bin. Switch sides with B and check at double size. If a straight edge jumps, resolve the crop or camera before changing a model. Record what the interface covers. Preserve this first capture when testing a modeled candidate so a camera change cannot mask a difference in the set.
+
+At the rail the crew is still paint. A future take needs Pike delivering the greeting, Rook listening, the miners supporting their weight on the wrench and bin and Quill watching from the stairs. Check hands, feet, sightlines, the loaded ramp, light in the hold, cable drum and railing together. The exterior lock and moving skip are separate viewpoints. They can establish lighting and material gaps, but cannot verify the positions of those people or the quality of their acting. Keep this as a checklist until the Senet study is approved.
+
+### Check the load against the set
+
+In [the weighhouse](http://127.0.0.1:8942/review/#hoist), follow the steel from the wheels through the sleeves to the yoke and bin. Stop at both buffers and both low passes. The sleeves should nest without the chrome rods emerging above the carriage. Look for clearance under the keel, an unbroken walk and the shadow getting softer as the hopper rises. Outside the window the same parts can strike a ship. The two lifts have different phases. Use the actual poses for each side on the same clock as the shadows and sweep tests.
+
+The early WebGL capture showed a smooth pointed wedge to the right of the walk. The same view in Canvas showed a crag. Tracing rays to the visible edge in station coordinates put the rock at a different depth. The asteroid shader also cuts and stretches geometry when applying mineral layers. Keep its cutting plane beyond the mine and its axis scales at one. Check any deformation in the vertex shader against collision and the fallback before adding more geometry. Probe the joints as well as the faces. The initial walkway had a 27 cm opening that was almost invisible in the shot.
+
+The [comparison](http://127.0.0.1:8942/review/dec13-hoist54/review.html#compare) shows two actual docking runs a fraction of a cycle apart. Use the gallery's four turning points to check travel. In the current build, daylight shadows approximate the hopper section and Canvas shades by triangle. Check the uniform finish of the diagonal tubes, the angular facets near the right upright and the hard boundary between moving light and the rest of the mine against the painting. These still need work.
+
+### Where the doorway fails from the side
+
+[Two cameras](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=shot&split=51#match) · [room film](http://127.0.0.1:8942/review/dec13-door23/study-senet-listeners.mp4) · study build `0e4281ad6f64ff31`. Compare frames 1, 66, 106 and 196. Use the lower image of the paired film or the separate 1672 × 942 room film. Coordinates below start at the top left of the room image. The reverse angle is a diagnostic view. There is no approved painting for that angle.
+
+| Frame 66 region | Visible problem | What to try and how to check it |
+| --- | --- | --- |
+| Door and lamp, (1154, 151), 515 × 732 | The lamp and window sit on a rectangle that ends halfway up the real window. The cabinet projects over the cart. The wet paving rises behind Senet like a wall. | Fit the window frame, sill, cabinet and lamp to the room geometry. Carry the paving out on a level ground plane. Give the barrels, rail, lights and gantry separate depths. Project reference detail only onto the matching surfaces and supply the unseen sides. Check that the window has one set of mullions and that paving lines pass under both boots throughout the turn. |
+| Senet, same region | The rear hem flares away from the belt. A dark triangular panel ends abruptly at her elbow. The legs and near boot make her weight hard to read. | Fit the jacket and belt around the pelvis and check the layers from behind. Follow the elbow through the sleeve. Mark the supporting heel, toe and hip in the room shot. Check contact shadows and weight transfer at all four frames. |
+| Listeners, (30, 246), 744 × 318 | Kade and Tobin change gaze, but most of the pose stays fixed. Rook’s shoulders and sleeves form a tube around his torso. The white shoulder panels on Kade and the wrist contacts at the bench are conspicuous. | Check clavicle and elbow pivots under each garment. Plant the resting hands on the bench before animating the shoulders. Give each listener a distinct cue from the actual dialogue. Inspect fingers, cuffs, shadows and eyelines throughout the movement. |
+
+Keep the original painting and the existing playable scene available. Recheck the close camera with the same framing after each geometry correction. A side-view fix that reduces the detail of the close shot is still unfinished.
+
 ## Directing one shot for visual approval
+
+**Wick Sound, later cast review.** A December 13 playthrough confirmed a specific example of the problem in the observation gallery. The world and inbound traffic move through the window while the painting holds all three people still, even at the pressure alarm. The preceding darkroom also has a live plate and rotating evidence alongside painted hands. Preserve the two reference images and the timing in `src/wick-gallery.js`. After approval of the service-door study, match the table, glass, clips and print as physical surfaces. Mark the exact finger contact where Senet points. Let the other two track her finger and the print, then check the line of sight to the stone in Rook’s hand. In the gallery give the elbow a bearing surface on the sill, match Kade’s place at the console and have the first sight of incoming drives interrupt the conversation. Sequence a glance toward the window and a delayed shift of weight from the chair. Check highlights from the approaching ships and the alarm lamp on the glass, faces and sill. Preserve both notebook variants and the return to the apron as playable actions.
 
 Start on the Copperfield apron, at ordinary playing size. Watch a stretch of water with no vehicle in it, then watch the tug pass the brass wave recorder. Follow one bright crest across a dark trough. When the stern clears the recorder, keep watching the float. Water travelling across a fixed patch, the bow displacing it, and the later arrival of wash at the float are three distinct things the shot should let a player see. Compare with the *Gretha* at Delfzijl around seconds 29–36. As it comes alongside, progressively more of its long hull side becomes visible, the angle of the gunwale changes, and successive white crests form and break beside it. The newsreel camera also moves. Its raw speed across the frame is a poor setting for our fixed apron camera. [Delfzijl tug footage](https://commons.wikimedia.org/wiki/File:Wedvaart_voor_stoomsleepboten.webm) · [Wave Particles boat demonstrations](https://www.cemyuksel.com/research/waveparticles/)
 
@@ -207,6 +301,14 @@ The image-animation papers demonstrate learned methods for individual shots. For
 2. Give each moving subject a reason to move. For example, a harbor launch leaves a berth, crosses the channel, slows, lines up and waits. Space key positions in world units. A spline’s parameter need not advance an equal distance at each step. Check speed in hull lengths per second against reference footage taken from a similar angle. Base wake intensity on speed through the water and orient the hull from its course. [Reynolds on arrival, path following and queuing](https://www.red3d.com/cwr/steer/)
 3. Identify what each motion shares with the rest of the shot. Smoke and flags should register the same gust, with different response times. A moving vehicle and its reflection must agree on position and time. Foam can outlive the vessel that created it. Distant traffic can follow a timed route, but a vehicle crossing an occupied landing pad needs a clearance or a hold point.
 4. Pick three review instants before polishing the artwork. At the first the scene should read with no vehicle present. At the second a moving object crosses a fixed edge or another depth layer. At the third the object has passed but the environment still shows its recent motion. A locked painting can support all three. For a moving camera that reveals a previously hidden quay or room, supply the missing background and depth layers before judging its parallax. [Layered scenes and camera motion](https://openaccess.thecvf.com/content/CVPR2023/papers/Li_3D_Cinemagraphy_From_a_Single_Image_CVPR_2023_paper.pdf)
+
+### When a conversation shares the view
+
+Walk the whole painting before starting on the water. Mark every person, what they are doing, what supports their weight, what they touch and where they look. Include the listeners and workers in the distance. Plan the smallest movement that completes each action. A hand that grips a coat needs cloth tension, an anchored elbow and a response in the shoulder. The listener can breathe, glance down and shift weight without competing with the speaker.
+
+At Juniper Rest the work starts with Otto, Rook, the borrowed coat and the pump. Check the grip against the motor ribs, both pairs of boots against the wet stone, the near rail against the sea and the spill against its outlet. The drain, wind, cloth, hair and flower stems have different rhythms. Rehearse from the line about winter through the story about his nephew on the wire. Play back once without sound to check attention, then once with the recording to check delivery. The current two faces and the grip remain painted while the water moves. Leave that treatment in place until the [service door](SENET-DOOR-STUDY.md) has been reviewed.
+
+For each later scene keep the painting, the original camera recording, any listener view and the exact review export together. Match a resting pose to the painting. Check both ends and the fastest part of each movement between the two recordings. A still comparison can hide a stretched strand, a swimming shadow or a frozen listener. Check the whole shot at playing size before zooming in. Record which version lost detail, the frame, the object and the correction. Keep the painting available if the replacement is weaker.
 
 ## Where a vessel meets the water
 

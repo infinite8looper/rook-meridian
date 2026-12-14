@@ -8,8 +8,17 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
  const until=key=>{for(let i=0;i<30&&lairLine('offer')!==key;i++)lairAction('next');return lairLine('offer')};
  const reopen=()=>{startPilot('classic');stationPage('bar')};`);
+ assert.equal(run("until('messSlip')"),'messSlip');
+ assert.match(run("ui.innerHTML"),/ward-print/);
+ assert.doesNotMatch(run("ui.innerHTML+wardOrderLog()"),/Guarantee|E\. Ward|Stay by the door/);
+ run("lairAction('next')");
+ assert.match(run("ui.innerHTML"),/Turn the work order over/);
  assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-mess');
+ assert.match(run("ui.innerHTML"),/ward-turn.*Guarantee/s);
+ assert.doesNotMatch(run('wardOrderLog()'),/One of us/);
  run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
+ assert.doesNotMatch(run("ui.innerHTML"),/ward-turn/);
+ assert.match(run("ui.innerHTML"),/Ellis Ward’s signature/);
  run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
  run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
  run("lairAction('next');reopen()");
@@ -18,8 +27,57 @@ test('Night Ferry remembers the repair-counter story, a dealer visit and the acc
  assert.doesNotMatch(run('ui.innerHTML'),/clerk got paid/);
  run("lairAction('next')");assert.equal(run("lairLine('offer')"),'messTerms');
  run("until('offer');lairAction('sign');until('messSize');reopen()");assert.equal(run("lairLine('offer')"),'messSize');assert.equal(run('p.mission.step'),0);
+ assert.match(run('wardOrderLog()'),/Stay by the door\. One of us/);
+ assert.doesNotMatch(run('wardOrderLog()'),/Paid to the clerk/);
  run("until('aboard');lairAction('next');startPilot('classic')");assert.ok(run("p.system==='Omicron Beta'&&p.port===ferryName&&p.mission.step===1&&!p.lairDeferred"));
  run("p.mission=null;p.lairBookmark='source'");assert.equal(run("lairLine('offer')"),'messTerms');
+});
+test('Ward keeps the actual carrier charges, independent of sales, failed transactions and owned kit',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,ship:56,system:'New York',port:ferryName,credits:100000,
+  wardOrder:{guarantee:true},lairDeferred:true});stationFerry(p.system);spawnLocal();stationPage('outfit');
+ const id='launcher/0',price=cartridges.get(id).price,initial=p.credits;
+ const ok=tradeRounds(id,2);const same=tradeRounds(id,2);
+ const charge=()=>p.wardOrder.charges.reduce((n,l)=>n+l.paid,0);
+ const first=charge(),refund=tradeRounds(id,1,true),bad=tradeRounds(id,10000);
+ `);
+ assert.ok(run('ok&&same&&refund&&!bad&&first===price*4&&p.credits===initial-price*3&&charge()===first&&p.lairServicePaid'));
+ assert.equal(run('p.wardOrder.charges.length'),1);
+ assert.match(run('wardOrderLog()'),/2 lots/);
+ run(`p.hardware={shield:emptyShield.id};const pkg=Hardware.shield.find(s=>!shieldInstallRestriction(s,true));
+ const shieldBought=installShield(pkg.id,true),now=charge();
+ p.hardware.shield=emptyShield.id;const fromLocker=installShield(pkg.id,false);
+ p.port='Manhattan';payServiceDesk(123,'Not aboard Night Ferry');`);
+ assert.ok(run("shieldBought&&fromLocker&&now===first+pkg.price&&charge()===now"));
+ assert.doesNotMatch(run('wardOrderLog()'),/Not aboard/);
+ for(const [key,phrase] of [['warn',/bait/],['crew',/daughter/],['iona',/each end/]]){
+  run("p.wardReply='"+key+"'");
+  assert.match(run('wardOrderLog()'),phrase);
+ }
+ run("p.wardOrder.charges.push({item:'<unsafe>',paid:5});p.chapter=ClassicStory.length;p.mission=null");
+ assert.match(run('wardOrderLog()'),/&lt;unsafe&gt;/);
+ assert.equal(run("p.slot='free';wardOrderLog()"),'');
+});
+test('the old slip survives another dealer visit without charging twice or inventing legacy purchases',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,lairBookmark:'messDebt',credits:5000});
+ stationFerry(p.system);spawnLocal();const resume=()=>{save();startPilot('classic');stationPage('bar')};resume()`);
+ assert.equal(run('wardOrderLog()'),'');
+ run("p.lairDeferred=true;p.lairBookmark='messRefit';resume()");
+ assert.match(run('wardOrderLog()'),/E\. Ward/);
+ assert.doesNotMatch(run('wardOrderLog()'),/Paid to the clerk|One of us/);
+ run(`stationPage('outfit');equipAction('upgrade','armor');resume();
+ const advance=()=>lairAction('next');advance();advance();advance();lairAction('later');
+ resume();advance();`);
+ assert.equal(run("lairLine('offer')"),'messUnpaid');
+ run("advance();advance();lairAction('sign');for(let i=0;i<15&&p.mission.step===0;i++)advance();startPilot('classic')");
+ assert.ok(run('p.mission.clerkPaid&&p.wardOrder.condition&&p.credits===4100&&p.wardOrder.charges.length===1'));
+ assert.match(run("ui.innerHTML"),/Your receipt’s under the clip/);
+ assert.match(run("wardOrderLog()"),/Paid to the clerk.*900 cr/s);
+ run("delete p.wardOrder;save();startPilot('classic')");
+ assert.match(run("wardOrderLog()"),/One of us/);
+ assert.doesNotMatch(run("wardOrderLog()"),/Paid to the clerk/);
 });
 test('a paid visit keeps the original reply across Continue and resets on another visit or departure',()=>{
  const run=game(true);

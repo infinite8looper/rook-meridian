@@ -460,7 +460,9 @@ function drawSpherePart(e,r,t){
  const city=part==='sphereCity';
  const material=city?{mode:8,cityTime:t}:field?0:ceramic?20:8;
  const skin=city?'art/sphere-district.webp':field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp';
- r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,material,'#ffffff',skin);
+ if(part==='sphereShell'&&!r.gl&&dist(r.cam.eye,e.pos)>5200){
+  r.mesh('sphereShellOrbit',Landmarks.distantShell,e.pos,e.scale,b,material,'#ffffff',skin);
+ }else r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,material,'#ffffff',skin);
  if(part==='outerSphereGenerator'&&dist(r.cam.eye,e.pos)<2200){
   r.mesh('generator covers '+e.feedIndex,()=>Landmarks.generatorCovers(e.feedIndex),e.pos,e.scale,b,9,'#ffffff');
  }

@@ -395,27 +395,63 @@ function noonCopyJob(){
   brief:'Els Venn · “'+greeting+' The automatic sheets went out at noon. Van Esch used to slip me a line in the last three seconds before the clock struck. Find the buoy that relayed his last report. I’d like to know if he wrote.”'};
 }
 function noonStamp(copy){return '12:00:'+String(copy.received).padStart(2,'0')}
+function noonRegister(key,copy,s){
+ const name=surveyNames[key],stamp=noonStamp(copy),sent=copy.received-copy.delay;
+ const wound=s.rewound?.includes(key);
+ const clock=wound?(sent<0?'11:59:'+String(60+sent).padStart(2,'0'):noonStamp({received:sent})):stamp;
+ const turn=(wound?sent:copy.received)*6;
+ // Leave the brass witness at receipt time. The white hand travels backwards
+ // through noon, even for a delay longer than half a turn.
+ const face='<span class="noon-dial" aria-hidden="true" style="--receipt:'+copy.received*6+'deg;--hand:'+turn+'deg">'+
+  '<i>60</i><i>15</i><i>30</i><i>45</i><span></span></span>';
+ const wind=button(wound?'Reset clock':'Wind back '+copy.delay+' s','surveyhandoff:wind-'+key,'smallBtn',
+   (wound?'Reset to receipt time':'Subtract '+copy.delay+' seconds')+' · '+name);
+ return '<section data-clock="'+key+'" class="noon-slip'+(s.rejected===key?' printed':'')+'"><div class="noon-head"><b>'+esc(name)+'</b>'+
+   '<span>'+stamp+' · '+copy.delay+' s delay</span></div>'+face+
+   '<div class="noon-time" aria-live="polite"><small>'+(wound?'Sent':'Received')+'</small> '+clock+'</div>'+
+   '<div class="noon-keys">'+wind+button(s.rejected===key?'Printed copy':'Read copy','surveyhandoff:'+key,'smallBtn',
+    'Read '+key+' copy',s.rejected===key)+'</div></section>';
+}
 function noonCopyDesk(m){
  const s=m.fieldSurvey,copies=m.def.noonCopies;
- const rows=surveySamples.bearings.map(key=>{
-  const copy=copies[key];
-  return '<div class="equiprow"><b>'+esc(surveyNames[key])+'</b><span>'+noonStamp(copy)+' · '+copy.delay+' s delay</span>'+
-    (s.personal?'':button('Read '+key+' copy','surveyhandoff:'+key,'smallBtn'))+'</div>';
- }).join('');
- const message=s.personal?'“Els, I took the forty cups down and washed the lot today. You were right. It was easier with the radio on.”':
-  s.rejected?'That copy left at noon exactly. It has the pressure, the temperature and a printed signature. Try the others.':
-  'Els runs a finger down the times. “Take the delay off each arrival. His own line went out at 11:59:57. Which copy is it?”';
- return '<article class="leftcard section"><span class="eyebrow">Greyhaven / Els Venn</span><h2>'+esc(m.def.title)+'</h2>'+
-  '<p>'+esc(message)+'</p>'+rows+(s.personal?'<div class="actions">'+button('Give Els the original · '+num(m.def.reward)+' cr','surveyhandoff:deliver','act primary')+'</div>':'')+'</article>';
+ const head='<article class="leftcard section noon-desk"><span class="eyebrow">Greyhaven / Els Venn</span><h2>'+esc(m.def.title)+'</h2>';
+ if(!s.personal)return head+
+  '<p>Wind each clock back by the relay delay. Read the copy sent at <b>11:59:57</b>. The brass hand marks when it arrived.</p>'+
+  (s.rejected?'<p role="status">'+esc(surveyNames[s.rejected])+' · Sent at noon. Pressure, temperature and a printed signature. Els slides it aside.</p>':'')+
+  '<div class="noon-bank">'+surveySamples.bearings.map(key=>noonRegister(key,copies[key],s)).join('')+'</div></article>';
+ const copy=copies[s.personal];
+ return head+'<div class="noon-paper"><b>'+esc(surveyNames[s.personal])+' · '+noonStamp(copy)+' − '+copy.delay+' s · 11:59:57</b>'+
+  '<p>Els, I took the forty cups down and washed the lot today. You were right. It was easier with the radio on.</p></div>'+
+  '<p>“Forty people used to come in for the noon reading. He kept laying out their cups.” Els folds the sheet. “The harbour office can have the time if you like. I’ll keep the rest.”</p>'+
+  '<p>Els keeps the original either way. Fee · '+num(m.def.reward)+' cr</p><div class="actions">'+
+  button('Keep it between us','surveyhandoff:deliver','act primary')+button('File the time with the harbour','surveyhandoff:record')+'</div></article>';
 }
 function noonCopyHandoff(m,key){
  const s=m.fieldSurvey;
  if(s.personal){
-  if(key!=='deliver'||p.noonCopy)return;
-  const line='I sent him a little radio one winter. He told me it was a waste of batteries.';
-  p.noonCopy={post:s.personal,stamp:noonStamp(m.def.noonCopies[s.personal])};
+  if(!['deliver','record'].includes(key)||p.noonCopy)return;
+  const line=key==='record'?'I’ll walk the time over myself. They’ve been using the arrival bell to set the end of his watch.':
+   'I sent him a little radio one winter. He told me it was a waste of batteries.';
+  p.noonCopy={post:s.personal,stamp:noonStamp(m.def.noonCopies[s.personal]),filed:key==='record'};
   p.lastFieldReport={system:p.system,port:p.port,title:m.def.title,reward:m.def.reward,speaker:'Els Venn',line};
   log('Els Venn · '+line);progressStage();return;
+ }
+ if(key?.startsWith('wind-')){
+  const post=key.slice(5);
+  if(!surveySamples.bearings.includes(post))return;
+  const set=new Set(s.rewound);
+  if(set.has(post))set.delete(post);else set.add(post);
+  s.rewound=[...set];
+  const slip=ui.querySelector('[data-clock="'+post+'"]');
+  if(slip?.dataset?.clock===post){
+   const face=slip.querySelector('.noon-dial'),before=face.style.getPropertyValue('--hand');
+   const focused=slip.contains(document.activeElement);
+   slip.outerHTML=noonRegister(post,m.def.noonCopies[post],s);
+   const changed=ui.querySelector('[data-clock="'+post+'"]');
+   changed.style.setProperty('--before',before);changed.classList.add('winding');
+   if(focused)changed.querySelector('button').focus({preventScroll:true});
+  }else stationPage('dispatch');
+  save();return;
  }
  if(!surveySamples.bearings.includes(key))return;
  const copy=m.def.noonCopies[key];
@@ -446,18 +482,17 @@ function tideBoardJob(){
 }
 function tideBoardDesk(m){
  const s=m.fieldSurvey,rows=m.def.tideBoard;
- const header='<article class="leftcard section"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
+ const header='<article class="leftcard section tide-office"><div class="tide-sheet"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
+ const model='</div>'+tideTablePanel(m)+'</article>';
  if(s.sailing!=null)return header+'<p>'+rows[s.sailing].time+' · Neri slips the sailing card into the rack. “Turn it over. See the little pencil boat? Captain Kade used to draw one on every card her father checked. Always put herself at the wheel.”</p>'+
   '<p>The new cards go up tonight. Neri holds out the old one.</p><div class="actions">'+
   button('Send it to Kade · '+num(m.def.reward)+' cr','surveyhandoff:kade','act primary')+
-  button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div></article>';
- const hint=s.missed==null?'':rows[s.missed].west<24?'The west ramp is too shallow at departure.':'Check the east ramp twenty minutes later. The boat would ground on arrival.';
+  button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div>'+model;
  const depth=n=>'<td><span style="--depth:'+(100*n/30)+'%">'+(n/10).toFixed(1)+' m</span></td>';
- return header+'<p>Corrected strip from the '+s.faulty+' recorder. The ferry needs at least 2.4 m at both ramps. Leave west and land east 20 minutes later. Which departure clears both?</p>'+
-  (hint?'<p role="status">'+hint+'</p>':'')+
+ return header+'<p>Use the corrected '+s.faulty+' strip to test a school run. The boat needs 2.4 m at departure in the west and at landing in the east, one row later.</p>'+
   '<table class="ferry-strip" aria-label="Ramp depths"><thead><tr><th>Time</th><th>West</th><th>East</th><th>Departure</th></tr></thead><tbody>'+
-  rows.map((row,i)=>'<tr><th scope="row">'+row.time+'</th>'+depth(row.west)+depth(row.east)+'<td>'+
-    (i===rows.length-1?'End of strip':button('Sail '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</td></tr>').join('')+'</tbody></table></article>';
+  rows.map((row,i)=>'<tr'+(s.missed===i?' class="tested"':'')+'><th scope="row">'+row.time+'</th>'+depth(row.west)+depth(row.east)+'<td>'+
+    (i===rows.length-1?'End of strip':button('Test '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</td></tr>').join('')+'</tbody></table>'+model;
 }
 function tideBoardHandoff(m,key){
  if(p.tideBook)return;
@@ -465,9 +500,11 @@ function tideBoardHandoff(m,key){
  if(s.sailing==null){
   const i=rows.findIndex((row,n)=>key==='sail'+n);
   if(i<0||!rows[i+1])return;
-  if(rows[i].west<24||rows[i+1].east<24)s.missed=i;
-  else s.sailing=i;
-  stationPage('dispatch');save();return;
+  if(tideTrial(rows,i).failure)s.missed=i;
+  else {s.sailing=i;delete s.missed}
+  stationPage('dispatch');save();
+  $('#tide-trial')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
+  return;
  }
  if(!['kade','boat'].includes(key))return;
  const time=rows[s.sailing].time;

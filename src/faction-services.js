@@ -328,7 +328,7 @@ function barRoundAction(action){
  if(room){
   if(residentVisit()?.selected)return;
   if(round&&!room.publicRound)return;
-  if(!round&&(action!=='rumor'||!room.liveBar||!discoveryRumor()))return;
+  if(!round&&(action!=='rumor'||!room.liveBar||(!room.publicRumor&&!discoveryRumor())))return;
  }
  if(round&&(p.credits<90||boughtRound()))return;
  const owner=portOwner(p.port),met=meetFaction(owner);

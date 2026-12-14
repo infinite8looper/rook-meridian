@@ -36,7 +36,7 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
      const lo=n/spans,hi=(n+1)/spans,z1=za+(zb-za)*lo,z2=za+(zb-za)*hi;
      const r1=ra+(rb-ra)*lo,r2=ra+(rb-ra)*hi;
      const A=point(a,r1,z1),B=point(b,r1,z1),C=point(b,r2,z2),D=point(a,r2,z2);
-     quad(m,A,D,C,B,(i+k+n)%3===0?skin:back); // winding faces the pilot inside
+     quad(m,A,D,C,B,rows[i-1][2]??((i+k+n)%3===0?skin:back)); // winding faces the pilot inside
      if(sides===6&&n===0&&i%2)tube(m,A,B,1.4,1.4,joint,8);
     }
     tube(m,point(a,ra-2,za),point(a,rb-2,zb),sides===6?3.4:1.7,sides===6?3.4:1.7,rib,10);
@@ -75,9 +75,22 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
  }
  // Receiving corridor; central wheel gallery; narrow neck into the egg-shaped
  // power-cell vault; and the short axial collar leading to the lower lock.
+ // The hexagon's flat sides are closer to the axis than its vertices.
+ // Recess the lining over the full blade depth, including the end corners
+ // and the offset between the spindle and the gallery centreline.
+ const wheel=chamberReactorCenter[2];
  gallery([[-651,72],[-620,72],[-582,140],[-540,277],[-61,277],[8,365],[63,464],
-  [180,464],[284,474],[396,474],[524,468],[642,464],[740,464],[825,301],[871,277],
+  [180,464],[284,474],[wheel-48,474,rib],[wheel-30,488,'#202d36'],
+  [wheel+30,488,rib],[wheel+48,472],[524,468],[642,464],[740,464],[825,301],[871,277],
   [1319,277],[1354,224],[1387,102],[1416,71],[1430,55]],6,shell);
+ // Paired wear strips follow the fixed wall. Leave breaks by the corner
+ // ribs so a pilot can distinguish them from the amber veins on the rotor.
+ for(const z of [wheel-25,wheel+25])for(let i=0;i<6;i++){
+  const a=i*Math.PI/3,b=a+Math.PI/3;
+  const seat=(t,r)=>V.mix(point(a,r,z),point(b,r,z),t);
+  tube(m,seat(.025,487),seat(.975,487),2.3,2.3,light,8);
+  for(const t of [.07,.28,.49,.7])tube(m,seat(t,484.7),seat(t+.12,484.7),1.2,.8,'#8bd7c2',6,.67);
+ }
  // The receiving mouth closes behind the inlet. Its measured centre is
  // at Z 1438.1, and the face slopes back to Z 1431.1 at a 50 m radius.
  for(let i=0;i<6;i++)tri(m,[2,1,1438.1],point((i+1)*Math.PI/3,55,1430),point(i*Math.PI/3,55,1430),shell);
@@ -115,6 +128,61 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
  }
  // Original fixed door component behind the lower lock at world Z -1667.17.
  tube(m,[-2.37,.26,-1667.20],[-2.37,.26,-1667.14],61.72,61.72,shell,6);
+ return m;
+}
+// One of six pressure leaves. The fascia is a shallow dish with overlapping
+// skins behind its bevel. Local +X is the slide axis and -Z faces the ship.
+function buildLockPetal({mesh,quad,tri,tube}){
+ const m=mesh(),edge='#263439',brass='#a77c51',lip='#84aeaa',jade='#466963';
+ const green='#80f8d0',dark='#101d24',light='#ffb96c',half=Math.PI/6;
+ // The outer apron runs flat along the guides. Continuing the bowl's
+ // curve past the last joint would expose the sector on wide displays.
+ const at=(r,a,z=0)=>[r*Math.cos(a),r*Math.sin(a),.007*Math.min(r,23)**2+z];
+ function band(lo,hi,a,b,z,c,e=0,n=6,rise=0){
+  for(let i=0;i<n;i++){
+   const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n;
+   quad(m,at(lo,l,z),at(lo,h,z),at(hi,h,z+rise),at(hi,l,z+rise),c,e);
+  }
+ }
+ // The overlap is behind the leading edge, so adjacent leaves never
+ // share a lit face. Seal the very tip where all six sections seat.
+ tri(m,[-.18,0,.36],[2,1.28,.36],[2,-1.28,.36],dark,.35);
+ for(const [a,b] of [[0,1.72],[1.72,4.4],[4.4,8.7],[8.7,13.9],[13.9,23],[23,42]]){
+  band(a,b,-half-.008,half+.008,.3,dark,.35);
+  band(a,b,-half,half,0,edge,.11);
+  const gap=.035/Math.max(1,a),angle=half-gap;
+  band(a+.08,b-.08,-angle,angle,-.07,jade,.15);
+  band(a+.03,a+.17,-angle,angle,-.08,lip,.18,6,-.09);
+  band(a+.17,a+.29,-angle,angle,-.17,brass,.19,6,.1);
+  band(b-.31,b-.18,-angle,angle,-.1,dark);
+  for(const sign of [-1,1]){
+   const tip=sign*(angle-.06);
+   tube(m,at(a+.31,tip,-.1),at(b-.31,tip,-.1),.045,.084,brass,7);
+  }
+ }
+ // Recessed channels, scalloped edges, fasteners and the short luminous
+ // elements of the locking ring all move with their own leaf.
+ for(const r of [1.16,3.92,7.31,12.25]){
+  band(r-.23,r+.22,-.46,.46,-.21,dark,.14);
+  const count=Math.ceil(1.8*r);
+  for(let i=0;i<count;i++){
+   const a=-.44+i*.88/count,b=a+.72/count;
+   band(r-.094,r+.093,a,b,-.25,r>4?green:light,1.12,2);
+  }
+ }
+ for(let i=-3;i<=3;i++){
+  const a=i*.106;
+  for(const r of [2.32,5.14,9.56]){
+   const end=r+(r>8?2.1:r>4?1.56:.97)-Math.abs(i)*.12;
+   band(r,end,a-.043,a+.043,-.2,dark,.12,1);
+   band(r+.06,end-.06,a-.032,a+.032,-.24,i%2?edge:jade,.25,1,-.14);
+   if(!i)band(r+.11,end-.13,-.012,.012,-.29,green,1,1,-.15);
+  }
+ }
+ for(const a of [-.39,.39])for(const r of [2.53,5.66,9.86,11.02]){
+  tube(m,at(r,a,-.14),at(r,a,-.39),.2,.13,brass,8);
+  tube(m,at(r,a,-.39),at(r,a,-.45),.083,.083,dark,6);
+ }
  return m;
 }
 function drawLairChamber(r){

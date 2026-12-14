@@ -495,6 +495,7 @@ test('Kez’s evidence survives deferral, visiting the equipment counter, and re
    departureAction('leave');departureAction('leave');cargoPage();`);
   assert.ok(run("terms&&returned&&remembered&&kept&&p.mission.step===1&&ui.innerHTML.includes('Haven stone')"));
   assert.equal(run('p.havenStone.evidence'),q==='buyer'?'ticket':'ladder');
+  assert.equal(run("Object.values(p.notebook).filter(e=>e.id==='kez-ticket').length"),q==='buyer'?1:0);
  }
 });
 

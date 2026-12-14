@@ -29,10 +29,10 @@ function placePrisonSystem(){
  }
  const part=(name,type,pos,yaw,scale)=>{
   const m=veilSolidMesh(type);
-  add('installation',name,pos,{veilPart:type,vesselClass:name,faction:'Liberty Navy',r:contactTree(m).radius*scale,scale,yaw});
+  return add('installation',name,pos,{veilPart:type,vesselClass:'Shipyard',faction:'Liberty Navy',r:contactTree(m).radius*scale,scale,yaw});
  };
  for(const [i,z] of [29919,30419,30919,32044,32544,33044].entries())
-  part('Frostline assembly berth '+(i+1),'Prison yard cradle',[61600,-170,z],-Math.PI/2,1);
+  part('Frostline assembly berth '+(i+1),'Prison yard cradle',[61600,-170,z],-Math.PI/2,1).yardCradle=i+1;
  for(const [i,z] of [31581,29544].entries())part('Frostline test laboratory '+(i+1),'Prison laboratory',[61411,0,z],Math.PI,2.4);
  for(const [i,pos] of [[61949,0,31343],[61931,0,29550],[61949,0,33380]].entries())
   part('Frostline pressure works '+(i+1),'Prison pressure works',pos,Math.PI/2,3);
@@ -41,6 +41,35 @@ function placePrisonSystem(){
 const frostlineStar={pos:[0,0,0],radius:2000,lightPos:[2394,0,-66731]};
 const prisonIcePockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
 const prisonIcePass={pos:[65180,0,23032],half:[500,500,3500]};
+// Freight cutters keep a path from the gate to the planetary anchorage.
+// The medical launch lost its drive at the bend. Keep the cut physical
+// for every pilot, including those who haven't read the duty sheet.
+const frostlineFreightCut=[frostlineReturnGate,[-60730,1350,-32350]].map(end=>{
+ const start=wardSpool.pos,[dx,,dz]=V.sub(end,start),radius=760;
+ return {start,end,radius,pos:V.mix(start,end,.5),angle:Math.atan2(-dz,dx),
+  half:[Math.hypot(dx,dz)/2,radius,radius]};
+});
+// The freight track is not a lane. Keep the real berth selected and fly
+// the two open sections of the ice. The bend passes above the medical
+// launch so its hull and the pickup marker remain clear of the nose.
+function freightCutBearing(from,auto,mode){
+ if(!chartedPrison()||p.mission||!['goto','dock','use'].includes(mode))return null;
+ const shore=auto.name==='Alaska I',yard=auto.name==='Juneau Shipyard';
+ if(!shore&&!yard&&!(auto.kind==='gate'&&auto.destination==='New York'))return null;
+ const [east,west]=frostlineFreightCut;
+ if(Math.min(segmentGap(east.start,east.end,from),segmentGap(west.start,west.end,from))>5500)return null;
+ const elbow=V.add(east.start,[0,300,0]);
+ // Enter and leave the eastern pocket by the same opening. The yard
+ // sits south of the centre line, behind the pressure works.
+ const entrance=V.mix(east.start,east.end,.94);
+ if(shore&&from[0]>entrance[0]+330)return entrance;
+ // Turn inside the two overlapping clearances. Crossing the transition
+ // plane also releases a pilot that overshot while avoiding a fragment.
+ const before=shore?from[0]>elbow[0]:from[0]<elbow[0];
+ if(before&&dist(from,elbow)>330)return elbow;
+ if(yard&&from[0]<entrance[0]-360)return entrance;
+ return null;
+}
 function placePrisonCloud(){
  hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets:prisonIcePockets}];
 }
@@ -51,6 +80,7 @@ const prisonIceSlots=[
 ];
 function prisonIceClear(pos,r){
  if(V.len(pos)>130000||prisonIcePockets.some(gap=>dist(pos,gap.pos)<gap.r+r))return false;
+ if(frostlineFreightCut.some(c=>segmentGap(c.start,c.end,pos)<c.radius+r))return false;
  return prisonIcePass.half.some((span,i)=>Math.abs(pos[i]-prisonIcePass.pos[i])>span+r);
 }
 function updatePrisonIce(){

@@ -62,9 +62,41 @@ const plasmaCloudLighting={
    light([-.35,-.55,.76],[.12,.25,.25]);
   }
   if(weather?.power>0)rays.push({axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)});
+  // The opening bell throws light down from the underside of the shell.
+  // This pocket has no scattering fog to otherwise light the waiting wing.
+  const watch=p.mission?.expeditionState?.plasmaWatch;
+  if(watch?.exitAt!=null){
+   const age=watch.clock-watch.exitAt;
+   if(age<17){
+    const offset=V.sub(plasmaPoint(-1373,-308,-1237),pos);
+    const reach=V.len(offset);
+    if(reach>1&&reach<850){
+     const gain=smoothStep(clamp(age/1.2,0,1))*smoothStep(clamp((17-age)/5,0,1))*
+      smoothStep(clamp((850-reach)/490,0,1));
+     rays.push({axis:V.mul(offset,1/reach),rgb:V.mul([1.32,1.06,.69],gain)});
+     rays.push({axis:V.unit([-.72,.24,-.64]),rgb:V.mul([.24,.58,.98],gain)});
+    }
+   }
+  }
   return {ambient:linear?ambient.map(v=>v**2.2):ambient,rays};
  }
 };
+function drawReturnWingLights(e,r,basis,range){
+ const watch=p.mission?.expeditionState?.plasmaWatch;
+ if(watch?.exitAt==null||range>1200)return;
+ const age=watch.clock-watch.exitAt;
+ if(age>17)return;
+ // These lamps are on the wing tips themselves. The two ships answer
+ // out of phase even after a hit has taken the pilot's projector offline.
+ const phase=(age+(e.expeditionRole==='kade'?.21:1.02))%1.9;
+ const pulse=Math.exp(-(((phase-.34)/.086)**2))+Math.exp(-(((phase-.62)/.086)**2));
+ const gain=smoothStep(clamp((17-age)/3,0,1))*smoothStep(clamp((1200-range)/450,0,1));
+ for(const lamp of hullSignalSockets(shipMesh(e.model,skinFor(e)))){
+  const pos=mountToWorld(lamp.pos,e.pos,basis,e.scale);
+  r.glow(pos,lamp.side>0?'#66ffbb':'#ff8c52',e.scale*.58*gain);
+  if(pulse>.04)r.glow(pos,'#fff6dc',e.scale*1.38*gain*pulse);
+ }
+}
 const plasmaReturnWingFixes=[[-1420,-501,-1377],[-1020,-504,-1385]];
 const plasmaReturnHeadings=[[-.0091,-.0017,.9993,.0376],[-.0091,-.0022,.9992,.0376]];
 function buildPlasmaEscorts(){

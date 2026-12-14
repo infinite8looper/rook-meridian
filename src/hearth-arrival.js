@@ -89,7 +89,7 @@ function arrivalThumb(elbow,forearm,sign){
 // hinge and place the shoulder joint under the individual coat's armhole.
 const arrivalBuilds={
  rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
- senet:{stature:.998,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ senet:{stature:.939,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
  doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
  lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
  bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
@@ -101,10 +101,16 @@ function arrivalActor(actor,t){
  const worldAxes=local=>local.map(a=>worldWeaponAxis(a,root));
  const seated=Number(actor.seated)||0;
  const feet=[custodyFoot(along,phase+.65,distance),custodyFoot(along,phase,distance)];
+ // The doorway is a standing mark. The offset of the walking cycle alone
+ // would put one boot 35 cm forward in mid-swing for the entire speech.
+ const plant=actor.stance?1-arrivalEase(along,0,.38):0;
+ if(plant)for(let i=0;i<2;i++){
+  feet[i].reach+=(actor.stance[i]-feet[i].reach)*plant;
+ }
  for(let i=0;i<2;i++){feet[i].lift*=1-seated;feet[i].reach+=(.32+.07*i-feet[i].reach)*seated}
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
- const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
+ const highHip=Math.min(.924+.011*plant+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(.80+.007*plant)**2-f.reach**2))));
  const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
  const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
@@ -170,6 +176,7 @@ function arrivalActor(actor,t){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
+     if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
@@ -188,7 +195,7 @@ function arrivalActor(actor,t){
    if(actor.armFollow){
     // The hanging wrist follows the clavicle during the shoulder check.
     // Weight shifts to the grip solver as she brings both hands to the cart.
-    const hanging=mountToWorld([side*.014,-.532,side>0?.161:.068],shoulder,body,1);
+    const hanging=mountToWorld([side*.014,side>0?-.496:-.532,side>0?.182+(actor.wristTravel||0):.068],shoulder,body,1);
     hand=V.mix(hand,hanging,actor.armFollow);
    }
    // The wrist and the palm have distinct orientations when a hand rests

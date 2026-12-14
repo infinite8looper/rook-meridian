@@ -1,5 +1,53 @@
 # Voice production
 
+## The last cup
+
+Review [Ward’s five takes](voice-review.html?scene=last-cup) in the mess and on the runway. The offline Qwen recording pass used Ellis Ward and scene `last-cup`. The selected family line uses `--seed-offset 14` and a spoken override of “Pell-ah’s” for “Pella’s”. Check that name and “a round” by ear. The local transcription still joined the latter and wrote the name phonetically. The other four takes matched after punctuation normalization. Confirm the change from the table voice to the injured hand, the pause before Kade interrupts, and playback from the work order.
+
+## The last cable and the rope room
+
+Review Ward’s [gate calls](voice-review.html?scene=little-may) and [telephone messages](voice-review.html?scene=rope-room). Both batches use the existing synthetic Ellis Ward reference. Use `--scene little-may` or `--scene rope-room` with `--speaker "Ellis Ward" --limit 3`. Offline transcription rendered the spoken range as digits and Lew as Lou. Listen for intelligibility against the bridge traffic. The two recordings you can send are Rusk’s actual third launch order and Ward’s existing passenger clue.
+
+The telephone display decodes the selected recording in the existing audio context and keeps 192 level samples. The read head follows the playback clock. Text and controls remain available if audio is off or the browser cannot decode the strip.
+
+## Linnet on the receiver
+
+[Review Ward’s three flight calls](voice-review.html?scene=linnet). Use the existing synthetic Ellis Ward reference and `--scene linnet --speaker "Ellis Ward" --limit 3`. The installed opening order uses a retake with `--seed-offset 15`. The first transcription picked up an extra syllable before Elias. The repeat check matched all three lines after punctuation and case normalization. Listen in flight for the pause before the last instruction and for interference from the gate battle. These calls still need a listening review.
+
+## The night list
+
+[Review Ellis Ward’s seven messages](voice-review.html?scene=night-list). Ward speaks into a passenger telephone after a difficult shift. Keep the routine words clear and let the fatigue come through in the pauses. Check that Lew, Pella, Fara and Rusk sound like names and that the line about the key is easy to follow over the station music.
+
+Run `node scripts/voice-catalog.cjs`, then use `scripts/record-qwen.py` with `--scene night-list --speaker "Ellis Ward" --limit 7` and the existing synthetic Ellis Ward reference in `docs/voice-auditions`. Use a fresh output directory. The local transcription check on the installed batch heard Lew as Lou, Fara as Farrah and threw as through. No missing phrases were found. Listen to the actual takes before giving final approval.
+
+## The shipyard music box
+
+[Audition the 29 lines](voice-review.html?scene=yard-bells). The speaker directions are in src/voice-bank.js. The reference takes for Evan Arlen, Fern Dey and Bren Yeo are under voice-auditions/yard-bells. Kit Linn uses the same voice as the medical launch and drying rail, in voice-auditions/supporting-cast. The clock, rigging and display actions remain playable when muted.
+
+Export the catalog and use scripts/record-qwen.py with --scene yard-bells, --limit 20 and one --speaker per pass. Set --references to the matching directory above. Use a separate output for Kit’s two retakes with --seed-offset 14, installed as c8f8f5 and deb4ed. Compare against the checked-in recipes. Automated transcription rendered “tea” as the letter T. Check that phrase in context and listen to the balance between the three notes, the test reply and the room music. The test in audio.test.mjs checks the recorded glockenspiel pitches, steel overtones and timing without the sample bank.
+
+
+## At the drying rail
+
+[Audition 26 lines](voice-review.html?scene=laundry). Hettie March returns from the exchange over Lio’s missing stamp. Mina Sol, Kit Linn and Sefi Nall speak with the voices of the passengers recorded on the spool. Their reference files in voice-auditions/supporting-cast come from the synthetic response tracks for beds 1, 5 and 3. The testimony buttons play the installed bed mixes directly.
+
+Export the catalog, then run `python scripts/record-qwen.py --references docs/voice-auditions/supporting-cast --scene laundry --speaker "Mina Sol" --limit 20 --output OUTPUT` for each speaker. Five retakes used seed offset 13. Their installed filenames start with 732003, 1f7b95, 583dcf, 6b589e and d7d4e9. Check the exact settings in assets/voice-takes.json. Use a separate directory to audition retakes before installation. The transcription check caught dropped words. Listen in particular for the surname Sol and Sefi’s yard directory offer over the bar music.
+
+## Frostline infirmary and the missing stamp
+
+[Listen to the six beds](voice-review.html?scene=ward-transfer) and [the five messages](voice-review.html?scene=ward-post). One synthetic nurse calls six people. Five answer in different voices. For Lio March listen for two pairs of knocks, a cooling pipe and the nurse's promise. Check that the stick, pipe and individual voices sound like they belong in the same room. Listen closely to Sefi Nall, Kit Linn and Lio. Automatic transcription was inconsistent on names. Performance and pronunciation still need a human listen.
+
+1. Export with `node scripts/voice-catalog.cjs`. Check the speaker and the name on each bed before generating sound. The two parts of each cut are stored with its transcript.
+2. In the local MLX voice environment run `python scripts/record-ward-roll.py OUTPUT`. This uses Qwen3 VoiceDesign for the five replies and the nurse's synthetic reference, then Base for the same nurse throughout. Keep raw audio outside the release tree. Use `--mix-only` to repeat the room edit from those takes. Check the installed durations, answer onsets and knock times against `wardTimes` and `wardKnocks` in `src/folio-evidence.js`. These are seconds on the playing clip's clock.
+3. For `ward-post` use `scripts/record-qwen.py` with the supporting cast references for Hettie March and President Ivers, and the natural Rook reference for Elias. Use seed offset 17 for Hettie and Rook, zero for Ivers. Rook mentions the President's help only if she found the right cut for him at Juniper. One other message goes to the laundry. The corrected ship computer description has its own take.
+4. Review the files and install each directory with `scripts/install-voice-takes.py OUTPUT --install`. Check `tests/folio-evidence.test.mjs` and run the [browser checks](BROWSER-QA.md#six-names-at-frostline). The game only needs finished MP3s.
+
+## The night launch
+
+[Review the twelve takes](voice-review.html?scene=night-launch). Ada uses the Resolute bridge officer’s [synthetic reference](voice-auditions/supporting-cast/resolute-bridge.json). Rook uses the natural reference in `voice-auditions/rook-natural`. Listen for continuity with the bridge alarm, the cook’s sensitivity to cutlery and the pause before Ada mentions her age. Two lines about the cook used a second take with seed offset 11. Their replacement transcripts matched. A machine check does not establish acting quality.
+
+Export the catalog with `node scripts/voice-catalog.cjs`. Use `scripts/record-qwen.py --scene night-launch --limit 12` with separate output directories for each speaker. Use `--speaker 'Resolute bridge' --references docs/voice-auditions/supporting-cast` or `--speaker 'Elias Rook' --references docs/voice-auditions/rook-natural`. After installing reviewed takes with `scripts/install-voice-takes.py`, run `node scripts/sample-speech-motion.mjs`. The switchboard needle samples the recording envelope at the current playback time.
+
 ## The third eyelet
 
 [Listen to the eleven lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.

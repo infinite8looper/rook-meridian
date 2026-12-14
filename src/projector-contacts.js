@@ -98,7 +98,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  const project=pos=>{
   return optics.contact(renderer.project(pos));
  };
- let anchors=[];
+ let anchors=[],collar=null,collarPrinted=false;
  function path(points){
   g.beginPath();let previous=false;
   for(const point of points){
@@ -165,6 +165,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
+  const joined=e.digQuarter!=null&&!fracturedDigCollar(e);
+  if(joined&&printed?.has(e.id))collarPrinted=true;
   if(!anchors.length||printed?.has(e.id))continue;
   // A resolved fragment can slip from the glass onto a pillar or the
   // console. Keep the same range cue there, after navigational contacts.
@@ -185,6 +187,15 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   if(!primary&&(e.cityGun!=null||e.innerCrystal!=null)&&range>6000)continue;
   const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
    masked,battery:e.cityGun!=null&&!primary};
+  // Four separate meshes share a landing fix. Keep every contour but give
+  // the intact collar one caption, anchored to any available quadrant.
+  if(joined){
+   if(!collar)collar=row;
+   else if(row.rank<collar.rank){row.anchors.push(...collar.anchors);collar=row}
+   else collar.anchors.push(...anchors);
+   continue;
+  }
+  if(e.digQuarter!=null)row.text='Collar fragment '+(e.digQuarter+1);
   if(!primary&&(e.innerRaid!=null||e.outerRaid!=null)){
    const group=e.innerRaid??e.outerRaid,axis=V.unit(V.sub(e.pos,eye));
    // A split flight on opposite sides of the cockpit needs two bearings.
@@ -195,6 +206,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  }
  // Beams and secondary captions belong to the wide scan only.
  if(pass?.only)return;
+ if(collar&&!collarPrinted)candidates.push(collar);
  for(const {group,nearest,count} of patrols){
   if(count>1)nearest.text='Choir patrol '+(group+1)+' ×'+count;
   candidates.push(nearest);

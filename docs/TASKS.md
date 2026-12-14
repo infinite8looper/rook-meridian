@@ -2,6 +2,120 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Silver Harbor Shipyard
+
+- [x] [Recover the three beam recordings](BROWSER-QA.md#when-the-crews-go-home). Exercise the clocks, try the wrong order, replay from the notebook, save and revisit the yard for both outcomes.
+- [x] [Replace the two box shapes at the shipyard](BROWSER-QA.md#the-test-chambers) with separate pressure works and a three-chamber laboratory. Check both door numbers, tank supports, window depth, silhouette, collision and the return path to the dock.
+- [x] [Check the lab windows from both flight angles](BROWSER-QA.md#along-the-windows). The old Canvas path covered part of each window band. The new one passed all 21 pane checks at each angle.
+- [x] [Profile the pressure works on a moving pass](BROWSER-QA.md#behind-the-pressure-works). Batch opaque trusses while preserving the apertures and lamps.
+- [ ] Review the recorded lines against the room mix, the legibility of the slips on a physical phone and the 3D booths under the recording lights. Compare the dome reflections, metal wear, plumbing and contact shadows with the concept painting.
+
+## Canopy depth
+
+- [x] [Separate the arc from the overhead pipe and lamp](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp). Check the finished image at both sizes and on the second ignition. Bank while holding the selected contact behind the sill.
+- [x] [Connect the two side scales over the compass](BROWSER-QA.md#around-the-brow) and follow that rail with the glint. Check the forward and rear arcs, both departures and both sizes.
+
+- [x] Move the scales against the posts during a turn. Keep a tracked hull on its glass bearing behind the sill. Run the label and wire scans in opposite directions and interrupt the field on a real hit. [Review the turn and impact](http://127.0.0.1:8942/review/#canopy).
+- [x] [Compare two sweeps around the seat](HOLOSPHERE-RESEARCH.md). Verify the graduated edge scales, fine grid returning to the emitter, late sight acquisition, slow replay and nine matched stills.
+
+- [x] Correct the orbital heading leaking into [Ember Rest’s projection](HOLOSPHERE.md#ember-rest-and-copperfield). Check both surface launches, incoming hits and reticle recovery on desktop and phone layouts.
+- [x] [Compare Sable Anchor launches](BROWSER-QA.md#spherical-canopy-ignition) with a curved net, travelling ignition, lit rim and separate tag and wire passes. Keep the projected labels off the rear instrument cards.
+- [x] Test the return sweep at Copperfield and Ember Rest. Hold a lock during a bank, fire and steer through the sill. Check the sight after an actual shield hit.
+- [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone. Keep Senet as the only human study until visual approval.
+
+## Juniper Beacon
+
+- [x] [Turn the field print or play the medical recorder](BROWSER-QA.md#the-two-readings). Preserve the selected evidence through Continue, the pilot log and Senet’s next question.
+- [x] Check [the signed pass and engine change](BROWSER-QA.md#the-engine-the-cell-remembers), separate the two receipts and verify the latch on both ships. Play the three recorded ward cuts, Ivers’s clearance and Senet’s socket instruction. Check that the numbers and actions they describe are present.
+- [x] Take the independent recording through the final sortie. Find the medical launch, inspect [six names at Frostline](BROWSER-QA.md#six-names-at-frostline) and follow both letters to Cedar Harbor.
+- [x] Carry the outgoing sheet to Cedar Harbor and open the unread message from the concourse on the same flight.
+- [x] Record the nurse and five replies, time the four knocks, update the ship computer and record the outgoing messages and both answers. Test the reel, highlighting, stop controls and replies on desktop and portrait layouts.
+- [x] Follow [the borrowed shirt](BROWSER-QA.md#the-borrowed-shirt) from the infirmary to the drying rail and back. Test both deliveries in flight, the recorded clue, retry and save continuity.
+- [x] Carry both tape readings through the end of the campaign and compare [the messages for Ivers](BROWSER-QA.md#two-questions-for-ivers) at Cedar Harbor on earned pilots.
+- [ ] Listen for name pronunciation and check the [recordings](VOICE-PRODUCTION.md#frostline-infirmary-and-the-missing-stamp) against the music in game.
+
+## Matching motion to the reference
+
+- [x] Give the Eisenmark freight lighter a curved course, moving shadow, reflection and two wakes. Check the quay post and rail against the original.
+- [x] Check [seven areas of the moving lighter against the painting](BACKGROUND-MOTION.md#matching-the-open-steelwork-and-reflected-lights). Refit the cabin and hull, move the lamps with the windows and check the wide shot for stripes on the water.
+- [ ] [Review the crossing at 3 s and 11 s](BACKGROUND-MOTION.md#eisenmark-channel-study) before extending this treatment. Compare the mast, lights, cargo, wave contact and wake against the painting. Check cadence on mobile hardware and follow the entire 92-second route.
+- [ ] After Senet approval, revisit [the pump keeper](BROWSER-QA.md#juniper-rest-pump-terrace). Both faces and the grip on the coat stay frozen through moving reflections. Match the painting, hands, weight on wet stone, cloth contact, eye lines and speech together. Check the reaction during the story about the wire and Rook’s reply.
+
+- [x] Capture [the Cedar Spire approach](http://127.0.0.1:8942/review/#cedar) from the same pilot before and after building the cliff, lit collar and occupied pavilions. Fly through the surveyed shaft and on to the receiving lock. Check both gallery choices.
+- [x] Compare WebGL and Canvas on the same approach and test the fallback texture path against the same frame. See [browser evidence](BROWSER-QA.md#silver-spire-and-the-cockpit-projector).
+- [ ] Canvas at the shaft still runs below 20 fps here. Skipping untouched tiles brought the cliff and turn average from 16.9 to 18.5 fps. Keep the four samples, mineral detail and aperture. Check triangle setup and clipping next.
+- [x] Measure the close approach separately under the lamps. Watch2252 reached 38 fps on Canvas and Watch2257 reached 60 on WebGL at 1440 × 900.
+- [x] Replace the floating cyan windows at the receiving lock with [a solid gallery](BROWSER-QA.md#the-receiving-gallery). Check the amber glazing, brass lamps and banners against the corridor artwork, confirm collision and repeat the timing flights.
+
+- [x] Give the five strike pilots real risks in Veil-13. Let Rook order individual returns and carry their [last signals to Eisenmark](BROWSER-QA.md#bringing-strike-flight-home).
+- [x] Verify both gallery choices through Sumi’s reply and both accounts on the following visit. Keep the actual missing roster across saves.
+- [x] Compare [the standing collar and shoulder](http://127.0.0.1:8942/review/#stance) separately from the front strap. Check for damage from pairing the camera recordings as well as differences from the painted scene.
+- [x] Add frame pinning, a room-camera stance check and shareable two-frame links. Test desktop and phone layouts with a real recorded take. See [the doorway comparison](http://127.0.0.1:8942/review/#stance).
+- [ ] Get Jeremy’s review of [frames 25, 43, 67, 121 and 182](http://127.0.0.1:8942/review/dec13-door67/#sequence). Check Senet’s nape, eyelids, hand, posture, strap contact and shirt hem. Compare Rook’s shoulders, the room window and set dressing to the detail of the door. Keep the original painted reference available. Do not propagate the actor treatment to other scenes before visual sign-off.
+- [x] Fly both Cinder searches from the actual missing roster and the Breadline drill from a safe receipt. Verify that each pilot returns individually, including after loading a save. See [the search desk](http://127.0.0.1:8942/review/#roster).
+- [x] Fly Sparrow patrol to rank 16. Return Sparrow 1 from a recorded loss. On a second copy, file the letter, put off Onda’s invitation, return to his table and copy the channel.
+- [x] Return Sparrow 4 on the rescue branch. Reproduce a station obstruction with clear endpoints. Survey the streamed basalt before accepting a route and measure both legs in the browser. See [the recorded clearances](BROWSER-QA.md#checking-the-search-route).
+- [x] Check each listener for frozen frames and flag losses of light, contrast or texture separately in nine regions of Senet’s recorded take. Keep visual sign-off open.
+- [x] Measure light, contrast and adjacent pixel variation on the same film and painting crops. Repeat in desktop and portrait Chrome. See [the sleeve study](SENET-DOOR-STUDY.md).
+- [x] Earn rank 14 via Neri’s request and patrol work. Fly to [Slate Landing](http://127.0.0.1:8942/review/#slate), read Kade’s answer, compare Onda’s scaffold and roll branches, defer the scaffold offer and return to sign.
+- [x] Fly both promises from Slate Landing to [Quiet Landing](http://127.0.0.1:8942/review/#night-yard). Check both signals, the missing apprentice, the rescue and each signed receipt through Sumi’s visit.
+- [x] Add synchronized [listener review](http://127.0.0.1:8942/review/dec13-door40/?frame=53&area=face&listeners=1#match) with frame links and dialogue cues. Recheck the window and cabinet from both cameras.
+- [ ] Compare listening performances with Jeremy. Check eye focus, elbows, hands, head turns and timing against the recorded delivery. Keep the single scene pending approval.
+- [x] Refit Senet’s front and rear straps, bend the near arm and roll the wet sleeve. Capture the spoken turn and room angle. [Review both fits](http://127.0.0.1:8942/review/#fitting).
+- [ ] See SENET-DOOR-STUDY.md for the remaining actor and clothing gaps. Check the crouch and how the cuff and upper arm move through the reach to the cart. Keep other cast scenes unchanged until Jeremy signs off.
+- [x] Fly both orders of [The third lamp](http://127.0.0.1:8942/review/#lamp), check the five switches, both choices, the single fee and both inspectable castings.
+- [x] Give Willow Landing [its own signal room](BROWSER-QA.md#the-signal-room-at-willow-landing) with orbital traffic. Compare the native capture against the old ferry bar. Check touch, Canvas, the view control, both archive choices and the return to the hangar.
+- [ ] Review the station and the ferry bar on a physical phone. Check window framing, legibility at the five keys and traffic against the planet. The ferry bar still contains stationary painted people.
+
+- [x] Compare the moving service door study and its painting at the same pixel scale. Give reviewers a way to share the exact frame, crop, split and contour overlay.
+- [ ] Jeremy’s review of Senet remains open. Compare the collar height, neck seam, harness width, jacket folds, hair silhouette, eyes and teeth with the painting. Check both sides of the conversation and the rain, lamps, railing and reflections through the full take. Keep every other painted cast in place pending this review.
+- [x] Give Neri a working school ferry model and make room for the recorder at Dispatch. Test both unsafe departures, the successful landing and both recipients on earned saves.
+- [ ] Inspect the ferry on a physical phone. Check legibility of the two ramp signals and the boarding bridge at playing size. The model is a separate instrument in Dispatch. The original ferry bar still needs a whole-scene motion study after Senet.
+
+
+## Kez’s half-ticket
+
+- [x] Follow both Hearth witnesses into the lost waybills after Eight breakfasts. Give the pilot an inspectable copy of the brake log and a choice over the original. Fly both outcomes to a different port and check the news, private reply and notebook.
+- [ ] Review [The last car](http://127.0.0.1:8942/review/#lastcar) on a physical phone. Check the line breaks on the flyleaf, legibility of the register and whether the difference between a scan and the original is clear before choosing.
+
+- [x] Connect the tailor’s ticket in Kez’s hand to the lift receipt Rook mentions to Quill. Let the pilot turn it over at Wick Sound, in the notebook and during the mine conversation. Keep the two routes distinct across reloads.
+- [x] Verify the new paper and older pilots in Chrome. Check front, reverse, interrupted decision and return to the stone. Check both proof choices in the [playable review](http://127.0.0.1:8942/review/#ticket).
+- [x] Follow the ticket pilot from Golden Anchor through Greenwater to Bellwether. Contrast the earlier ladder arrival. Try the print, receipt and both papers. Check the crew’s reply, front and back, the interrupted comparison and the return to Quill on desktop and phone layouts.
+- [ ] Try [the Bellwether decision](http://127.0.0.1:8942/review/#bellproof) with a first-time reader. Before explaining the date, ask what the two papers establish. Listen to Rook and check whether the spoken line and his written recollection work together.
+- [x] Fit the carriage to the track and model both telescoping lifts, deck, lamps and moving shadows. Check for contact through the cycle, compare WebGL and Canvas rock shape, then fly through the lock and return to Quill.
+- [ ] Review [the weighhouse](http://127.0.0.1:8942/review/#hoist) against the painted apron. Improve the surface and variation of the diagonal tubes and outcrop and the depth of the window view. Check the approximate shadows, Canvas and actual phone performance. Retain the painted conversation pending Senet review.
+
+## The Long Measure
+
+- [x] [Turn the landing card](http://127.0.0.1:8942/review/#carbon). Check the eight possible crews, a removable enclosure, the private replies and the saved notebook. Keep the three personal notes private when everyone lands.
+- [x] Carry Sal’s letter to Quill at Verdant Gate. Try both drawings, turn them over, send one to Sal and reopen the saved scan. Check that the two keys unlock the visit.
+- [ ] Compare the plain letter and enclosure by flight. Take the memory letter back to the canvas loft. Check the carbon and [Quill’s drawing](http://127.0.0.1:8942/review/#sal) on a physical phone. Ask a reader whether the illustration and handwriting make the loss clear without the walkthrough.
+- [x] Make Quill and the escort pilots identifiable in the cockpit. Compare the intact roster and one with a missing pilot. Check the live drive and hull reports, selection, formation and Dock lock on a saved crossing.
+- [x] Restore the missing radio orders on an old ambush save. Fly through the crossed link, follow both crews home and keep the two paid pilots for Krell.
+- [ ] [Try the crossing](http://127.0.0.1:8942/review/#convoy) without keyboard shortcuts on a physical phone. Check readability under fire, discoverability after the call, and whether the reunion reflects the crew that came back.
+
+## Latchkey and the Wager
+
+- [x] Keep nearby hostile ships visible on the receiver when a call takes over the scope. Verify that TRACK selects the nearest visible hostile without dropping the call. Check a rear bearing with a damaged projector and a touch selection in portrait.
+- [x] Reload both directions of the Leeds lane, ask Hollis both questions and leave the table. Return to the held place. Fly the 22 rings, dock, hear him out and verify both Bellwether chart choices.
+- [ ] Review the [four playable starts](http://127.0.0.1:8942/review/#wager). Check the warning during a long call on a physical phone. Can a new pilot tell where to turn and distinguish the last marked ship from other threats?
+
+## Cobalt Crossing · the night shift
+
+- [x] Lead from the breakfast bill to Voss at the outer pump. Let the player find the station using the note. Keep both optional jobs discoverable through eligible sponsors without deleting the rotating work.
+- [x] Quote the actual hold shortfall, offer explicit partial sales at the local price and account for recovered freight. Replay the full hold on a phone viewport. Keep sealed locker deliveries independent.
+- [ ] Review [the bill, hold, call and payroll](http://127.0.0.1:8942/review/#shift). Can a new player find the next job, anticipate the cost, tell why the signatures matter and choose whether to investigate without reading the walkthrough?
+- [ ] Review the [latest fitted coat](http://127.0.0.1:8942/review/dec13-door23/?frame=66&area=jacket&split=51#match) before approving any further human conversion. See [the service door study](SENET-DOOR-STUDY.md) for the remaining visual differences.
+
+## Beckford to Greyhaven
+
+- [x] Follow the forwarding list to a paid mail delivery, a four-card address puzzle, a phone call or an optional reply, and a lasting notebook entry.
+- [ ] Review [Four birthdays](http://127.0.0.1:8942/review/#four-birthdays) for clarity, the clerk’s hints and the timing of the invitation from Kade. Check scrolling on a physical phone.
+- [x] Put three working delay clocks at Greyhaven Dispatch. Give the personal sheet back to Els, optionally file the time with the harbour office and preserve either choice in play. Follow both pilots to the sorting office and check for Els’s reply.
+- [ ] Review [the three clocks](http://127.0.0.1:8942/review/#three-seconds), the hand positions on a narrow display and the separate outcomes on the same pilot. Check the readability of the private sheet and harbour correction.
+- [x] Give the three rescued crews an optional ward call. Carry the result through the wire, the hoist lamp and Tobin's counter. Follow two earned pilots through Greyhaven, including a damaged projector, a held transmission and a silent approach.
+- [x] Keep the backup bearing, lamp status and Flash back key on the right instrument without scrolling. Verify with a mouse and emulated portrait and landscape touch.
+- [ ] Review [Ada’s call](http://127.0.0.1:8942/review/#night-launch) and [the lookout](http://127.0.0.1:8942/review/#hoist) on a physical phone. Listen for the difference between the sick room and the harbour wire. Try a partial rescue in regular flight.
 
 ## Sunward · Who came home
 
@@ -79,7 +193,9 @@ For the original player requests, concrete implementation approaches and visual 
   - Retail critical freight IDs 32–61 succeed when tractored aboard. Only the occupied pod (ID 0) receives an order to return to the issuing base. For destruction jobs (IDs 1–31), the player must destroy the loose item. Another ship’s final shot fails the contract. The terminal now schedules a local control acknowledgment 0.5–2 seconds after a leader, cargo or prisoner objective, or 1–4 seconds after a ship or installation objective. At five seconds the pilot sees the reward. The controller settles the account one millisecond later, even if another transmission has taken the channel. Continue retains both the clock and any uninterrupted recording. The issuing berth takes custody on landing. A different berth fails the warrant. Authored independent custody commissions still require a signature. [Critical cargo records](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/RANDOMMISSIONS/vignettecriticalloot.ini) · [Shipping objective branches](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/RANDOMMISSIONS/vignetteparams.ini#L78-L99) · [Pickup, loss and completion events](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/RandomMissionVignette.cpp#L1472-L1663)
   - The repeated compiled Fulda flight used an equipped Eagle to force Ravi Tenner’s surrender, hailed him, hauled the live capsule and crossed the original reciprocal gate. A fresh Continue restored each crossing, the moving tow and the docked payment clock. At Fulda the account held 6,500 credits at landing and at 5.0005 seconds, then reached 20,500. A separately imported older docked pilot went from 7,973 to 21,973 exactly once. Long travel, firing bearings and the start of the landing approach were staged. See `dist/review/mission-terminal/fulda-prisoner-docking.json` and `fulda-legacy-portable-receipt.json`. [Docking and completion states](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/RandomMissionVignette.cpp#L1623-L1686)
 - [ ] Restore the original per-patron bar interactions. Select the people actually present at a base, then use each individual's affiliation, mission, bribe, information and rumor choices, standing requirement and conversation weights. Preserve established station stories and existing signed work.
+  - Scholar’s Reach has a tutor, four rotating seats, six regulars, two returning employers and [One light less](CAMPAIGN-REBUILD.md#one-light-less). Check the remaining seat, rumor and introduction differences against the room census. The public house still uses the original painting. Review the service door before building individual actors.
   - Sable and Cedar Anchor each have a fixed counter and three guests drawn from five. The two counters share [Through the floor](CAMPAIGN-REBUILD.md#through-the-floor). Both preserve public services. Both sibling answers and two versions of Padra’s paid recovery have been flown. [The third case](CAMPAIGN-REBUILD.md#the-third-case) follows the reports back to the relief worker’s shift. Both forms of evidence survive Continue. Next check individual introductions and the shared settlement desk on a pilot with low standing, especially whether a second contact notices that the debt has been paid. Record and audition the rotating staff. The quilt and second spoon still need to appear physically on Edda’s counter.
+  - Cedar Harbor has [a regular and two changing seats](RESIDENT-BARS.md#the-drying-rail-at-cedar-harbor). Keep the public channels open and preserve Hettie’s question across pilot reloads.
   - Silver Anchor now has an original night shift. Paz is always at the bell. Three of six guests are drawn by employer, with individual rumors, directory sales and personal jobs. The public broker and five residents share the five introductions. A quote lists the cash shortfall, collateral changes in standing and new enemies. All seven characters have recorded lines. Keep this item open for listening review and the remaining generic rooms. Min’s 6,200 credit patrol and her spoken reply survived the return and Continue. Nel and Dev now have flown jobs, a return conversation and [The early boat](CAMPAIGN-REBUILD.md#the-early-boat). Both payroll decisions were played through Continue, including the later landing for the six crews. See [Ten minutes off](CAMPAIGN-REBUILD.md#ten-minutes-off).
 - [x] On an unassisted ship-clearing contract with two hostile flights (leaf 328), the reserve joins as soon as one fighter or fewer from the first flight remains. Both flights can survive together across Continue. Groups use the faction’s seven NPC seats. When eight fighters were assigned, the eighth uses the formation’s vacant player position so its hull clears its wingmate. The first leader uses a 350 m three-dimensional search and the second uses a 2,625 m circle in the source YZ plane, with 50 m and 1,000 m clearance respectively. Ten blocked candidates double the search radius. Existing contracts keep their signed rosters, lost hulls and saved positions. [Group construction](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/RandomMissionGen.cpp#L2792-L2841) [Count trigger](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/RandomMissionVignette.cpp#L155-L194) [Formation placement](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/RandomMissionMachine.cpp#L1719-L1741)
   - Run the compiled flight driver above with `--only reserve --out dist/review/terminal-reinforcements`. The 2,150-credit Manhattan Navy posting starts with two Rogues. After one player kill, both reserves arrive. A cold Continue restores all three. Destroying the reserves first leaves the original Rogue on the HUD, and its loss completes the paid assignment. Long-range travel and firing bearings are staged.
@@ -88,6 +204,18 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Compare remaining vignette branches, radio triggers, reinforcement timing, fitted faction equipment and interstellar travel to the original. Photograph the full board and individual briefs from the built game when publishing.
 
 ## Chapter eleven flight checks
+
+- [x] Follow Greyfin from the receiver, take the gate after Kade’s clearance, land after her, meet Ivers and close the shutter. Keep the ticket and missing-crew branches for comparison at the debriefing.
+- [x] Follow [the ticket pilot to Hearth](BROWSER-QA.md#the-return-gate-and-wards-boat-list). Record the three returns by name, read Ivers’s answer and leave Strider’s daughter the umbrella story.
+- [x] [Fly the missing-crew pilot](BROWSER-QA.md#the-second-repair-berth-pilot) from the repair berth through the return and the family letter. Check the dented plate and slow clock. Compare the two loadouts before changing pursuit strength.
+- [x] [Put the three names on the receiver and the passenger board](BROWSER-QA.md#the-night-list). Verify a wrong answer, a partial save, the actual trip to Hearth and the three replies. Keep the separate family letter available.
+- [x] [Follow a missing launch](BROWSER-QA.md#the-missing-launch) to Hearth and through a search reply at the next landing. Guide the same boat through by signal lamp on another flight. Verify a reload before the second flash and another after a mistaken bearing.
+- [x] [Fly an evacuation with a confirmed boat destruction to Hearth](BROWSER-QA.md#the-last-cable). Distinguish a missing signal from a confirmed loss on the receiver and in the log. Plot Linnet’s bearing from the saved velocity and pull Little May free on another flight.
+- [x] [Approach Little May from outside 1,500 m](BROWSER-QA.md#getting-within-tractor-range), wait for the ship to stop, reacquire a broken line and restore a tow. Check that freeing the boat preserves a separate flight order.
+- [ ] Listen to Ward’s seven passenger messages, both sets of three gate calls and the three rope room recordings against their actual background mixes. Repeat the tractor approach and recovery on a physical phone.
+- [x] [Fly the cleared mine lane](BROWSER-QA.md#flying-the-cleared-passage) in Free Flight, turn back toward the shipyard, check the projected lane markers and verify trigger clearance at the ceiling and basin.
+- [x] [Compare Ace manual steering and F4](BROWSER-QA.md#steering-through-frostline), including a sustained turn, leaving and rejoining Greyfin, and reloads near both vertical boundaries. Point the arrow toward the correction and keep a manual pilot’s selected gate after a reload.
+- [ ] Have a new pilot try the complete unassisted crossing and formation on a physical phone. Check how soon the bounds and arrow make sense after leaving formation and how much time remains for touch or tilt correction.
 
 - [x] Compare every wingman in the Zone 21 checkpoint with the original fighter and cruiser seats. Check the ten-second delay, the separate mine turns and a Continue during the delay. The flight regressions are in `tests/frostline-campaign-checkpoint.test.mjs`.
 - [x] Take the lower Badlands fold during the collector briefing with the wing still astern. Save during alignment and again during passage, then verify both newly spawned wingmates at the lower mouth. The original Texas departure still has its own escort requirement.
@@ -106,6 +234,7 @@ For the original player requests, concrete implementation approaches and visual 
 ## Visual review across the game
 
 - [ ] Establish the single Senet service-door pilot with Jeremy. His December 7 review flagged anatomy, wardrobe, facial performance, lighting, missing scene objects and camera registration.
+- [ ] Review each populated scene as a whole. Preserve the painting until a matched 3D shot holds up both paused and moving. Check people talking and listening alongside moving water, rain, vehicles, light and reflections. Start with the service door. Then inventory Quiet Hollow and populated waterfronts before changing another scene. See [the whole shot](BACKGROUND-MOTION.md#the-whole-shot).
 - [ ] Following pilot approval, inventory every animation and rendering by scene or asset family. Associate each with an Imagen reference, a registered in-game frame, a motion or alternate-angle capture where applicable, and the remaining differences. Apply the process to gameplay models and effects as well as cutscenes. [Original direction and procedure](PLAYER-BRIEF.md#imagen-references-for-every-rendering-and-animation)
 
 ## Human motion and scene detail
@@ -182,11 +311,30 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 
 ## The plasma lair and Juniper Beacon
 
+- [x] Give Downriver’s families, the telephone desk and the clinic distinct tickets. Remember Rook’s answer at Juniper. Let the pilot replay Ward’s lines from the work order. See [The last cup](BROWSER-QA.md#the-last-cup).
+- [x] Show the real retry point and launch inventory after a loss. Record what came back, allow a return to the dealer and preserve the punched ticket.
+- [ ] Review the five recordings in sequence, including the pronunciation of Pella. Check the work order, retry choices and ticket on a physical phone.
+- [x] Compare the same pilot with and without a refit through the shell. Play both Juniper replies from [flown saves](BROWSER-QA.md#under-the-keel).
+- [ ] Check whether a first-time pilot understands the time needed to reach the upper lock and how the shipyard can help.
+- [x] Carry [Ward’s old guarantee](BROWSER-QA.md#wards-old-work-order), Rook’s condition and the dealer’s actual charges across the transfer. Fly the same pilot through the offer with and without a refit.
+- [ ] Check the turn on a physical phone and review the performance at the table by ear.
+- [x] Recess the [wheel gallery](BROWSER-QA.md#the-wheel-gallery) around the blade tips, verify the sweep and recover the cell from an earned pilot.
+- [x] Build the [transfer bell](BROWSER-QA.md#under-the-keel) in 3D. Cover both changes of coordinates with six leaves, fly the opening turn toward Kade and signal with the ship’s own lights when the projector is damaged.
+- [x] Spread preparation of the escorts and the field over separate frames. Repeat the cold lower lock on desktop WebGL and Canvas, and inspect the sequence on a portrait Canvas viewport.
+- [x] Keep the Lintel and its cargo in view through both seals. Check the turn from [both external angles](BROWSER-QA.md#looking-across-the-lintel), the rear cockpit, Canvas and a wide display.
+- [ ] Check the bell and both escorts on a physical phone. Profile the remaining slow frames on entry to the exterior and release to the pilot.
+
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
 - [x] Compare the Chapter Thirteen projection, offer, optional refit, reoffer and flight clearance with the playthrough. Launch both browser renderers through the real dealer.
 - [x] Restore the four orbital screens, two allied pairs, both launch vessels, source-timed recall and a physical return through the landing ring. Verify interrupted flights in WebGL and Canvas.
 - [x] Fit the core, escort the armored transport to Night Ferry, meet the relief pair in the bank and use the physical stern bay. Restore formation and the moving shutter in flight.
+- [x] Look ahead through [the glass](BROWSER-QA.md#across-the-glass) for the next clear stretch. Repeat the approach from a flown relief save and keep the near-field helm and wait for the escort.
+- [x] Carry both coffee replies, the glider and the school register to [the intercom](BROWSER-QA.md#the-school-line). Give the last passenger a choice of connections, a saved answer and a later consequence on Hearth.
+- [x] Fly both school connections through to the matching Hearth log entry. Leave a [working glider](BROWSER-QA.md#boiler-court) at arrivals with a repair and balance specific to each call.
+- [ ] Listen to all eight school recordings, especially Mina and Otto. Check the knocks, reply lamps and both sockets on a physical phone. Try the clamp and weight with one thumb.
+- [x] Compare [the home gate escort](BROWSER-QA.md#through-the-ring) on a slower ship and with a pilot below half hull. Check Kade comes to help, Ward covers the reserve and both bombers follow Rook.
+- [ ] Improve the Canvas crossing frame rate. Include the moon approach and compare frame times with the same ships in WebGL.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
 - [x] Fly the charted interior from the receiving lock to the five supplies and fifteen eight-gun platforms. Compare the failed and successful reference runs, restore the flight at three checkpoints, let the core draw the pursuing wing away and complete both reunion choices. Verify pardons, individual standings, settlement and a reloaded post-story pilot.
@@ -221,6 +369,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Launch with Otto and defend Amber Rest with five local interceptors against two five-ship flights. Check reserve calls, pilot losses, mid-battle reloads, loss of contact and the working berth.
 - [x] Stage Otto, Anja and the five press pilots through the eleven inbound survey lights, build the ten defending capital ships and fit all four conditional interceptor groups.
 - [x] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
+- [x] Give the five print pilots a chance to survive the loss of their ships. Track the separate harbour order and the people aboard through the jump. Verify a saved tractor lock, individual pod selection, Go To and the [Night Ferry register](BROWSER-QA.md#two-watches-at-amber-rest).
+- [ ] Compare a flight that goes back for distant pods with a flight that heads straight for the escape lights. Check the cockpit during a five-pod rescue and review the sightlines and frame rate around the fitting slips. Inspect the air clock and individual tractor controls on a physical phone.
 
 - [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
 
@@ -259,7 +409,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Anchor the contacts, labels, curved emitter windings and stepped raster to a spherical surface inside both cockpit views. Put the shell in front of the three instrument faces and preserve their click targets. Compare the signal after shield and hull hits, complete failure and station repair.
 - [x] Check launch from a real port through the expanding ignition wave, final focus and flight handoff. Verify the aft seat, skip, damaged hardware, reduced-motion setting and a fresh documentation animation.
 - [x] Start each cockpit launch with the glass markings dark. Animate the major grid, the fine grid, the windshield and obscured-contact labels, then the 3D returns. Record the full sequence at Foundry in the live game.
-- [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
+- [x] Carry the [starter pulse](BROWSER-QA.md#around-the-seat) down both side windows while the main wave passes behind the seat. Check for moving light against the stationary ticks.
+- [ ] Review the enclosure illusion at normal speed. Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [x] Give the four cockpit families distinct aft glazing, structure and instruments. Turn the camera around the same seat and operate the return switch in free flight, docking and launch on desktop and portrait browser emulation.
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.
 - [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.
@@ -556,7 +707,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add rear structure and edges to the six reflector panels on Quill’s Sounder. Verify the visible aft face.
 - [x] Seal the rescue capsule shell, panel seams and service hatch. Screen the nose and base in both renderers and check the capsule on the Slate receiving trolley.
 - [x] Cull smooth Canvas meshes by the triangle plane while preserving the authored shading. Check forearms and sleeves from 26 directions and compare the receiving deck in motion.
-- [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
+- [ ] Read the landmark builders the ray screen flagged but nobody examined: the legacy lair chamber for old saves, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
 - [x] Verify the original overlapping population query against the reconstructed engine. Patrol paths share the local list with the smallest bounding-radius area. Eligible neighbors and zones ahead can supply the encounter when the local draw fails. [Source comparison](RESEARCH.md#overlapping-population-volumes)
 - [x] Bring Rift-11's 81 density zones onto the shared arrival and three-second encounter rules. Compare a jump from Rift-5, overlapping gate and belt traffic, a zero-density boundary, a second flight of the same faction, and a five-ship diamond dispatch. [Native crossing and Continue](BROWSER-QA.md#rift-11-shared-traffic)
 - [x] Fly the South Dallas hunter field beyond the scrap belt and verify its separate D3/D2 Guild wing, seven population exclusions, signed-job clearance and Continue. [Original chart census and flight receipt](RESEARCH.md#south-dallas-hunter-field)

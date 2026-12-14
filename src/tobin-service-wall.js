@@ -56,16 +56,24 @@ function buildTobinServiceWall({mesh,quad}){
  // Stile on the dry side of the rain glass and the lower kick panel.
  // Glass behind Senet is filled from an unobstructed pane of the same sash.
  const glassUV=(x,y)=>{
+  // Above the survey the frame carries clear glass. Borrow the centre of
+  // the wet pane so a second, upside-down transom never appears above it.
+  if(y<0)return [431+Math.abs((x-383)%82-41),168-y*.85];
   if(x<=475)return [x,y];
   const mirrored=427+Math.abs((x-475)%96-48);
   // Continue the perspective of each mullion as it crosses a mirrored pane.
   const slope=y<180?.17:y<430?.065:-.028;
   return [mirrored,y+(x-mirrored)*slope];
  };
- patch(samples(383,672,9),samples(-12,971,10),0,(x,y)=>{
+ // The painted head hides the last handspan of window. Continue it
+ // behind the actor to the right stile so the neck turn cannot reveal
+ // an untextured strip of the room.
+ patch(samples(383,742,9),samples(-146,971,10),0,(x,y)=>{
   const rail=y>588&&y<643||Math.abs(y-(352-x*.04))<11||Math.abs(y-(140-x*.12))<9;
   return -3.83+(x<430||rail?.031:0);
  },glassUV);
+ patch([738,742,749,754,761,765],samples(-12,971,9),0,
+  x=>-3.827+.029*round(x,752,14),(x,y)=>[427-(x-738),y]);
  // A continuous sawn metal jamb borders the outside of the opening. The
  // cast strike plate, bolts and pull project into the actual doorway.
  patch(samples(1548,1700,4),samples(-20,965,6),0,(x,y)=>{

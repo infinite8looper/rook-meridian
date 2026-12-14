@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightPolicy,dockedPolicy} from '../scripts/play/driver-policy.mjs';
+import {flightPolicy,dockedPolicy,retryChoice} from '../scripts/play/driver-policy.mjs';
+
+test('a second loss at the same sphere milestone offers a fresh flight without editing the saved pilot',()=>{
+ const state={},restart={hit:true,action:'respawn'},resume={hit:true,cls:'act primary',action:'retrysphere'};
+ const s={p:{wall:{feeds:2}},buttons:[restart,resume]};
+ assert.equal(retryChoice(state,s),resume);
+ s.p.wall.feeds=3;
+ assert.equal(retryChoice(state,s),resume);
+ assert.equal(retryChoice(state,s),restart);
+ assert.equal(retryChoice(state,s),resume);
+ s.p={city:{supplies:3}};
+ assert.equal(retryChoice(state,s),resume);
+ s.buttons=[restart];
+ assert.equal(retryChoice(state,s),restart);
+});
 
 function controls(option){
  const actions=[];
@@ -23,6 +37,37 @@ test('the Wager pilot boosts during charge, recovers a missed hoop and docks aft
  assert.deepEqual(actions,['KeyW+Tab','KeyC','KeyS']);
  heat.clear=true;await flightPolicy(ctx,s);
  assert.equal(actions.at(-1),'F3');
+});
+
+test('the mail pilot refreshes an empty board and stops as soon as the sorting office appears',async()=>{
+ const {ctx,actions}=controls('dead-letters');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local contracts'},p:{bats:5},
+  buttons:[{action:'refreshjobs',hit:true}]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);
+ assert.equal(ctx.state.mailRefreshes,1);
+ ctx.state.mailRefreshes=6;
+ await assert.rejects(dockedPolicy(ctx,s),/No sorting office/);
+ ctx.state.deskAction=0;
+ s.buttons.push({action:'readposting:8',label:'Dead letters',hit:true});
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['refreshjobs','readposting:8']);
+});
+
+test('the mail pilot scrolls the outer board before moving the nested posting list',async()=>{
+ const {ctx,actions}=controls('dead-letters');
+ ctx.input.move=(x,y)=>actions.push([x,y]);
+ ctx.input.wheel=delta=>actions.push(delta);
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Dead letters'},p:{bats:5},
+  panel:{x:500,y:400,w:800,h:400},postings:{x:300,y:700},
+  buttons:[{action:'readposting:8',label:'Dead letters',hit:false,y:900}]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+ s.postings.y=400;s.buttons[0].y=600;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,[[876,568],300,[300,400],200]);
+ ctx.state.mailScrolls=12;
+ await assert.rejects(dockedPolicy(ctx,s),/Cannot scroll/);
 });
 
 test('the sorting office flight plots once on the console and leaves both lane approaches alone',async()=>{
@@ -324,6 +369,18 @@ test('the recovery route stays on its lane until the station approach',async()=>
  target.d=2800;s.f.focus=7;s.f.autoMode='goto';
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3']);
+});
+
+test('the payroll pilot checks the current locker even after a different number of jobs',async()=>{
+ for(const [contracts,spares,action] of [[7,[4,5],'pickware:5'],[8,[4],'pickware:4'],[9,[],'armtab:secondary']]){
+  const {ctx,actions}=controls('payroll');
+  ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{tab:'outfit',text:'Your inventory'},
+   p:{contracts,fittings:{primary:[0,3],spares,launcher:0}},
+   buttons:['armtab:guns','stock:hold','armtab:secondary',...spares.map(i=>'pickware:'+i)].map((action,i)=>({action,hit:true,cls:i<2?'active':''}))};
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+  assert.deepEqual(actions,[action]);
+ }
 });
 
 test('payroll pursuit accepts terms on a disabled drive and picks up the capsule before the escort',async()=>{
@@ -812,12 +869,31 @@ test('the shell run restores shields once and selects the ordered feed over the 
 test('a Night Ferry refit uses locker stock once, then walks back through the concourse',async()=>{
  const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']='lintel';ctx.ledger={event(){}};
  const s={mode:'station',page:'station',dom:{text:'Dealer',tab:'outfit'},
-  p:{messLine:'messRefit',fittings:{primary:[172,3,5,37]},refit:{owned:[37,172,221],turrets:[]}},
+  p:{messLine:'messRefit',fittings:{primary:[172,3,5,37]},refit:{owned:[37,172,221],turrets:[],models:{primary:172,spare:37,turret:221}}},
   buttons:['armtab:guns','stock:hold','pickware:221','fit:turret','dock:concourse','dock:lair']
     .map(action=>({action,cls:'active',hit:true,label:action}))};
  const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
  await press();s.p.refit.turrets.push(221);await press();s.dom.tab='concourse';await press();
  assert.deepEqual(actions,['fit:turret','dock:concourse','dock:lair']);
+});
+
+test('the Lintel can refit after a different patrol haul and a lower Order standing',async()=>{
+ const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']='lintel';ctx.ledger={event(){}};
+ const bank=[0,3,4],stock=[54,283],turrets=[];
+ const s={mode:'station',page:'station',dom:{text:'Dealer',tab:'outfit'},
+  p:{messLine:'messRefit',bats:22,missiles:8,fittings:{primary:bank},
+   refit:{up:{armor:3,shield:4,reactor:5},cm:6,owned:stock,turrets,models:{primary:163,spare:54,turret:283}}}};
+ async function press(...actions){
+  s.buttons=actions.map(action=>({action,cls:'active',hit:true,label:action}));
+  ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await dockedPolicy(ctx,{...s,buttons:[]}); // let the dealer screen settle
+ await press('armtab:guns','stock:dealer','pickware:163','transact');stock.push(163);
+ await press('armtab:guns','stock:hold','pickware:163','fit:primary');bank[0]=163;
+ await press('armtab:guns','stock:hold','pickware:54','fit:add');bank.push(54);
+ await press('armtab:guns','stock:hold','pickware:283','fit:turret');turrets.push(283);
+ await press('dock:concourse');
+ assert.deepEqual(actions,['transact','fit:primary','fit:add','fit:turret','dock:concourse']);
 });
 
 test('a hit does not cancel the route around the shell before the next feed is in sight',async()=>{
@@ -861,13 +937,18 @@ test('the Juniper reader takes either source, then sounds the score',async()=>{
  for(const source of ['tape','print']){
   const {ctx,actions}=controls('folio-bench');ctx.opt['folio-bench']=source;ctx.ledger={event(){}};
   const s={mode:'station',page:'station',dom:{text:'Reader',tab:'concourse'},p:{bench:{room:'lab'}},
-   buttons:['dock:lair','lair:tape','lair:print','lair:sound'].map(action=>({action,hit:true,label:action}))};
-  for(const line of ['record','choose','sound']){
-   s.p.bench.line=line;s.dom.text=line;
+   buttons:['dock:lair','lair:tape','lair:print','lair:sound','lair:cue0','lair:cue1','lair:turn','lair:file'].map(action=>({action,hit:true,label:action}))};
+  const tape=source==='tape',task=tape?'recorder':'negative';
+  for(const [line,value] of [['record'],['choose'],[task],[task,tape?0:1],[task,tape?1:2],['sound']]){
+   s.p.bench.line=line;s.p.bench[tape?'cue':'turn']=value;s.dom.text=line+value;
    await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
    s.dom.tab='lair';
   }
-  assert.deepEqual(actions,['dock:lair','lair:'+source,'lair:sound']);
+  assert.deepEqual(actions,['dock:lair','lair:'+source,...(tape?['lair:cue0','lair:cue1']:['lair:turn','lair:turn']),'lair:file','lair:sound']);
+  ctx.opt['crew-reading']=true;s.p.bench={room:'lab',line:task};s.dom.text='Ask the crew';
+  s.buttons.push({action:'lair:next',hit:true,label:'Ask for help'});
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+  assert.equal(actions.at(-1),'lair:next');
  }
 });
 
@@ -890,13 +971,15 @@ test('the recall from the ridge takes priority over the surviving pursuit',async
 });
 
 test('the evacuation pilot uses the physical latch before looking at the register',async()=>{
- const {ctx,actions}=controls('last-lighter');ctx.ledger={event(){}};
- const s={mode:'station',page:'station',dom:{text:'Locker',tab:'evac'},p:{ridge:{room:'pad'}},
-  buttons:['evac:next','evac:secure'].map(action=>({action,hit:true,label:action}))};
- for(const line of ['confirm','apronCase']){
-  s.dom.text=s.p.ridge.line=line;await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ for(const input of [undefined,'cradle','engine']){
+  const {ctx,actions}=controls('last-lighter');ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{text:'Locker',tab:'evac'},p:{ridge:{room:'pad',input}},
+   buttons:['evac:next','evac:secure','evac:cradle','evac:engine'].map(action=>({action,hit:true,label:action}))};
+  for(const line of ['confirm','apronCase']){
+   s.dom.text=s.p.ridge.line=line;await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+  }
+  assert.deepEqual(actions,['evac:'+(input||'secure'),'evac:next']);
  }
- assert.deepEqual(actions,['evac:secure','evac:next']);
 });
 
 test('Quill gets the bay first, then the pilot requests clearance at Night Ferry',async()=>{
@@ -963,4 +1046,163 @@ for(const reply of ['keep','later'])test('Hearth pilot answers Orrel only at the
  const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
  await press();s.dom.tab='evac';await press();s.p.reunion.line=reply;await press();
  assert.deepEqual(actions,['dock:evac','evac:'+reply,'evac:next']);
+});
+
+test('the post pilot leaves the notebook closed during the handoff from Best Path to docking',async()=>{
+ const {ctx,actions}=controls('four-birthdays');
+ ctx.ledger={event(){}};
+ const s={p:{birthday:{}},f:{auto:4,autoMode:'dock',localCourse:false},contacts:[],
+  buttons:[{action:'flightcmd:notebook',hit:true}]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ s.f.auto=null;
+ ctx.state.awaitingBerth=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ ctx.state.awaitingBerth=false;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['flightcmd:notebook']);
+});
+
+test('Low Water only sells rations from the matching offer when the ship lacks room',async()=>{
+ const {ctx,actions}=controls('low-water');
+ ctx.ledger={event(){}};
+ const offer={action:'job:3',offer:'the outer pumping station',hit:true,disabled:true};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Night shift'},p:{},buttons:[
+   {action:'clearhold:1,board,0',label:'Food Rations',hit:true},
+   {action:'clearhold:3,board,1',label:'Oxygen',hit:true},
+   {action:'clearhold:3,board,0',label:'Food Rations',hit:true},offer]};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ offer.disabled=false;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['clearhold:3,board,0','job:3']);
+});
+
+test('nearest reads the visible patrol distances and keeps a named selection until signing',async()=>{
+ const {ctx,actions}=controls('crew-patrol');
+ ctx.opt['crew-patrol']='nearest';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local work'},p:{},buttons:[
+  {posting:'Amber patrol',fix:'Away',action:'readposting:0',hit:true},
+  {posting:'Chalk patrol',fix:'Covenant · 112.7 km',action:'readposting:1',hit:true},
+  {posting:'Tin Roof patrol',fix:'Front · 35.5 km',action:'readposting:2',hit:true},
+  {posting:'Bring in Rae',fix:'Front · 1 km',action:'readposting:3',hit:true}
+ ]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.equal(ctx.state.selectedCrew,'Tin Roof');
+ s.buttons[2].pressed='true';s.buttons.push({action:'takeposting:2',hit:true});
+ ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['readposting:2','takeposting:2']);
+});
+
+test('an unavailable named patrol lists the new roster and never signs a different crew',async()=>{
+ const {ctx,actions}=controls('crew-patrol');
+ ctx.opt['crew-patrol']='Chalk';ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{tab:'dispatch',text:'Local work'},p:{},buttons:[
+  {posting:'Latchkey patrol',label:'Crown IndustrialLatchkey patrol',action:'readposting:0',hit:true}
+ ]};
+ await dockedPolicy(ctx,s);ctx.state.pageSince=ctx.state.deskAction=0;
+ await assert.rejects(dockedPolicy(ctx,s),/Missing posting for Chalk patrol.*Latchkey patrol/);
+ assert.deepEqual(actions,[]);
+});
+
+test('the Bellwether pilot reads both sides of the brake log before sharing it',async()=>{
+ const {ctx,actions}=controls('quill-proof');
+ ctx.opt['quill-proof']='both';ctx.ledger={event(){}};
+ const ticket={side:'back',read:true};
+ const s={mode:'station',page:'station',dom:{text:'Inspection',tab:'bell'},p:{ticket,quill:{}},m:{step:4}};
+ async function view(...buttons){
+  s.buttons=buttons.map(action=>({action,hit:true,label:action}));
+  ctx.state.pageSince=0;ctx.state.deskAction=0;
+  await dockedPolicy(ctx,s);
+ }
+ for(let pass=0;pass<2;pass++)await view('bell:compare','ticket:close');
+ ticket.brake='back';await view('bell:turn','bell:both');
+ ticket.brake='front';await view('bell:turn','bell:both');
+ delete ticket.side;delete ticket.brake;await view('bell:turn','bell:next');
+ assert.deepEqual(actions,['bell:compare','bell:turn','bell:both','bell:next']);
+});
+
+test('the half-ticket inspection waits for ink, then returns to the chosen proof',async()=>{
+ for(const route of ['wick-glass','quill-proof']){
+  const {ctx,actions}=controls(route);
+  const atMine=route==='quill-proof';
+  if(atMine)ctx.opt[route]='receipt';
+  ctx.ledger={event(){}};
+  const ticket={};
+  const s={mode:'station',page:'station',dom:{text:'Inspection',tab:atMine?'bell':'expedition'},
+   p:{ticket,dig:{reading:!atMine},quill:{}},m:{step:4},buttons:[]};
+  async function view(...actions){
+   s.buttons=actions.map(action=>({action,hit:true,label:action}));
+   ctx.state.pageSince=0;ctx.state.deskAction=0;
+   await dockedPolicy(ctx,s);
+  }
+  const choice=atMine?['bell:print','bell:receipt']:['expedition:window'];
+  await view('ticket:open',...choice);
+  await view('ticket:open',...choice);
+  ticket.side='front';await view('ticket:turn','ticket:close');
+  ticket.side='back';await view('ticket:turn','ticket:close');
+  ticket.read=true;await view('ticket:turn','ticket:close');
+  delete ticket.side;await view('ticket:open',...choice);
+  assert.deepEqual(actions,['ticket:open','ticket:turn','ticket:close',choice.at(-1)]);
+ }
+});
+
+test('the dispatch pilot turns the carbon before copying a note, including slot zero',async()=>{
+ const {ctx,actions}=controls('watch-enclose');
+ Object.assign(ctx.opt,{'shop-key':'lock','watch-mail':'passage'});
+ ctx.ledger={event(){}};
+ const shop={letters:0,lost:[0,2]};
+ const s={mode:'station',page:'station',dom:{text:'Mail',tab:'dispatch'},p:{shop},m:{step:1}};
+ async function visit(page,...buttons){
+  s.page=page;s.mode=page==='notebook'?'menu':'station';
+  s.buttons=buttons.map(action=>({action,hit:true,label:action}));
+  for(let step=0;step<2;step++){
+   ctx.state.pageSince=0;ctx.state.deskAction=0;
+   const n=actions.length;await dockedPolicy(ctx,s);
+   if(actions.length>n)return;
+  }
+  assert.fail('No action at '+page);
+ }
+ await visit('station','watchcard:open','bellmail:0-passage');
+ await visit('notebook','watchcard:turn');
+ await visit('notebook','watchcard:turn','watchcard:copy-0');
+ shop.draft=0;await visit('notebook','watchcard:turn','watchcard:copy-0','back');
+ await visit('station','watchcard:open','bellmail:0-passage');
+ delete shop.draft;shop.letters++;await visit('station','watchcard:open','bellmail:2-passage');
+ assert.deepEqual(actions,['watchcard:open','watchcard:turn','watchcard:copy-0','back','bellmail:0-passage','watchcard:open']);
+});
+
+test('the chart room visit sends the chosen sketch and respects a draft after reload',async()=>{
+ for(const fresh of [true,false]){
+  const {ctx,actions}=controls('bell-visit');
+  ctx.opt['bell-visit']='chart';ctx.ledger={event(){}};
+  const choices=fresh?[['bellmail:visit-1'],['bellmail:draw-loft','bellmail:draw-wing']]:[];
+  for(const items of [...choices,['bellmail:draw-loft','bellmail:send-chart']]){
+   const state={mode:'station',page:'station',p:{},dom:{tab:'dispatch',text:items[0]},buttons:items.map(action=>({action,label:action,hit:true}))};
+   const n=actions.length;
+   for(let j=0;j<2&&actions.length===n;j++){
+    ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,state);
+   }
+  }
+  assert.equal(ctx.state.personalSlot,'1');
+  assert.deepEqual(actions,[...choices.map(a=>a[0]),'bellmail:send-chart']);
+ }
+});
+
+test('Ferry replay frees one unit only from the correct posting',async()=>{
+ const {ctx,actions}=controls('tide-board');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',p:{freeHold:0},dom:{tab:'dispatch',text:'Ferry office'}};
+ const offer={action:'job:2',offer:'The shallow crossing',disabled:true};
+ const press=async(...buttons)=>{
+  s.buttons=buttons.map(b=>({hit:true,...b}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ };
+ await assert.rejects(press(offer,{action:'clearhold:1,board,3',label:'Sell 1 × Water'},
+  {action:'clearhold:2,board,2',label:'Sell 2 × Water'}),/single-unit/);
+ await press(offer,{action:'clearhold:2,board,3',label:'Sell 1 × Water'});
+ s.p.freeHold=1;offer.disabled=false;await press(offer);
+ assert.deepEqual(actions,['clearhold:2,board,3','job:2']);
 });

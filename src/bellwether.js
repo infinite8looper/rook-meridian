@@ -111,7 +111,7 @@ function resumeBellRecording(s){
 }
 function bellRoom(){const st=step();return st?.bellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.bellRoom:null}
 function bellLines(room){
- return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
+ return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print',...(p.quillLog?['thumbprint']:[]),'ask','safe','agree','sure']:
  ['hello','boast','shrug',...(p.mission.lostWatch?.includes(0)?['lostPike']:p.mission.lostWatch?.length===1?['lostWing']:[]),...(p.mission.lostWatch?.length>1?['losses']:[]),'anger','missing','silence','forgive','marks','ink','mine','knock','inquire','refuse','warn','leave','next'];
 }
 const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight berth'};
@@ -140,6 +140,17 @@ function renderBellWindow(){
   subject=vessel?vessel.pos:stationPoint([0,-.01,1.43]);
  }
  let camera=lookAt(eye,subject,1.04,rot[1]);
+ camera.backgroundGain=.47;
+ if(view==='hoist'){
+  const {trolley,skip}=bellHoistPose(port,rot,1);
+  // Sources move with the inspection floods and hopper lamp. The third
+  // lamp is under the weighhouse canopy, behind the observer.
+  camera.workLamps=[
+   [...mountToWorld([-.082,-.061,0],trolley,rot,port.scale),1.2],
+   [...mountToWorld([-.129,-.032,0],skip,rot,port.scale),.61],
+   [...stationPoint([.825,.49,1.10]),.26]
+  ];
+ }
  if(view==='berth'){
   const prev=flight.weighhouseCamera;
   if(prev)camera=blendCamera(prev.camera,camera,1-Math.exp(-4*Math.max(0,worldClock-prev.at)));
@@ -151,16 +162,33 @@ function renderBellWindow(){
 // the same reading time and may advance a line or stop to inspect the apron.
 const bellDeckSeconds={greet:6.80,question:7.04,answer:5.04,challenge:10.88,stayed:7.68,
  stop:6.48,receipt:6.72,print:7.04,ask:6.80,safe:5.76,agree:12.40,sure:7.20};
+// A pilot can share Tobin's copy without taking the original back from
+// the family or the lift crews. Keep who held it at the time of this visit.
+function quillLogMemory(){
+ if(p.quillLog==='crew')return 'I told Rowan the crews had cleared Kez’s name. He read the last line again. Then he tried to open his own hand, one finger at a time.';
+ if(p.quillLog==='family')return 'I told him how Kez’s sister fitted her thumb to the print. Rowan held the copy out to the light. For a moment he did the same.';
+ return 'Rowan asked if the hand on the brake was the one Kez wrote with. I hadn’t thought about how long it must have taken him to sign his name.';
+}
+function bellBrakeViewer(review){
+ const note=review?quillLogMemory():'Lift 04 is marked 31 April on both papers. April ends on the 30th. Kez wrote on the other side after the last trip.';
+ return modelViewerControls('Haven  ·  Lift 04')+
+  '<section class="hearth-dialogue"><span class="eyebrow">Rook’s notebook · Tobin’s copy</span>'+
+  '<p>'+esc(note)+'</p><div class="actions">'+button('Turn the log over','bell:turn','act')+
+  (review?button('Return to Quill','bell:next','act primary'):
+   button('Back to the ticket','bell:ticket','act')+button('Show Quill both papers','bell:both','act primary'))+'</div></section>';
+}
 function updateBellMeeting(dt){
  if(lastPortTab!=='bell'||bellRoom()!=='mine')return;
  const key=bellLines('mine')[p.mission.bellLine||0];
- if(key==='stop')return;
+ if(key==='stop'||key==='thumbprint'){if(p.mission.ticketSide||key==='thumbprint')viewerFrame(dt);return}
+ if(key==='receipt')viewerFrame(dt);
  flight.bellLineAge+=dt;
  if(flight.bellLineAge>=bellDeckSeconds[key]+.55&&!AudioDeck.isSpeaking())bellRoomAction('next');
 }
-function showBellRoom(){
+function showBellRoom(reframe=false){
  const room=bellRoom();if(!room)return;
- const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],[actor,line]=bellTalk[key];
+ const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],review=key==='thumbprint';
+ const [actor,line]=review?['Rowan Quill','']:bellTalk[key];
  mode='station';page='station';lastPortTab='bell';
  const atDoor=['knock','inquire','refuse','warn'].includes(key),art=room==='mine'?'bellwether-mine':atDoor?'tobin-inquiry':'quill-reunion';
  setStoryBackdrop(art);
@@ -174,18 +202,54 @@ function showBellRoom(){
  }
  const act=(label,k,primary=false)=>button(label,'bell:'+k,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
- if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
+ const ticket=key==='stop'&&carriesKezTicket()&&m.ticketSide;
+ const brake=review||ticket&&p.lastCar?.matched&&m.brakeSide;
+ const proof=key==='receipt'&&carriesKezTicket();
+ if(!ticket&&!proof&&!brake)releaseDocket();
+ if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':'');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+  (proof?modelViewerControls('Haven  ·  Lift 04'):'')+
+  (brake?bellBrakeViewer(review):ticket?ticketViewer(true):'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+
+   (proof?'<small>Lift 04 · Stamped 31 April. April has thirty days.</small>':'')+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>');
+ if(brake){
+  AudioDeck.stopVoice();
+  frameFieldObject(lastCarLog,m.brakeSide==='back'?Math.PI+.08:.08,1);
+ }else if(ticket)mountKezTicket();
+ else{
+  if(proof)frameFieldObject(kezTicket,Math.PI+.08,1);
+  if(!reframe)AudioDeck.speak(line,actor);
+ }
+ ensurePadFocus();save();
 }
 function bellRoomAction(action){
  const room=bellRoom();if(!room||lastPortTab!=='bell')return;
  const m=p.mission,i=m.bellLine||0,lines=bellLines(room);
- if(lines[i]==='stop'){if(action!=='print'&&!(action==='receipt'&&p.havenStone?.evidence==='ticket'))return;p.quillProof=action}else if(action!=='next')return;
+ const review=lines[i]==='thumbprint',comparing=lines[i]==='stop'&&m.ticketSide&&carriesKezTicket()&&p.lastCar?.matched;
+ if((review||comparing&&m.brakeSide)&&action==='turn'){
+  if(counter.view?.key!==lastCarLog.id||counter.view.turn)return;
+  const back=Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
+  turnFieldObject(back,'Haven  ·  Lift 04','bell:turn','Turn the log over');
+  m.brakeSide=back?'back':'front';save();return;
+ }
+ if(lines[i]==='stop'){
+  if(comparing&&action==='compare'&&!m.brakeSide){m.brakeSide='back';showBellRoom(true);return}
+  if(comparing&&action==='ticket'&&m.brakeSide){delete m.brakeSide;showBellRoom(true);return}
+  if(comparing&&action==='both'&&m.brakeSide){
+   p.quillLog=p.lastCar.reply?p.lastCar.sent:'copy';
+   delete m.ticketSide;delete m.brakeSide;action='receipt';
+  }
+  if(m.ticketSide&&carriesKezTicket())return;
+  if(action!=='print'&&!(action==='receipt'&&carriesKezTicket()))return;
+  p.quillProof=action;
+  if(action==='receipt')recordKezTicket();
+ }else if(action!=='next')return;
+ if(review)delete m.brakeSide;
  if(i<lines.length-1){m.bellLine=i+1;showBellRoom();return}
  delete m.bellLine;AudioDeck.stopVoice();
  if(room==='mine'){p.quillAgreed=true;log('Bellwether · Quill is bringing his instruments and the mine crew’s escort to Greyhaven.')}
- else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
+ else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();fileWatchCard();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
  progressStage();if(room==='home'&&atKrellOffer())showKrellRoom();else stationPage('concourse');save();
 }
 function addBellMine(){
@@ -197,16 +261,24 @@ function addBellMine(){
 function bellHoistPose(port,rot,side,time=worldClock){
  const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
  const trolley=[side*1.655,.613,travel],skip=[trolley[0],.305-.105*Math.cos(2*phase),travel];
- return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale)};
+ // The intermediate sleeve shares the stroke equally between the two
+ // sliding joints. Centre between the underside of the jack and the yoke.
+ const sleeve=V.mix(trolley,skip,.5);sleeve[1]-=.012;
+ return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale),
+  sleeve:mountToWorld(sleeve,port.pos,rot,port.scale),deck:[travel,skip[1]]};
 }
+const bellLifts=[
+ ['trolley','bell-trolley',()=>Landmarks.bellTrolley()],
+ ['sleeve','bell-sleeve',()=>Landmarks.bellSleeve()],
+ ['skip','bell-ore-skip',()=>Landmarks.bellOreSkip()]
+];
 function visitBellHardware(port,r,rot,includeHoists=true){
- r.mesh('bell-ore-shell',()=>Landmarks.researchLab(true),port.pos,port.scale,rot,3);
- r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot);
- if(!includeHoists)return;
- for(const side of [-1,1]){
-  const pose=bellHoistPose(port,rot,side);
-  r.mesh('bell-trolley',Landmarks.bellTrolley,pose.trolley,port.scale,rot);
-  r.mesh('bell-ore-skip',Landmarks.bellOreSkip,pose.skip,port.scale,rot);
+ r.mesh('bell-ore-shell',Landmarks.bellOreShell,port.pos,port.scale,rot,3);
+ const poses=includeHoists?[-1,1].map(side=>bellHoistPose(port,rot,side)):[];
+ const material=includeHoists?{mode:0,bellSkips:poses.flatMap(p=>p.deck)}:0;
+ r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot,material);
+ for(const pose of poses){
+  for(const [part,key,build] of bellLifts)r.mesh(key,build,pose[part],port.scale,rot);
  }
 }
 function bellApronLights(port,r,rot,t){
@@ -218,6 +290,19 @@ function bellApronLights(port,r,rot,t){
   const pulse=movement ? 0.65 + 0.35*Math.cos(t*5+side*.8) : 0.32;
   const at=mountToWorld([side*.55,.15,1.74],port.pos,rot,port.scale);
   r.glow(at,color,port.scale*.045*pulse);
+  const hoist=bellHoistPose(port,rot,side);
+  for(const end of [-1,1]){
+   const lamp=mountToWorld([end*.082,-.055,0],hoist.trolley,rot,port.scale);
+   r.glow(lamp,'#ff9c38',port.scale*(.024+.028*Math.max(0,Math.sin(5*t+side))**6));
+  }
+  for(let k=0;k<5;k++){
+   const lamp=mountToWorld([side*.306,.132,1.1-.126*k],port.pos,rot,port.scale);
+   r.glow(lamp,[.20,.091,.029],port.scale*.122);
+  }
+  for(const offset of [.5,1.5,2.5]){
+   const lamp=mountToWorld([side*.09*offset,.19,1.204],port.pos,rot,port.scale);
+   r.glow(lamp,[.43,.16,.037],port.scale*.115);
+  }
  }
 }
 function bellHoistContact(port,from,to,dt,pilotBound){
@@ -225,13 +310,12 @@ function bellHoistContact(port,from,to,dt,pilotBound){
  let first=null;
  for(const side of [-1,1]){
   const before=bellHoistPose(port,rot,side,worldClock-dt),now=bellHoistPose(port,rot,side);
-  for(const part of ['skip','trolley']){
+  for(const [part,,build] of bellLifts){
    const delta=V.sub(now[part],before[part]),start=V.add(from,delta);
    if(dist(start,now[part])>pilotBound+.4*port.scale+travel+V.len(delta))continue;
    // In the crane's end-of-tick frame the pilot starts ahead by the crane travel.
    const relativeLength=dist(start,to);if(relativeLength<1e-7)continue;
-   const mesh=part==='skip'?Landmarks.bellOreSkip():Landmarks.bellTrolley();
-   const hit=fittedPilotSweep(start,to).mesh(mesh,now[part],rot,port.scale);
+   const hit=fittedPilotSweep(start,to).mesh(build(),now[part],rot,port.scale);
    if(!hit)continue;
    const fraction=hit.distance/relativeLength;
    if(!first||fraction<first.fraction)first={hit,fraction,start,velocity:V.mul(delta,1/dt)};
@@ -388,6 +472,12 @@ function snapshotBell(){
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
+ // Early ambush autosaves captured the disabled drive just before its
+ // radio orders were queued. Only fill that gap while the ship is present.
+ const convoy=p.mission?.bellFlight;
+ if(convoy?.leg==='convoy'&&convoy.phase==='ambush'&&bellLeg()==='convoy'&&
+    !convoy.pump&&!convoy.heard.includes('siege')&&bellShip('ambush-gun'))
+  queueBellCalls(convoy,'siege','screen');
  if(p.mission?.bellFlight?.windowEntry&&bellLeg()==='convoy'){
   // Earlier pilots kept this flag on the mission instead of the dock order.
   if(p.mission.bellFlight.jumpQueued){
@@ -891,8 +981,8 @@ function updateBell(dt,from){
    }
   }
   if(s.phase==='lamp'&&dist(flight.pos,bellLamp)<420)setBellPhase('approach');
-  if(!p.bellSurvey&&s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){setBellPhase('challenge');bellCall('demand','refuseBoarding')}
-  else if(s.phase==='challenge'&&s.time>=18){setBellPhase('battle');bellCall('openFire','mayday','help')}
+  if(!p.bellSurvey&&s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){bellCall('demand','refuseBoarding');setBellPhase('challenge')}
+  else if(s.phase==='challenge'&&s.time>=18){bellCall('openFire','mayday','help');setBellPhase('battle')}
   else if(s.phase==='battle'&&!bellFoes().length){bellCall('dock');finishBellLeg()}
  }else if(s.leg==='convoy'){
   const q=bellShip('quill');if(!q)return;
@@ -906,7 +996,8 @@ function updateBell(dt,from){
    }
   }else if(s.phase==='run'&&(s.surveyConvoy?segmentGap(from||flight.pos,flight.pos,bellConvoyFix(s))<=1500:
    dist(flight.pos,bellAmbush)<950&&dist(q.pos,bellAmbush)<1250)){
-   s.contact=q.pos.slice();setBellPhase('ambush');bellCall('siege','screen');
+   // setBellPhase writes the checkpoint. The call belongs to that same save.
+   s.contact=q.pos.slice();bellCall('siege','screen');setBellPhase('ambush');
    effect3D('shield',q.pos,27);q.driveOut=true;
   }else if(s.phase==='ambush'){
    if(s.driveReportAt!=null&&s.time>=s.driveReportAt){

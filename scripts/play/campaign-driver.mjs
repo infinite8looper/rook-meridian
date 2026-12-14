@@ -10,7 +10,7 @@
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline [--bench-record count|private] [--gate-statement sign|withhold]]
  *        [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock|eyelet | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --after-watch keep|later | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --four-birthdays phone|reply|return | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign|nearest | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print|both | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage [--watch-enclose]] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock|eyelet | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --after-watch keep|later | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -33,7 +33,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { flightPolicy, dockedPolicy } from './driver-policy.mjs';
+import { flightPolicy, dockedPolicy, retryChoice } from './driver-policy.mjs';
 import { Ledger } from './driver-ledger.mjs';
 import { writeFlightReview } from './flight-review.mjs';
 
@@ -75,6 +75,7 @@ const { values: opt } = parseArgs({ options: {
   'beckford-flight': { type:'boolean',default:false },
   'compare-calls': { type:'boolean',default:false },
   'watch-mail': { type:'string' },
+  'watch-enclose': { type:'boolean' },
   'bell-visit': { type:'string' },
   'slate-arrival': { type:'boolean' },
   'inspection-slip': { type:'string' },
@@ -110,6 +111,7 @@ const { values: opt } = parseArgs({ options: {
   'ridge-stores': { type:'string' },
   'trace-glider': { type:'boolean' },
   'folio-bench': { type:'string' },
+  'crew-reading': { type:'boolean' },
   'juniper-recovery': { type:'boolean' },
   'cell-escape': { type:'boolean' },
   'cell-chamber': { type:'boolean' },
@@ -172,6 +174,7 @@ const { values: opt } = parseArgs({ options: {
   'wick-flight': { type:'boolean',default:false },
   'golden-anchor': { type:'string' },
   'rift-crossing': { type:'boolean',default:false },
+  'four-birthdays': { type:'string' },
   'office-log': { type:'boolean',default:false },
   'voss-visit': { type:'string' },
   'dead-letters': { type:'boolean', default:false },
@@ -210,6 +213,7 @@ if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Erro
 if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
 if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))throw Error('--hearth-witness accepts buyer or ledger');
 if(opt['watch-mail']&&(!opt['shop-key']||!['memory','passage'].includes(opt['watch-mail'])))throw Error('Use --watch-mail memory or passage with --shop-key');
+if(opt['watch-enclose']&&!opt['watch-mail'])throw Error('Use --watch-enclose with --watch-mail memory or passage');
 if(opt['shop-key']&&!['call','lock'].includes(opt['shop-key']))throw Error('--shop-key accepts call or lock');
 if(opt.vahls!==undefined&&!['ask','stop'].includes(opt.vahls))throw Error('--vahls accepts ask or stop');
 if(opt['cedar-supper']!==undefined&&!['handle','hearing'].includes(opt['cedar-supper']))throw Error('--cedar-supper accepts handle or hearing');
@@ -228,8 +232,8 @@ if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))thro
 if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast']))throw Error('--quay-breakfast accepts hold, baker or tobin');
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
-if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['silver-contract','sable-recovery','after-watch','choir-city','outer-wall','home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+if(opt['quill-proof']&&!['receipt','print','both'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt, print or both');
+const routes=['silver-contract','sable-recovery','after-watch','choir-city','outer-wall','home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','four-birthdays','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -268,10 +272,11 @@ const READS = Object.freeze({
      const heat=p.mission?.wagerRace;
      if(heat)o.p.heat={time:heat.time,phase:heat.phase,attempt:heat.attempt,passed:heat.passed,rival:heat.rivalPassed,missed:heat.missed,finish:heat.finish,clear:!!heat.payout?.clear};
      o.p.quillReturned=!!p.quillReturned;
+     if(p.havenStone?.evidence==='ticket')o.p.ticket={side:p.mission?.ticketSide,brake:p.mission?.brakeSide,read:!!p.havenStone.readStamp};
      if(p.chapter===5){
        o.p.wager={called:!!p.hollisCalled,course:!!p.wagerCourse,playing:!!p.wagerDispatch,
          later:!!p.hollisBookmark,returning:!!p.mission?.wagerReoffer,asked:p.hollisQuestion};
-       o.p.quill={proof:p.quillProof,agreed:!!p.quillAgreed};
+       o.p.quill={proof:p.quillLog?'both':p.quillProof,agreed:!!p.quillAgreed};
        const mine=p.mission?.bellFlight;
        if(mine?.leg==='inbound')o.p.inbound={route:p.oreApproach,ordered:!!mine.laneOrdered,
          relay:!!mine.playerReleased,pad:!!mine.homeOrders,heard:mine.completedCall,section:mine.section,
@@ -291,8 +296,27 @@ const READS = Object.freeze({
        }
      }
      o.p.fittings={primary:p.mounts||[p.gun],launcher:p.secondary};
+     if(p.chapter===5&&p.port==='Stokes Mining Station'){
+       const bank=o.p.fittings.primary;
+       o.p.fittings.spares=nextGunSocket(bank)>=ship().mounts?[]:(p.gunOwned||[]).filter(i=>{
+         const g=U.guns[i];
+         return g&&!g.turret&&g.tier<=ship().weaponClass&&!bank.includes(i);
+       });
+     }
      if(p.chapter===11&&p.port==='Battleship Night Ferry'){
-       o.p.refit={up:p.up,cm:p.cm,owned:p.gunOwned,turrets:p.turretMounts||[]};
+       const owned=p.gunOwned||[],turrets=p.turretMounts||[];
+       // Only use stock this pilot can actually buy or fit. The patrol drops
+       // and the carrier's reputation threshold vary between playthroughs.
+       const eligible=i=>U.guns[i]?.tier<=ship().weaponClass;
+       const stock=dealerStock('gun');
+       const bank=o.p.fittings.primary;
+       const loose=i=>owned.includes(i)&&(p.gunStock?.[i]??1)>[...bank,...turrets].filter(k=>k===i).length;
+       const primary=[172,163,177].find(i=>eligible(i)&&
+         (bank[0]===i||loose(i)||!owned.includes(i)&&stock.includes(i)&&!marketRestriction('gun',U.guns[i])));
+       const spare=(turret,preferred)=>owned.filter(i=>i!==primary&&loose(i)&&eligible(i)&&!!U.guns[i].turret===turret)
+         .sort((a,b)=>Number(b===preferred)-Number(a===preferred)||U.guns[b].tier-U.guns[a].tier)[0];
+       const models={primary,spare:spare(false,37),turret:spare(true,221)};
+       o.p.refit={up:p.up,cm:p.cm,owned,turrets,models};
      }
      if(p.mission?.def?.steps?.[0]?.kind==='boardPrisoner'){
        const a=p.mission.arrest;
@@ -345,6 +369,7 @@ const READS = Object.freeze({
        o.p.stall={key:kesselRoom()==='scales'?kesselCurrent('scales'):null,reading:p.kesselReading};
      }
      if(p.chapter===9&&p.port==='Holstein'&&kesselRoom()==='terrace')o.p.terrace=kesselCurrent('terrace');
+     if(p.chapter===9&&p.amberWatches?.aboard)o.p.pressArrivals=p.amberWatches.aboard.map(i=>pressFlightNames[i]);
      if(p.chapter===9&&p.port==='Bruchsal Base'&&kesselRoom()==='shop')o.p.shopLine=kesselCurrent('shop');
      if(p.chapter===9&&p.port==='Battleship Night Ferry'&&kesselRoom()==='deck')o.p.deckLine=kesselCurrent('deck');
      if(p.chapter===10&&p.port==='Battleship Night Ferry')o.p.ticket={
@@ -355,9 +380,14 @@ const READS = Object.freeze({
        if(p.chapter===12){
          const room=evacuationRoom();
          o.p.ridge={room,register:!!p.juniperRegister,mounted:!!p.folioMounted,fix:p.folioFix,line:room?evacuationLine(room):null,deferred:!!p.evacDeferred,cm:p.cm,projector:p.projectorIntegrity??1};
+         if(p.ridgePass?.cleared){
+          o.p.ridge.input=p.cradleEngine?.id===juniperEngine().id?'engine':'cradle';
+          o.p.ridge.coupled=p.ridgePass.coupled?.id;
+         }
        }
        const room=lairRoom();
-       o.p.bench={room,leaf:p.juniperLeaf,line:room?lairLine(room):null,reading:p.lairReading,awake:!!p.folioAwake,custody:p.cellCustody};
+       o.p.bench={room,leaf:p.juniperLeaf,line:room?lairLine(room):null,reading:p.lairReading,awake:!!p.folioAwake,custody:p.cellCustody,
+        cue:p.mission?.readerCue,turn:p.mission?.readerTurn,study:p.folioStudy};
      }
      if(p.chapter===12&&p.port==='Battleship Night Ferry'&&evacuationRoom()==='briefing')
        o.p.flightDeck={line:evacuationLine('briefing'),recordings:p.mission.evacRecalled||[]};
@@ -368,7 +398,21 @@ const READS = Object.freeze({
        supplies:dig.lost.filter(key=>/^crystal[0-4]$/.test(key)).length,age:dig.age};
      if(p.port==='Manhattan'&&p.system==='New York'&&p.chapter>=12)o.p.reunion={
        line:evacuationRoom()==='home'?evacuationLine('home'):null,choice:p.orderContact,pardoned:!!p.pardonGranted,star:!!p.solitaryStar,roll:!!p.wardRollRead};
-     if(dig?.gateSortie)o.p.sortie={phase:dig.phase,heard:dig.gateSortie.heard,seen:dig.gateSortie.seenAt!=null,marked:!!dig.gateSortie.marked};
+     if(dig?.gateSortie){
+       const r=dig.gateSortie;
+       o.p.sortie={phase:dig.phase,heard:r.heard,seen:r.seenAt!=null,marked:!!r.marked};
+       if(dig.phase==='guard'&&mode==='flight'){
+         const ward=expeditionShip('ward'),kade=expeditionShip('kade'),mark=expeditionShip('gateCapital');
+         const bombers=expeditionShips().filter(e=>e.sortiePair===0);
+         o.p.sortie.cover={
+           t:Math.floor(r.clock-r.ambushAt),ship:ship().name,hull:Math.round(100*p.hull/maxHull()),
+           patrol:expeditionHostiles().filter(e=>e.gateRaid!=null).length,
+           bombers:bombers.length,wardGap:ward&&bombers.length?Math.round(Math.min(...bombers.map(b=>dist(b.pos,ward.pos)))):null,
+           kadeGap:kade&&mark?Math.round(dist(mark.pos,kade.pos)):null,kadeAim:kade?.escortFit?.target||null,
+           mark:mark?Math.round(mark.health):null
+         };
+       }
+     }
      if(dig?.liftRun)o.p.lift={phase:dig.phase,heard:dig.liftRun.heard,watch:!!dig.liftRun.watchDistance,
        relief:!!dig.liftRun.relief,waiting:!!dig.liftRun.waitForEscort,arrival:!!dig.liftRun.arrival,docked:!!dig.lightDocked};
      if(dig?.ridgeFlight)o.p.defense={phase:dig.phase,heard:dig.ridgeFlight.heard,waves:dig.ridgeFlight.waves};
@@ -391,6 +435,7 @@ const READS = Object.freeze({
      if(dig?.forgeSortie){
        const a=dig.forgeSortie;
        o.p.yard={phase:dig.phase,lamp:dig.section,guide:a.pilots?.otto?.mark,heard:a.heard,first:a.firstSlip,
+         signals:yardPodReadings(),aboard:(p.mission.yardPatients||[]).filter(w=>w.state==='aboard').map(w=>w.name),
          impact:a.impactAt!=null,waiting:!!a.waiting,losses:dig.lost.filter(role=>role.startsWith('rebel')).length,
          crew:world.filter(e=>!e.dead&&/^rebel[0-9]+$/.test(e.expeditionRole)).map(e=>e.name)};
      }
@@ -438,6 +483,7 @@ const READS = Object.freeze({
      if(dig?.heartwaterFlight){
        const r=dig.heartwaterFlight;
        o.p.heartwater={phase:dig.phase,age:dig.age,marked:r.marked,revealed:r.revealed,weapons:r.weapons,confirmed:p.mission.yardWatchConfirmed,
+         shortRoll:r.shortRoll,firstFlash:r.firstFlash,watchAction:dig.phase==='watch'?watchNext(dig)[0]:null,
          requestPending:r.calls.includes('breach'),pull:world.some(e=>e.yardTow&&!e.dead&&e.tractor?.haul!=null),
          first:r.first,second:r.second,six:r.six,heard:r.heard,workers:p.mission.yardPatients?.map(w=>w.name+' '+w.state)};
      }
@@ -470,6 +516,7 @@ const READS = Object.freeze({
          attack:!!b?.engaging,help:!!b?.arrivals?.includes('tobin'),waiting:!!b?.waiting,call:radio?.flightOrder};
      }
      if(p.chapter===6)o.p.shop={deferred:!!p.krellDeferred,promise:p.tobinPromise,lost:p.mineWatchLost||[],
+       draft:p.watchDraft,enclosed:Object.keys(p.bellPost?.enclosed||{}).length,
        letters:Object.keys(p.bellPost?.sent||{}).length,phase:dig?.phase,withdrawing:!!dig?.withdraw,heard:dig?.examinerFlight?.heard,call:radio?.flightOrder};
      if(p.system==='Leeds'&&p.chapter>=4)o.p.senetHome={phase:dig?.phase,call:radio?.flightOrder,marked:!!dig?.homeFlight?.marked,
        open:!!dig?.homeFlight?.open,released:!!dig?.homeFlight?.released,shop:p.mission?.shopVisit?.key,
@@ -485,6 +532,7 @@ const READS = Object.freeze({
      const outbound=p.mission?.expeditionState?.departure;
      if(outbound)o.p.outbound={heard:outbound.heard.slice(),crossed:!!outbound.crossed,current:radio?.flightOrder};
      o.p.quillRoute=!!p.quillCourse;
+     o.p.birthday={count:p.mission?.postBag?.count||0,choice:p.noonCopy?.delivery?.choice,returned:!!p.noonCopy?.delivery?.returned,active:!!p.mission?.def?.birthdays};
      o.p.warned=!!p.mission?.bounty?.warned;
      o.p.apronCall=!!p.departureInvited;
      o.p.apronCourse=!!p.departureCourse;
@@ -586,7 +634,9 @@ const READS = Object.freeze({
      const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
      const ur=ui.getBoundingClientRect();o.ui={left:ur.left,top:ur.top,width:ur.width,height:ur.height,cls:ui.className};
      o.buttons=[...document.querySelectorAll('button[data-action],button[data-mode]')].filter(b=>b.offsetParent!==null).map(b=>{const r=rect(b);const hit=document.elementFromPoint(r.x,r.y);
-       return {offer:b.dataset.action?.startsWith('job:')?b.closest('article')?.textContent:null,action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
+       const title=b.querySelector('.posting-title');
+       return {posting:title?.firstChild?.textContent,fix:title?.querySelector('small')?.textContent,
+         offer:b.dataset.action?.startsWith('job:')?b.closest('article')?.textContent:null,action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
          zone:b.closest('.actions')?'actions':b.closest('nav,.tabs,.viewhead,.hearth-top,.hudtop,.util')?'nav':b.closest('.panelFoot')?'foot':'body'}});
      const text=s=>{const e=document.querySelector(s);return e?[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' · '):null};
      const panel=ui.querySelector(page==='contacts'?'.contact-returns':'.panelmain');
@@ -878,14 +928,17 @@ async function main() {
     if(opt['folio-bench']&&(!['print','tape'].includes(opt['folio-bench'])||pilot.system!=='Omicron Minor'||pilot.port!=='Toledo'||
        pilot.mission?.index!==11||![3,4].includes(pilot.mission.step)||pilot.lairReading&&pilot.lairReading!==opt['folio-bench']))
       throw Error('Use --folio-bench print|tape with a matching save at the valley runway or reader');
+    if(opt['trace-glider']&&pilot.juniperLeaf!=='traced'&&
+      (pilot.juniperLeaf==='passed'||pilot.mission?.step!==3||!pilot.mission?.colonyWing))
+      throw Error('Use the valley-pad checkpoint before giving Kade the page, or resume a pilot who already traced the glider');
     if(opt['juniper-recovery']&&(pilot.system!=='Omicron Minor'||pilot.mission?.index!==11||pilot.mission.step!==2||!pilot.mission.colonyWing))
       throw Error('Start after the crossing with the cell aboard');
     if((opt['plasma-survey']||opt['shell-feeds']||opt['cell-chamber']||opt['cell-escape'])&&(pilot.system!=='Omicron Beta'||pilot.mission?.index!==11||pilot.mission.step!==1))
       throw Error('Start on the plasma deck or on the survey approach');
     if(opt['watch-mess']&&(!['sign','refit','lintel'].includes(opt['watch-mess'])||pilot.port!=='Battleship Night Ferry'||pilot.chapter!==11||pilot.mission&&(pilot.mission.index!==11||pilot.mission.step!==0)))
       throw Error('Start on Night Ferry before the plasma watch and choose sign, refit or lintel');
-    if(opt['watch-mess']==='lintel'&&(!pilot.lairDeferred||pilot.ship!==56||![37,221].every(i=>pilot.gunOwned?.includes(i))))
-      throw Error('Resume from watch-dealer with the Lintel and the recovered locker stock');
+    if(opt['watch-mess']==='lintel'&&(!pilot.lairDeferred||pilot.ship!==56))
+      throw Error('Resume from watch-dealer with the Lintel');
     if(opt['greyfin-letter']&&(!['cap','clock','eyelet'].includes(opt['greyfin-letter'])||pilot.system!=='New York'||pilot.chapter<11||pilot.mission||!['waiting','open'].includes(pilot.greyfinPost)))
       throw Error('Start in Concord with an unanswered letter and choose cap, clock or eyelet');
     if(opt['greyfin-letter']==='eyelet'&&!pilot.eyelet)throw Error('Use a pilot who drew the shoes with Strider at Copper Reach');
@@ -982,8 +1035,8 @@ async function main() {
        (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):pilot.port!=='Kyoto Base')))
       throw Error('Start at Brass Spire after the museum shipment or during a local assignment');
     if(opt['coast-contract']&&(pilot.chapter!==7||!pilot.metHasumi||pilot.system!=='Kyushu'||
-       (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):pilot.port!=='Kyushu')))
-      throw Error('Start at Azure Coast after Hasumi or on a local platform or patrol contract');
+       (pilot.mission?!['installation','ships'].includes(pilot.mission.def?.terminalType):!['Kyushu','Tsushima Depot'].includes(pilot.port))))
+      throw Error('Start at Azure Coast or Willow Landing after Hasumi or on a local platform or patrol contract');
     if(opt['tide-board']&&(!pilot.metHasumi||pilot.tideBook||pilot.system!=='Kyushu'||
        (pilot.mission?!pilot.mission.def?.tideBoard:pilot.port!=='Kyushu')))
       throw Error('Start on Azure Coast after the ferry bar or during the school ferry survey');
@@ -1013,8 +1066,8 @@ async function main() {
        pilot.mission.step!==5||!pilot.quillAgreed||!pilot.bellSurvey||!['survey','outer'].includes(pilot.oreApproach)))
       throw Error('Use a Bellwether save after Quill agrees to leave, before crossing the Greyhaven hole');
     if(opt['quill-proof']&&(pilot.chapter!==5||pilot.port!=='Bellwether Mine'||pilot.mission?.index!==5||
-       ![4,5].includes(pilot.mission.step)||!pilot.bellSurvey||pilot.quillProof&&pilot.quillProof!==opt['quill-proof']||
-       opt['quill-proof']==='receipt'&&pilot.havenStone?.evidence!=='ticket'))
+       ![4,5].includes(pilot.mission.step)||!pilot.bellSurvey||pilot.quillProof&&(pilot.quillLog?'both':pilot.quillProof)!==opt['quill-proof']||
+       opt['quill-proof']!=='print'&&pilot.havenStone?.evidence!=='ticket'||opt['quill-proof']==='both'&&!pilot.lastCar?.matched))
       throw Error('Use a Bellwether landing with the matching proof from Hearth');
     if(opt['bell-approach']&&(pilot.chapter!==5||pilot.system!=='Dublin'||pilot.mission?.index!==5||
        ![3,4].includes(pilot.mission.step)||pilot.port==='Bellwether Mine'||!pilot.bellSurvey||!['survey','outer'].includes(pilot.oreApproach)))
@@ -1029,17 +1082,21 @@ async function main() {
        pilot.hollisQuestion&&pilot.hollisQuestion!==opt['hollis-visit']||
        (pilot.port?pilot.port!=='Battleship Wager'||pilot.mission&&pilot.mission.index!==5:!pilot.wagerCourse||pilot.mission)))
       throw Error('Start on the plotted course or at Hollis’s table with the matching question');
-    if(opt['crew-return']&&(pilot.chapter!==5||pilot.mission||pilot.system!=='Leeds'||pilot.contracts!==9||
+    if(opt['crew-return']&&(pilot.chapter!==5||pilot.mission||pilot.system!=='Leeds'||
        pilot.lastPatrolCall?.port!=='Stokes Mining Station'||pilot.lastPatrolCall.sent==null||
        pilot.port&&pilot.port!=='Stokes Mining Station'))
       throw Error('Start at the paid Cobalt Crossing patrol or its home port');
-    if(opt['crew-patrol']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||pilot.contracts!==8||
+    // A resumed flight already has a signed callsign, even if the port
+    // would now offer a different roster.
+    if(opt['crew-patrol']==='nearest'&&pilot.mission?.def?.patrolCrew?.name)
+      opt['crew-patrol']=pilot.mission.def.patrolCrew.name;
+    if(opt['crew-patrol']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||
        (pilot.mission?pilot.mission.def?.patrolCrew?.name!==opt['crew-patrol']:pilot.port!=='Stokes Mining Station')))
       throw Error('Start with the signed payroll pilot at Cobalt Crossing or their active relief patrol');
     if(opt.payroll&&(!['court','company'].includes(opt.payroll)||pilot.chapter!==5||pilot.rank!==10||
        !pilot.pumpReceipt?.filed||!pilot.pumpReceipt.heard||
        (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='boardPrisoner'||pilot.mission.def.steps[0].variant!==2||
-          pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
+          pilot.mission.def.steps[0].issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.shiftSettled)))
       throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
     if(opt['silver-contract']&&(!pilot.pardonGranted||pilot.port||pilot.system!=='Cortez'||
        pilot.mission?.def?.barPatron?.base!=='Curacao'||
@@ -1079,6 +1136,12 @@ async function main() {
     if(opt['rift-crossing']&&(pilot.chapter!==4||pilot.system!=='Cambridge'||pilot.mission?.source!=='story'||
        pilot.mission.step!==1||!['paper','pilot'].includes(pilot.vossQuestion)))
       throw Error('Start after the interview with Voss, before the crossing to Rift Three');
+    if(opt['four-birthdays']){
+      const branch=opt['four-birthdays'],signed=pilot.noonCopy?.delivery;
+      if(!['phone','reply','return'].includes(branch)||pilot.chapter!==4||pilot.system!=='Leeds'||!pilot.noonCopy?.mail?.early||
+         (branch==='return'?signed?.choice!=='reply'||signed.returned||pilot.mission:signed||pilot.mission&&!pilot.mission.def?.birthdays))
+        throw Error('Start with the forwarding list or sealed cards. For return, start with Pip’s reply.');
+    }
     if(opt['office-log']&&(!pilot.noonCopy?.mail||pilot.port||pilot.mission))
       throw Error('Use the free flight checkpoint after completing Dead letters');
     if(opt['voss-visit']&&(pilot.chapter!==4||pilot.rank<9||
@@ -1132,6 +1195,7 @@ async function main() {
   if((opt['pump-keeper']||opt['amber-rest'])&&!saveJson)throw Error('Use --from for the pump keeper or Amber Rest');
   if((opt['ridge-stores']||opt['ridge-defense']||opt['last-lighter']||opt['lighter-escort']||opt['four-flights']||opt['home-gate']||opt['outer-wall']||opt['choir-city']||opt['after-watch'])&&!saveJson)throw Error('Use --from for the Juniper requisition');
   if(opt['trace-glider']&&!opt['folio-bench'])throw Error('Use --trace-glider with --folio-bench');
+  if(opt['crew-reading']&&!opt['folio-bench'])throw Error('Use --crew-reading with --folio-bench');
   if(opt['print-room']&&!saveJson)throw Error('Use --from with --print-room');
   if(opt['night-ferry']&&!saveJson)throw Error('Use --from with --night-ferry');
   if((opt['inner-fold']||opt['receiver-watch']||opt['frostline-convoy']||opt['gate-watch']||opt['prison-inbound']||opt['visitors-ward']||opt['ward-outbound']||opt['carrier-return']||opt['recovery-report']||opt['greyfin-letter']||opt['watch-mess']||opt['plasma-survey']||opt['shell-feeds']||opt['cell-chamber']||opt['cell-escape']||opt['juniper-recovery']||opt['folio-bench'])&&!saveJson)throw Error('Use --from for the lower Badlands');
@@ -1190,6 +1254,7 @@ async function main() {
   if(opt['wick-flight']&&!saveJson)throw Error('Use --from with --wick-flight');
   if(opt['golden-anchor']&&!saveJson)throw Error('Use --from with --golden-anchor');
   if(opt['rift-crossing']&&!saveJson)throw Error('Use --from with --rift-crossing');
+  if(opt['four-birthdays']&&!saveJson)throw Error('Use --from with --four-birthdays');
   if(opt['office-log']&&!saveJson)throw Error('Use --from with --office-log');
   if(opt['voss-visit']&&!saveJson)throw Error('Use --from with --voss-visit');
   if(opt['dead-letters']&&!saveJson)throw Error('Use --from with --dead-letters');
@@ -1232,8 +1297,8 @@ async function main() {
     return shotQueue;
   };
   ctx.shot = shot;
-  const checkpoint = async name => {
-    const raw = await game.read('slot'); if (!raw) return null;
+  const checkpoint = async (name,snapshot) => {
+    const raw = snapshot??await game.read('slot'); if (!raw) return null;
     const file = path.join(opt.out, 'checkpoints', name + '.json'); fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ format: 'rook-meridian-pilot-3', pilot: JSON.parse(raw) })); say('checkpoint', file); return file;
   };
@@ -1343,6 +1408,10 @@ async function main() {
     }
     if(opt['home-gate']&&s.mode==='flight'&&!s.f.sequence&&!s.f.transit&&!s.f.warp){
       const a=s.p.sortie,through=s.p.system==='Omicron Major'&&s.m?.index===12&&s.m.step===6;
+      if(a?.cover){
+        const sample='cover-'+a.cover.t;
+        if(!checkpointed.has(sample)){checkpointed.add(sample);say('gate cover',JSON.stringify(a.cover))}
+      }
       const key=through?'outside-sphere':a?'sortie-'+(a.phase==='guard'&&a.marked?'marked':a.phase==='approach'&&a.seen?'sight':a.phase):null;
       if(key&&!checkpointed.has(key)){
         say(key,a?.heard);checkpointed.add(key);await shot(key,s);await checkpoint(key);
@@ -1373,6 +1442,7 @@ async function main() {
       }
       if(ready){
         if(!a.mounted||b.custody!=='Rook'||b.leaf&&!a.register)throw Error('Check the core latch and school register');
+        if(a.input&&a.coupled==null)throw Error('Core mounted without a governor record');
         stopReason='Juniper Beacon · Quill has the helm';break;
       }
     }
@@ -1400,12 +1470,14 @@ async function main() {
     }
     if(opt['folio-bench']&&s.mode==='station'){
       const b=s.p?.bench;
-      const key=b?.awake?'folio-awake':s.dom.tab==='lair'&&b?.line?'folio-'+b.line+(b.line==='leaf'&&b.leaf?'-'+b.leaf:''):b?.room==='lab'&&s.dom.tab==='concourse'?'lab-door':null;
+      const mark=b?.line==='leaf'?b.leaf:b?.line==='negative'?b.turn:b?.line==='recorder'?b.cue:null;
+      const key=b?.awake?'folio-awake':s.dom.tab==='lair'&&b?.line?'folio-'+b.line+(mark!=null?'-'+mark:''):b?.room==='lab'&&s.dom.tab==='concourse'?'lab-door':null;
       if(key&&!checkpointed.has(key)){
         say(key,b.custody,b.reading);checkpointed.add(key);await shot(key,s);await checkpoint(key);
       }
       if(b?.awake){
         if(b.reading!==opt['folio-bench']||b.custody!=='Senet'||opt['trace-glider']&&b.leaf!=='traced')throw Error('Check the cell and the reading after the laboratory');
+        if(b.study?.source!==b.reading||b.study.guided!==!!opt['crew-reading'])throw Error('The laboratory lost who read the evidence');
         stopReason='Juniper Beacon · the Folio is awake';break;
       }
     }
@@ -1555,11 +1627,32 @@ async function main() {
       if(key==='pressure-test-complete'){stopReason='Night Ferry · the deck is sealed';break}
     }
     if(opt['forge-yard']&&s.mode==='flight'&&s.m?.step===11&&!s.f?.transit&&!s.f?.sequence){
+      say('Press pilots across',s.p.pressArrivals);
       await shot('tidehaven-arrival',s);await checkpoint('tidehaven-arrival');
       stopReason='Tidehaven · through the border passage';break;
     }
     if((opt['forge-lights']||opt['forge-yard'])&&s.mode==='flight'&&s.p.yard){
       const a=s.p.yard;
+      if(opt['forge-yard']&&!s.f?.transit){
+        const inRange=a.signals.filter(w=>w.ready);
+        if(inRange.length){
+          await input.tap('KeyB','rescue the print crew');
+          say('Tractor',inRange.map(w=>[w.name,w.meters,w.air]));
+        }
+        for(const w of a.signals){
+          if(w.tow.startsWith('tow ')&&!checkpointed.has('tow-'+w.name)){
+            const raw=await game.read('slot'),saved=JSON.parse(raw||'null');
+            if(saved?.mission?.yardPatients?.some(row=>row.name===w.name&&row.pull?.haul>0)){
+              checkpointed.add('tow-'+w.name);await checkpoint('tow-'+w.name,raw);
+            }
+          }
+          const label='pod-'+w.name;
+          if(checkpointed.has(label))continue;
+          say(label,w.meters,w.air,w.tow);
+          checkpointed.add(label);await shot(label,s);await checkpoint(label);
+        }
+        if(a.aboard.length&&a.aboard.length!==prev?.p?.yard?.aboard?.length)say('Safe aboard',a.aboard);
+      }
       const key=['inbound','outbound'].includes(a.phase)?a.phase+'-'+(a.lamp+1):
         a.phase==='attack'&&a.first?'slip-'+a.first+'-lost-'+a.losses:'yard-'+a.phase;
       if(!checkpointed.has(key)){
@@ -1823,7 +1916,7 @@ async function main() {
         await checkpoint(rescue);await shot(rescue,s);
       }
       const key=!r||s.mode!=='flight'?null:r.phase==='release'?'heron-release':r.phase==='board'?'heron-bridge':
-        r.second?'platforms-clear':r.first?'bridge-pods':r.confirmed?'watch-confirmed':r.weapons?'watch-open':
+        r.second?'platforms-clear':r.first?'bridge-pods':r.confirmed?'watch-confirmed':r.shortRoll?'watch-short-roll':r.firstFlash!=null?'watch-first-flash':r.weapons?'watch-open':
         r.revealed?'yard-sightline':r.marked?'transport-fix':null;
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);say(key,r.workers||[],r.heard?.at(-1));
@@ -2025,6 +2118,7 @@ async function main() {
       }
       if(s.mode==='flight'&&k.phase==='firstLane'){
         if(opt['watch-mail']&&k.letters!==Math.max(1,k.lost.length))throw Error('Left private mail unsent');
+        if(opt['watch-enclose']&&k.enclosed!==k.letters)throw Error('Missing landing card enclosure');
         if(k.promise!==opt['shop-key']||!k.heard?.includes('laneClear'))throw Error('Missing farewell or lane clearance');
         stopReason='Greyhaven patrol clear · '+k.promise+' · Cobalt Crossing lane available';break;
       }
@@ -2061,7 +2155,8 @@ async function main() {
     }
     if(opt['quill-proof']&&s.p?.quill){
       const q=s.p.quill;
-      const key=q.agreed?'quill-agreed':s.buttons.some(b=>b.action==='bell:print')?'quill-choice':q.proof?'quill-'+q.proof:null;
+      const key=s.buttons.some(b=>b.action==='bell:turn')?s.p.ticket?.side?'quill-log-'+s.p.ticket.brake:'quill-thumbprint':
+        s.p.ticket?.side?'quill-ticket-'+s.p.ticket.side:q.agreed?'quill-agreed':s.buttons.some(b=>b.action==='bell:print')?'quill-choice':q.proof?'quill-'+q.proof:null;
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);await checkpoint(key);await shot(key,s);
       }
@@ -2168,12 +2263,12 @@ async function main() {
     if(opt['crew-patrol']&&s.p){
       const a=s.p.patrol,w=s.p.wager;
       if(a&&s.mode==='flight'){
-        if(a.crew!==opt['crew-patrol'])throw Error('Wrong patrol crew');
-        ctx.state.patrolSigned=true;
+        if(a.crew!==(ctx.state.selectedCrew??opt['crew-patrol']))throw Error('Wrong patrol crew');
+        ctx.state.startContracts??=s.p.contracts;
         const mark=a.closing?'stand-down':a.relief?'reserve':a.joined?'wing':a.active?'first-contact':'patrol';
         if(!checkpointed.has(mark)&&await checkpoint(mark)){checkpointed.add(mark);await shot(mark,s)}
-      }else if(ctx.state.patrolSigned&&!s.m&&s.mode==='flight'){
-        if(s.p.contracts!==9)throw Error('Patrol recalled');
+      }else if(ctx.state.startContracts!=null&&!s.m&&s.mode==='flight'){
+        if(s.p.contracts!==ctx.state.startContracts+1)throw Error('Patrol recalled');
         if(!ctx.state.paid){
           ctx.state.paid=s.wall;await checkpoint('patrol-paid');await shot('patrol-paid',s);
         }
@@ -2317,7 +2412,7 @@ async function main() {
     }
     if(opt['wick-glass']&&s.mode==='station'&&s.p?.dig){
       const d=s.p.dig;
-      const mark=s.dom.tab==='wickDeck'?'apron':d.alarm?'alarm':d.reading?'comparison':s.dom.h1==='Observation gallery'?'gallery':'bench';
+      const mark=s.p.ticket?.side?'ticket-'+s.p.ticket.side:s.dom.tab==='wickDeck'?'apron':d.alarm?'alarm':d.reading?'comparison':s.dom.h1==='Observation gallery'?'gallery':'bench';
       if(!checkpointed.has(mark)&&await checkpoint(mark)){
         checkpointed.add(mark);await shot(mark,s);
         if(mark==='apron'){
@@ -2387,6 +2482,19 @@ async function main() {
         stopReason='Rift Three · crossed with Kade · '+s.p.voss.question;break;
       }
     }
+    if(opt['four-birthdays']&&s.mode==='station'&&s.p?.birthday){
+      const {active,count,choice,returned}=s.p.birthday,home=opt['four-birthdays']==='return';
+      const key=home?(returned?'posted':s.p.port==='Leeds'?'bar':'reply'):choice?'signed':s.p.port==='Leeds'?active?'bag':'collection':count===4?'ferry':count?'card-'+count:'counter';
+      if(!checkpointed.has(key)&&await checkpoint(key)){
+        checkpointed.add(key);
+        await shot(key,s);
+      }
+      if(home&&returned){stopReason='Four birthdays · reply posted';break}
+      if(!home&&choice){
+        if(choice!==opt['four-birthdays'])throw Error('Unexpected decision at the ferry');
+        stopReason='Four birthdays · '+choice;break;
+      }
+    }
     if(opt['office-log']&&ctx.state.readOffice&&s.page==='notebook'){
       if(!s.dom.text.includes('Thirty-six bins'))throw Error('Missing mail depot notebook entry');
       await shot('office-record',s);
@@ -2417,6 +2525,9 @@ async function main() {
         if(s.p.quillRoute){await checkpoint('university');await shot('university',s)}
         break;
       }
+    }
+    if(opt['noon-copy']&&s.mode==='station'&&s.m?.kind==='dock'&&!checkpointed.has('noon-desk')){
+      await checkpoint('noon-desk');checkpointed.add('noon-desk');
     }
     if(opt['noon-copy']&&s.p?.report==='Three seconds to noon'&&s.mode==='station'&&!s.m){
       await checkpoint('noon-paid');await shot('noon-paid',s);
@@ -2733,9 +2844,15 @@ async function main() {
           const q = s.f && s.f.sequence; if (q) { const part = q.t / q.duration, label = part < .34 ? 'far' : part < .75 ? 'near' : 'inside', key = q.kind + ':' + q.port + ':' + label; if (ctx.state.approachKey !== key) { ctx.state.approachKey = key; shot(q.kind + '-approach-' + label, s); } }
         } else if (s.mode === 'dead') {
           if (ctx.state.deadSince == null) { ctx.state.deadSince = Date.now(); ledger.death(s); await shot('DEATH', s); say('PILOT LOST', s.dom && s.dom.h1); }
-          else if (Date.now() - ctx.state.deadSince > 2500) { const b = s.buttons.find(b => b.hit && /primary/.test(b.cls)) || s.buttons.find(b => b.hit && b.action === 'respawn'); if (await input.click(b, 'retry after death')) { ctx.state.deadSince = null; await sleep(600); } }
+          else if (Date.now() - ctx.state.deadSince > 2500) {
+            const b=ctx.state.retryButton??=retryChoice(ctx.state,s);
+            if (await input.click(b, 'retry after death')) {
+              say('Recorder',b.action,b.text);
+              ctx.state.deadSince = null; await sleep(600);
+            }
+          }
         } else await dockedPolicy(ctx, s, prev);
-        if (s.mode !== 'dead') ctx.state.deadSince = null;
+        if (s.mode !== 'dead') {ctx.state.deadSince = null;delete ctx.state.retryButton}
       }
       ctx.state.policyErrors=0;
     } catch (error) {
@@ -2757,7 +2874,8 @@ async function main() {
   await shotQueue;
   const file = await checkpoint('last').catch(() => null);
   ledger.finish(last || prev, stopReason, file);
-  const study=opt['amber-crossing']?{label:'call doubt',title:'Amber Crossing',reference:path.join(repo,'docs/art-reference/amber-crossing.webp')}:null;
+  const study=opt['amber-crossing']?{label:'call doubt',title:'Amber Crossing',reference:path.join(repo,'docs/art-reference/amber-crossing.webp')}:
+    opt['founders-heat']?{label:'heat 1 clearance',title:'Founders’ starting grid',reference:path.join(repo,'assets/art/hovis.webp')}:null;
   writeFlightReview(opt.out, frames, stopReason || 'Campaign flight',study);
   say('STOP', stopReason, '· exit', exitCode, '· wall', ((Date.now() - started) / 60000).toFixed(1), 'min');
   return exitCode;

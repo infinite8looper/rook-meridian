@@ -61,6 +61,49 @@ test('a reload keeps the gallery angle and the most recent missed crossing',()=>
  run('stageWagerGrid()');
  assert.ok(run('s.missed==null'));
 });
+test('the briefing renders at the browser viewport and releases both racers on acknowledgement',()=>{
+ const run=loadWagerHeat();
+ run("flight.pos=wagerGrid();s.phase='clearance';showWagerStart()");
+ assert.ok(run("page==='wagerStart'&&renderer.cam.eye.every(Number.isFinite)&&dist(renderer.cam.eye,wagerBriefingCamera(1280/800).eye)<.001"));
+ run('acceptWagerStart()');
+ assert.ok(run("mode==='flight'&&s.phase==='lap'&&s.time===0"));
+});
+test('Founders shows the opening pair during clearance and keeps the scoring aperture clear at both detail levels',()=>{
+ const run=loadWagerHeat();
+ run("s.phase='clearance'");
+ assert.equal(run("world.filter(e=>wagerFrameSignal(e)==='active').length"),1);
+ assert.equal(run("world.filter(e=>wagerFrameSignal(e)==='next').length"),1);
+ assert.ok(run("wagerFrameSignal(wagerGate(0))==='active'&&wagerFrameSignal(wagerGate(1))==='next'"));
+ for(const signal of ['active','next','idle']){
+  let last=0;
+  for(const near of [false,true]){
+   const mesh=run(`Landmarks.wagerFrame('${signal}',${near})`);
+   assert.ok(mesh.p.length>last);
+   last=mesh.p.length;
+   for(const values of [mesh.p,mesh.n,mesh.c,mesh.e])assert.ok(values.every(Number.isFinite));
+   // The radius at each vertex alone misses straight chords across the opening.
+   for(let j=0;j<mesh.p.length;j+=9){
+    const p=mesh.p,x=p[j]+p[j+3]+p[j+6],y=p[j+1]+p[j+4]+p[j+7],length=Math.hypot(x,y);
+    for(let k=j;k<j+9;k+=3)assert.ok(p[k]*x+p[k+1]*y>=length);
+   }
+  }
+ }
+});
+test('copper scree leaves room for the whole gate, crossing turns and the Hollis spline on every leg',()=>{
+ const run=loadWagerHeat();
+ run(`const fragments=world.filter(e=>e.foundersScree);
+ let corridor=Infinity,curved=Infinity;
+ for(let i=0;i<wagerGateCount;i++){
+  const a=i?foundersGate(i-1).pos:wagerSurveyPosition([-10880,0,-11443]),b=foundersGate(i).pos;
+  const {start,end}=foundersRivalLeg(i);
+  for(const e of fragments) corridor=Math.min(corridor,segmentGap(a,b,e.pos)-e.r*1.5);
+  for(let j=0;j<=60;j++){
+   const at=foundersSpline(i,start,end,j/60);
+   for(const e of fragments)curved=Math.min(curved,dist(e.pos,at)-e.r*1.5);
+  }
+ }`);
+ assert.ok(run('fragments.length>80&&corridor>=130&&curved>70'));
+});
 test('the blue turn lights advance into the shared finish, never past it, and the flag frames Rook',()=>{
  const run=loadWagerHeat();
  run(`prefs.difficulty='Ace';startWagerLap(s);s.passed=20;selectWager();
@@ -226,6 +269,45 @@ test('Rook remembers the route and the proof independently after Quill agrees to
  run("p.quillProof='receipt';paper.oreApproach='survey'");
  assert.ok(run("note().includes('lift receipt')&&note().includes('Three broken coils')&&!note().includes('third line')"));
 });
+test('the convoy receiver keeps flight order and live hull readings through losses and reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();const roster=()=>bandContacts('Convoy').map(e=>e.bellRole).join(',');
+  let q=bellShip('quill');q.health=411;q.shield=15;focusId=q.id;`);
+ assert.equal(run('roster()'),'quill,pike0,pike1,pike2');
+ assert.match(run('sensorReadout()'),/Convoy transport.*SHIELD 15.*HULL 44%/);
+ assert.match(run('reliefTelemetry()'),/44% · 3\/3 escorts/);
+ assert.match(run("consoleMarkup('Nav')"),/Convoy roster/);
+ run(`const gone=bellShip('pike1');gone.dead=true;bellLoss(gone,true);
+  save();startPilot('classic');q=bellShip('quill');focusId=q.id;`);
+ assert.equal(run('roster()'),'quill,pike0,pike2');
+ assert.equal(run("contactClass(bellShip('pike2'))"),'Escort · Three');
+ assert.match(run('reliefTelemetry()'),/44% · 2\/3 escorts/);
+ run("q.driveOut=true");
+ assert.match(run('longMeasureReading(q)'),/Drive out · 44%/);
+ assert.match(run('sensorReadout()'),/Transport · drive out/);
+ run("q.docked=true");
+ assert.equal(run('roster()'),'pike0,pike2');
+ assert.equal(run('longMeasureFormation(q)'),false);
+ run('p.mission=null');
+ assert.ok(run("!receiverBands().includes('Convoy')&&!roster()"));
+});
+
+test('during the escort, R can peel off a close interceptor while N retains the distant objective',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();setBellPhase('ambush');
+  const gunboat=bellShip('ambush-gun'),far=bellShip('ambush-2'),near=bellShip('ambush-1');
+  for(const e of bellFoes()){e.cloak=0;e.pos=V.add(flight.pos,[0,0,2200])}
+  near.pos=V.add(flight.pos,[55,0,0]);objectiveId=gunboat.id;findTarget(true);`);
+ assert.ok(run('target()===gunboat'));
+ run('gunboat.dead=true;objectiveId=far.id;findTarget(true)');
+ assert.ok(run('target()===near&&obj()===far'));
+ run('missionTarget()');
+ assert.ok(run('target()===far'));
+});
+
 test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, then reveals the gunboat at the ambush fix',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
@@ -242,6 +324,13 @@ test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, the
  assert.ok(run("outside==='run'&&s.phase==='ambush'&&hidden&&bellFoes().filter(sensorVisible).length===4&&dist(bellShip('ambush-gun').pos,V.add(fix,[0,125,0]))<2"));
  run("updateBell(5);for(const e of bellFoes())moveBell(e,.01);const before=q.pos.slice();moveBell(q,1)");
  assert.ok(run("bellFoes().filter(sensorVisible).length===6&&q.driveOut&&Math.abs(dist(q.pos,before)-50)<.01"));
+ // Load the transition's own autosave, without taking another manual save.
+ run("startPilot('classic');s=bellState()");
+ assert.ok(run("s.phase==='ambush'&&s.heard.includes('siege')&&p.mission.bellCalls.slice(-2).join(',')==='siege,screen'"));
+ run(`s.heard=s.heard.filter(k=>!['siege','screen'].includes(k));
+  p.mission.bellCalls=p.mission.bellCalls.slice(0,-2);
+  save();startPilot('classic');save();startPilot('classic');`);
+ assert.equal(run("p.mission.bellCalls.filter(k=>['siege','screen'].includes(k)).join(',')"),'siege,screen');
 });
 
 test('Quill’s ambush keeps the cover wing on the transport and calls the surviving enemy force',()=>{
@@ -428,6 +517,7 @@ test('an early Dock waits through Quill’s reply, survives reload and starts th
   flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
   transitStart(bellHole());`);
  assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
+ assert.ok(run("!longMeasureFormation(bellShip('quill'))"));
  run("startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));
  assert.equal(run("currentManeuver()"),'dock');
@@ -569,6 +659,67 @@ test('the Bellwether weighhouse tracks a real ore skip with moving collision geo
   const ray=()=>berthSurface(mine,sample,inward,30);const solid=ray();worldClock+=12;const away=ray();
   stationPage('bell');`);
  assert.ok(run("matches&&solid&&solid.distance<24&&!away&&p.mission.bellLine===4&&lastPortTab==='bell'"));
+});
+
+test('Bellwether leaves its central docking channel and a full hoist cycle clear of stationary hardware',()=>{
+ const run=game();
+ run(`const frame=Landmarks.bellOreWorks(),oreShell=Landmarks.bellOreShell(),mine={pos:[0,0,0],scale:1};
+ const obstruction=(start,axis,range)=>meshContact(frame,start,axis,range)||meshContact(oreShell,start,axis,range);
+ const eye=[.815,.455,1.19],blocked=[];
+ for(let j=0;j<200;j++){
+  const pose=bellHoistPose(mine,V.basis(),1,j/200*Math.PI*2/.21);
+  const wall=V.add(pose.skip,[0,-.056,0]),axis=V.unit(V.sub(wall,eye));
+  if(obstruction(eye,axis,dist(eye,wall)))blocked.push(j);
+ }
+ // Sample the clear 51.3 m by 25.2 m rectangle at 45 cm intervals.
+ for(let i=-57;i<=57;i++)for(let j=-28;j<=28;j++){
+  if(obstruction([i*.005,j*.005,2],[0,0,-1],1.41))blocked.push([i,j]);
+ }`);
+ assert.equal(run('JSON.stringify(blocked.slice(0,4))'),'[]');
+ // The WebGL vertex shader cuts rock on the positive side of the fault
+ // before scaling it. Neither operation may move the surveyed mine shell.
+ assert.ok(run(`(()=>{
+  const fault=oreShell.rockStrata;
+  if(!fault)return true;
+  if(!fault.axes.every(n=>n===1))return false;
+  for(let i=0;i<oreShell.p.length;i+=3)
+   if(V.dot(oreShell.p.slice(i,i+3),fault.plane)>fault.depth)return false;
+  return true;
+ })()`));
+ assert.ok(run("oreShell!==Landmarks.researchLab(true)&&[frame,oreShell,Landmarks.bellOreSkip(),Landmarks.bellTrolley()].every(m=>m.p.every(Number.isFinite)&&m.p.length===m.n.length&&m.p.length===m.c.length)"));
+});
+
+test('both Bellwether rams nest through the full stroke and each shadow follows its own load',()=>{
+ const run=game();
+ run(`const mine={pos:[0,0,0],scale:1},axes=V.basis(),failed=[];
+ const extent=m=>{
+  const heights=m.p.filter((_,i)=>i%3===1);return [Math.min(...heights),Math.max(...heights)];
+ };
+ const [foot,rod]=extent(Landmarks.bellOreSkip()),[lower,upper]=extent(Landmarks.bellSleeve());
+ const [jack,wheel]=extent(Landmarks.bellTrolley());
+ const frame=Landmarks.bellOreWorks();
+ for(let j=0;j<200;j++){
+  worldClock=j/200*Math.PI*2/.21;
+  const parts=new Map();
+  visitBellHardware(mine,{mesh(key,build,pos,size,basis,material){
+   if(key==='bell-ore-docks')parts.set('shadows',material.bellSkips);
+   else parts.set(key+Math.sign(pos[0]),pos);
+  }},axes);
+  for(const side of [-1,1]){
+   const [x,y,z]=parts.get('bell-ore-skip'+side),s=parts.get('bell-sleeve'+side),t=parts.get('bell-trolley'+side);
+   const i=side<0?0:2;
+   if(parts.get('shadows')[i]!==z||parts.get('shadows')[i+1]!==y||s[0]!==x||s[2]!==z||
+      s[1]+upper<t[1]+jack+.01||s[1]+lower>y+rod-.01||
+      s[1]+lower<y+.03||s[1]+upper>t[1]-.054||y+rod>=t[1]-.054||
+      y+foot<=.07||Math.abs(t[1]+wheel-.676)>1e-6)failed.push([j,side]);
+   // Trace the gap under the two bottom corners to the service plates.
+   for(const dx of [-.08,.08]){
+    const hit=meshContact(frame,[x+dx,y+foot,z],[0,-1,0],.5);
+    if(!hit||hit.distance<.07||hit.distance>.32)failed.push([j,side,dx]);
+   }
+  }
+ }`);
+ assert.equal(run('JSON.stringify(failed.slice(0,5))'),'[]');
 });
 
 test('a travelling ore skip pushes a stationary fitted hull and clears a ship beneath it',()=>{

@@ -15,6 +15,22 @@ function silverInterceptTest(){
  const restored=()=>{s=expeditionState();r=s.silverFlight};`);
  return run;
 }
+test('Silver Spire wing selection preserves range, world order and live formation changes',()=>{
+ const run=silverInterceptTest();
+ run(`const lead=expeditionShip('onda'),line=archActors('advance');
+ for(const q of expeditionHostiles())q.pos=V.add(lead.pos,[2000,0,0]);
+ const move=(q,d)=>q.pos=V.add(lead.pos,[d,0,0]);
+ move(line[0],800);`);
+ assert.equal(run('archVictim(lead)'),undefined);
+ run('move(line[0],799);move(line[1],-799)');
+ assert.ok(run('archVictim(lead)===line[0]'));
+ run('line[0].dead=true');
+ assert.ok(run('archVictim(lead)===line[1]'));
+ run('move(line[2],300);line[2].archCruiser=true;move(line[3],100);line[3].archFeed=0');
+ assert.ok(run('archVictim(lead)===line[1]'));
+ assert.equal(run("archActors('advance').filter(e=>!archVictim(e)).length"),3);
+});
+
 test('Onda recalls an absent pilot, cancels on rejoining, and restores the ore lift after the last call',()=>{
  const run=silverInterceptTest();
  assert.equal(run("archActors('advance').filter(e=>!archVictim(e)).length"),3);
@@ -62,6 +78,21 @@ test('the governor’s roof, open service bore, receiving lock and watch windows
  assert.equal(run("inInteractionRange(retreat,retreat.pos)"),false);assert.equal(run('inInteractionRange(retreat,lock.exit)'),true);
  assert.ok(run('dist(patio,turret)')>80);assert.equal(run('hasShutters(retreat)&&hasFixedBerth(retreat)'),true);
  assert.equal(run('berthSurface(retreat,base,up,500*cedarRockScale)'),null);
+ // Keep a ship-width margin all around the flight line, including at
+ // the new collar, inner lamps and the narrow end of the cliff.
+ assert.equal(run(`Array.from({length:16},(_,i)=>{
+   const angle=i*Math.PI/8,r=archBoreRadius*.7;
+   return berthSurface(retreat,at([r*Math.cos(angle),-650,archBoreZ+r*Math.sin(angle)]),up,500*cedarRockScale);
+ }).filter(Boolean).length`),0);
+ // At each band of the clerks' windows the ray should meet a pane or
+ // solid backing, even between two lights. The lock stays clear below.
+ assert.ok(run(`[Landmarks.cedarHall(),Landmarks.cedarDistantHall()].every(m=>
+   [-40,40].every(x=>[2.6,3.98,5.35,8].every(y=>Array.from({length:35},(_,i)=>x+i-17).every(px=>{
+    const hit=orientedMeshContact(m,[0,0,0],V.basis(),1,[px,y,-12],[0,0,1],7);
+    return hit&&hit.distance>2;
+   }))))`));
+ assert.ok(run(`[Landmarks.cedarSpan(),Landmarks.cedarFoundation(),Landmarks.cedarHall(),Landmarks.cedarDistantHall()].every(m=>
+   m.p.length===m.n.length&&m.p.length===m.c.length&&[m.p,m.n,m.c].every(a=>a.every(Number.isFinite)))`));
  assert.ok(run('berthSurface(retreat,at([200,-650,archBoreZ]),up,600*cedarRockScale)?.distance')>25);
  run(`enterFlight();p.ship=U.ships.findIndex(h=>h.name==='Bale');flight.pos=lock.exit.slice();flight.vel=[0,0,0];flight.direction=lookAt(lock.exit,lock.inside).basis;
  reserveShutters(retreat,30);worldClock+=2;const route=dockingRoute(retreat,flight);let previous=flight.pos.slice(),obstruction=null;
@@ -230,6 +261,47 @@ function freshVeilFleet(run){
  spawnLocal();enterFlight();const s=expeditionState(),v=s.veilFleet,lead=expeditionShip('hasumi'),scout=expeditionShip('serpent0'),hole=kesselPortal();
  flight.pos=V.add(laneRoutePort('hole:Chugoku').pos,[0,0,130]);updateKesselFlight(.05);`);
 }
+
+test('Veil strike pilots can break away, take fire on the way out and leave different final signals',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run(`const yae=expeditionShip('serpent1'),toru=expeditionShip('serpent2'),backHole=laneRoutePort('hole:Chugoku');
+ hurt(yae,1e5);v.engaged=true;s.phase='screen';flight.pos=lead.pos.slice();
+ hurt(lead,1e5);hurt(scout,1e5);`);
+ assert.ok(run('yae.health===.9*yae.maxHealth&&lead.health===.3*lead.maxHealth&&scout.health===.5*scout.maxHealth'));
+ run(`yae.pos=V.add(backHole.pos,[0,0,1900]);toru.pos=V.add(backHole.pos,[0,0,1400]);
+ maneuver('formation',yae);save();hurt(yae,230);hurt(toru,1e5);updateKesselFlight(.05);`);
+ assert.ok(run("v.returning.serpent1==='damage'&&s.lost.includes('serpent2')&&!veilFoeTarget(yae,s)"));
+ assert.ok(run("!flight.auto&&!v.helm?.role"));
+ run(`snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const st=expeditionState(),pilot=expeditionShip('serpent1'),returnPort=laneRoutePort('hole:Chugoku');
+ const start=dist(pilot.pos,returnPort.pos);moveVeilBattleShip(pilot,st,1);`);
+ assert.ok(run("!expeditionShip('serpent2')&&dist(pilot.pos,returnPort.pos)<start&&veilRoll(st)[0].state==='returning'"));
+ run(`moveVeilBattleShip(pilot,st,5);st.veilFleet.recalled=true;st.veilFleet.turnHome=true;st.phase='open';
+ updateVeilFleet(st,.01);hurt(expeditionShip('serpent3'),1e5);finishExpeditionLeg('New Berlin');`);
+ assert.equal(run('p.veilRoll.map(row=>row.state).join()'),'home,lost,lost,returning,returning');
+ assert.match(run('kesselLog()'),/Yae Kondo[^]*Return crossing confirmed[^]*Toru Abe[^]*Ship lost[^]*Rei Ogawa[^]*Heading home/);
+ assert.doesNotMatch(run('kesselLog()'),/veilreturn/);
+});
+
+test('a Veil release is a one-way order on a live log, with no retroactive roll on older pilots',()=>{
+ const run=game(true);freshVeilFleet(run);
+ assert.equal(run("veilFlightCard(false)"),'');
+ run(`v.engaged=true;s.phase='screen';callVeilPilot('serpent4');`);
+ assert.equal(run('v.returning'),undefined);
+ run(`const makoto=expeditionShip('serpent4');maneuver('formation',makoto);AudioDeck.unlock=()=>{};openPage('log')`);
+ assert.ok(run("flight.auto===makoto.id&&v.helm.role==='serpent4'"));
+ run("doAction('veilreturn:serpent0');doAction('veilreturn:serpent4');doAction('veilreturn:serpent4')");
+ assert.ok(run("!flight.auto&&!v.helm?.role"));
+ assert.equal(run("JSON.stringify(v.returning)"),'{"serpent4":"rook"}');
+ assert.match(run('veilFlightCard(true)'),/Makoto Ishii[^]*Heading home · your order/);
+ assert.equal(run("veilFlightCard(true).split('data-action=\"veilreturn:').length"),5);
+ run("back();maneuver('formation',makoto);navigate(makoto)");
+ assert.ok(run("!flight.auto"));
+ run("maneuver('formation',lead);navigate(makoto);maneuver('goto',makoto)");
+ assert.ok(run("flight.auto===lead.id"));
+ run("v.failed='separated';mode='dead';respawn()");
+ assert.ok(run("!expeditionState().veilFleet.returning&&!p.veilRoll"));
+});
 
 test('the lead marker settles when a Veil cruiser reaches the battle line',()=>{
  const run=game();freshVeilFleet(run);
@@ -998,6 +1070,8 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  const onlyOne=!!expeditionShip('boat0')&&!expeditionShip('boat1')&&!expeditionShip('boat2');
  for(let i=0;i<1000&&!expeditionShip('boat2');i++){updateRadio(.1);updateRescueFlight(.1)}`);
  assert.ok(run("onlyOne&&radio.flightOrder==='downriverLast'&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"));
+ assert.equal(run("[0,1,2].map(i=>expeditionShip('boat'+i).name).join('/')"),'Dipper/Linnet/Little May');
+ assert.equal(run('downriverTally(s)'),'Dipper · Linnet · Little May still crossing');
  run(`hurt(expeditionShip('boat1'),1e5);save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
  const seen=[];let closeDistance=null,lastGap;for(let i=0;i<4000&&s.phase!=='open';i++){
   updateRadio(.1);updateRescueFlight(.1);
@@ -1008,6 +1082,7 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
   if(!seen.includes(s.phase))seen.push(s.phase);
  }`);
  assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
+ assert.equal(run('downriverTally(s)'),'2 of 3 boats clear · 1 lost');
  assert.ok(run('r.contactGap>110&&r.contactGap<145&&Math.abs(lastGap-r.contactGap)<.1'));
  run(`const debrisAt=t=>{
   const rows=[],copy=JSON.parse(JSON.stringify(s));copy.prisonEscape.clock=r.fuseAt+3+t;

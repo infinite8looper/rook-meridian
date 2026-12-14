@@ -344,6 +344,10 @@ function foundersGate(i){return world.find(e=>e.wagerSurveyGate===i%wagerSurvey.
 function wagerFrameSignal(e){
  const race=p.mission?.wagerRace,trial=p.mission?.trial;
  if(e.trialGate!==undefined)return e.id===objectiveId?'active':'idle';
+ // Show the colours named in the briefing before the clock starts.
+ if(race?.phase==='clearance'&&surveyedWagerStart()){
+  return e===wagerGate(0)?'active':e===wagerGate(1)?'next':'idle';
+ }
  const lap=flyingOpenHeat()?trial:race?.phase==='lap'&&wagerIsRunning()?race:null;
  if(!lap)return 'idle';
  if(e.id===objectiveId)return 'active';
@@ -436,6 +440,36 @@ function layFoundersCourse(){
    wagerPlatform:key,foundersBattery:true,structure:true,health:250,maxHealth:250,shield:40,r:20,scale:12,fire:0,gunIndex:0
   });
  }
+ layFoundersScree();
+}
+function layFoundersScree(){
+ // Leave both the full gate-to-gate corridor and Hollis's curved racing
+ // line open. Check every leg, including the return under the first bend.
+ const route=[],rand=seeded('Greenwater copper scree');
+ for(let i=0;i<wagerGateCount;i++){
+  route.push([i?foundersGate(i-1).pos:wagerSurveyPosition([-10880,0,-11443]),foundersGate(i).pos,130]);
+  const {start,end}=foundersRivalLeg(i);
+  let last=start;
+  for(let j=1;j<=10;j++){
+   const at=foundersSpline(i,start,end,j/10);
+   route.push([last,at,80]);last=at;
+  }
+ }
+ const obstacles=world.filter(e=>e.wagerTailings||e.wagerPlatform!=null);
+ for(let i=0;i<wagerSurvey.length;i++){
+  const gate=foundersGate(i),axes=V.basis(gate.yaw,gate.pitch,gate.roll);
+  for(const side of [-1,1]){
+   const center=mountToWorld([side*(172+rand()*170),(rand()-.5)*420,(rand()-.5)*370],gate.pos,axes,1);
+   for(let j=0;j<4;j++){
+    const pos=j?V.add(center,[(rand()-.5)*174,(rand()-.5)*172,(rand()-.5)*232]):center;
+    const r=j?4+rand()**2*13:19+rand()*23,margin=r*1.5;
+    const shape={model:Math.floor(rand()*12),spin:.008+rand()*.044,yaw:rand()*6.28};
+    if(route.some(([a,b,width])=>segmentGap(a,b,pos)<width+margin))continue;
+    if(obstacles.some(e=>dist(pos,e.pos)<margin+1.5*e.r))continue;
+    obstacles.push(add('rock','Greenwater copper scree',pos,{...shape,r,scale:r,fieldRock:true,wagerTailings:true,foundersScree:true,ore:1,good:'Copper'}));
+   }
+  }
+ }
 }
 function buildWagerRace(){
  if(p.port)return null;
@@ -518,9 +552,17 @@ function stageWagerGrid(){
  h.pos=foundersRace()?hollisGrid():V.add(grid,[36,0,0]);h.vel=[0,0,0];h.roll=0;h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
  wagerClaim(s.attempt===1?'atGrid':'again');save();
 }
+function wagerBriefingCamera(aspect){
+ // Sight down the start line from just behind Rook's starboard wing.
+ // Pull back in portrait to keep Hollis in frame above the race card.
+ const narrow=clamp((1.55-aspect)/1.08,0,1);
+ const back=17+69*narrow+Math.max(0,pilotModelRadius()-6)*2;
+ const eye=mountToWorld([10,4+28*narrow,-back],flight.pos,flight.direction,1);
+ const aim=mountToWorld([-.55+.27*narrow,-.41-.16*narrow,1],eye,flight.direction,1);
+ return lookAt(eye,aim,1.04+.45*narrow);
+}
 function renderWagerStart(){
- const center=V.mix(flight.pos,wagerRival().pos,.5),eye=mountToWorld([8,22,-98],center,flight.direction,1);
- renderWorld(lookAt(eye,V.mix(center,wagerPoint(0),.53),.84),true);resizeOverlay();
+ renderWorld(wagerBriefingCamera(innerWidth/innerHeight),true);resizeOverlay();
 }
 function showWagerStart(){
  releaseInputs();renderWagerStart();

@@ -381,7 +381,7 @@ function saveTerminalSupport(s){
 }
 function loseTerminalSupport(e){
  const s=p.mission?.bounty?.support;
- if(s)s.ships[e.terminalSupportSlot]={down:true};
+ if(s)s.ships[e.terminalSupportSlot]={down:true,fix:e.pos.slice(),system:p.system};
  if(s&&p.mission.def.patrolCrew)notify(e.name+' · signal lost');
 }
 // Use the closest member of the relief flight, even if the lead is

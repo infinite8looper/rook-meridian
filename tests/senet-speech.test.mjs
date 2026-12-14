@@ -51,6 +51,24 @@ test('fitted actions spread and round the lips, blink the lids and release to th
  assert.ok(metrics.upperLid>.007&&metrics.drift<1e-6,JSON.stringify(metrics));
 });
 
+test('the nape curls turn with the skull instead of stretching down to the shirt',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const mesh=Landmarks.deckHead('senet'),skin=new DeckJointSkin(mesh);
+  const pose=skin.pose([0,Math.sin(.52),0,Math.cos(.52)],.65);
+  let loose=0,drift=0,neck=0;
+  for(let i=0;i<mesh.p.length;i+=3){
+   if(mesh.p[i+1]>=jawHeight)continue;
+   const distance=Math.hypot(pose.p[i]-mesh.p[i],pose.p[i+1]-mesh.p[i+1],pose.p[i+2]-mesh.p[i+2]);
+   if(mesh.e[i/3]===-10){
+    loose++;drift=Math.max(drift,distance);
+   }else if(mesh.p[i+1]<collarHeight)neck=Math.max(neck,distance);
+  }
+  return {loose,drift,neck};
+ })()`);
+ assert.ok(result.loose>0&&result.drift<1e-6&&result.neck>.01,JSON.stringify(result));
+});
+
 test('the speaking actor uses the playing take clock, restores the audio offset and finishes the silent cue',()=>{
  const {run}=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
@@ -77,4 +95,55 @@ test('the speaking actor uses the playing take clock, restores the audio offset 
  assert.equal(run('p.mission.shopVisit.speechLead'),undefined);
  assert.equal(run("Object.values(actors).filter(actor=>actor.performance).length"),0);
  assert.equal(run('before'),'shopClear');assert.equal(run('after'),'intro');
+});
+
+test('Senet’s rolled sleeves keep skin separate from the rain-darkened twill on both arms',()=>{
+ const {run}=game();
+ run(`const sleeves=[-1,1].map(side=>Landmarks.hearthSleeve('sleeve','senet',side));
+ const valid=m=>m.p.length===m.n.length&&m.p.length===m.c.length&&m.p.length===m.e.length*3&&
+  m.uv.length===m.e.length*2&&[m.p,m.n,m.c,m.e,m.uv].every(a=>a.every(Number.isFinite))`);
+ assert.ok(run("sleeves.every(m=>valid(m)&&valid(m.elbow)&&m.e.includes(-11)&&m.e.includes(-10))"));
+ assert.ok(run(`sleeves.every(m=>{
+   const ys=q=>q.p.filter((_,i)=>i%3===1);
+   const hem=Math.min(...ys(m)),arm=ys(m.elbow);
+   return Math.min(...arm)<-.295&&Math.max(...arm)>hem&&hem>-.25;
+ })`));
+});
+
+test('the room listens to Senet on three different cues, with planted feet and no extra speakers',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ mountViewer=()=>{counter.view=null};spawnLocal();showExpeditionRoom();
+ for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
+ let clockSample=0,poses;
+ AudioDeck.recordedTime=()=>clockSample;
+ renderer.mesh=(key,build,pos,scale,axes,material)=>{
+  if(key.startsWith('arrival head '))poses[key.slice(13)]={pos,front:axes[2],up:axes[1],jaw:material.jaw};
+  if(key.includes('boot'))poses.feet.push(pos);
+  if(key.startsWith('arrival boot senet'))poses.boots.push(pos);
+  if(key.startsWith('arrival thigh senet'))poses.hips.push(pos);
+ };
+ // Advance the camera and the recording together. Holding the scene at
+ // time zero leaves Senet facing the yard, even as the dialogue plays.
+ const sample=t=>{
+  clockSample=t;p.mission.shopVisit.age=t;p.mission.shopVisit.doorCamera=clamp(t/.90,0,1);
+  poses={feet:[],boots:[],hips:[]};renderTobinHome(0);return poses
+ };
+ const resting=sample(.4),again=sample(8.12);
+ const turn=(name,t)=>dist(sample(t)[name].front,resting[name].front);`);
+ assert.ok(run('resting.feet.length>=8&&JSON.stringify(resting.feet)===JSON.stringify(sample(4.8).feet)'));
+ assert.ok(run(`resting.hips.length===2&&resting.boots.every((boot,i)=>{
+  const [x,y,z]=V.sub(resting.hips[i],boot);
+  return Math.hypot(x,z)<.08&&y>.75&&Math.abs(boot[1]-.13*arrivalBuilds.senet.stature)<.001;
+ })`),'Each ankle stays close to vertical under its hip while Senet speaks');
+ assert.ok(run(`dist(sample(3.36).senet.up,sample(3.66).senet.up)>.055&&
+  sample(4.98).senet.front[1]<sample(4.08).senet.front[1]-.065&&
+  dist(sample(6.71).senet.front,sample(7.65).senet.front)>.035`),
+  'Senet responds to individual phrases after the turn while her feet stay planted');
+ for(const [name,when,other] of [['rook',7.22,4.95],['kade',3.22,5.1],['tobin',4.9,3.1]]){
+  const [turn,quiet,release,jaw]=run(`[turn('${name}',${when}),turn('${name}',${other}),turn('${name}',8.12),sample(${when})['${name}'].jaw]`);
+  assert.ok(turn>.09&&turn>quiet+.05&&release<.001,name+' '+[turn,quiet,release]);
+  assert.equal(jaw,0);
+ }
 });

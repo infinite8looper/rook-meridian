@@ -18,6 +18,90 @@ test('physical upper-lock entry separates the hexagonal galleries, narrower exit
   !coreSurface([433,0,525],[0,0,-1],250)&&!coreSurface([0,9,-530],[0,0,-1],580)&&
   coreSurface([0,0,-1119],[1,0,0],20)&&coreSurface([0,0,-1119],[-1,0,0],20)`));
 });
+test('the revolving blade corners clear the six flat walls and their ribs throughout the sweep',()=>{
+ const {run}=game({startFree:false});
+ const gap=run(`(()=>{
+  const wheel=Landmarks.lairReactor().p,vault=Landmarks.lairVault();
+  // Every corner traces a complete circle. Check each tip plane against
+  // the actual hexagon including the offset between the two centres.
+  const tips=new Map();
+  for(let i=0;i<wheel.length;i+=3){
+   const r=Math.hypot(wheel[i],wheel[i+1]),z=wheel[i+2];
+   if(r>400)tips.set(z,Math.max(r,tips.get(z)||0));
+  }
+  let closest=Infinity;
+  for(const [z,r] of tips){
+   const origin=V.add(chamberReactorCenter,[0,0,z]);
+   for(let degree=0;degree<360;degree++){
+    const a=degree*Math.PI/180;
+    const hit=meshContact(vault,origin,[Math.cos(a),Math.sin(a),0],520);
+    if(!hit)return -Infinity;
+    closest=Math.min(closest,hit.distance-r);
+   }
+  }
+  return closest;
+ })()`);
+ assert.ok(Number.isFinite(gap)&&gap>=5,'minimum clearance '+gap+' m');
+});
+test('only the fully opaque exit shutter permits partial draws, without saving the renderer cursor',()=>{
+ const {run}=game({startFree:false});
+ assert.ok(run(`(()=>{
+  globalThis.performance={now:()=>100};
+  const lock={exit:true,crossed:true,age:3.1},saved=JSON.stringify(lock);
+  if(coreLockWarmup({...lock,exit:false})||coreLockWarmup({...lock,crossed:false}))return false;
+  if(coreLockWarmup({...lock,age:2.99})||coreLockWarmup({...lock,age:3.4}))return false;
+  const first=coreLockWarmup(lock);
+  if(first.next!==0||first.until!==0)return false;
+  first.next=17;
+  const second=coreLockWarmup(lock);
+  return second.next===17&&second.until>100&&coreLockWarmup({...lock}).next===0&&JSON.stringify(lock)===saved;
+ })()`));
+});
+
+test('the pressure leaves actually cover the view across both handoffs and retract before pilot control',()=>{
+ const {run}=game({startFree:false});run(enter);
+ run(`const lockTest=(exit,age,lens)=>{
+   const lock=r().lock={exit,age},parts=[],eye=[31,27,-4];
+   const cam={eye,basis:V.basis(1.3,-.35,.15)};
+   drawCoreLock({cam,lens,mesh:(key,build,pos,scale,basis)=>parts.push({shape:build(),pos,scale,basis})},lock);
+   const sealed=coreLockStroke(lock)===1;
+   if(!sealed)return !parts.length&&coreLockSignal()===1;
+   if(parts.length!==6||coreLockSignal()!==0)return false;
+   for(let i=-8;i<=8;i++)for(let j=-5;j<=5;j++){
+    const dir=worldWeaponAxis([lens[0]*i/8,lens[1]*j/5,1],cam.basis);
+    if(!parts.some(o=>orientedMeshContact(o.shape,o.pos,o.basis,o.scale,eye,dir,50)))return false;
+   }
+   return true;
+  }`);
+ for(const exit of [true,false])for(const age of [0,2.75,2.999,3.015,3.4,5.4]){
+  assert.ok(run(`[[1.07,.6],[.44,.96],[1.44,.6]].every(lens=>lockTest(${exit},${age},lens))`),JSON.stringify({exit,age}));
+ }
+});
+test('external cameras keep the whole cradle in front of the seal and its lamps steady at transfer',()=>{
+ const {run}=game({startFree:false});run(enter);
+ run(`const outsideSeal=(lens,depth,age)=>{
+  const parts=[],eye=[34,-8,119],cam={eye,basis:V.basis(2.7,-1.46,.32)};
+  const hull=V.add(eye,V.mul(cam.basis[2],depth));
+  const lamps=drawCoreLock({cam,lens,mesh:(key,build,pos,scale,basis)=>{
+   parts.push({mesh:build(),pos,scale,basis});
+  }},{exit:true,age},hull);
+  const lighting=cradleLighting({sample(){throw Error('Sector leaked through the seal')}},lamps,1);
+  if(lighting.sample(hull)!==lamps||parts.length!==6)return false;
+  for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){
+   const dir=worldWeaponAxis([lens[0]*i/5,lens[1]*j/4,1],cam.basis);
+   let near=Infinity;
+   for(const o of parts){
+    const hit=orientedMeshContact(o.mesh,o.pos,o.basis,o.scale,eye,dir);
+    if(hit)near=Math.min(near,hit.distance);
+   }
+   if(!Number.isFinite(near)||near*V.dot(dir,cam.basis[2])<depth+8)return false;
+  }
+  return true;
+ }`);
+ for(const depth of [15.2,17.5])for(const age of [2.8,3.16]){
+  assert.ok(run(`[[1.07,.6],[.44,.96],[2.25,.6]].every(lens=>outsideSeal(lens,${depth},${age}))`),JSON.stringify({depth,age}));
+ }
+});
 test('rendering, beams and the fitted stationary hull follow the same saved rotation',()=>{
  const {run}=game({startFree:false});run(enter+`
   r().clock=r().enteredAt;const at=chamberReactorCenter;
