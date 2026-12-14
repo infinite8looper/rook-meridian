@@ -152,6 +152,38 @@ function deckSpanVisible(r,a,b,c){
  }
  return false;
 }
+// One seamless enamel grain for the software depth buffer. A different
+// patch follows each ship, without allocating an image per hull or frame.
+let caseEnamelLevels;
+function caseEnamel(){
+ if(caseEnamelLevels)return caseEnamelLevels;
+ const levels=[],size=256;
+ let seed=7741;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const grain=new Float32Array(size*size).fill(120);
+ for(const [nx,ny,amount] of [[8,8,25],[64,8,24],[32,32,25],[128,128,27],[256,256,26]]){
+  const knots=Float32Array.from({length:nx*ny},()=>amount*(random()-.5));
+  for(let y=0;y<size;y++){
+   const v=y*ny/size,j=Math.floor(v),a=j*nx,b=(j+1)%ny*nx,f=v-j;
+   for(let x=0;x<size;x++){
+    const u=x*nx/size,i=Math.floor(u),k=(i+1)%nx,t=u-i;
+    grain[y*size+x]+=(1-f)*((1-t)*knots[a+i]+t*knots[a+k])+f*((1-t)*knots[b+i]+t*knots[b+k]);
+   }
+  }
+ }
+ // The metal sampler only reads the first channel of each texel.
+ for(let w=size;w>=1;w>>=1){
+  const pixels=new Uint8ClampedArray(w*w*4),prior=levels.at(-1)?.pixels;
+  for(let i=0;i<w*w;i++){
+   if(prior){
+    const j=8*(i+Math.floor(i/w)*w);
+    pixels[i*4]=(prior[j]+prior[j+4]+prior[j+8*w]+prior[j+8*w+4])*.25;
+   }else pixels[i*4]=grain[i];
+  }
+  levels.push({w,h:w,pixels});
+ }
+ return caseEnamelLevels=levels;
+}
 class DeckRaster {
  // A flat-lit plate has just 256 possible shades of grain. Use the same
  // clamped byte conversion as ImageData, then copy all four bytes together.
@@ -288,6 +320,7 @@ class DeckRaster {
   const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const glass=mode===25;
+  const enamel=mode===0&&mesh.caseFaces?caseEnamel():null;
   const collar=mesh.choirCollar&&obj.signal;
   const phase=collar?2*collar[0]:0;
   const localEye=mesh.closedSolids||collar||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
@@ -334,7 +367,8 @@ class DeckRaster {
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
    }
    const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25);
-   const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
+   const pod=enamel&&mesh.caseFaces[i/9];
+   const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
    const repeat=plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
@@ -344,6 +378,10 @@ class DeckRaster {
     const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
     q[3]=grain?(side?z:x)*repeat:uv?.[2*k]??-1;
     q[4]=grain?(vertical?z:y)*repeat:uv?.[2*k+1]??0;
+    if(pod){
+     q[3]=1.77*(side?z:x)+(obj.finish?.[0]||0)/127;
+     q[4]=1.77*(vertical?z:y)+(obj.finish?.[1]||0)/127;
+    }
     const nx=n[j],ny=n[j+1],nz=n[j+2];
     const norm=1/(Math.sqrt((nx*invScale[0])**2+(ny*invScale[1])**2+(nz*invScale[2])**2)||1);
     const diffuse=Math.max(0,(nx*key[0]+ny*key[1]+nz*key[2])*norm);

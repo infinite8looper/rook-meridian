@@ -24,7 +24,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] [Rebuild the bow, spine and drive housings](BROWSER-QA.md#alders-two-drives). Check both drives from the same angle before and after the blast. Confirm the release during a manual cockpit pass without a tracking camera.
 - [x] [Profile Canvas flight near Alder](BROWSER-QA.md#canvas-flight-near-alder). Keep model detail and compare traffic decisions against a full search through lane outages.
 - [x] [Compare sunlit and shaded bridge windows](BROWSER-QA.md#the-bridge-after-the-depot) against the hauler painting. Check the cargo locks, glare, roof fittings and pressure deck in the damaged convoy.
-- [ ] Break up the repeated, clean edges of the cases. Vary rubbed metal at locks, rain streaks beneath fittings and the grime around lid seals by hull. Inspect both renderers at a distance for shimmer. Leave other transports alone until reviewed.
+- [x] [Weather the pressure cases](BROWSER-QA.md#the-pressure-cases) around the lock rods and seals. Keep the paint and notebook identity through transfer to the berth and Continue.
+- [ ] Check for shimmer on a slow moving pass on lower-end hardware. Compare close-up wear with the painted hauler before extending the material to other ships.
 - [x] [Bring both carriers home](BROWSER-QA.md#the-missed-ferry) in one uninterrupted fight and compare with the two losses. Reload equipment and formation, check the berth queue, then follow both freight decisions to the archive.
 - [ ] Watch a first-time pilot mark an inbound run on a physical phone. Compare warning time, missed taps, crossfire and remaining stores with Watch818 before changing difficulty. Repeat the win with cover on Iona.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.

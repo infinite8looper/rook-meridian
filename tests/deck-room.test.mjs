@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('freight enamel reuses one tile with a filtered value for every smaller footprint',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  const stack=caseEnamel();
+  if(stack!==caseEnamel()||stack.length!==9)return false;
+  for(const [level,{w,h,pixels}] of stack.entries()){
+   if(w!==(256>>level)||w!==h||pixels.length!==w*h*4)return false;
+   if(level===0)continue;
+   const prior=stack[level-1].pixels;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const at=(4*y*w+2*x)*4;
+    const mean=(prior[at]+prior[at+4]+prior[at+8*w]+prior[at+8*w+4])/4;
+    if(Math.abs(pixels[(y*w+x)*4]-mean)>.5)return false;
+   }
+  }
+  return Math.abs(stack.at(-1).pixels[0]-120)<6;
+ })()`));
+});
+
 test('the opaque metal loop matches the general lamp pass with zero lamp intensity',()=>{
  const run=game();
  assert.ok(run(`(()=>{

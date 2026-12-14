@@ -19,6 +19,9 @@ function pilotHullFinish(){
 const npcHullFinishes=new WeakMap();
 function npcHullIdentity(e){
  if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;
+ // Pale Reach rebuilds the chapter two convoy as ordinary port traffic.
+ // Its berth record retains the role and name, even in older pilot files.
+ if(e.paleArrivalRole)return 'mission/2/'+e.name;
  // These keys exist before the first flight frame and survive a sector rebuild.
  const slot=['patrolSlot','asterSerial','haulSlot','packetSlot','shelfSlot','siltSlot','frontierSlot','bountySlot','regionalSlot'].find(key=>e[key]!=null);
  const key=slot?slot+'/'+e[slot]:e.mission?'mission/'+(p.mission?.index??'')+'/'+e.name:e.hullBirth;

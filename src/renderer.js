@@ -355,6 +355,7 @@ class SpaceRenderer{
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
   uniform vec3 scale;
+  uniform vec2 caseFinish;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -401,6 +402,14 @@ class SpaceRenderer{
    vec3 diffuse=vec3(0.);
    for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;diffuse+=starRGB[i]*max(0.,dot(n,starRay[i]));}
    return diffuse;
+  }
+  float caseGrain(vec2 p){
+   vec2 f=fract(p),i=floor(p);
+   f=f*f*(3.-2.*f);
+   vec4 x=fract((i.x+vec4(0.,1.,0.,1.))*.1031);
+   vec4 y=fract((i.y+vec4(0.,0.,1.,1.))*.11369);
+   vec4 a=fract((x+y+19.19)*(x*y+7.13));
+   return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
    if(mode==38){
@@ -932,6 +941,39 @@ class SpaceRenderer{
     }
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
+    // Four paired pressure cases. In model space each lid sits .20 above
+    // its centre and the lock rods lie .166 either side of the door split.
+    // Let the high frequencies die away before a streak is subpixel.
+    if(caseFinish.x>0.&&abs(loc.x)>.49&&loc.z> -1.27&&loc.z<1.02&&em==0.){
+     float row=floor((loc.z+1.305)/.59);
+     float u=loc.z+1.01-.59*row,h=loc.y-.035;
+     float range=length(fromEye)/scale.x;
+     if(abs(u)<.26&&h>-.208&&h<.222&&range<11.){
+      float v=h+clamp(h*14.,-1.,1.)*max(0.,.90-abs(loc.x));
+      vec2 seed=caseFinish*.47+vec2(17.*row,37.*sign(loc.x));
+      vec2 p=mat2(.8,.6,-.6,.8)*vec2(u,v);
+      float broad=caseGrain(p*14.+seed),dust=caseGrain(p*58.+seed.yx);
+      float fine=(caseGrain(p*274.+seed)-.5)*(1.-smoothstep(1.5,4.8,range));
+      float lock=abs(abs(u)-.166),seal=abs(abs(h)-.071);
+      float gutter=min(abs(abs(u)-.214),min(seal,lock));
+      float wet=caseGrain(vec2(u,v)*vec2(145.,8.)+seed*.19);
+      float trail=wet*(1.-smoothstep(.005,.047,lock))*(1.-smoothstep(-.20,.03,h));
+      float worn=(1.-smoothstep(.001,.015,gutter))*smoothstep(.43,.83,dust+fine*.86);
+      float stain=smoothstep(.49,.87,broad*.52+dust*.26+fine*.56+trail*.77);
+      float weight=(1.-smoothstep(3.5,11.,range))*(1.-smoothstep(.74,.94,min(col.r,min(col.g,col.b))));
+      // The large hull tile has conduit runs. Keep its fine relief but
+      // let the actual hinges and castings define the edges on these pods.
+      vec3 enamel=pow(max(col,vec3(.001)),vec3(2.2));
+      vec3 paint=mix(albedo,enamel,.84)*(.68+.35*broad+.18*wet+.40*fine);
+      paint=mix(paint,vec3(.069,.034,.021),stain*.84);
+      paint=mix(paint,vec3(.33,.25,.17),worn*.69);
+      albedo=mix(albedo,paint,weight);
+      n2=normalize(mix(n2,nn,weight*.79));
+      ao=mix(ao,1.,weight*.72);
+      rough=clamp(rough+weight*(stain*.3-worn*.23+.17*fine),.14,.93);
+      caseMetal+=.48*worn*weight;
+     }
+    }
     vec3 serviceLight=vec3(0.);
     if(mode==7&&shellSignal.w>0.){
      // Carved shell. Read the grain in object space so it stays fixed
@@ -1839,6 +1881,9 @@ class SpaceRenderer{
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
   if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
+  const cases=mode===0&&!!obj.m.pressureOutlets;
+  if(cases||this.caseFinishActive)gl.uniform2f(this.loc(p,'caseFinish'),cases?(finish?.[0]||1):0,cases?(finish?.[1]||0):0);
+  this.caseFinishActive=cases;
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }

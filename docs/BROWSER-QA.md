@@ -14,6 +14,14 @@ Use a separate build and fresh output directories. Run the play driver with `ROO
 
 The 215 targeted tests passed, including two local media tests rerun with a loopback listener. Test physical iOS and Android phones in both landscape directions, with and without rotation lock. Check audio continuation, a held touch, motion centering, safe-area insets and the sight through a second launch.
 
+## The pressure cases
+
+[Inspect the two latches](http://127.0.0.1:8942/alder-efa2/#latches) · [See the upper rails in shade](http://127.0.0.1:8942/alder-efa2/#upper). Repeat the bridge procedure below with Watch836, Watch851 and Watch850 in that order. Both new takes use efa22fb1fb30e8e2. Watch852 checked the 13 comparisons, slider, Canvas switch and image bounds at 667 × 375. Watch844 started at Watch823/hold-6-true-3.json with RELOAD_BERTH=1 and RELAUNCH=1. Rook arrived and left again, retaining all three ships’ paint across the queue reload.
+
+Before this pass the replacement traffic ship had a different notebook identity and paint. The old test returned 47,119 for Alder at the berth in place of the original 51,114. Check the mission identity as well as the paint for Alder, Iona and Kade. Flight tests use each actual saved finish. The example values belong to this specific crossing.
+
+Watch843 showed a conduit from the generic texture crossing a latch and too much wear across the white lettering. Watch845 reduced the lettering wear. Watch846 suppressed the conduit. Watch848 exposed strong grain in Canvas. The final software pass uses one shared 256-square enamel tile with nine filtered levels. WebGL uses the hull finish and the case geometry to vary streaks and roughness around locks and seals. Canvas uses the same catch positions, chipped edges and wear tags with simpler shading. Final samples at 1600 × 1000 were 59.9 and 39.9 frames per second on this M2 Max. Check slow motion in flight on lower-end hardware before extending the material.
+
 ## The bridge after the depot
 
 [Shaded side](http://127.0.0.1:8942/alder-f53a/#wheelhouse) · [Sunward](http://127.0.0.1:8942/alder-f53a/#sunward) · [Cabin detail](http://127.0.0.1:8942/alder-f53a/#glass) · [Roof](http://127.0.0.1:8942/alder-f53a/#bow) · [Door](http://127.0.0.1:8942/alder-f53a/#latches). These captures use Watch818/clear.json, the surviving carrier at 10.65 hull. The original fight and the resumed formation gave almost the same heading. Compare opposite sides of the bridge to see a real change in illumination. The earlier renderer ran its hull material through the panes. Check the metal stops at the frames, the little red tug remains on the hull and both roof mounts sit behind the service cover.

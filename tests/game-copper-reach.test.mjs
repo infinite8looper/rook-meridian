@@ -344,6 +344,8 @@ test('Pale Reach patrol challenges at 3.5 km and clearance waits for identificat
   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
   spawnLocal();enterFlight();Object.assign(passageState(),{phase:'travel',mark:6,convoyOrders:true,entrance:true,relief:true});buildStage(false);
   let lab=defenseStation(),lead=passageShip('lead'),s=passageState();
+  const paint=e=>[npcHullIdentity(e),...npcHullFinish(e)].join();
+  const convoyPaint=['lead','wing','kade'].map(role=>paint(passageShip(role))).join('|');
   const near=(pos,n)=>V.add(pos,[-n,0,0]);
   const patrol=passageShip('station0'),anchor=patrol.pos.slice();
   const stationed=dist(anchor,passagePoint(-10599,0,49370))<.01&&!!passageShip('station2')&&dist(defenseVessel('guard').pos,passagePoint(-8467,54,49192))<.01;
@@ -371,6 +373,7 @@ test('Pale Reach patrol challenges at 3.5 km and clearance waits for identificat
   const berthed=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
   save();const dispatch=JSON.stringify(p);readStore=()=>JSON.parse(dispatch);radio=null;startPilot('classic');lab=defenseStation();
   const restored=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
+  const arrivalPaint=['lead','wing','kade'].map(role=>paint(world.find(e=>e.paleArrivalRole===role))).join('|');
   const queueRestored=reserved&&ahead()==='kade,lead,wing'&&JSON.stringify(berthed)===JSON.stringify(restored)&&berthed.length===4&&flight.auto===lab.id&&flight.autoMode==='dock';
   const ticket=flight.portRequest?.ticket,inbound=flight.portRequest?.kind==='inbound';
   stationTransition('dock',lab,()=>{});
@@ -379,6 +382,7 @@ test('Pale Reach patrol challenges at 3.5 km and clearance waits for identificat
   hurt(defenseVessel('guard'),1e5,1e5,'laser',false);buildStage(false);const casualty=!defenseVessel('guard')&&p.mission.defense.lost.includes('guard');
   `);
   for(const key of ['stationed','waiting','challenged','queued','resumed','outer','inner','landedOrder','permitted','released','reserved','queueRestored','hold','cancelled','casualty'])assert.ok(run(key),key);
+  assert.equal(run('arrivalPaint'),run('convoyPaint'));
  }
 });
 test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{

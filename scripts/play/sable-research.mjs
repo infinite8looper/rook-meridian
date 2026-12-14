@@ -112,9 +112,12 @@ export default async function research(play){
      if(process.env.RELOAD_BERTH){
       const ahead="world.filter(e=>e.paleArrivalRole&&e.npcPort?.ticket<flight.portRequest?.ticket).map(e=>e.paleArrivalRole).sort()";
       assert.deepEqual(await read(ahead),['kade','lead','wing']);
+      const finishes="['lead','wing','kade'].map(role=>npcHullFinish(world.find(e=>e.paleArrivalRole===role)))";
+      const paint=await read(finishes);
       const saved=await read("save();JSON.parse(localStorage.getItem(slotKey('classic')))");
       await play.loadSave(saved);
       assert.deepEqual(await read(ahead),['kade','lead','wing']);
+      assert.deepEqual(await read(finishes),paint,'Retain hull finishes through a berth reload');
       await play.shot('queue-resumed');
      }
     }

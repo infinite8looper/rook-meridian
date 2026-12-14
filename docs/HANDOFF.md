@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Cases and berth identity
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Cargo and bridge comparisons](http://127.0.0.1:8942/alder-efa2/#latches) · [Captures, checks and reproduction](BROWSER-QA.md#the-pressure-cases) · [Play the depot or the freight desk](http://127.0.0.1:8942/depot-bf5d/review-starts.html). The current isolated build is efa22fb1fb30e8e2 at /private/tmp/rook-ward27-game390. Watch850–852 cover both renderers and landscape review. Watch844 checked the retained finishes on the berth reload. Game-copper-reach reproduced the wrong registry and now compares both registry and finish for all three. The 186 checks after the identity fix and 87 after the last software finish pass overlap. Both passed. Keep the original inputs in dist/review including Watch818/clear.json, Watch819/receipt.json and Watch823/hold-6-true-3.json.
+
+**Next.** Return to story and free-flight play in TASKS.md, including Oren Pell’s two recordings at Quiet Hollow. Verify the route from the previous system and a pilot returning with one recording. Physical phones, sound on the actual speakers, low-end performance and Jeremy’s art review stay open. Preserve the pre-existing npc-cargo.js, HANDOFF.md whitespace and untracked files. Refresh the entire test set in any reused build.
+
+**Release.** The isolated main [Pages workflow](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) at 79117346 passed validation, audio, crossing and apron 2 and 3 captures at last check. Verify remaining captures, assembly and deployment. Development stays separate.
+
 ## December 14 · Alder’s bridge
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

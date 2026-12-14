@@ -1158,8 +1158,10 @@
   // Eight detachable pressure cases. The exposed face is the short vertical
   // land between the two sloping shoulders, not the full height of the case.
   function pressureCase(m,s,x,y,z,row,paint,stripe,compact){
+    const first=m.p.length/9;
     const mid=[x,y,z],face=(u,v,lift=0)=>[x+s*(.25+lift),y+v,z+u];
     const rand=rng(713*row+457*s+10003);
+    const scuff=rng(4115+281*row+91*s);
     const band=mix(stripe,paint,.12),rim=mix(paint,'edge',.41);
     body(m,x,[[z-.26,.215,.17,y],[z-.232,.25,.20,y],[z+.232,.25,.20,y],[z+.26,.215,.17,y]],
       tint(paint,.78),'seam','black');
@@ -1181,6 +1183,19 @@
         const col=mix(paint,up>0?'edge':'gun',.06+rand()*.23);
         const edge=[[a,.065],[b,.065],[b,.936],[a,.936]];
         panel(at,a,b,.065,.936,.006,col,true);
+        // Match the chips to this plate's wear record. A drip starts at a
+        // catch and runs down the inclined skin, clear of the vent blades.
+        const chip=m.wearFaces[m.p.length/9-1]|1;
+        if(i!==((row+(up>0?0:1))%3)){
+          for(const sign of [-1,1]){
+            const u=sign>0?b-.027:a+.027,v=up>0?.80:.20;
+            const length=.16+.34*scuff(),shift=(scuff()-.5)*.007;
+            const start=m.p.length/9;
+            tri(m,at(u-.004,v,.0066),at(u+.003,v,.0066),at(u+shift,v-up*length,.0066),mix(col,'#593321',.49),0,mid);
+            tri(m,at(u+.002,v,.0067),at(u+.005,v,.0067),at(u+.004,v-up*length*.67,.0067),mix(col,'edge',.5),0,mid);
+            for(let j=start;j<m.p.length/9;j++)m.wearFaces[j]=chip;
+          }
+        }
         if(!compact)for(let j=0;j<4;j++){
           const p=edge[j],q=edge[(j+1)%4];
           quad(m,at(...p),at(...q),at(...q,.006),at(...p,.006),j===2?rim:'gun',0,at((a+b)/2,.5,.003));
@@ -1209,6 +1224,7 @@
       body(m,x,[[end-.017,.259,.208,y],[end+.017,.259,.208,y]],'steel','gun');
       const col=mix(paint,'steel',a===1?.12:.24);
       panel(face,a*.004,a*.201,-.064,.061,.003,col,true);
+      const chip=m.wearFaces[m.p.length/9-1]|1;
       panel(face,a*.01,a*.198,-.037,.033,.005,band);
       // The locking rod passes through both split shoes, with a brass
       // keeper, a steel handle and an engraved lifting arrow at each end.
@@ -1219,8 +1235,14 @@
         panel(face,a*.175,a*.203,v*.039,v*.057,.0215,'#d49b52');
         const tab=(u,h)=>face(a*u,v*h,.022);
         tri(m,tab(.184,.041),tab(.197,.041),tab(.19,.055),'seam',0,mid);
-        if(!compact){
-          for(const u of [.159,.219])panel(face,a*(u-.004),a*(u+.004),v*.044,v*.052,.022,'gun');
+        for(const u of [.159,.219]){
+          panel(face,a*(u-.005),a*(u+.005),v*.043,v*.053,.021,'gun');
+          if(!compact){
+            const start=m.p.length/9;
+            const lug=(offset,h,lift)=>face(a*(u+offset),v*(.048+h),lift);
+            quad(m,lug(-.004,-.004,.0212),lug(.004,-.004,.0212),lug(.003,.003,.0218),lug(-.003,.003,.0218),'edge',0,mid);
+            m.wearFaces[start]=chip;
+          }
         }
       }
       box(m,face(a*.163,-.012,.012),[.014,.012,.047],'steel');
@@ -1228,8 +1250,10 @@
         for(let j=0;j<9;j++){
           const u=a*(.02+rand()*.11),v=(rand()-.5)*.118;
           if(Math.abs(v)<.03)continue;
+          const start=m.p.length/9;
           tri(m,face(u,v,.006),face(u+a*.003,v+.004,.006),face(u+a*(.008+rand()*.025),v+.002,.006),
             j%3?'#755341':'edge',0,mid);
+          m.wearFaces[start]=chip;
         }
       }
     }
@@ -1245,6 +1269,9 @@
     box(m,lid(0,0,.0005),[.302,.003,.402],'gun');
     panel(lid,-.20,.20,-.15,.15,.0025,mix(paint,'steel',.25),true);
     for(const u of [-.18,-.09,0,.09,.18])box(m,lid(u,0,.011),[.285,.021,.024],rim);
+    const cases=m.caseFaces??=[];
+    cases.length=m.p.length/9;
+    cases.fill(true,first);
   }
   // All 24 ports use the hull's local coordinates, including the rake
   // across the nose. Glass carries the reflective material flag so the
