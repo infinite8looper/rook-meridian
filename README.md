@@ -99,6 +99,12 @@ Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo 
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp?capture=96af66ea093ffa96)
 
+## Finding a buyer
+
+At a commodity counter, choose a quantity and tap **Compare buyers**. You can also compare goods already in **Cargo**. Sort by bid or distance. A local offer shows the approximate distance along the plotted route and the number of trade lanes. Distant offers show the number of known jumps. A purchased market report reveals only the port it covers.
+
+**Pin bid** keeps one buyer in the pilot log. After launch, open the log and show the next gate or destination on the chart. Choose **Best path + jump** or **Best path + dock**. If you choose a course while emerging from a gate or jump hole, the helm waits for the exit. **Cancel course** leaves you at the exit. Check landing rights and prices before selling. The log adds up payments from that buyer, including partial deliveries.
+
 ## Surviving a firefight
 
 Open **Weapons** to see which turrets can bear on the reticle. **HULL MASK** means part of your ship blocks the shot. **OUT OF ARC** means the mount cannot turn that far. Roll the ship or change your aim to clear the barrel. Each row lists the numpad key for firing that weapon on its own, including a gun you’ve put on standby. Zero fires hardpoint ten.

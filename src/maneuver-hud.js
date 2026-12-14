@@ -99,7 +99,7 @@ function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
  const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
  const locked=!!warp||!!flight.sequence||!!transit&&!transit.lane;
- let available=!locked;
+ let available=!locked||id==='manual'&&!!transit?.arrivalOrder;
  const cancelling=selected&&selectedManeuverTarget(id,selection,hold);
  if(available&&transit)available=id==='manual'||selected&&!independent;
  else if(available&&id==='cruise')available=!p.cruiseDisabled;
@@ -132,6 +132,12 @@ function updateManeuverStrip(){
  for(let i=0;i<buttons.length;i++){
   const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);
   button.disabled=!state.available;button.setAttribute('aria-pressed',String(state.selected));
+  if(id==='manual'){
+   const label=transit?.arrivalOrder?'Cancel course':pilotControls[i][1],span=button.querySelector('span');
+   if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
+   const hint=transit?.arrivalOrder?'Cancel the course after transit':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
   if(id==='goto'){
    const label=approachLabel(selection),span=button.querySelector('span');
    if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}

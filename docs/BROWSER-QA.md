@@ -1,5 +1,17 @@
 # Local browser verification
 
+## A buyer in Heartwater
+
+[Try the three landscape sizes on this Mac](http://127.0.0.1:8942/bids-435/landscape.html) · [Compare buyers](http://127.0.0.1:8942/bids-435/review-starts.html?start=market) · [Resume on the receiving side](http://127.0.0.1:8942/bids-435/review-starts.html?start=flight) · [Read the receipt](http://127.0.0.1:8942/bids-435/review-starts.html?start=paid)
+
+Choose the highlighted pilot. The review uses temporary saves. In desktop Chrome at 667 × 275 the first layout left room for one complete bid. Moving the sort buttons alongside the price gave two complete bids with 44 px controls. Clicking Quiet Landing on the second row and switching to 844 × 390 kept the buyer. The desktop frame tests layout. For touch, run the scenario below against a fresh build and repeat on hardware.
+
+```sh
+ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/trade-bids.mjs --width 667 --height 375 --output dist/review/phone-market
+```
+
+The test stages a Free Flight pilot at Slate Landing with Hoshin and Heartwater surveyed. Buy six Optical Chips for 480 credits and use the pilot log once on each side. Expect 672 credits on delivery and 12,192 in the wallet. The separate receiving-side start has a saved docking order. Turn upright before the tunnel ends. Nothing should advance. Return to landscape and either cancel before release or let the ship take two lanes to the orbital ring. Reopen the log after the sale. The two legs and receipt passed in the 120 Hz simulation with the launch and final approach skipped. The full touch run is outstanding.
+
 ## Wick Sound on a phone
 
 [Launch](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=launch) · [Begin at the light table](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=darkroom) · [Compare live captures on this Mac](http://127.0.0.1:8942/wick-7ba1/bay.html)

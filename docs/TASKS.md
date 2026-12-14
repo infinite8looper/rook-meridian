@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Compare buyers](BROWSER-QA.md#a-buyer-in-heartwater) at 667 × 275, pin the second visible bid and retain it at 844 × 390. Preserve queued gate and jump-hole orders across Continue and phone rotation. Recheck landing rights at release.
+- [ ] Fly the two-system trade scenario with touch. Repeat the saved receiving-side turn with a physical phone and check Cancel course before the tunnel ends.
+
 - [x] Clear held flight controls, queued shots and chart drags on a direct half turn with no intervening portrait resize. Recheck orientation when returning to the tab. A toolbar resize alone must keep the current grip.
 
 - [x] [Check Wick Sound from the light table to launch](BROWSER-QA.md#wick-sound-on-a-phone). Keep the date, receiver and dialogue legible at the same time, line up the controls with the picture after rotation and keep the parked hull clear of the pressure alarm.

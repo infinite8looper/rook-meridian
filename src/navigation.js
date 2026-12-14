@@ -249,6 +249,35 @@ function placeReceivingPilot(t){
  flight.vel=V.mul(t.axis,flight.speed);
  flight.throttle=0;
 }
+// A pilot can visit the chart while the receiving ring still owns the helm.
+// Keep a fix, never an entity ID, a grant of clearance or an executable action.
+function arrivalDestination(order){
+ const ref=order?.target;
+ if(!ref||ref.ship!=null||ref.ring!=null||typeof ref.name!=='string'||
+    !['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(ref.kind)||
+    !['localcourse','lanedock','goto','contactdock'].includes(order.kind)||
+    p.port||p.mission||!canRouteToLocalPort()||warp||flight.sequence)return;
+ const e=chartHelmEntity(ref);
+ if(!e||e.kind!==ref.kind||e.name!==ref.name||e.mission||!chartContactVisible(e))return;
+ if((order.kind==='lanedock'||order.kind==='contactdock')&&!canRouteToBerth(e))return;
+ return e;
+}
+function queueArrivalOrder(e,kind){
+ const order={target:chartHelmContact(e),kind};
+ if(transit.passagePhase!=='in'||page!=='map'||!e||arrivalDestination(order)!==e){
+  notify('Wait for transit to finish, then check the local chart.');return;
+ }
+ transit.arrivalOrder=order;
+ stack.length=0;enterFlight(true);save();
+ notify('After exit · '+DisplayNames.text(e.name)+' · Cancel course to stay here');
+}
+function startArrivalOrder(order){
+ const e=arrivalDestination(order);
+ if(!e){notify('Course cancelled · check the local chart and landing clearance');return}
+ if(order.kind==='goto'||order.kind==='contactdock')maneuver(order.kind==='goto'?'goto':'dock',e);
+ else plotLocalCourse(e,order.kind==='lanedock');
+ if(flight.auto!=null||flight.localCourse)delete flight.holeArrivalRest;
+}
 function updateSolarPassage(t,dt){
  const previousAge=t.age;t.age+=dt;
  if(t.passagePhase==='launch'){
@@ -265,7 +294,9 @@ function updateSolarPassage(t,dt){
   if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
    say(VoiceBank.arrivalLine(p.system),'Ship computer');
   if(t.age>=t.duration-1e-10){
-   transit=null;flight.holeArrivalRest=true;flight.boost=false;save();
+   transit=null;flight.holeArrivalRest=true;flight.boost=false;
+   if(t.arrivalOrder)startArrivalOrder(t.arrivalOrder);
+   save();
   }
  }else if(t.age>=t.duration-1e-10){
   const extra=Math.max(0,t.age-t.duration);
@@ -278,6 +309,7 @@ function savedSolarPassage(){
  const t=transit;
  if(!t?.passagePhase)return {};
  const record={slot:p.slot,system:p.system,phase:t.passagePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed};
+ if(t.passagePhase==='in'&&t.arrivalOrder)record.arrivalOrder=t.arrivalOrder;
  if(t.hole)return {holePassage:{...record,source:t.e.holeChart.nickname}};
  if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation;record.travelSign=t.travelSign}
  return {gatePassage:{...record,source:t.e.builtGate.id,captionLead:t.captionLead}};
@@ -297,6 +329,10 @@ function restoreSolarPassage(){
  if(s.age>=t.duration)return;
  if(built&&Number.isFinite(s.captionLead))t.captionLead=clamp(s.captionLead,0,8);
  t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+ if(t.passagePhase==='in'&&s.arrivalOrder){
+  const destination=arrivalDestination(s.arrivalOrder);
+  if(destination)t.arrivalOrder={target:chartHelmContact(destination),kind:s.arrivalOrder.kind};
+ }
  if(t.passagePhase==='in')placeReceivingPilot(t);
  if(t.passagePhase==='launch'){t.from=s.from;t.orientation=s.orientation;placeGateLaunchPilot(t)}
 }
@@ -878,6 +914,11 @@ function engageFlightManeuver(kind,e,keepCourse){
  return true;
 }
 function manualFlight(announce=true){
+ if(transit?.arrivalOrder){
+  delete transit.arrivalOrder;save();updateManeuverStrip();
+  if(announce)notify('Exit course cancelled · manual flight after transit');
+  return;
+ }
  delete flight.builtApproach;delete flight.relayApproach;
  const outer=p.mission?.expeditionState?.outerFlight;
  const cancelLock=outer?.dockRequested||outer?.lock;

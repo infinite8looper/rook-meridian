@@ -2494,3 +2494,36 @@ button.ward-row i{right:auto;left:-11px}
   &>.courier-clock{font-size:clamp(19px,calc(.22 * var(--deck-touch,90px)),31px)}
  }
 }
+
+/* Keep the bid, difference and action together on short landscape decks. */
+.trade-bids{max-width:970px;margin:auto;font-variant-numeric:tabular-nums}
+.trade-bids header,.trade-bids li{display:grid;align-items:center;gap:12px}
+.trade-bids header{grid-template-columns:minmax(0,1fr) auto;padding:12px;border-bottom:1px solid var(--line);background:#0d2534d9}
+.trade-bids header p,.trade-lead p{margin:.4em 0;line-height:1.4}
+.trade-bids header p,.trade-bids small{color:#bdced6;font-size:14px}
+.trade-bids .actions{display:flex;gap:6px}
+.trade-bids ol{padding:0;margin:0;list-style:none}
+.trade-bids li{grid-template-columns:minmax(0,1fr) auto minmax(88px,auto);border-bottom:1px solid var(--line);padding:8px 12px;background:#081621d9}
+.trade-bids li:nth-child(2n){background:#0e2431d9}
+.trade-bids small{display:block;margin-top:4px}
+.trade-bids b{color:#9defd3}
+.trade-bids b.loss{color:#ffac91}
+.trade-bids button,.trade-lead button,.compare-bids{min-height:44px;white-space:normal}
+.trade-lead{border-left:2px solid var(--amber);margin-block:8px;font-variant-numeric:tabular-nums}
+@media(max-width:800px){
+ .trade-bids header{grid-template-columns:1fr;gap:4px}
+ .trade-bids li{gap:8px;padding:6px}
+ .trade-bids .actions button{flex:1}
+}
+@media(min-width:560px) and (max-height:460px){
+ .trade-bids header{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:4px 6px}
+ .trade-bids header p{margin:2px 0 0;line-height:1.25}
+ .trade-bids .actions{margin:0;flex-wrap:nowrap}
+ .trade-bids .actions button{flex:none;padding-inline:9px}
+ .trade-bids li{padding:4px 6px}
+ .trade-bids small{margin-top:2px}
+}
+@media(max-width:520px){
+ .trade-bids li{grid-template-columns:minmax(0,1fr) auto}
+ .trade-bids li div{grid-column:1/-1}
+}

@@ -49,6 +49,7 @@ function tradeCommodity(index,quantity,selling){
   }
   swimSale(name);
   p.credits+=quantity*price;
+  recordWatchedSale(name,quantity,price);
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
   if(lot){
@@ -68,8 +69,8 @@ function quoteAt(g,s=sys(),port=p.port||s.base){
  const posted=CommodityMarkets.price(s.name,typeof port==='string'?port:port.name,g.name);
  if(posted!=null)return {buy:posted,sell:posted};
  const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
-function bestSurveyedBid(good){
- let best=null;
+function surveyedBids(good){
+ const rows=[];
  const visited=new Set(p.visited||[]),remote=new Map();
  for(const entry of Object.values(p.notebook||{})){
   if(!entry.marketReport||visited.has(entry.system))continue;
@@ -82,10 +83,13 @@ function bestSurveyedBid(good){
   for(const port of system.ports||[]){
    if(remote.has(name)&&!remote.get(name).has(port.name)||name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
    const price=quoteAt(good,system,port.name).sell;
-   if(!best||price>best.price)best={price,system:name,port:port.name};
+   rows.push({price,system:name,port:port.name});
   }
  }
- return best;
+ return rows;
+}
+function bestSurveyedBid(good){
+ return surveyedBids(good).reduce((best,row)=>!best||row.price>best.price?row:best,null);
 }
 function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o)}
 function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o,p?ship():undefined)}
@@ -224,7 +228,9 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
  const best=bestSurveyedBid(o);
- if(best)notes+='<p class="small">Best surveyed bid · '+esc(best.port)+' ('+esc(best.system)+') · '+num(best.price)+' cr</p>';
+ if(best)notes+='<p class="small">Best surveyed bid · '+esc(tradePortName(best))+' · '+num(best.price)+' cr</p>'+
+  button('Compare buyers','tradebid:compare','act compare-bids');
+ if(p.tradeLead?.good===o.name)notes+=tradeLeadCard(true);
  }else if(type==='ship'){const current=p.ship===idx;
  actions=button(current?'Current ship':'Review exchange','transact','act primary','',current||!!restriction);
  notes='<p class="small">List '+num(hullListPrice(idx))+' cr · Trade-in allowance '+num(hullAllowance())+' cr · Hull balance '+num(shipCost(idx))+' cr</p>';
