@@ -1,5 +1,15 @@
 # Local browser verification
 
+## The test chambers
+
+[Turn the tanks and laboratory](http://127.0.0.1:8942/works-638e/review-starts.html?start=models) · [Compare views](http://127.0.0.1:8942/review/#works) · [Fly past berth 2](http://127.0.0.1:8942/works-638e/review-starts.html?start=bells)
+
+December 14, build 638eb937a84d98f6. The [concept painting](art-reference/silver-harbor-modules.webp) is a design reference. All game views come from the compiled game. For this study we framed two isolated industrial silhouettes against a dark backdrop. We picked out the triple tank banks and elevated bridge first, then the paired valve wheels, seams and stencilled doors from Rook’s notes. On the laboratory, count the separate window bands, the two accordion joints, the dome and the twin aerials. Check the rails, shadow beneath the raised cabin and fine plumbing against the painting. Glass reflections, weathering and density of small fittings still fall short.
+
+1. Use the returned pilot from the music box run. In the notebook select Installations. Drag the pressure works around, select a test lab, then turn both ends toward you. Both doors should read 128 with an oxide red 8. At full zoom you can crop the ends. Back off one step to inspect the entire hull.
+2. For repeatable captures run scripts/play/yard-structures.mjs with the compiled play driver at 1440 × 900 and AMBER_PILOT pointing to dec14-watch18/returned.json. Repeat with --canvas. Watch22 shows the old shapes. Watch25 caught a black wedge over each row of windows in software. Watch27 and Watch28 show the corrected windows and numbered doors in Canvas and WebGL respectively. The software notebook uses per-pixel depth and the hull atlas on these two models. Check both a broadside and a three-quarter view.
+3. Run tests/yard-structures.test.mjs for contact rays and shared geometry. The pressure works and laboratory fit within their old clearance spheres. The industrial wrecks in other systems retain their original meshes. Watch24 flew the WebGL sounding route with the new geometry. Watch29 repeated it in Canvas after the material and depth changes. Both completed the house line, docking, reload and return visit. The close-up depth fix applies to the notebook. Inspect close flybys separately on the software path.
+
 ## When the crews go home
 
 [Start with the welder](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=bells) · [Try the pins](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=pins) · [Compare captures](http://127.0.0.1:8942/review/#bells). These are local disposable pilots. The first start uses the repair desk to restore the damaged projector and opens Arlen’s table. A separate test flew without those repairs.
@@ -50,6 +60,10 @@ To repeat, use scripts/play/laundry.mjs with the play driver, an unread reply at
 On the original direct route, Watch2198 had over 33 km left at 657 seconds. Watch2200 and Watch2201 flew both choices from the saved departures through the ice passage. Both arrived in about 285 seconds with 404 hull. Watch2202 and Watch2203 flew the return from each actual yard ticket, then opened Hettie’s conversation. Both kept 404 hull. One pilot spent 160 credits and the other kept the full 81,300. The flight checks preceded the illustrated ticket. The local review copies use the resulting saves with the new artwork.
 
 ## Around the brow
+
+[December 14 desktop](http://127.0.0.1:8942/shell-638e/) · [Portrait](http://127.0.0.1:8942/shell-mobile-638e/) · [Fly the current build](http://127.0.0.1:8942/works-638e/review-starts.html?start=launch)
+
+Build 638eb937a84d98f6. Watch31 and Watch32 repeated both launches with record-launch.mjs and RELAUNCH=1 from dec12-watch463/sable.json. At 1600 × 900 the recorder captured 1,004 live frames over 38.27 seconds. At 390 × 844 it captured 1,075 over 37.22 seconds. Both traces went from major grid to minor grid to tags to wires on each launch. At release the two layouts had 1,132 and 892 visible bearing pixels respectively and 134 reticle pixels each. Use scripts/compare-ignition.mjs with dec13-watch2157 or dec13-watch2193 as the earlier take for the matching viewport. Recheck playback and the slider with scripts/play/check-ignition.mjs. These are silent local recordings. The portrait run uses a desktop browser with a narrow viewport.
 
 [Desktop comparison](http://127.0.0.1:8942/brow-d13e/) · [Portrait comparison](http://127.0.0.1:8942/brow-mobile-d13e/) · [Fly from Sable Anchor](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=launch)
 

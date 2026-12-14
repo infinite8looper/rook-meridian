@@ -5,7 +5,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Silver Harbor Shipyard
 
 - [x] [Recover the three beam recordings](BROWSER-QA.md#when-the-crews-go-home). Exercise the clocks, try the wrong order, replay from the notebook, save and revisit the yard for both outcomes.
-- [ ] Review the recorded lines against the room mix, the legibility of the slips on a physical phone and the 3D booths under the recording lights. The nearby laboratories and pressure works still look like simple boxes on the approach.
+- [x] [Replace the two box shapes at the shipyard](BROWSER-QA.md#the-test-chambers) with separate pressure works and a three-chamber laboratory. Check both door numbers, tank supports, window depth, silhouette, collision and the return path to the dock.
+- [ ] Review the recorded lines against the room mix, the legibility of the slips on a physical phone and the 3D booths under the recording lights. Check the windows in a close Canvas flyby. Compare the dome reflections, metal wear, plumbing and contact shadows with the concept painting.
 
 ## Canopy depth
 

@@ -10300,7 +10300,200 @@
     }
     return m;
   }
+  // Silver Harbor's pressure line and the three test chambers have the
+  // same service fittings, with different frames and different hulls.
+  function frostlineModule(works){
+    const m=mesh(),iron='#36404a',seam='#19222d',silver='#a6aaa9',bronze='#b56d39',
+      brass='#d69747',ceramic='#c7beb0',copper='#8f4827',rim='#697783';
+    m.materialScale=works?4:5;
+    m.surfaceAtlas='art/material-hull.webp';
+    m.canvasTileScale=.043*m.materialScale;
+    function pipe(a,b,r,color=bronze,n=7){tube(m,a,b,r,r,color,n)}
+    function mast(x,y,z,h,r){
+      pipe([x,y,z],[x,y+h,z],r,silver);
+      for(const f of [.06,.47,.63])pipe([x,y+h*f,z],[x,y+h*f+.17,z],r*2.3,bronze);
+      tube(m,[x,y+h,z],[x,y+h+.22,z],.15,.13,'#ff4b16',8,.85);
+    }
+    function gallery(y,z,l,w){
+      box(m,[0,y,z],[w,2.9,l],iron);
+      box(m,[0,y+.76,z],[w+.25,1.25,l+.2],seam);
+      for(const side of [-1,1]){
+        for(let i=0;i<Math.floor(l);i++)
+          box(m,[side*(w/2+.16),y+.75,z-l/2+.5+i],[.1,.78,.77],i%5===1?'#96542a':'#ffc271',.22);
+        for(let i=0;i<5;i++)box(m,[w*(i-2)*.18,y+.75,z+side*(l/2+.14)],[w*.15,.78,.1],amber,.24);
+      }
+      box(m,[0,y+1.5,z],[w+.85,.38,l+.85],rim);
+      box(m,[0,y+1.82,z],[w,.26,l-.2],iron);
+    }
+    if(works){
+      // Trussed plinth and two narrow walkways. Each bottle has its own
+      // saddles, spun end caps and an exposed return into the manifold.
+      box(m,[0,-3.5,0],[11,1.8,55],iron);
+      box(m,[0,-2.4,0],[14,.64,57],iron);
+      box(m,[0,-2.08,0],[11.7,.05,49],seam);
+      for(const side of [-1,1]){
+        const edge=side*6.9;
+        box(m,[side*6.45,-2.1,0],[1.2,.12,56.8],rim);
+        for(const y of [-1.64,-1.15])pipe([edge,y,-28],[edge,y,28],.065,brass,5);
+        for(let j=-7;j<=7;j++){
+          const z=j*4;
+          pipe([edge,-2.24,z],[edge,-1.1,z],.07,brass,5);
+          if(j<7){
+            const foot=[side*6,-4.6,z+2];
+            for(const dz of [0,4])pipe(foot,[edge,-2.58,z+dz],.25,rim,5);
+            box(m,foot,[1,.69,1.1],iron);
+          }
+        }
+        for(const sign of [-1,1]){
+          for(const z of [12.55,20.45]){
+            box(m,[side*4,-1.78,z*sign],[4.7,1.52,1.3],iron);
+            pipe([side*3.7,-1.38,z*sign],[side*1.28,1.7,z*sign],.41,rim,6);
+            box(m,[side*.86,1.12,z*sign],[1.82,.88,1.1],iron);
+          }
+          // The middle cylinder is elevated between the two side tanks.
+          for(const row of side<0?[0,side]:[side]){
+            const x=row*4.26,y=row?.46:2.94,z=sign*16.5;
+            const at=(d,dy=0)=>[x,y+dy,z+d];
+            const paint=row?'#a15534':'#984627';
+            pipe(at(-6.4),at(6.4),2.17,paint,20);
+            for(const end of [-1,1]){
+              let from=at(end*6.4),r=2.17;
+              for(let k=1;k<=4;k++){
+                const a=k*.35,to=at(end*(6.4+1.86*Math.sin(a))),next=2.17*Math.cos(a);
+                tube(m,from,to,r,next,paint,20);from=to;r=next;
+              }
+              tube(m,from,at(end*8.51),.53,.43,rim,10);
+              for(const [d,w,r0,c] of [[3.95,.57,2.29,iron],[4.3,.085,2.31,silver],[6.32,.16,2.21,copper]]){
+                pipe(at(end*d-w*.5),at(end*d+w*.5),r0,c,16);
+              }
+              pipe(at(end*5,2.03),at(end*5,2.88),.28,bronze);
+              pipe(at(end*5,2.25),at(end*5,2.42),.43,iron);
+            }
+            pipe(at(-5.2,2.84),at(5.2,2.84),.19,bronze);
+            for(const d of [-2.8,2.8])pipe(at(d-.15,2.84),at(d+.15,2.84),.31,silver);
+          }
+          // Paired isolation wheels over each manifold, accessible from the rail.
+          for(const offset of [-2.8,2.8]){
+            const z=sign*16.5+offset;
+            pipe([side*4.26,3.3,z],[side*5.62,3.3,z],.13,rim);
+            const hoop=(x,r)=>Array.from({length:12},(_,i)=>[side*x,3.3+r*Math.sin(i*TAU/12),z+r*Math.cos(i*TAU/12)]);
+            const A=hoop(5.57,.54),B=hoop(5.67,.54),C=hoop(5.67,.42),D=hoop(5.57,.42);
+            join(m,A,B,bronze);recess(m,C,D,bronze);
+            for(let i=0;i<12;i++){
+              const j=(i+1)%12;
+              quad(m,B[i],B[j],C[j],C[i],brass,0,A[i]);
+              quad(m,D[i],D[j],A[j],A[i],brass,0,C[i]);
+              if(i<6&&!(i%2))pipe(D[i],D[i+6],.067,silver,5);
+            }
+          }
+          // A short transfer line from each side tank to the upper one.
+          pipe([side*4.26,3.3,sign*16.5],[side*4.26,5.78,sign*16.5],.18,bronze);
+          pipe([side*4.26,5.78,sign*16.5],[0,5.78,sign*16.5],.18,bronze);
+          for(const z of [6.8,26.4]){
+            const x=side*4.1;
+            tube(m,[x,-2.1,z*sign],[x,.6,z*sign],.81,.81,rim,12);
+            tube(m,[x,.6,z*sign],[x,1.1,z*sign],.81,.34,silver,12);
+            pipe([x,1,z*sign],[x,1.65,z*sign],.22,brass);
+            pipe([x,1.6,z*sign],[x,1.6,(z>20?22:11)*sign],.17,bronze);
+          }
+        }
+        for(const z of [-6,0,6]){
+          const foot=[side*4,-2.1,z];
+          for(const d of [-2,2])pipe(foot,[side*4,1.25,z+d],.27,rim,6);
+        }
+        for(let i=-4;i<=4;i++)box(m,[side*4.05,2.18,i],[.32,2.06,.21],rim);
+        for(const z of [-3,3]){
+          pipe([edge,-2.1,z],[edge,1.35,z],.18,copper);
+          pipe([edge,1.35,z],[side*4,1.35,z],.17,bronze);
+          for(const y of [-1,.3,1.12])pipe([edge,y,z],[edge,y+.17,z],.31,brass);
+        }
+      }
+      box(m,[0,1.42,0],[9,.7,16],rim);
+      gallery(2.96,0,10,8);
+      for(const z of [-6.37,6.37])box(m,[0,2.8,z],[6,2.2,2.72],iron);
+      for(let j=0;j<4;j++){
+        const at=(q,h)=>[(j&1?1:-1)*q,4.8+h,(j&2?1:-1)*q];
+        pipe(at(1.24,0),at(.23,7.9),.095,rim,5);
+        for(let n=0;n<4;n++){
+          const pt=at(1.24-n*.25,n*1.95),opp=at(.99-n*.25,(n+1)*1.95);
+          opp[j&1?2:0]*=-1;
+          pipe(pt,opp,.067,bronze,5);
+        }
+      }
+      for(let j=0;j<5;j++)box(m,[0,4.85+1.95*j,0],[2.7-.5*j,.13,2.7-.5*j],silver);
+      mast(0,12.6,0,1.62,.09);
+      return m;
+    }
+    // Octagonal pressure hull. The seals are narrower than the sleeves,
+    // and the end rings and hatch have the same centre as the chambers.
+    const section=(z,x,y,b)=>[[-x+b,y],[x-b,y],[x,y-b],[x,b-y],[x-b,-y],[b-x,-y],[-x,b-y],[-x,y-b]].map(([u,v])=>[u,v,z]);
+    function sleeve(a,b,w,h,bevel,col){
+      const A=section(a,w,h,bevel),B=section(b,w,h,bevel),inside=[0,0,(a+b)/2];
+      join(m,A,B,col);cap(m,A,col,0,inside);cap(m,B,col,0,inside);
+    }
+    sleeve(-18.22,18.22,4.35,3.09,1.31,seam);
+    for(const sign of [-1,1]){
+      for(let j=-2;j<=2;j++)sleeve(sign*5.95+j*.24-.065,sign*5.95+j*.24+.065,4.55,3.26,1.29,iron);
+      for(const [d,w,h,b,c] of [[17.35,4.75,3.55,1.28,rim],[17.86,4.65,3.44,1.32,ceramic],[18.2,4.1,3,1.17,seam],
+        [18.43,3.69,2.8,1.12,rim],[18.65,3.35,2.55,.99,bronze],[18.81,3.09,2.31,1.05,seam],[18.98,2.76,2.11,.99,silver]]){
+        sleeve(d*sign,(d+.28)*sign,w,h,b,c);
+      }
+      box(m,[0,0,19.28*sign],[.08,4.13,.09],iron);
+      // The 8 is a later addition to the yard's 12 stencil, in red oxide.
+      const plate=(u,v,w,h,col)=>box(m,[-sign*(u-1.31),v,19.29*sign],[w,h,.08],col);
+      plate(-.63,.15,.13,1.19,iron);
+      for(const v of [-.4,.15,.7]){plate(-.12,v,.54,.11,iron);plate(.62,v-.06,.49,.12,copper)}
+      for(const s of [-1,1]){
+        plate(-.12+.21*s,.15+.27*s,.12,.56,iron);
+        for(const j of [-1,1])plate(.62+.19*s,.09+.27*j,.12,.56,copper);
+      }
+      for(const side of [-1,1]){
+        box(m,[side*3.22,0,18.98*sign],[.16,.96,.14],amber,.57);
+        box(m,[side*2.6,0,19.28*sign],[.32,1.12,.16],iron);
+      }
+    }
+    for(const z of [-11.9,0,11.9]){
+      sleeve(z-5.29,z+5.29,4.87,3.6,1.35,ceramic);
+      for(const end of [-1,1]){
+        const d=z+end*5.1;sleeve(d-.17,d+.17,4.96,3.71,1.39,'#8b8278');
+      }
+      for(const side of [-1,1]){
+        box(m,[side*4.87,.1,z],[.34,1.86,9.8],seam);
+        for(let j=-3;j<=3;j++){
+          const warm=j===(z===0?-2:2);
+          box(m,[side*5.04,.09,z+j*1.31],[.13,1.17,1.14],warm?'#ffac47':shade('#165d87',.8+.19*Math.sin(j*4+z)),warm?.27:.13);
+          box(m,[side*5.12,.31,z+j*1.31],[.07,.063,1.17],iron);
+          box(m,[side*5.12,.09,z+j*1.31],[.07,1.2,.047],iron);
+        }
+        for(const y of [-1.86,1.85]){
+          const a=[side*4.94,y,z-.38],b=[side*4.94,y,z+3.8];
+          pipe(a,b,.105,copper);
+          for(const pt of [a,b])box(m,pt,[.48,.49,.51],rim);
+        }
+        for(let i=0;i<3;i++){
+          const x=side*4.898,y=z-3.75+i*.53;
+          quad(m,[x,-1.35,y],[x,-1.35,y+.34],[x,-2.08,y+.78],[x,-2.08,y+.44],'#c14926',0,[0,-1.8,y]);
+        }
+        box(m,[side*2.53,3.65,z+3],[1.36,.23,2.47],iron);
+        for(let i=-3;i<=3;i++)box(m,[side*2.53,3.8,z+3+i*.31],[1.29,.1,.07],silver);
+        box(m,[side*2.65,-3.75,z],[1.62,.59,6.4],rim);
+      }
+    }
+    gallery(4.08,-3.45,3.75,5);
+    for(const side of [-1,1])mast(side*.78,3.6,10,side>0?4:3.25,.09);
+    const centre=-11.9;
+    tube(m,[0,3.6,centre],[0,4.6,centre],2.92,2.83,silver,24);
+    const dome=(i,j)=>{const a=i*Math.PI/12,b=j*Math.PI/12,r=2.76*Math.cos(a);return [r*Math.sin(b),4.6+2.76*Math.sin(a),centre+r*Math.cos(b)]};
+    for(let i=0;i<6;i++)for(let j=0;j<24;j++){
+      const a=dome(i,j),b=dome(i,j+1),c=dome(i+1,j+1),d=dome(i+1,j);
+      quad(m,a,b,c,d,shade('#18609b',.57+i*.12+.14*Math.sin(j*.87)),.049,[0,4.6,centre]);
+      if(!(j%3))pipe(a,d,.066,bronze,5);
+      if(i===0||i===3)pipe(a,b,.049,iron,5);
+    }
+    return m;
+  }
   function veilYardModule(part){
+    if(part==='Prison laboratory'||part==='Prison pressure works')return frostlineModule(part==='Prison pressure works');
     const m=mesh(),broken=part.includes('ruin');
     if(part==='lab'||part==='works'||part==='office ruin'||part==='habitat ruin'){
       const len=part==='works'?29:19;

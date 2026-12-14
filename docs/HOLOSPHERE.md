@@ -1,6 +1,8 @@
 # Cockpit holosphere
 
-[Watch both departures](http://127.0.0.1:8942/canopy-2576/) · [Fly the local study](http://127.0.0.1:8942/prism-2576/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
+[Watch both departures](http://127.0.0.1:8942/shell-638e/) · [Portrait view](http://127.0.0.1:8942/shell-mobile-638e/) · [Fly the local study](http://127.0.0.1:8942/works-638e/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
+
+For the December 14 comparison choose **Manual flight** and drag across the lamp over the compass. Check whether you can follow the rim from one side window to the other after ignition. The desktop baseline is the first canopy study. The portrait baseline already has the travelling scan but predates the inboard starter and curved brow. The two current films use the same game as the shipyard study.
 
 At Sable Anchor, watch the left side of the instrument shelf as the launch starts. A bright point should spread into a ring that climbs the side posts and passes overhead. Follow one blue line from the instrument panel across the window and out past its edge. When the ship clears the bay, look back. The net should wrap around the aft glass as well.
 

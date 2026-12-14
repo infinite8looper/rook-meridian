@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The test chambers
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Desktop ignition](http://127.0.0.1:8942/shell-638e/) · [Portrait ignition](http://127.0.0.1:8942/shell-mobile-638e/) · [Fly from Sable Anchor](http://127.0.0.1:8942/works-638e/review-starts.html?start=launch) · [Turn the models](http://127.0.0.1:8942/works-638e/review-starts.html?start=models) · [Compare with the painting](http://127.0.0.1:8942/review/#works). Port 8942 serves /private/tmp/rook-dec12-tank-replot-site. Build 638eb937a84d98f6 with seven local pilots in /private/tmp/rook-works14-starts.json. No pilots in Pages. The new desktop comparison goes back to the first canopy study. Read HOLOSPHERE-RESEARCH.md for the delegated research and the reasons behind the two sweeps, eye motion and overhead glint. Approval is still open.
+
+**At Silver Harbor.** See BROWSER-QA.md for the reference, reproducible captures and clearance tests. Watch22 through Watch30 include the old boxes, new silhouettes, a wedged window on software, both corrected renderers, two complete music box flights and a check of all seven starts. Watch31 through Watch34 re-recorded and verified both comparison pages with this build. 151 Frostline, notebook and software rendering tests and 29 launch and HUD tests passed. The art reference in docs/art-reference is never a gameplay capture.
+
+**Next.** Inspect the lab near the glass in a real Canvas flyby. The notebook now uses per-pixel depth, but Canvas in flight still sorts triangles. Look for a dark wedge crossing each row of windows. Also compare the lower trusses, valves, glass reflections and contact shadows against the reference. Keep physical phone testing, listening review, cockpit approval and the service door study open. Continue resident stories and flight work from TASKS.md and POSTGAME-PORTS.md.
+
 ## December 14 · The shipyard music box
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

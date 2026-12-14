@@ -745,7 +745,9 @@ function notebookModel(e,r){
  }
  if(e.veilPart){
   const mesh=veilSolidMesh(e.veilPart),tree=contactTree(mesh),size=4.4/Math.max(...V.sub(tree.hi,tree.lo)),position=V.mul(V.mix(tree.lo,tree.hi,.5),-size);
-  return {mesh,size,position,fieldOnly:true,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
+  // A long hull plate can be closer on average than a pane at its far end.
+  // Resolve fitted windows and pipework at each pixel on the software path.
+  return {mesh,size,position,fieldOnly:true,depthTest:!!mesh.canvasTileScale,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
  }
  if(e.cedarRetreat){
   const port={...e,kind:'station',pos:[49,-1849,-31],yaw:-71*Math.PI/180,pitch:0,roll:2*Math.PI/180},basis=V.basis(port.yaw,port.pitch,port.roll),b=berthFrame(port);

@@ -188,7 +188,7 @@ class DeckRaster {
    if(!f.obj||f.rotation||!(f.mode===17||f.mode===27))return null;
    const m=f.obj.m;
    key.push(m,f.mode,...f.pos,...f.scale,...f.basis.flat(),f.deckLight,f.deckLight?.revision,
-     m.uv?Art.image(m.surfaceAtlas||f.texture):null);
+     m.uv||m.canvasTileScale?Art.image(m.surfaceAtlas||f.texture):null);
   }
   const last=this.roomFrame;
   if(last&&key.length===last.key.length&&key.every((v,i)=>v===last.key[i])){
@@ -239,8 +239,9 @@ class DeckRaster {
   const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   const invScale=scale.map(v=>1/v),frustum=this.vertices,near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
-  const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9;
-  const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:obj.texture||'art/material-hull.webp')):null;
+  const plated=mode===17&&mesh.canvasTileScale&&mesh.surfaceAtlas;
+  const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated;
+  const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const glass=mode===25;
   const localEye=mesh.closedSolids||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
@@ -289,7 +290,7 @@ class DeckRaster {
    const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
+   const repeat=plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    const gloss=actor&&e[i/3]<-7.9&&lamps?.[2]?.[3]>0
     ? mesh.faceFit&&uv?.[2*i/3]>.819&&uv?.[2*i/3+1]>.51&&uv?.[2*i/3+1]<.70?128:e[i/3]<-9.5?56:e[i/3]<-8.5?40:24 : 0;
    for(let v=0;v<3;v++){
