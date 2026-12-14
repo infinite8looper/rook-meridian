@@ -626,7 +626,8 @@ function renderPortVista(){
    const copperfield=v.port.name==='Stuttgart',quayKey='art/copperfield-warehouse-quay.webp';
    const quay=copperfield?Art.image(quayKey):null;
    if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
-    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
+    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay,
+     kind==='industrial'&&p.system==='New Berlin'&&v.port.name==='New Berlin');
     if(kind==='ember-rest')v.camera.atmosphere.bay??=Art.image('art/ember-open-bay.webp');
     if(copperfield)v.camera.atmosphere.works??=Art.image('art/copperfield-works.webp');
    }

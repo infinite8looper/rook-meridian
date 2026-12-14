@@ -1,8 +1,14 @@
 # Local browser verification
 
+## A moving harbour at Eisenmark
+
+[At the scales](http://127.0.0.1:8942/yard-8465/review-starts.html?start=scale) listen to Greta or take your hand back. [At the landing](http://127.0.0.1:8942/yard-8465/review-starts.html?start=harbour) choose the highlighted pilot and open the apron. Watch the right side of the channel as the lighter enters. Follow the bow around the turn and behind the quay post. [At inspection](http://127.0.0.1:8942/yard-8465/review-starts.html?start=manifest) compare the tug’s account with the pilots who made it home.
+
+The [16-second film](http://127.0.0.1:8942/review/dec13-watch1924/) comes from bundle `8465d3a10c99c008`. [Capture instructions and reference checks](BACKGROUND-MOTION.md#eisenmark-channel-study). The sampled quay post matched the stationary background in Watch1922, 1923 and 1924. Removing its foreground mask changed the sampled colours by an average of 43.5 levels. The harbour ran at 23.8 updates per second in the last desktop sample, 24.3 in the narrow viewport and 17.9 using the Canvas fallback. An earlier desktop run reached only 14. A short sample in Chrome at phone dimensions does not establish performance on a phone.
+
 ## Bringing strike flight home
 
-[At the clearing](http://127.0.0.1:8942/veil-f695/review-starts.html?start=strike) open **Flight menu → Pilot log**. Select **Send home** next to one pilot. Resume and check that the pilot turns away without towing Rook along. In [Yae’s breakaway](http://127.0.0.1:8942/veil-f695/review-starts.html?start=damage) watch her head for the return passage under fire. In [Eisenmark](http://127.0.0.1:8942/veil-f695/review-starts.html?start=signals) open **Pilot log → Veil-13 · Strike flight** to read Rook’s last signals.
+[At the clearing](http://127.0.0.1:8942/yard-8465/review-starts.html?start=strike) open **Flight menu → Pilot log**. Select **Send home** next to one pilot. Resume and check that the pilot turns away without towing Rook along. In [Yae’s breakaway](http://127.0.0.1:8942/yard-8465/review-starts.html?start=damage) watch her head for the return passage under fire. In [Eisenmark](http://127.0.0.1:8942/yard-8465/review-starts.html?start=signals) open **Pilot log → Veil-13 · Strike flight** to read Rook’s last signals.
 
 Use the same earned pilot from `veil-through.json` with the campaign driver’s `--veil-fleet`. Ink205 took 250 seconds with the old protective floor. Ink206 took 242 seconds after the damage change. Neither needed a retry. Yae broke away at 165 of 430 hull. Toru and Chiyo followed under fire. Makoto and Rei covered the passage. All five return crossings were recorded by the graveyard. Ink207 reached the market in a further 51 seconds.
 
@@ -10,9 +16,9 @@ Run [veil-roll.mjs](../scripts/play/veil-roll.mjs) with the compiled play driver
 
 ## Silver Spire and the cockpit projector
 
-[Fifteen private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance through the Eisenmark approach. Select the highlighted pilot. These copies run in memory. Watch1898 loads each pilot in Chrome, checks the restored state and captures a fresh screenshot from game `72c24224d984`.
+[Eighteen private starts](http://127.0.0.1:8942/review/#cedar) cover Onda’s clearance through Marta’s freight inspection. Select the highlighted pilot. These copies run in memory. Watch1919 loads each pilot in Chrome, checks the restored state and captures a fresh screenshot from game `d38ef3359c01`.
 
-Compare the same earned pilot in [Watch1849](http://127.0.0.1:8942/review/dec13-watch1849/under.png) and [Watch1898](http://127.0.0.1:8942/review/dec13-watch1898/under.png). Inspect the cliff contour, seams over the lip, lit shaft collar and sheltered walks. The exterior shot is running in real time. Projectiles and the angle of the orbit can differ. Watch1851 measured 55.9 fps in WebGL and Watch1852 warned at 15.8 fps in Canvas. Watch1881 and 1882 repeated the 1440 × 900 flight with the revised renderer at 18.7 fps in Canvas and 55.8 fps in WebGL. These short runs on one Mac are indicative. Canvas remains darker and triggers a low rate warning. Measure close contact as well as the establishing shot on other machines.
+Compare the same earned pilot in [Watch1849](http://127.0.0.1:8942/review/dec13-watch1849/under.png) and [Watch1919](http://127.0.0.1:8942/review/dec13-watch1919/under.png). Inspect the cliff contour, seams over the lip, lit shaft collar and sheltered walks. The exterior shot is running in real time. Projectiles and the angle of the orbit can differ. Watch1851 measured 55.9 fps in WebGL and Watch1852 warned at 15.8 fps in Canvas. Watch1881 and 1882 repeated the 1440 × 900 flight with the revised renderer at 18.7 fps in Canvas and 55.8 fps in WebGL. These short runs on one Mac are indicative. Canvas remains darker and triggers a low rate warning. Measure close contact as well as the establishing shot on other machines.
 
 For a repeatable comparison run `scripts/play/cedar-canvas.mjs` with the compiled play driver, `--canvas --width 1440 --height 900` and AMBER_PILOT pointing to Ink189’s `cedar-shield.json`. Use a fresh output folder. This scenario draws one live frame twice and reads both buffers, so use a separate flight for timing. Compare `paths.png` with `mixed.png` at native size. Check the shaded clifftop, lights, ledges and ring. Thin pale lines crisscrossing the original rock came from drawing adjacent triangles as separate paths. Judge the grain away from those seams. The comparison covers the projected body alone. The flight shot includes sky, effects and HUD.
 
@@ -868,9 +874,11 @@ Run `node scripts/play/quiet-window.mjs <build> <output> webgl --film` for the 4
 
 ## Juniper Rest pump terrace
 
+**Open visual issue.** Compare the `reference`, `first`, `second` and `third` PNGs for each viewport. In Watch1929 and Watch1930 the faces and Otto’s grip showed zero visible motion as light moved over roughly two thirds of the sampled wet stone. The coat grip falls outside the portrait crop. See [the measurement procedure](BACKGROUND-MOTION.md#checking-a-conversation-against-moving-water). This is a baseline for the cast review after Senet approval.
+
 In Chapter Ten, land at Juniper Rest and choose **Climb the green stairs**. At the right of von Kessel, water falls from the pipe and over the stepped spillway. Light breaks into foam at the lower lips. At the left, small wind-driven crests move across the harbor below the mooring rail. The wet stone between Rook and von Kessel reflects the moving light. The painted faces, boat, pipes and rails remain stationary. The narrow portrait framing shows the wet walkway between the two figures. Reduced-motion mode retains the original still.
 
-Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to enter the conversation from a chapter-appropriate Holstein concourse, record eight seconds of the scene at desktop and portrait sizes. Repeat with `canvas` for the fallback. The check measures changed photographed pixels against the three water masks, verifies that the normal station clock runs, advances the conversation and returns from the flight menu. The film samples the actual browser framebuffer at sixteen game-time frames per second. [Original terrace painting](../assets/art/juniper-pump.webp)
+Run `node scripts/play/juniper-terrace.mjs <build> <output> webgl --film` to enter the conversation from a chapter-appropriate Holstein concourse, record eight seconds of the scene at desktop and portrait sizes. Repeat with `canvas` for the fallback. The check measures changed photographed pixels against the three water masks, verifies that the normal station clock runs, advances the conversation and returns from the flight menu. The film samples 32 frames per game second. Refraction updates 16 times per second and drips update 32 times. [Original terrace painting](../assets/art/juniper-pump.webp)
 
 ## Slate Landing noodle counter
 

@@ -4,6 +4,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Matching motion to the reference
 
+- [x] Give the Eisenmark freight lighter a curved course, moving shadow, reflection and two wakes. Check the quay post and rail against the original.
+- [ ] [Review the crossing at 3 s and 11 s](BACKGROUND-MOTION.md#eisenmark-channel-study) before extending this treatment. Compare the mast, lights, cargo, wave contact and wake against the painting. Check cadence on mobile hardware and follow the entire 92-second route.
+- [ ] After Senet approval, revisit [the pump keeper](BROWSER-QA.md#juniper-rest-pump-terrace). Both faces and the grip on the coat stay frozen through moving reflections. Match the painting, hands, weight on wet stone, cloth contact, eye lines and speech together. Check the reaction during the story about the wire and Rook’s reply.
+
 - [x] Capture [the Cedar Spire approach](http://127.0.0.1:8942/review/#cedar) from the same pilot before and after building the cliff, lit collar and occupied pavilions. Fly through the surveyed shaft and on to the receiving lock. Check both gallery choices.
 - [x] Compare WebGL and Canvas on the same approach and test the fallback texture path against the same frame. See [browser evidence](BROWSER-QA.md#silver-spire-and-the-cockpit-projector).
 - [ ] Canvas at the shaft still runs below 20 fps here. Improve it while preserving mineral detail and the aperture. Check motion near the lamp ring at close range.

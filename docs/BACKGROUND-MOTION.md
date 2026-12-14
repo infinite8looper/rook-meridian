@@ -1,5 +1,27 @@
 # Environmental motion in painted scenes
 
+## Eisenmark channel study
+
+[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch1924/). The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
+
+1. Survey the original waterline and the old wake. Split the silhouettes of the rails and bollards from the water. Restore a narrow strip of open water behind the hull using neighbouring ripples at source resolution, matching the gradient toward the sun. Keep the original artwork untouched.
+2. Build the two floats, wheelhouse, steelwork, cargo and fenders in metres. Project the source painting onto the surfaces from the surveyed position. Give narrow struts their own iron colour so they cannot pick up the sky. Check the ship from the side as it turns. The harbour still uses a fixed viewpoint.
+3. Sample the waves under the boat and move its shadow and reflection with the hull. Leave the two trails behind at their own positions. Check the empty channel after it passes and the turn behind the quay post. A second pass caught the top of a U-shaped rail flexing with the water near the right edge. Inspect stationary structures around the whole perimeter.
+4. For a fresh take, set `BUILD` to the isolated game build, `PILOT` to the earned `tin-kettle.json` and `TAKE` to a new output directory. From the repository root with ffmpeg on PATH run
+
+   ```sh
+   AMBER_PILOT="$PILOT" EISENMARK_FILM=1 node "$BUILD/scripts/play-driver.mjs" \
+     --scenario scripts/play/eisenmark-barge.mjs --width 1600 --height 900 --output "$TAKE"
+   ```
+
+Serve the output over HTTP. Each frame comes from the game at a fixed time between seconds 485 and 501. The 24 fps movie shows the intended timing. Check the live rate separately in `film.json` and in the playable game. The script also captures the turn, the empty reach and the water before compositing. Repeat without `EISENMARK_FILM` for phone and Canvas checks. This is a single ship study. Moored craft, buildings and the distant shoreline still rely on the painting.
+
+## Checking a conversation against moving water
+
+The [terrace check](../scripts/play/juniper-terrace.mjs) captures three frames under one camera and lights. It then clears the water canvases, captures the painting underneath and restores the water. Keep the layers in place. Hiding their parent altered browser resampling of the faces, even with a still camera.
+
+Read `regions` in each layout’s JSON. `moving` counts pixels changing by more than two levels on any colour channel from the first frame. `different` compares each frame against the painting. A null region was out of shot. In this take both faces match the artwork at that threshold but neither responds when the other speaks. Passing the water boundary tests leaves that issue open. Do not use the count as an animation target. Review contact and timing against the actual line, including the listener’s reaction. As actors become independent models, isolate the water for the existing leak test and evaluate character movement in the full composition.
+
 ## A check before changing a painted shot
 
 Keep the original image and the last reviewed moving take. A new version must stand up to **both**. Recreate the same lens, time of day, camera position, dialogue cue and output resolution. Match one patch of fine texture and two fixed landmarks before comparing motion. Record the actual running scene, then [pin a frame in the service-door study](http://127.0.0.1:8942/review/#stance). Compare the beginning, the largest movement and the return to rest. Repeat from an angle that shows hands, feet and the full set. Projected pictures can conceal missing geometry from a single viewpoint.

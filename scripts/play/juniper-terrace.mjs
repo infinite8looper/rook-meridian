@@ -45,6 +45,18 @@ try{
    await writeFile(out+'/'+layout+'-'+label+'.png',Buffer.from(data,'base64'));return data;
   }
   const stills=[await still(1,'first'),await still(1.47,'second'),await still(2.13,'third')];
+  // Keep the original camera, lighting, crop and conversation. Revealing
+  // the painting here isolates a change in the set from a change of lens.
+  // Clearing the canvases retains their compositing layers. Hiding the
+  // parent can change the browser's resampling of the entire photograph.
+  await evaluate(`window.restoreWater=[...portMotion.el.querySelectorAll('canvas')].map(c=>{
+   const g=c.getContext('2d'),data=g.getImageData(0,0,c.width,c.height);
+   g.save();g.resetTransform();g.clearRect(0,0,c.width,c.height);g.restore();
+   return ()=>g.putImageData(data,0,0);
+  });true`);
+  let original;
+  try{original=await still(2.13,'reference')}
+  finally{await evaluate("window.restoreWater.forEach(fn=>fn());delete window.restoreWater;true")}
   const result=await tab.call(async shots=>{
    const w=innerWidth,h=innerHeight;
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -53,7 +65,28 @@ try{
     const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
     ctx.drawImage(image,0,0);return ctx.getImageData(0,0,w,h).data;
    }));
+   const reference=pixels.pop();
    const box=portMotion.el.getBoundingClientRect(),scale=box.width/1024;
+   // These are small details in the artwork. Count only the part on
+   // screen. A cropped-out face is neither moving nor frozen.
+   const details={
+    rookFace:[418,94,51,54],ottoFace:[603,85,50,50],
+    coatGrip:[718,151,33,22],waterOnStone:[475,364,62,32]
+   };
+   const regions={};
+   for(const [name,[x,y,width,height]] of Object.entries(details)){
+    const left=Math.max(0,Math.round(box.left+scale*x)),top=Math.max(0,Math.round(box.top+scale*y));
+    const right=Math.min(w,Math.round(box.left+scale*(x+width))),bottom=Math.min(h,Math.round(box.top+scale*(y+height)));
+    let visible=0,moving=0,different=0;
+    for(let j=top;j<bottom;j++)for(let i=left;i<right;i++){
+     const k=4*(j*w+i);
+     const differs=(a,b)=>Math.abs(a[k]-b[k])>2||Math.abs(a[k+1]-b[k+1])>2||Math.abs(a[k+2]-b[k+2])>2;
+     visible++;
+     if(pixels.some(p=>differs(p,pixels[0])))moving++;
+     if(pixels.some(p=>differs(p,reference)))different++;
+    }
+    regions[name]=visible?{visible,moving,different}:null;
+   }
    ctx.clearRect(0,0,w,h);ctx.translate(box.left,box.top);ctx.scale(scale,scale);
    juniperWaterSurfaces.forEach((surface,index)=>{
     ctx.fillStyle=ctx.strokeStyle=['#ff0000','#00ff00','#0000ff'][index];ctx.lineWidth=3/scale;ctx.beginPath();
@@ -70,8 +103,13 @@ try{
     if(!mask[i+3]){protectedPixels++;if(changed)leaked++}
     else if(changed){const surface=mask[i]&&mask[i+1]?3:mask[i]?0:mask[i+1]?1:2;water[surface]++;if(delta>18)strong[surface]++}
    }
-   return {water,strong,leaked,protectedPixels};
-  },stills);
+   return {water,strong,leaked,protectedPixels,regions};
+  },[...stills,original]);
+  if(layout==='desktop')assert(Object.values(result.regions).every(Boolean));
+  const {waterOnStone,...actors}=result.regions;
+  if(waterOnStone?.moving&&Object.values(actors).some(r=>r&&!r.moving)){
+   console.warn(layout,'Visual review needed. The terrace moves beside stationary figures.');
+  }
   assert.equal(result.leaked,0,JSON.stringify(result));
   assert(result.strong[2]>160,JSON.stringify(result));
   if(layout==='desktop')assert(result.water.every(n=>n>150),JSON.stringify(result));else assert(result.water[2]>100,JSON.stringify(result));

@@ -42,7 +42,7 @@ const apronPlanters={size:[480,270],translucent:true,regions:[
 function motionCanvas(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;
 }
-function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null){
+function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null,eisenmark=false){
  const [w,h]=profile.size,sx=image.width/w,sy=image.height/h,canvas=motionCanvas(image.width,image.height);
  const g=canvas.getContext('2d');g.drawImage(image,0,0);
  function patch(points,feather=1){
@@ -104,7 +104,13 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null)
   profile={...profile,waterSurvey:{...survey,shore:survey.shore.filter(([x,y])=>!(x===576&&y===181||x===612&&y===180))}};
   launch=prepareWarehouseLaunch(image);
  }
+ let barge=null;
+ if(eisenmark&&base!==image){
+  barge=prepareEisenmarkBarge(image,base,patch,sx,sy);
+  profile=eisenmarkFairway(profile);
+ }
  const water=preparePortWater(base,profile,seed,continuousTraffic);
+ if(barge)water.barge=barge;
  if(launch)water.warehouseLaunch=true;
  if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat,continuousTraffic);
  let band=null,background=canvas;
@@ -475,6 +481,9 @@ function paintHarborVessel(scene,time,g){
  if(launch)paintWarehouseWater(ink,launch,scene.water,time);
  const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
  if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
+ const w=scene.water,barge=w?.barge&&eisenmarkBargeFrame(w.barge,w,time);
+ if(barge)paintHarborMeshWater(ink,barge,w,time,1);
+ if(w?.barge){eisenmarkBargeWash(w,time,ink);paintEisenmarkFoam(ink,time)}
  if(p&&scene.water){
   const vertices=b.outline.map(([x,y])=>{
    const point=harborWaterline(b,p,[x,y]),foot=harborWaterline(b,p,[x,harborHullDepth(b,x)]);
@@ -492,6 +501,12 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
+ if(barge){
+  g.save();g.scale(sx,sy);drawWarehouseLaunch(g,barge);g.restore();
+  // The bollard and its post also obscure the barge when the tug is absent.
+  const x=barge.left*sx/warehousePhotoScale,width=barge.width*sx/warehousePhotoScale;
+  for(const part of b.front||[])if(x+width>part.x&&x<part.x+part.width)g.drawImage(part.sheet,part.x,part.y);
+ }
  if(scene.pierViews?.length||launch){
   g.save();g.scale(sx,sy);
   // On the outbound leg the cabin passes behind the open lattice.
