@@ -1,5 +1,11 @@
 # Voice production
 
+## At the drying rail
+
+[Audition 26 lines](voice-review.html?scene=laundry). Hettie March returns from the exchange over Lio’s missing stamp. Mina Sol, Kit Linn and Sefi Nall speak with the voices of the passengers recorded on the spool. Their reference files in voice-auditions/supporting-cast come from the synthetic response tracks for beds 1, 5 and 3. The testimony buttons play the installed bed mixes directly.
+
+Export the catalog, then run `python scripts/record-qwen.py --references docs/voice-auditions/supporting-cast --scene laundry --speaker "Mina Sol" --limit 20 --output OUTPUT` for each speaker. Five retakes used seed offset 13. Their installed filenames start with 732003, 1f7b95, 583dcf, 6b589e and d7d4e9. Check the exact settings in assets/voice-takes.json. Use a separate directory to audition retakes before installation. The transcription check caught dropped words. Listen in particular for the surname Sol and Sefi’s yard directory offer over the bar music.
+
 ## Frostline infirmary and the missing stamp
 
 [Listen to the six beds](voice-review.html?scene=ward-transfer) and [the five messages](voice-review.html?scene=ward-post). One synthetic nurse calls six people. Five answer in different voices. For Lio March listen for two pairs of knocks, a cooling pipe and the nurse's promise. Check that the stick, pipe and individual voices sound like they belong in the same room. Listen closely to Sefi Nall, Kit Linn and Lio. Automatic transcription was inconsistent on names. Performance and pronunciation still need a human listen.

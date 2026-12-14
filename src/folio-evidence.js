@@ -92,7 +92,8 @@ function folioStudyLog(){
  let lead='';
  if(study.source==='tape'){
   if(p.artifacts?.[wardSpool.id]){
-   lead='<p>On the courier’s transfer spool, a nurse reads six names. Then she leaves a gap after each one, long enough for an answer. Ivers was right about the book. The page they tore out was a roll call.</p>'+wardRollLink();
+   lead='<p>On the courier’s transfer spool, a nurse reads six names. Then she leaves a gap after each one, long enough for an answer. Ivers was right about the book. The page they tore out was a roll call.</p>'+wardRollLink()+
+    (laundryOpen()?'<p>The borrowed shirt · '+esc(laundryNote())+'</p>':'');
   }else{
    const here=p.system===wardSpool.system;
    const search=canTraceWardTransfer()?button(here?'Mark the last transmission':'Find Frostline on the chart','wardTransfer','smallBtn'):'';
@@ -273,7 +274,8 @@ function wardTranscript(){
   post='<aside><b>Sealed copy · '+(laundry?'Infirmary laundry':'Ada Ivers')+'</b>'+
    wardPostscript('outgoing','Play my message')+
    (w.reply?'<h3>'+(laundry?'Hettie March':'Ada Ivers')+'</h3><small>Collected at '+esc(w.reply)+'</small>'+
-    wardPostscript('reply','Play reply'):'<p>In transit. Check the notebook when you next land.</p>')+'</aside>';
+    wardPostscript('reply','Play reply')+(laundryOpen()?'<p>'+esc(laundryNote())+'</p>'+
+     (['ears','receipt'].includes(laundryStage())?laundrySample(laundryStage()):''):''):'<p>In transit. Check the notebook when you next land.</p>')+'</aside>';
  }else if(campaign){
   post='<aside><p>'+(p.plateQuestion==='ticket'?'Strider told me how the nurse got the laundry ticket out. Her father still takes in the washing.':'Orrel gave his word to the woman who mends the steam pipes. She wanted all six names.')+
    ' The last line has no stamp. Who should follow it up?</p>'+
@@ -320,6 +322,10 @@ function wardRollAction(key){
  (aim||sheet).scrollIntoView({block:reply?'end':opening?'start':'nearest'});
 }
 function receiveWardPost(port){
+ if(p.system==='Alaska'&&port===laundryRoom.port&&laundryStage()==='tender'){
+  p.wardPost.shirt='receipt';
+  log('The borrowed shirt · '+laundryNote());
+ }
  if(!p.wardPost||p.wardPost.reply)return;
  p.wardPost.reply=port;
  log('Frostline · A reply about Lio March arrived at '+port+'. Read it on the Ward Transfer Spool.');

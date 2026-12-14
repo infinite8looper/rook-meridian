@@ -49,6 +49,27 @@ const frostlineFreightCut=[frostlineReturnGate,[-60730,1350,-32350]].map(end=>{
  return {start,end,radius,pos:V.mix(start,end,.5),angle:Math.atan2(-dz,dx),
   half:[Math.hypot(dx,dz)/2,radius,radius]};
 });
+// The freight track is not a lane. Keep the real berth selected and fly
+// the two open sections of the ice. The bend passes above the medical
+// launch so its hull and the pickup marker remain clear of the nose.
+function freightCutBearing(from,auto,mode){
+ if(!chartedPrison()||p.mission||!['goto','dock','use'].includes(mode))return null;
+ const shore=auto.name==='Alaska I',yard=auto.name==='Juneau Shipyard';
+ if(!shore&&!yard&&!(auto.kind==='gate'&&auto.destination==='New York'))return null;
+ const [east,west]=frostlineFreightCut;
+ if(Math.min(segmentGap(east.start,east.end,from),segmentGap(west.start,west.end,from))>5500)return null;
+ const elbow=V.add(east.start,[0,300,0]);
+ // Enter and leave the eastern pocket by the same opening. The yard
+ // sits south of the centre line, behind the pressure works.
+ const entrance=V.mix(east.start,east.end,.94);
+ if(shore&&from[0]>entrance[0]+330)return entrance;
+ // Turn inside the two overlapping clearances. Crossing the transition
+ // plane also releases a pilot that overshot while avoiding a fragment.
+ const before=shore?from[0]>elbow[0]:from[0]<elbow[0];
+ if(before&&dist(from,elbow)>330)return elbow;
+ if(yard&&from[0]<entrance[0]-360)return entrance;
+ return null;
+}
 function placePrisonCloud(){
  hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets:prisonIcePockets}];
 }

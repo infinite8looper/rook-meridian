@@ -1907,9 +1907,21 @@ button.ward-row i{right:auto;left:-11px}
 #ward-roll small{color:#9fc6c7}
 #ward-roll aside b{color:#fac88b}
 #ward-roll aside button{min-height:44px;margin:.36rem .45rem .1rem 0}
+.laundry-ticket{border:1px solid #bdb798;padding:.8rem 1rem;margin:.75rem 0;background:repeating-linear-gradient(0deg,#846f4007 0 2px,transparent 2px 5px),#ede4cd;color:#283638;box-shadow:inset 0 0 28px #91754924}
+.laundry-ticket header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem;font:600 .85rem var(--mono);letter-spacing:.04em;border-bottom:1px dashed #877955;padding-bottom:.5rem}
+.laundry-ticket header b{color:#893c26}
+.anchor-bar .laundry-ticket p,.laundry-ticket details{color:#283638;line-height:1.42}
+.laundry-ticket summary{min-height:44px;cursor:pointer;font-weight:600;padding:.6em 0;color:#154b57}
+.laundry-ticket button{min-height:44px}
 @container(min-width:480px){#ward-roll nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1160px){
  .notebook-layout .product:has(>#ward-roll){display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);grid-template-rows:auto auto auto 1fr;align-items:start;column-gap:1rem}
  .notebook-layout .product:has(>#ward-roll)>.prodhead{grid-column:1/-1}
  .notebook-layout .product>#ward-roll{grid-area:2/2/5/3;min-width:0;margin-top:0}
 }
+.shirt-sample{display:block;margin:.8rem auto;max-width:420px}
+.shirt-sample svg{display:block;width:100%;border-radius:3px;box-shadow:0 2px 4px #180d0566;margin-bottom:.5rem}
+.shirt-sample summary{display:block;text-align:center;list-style:none}
+.shirt-sample summary::-webkit-details-marker{display:none}
+.shirt-sample[open] .cuff,.shirt-sample:not([open]) .slip{display:none}
+.shirt-sample summary:hover,.shirt-sample summary:focus-visible{text-decoration:underline}

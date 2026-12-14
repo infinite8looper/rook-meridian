@@ -1,5 +1,11 @@
 # Station bar residents
 
+## The drying rail at Cedar Harbor
+
+Hettie March keeps the chair by the stove for a returning pilot. She stays at the rail while two other seats change between Mina Sol, Kit Linn and Sefi Nall. Ask Kit about the watch officer or see if Sefi will sell her yard directory. The public channel, brokers and rounds remain available when you leave the conversation.
+
+After Juniper, check the medical launch in Frostline and read the answer to Rook’s message. The person who received the original sheet changes Hettie’s account. Open the cuff and listen to the three statements at her table. A wrong answer gives another chance. Your choice about the parcel stays in the pilot log. Look up Hettie in the address book to find her again.
+
 ## Finding someone again
 
 Open **Pilot log › Address book**. People appear after a conversation, even if they declined to talk business. The entry can record a job result or a favor such as taking the bell at Silver Anchor. Regulars may be off duty on your next visit. Introductions lists public brokers at ports you landed at and personal offers you heard. Buying a directory report alone does not put the broker on this list. Check current standing before returning. A port can turn hostile after your last visit. Buying a round raises local standing once per landing.

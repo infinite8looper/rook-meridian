@@ -33181,5 +33181,265 @@
     "text": "Orrel promised you six names. I\u2019ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?",
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "61bfba2521448178c61e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1639954981,
+    "speaker": "Hettie March",
+    "text": "Leave your coat on the peg. I can get the salt out before your drink goes cold.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "732003a92f72dc91a5a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1931477942,
+    "speaker": "Hettie March",
+    "text": "That hook by the stove is yours. I moved the towels.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "1f7b959f4247b585b3ba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 528192940,
+    "speaker": "Hettie March",
+    "text": "My brother wanted to buy you breakfast. By the time he found his wallet you\u2019d gone.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "1da54741d3adf7cea221.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 497370945,
+    "speaker": "Hettie March",
+    "text": "We got six envelopes with the President\u2019s seal. My brother steamed his open so he could keep the seal.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "862279537740846a2067.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2250406227,
+    "speaker": "Hettie March",
+    "text": "I found a little fox sewn inside a cuff. Somebody worked hard on those ears. Can you tell me who wore this shirt off the ward?",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "dd0875da2f977c8423fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3708319194,
+    "speaker": "Hettie March",
+    "text": "Try the voice, not the ink. The clerk had to cross a name out when the man answered.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "027382a19cb8830d42da.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 41124513,
+    "speaker": "Hettie March",
+    "text": "Tom Sol. His sister brought his own clothes in yesterday. This one belongs to Arlen, over at the yard. His little girl sews a fox in every shirt.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "583dcf0fe2c1a75dfef6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1480445724,
+    "speaker": "Hettie March",
+    "text": "I\u2019ll send it on the tender. No good asking them to bring a message back. They just stamp the ticket.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "e130b25960bcf1b54914.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3778064985,
+    "speaker": "Hettie March",
+    "text": "Take it to the time clock at Silver Harbor Shipyard. He comes out there when the welding stops.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "b93e43b0b6ce105f776c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3107865520,
+    "speaker": "Hettie March",
+    "text": "The tender brought this back. One shirt, received in good order. I wish they\u2019d told us about the fox.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "49ef4f4a5d9635453267.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1240420170,
+    "speaker": "Hettie March",
+    "text": "He wrote back on the ticket? Let me see. Oh, she\u2019s started on the tail.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "f0f7a539343cbea948de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4042761529,
+    "speaker": "Mina Sol",
+    "text": "Mind the stick. The ferryman tied it to a rail and I nearly went home without it.",
+    "reference_sha256": "fb214b72fa50e177f264d739f2515a1ca8ee33090c83c2e0ca400deff91621fa",
+    "reference_text": "Here. Put my stick where I can get at it."
+  },
+  "f3613d7cd511424e6a62.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4083236220,
+    "speaker": "Mina Sol",
+    "text": "Two cups this time. My brother\u2019s coming.",
+    "reference_sha256": "fb214b72fa50e177f264d739f2515a1ca8ee33090c83c2e0ca400deff91621fa",
+    "reference_text": "Here. Put my stick where I can get at it."
+  },
+  "daac2b4cc243c4fa3b9c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3668716364,
+    "speaker": "Mina Sol",
+    "text": "Tom and I grew up in the same house. According to the ward book we\u2019d never even met.",
+    "reference_sha256": "fb214b72fa50e177f264d739f2515a1ca8ee33090c83c2e0ca400deff91621fa",
+    "reference_text": "Here. Put my stick where I can get at it."
+  },
+  "8321ecb85027e612110a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2200038584,
+    "speaker": "Kit Linn",
+    "text": "Take the chair. I\u2019ve been sitting on a coil of rope all day.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "27315ace87caf34deb1d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 657545934,
+    "speaker": "Kit Linn",
+    "text": "I saved you a seat. The leg still wobbles.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "284ec6efa4a33f4b4e53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 676251375,
+    "speaker": "Kit Linn",
+    "text": "I sat beside the pilot. There was a man asleep under his coat. Every time we banked I had to catch his boots.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "6b589e3163f292a3f2af.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1800969790,
+    "speaker": "Kit Linn",
+    "text": "You\u2019ll want the civilian desk.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "5bee8ec657f318f8f831.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1542360774,
+    "speaker": "Kit Linn",
+    "text": "I still can\u2019t let you through.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "e1883e0e8f66e9009e99.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3783802382,
+    "speaker": "Kit Linn",
+    "text": "I can take your registry to the watch officer when I go back.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "40e5099ff80e3743ff66.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1088752031,
+    "speaker": "Kit Linn",
+    "text": "Your ship\u2019s on the morning list. Keep the slip.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "48b720c55fbebb2d71da.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1219961029,
+    "speaker": "Sefi Nall",
+    "text": "Listen to the ice under the pier. When it goes quiet I\u2019ve got six minutes to get downstairs.",
+    "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
+    "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
+  },
+  "cb92055c618e9d393236.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3415344476,
+    "speaker": "Sefi Nall",
+    "text": "You can hear it better with your ear on the table.",
+    "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
+    "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
+  },
+  "e196fa32f54ea5a3b5a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3784768050,
+    "speaker": "Sefi Nall",
+    "text": "The medical boat went quiet right where the freight run bends. Watch for a glint in the ice on your way back.",
+    "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
+    "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
+  },
+  "d7d4e9f21abe6f476be3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3621054975,
+    "speaker": "Sefi Nall",
+    "text": "I\u2019ve got a clean copy of the yard directory. Prices too, if you can read my writing.",
+    "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
+    "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
+  },
+  "d3e4cd6080520e90d3d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3554987360,
+    "speaker": "Sefi Nall",
+    "text": "There you go. The blue figures are what they pay on delivery.",
+    "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
+    "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
   }
 }

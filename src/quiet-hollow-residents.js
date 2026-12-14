@@ -73,6 +73,7 @@ const quietResidentRoom={key:'quietBar',arrivals:'quietBarArrivals',seats:quietB
 const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hearthResidentSeats,people:hearthResidents,byId:new Map(hearthResidents.map(q=>[q.id,q])),
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoomAt(system,port){
+ if(system==='Alaska'&&port===laundryRoom.port)return laundryRoom;
  if(system==='Cambridge'&&port==='Cambridge')return scholarRoom;
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
@@ -252,6 +253,7 @@ function quietTalk(resident){
   if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
  if(residentRoom()===verdantRoom)supperVisit(person);
+ if(residentRoom()===laundryRoom&&person.id==='hettie'&&['ears','receipt'].includes(laundryStage()))p.wardPost.shown=true;
  if(residentRoom()===scholarRoom&&person.id==='denby'){
   const plates=nightClassState();
   if(plates&&['dawn','echo'].includes(plates.phase)&&!plates.told){

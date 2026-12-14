@@ -240,7 +240,7 @@ function stationPage(tab,receipt){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
- if(tab==='concourse')body=wardInbox()+body;
+ if(tab==='concourse')body=wardInbox()+laundryDesk()+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
   '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
@@ -432,10 +432,13 @@ function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.cr
  else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;payServiceDesk(price,spec[0]+' · '+(level+1));p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
+function localBarRumor(owner){
+ return barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+}
 function barBody(){
  const port=sys().ports?.find(o=>o.name===p.port),owner=port?.owner||localProfile.faction;
  const place=port?.type==='planet'?(p.port==='Kyushu'?'Ferry bar':'Port bar'):'Station bar';
- const rumor=barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+ const rumor=localBarRumor(owner);
  const line=rumor.includes('“')?rumor:'“'+rumor+'”';
  const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+barRoundButton()+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
 let recorderOffset=0,recorderLines;
@@ -585,6 +588,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
  if(a==='wardTransfer'){traceWardTransfer();return}
  if(a==='wardroll'){wardRollAction(k);return}
+ if(a==='laundry'){laundryAction(k);return}
  if(a==='wardfollow'){followWardSignal();return}
  if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
   notebookGroup='station';notebookChoice=ondaBookKey;openPage('notebook');

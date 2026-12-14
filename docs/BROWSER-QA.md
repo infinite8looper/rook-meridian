@@ -1,5 +1,15 @@
 # Local browser verification
 
+## The borrowed shirt
+
+[Turn over the cuff](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=shirt) · [Choose how to send it](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=parcel) · [Meet Arlen](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=yard) · [Hand delivery](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=fox) · [Tender receipt](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=stamp)
+
+Choose the highlighted pilot. These local review copies do not write into the main game’s slots. Try a wrong bed first. Compare the three statements and play the reply from the person who names his sister. The clerk put the wrong surname on the ticket. Check the outcome in the notebook under Ward Transfer Spool.
+
+To repeat, use scripts/play/laundry.mjs with the play driver, an unread reply at Cedar Harbor as AMBER_PILOT, SHIRT_ROUTE=carry or tender and SHIRT_FLY=1. Allow 850 seconds per flight. Start the same driver from the resulting ticket.json to return. With SHIRT_FLY=0 it checks the conversation and saves the choice without taking off. Watch2206 and Watch2207 turned the tag over and checked the audio clock during the second bed on desktop and portrait. Watch2210 opened all twelve local pilots in the d13e build and checked slot isolation.
+
+On the original direct route, Watch2198 had over 33 km left at 657 seconds. Watch2200 and Watch2201 flew both choices from the saved departures through the ice passage. Both arrived in about 285 seconds with 404 hull. Watch2202 and Watch2203 flew the return from each actual yard ticket, then opened Hettie’s conversation. Both kept 404 hull. One pilot spent 160 credits and the other kept the full 81,300. The flight checks preceded the illustrated ticket. The local review copies use the resulting saves with the new artwork.
+
 ## Around the brow
 
 [Desktop comparison](http://127.0.0.1:8942/brow-d13e/) · [Portrait comparison](http://127.0.0.1:8942/brow-mobile-d13e/) · [Fly from Sable Anchor](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=launch)

@@ -331,5 +331,14 @@ for(const [speaker,line] of letters){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='ward-post';
 }
+const laundry=vm.runInNewContext(fs.readFileSync('src/frostline-laundry.js','utf8')+'\n({laundryLines,laundryCrew})',{anchorBarBody:null});
+for(const [speaker,words] of [['Hettie March',Object.values(laundry.laundryLines)],
+ ...laundry.laundryCrew.map(q=>[q.name,[q.intro,q.returning,q.rumor,...(q.refusal||[]),
+  ...[q.bribeLines,q.receipts,q.reportLines,q.reportReceipts].flatMap(group=>Object.values(group||{}))]])]){
+ for(const line of words){
+  add(line,speaker);
+  lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='laundry';
+ }
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');
