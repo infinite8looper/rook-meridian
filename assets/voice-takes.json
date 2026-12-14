@@ -35155,5 +35155,14 @@
     "speaker": "Lio Greaves",
     "direction": "Older man, a clear light tenor with a trace of nasal resonance, southern English accent. Dryly amused stores officer trying to sound stern. Give every cup its own beat. Leave a small break after cup and pronounce aboard clearly. Smile at the last word.",
     "text": "I can account for every cup aboard my ship except the one you\u2019re drinking out of."
+  },
+  "b731c96e691d3bb477b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 919434,
+    "speaker": "Hal Cors",
+    "direction": "Adult male Yorkshireman with a rich low speaking voice. Soft northern English accent, restrained, dry humour, as if talking to the friend next to him in a cab. Speak each word clearly at a measured conversational speed, slightly stress the words green and dog.",
+    "text": "My cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it."
   }
 }
