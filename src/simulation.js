@@ -1522,7 +1522,11 @@ function updateFlight(dt){
  // instead of steering toward a detour around passing traffic.
  const arriving=stationary&&auto.prisonWard&&!avoid&&dist(intended,f.pos)<24;
  const holding=(awaitingBerth||arriving)&&(approach||(hasFixedBerth(auto)&&berthFrame(auto)));
- const to=V.sub(holding?holding.mouth:avoid||aim,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
+ // Go To should hand the pilot a view through gate one, even on grids
+ // where the launch bay is off to the side. Turn in place while braking.
+ const d=dist(intended,f.pos);
+ const gridAim=stationary&&auto.trialGrid&&!avoid&&d<auto.r+74&&p.mission?.trial?.phase==='grid'&&p.mission.trial.gates[0].pos;
+ const to=V.sub(gridAim||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
@@ -1566,7 +1570,7 @@ function updateFlight(dt){
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
-  if(arriving&&holding&&V.dot(frame[2],to)<.999995*aimD){
+  if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
   }else if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
@@ -1591,7 +1595,7 @@ function updateFlight(dt){
   if(f.engineKill&&!reverse)desiredSpeed=fullDrive;
   desiredSpeed+=1.5*fullDrive*thrust.speed;
  }
- const raceLimited=flyingOpenHeat()||wagerIsRunning()&&foundersRace()&&wagerState().phase==='lap';
+ const raceLimited=(flyingOpenHeat()||wagerIsRunning()&&wagerState().phase==='lap')&&foundersRace();
  if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,

@@ -126,7 +126,7 @@ function resolveMovingTraffic(records,playerFrom,dt){
   else{flight.vel=V.sub(initial,otherVelocity);resolveHullImpact(start,V.unit(V.sub(end,start)),hit);flight.vel=V.add(flight.vel,otherVelocity)}
   shareTrafficImpulse(flight,e,V.sub(flight.pos,end),V.sub(flight.vel,initial),hit.normal);
   sweepFlightSolids(end,flight.pos);flight.speed=V.len(flight.vel);
-  if(e.trialRival)interruptBoardTrial(p.mission?.trial?.variant===hollisHeatIndex?'Contact with Hollis':'Contact with Sayer');
+  if(e.trialRival)interruptBoardTrial(isWagerTrial(p.mission?.trial)?'Contact with Hollis':'Contact with Sayer');
  }
  // Retain authored rendezvous between two scripted ships. Civilian traffic
  // still yields to them and to a ship that holds a port clearance.

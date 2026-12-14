@@ -129,3 +129,77 @@ test('Hollis brakes into bends, carries speed across the gates and accelerates t
  assert.ok(run('legs.every((path,i)=>path.exit<=300&&path.exit>=150&&(!i||legs[i-1].exit===path.entry))'));
  assert.ok(run('legs[3].exit<legs[2].exit&&legs[17].entry===150&&legs[17].exit===150&&legs.at(-1).exit===300'));
 });
+
+test('the long entry requires a filed win or story time, with separate records and live splits',()=>{
+ const run=wagerDesk();
+ run(`const enterLong=()=>doAction('hollisheat:long');
+  enterLong();const locked=!p.mission&&!openHeatDesk().includes('hollisheat:long');
+  p.hollisTime=76;const story=openHeatDesk().includes('hollisheat:long');delete p.hollisTime;
+  p.trialRecords={'Dublin/Battleship Wager/3/Cadet':83};prefs.difficulty='Pilot';
+  const credits=p.credits;
+  function start(){
+   enterLong();finishApproach();const s=p.mission.trial;
+   flight.pos=s.grid.slice();flight.speed=0;updateBoardTrial(.1);updateBoardTrial(3);return s;
+  }
+  function cross(dt){
+   const g=trialMark(p.mission.trial),axis=g.gateAxis;
+   flight.pos=V.add(g.pos,axis);updateBoardTrial(dt,V.sub(g.pos,axis));
+  }
+  const race=start(),key=trialRecordKey(race);
+  const lights=[wagerLongGate(0),wagerLongGate(1),foundersGate(1)].map(wagerFrameSignal).join();
+  const frames=new Set(race.gates.map((g,i)=>trialMark({...race,passed:i}).id)).size;
+  for(let i=0;i<22;i++)cross(.5);
+  const desk=()=>dockAt(laneRoutePort('Battleship Wager'));
+  desk();doAction('trialreceipt');doAction('trialreceipt');
+  const first=p.trialRecords[key],split=p.trialBestSplits[key][0];
+  const next=start();
+  for(let i=0;i<5;i++)cross(.4);
+  const display={};updateTrialInstrument({querySelector:k=>display[k]={}});
+  const live=display['[data-trial-split]'].textContent;
+  for(let i=5;i<22;i++)cross(.8);
+  desk();const report=trialDeskBody();doAction('trialreceipt');`);
+ assert.ok(run('locked&&story&&frames===22&&race.length>36820&&race.length<36840'));
+ assert.equal(run('lights'),'active,next,idle');
+ assert.equal(run('key'),'Dublin/Battleship Wager/4/Pilot');
+ assert.match(run('live'),/-0\.45 s vs best/);
+ assert.match(run('report'),/\+\d+\.\d+ s vs best/);
+ assert.ok(run('p.credits===credits+12600&&Object.keys(p.trialRecords).length===2&&p.trialRecords[key]===first&&p.trialBestSplits[key][0]===split'));
+});
+
+test('the slag run joins tangents at the planes and restores the bank and clock in a turn',()=>{
+ const run=wagerDesk();
+ run(`p.hollisTime=80;doAction('hollisheat:long');finishApproach();
+  let s=p.mission.trial;
+  const legs=s.gates.map((g,i)=>slagRivalLeg(i,'Pilot'));
+  const tangent=(leg,t)=>V.unit(V.sub(leg.at(t+.00001),leg.at(t)));
+  const smooth=legs.every((leg,i)=>!i||
+   dist(leg.start,legs[i-1].end)<.001&&leg.entry===legs[i-1].exit&&leg.bankIn===legs[i-1].bankOut&&
+   V.dot(tangent(leg,0),tangent(legs[i-1],1))>.99999);
+  flight.pos=s.grid.slice();flight.speed=0;updateBoardTrial(.1);updateBoardTrial(3);
+  updateBoardTrial(12);
+  const rival=()=>world.find(e=>e.trialRival),pose=()=>{const h=rival();return JSON.stringify([h.pos,h.vel,h.yaw,h.pitch,h.roll])};
+  const before=pose(),bank=rival().roll;
+  save();startPilot('free');s=p.mission.trial;
+  const restored=pose()===before;
+  function finish(dt,ship,state){
+   while(state.rivalFinish==null&&state.elapsed<120){state.elapsed+=dt;flyWagerRival(ship,state,dt)}
+   return state.rivalFinish;
+  }
+  const resumed=finish(.25,rival(),s);
+  const times=[1/120,1/30,9].map(dt=>finish(dt,{},{elapsed:0,rivalPassed:0,rivalArc:0,difficulty:s.difficulty}));`);
+ assert.ok(run('smooth&&restored&&Math.abs(bank)>.01'));
+ assert.ok(run('resumed>65&&resumed<90&&times.every(t=>Math.abs(t-resumed)<1e-8)'),run('JSON.stringify([times,resumed])'));
+});
+
+test('Go To remembers the grid and lines up through gate one before handing back the helm',()=>{
+ const run=wagerDesk();
+ run(`p.hollisTime=80;doAction('hollisheat:long');finishApproach();
+  const trial=()=>p.mission.trial;
+  maneuver('goto',trialMark(trial()));
+  for(let j=0;j<100;j++){gameClock+=.05;updateFlight(.05)}
+  save();startPilot('free');
+  const restored=getE(flight.auto)?.trialGrid;
+  for(let j=0;j<480&&trial().phase!=='lap';j++){gameClock+=.05;updateFlight(.05)}
+  const alignment=V.dot(flight.direction[2],V.unit(V.sub(wagerGate(0).pos,flight.pos)));`);
+ assert.ok(run("restored&&trial().phase==='lap'&&!flight.auto&&flight.speed<1&&alignment>.9999"));
+});

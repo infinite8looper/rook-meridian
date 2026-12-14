@@ -222,7 +222,10 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
- if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+quayLampCard(true)+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ if(tab==='concourse'&&p.port==='Battleship Wager'){
+  const lamps=quayLampCard(true),heats=openHeatDesk();
+  body=wagerCourseDesk()+(p.quayPair?.lamps?.vote?heats+lamps:lamps+heats)+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ }
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){
   const room=quillRooms[expeditionRoom()||'pub'];
@@ -689,7 +692,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='arrestreceipt'){signArrestReceipt(k);return}
  if(a==='warrantreceipt'){fileWarrantDrum();return}
  if(a==='trialreceipt'){fileTrialReceipt();return}
- if(a==='hollisheat'){enterOpenHeat();return}
+ if(a==='hollisheat'){enterOpenHeat(k);return}
  if(a==='strikereceipt'){strikeReceipt();return}
  if(a==='courierdesk'){courierDeskAction(k);return}
  if(a==='courierseal'){transmitCourierSeal();return}

@@ -29,6 +29,13 @@
  .quay-lamps h3{margin:0;font-size:17px}
  .quay-lamps p{margin:4px 0;font-size:15px;line-height:1.2}
  .quay-lamps button.act{padding:5px 10px;margin:0}
+ .quay-lamps:has(.quay-trace) h3{display:inline}
+ .quay-lamps:has(.quay-trace) h3+p{display:inline;margin-inline-start:8px}
+ .quay-lamps .quay-trace{margin-top:4px}
+ .quay-lamps .quay-trace span{padding:3px 6px}
+ .quay-lamps .actions{align-items:center;gap:8px;margin:0}
+ .quay-decision{display:flex;gap:2px 8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+ .quay-decision p{flex:1 1 225px}
  .leftcard.quay-pair{max-width:800px;margin:0 0 8px;padding:4px 10px}
  .leftcard.quay-pair header,.quay-terms{display:flex;align-items:center;justify-content:space-between;gap:10px}
  .leftcard.quay-pair header{flex-wrap:wrap;gap:0 10px}

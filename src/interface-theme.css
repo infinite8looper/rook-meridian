@@ -667,6 +667,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .courier-waybill h3{margin:.55rem 0;font-size:1.22rem}
 .courier-waybill dl{display:grid;grid-template-columns:auto 1fr;gap:.3em .9em;margin:.6em 0;line-height:1.4}
 .courier-waybill dt{color:#a5bfbb}.courier-waybill dd{margin:0;overflow-wrap:anywhere}
+.trial-result>header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.trial-result>header h2,.heat-board h2{margin:0}
+.trial-result strong{font:600 16px/1.35 var(--mono,monospace);color:var(--amber)}
+.trial-result>header button,.heat-board button{min-height:44px;margin:0;white-space:normal}
+.heat-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;max-width:820px;margin-bottom:10px}
+.heat-board .leftcard,.trial-result.leftcard{border-top:2px solid var(--amber);font-variant-numeric:tabular-nums}
+@media(max-height:540px){
+ .trial-result.leftcard,.heat-board .leftcard{padding:6px 10px}
+ .trial-result>header h2,.heat-board .leftcard h2{font-size:18px;line-height:1.15}
+ .trial-result.leftcard>p,.heat-board .leftcard p{font-size:15px;line-height:1.2;margin:4px 0}
+ .trial-result .courier-waybill{padding:5px 9px;margin:6px 0 0;font-size:15px}
+ .trial-result .courier-waybill dl{margin:4px 0;gap:2px 12px}
+ .heat-board .act,.trial-result .act{padding:5px 10px}
+}
 .courier-waybill p{border-top:1px dashed #63807e;padding-top:.55rem;margin:.65rem 0 0;color:#d6c799}
 
 .courier-clock{color:#dfc584;background:#152328;border:1px solid #817955;font:600 12px var(--mono);padding:.3em .55em;white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -20,6 +20,14 @@ Look for the two white inserts on the amber frame. They mark the side nearest th
 
 For a repeatable check, run `node scripts/play/two-whites.mjs /tmp/rook-whites` with a new directory. The fixture stages a Free Flight pilot with the earlier letter and lines up at the grid. Stick input at 120 Hz takes over from rest. Continue after gate one, compare the signed offsets on gate three and restore the pilot after sending. The two circuits need separate geometry checks. Looking along a gate’s own normal once put the lamps on the wrong side at the start. Check the bearing through the centre from the previous gate, both physical lenses, the wire outlines over the sill and a clear finish with no extra cue.
 
+### The slag run
+
+Winning against Denny in the story opens both races on the Wager concourse. In Free Flight, take the Founders berth and win the short race first. File the timing card in Dispatch to collect 4,200 credits and qualify. Either way, the second race is open to a pilot who returns with a different ship or changes difficulty. Records stay separate by port, course and difficulty.
+
+The short course caps both ships at 300 m/s. The flag is back at the opening frame. The 36.83 km slag run pays 6,300 credits and gives Rook the full cruise drive. Use Go To on the timing grid, let the helm line up and wait for the start. Charge cruise, aim through the amber ring and look through it for blue. Brake before the tight turns. There are 22 different gates on this route. A pilot must beat Hollis as well as each thirty-second gate clock. Keep the range cold and clear of the other ship. A failed attempt sends both pilots back to the grid. The timing instrument compares each fifth gate with the same crossing on the fastest filed lap.
+
+For a repeatable flight check, first create the Two whites saves above. Run `node scripts/play/slag-run.mjs /tmp/rook-whites/entry.json /tmp/rook-slag` with a fresh output directory. The pilot begins on the landing deck before fitting the lamps. The script advances through the launch and docking films, resumes each Go To approach from a save, steers the races at 60 Hz and requests docking after each flag. It sends the keep recommendation from the log and files both results. Check both the actual piloting and the receipts. The finish is interpolated at the plane of each flag.
+
 ## The sixth fare
 
 [At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)

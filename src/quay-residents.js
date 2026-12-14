@@ -258,9 +258,9 @@ function quayLampCard(deck){
  else if(!t.trace)body='<p>Fly through the first three gates of one lap against Hollis. The twin whites show which way you’ll turn after the amber ring. Aim through the centre. Check your flight line here afterwards.</p>';
  else{
   const trace=t.trace.map((m,i)=>'<span>Gate '+(i+1)+' · '+(m===0?'centred':Math.abs(m)+' m '+(m>0?'towards':'away'))+'</span>').join('');
-  body='<p>'+esc(t.course)+' · Offset from centre along the line to the white pair</p><div class="quay-trace">'+trace+'</div>'+
+  body='<p>'+esc(t.course)+' · Distance from centre towards or away from the lights</p><div class="quay-trace">'+trace+'</div>'+
    (t.vote?'<p>'+(t.vote==='keep'?'You kept the turn lights.':'The timing crew removed the pair.')+(t.reply?' Sol wrote back.':' Check Wynn’s counter on your next visit to Greyhaven.')+'</p>':
-   '<p>Did you find the turn sooner, or did the lights draw you off centre? Send your trace with a recommendation.</p><div class="actions">'+act('Keep the turn lights','keep')+act('Take them off','strip')+'</div>');
+   '<div class="quay-decision"><p>Did the lights help you turn or pull you off centre?</p><div class="actions">'+act('Keep the turn lights','keep')+act('Take them off','strip')+'</div></div>');
  }
  return '<section class="quay-pair quay-lamps'+(deck?' leftcard':'')+'"><h3>Two whites · Cedar Crossing</h3>'+body+'</section>';
 }
@@ -280,6 +280,11 @@ function quayLampAction(key){
  }
  save();
  if(deck)stationPage('concourse');else logPage();
+ if(deck&&s.lamps.vote&&openHeatAvailable()){
+  notify('Trace sent to Cedar Crossing · Check Wynn’s counter next time you’re in Greyhaven.');
+  ui.querySelector('.heat-board')?.scrollIntoView?.({block:'start',behavior:'instant'});
+  return;
+ }
  ui.querySelector('.quay-lamps')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
 }
 function quayMail(){

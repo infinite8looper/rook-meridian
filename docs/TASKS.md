@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Qualify for the slag run](CAMPAIGN-REBUILD.md#the-slag-run). Fly both circuits from the concourse with a saved grid approach and two returns to Dispatch. Compare the gate aiming error, bank on Continue, lap records and both entry buttons on a short screen.
+- [ ] Repeat in both landscape orientations on a physical phone. Turn during the approach, hold cruise through gate one, steer the last bend and compare the targeting marks at the sill with an aft view. Verify the touch throttle, card, report and tilt calibration after a half turn.
+
 - [x] [Return to Crimson Gate with a failed shield generator](BROWSER-QA.md#the-return-from-donryu). Track mounted and spare case condition across Continue, trade and refit. Show the actual ship and its damaged fitting at 667 × 275. Check paid repair and free replacement separately.
 - [ ] On a physical phone, drag the repair model, scroll its adjacent list, turn to the other landscape side and fit a spare. Check a long ship name, a cutout and a larger text setting.
 
