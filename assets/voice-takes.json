@@ -34022,5 +34022,105 @@
     "text": "She started taking attendance. By the third name they\u2019d caught on. They took turns calling out the names of the teachers.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2c0336bf7abf77fb9dce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 738408127,
+    "speaker": "Oren Pell",
+    "text": "See the two rings on the brass? My parents used to play a tune on the rims of their glasses. They even played it over the radio on my birthday.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "aa34a2b59664c6758318.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2855576245,
+    "speaker": "Oren Pell",
+    "text": "Mum flew on the survey ship. Dad was aboard the Red Ledger. If you can read the cabin recorders, bring me the bits just after the hour.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "4f3cec9e05c95c159d6d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1329392798,
+    "speaker": "Oren Pell",
+    "text": "That\u2019s her. She dipped a finger in my drink once and told me it was bad luck to wipe the rim.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "7ceb587b0c8020a7d294.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2095798395,
+    "speaker": "Oren Pell",
+    "text": "He always filled his glass too high. He had to take a sip to get the first note right.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "81d00098568d5ea24839.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2177892504,
+    "speaker": "Oren Pell",
+    "text": "They kept different time out in the dust. Find the hour signal on both tracks. See if you can get the two of them playing together.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "6778bffdeba9fe37e07a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1735966717,
+    "speaker": "Oren Pell",
+    "text": "There. I kept trying to hum both parts. Will you pick a time for us to play it here?",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "2ca39d4694b3b2621552.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 748920134,
+    "speaker": "Oren Pell",
+    "text": "First light, then. I\u2019ll leave the doors open so the greenhouse crew can hear it on their way in.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "af437716fed3617e7a47.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2940434198,
+    "speaker": "Oren Pell",
+    "text": "Last orders. I\u2019ll get the pilots to turn their sets down for a minute.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "9bfaea53802d7af51553.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2616912467,
+    "speaker": "Oren Pell",
+    "text": "One of the girls from the greenhouse came in with two little jars of water. She got the first four notes before I\u2019d even poured her tea.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "e5d69a34b2b98a14b38f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3856046644,
+    "speaker": "Oren Pell",
+    "text": "We had a whole table of hunters here last night. When the tune finished, every one of them slid a glass back to me.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
   }
 }

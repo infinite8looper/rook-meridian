@@ -1,5 +1,11 @@
 # Voice production
 
+## Last orders
+
+[Oren Pell’s ten lines](voice-review.html?scene=last-orders) use his existing synthetic reference under docs/voice-auditions/supporting-cast. Export the voice catalog and run scripts/record-qwen.py with `--speaker 'Oren Pell' --scene last-orders --limit 10 --references docs/voice-auditions/supporting-cast`. Choose a fresh output directory. The first two readings of the ship name transcribed as “granite”. Oren now says “the survey ship”. The recorded cards, hashes and seeds match the revised script.
+
+Listen for the difference between finding his mother’s track first and finding his father’s. Check the ending again after another landing. The duet uses two synthesized glass rims, each with a slight beating between the fundamental modes and a shorter overtone. The hour chimes come from the same track positions as the amber marks. They drop out of the finished duet. A player with voices off can still hear and align the two parts.
+
 ## The last cup
 
 Review [Ward’s five takes](voice-review.html?scene=last-cup) in the mess and on the runway. The offline Qwen recording pass used Ellis Ward and scene `last-cup`. The selected family line uses `--seed-offset 14` and a spoken override of “Pell-ah’s” for “Pella’s”. Check that name and “a round” by ear. The local transcription still joined the latter and wrote the name phonetically. The other four takes matched after punctuation normalization. Confirm the change from the table voice to the injured hand, the pause before Kade interrupts, and playback from the work order.

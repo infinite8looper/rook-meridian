@@ -425,6 +425,7 @@ function sensorAction(e,d){
   if(state?.phase!=='watch'||!state.heartwaterFlight||e.dead||watchAddress(state)!==e.watchAddress)return null;
   return watchSensor(state,locked,d);
  }
+ if(orderScanTrack(e))return ['sensorcmd:KeyO','Copy cabin track',locked||d>orderScanRange(e)];
  if(lampScanKey(e))return ['sensorcmd:KeyO',e.name==='Kite String'?'Copy lamp plate':'Read watch bell',locked||d>lampRange(e)];
  if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];

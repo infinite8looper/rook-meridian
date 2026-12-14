@@ -2,6 +2,16 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Last orders at Quiet Hollow
+
+[Fly the errand](http://127.0.0.1:8942/pell-538e/review-starts.html?start=pell) · [Try the returned pilot’s player](http://127.0.0.1:8942/pell-538e/review-starts.html?start=glasses) · [Flight checks](BROWSER-QA.md#last-orders)
+
+In Hollow Lantern, speak to Oren Pell at the Quiet Hollow bar. Ask about the two rings in the brass. The bartender remembers the sound of his parents playing a tune on their glasses. They kept it up by radio after they took work on separate ships. Each cabin recorder has one part.
+
+Stock nanobots before launch. Accept both bearings and use **Controls → Nav** to plot either wreck. In the dust, keep an eye on hull integrity even with full shields. Use **G** or **Controls → Combat → Nanobots** for repairs. Within 650 m, press **O** or tap **Copy cabin track** on the portrait console. Check Nav for the next bearing or a return course to the bar. You can dock after one recording and hear what Oren remembers about that parent. The work has no timer. Both wrecks retain their salvage and a paid job stays in your contract slot.
+
+Bring both tracks to Oren. Listen for the hour chimes. Shift the lower strip until they coincide, then set the timing. The amber marks and signal numbers give the same information with the sound off. Choose who hears the duet. On the next landing, ask Oren how it went and look in News. Rook keeps a spare player under **Pilot log → Notebook → Artifacts**.
+
 ## Hearth arrivals · Boiler Court
 
 Pilots who connected the teacher to Mina or Class Two at Night Ferry can pick up a parcel after the reunion. Unpack it at Hearth and open **Mina’s survey glider** under Artifacts. **Under wing** shows the repair. Release the clamp and move the brass weight toward whichever wing is higher. Try again until the tips hang level. Return to the concourse, leave Mina a note and look for a local report in the news. You can leave the job half done and return through the notebook. It costs no credits and takes no contract slot.

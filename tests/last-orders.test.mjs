@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function hollow(slot='free',chapter=13){
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('${slot}');
+ Object.assign(p,{chapter:${chapter},system:'Omicron Theta',port:'Freeport 9',thetaPatrolChart:1,hullRegistry:3});
+ p.visited.push(p.system);spawnLocal();stationPage('bar');
+ const act=k=>doAction('glass:'+k),desk=()=>{stationPage('bar');doAction('talkresident:'+quietResidents[0].id);act('ask')};
+ const hull=i=>orderHull(orderTracks[i]);
+ const bearing=i=>p.localDiscoveries[locationKey(hull(i))]?.bearingOnly;
+ const scan=(i,d)=>{const e=hull(i);focusId=e.id;flight.pos=V.add(e.pos,[d,0,0]);scanTarget()};
+ const resume=()=>{save();startPilot(p.slot)};
+ const takeoff=()=>{doAction('launch');finishApproach()};
+ const home=()=>{dockAt(laneRoutePort('Freeport 9'));desk()};
+ const salvage=()=>JSON.stringify(orderTracks.map(t=>orderHull(t)&&dawnManifest(orderHull(t))));
+ const before=salvage(),funds=p.credits;`);
+ return run;
+}
+test('Last orders needs the bartender, both wrecks and a free pilot or a finished campaign',()=>{
+ const run=hollow('classic',12);
+ run("desk();act('take')");
+ assert.ok(run("!p.lastOrders&&!orderNav()&&!orderLog()"));
+ const open=hollow();
+ open("act('take');act('ask');act('take')");
+ assert.ok(open("!p.lastOrders&&!orderLog()"));
+ open("desk();hull(0).dead=true;act('take')");
+ assert.ok(open('!p.lastOrders'));
+});
+for(const [slot,first,time,after] of [['free',0,'dawn','harvest'],['classic',1,'close','night']]){
+ test('Last orders · '+slot+' surveys, misalignment and the next shift at '+time,()=>{
+  const run=hollow(slot);
+  run(`const first=${first},last=1-first;desk();act('take');act('close');act('early')`);
+  assert.ok(run('bearing(0)&&bearing(1)&&!p.lastOrders.ending&&p.lastOrders.trim===0&&!p.mission'));
+  run("takeoff();scan(first,651)");
+  assert.ok(run('orderMissing().length===2'));
+  run("scan(first,650);resume()");
+  assert.ok(run("!bearing(first)&&bearing(last)&&orderRoute().join()===orderTracks[last].key+',bar'&&orderScore(p.lastOrders).length===9"));
+  run("home();act('set');act('close')");
+  assert.ok(run("!p.lastOrders.mixed&&!p.lastOrders.ending&&orderNav().includes('Repairs')"));
+  run("takeoff()");
+  run("scan(last,480);act('set')");
+  assert.ok(run("!p.lastOrders.mixed&&orderRoute().join()==='bar'&&salvage()===before"));
+  run("home();act('set');act('dawn');act('early');act('early');resume();desk()");
+  assert.ok(run("p.lastOrders.trim===-2&&!p.lastOrders.mixed&&!p.lastOrders.ending"));
+  run("act('early');act('set');act('late')");
+  assert.ok(run("orderStage()==='ready'&&p.lastOrders.trim===-3&&orderScore(p.lastOrders).length===16"));
+  run(`act('${time}');act('dawn');act('close');resume();desk()`);
+  assert.ok(run(`orderStage()==='${time}'&&!p.lastOrders.encore&&!orderNav()&&p.credits===funds&&!p.mission`));
+  run("takeoff();home();resume();desk()");
+  assert.ok(run(`orderStage()==='${after}'&&availablePortReports().filter(r=>r.id.startsWith('glass-')).map(r=>r.id).join()==='glass-${time}'`));
+  assert.ok(run("pilotAddresses().people.some(q=>q.person.name==='Oren Pell'&&q.note===orderNotes())"));
+ });
+}
+test('every strip stays on the dial, only one shift synchronizes the chimes, and all replies have clips',()=>{
+ const run=hollow();
+ assert.ok(run("Object.values(lastOrdersLines).every(line=>VoiceBank.clips[VoiceBank.key(line,'Oren Pell')])"));
+ for(let i=-4;i<=4;i++){
+  const events=run(`orderScore({east:true,south:true,trim:${i}})`);
+  assert.ok(events.every(e=>e.at>=0&&e.at<27*.4));
+  assert.equal(new Set(events.filter(e=>e.signal).map(e=>e.at)).size,i===-3?1:2);
+ }
+});
+
+test('the player keeps its heads fixed, turns the correct disc and lights only the active channel',()=>{
+ const run=hollow();
+ run(`const draws=[];let now=100;globalThis.performance={now:()=>now};
+  const rigged=glassDeckModel({mesh:(name,m,pos,size,axes)=>draws.push({name,pos,axes})});
+  p.lastOrders={east:true,trim:0};counter.view=rigged;orderTransport('play');
+  const deckFrame=t=>{draws.length=0;now=t;rigged.extra()};
+  deckFrame(100);const start=JSON.stringify(draws);
+  deckFrame(710);`);
+ assert.ok(run("rigged.rig.phase>0&&start!==JSON.stringify(draws)"));
+ assert.ok(run("draws.some(d=>d.name===glassDeckId+'-3'&&d.pos[0]>0)&&!draws.some(d=>d.name===glassDeckId+'-4')"));
+ assert.equal(run("draws.at(-1).axes[2][0]"),0);
+ run("orderTransport('stop');const stopped=rigged.rig.phase;deckFrame(2100)");
+ assert.ok(run("rigged.rig.phase===stopped&&draws.length===2"));
+ assert.ok(run(`[0,1,2,3,4].every(i=>{
+ const m=Landmarks.glassDeck(i);return m.p.length===m.c.length&&m.p.length===m.n.length&&m.p.length===m.e.length*3&&
+ m.p.every(Number.isFinite)&&m.n.every((x,i)=>i%3||Math.abs(Math.hypot(x,m.n[i+1],m.n[i+2])-1)<1e-6)})`));
+});
+
+test('bringing Oren the first track leaves a signed Guild job, its pay and the counter offer intact',()=>{
+ const run=hollow();
+ run(`p.rep['Bounty Hunters Guild']=40;
+ let patron;
+ for(let i=0;i<100&&!patron;i++){
+  stationPage('concourse');stationPage('bar');
+  patron=quietOccupants().find(q=>q.offer?.kind==='mission');
+ }
+ const contract=patron.offer.job;
+ doAction('talkresident:'+patron.id);doAction('residentaccept:'+patron.id);
+ const offer=JSON.stringify(p.quietBar.counter);
+ desk();act('take');act('back');resume();`);
+ assert.ok(run("JSON.stringify(p.quietBar.counter)===offer&&p.mission.def.key===contract.key"));
+ run("takeoff();scan(0,600);resume()");
+ assert.ok(run("p.lastOrders.east&&!p.lastOrders.south&&p.mission.def.key===contract.key&&p.mission.def.reward===contract.reward&&p.credits===funds"));
+ assert.equal(run("p.residentHistory['Freeport 9'][patron.id].missionResult"),'active');
+});

@@ -3322,5 +3322,15 @@ Object.assign(VoiceBank.clips,{
   "Ellis Ward\nFara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.": "assets/voices/51988c1860d5797b6257.mp3",
   "Ellis Ward\nHold the line. Who was still on deck to cast off the next boat?": "assets/voices/59dd1bdf64e58e9dac20.mp3",
   "Ellis Ward\nAll three through. Let me give them the line. They can tell their people themselves.": "assets/voices/e5c91e725f27540e9361.mp3",
-  "Ellis Ward\nI\u2019ll take the search calls here. Write down the name of the boat, and keep the line free for the families.": "assets/voices/67b4facd27a4ba3d7d8d.mp3"
+  "Ellis Ward\nI\u2019ll take the search calls here. Write down the name of the boat, and keep the line free for the families.": "assets/voices/67b4facd27a4ba3d7d8d.mp3",
+  "Oren Pell\nSee the two rings on the brass? My parents used to play a tune on the rims of their glasses. They even played it over the radio on my birthday.": "assets/voices/2c0336bf7abf77fb9dce.mp3",
+  "Oren Pell\nMum flew on the survey ship. Dad was aboard the Red Ledger. If you can read the cabin recorders, bring me the bits just after the hour.": "assets/voices/aa34a2b59664c6758318.mp3",
+  "Oren Pell\nThat\u2019s her. She dipped a finger in my drink once and told me it was bad luck to wipe the rim.": "assets/voices/4f3cec9e05c95c159d6d.mp3",
+  "Oren Pell\nHe always filled his glass too high. He had to take a sip to get the first note right.": "assets/voices/7ceb587b0c8020a7d294.mp3",
+  "Oren Pell\nThey kept different time out in the dust. Find the hour signal on both tracks. See if you can get the two of them playing together.": "assets/voices/81d00098568d5ea24839.mp3",
+  "Oren Pell\nThere. I kept trying to hum both parts. Will you pick a time for us to play it here?": "assets/voices/6778bffdeba9fe37e07a.mp3",
+  "Oren Pell\nFirst light, then. I\u2019ll leave the doors open so the greenhouse crew can hear it on their way in.": "assets/voices/2ca39d4694b3b2621552.mp3",
+  "Oren Pell\nLast orders. I\u2019ll get the pilots to turn their sets down for a minute.": "assets/voices/af437716fed3617e7a47.mp3",
+  "Oren Pell\nOne of the girls from the greenhouse came in with two little jars of water. She got the first four notes before I\u2019d even poured her tea.": "assets/voices/9bfaea53802d7af51553.mp3",
+  "Oren Pell\nWe had a whole table of hunters here last night. When the tune finished, every one of them slid a glass back to me.": "assets/voices/e5d69a34b2b98a14b38f.mp3"
 });

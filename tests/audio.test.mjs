@@ -350,3 +350,13 @@ test('Grebe’s short and long watch strokes use one bell with different damping
  assert.deepEqual(notes.map(n=>[n[0],n[3],n[4]]),[['glock',74,.175],['glock',74,.51]]);
  assert.ok(notes[0][6]<0&&notes[1][6]>0);
 });
+
+test('Oren’s glasses play two synchronized chimes and a three-mode rim at the recorded time',()=>{
+ const {run,tones}=audio(),before=tones.length;
+ run(`AudioDeck.cue('glass-song',0,{events:[{at:.2,pan:-.43,signal:true},{at:.2,pan:.43,signal:true},{at:1,pan:-.43,note:76}]})`);
+ const burst=tones.slice(before);
+ assert.deepEqual(burst.map(t=>Math.round(t.begin*1000)),[205,205,205,205,1005,1038,1005]);
+ const bus=burst[0].out.out.out;
+ assert.ok(bus.out&&burst.every(t=>t.out.out.out===bus));
+ run("AudioDeck.stopConversation()");
+});

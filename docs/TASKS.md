@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Quiet Hollow
+
+- [x] Give Oren Pell a personal request in Free Flight and after the campaign. [Last orders](POSTGAME-PORTS.md#last-orders-at-quiet-hollow) uses both wrecks, independent cabin tracks, the notebook player and a second landing.
+- [ ] Listen to the two glasses at normal bar volume on headphones and phone speakers. Check the early and late chimes, the amber marks with sound off and a pilot who docks after one scan. Try the route from the preceding system with a completed campaign pilot.
+
 ## Silver Harbor Shipyard
 
 - [x] [Recover the three beam recordings](BROWSER-QA.md#when-the-crews-go-home). Exercise the clocks, try the wrong order, replay from the notebook, save and revisit the yard for both outcomes.

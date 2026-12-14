@@ -1,5 +1,26 @@
 # Local browser verification
 
+## Last orders
+
+[Begin at the bar](http://127.0.0.1:8942/pell-538e/review-starts.html?start=pell) · [Both recordings aboard](http://127.0.0.1:8942/pell-538e/review-starts.html?start=glasses) · [Pilot instructions](POSTGAME-PORTS.md#last-orders-at-quiet-hollow)
+
+The two starts come from Watch383. Use **Listen together** before changing the timing. Check that each glass sounds on its own side and the nearer white line reaches the first dot on its attack. The amber marks should coincide after moving the lower strip. Choose a performance time and try the player again from the notebook. The round pickups stay put, the discs spin and each row of lamps follows its own recording. After another landing Oren can tell you who heard the song. Clip the report and look in the log.
+
+Run scripts/play/last-orders.mjs via the compiled driver with a 600 second limit. By default it places a fresh Free Flight Waylark at Quiet Hollow on the current patrol chart. The pilot flies both legs with the actual ship, damage, Nanobots, Scan and docking controls. SOUTH_FIRST=1 reverses the route and chooses the late performance. ORDER_PILOT can point to an intermediate checkpoint. Set ROOK_TOUCH=1 and TAP=1 for touch input, or ENCORE=1 for the subsequent launch and return via the sector chart. The latter uses the keyboard to open the map.
+
+| Flight | What happened |
+| --- | --- |
+| Watch382 | A starter Waylark on the older berth reached Gannet Survey after 136 s. It saved the scan at 38 hull. Without repairs the ship was lost on the next leg. |
+| Watch383 | On the newer chart the ship flew south first, then east and home. Oren received the two recordings after 446 s. The pilot used four of five canisters and returned with 60 hull. The flight did not use a jump, time compression or a reposition after launch. |
+| Watch384 | The first check at 390 × 844 targeted the offscreen side instrument. The screenshot showed Copy cabin track on the center console. The driver now tests the actual touch point before sending a finger. |
+| Watch385–386 and Watch388–389 | Staged both tracks at the desk to check the 3D player and controls. On the 320 × 568 display the station header crowded out the upper track during playback. Watch389 shows both marks and the buttons in the same view. |
+| Watch387 | Loaded Watch382’s saved Gannet recording at 390 × 844. Tapped Combat → Nanobots, copied Red Ledger on the center screen, docked at 54 hull and set the early performance. Replayed the player in the notebook. |
+| Watch390 | Restored Watch383’s returned pilot. Set the late performance, played the spare player, launched and docked. Verified the subsequent voice playhead and clipped the night circular. |
+| Watch391 | Checked all thirteen review starts on the development Mac and confirmed that regular slot storage was unchanged. |
+| Watch392 | Reopened Watch387’s returned pilot with touch emulation and chose first light. Launched, returned via the map, checked the greenhouse story’s recording and clipped the notice for jam jars. |
+
+The long flights started on intermediate builds. Watch389–392 used 538ea000637c7b10. The browser was muted throughout. Verify the performances and balance by ear and check touch on a physical handset.
+
 ## What Tess said
 
 At [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes), speak to Vera Pike and Tess Vey in that order. Open Pilot log → Address book → Bar notes. Tess should be first. Search for **cuffs**, press Listen and stop the recording. Use the local chart. Back returns to the same single result.

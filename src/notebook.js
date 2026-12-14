@@ -278,6 +278,7 @@ function observationNote(e){
  if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
+ if(e.id===glassDeckId&&p.lastOrders?.ending)return 'Oren gave me the spare player from the bar. The two brass rings are exactly the size of his parents’ glasses. '+orderNotes();
  if(e.id===lampProofId&&p.thirdLamp?.ending)return lampNotes()+' '+lampReply(p.thirdLamp.ending);
  if(e.id===salChart.id&&salDrawing())return salChartNote();
  if(e.id===watchCard.id&&hasWatchCard())return watchCardNote();
@@ -516,6 +517,8 @@ function observationNote(e){
     if(k&&p.thirdLamp[k])return site.note+' '+lampNotes();
    }
    if(site?.note)return site.note;
+   const track=p.lastOrders&&orderTracks.find(t=>e.name===t.name&&p.lastOrders[t.key]);
+   if(track)return (track.key==='east'?'A wet ring on the survey desk. The high part is still on the cabin tape.':'The list by the latch ends in a blank line. There’s a clink on the tape where he set his glass down.')+' '+orderNotes();
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
    if(e.name==='Long Winter')return 'The ore lifts are empty. Two turret collars still carry the same foundry stamp. I sketched it beside the fix for Ferrybank.';
    return e.name==='Pearl Diver'?'The ice had grown round the gun sockets. Someone painted a pearl inside the canopy where only the pilot could have seen it.':'A tally of names on the hull beside the service latch. I left the last line blank in my copy, just as I found it.';
@@ -586,16 +589,18 @@ function scannedFittings(e){
 // when the model in the previous entry was spinning or highly magnified.
 let notebookOrbit;
 function releaseNotebookOrbit(){
+ if(counter.view?.key===glassDeckId)AudioDeck.stopConversation();
  stopWardRoll();
  if(!notebookOrbit)return;
  Object.assign(counter,notebookOrbit);notebookOrbit=null;
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
+ if(e.id===glassDeckId){Object.assign(counter,glassDeckAngle);return}
  if(e.id===lampProofId){Object.assign(counter,{heading:.09,tilt:p.thirdLamp?.ending==='bell'?-.24:.09,spin:false,zoom:1});return}
  if(e.id===schoolModelId){Object.assign(counter,{heading:Math.PI,tilt:.46,spin:false,zoom:1});return}
  if(e.id==='night-plates'){Object.assign(counter,{heading:.21,tilt:.20,spin:false,zoom:1});return}
@@ -636,6 +641,7 @@ function notebookPage(){
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
  (e.id===schoolModelId&&schoolBench()?'<section id="school-balance">'+schoolBalancePanel()+'</section>':'')+
  (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
+ (e.id===glassDeckId&&p.lastOrders?.ending?orderMixer(p.lastOrders):'')+
  (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
  (e.type==='artifact'&&e.id===wardSpool.id?'<section id="ward-roll">'+wardTranscript()+'</section>':'')+
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
@@ -652,6 +658,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id===glassDeckId)return glassDeckModel(r);
  if(e.id===schoolModelId&&schoolBench())return schoolBalanceModel(r);
  if(e.type==='artifact'&&e.id===wardSpool.id)return wardMagazine(r);
  if(e.id===lampProofId&&p.thirdLamp?.ending)return lampProofModel(r);

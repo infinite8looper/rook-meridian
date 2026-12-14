@@ -109,7 +109,15 @@
     if(musicOn && playing && unlocked && !document.hidden) attemptPlay(playing);
     updateVolumes();
   }
+  let glassBus=null;
+  function stopGlasses(){
+    if(!glassBus)return;
+    const bus=glassBus;glassBus=null;
+    bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
+    setTimeout(()=>bus.disconnect(),70);
+  }
   function stopVoice() {
+    stopGlasses();
     speechToken++;conversationToken=null;duck=false;voiceBusy=false;if(voiceAudio){voiceAudio.pause();voiceAudio=null}
     try { if(global.speechSynthesis?.speaking || global.speechSynthesis?.pending) global.speechSynthesis.cancel(); }catch{}
     updateVolumes();
@@ -129,6 +137,7 @@
     });
   }
   function stopConversation() {
+    stopGlasses();
     if(conversationToken===speechToken)stopVoice();
   }
   function playConversation(speaker,lines) {
@@ -772,6 +781,26 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'glass-song': {
+        stopGlasses();
+        glassBus=gain(.85,effects);
+        for(const event of detail.events){
+          const start=at+event.at,side=event.pan;
+          if(event.signal){
+            tone(glassBus,start,'sine',1320,1320,.42,.075,.004,side);
+            tone(glassBus,start,'sine',2640,2640,.16,.019,.002,side);
+            continue;
+          }
+          // A fingertip catches the wet rim. Two close modes beat against
+          // each other as the contact moves round the bowl.
+          const f=hz(event.note),duration=side>0?1.68:1.31;
+          air(start,'bandpass',f*2.8,f,.24,.023,4,.044,side,glassBus);
+          tone(glassBus,start,'sine',f*.997,f,duration,.14,.098,side);
+          tone(glassBus,start+.033,'sine',f+2.1,f+1.4,duration,.07,.12,side);
+          tone(glassBus,start,'sine',f*2.72,f*2.71,.56,.018,.055,side);
+        }
+        break;
+      }
       case 'yard-bell': {
         // Contact mic under steel. A hard attack, a long body resonance
         // and a short, slightly sharp overtone follow each clock strike.

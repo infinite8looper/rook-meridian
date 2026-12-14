@@ -370,5 +370,10 @@ for(const line of Object.values(nightList)){
  add(line,'Ellis Ward');
  lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='night-list';
 }
+const lastOrders=vm.runInNewContext(fs.readFileSync('src/last-orders.js','utf8')+'\nlastOrdersLines');
+for(const line of Object.values(lastOrders)){
+ add(line,'Oren Pell');
+ lines.find(r=>r.key===VoiceBank.key(line,'Oren Pell')).scene='last-orders';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

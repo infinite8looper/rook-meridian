@@ -10612,6 +10612,7 @@
   globalThis.Landmarks=Object.freeze({
     berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box,join,cap}),
     payTokens:()=>cache.payTokens??=payTokens(),
+    glassDeck:i=>cache['pell-player-'+i]??=buildGlassDeck({mesh,box,tube,shade,grow},i),
     schoolGlider:book=>cache['school-glider-'+book]??=schoolGlider(book),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),

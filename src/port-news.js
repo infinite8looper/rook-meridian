@@ -93,6 +93,15 @@ function availablePortReports(){
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
       'Six more crews have brought their duplicate receipts to the counter. The yard will accept a copy with names covered if both totals and the permit number are legible.']
   });
+  if(p.lastOrders?.encore)reports.push(p.lastOrders.ending==='dawn'?{
+    id:'glass-dawn',desk:'Hollow Lantern Growers',place:'Quiet Hollow',title:'Save your jam jars for the apprentice band',
+    body:['Please bring clean glass to the greenhouse before first light. The apprentices need six more jars to try the lower part of the Pell duet.',
+     'The bar has asked us to point out that the glasses with the little brass feet are on loan.']
+  }:{
+    id:'glass-close',desk:'Night watch circular',place:'Quiet Hollow',title:'Last orders extended by one tune',
+    body:['Please finish your calls before the hour. The Guild has agreed to leave the public channel free for a duet recovered from two wrecks.',
+     'Oren Pell will be at the counter as usual. Anyone inclined to buy him a drink should know he has run out of shelf space for the glasses.']
+  });
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
