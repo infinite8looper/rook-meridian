@@ -251,23 +251,26 @@ function quayAside(person){
   (!s?.filed?'<p class="small">'+(s?.sponsor?'Reference enclosed. Both will earn a full wage from the first shift.':
     'They can start on trial pay. Finish a personal job for someone in this bar and ask Wynn to attach a reference for full pay before you file.')+'</p>':'')+'</section>';
 }
+function quayRosterHint(match){
+ return {split:'Those cages go down different shafts. Match East or West.',
+  late:'Check the clocks. Evi needs ten minutes to isolate the circuit.',
+  together:'Same cage, ten minutes apart. Ready to file.'}[match]||'Choose one time on each list.';
+}
 function quayOffice(){
  const s=p.quayPair;
  if(!s||s.returned||p.system!=='Leeds'||p.port!==quayPit)return '';
  const board=quayRoster(s),match=quayMatch(s);
  const row=(key,title)=>'<fieldset><legend>'+title+'</legend><div>'+board[key].map(({shaft,time},i)=>
   '<button type="button" data-action="quay:'+key+i+'" aria-pressed="'+(s[key]===i)+'">'+shaft+'<br>'+quayClock(time)+'</button>').join('')+'</div></fieldset>';
- const hint={split:'Those cages go down different shafts. Match East with East or West with West.',
-  late:'The fitter needs exactly ten minutes to isolate the circuit. Check both clocks, including midnight.',
-  together:'Same cage, ten minutes apart. The clerk can file this pair.'};
- return '<article class="section leftcard quay-pair"><span class="eyebrow">Cedar Crossing · Pit office</span><h2>One hook</h2>'+
+ return '<article class="section leftcard quay-pair"><header><span class="eyebrow">Cedar Crossing · Pit office</span><h2>One hook</h2></header>'+
   (s.filed?'<p>'+esc(quayNote())+'</p>':
-   '<p>Choose a time for each worker on the same shaft. Evi must sign in exactly ten minutes before Sol. The shift runs through midnight.</p>'+
+   '<p>Same shaft. Evi signs in exactly ten minutes before Sol, even across midnight.</p>'+
+   '<div class="quay-form">'+
    '<div class="quay-roster">'+row('wire','Evi · Wiring')+row('lens','Sol · Glass')+'</div>'+
-   '<p role="status">'+(hint[match]||'Choose one time on each list.')+'</p>'+
+   '<p role="status">'+quayRosterHint(match)+'</p><div class="quay-terms">'+
    (s.sponsor?'<p>Full wages from the first shift. Reference from '+esc(quayRoom.byId.get(s.sponsor).name)+'.</p>':
-    '<p>Trial pay for the first week. Before filing, you can return to Wynn with a reference from a completed bar job at Greyhaven.</p>')+
-   button(s.sponsor?'File at full pay':'File at trial pay','quay:file','act primary','',match!=='together'))+'</article>';
+    '<p>One week on trial. For full pay, finish a Greyhaven bar job and ask Wynn for a reference before filing.</p>')+
+   button(s.sponsor?'File at full pay':'File at trial pay','quay:file','act primary','',match!=='together')+'</div></div>')+'</article>';
 }
 function quayAction(key){
  const s=p.quayPair;
@@ -297,7 +300,23 @@ function quayAction(key){
   }
   else return;
  }else if(s&&!s.filed&&p.port===quayPit&&lastPortTab==='concourse'){
-  if(/^(wire|lens)[012]$/.test(key))s[key.slice(0,-1)]=Number(key.at(-1));
+  if(/^(wire|lens)[012]$/.test(key)){
+   s[key.slice(0,-1)]=Number(key.at(-1));
+   // Keep the pressed clock, focus and live region in place. Replacing the
+   // concourse here scrolled the other worker's choices off short phones.
+   const form=ui.querySelector('.quay-form'),clocks=form?.querySelectorAll('.quay-roster button');
+   if(clocks?.length){
+    const match=quayMatch(s);
+    for(const b of clocks){
+     const slot=b.dataset.action.slice(5);
+     b.setAttribute('aria-pressed',String(s[slot.slice(0,-1)]===Number(slot.at(-1))));
+    }
+    form.querySelector('[role=status]').textContent=quayRosterHint(match);
+    form.querySelector('[data-action="quay:file"]').disabled=match!=='together';
+    form.scrollIntoView({block:'nearest',behavior:'instant'});
+    save();return;
+   }
+  }
   else if(key==='file'&&quayMatch(s)==='together'){
    s.filed=true;fileQuayCheck();
    const home=laneRoutePort('Leeds');if(home)rememberLocation(home,'Wynn’s bakery');

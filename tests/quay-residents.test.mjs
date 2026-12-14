@@ -59,6 +59,27 @@ test('Wynn remembers each breakfast choice and cannot spend the bill twice',()=>
  }
 });
 
+test('the landscape pit office updates in place and keeps the corrected pair across Continue',()=>{
+ const storage=new Map(),run=quay('classic',storage);
+ run(`act('pantry:baker');bakery();tin('take');land(quayPit);p.quayPair.run=2;
+ const statusNode={},fileButton={},buttons=['wire0','wire1','wire2','lens0','lens1','lens2'].map(key=>({
+  dataset:{action:'quay:'+key},setAttribute(k,v){this[k]=v}
+ }));
+ let scrolls=0;
+ const form={querySelectorAll:()=>buttons,querySelector:sel=>sel==='[role=status]'?statusNode:fileButton,
+  scrollIntoView(options){if(options.block==='nearest')scrolls++}};
+ const find=ui.querySelector;
+ ui.querySelector=sel=>sel==='.quay-form'?form:find(sel);
+ stationPage=()=>{throw Error('replaced the active clocks')};
+ tin('wire1');tin('lens0');`);
+ assert.ok(run("fileButton.disabled&&statusNode.textContent.includes('different shafts')"));
+ run("tin('lens1')");
+ assert.equal(run("buttons.filter(b=>b['aria-pressed']==='true').map(b=>b.dataset.action).join()"),'quay:wire1,quay:lens1');
+ assert.ok(run("!fileButton.disabled&&scrolls===3&&statusNode.textContent.includes('Ready to file')"));
+ const resume=quay('classic',storage,true);
+ assert.ok(resume("quayMatch(p.quayPair)==='together'&&!p.quayPair.filed"));
+});
+
 test('the two lists have a unique matching shift, even over midnight',()=>{
  const run=quay();
  run(`let midnight=false;

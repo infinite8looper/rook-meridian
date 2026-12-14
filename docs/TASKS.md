@@ -25,6 +25,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Greyhaven quay
 
+- [x] [Keep both clocks and the filing decision in view](BROWSER-QA.md#cedar-crossing-on-a-short-phone) through a wrong answer, correction and landscape size change in desktop Chrome.
 - [x] Follow [Eight breakfasts into One hook](CAMPAIGN-REBUILD.md#one-hook), carry a pair of applications, file across midnight, hand over the check and read the later outcome. Verify both pay routes and a saved wrong shift.
 - [ ] Run `scripts/play/quay-pair.mjs` in a working browser with the home-safe pilot on desktop and on a 667 × 375 landscape phone. Check both lists, wrong-shaft feedback, hit areas, reload and the return to Wynn.
 - [ ] Record, transcribe and listen to the new [bakery dialogue](VOICE-PRODUCTION.md#greyhaven-quay). Check timing, speaker consistency and the receipt on real hardware.

@@ -84,6 +84,14 @@ AMBER_PILOT=dist/review/class-after/receipt.json PAPER_ROUTE=bag ROOK_PHONE=1 TA
 
 Watch919 and 920 exposed a stale notification after an immediate reload. Keep the posted time or handover order visible on the concourse. Watch928 checked the four temporary starts on game417, JS 92be4d33c85cf205. Watch929 and 930 revisited the saved stops at 667 × 375 and 844 × 390, checking touch targets, mistakes, delivery and reload. To check only the stops set AMBER_PILOT to the flight’s university.json and PAPER_STOPS to its output directory. Desktop Watch923 used the earlier game415. These are browser checks. Listen separately to the [new recordings](VOICE-PRODUCTION.md#the-seventh-paper).
 
+## Cedar Crossing on a short phone
+
+At the [pit office on this Mac](http://127.0.0.1:8942/clocks-441/landscape.html), open the highlighted pilot. Pick East 23:45 for Evi and West 00:15 for Sol. Check that the warning appears, the clerk refuses to file and neither row moves away. Switch Sol to East 23:55. Keep the selection through both size changes. File and check the instruction to take the brass back to Wynn.
+
+Desktop Chrome in a 667 × 275 frame measured the old card at 395 pixels tall. After a wrong answer the clocks started at y 258 and the warning was off screen. Build 441 measured 191 pixels. Each clock was 93 × 44. After selecting a time the entire filing button, both rows and the warning fit together. The same match survived 667 × 375 and 844 × 390, where the clerk issued the brass. This test used a mouse.
+
+For touch, run the separate build’s play driver with `ROOK_PHONE=1 TAP=1 AMBER_PILOT=dist/review/dec14-ink76/checkpoints/home-safe.json`, `--width 667 --height 375 --scenario scripts/play/quay-pair.mjs --max-seconds 1000` and a fresh output directory. The scenario checks the hit areas before scrolling to another control. Repeat with browser bars visible and check the two faces of the brass after turning the phone.
+
 ## Landscape phone flight
 
 With a thumb on the midpoint of the Helm slider, turn directly to the opposite landscape side. Lift the old thumb. The lever should stay at half power. Turn back and tap a different power setting. Separately hold the upper detent in cruise and check that a release from the old orientation cannot disengage cruise. `tests/cockpit-throttle.test.mjs` delivers the delayed events even when a browser would cancel the original contact automatically.

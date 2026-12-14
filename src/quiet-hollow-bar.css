@@ -21,6 +21,21 @@
 .quay-roster fieldset div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .quay-roster button{padding:6px 2px;font:600 14px/1.3 var(--mono,monospace);border:1px solid var(--line);background:#11232edb;color:#e4f7f7}
 .quay-roster button[aria-pressed=true]{color:#0d1a22;background:var(--amber);border-color:#fff1cd}
+.quay-form [role=status]{color:#ffcf8e}
+@media(max-height:540px){
+ .leftcard.quay-pair{max-width:800px;margin:0 0 8px;padding:4px 10px}
+ .leftcard.quay-pair header,.quay-terms{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .leftcard.quay-pair header{flex-wrap:wrap;gap:0 10px}
+ .leftcard.quay-pair h2{font-size:17px;line-height:1.15;margin:0}
+ .leftcard.quay-pair p{font-size:15px;line-height:1.2;margin:3px 0}
+ .quay-roster{gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+ .quay-roster fieldset{padding:0 4px 4px}
+ .quay-roster legend{font-size:14px;line-height:1.2}
+ .quay-roster button{padding:2px 0;line-height:1.2}
+ .quay-terms{border-top:1px solid var(--line);padding-top:3px;flex-wrap:wrap;row-gap:3px}
+ .quay-terms p{flex:1 1 230px}
+ .quay-terms .act{padding:4px 10px;margin:0}
+}
 .quay-letter{margin-block:8px;max-width:42em}
 .quay-letter summary{min-height:44px;cursor:pointer;color:var(--amber);padding:12px 0}
 .quay-letter[open]{border-left:2px solid #dca967;background:#091a22da;padding-inline:14px;padding-bottom:5px}

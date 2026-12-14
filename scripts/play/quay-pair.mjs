@@ -38,13 +38,29 @@ export default async function review(play){
  const pairs=wire.flatMap(a=>lens.filter(b=>a.shaft===b.shaft&&(b.time-a.time+1440)%1440===10).map(b=>[a,b]));
  assert.equal(pairs.length,1);
  const [[a,b]]=pairs,wrong=lens.find(x=>x.shaft!==a.shaft);
+ // Check before paperControl scrolls the next control into view. Otherwise
+ // the driver can silently correct an off-screen roster or filing button.
+ async function checkForm(){
+  const controls=await read(`[...ui.querySelectorAll('.quay-form button,.quay-form [role=status]')].map(el=>{
+   const r=el.getBoundingClientRect(),x=r.left+r.width/2;
+   return {label:el.dataset.action||'status',height:r.height,width:r.width,
+    visible:[r.top+2,r.bottom-2].every(y=>el.contains(document.elementFromPoint(x,y)))};
+  })`);
+  assert.equal(controls.length,8);
+  for(const c of controls){
+   if(c.label!=='status')assert.ok(c.height>=44&&c.width>=44,c.label);
+   assert.ok(c.visible,JSON.stringify(c));
+  }
+ }
  await press(a.action);await press(wrong.action);
+ await checkForm();
  assert.ok(await read(`ui.querySelector('[data-action="quay:file"]').disabled`));
  await play.shot('split');
  await resume();
  assert.deepEqual(await read(`[...ui.querySelectorAll('.quay-roster [aria-pressed=true]')].map(b=>b.dataset.action)`),
   [a.action,wrong.action]);
  await press(b.action);
+ await checkForm();
  await play.shot('matched');await press('quay:file');
  assert.ok(await read('p.quayPair.filed&&!!p.quayBreakfast.reply'));
  await press('log');await press('quay:inspect');
