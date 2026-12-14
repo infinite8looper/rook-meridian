@@ -35234,5 +35234,15 @@
     "text": "I take a tray to the watch office every morning. I can put your application on top.",
     "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
     "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "2cf0d3724d314445b9f9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 753980274,
+    "speaker": "Wynn Bell",
+    "text": "See that man queuing for the burnt bits? He decides who gets a freight licence.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }
