@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Canopy depth
+
+- [x] [Compare Sable Anchor launches](BROWSER-QA.md#spherical-canopy-ignition) with a curved net, travelling ignition, lit rim and separate tag and wire passes. Keep the projected labels off the rear instrument cards.
+- [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone, in bright planetary daylight and under fire. Keep Senet as the only human study until visual approval.
+
 ## Matching motion to the reference
 
 - [x] Give the Eisenmark freight lighter a curved course, moving shadow, reflection and two wakes. Check the quay post and rail against the original.

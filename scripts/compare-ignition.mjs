@@ -1,0 +1,76 @@
+// Usage: node scripts/compare-ignition.mjs EARLIER_TAKE CURRENT_TAKE NEW_DIRECTORY
+// Both inputs must come from record-launch.mjs with RELAUNCH=1. Keep the
+// actual timing of both films. Compare stills by phase, never by video time.
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync,statSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import assert from 'node:assert/strict';
+
+const [before,after,out]=process.argv.slice(2);
+assert.ok(out&&resolve(before)!==resolve(after),'Supply two separate captures and a fresh output directory');
+const shots=['launch-1','launch-2','launch-3','launch-4','launch-6','forward','second-grid','second-lock'];
+const labels=['Major lines','Minor lines','Labels','Wireframes','Full field','Manual flight','Restart','Second lock'];
+const takes=[before,after].map(dir=>{
+ const log=JSON.parse(readFileSync(join(dir,'log.json'),'utf8'));
+ assert.equal(log.name,'record-launch');
+ assert.equal(log.errors.length,0);
+ const stamp=log.notes.find(row=>row.text.startsWith('{"launchSource":'));
+ assert.ok(stamp,'Recapture using the current record-launch driver');
+ const {pilot,bundle}=JSON.parse(stamp.text).launchSource;
+ assert.match(pilot,/^[a-f0-9]{64}$/);
+ assert.match(bundle,/^[a-f0-9]{16}$/);
+ const traces=log.notes.filter(row=>row.text.startsWith('{"launchTrace":')).map(row=>JSON.parse(row.text).launchTrace);
+ assert.equal(traces.length,2,'Record both launches');
+ for(const trace of traces){
+  assert.ok(trace.done&&!trace.issue&&trace.frames>0);
+  assert.deepEqual(trace.stages.map(s=>s.phase),[0,1,2,3]);
+ }
+ for(const shot of shots)assert.ok(log.screenshots.some(s=>s.name===shot),'Missing '+shot);
+ assert.ok(statSync(join(dir,'launch.mp4')).size>0);
+ return {pilot,bundle,viewport:log.viewport,renderer:log.renderer,started:log.startedAt,stages:traces[0].stages.map(s=>s.t.toFixed(2))};
+});
+assert.deepEqual(takes[0].viewport,takes[1].viewport);
+assert.equal(takes[0].renderer,takes[1].renderer);
+assert.equal(takes[0].pilot,takes[1].pilot,'Repeat the flight with exactly the same pilot file');
+assert.notEqual(takes[0].bundle,takes[1].bundle,'Both takes came from the same build');
+assert.notEqual(takes[0].started,takes[1].started);
+mkdirSync(out);
+for(const [i,dir] of [before,after].entries()){
+ for(const file of ['launch.mp4',...shots.map(name=>name+'.png')])copyFileSync(join(dir,file),join(out,i+'-'+file));
+}
+writeFileSync(join(out,'takes.json'),JSON.stringify(takes,null,2)+'\n');
+writeFileSync(join(out,'index.html'),`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sable Anchor · Canopy review</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#080f15;color:#e8f2f3;font:16px/1.45 system-ui;margin:auto;padding:clamp(12px,3vw,48px);max-width:1800px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5em}
+h1{font-size:clamp(1.5rem,3vw,2.5rem);margin:.1em 0 .4em}header span{font:600 .84rem monospace;letter-spacing:.15em;color:#edbc74}
+p{color:#b7c6ca;margin:.5em 0 1em;max-width:85ch}button,a{font:inherit;color:#a5e3eb}button{border:1px solid #354650;background:#101e26;padding:.45em .8em;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{color:#111d26;background:#efc68b}nav{justify-content:start}
+figure{position:relative;margin:1em 0 0;background:#020409}img,video{width:100%;display:block}video{max-height:72vh} [hidden]{display:none!important}
+#earlier{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+figure:after{content:'';position:absolute;inset:0 auto 0 var(--x);width:1px;background:#f4bd77;pointer-events:none}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:2px solid #efc68b}
+footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{margin-top:.8em}details{margin:1em 0}
+</style>
+<header><div><span>ROOK MERIDIAN &nbsp; / &nbsp; SABLE ANCHOR</span><h1>Canopy ignition</h1></div><a href="1-launch.mp4">Open new film ↗</a></header>
+<p>Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal. The second launch follows the return to the same berth.</p>
+<video poster="1-launch-2.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
+<details><summary>Watch the previous departure</summary><video poster="0-launch-2.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
+<h2>Compare a phase</h2>
+<p>Drag across the cockpit or use the arrow keys on the divider. Both runs use the same pilot and viewport. The stills show corresponding stages. Their capture times can differ slightly.</p>
+<nav>${labels.map((s,i)=>'<button data-step="'+i+'">'+s+'</button>').join('')}</nav>
+<figure style="--x:50%"><img id="current" alt="Current canopy"><img id="earlier" alt="Earlier canopy"><input aria-label="Portion showing earlier canopy" type="range" value="50" min="0" max="100"></figure>
+<footer><a id="left">Earlier frame ↗</a><button id="reset">Centre divider</button><a id="right">Current frame ↗</a></footer>
+<script>
+const shots=${JSON.stringify(shots)},pick=s=>document.querySelector(s),slider=pick('input');
+slider.oninput=()=>pick('figure').style.setProperty('--x',slider.value+'%');
+pick('#reset').onclick=()=>{slider.value=50;slider.oninput()};
+function select(i){
+ for(const button of document.querySelectorAll('[data-step]'))button.setAttribute('aria-pressed',String(+button.dataset.step===i));
+ pick('#earlier').src=pick('#left').href='0-'+shots[i]+'.png';
+ pick('#current').src=pick('#right').href='1-'+shots[i]+'.png';
+}
+for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>select(+button.dataset.step);
+select(1);
+</script></html>`);

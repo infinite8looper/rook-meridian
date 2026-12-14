@@ -944,24 +944,25 @@ function disturbProjectorInk(ctx,source,w,h,optics,factor,{hit,strength,start,sh
 function projectorGraticule(minor=false){
  const arcs=minor?projectorMinorArcs:projectorArcs;
  if(arcs.length)return arcs;
- const major=[-64,-46,-29,-13,4,21,39,58,75];
- const latitudes=[];
- for(let i=0;i<major.length;i++){
-  if(!minor)latitudes.push(major[i]);
-  else if(i>0)for(let step=1;step<7;step++)latitudes.push(major[i-1]+(major[i]-major[i-1])*step/7);
- }
- if(minor)for(const lat of [-80,-76,-72,-68,78,81,84])latitudes.push(lat);
- // Each electrode energizes a small circle on the shell. An inclined pair
- // of winding axes makes their traces bow across the nose and aft lookout.
- for(const axis of [[.23,.91,.34],[.92,-.12,.37]]){
-  const normal=V.unit(axis),u=V.unit(V.cross(normal,[0,0,1])),v=V.cross(normal,u);
-  for(const latitude of latitudes){
-   const angle=latitude*Math.PI/180,center=V.mul(normal,projectorRadius*Math.sin(angle)),radius=projectorRadius*Math.cos(angle);
-   arcs.push(Array.from({length:97},(_,i)=>{
-    const phase=i*Math.PI/48;
-    return V.add(center,V.add(V.mul(u,radius*Math.cos(phase)),V.mul(v,radius*Math.sin(phase))));
-   }));
-  }
+ // Seen from inside a sphere, great circles project to straight lines.
+ // Form a curved net on the shell by compressing the tangent plane
+ // radially. Both families share the same strictly increasing radius,
+ // so their crossings can't fold back on themselves in the corners.
+ // Only the winding pattern bends. Contact bearings keep the true optics.
+ for(const vertical of [true,false])for(let degrees=-76;degrees<=76;degrees+=2){
+  const isMajor=Math.abs(degrees)%12===6;
+  if(!degrees||isMajor===minor)continue;
+  const slope=Math.tan(degrees*Math.PI/180);
+  arcs.push(Array.from({length:97},(_,i)=>{
+   const phase=i*Math.PI/48,z=Math.cos(phase),side=Math.sin(phase);
+   const offset=slope*Math.abs(z);
+   const x=vertical?offset:side,y=vertical?side:offset;
+   // The wider horizontal throw needs more bow above and below the sight.
+   // Keep the exponent below .5 so radius increases even at the rim.
+   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*x*x+.84*y*y)/(z*z))**.36;
+   const r=projectorRadius/Math.hypot(depth,side,offset);
+   return [r*x,r*y,r*depth];
+  }));
  }
  return arcs;
 }
@@ -1010,8 +1011,12 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  const major=stage(.2,1.2),minor=stage(1.4,1),labels=stage(2.4,1.35),wires=stage(3.75,1.45);
  // Spend most of the first pass in the forward hemisphere. A symmetric
  // sweep races past the glass while the pilot is still clearing the berth.
- const travel=major*major*(2-major);
- return {age:elapsed-.2,front:Math.PI*smoothStep(travel),focus:major,minor,labels,wires};
+ // Give the visible forward arc most of the sweep, then close around
+ // the head. Slow the advance near the coaming enough to read the source.
+ const tail=clamp((major-.74)/.26,0,1);
+ const front=major<.74?1.26*(major/.74)**1.42:
+  1.26+(Math.PI-1.26)*smoothStep(tail)+.629*tail*(1-tail)**2;
+ return {age:elapsed-.2,front,focus:major,minor,labels,wires};
 }
 // Rows from four interlaced fields lock in succession. Each field scans top to
 // bottom so small tags acquire recognisable strokes before the last pass.
@@ -1054,13 +1059,14 @@ function lightProjectorShell(ctx,layer,optics,boot){
   const i=4*(y*cols+x),angle=optics.emitterAngle(2*(x+.5)/cols-1,1-2*(y+.5)/rows),gap=front-angle;
   const on=smoothStep(clamp((gap+.014)/.080,0,1)),settled=clamp(gap/.42,0,1);
   coverage.data[i+3]=front===0?0:255*on*(.69+.31*Math.max(settled,focus));
-  const core=Math.exp(-((gap/.075)**2)),echo=Math.exp(-(((gap-.13)/.06)**2));
-  light.data[i]=196+38*(1-front/Math.PI);light.data[i+1]=220;light.data[i+2]=185;
-  light.data[i+3]=front===0?0:255*(.92*core+.30*echo)*(1-focus);
+  const core=Math.exp(-((gap/.054)**2)),echo=Math.exp(-(((gap-.125)/.048)**2));
+  const current=Math.exp(-((gap/.17)**2));
+  light.data[i]=103+89*core;light.data[i+1]=202+52*core;light.data[i+2]=252;
+  light.data[i+3]=255*(.74*core+.19*echo+.32*current)*(1-focus**3);
  }
  mask.getContext('2d').putImageData(coverage,0,0);rim.getContext('2d').putImageData(light,0,0);
  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.16;ctx.drawImage(rim,0,0,w,h);ctx.restore();
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.26;ctx.drawImage(rim,0,0,w,h);ctx.restore();
  if(front<=0||front>=Math.PI)return;
  // The highest current follows the windings. Between them a thin double
  // trace marks the advancing charge front without filling the windshield.
@@ -1068,7 +1074,18 @@ function lightProjectorShell(ctx,layer,optics,boot){
  trace.drawImage(projectorField,0,0);trace.globalCompositeOperation='source-in';trace.drawImage(rim,0,0,w,h);trace.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(projectorFringe,0,0);
  ctx.scale(w/overlay.clientWidth,h/overlay.clientHeight);
- for(const [lag,power] of [[0,.96],[.032,.52]]){
+ const source=optics.field(V.mul(projectorEmitter,projectorRadius));
+ if(source){
+  const size=clamp(overlay.clientHeight*.07,24,72),glow=ctx.createRadialGradient(...source,0,...source,size);
+  glow.addColorStop(0,'#fffad9');glow.addColorStop(.10,'#91edff');
+  glow.addColorStop(.29,'#55b9ff66');glow.addColorStop(1,'#449dff00');
+  ctx.save();
+  ctx.globalAlpha=(1-smoothStep(focus))*Math.min(1,focus*8);
+  ctx.fillStyle=glow;
+  ctx.fillRect(source[0]-size,source[1]-size,2*size,2*size);
+  ctx.fillRect(source[0]-3*size,source[1]-1,6*size,2);ctx.restore();
+ }
+ for(const [lag,power] of [[0,.94],[.018,.49],[.067,.29]]){
   const theta=Math.max(0,front-lag),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
   ctx.beginPath();let drawing=false;
   for(let j=0;j<=144;j++){
@@ -1076,8 +1093,8 @@ function lightProjectorShell(ctx,layer,optics,boot){
    const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
    if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
   }
-  ctx.strokeStyle='rgba(204,244,214,'+power*(1-focus**3)+')';ctx.lineWidth=lag?1.2:2;
-  ctx.setLineDash(lag?[2,5]:[15,2,3,2]);ctx.stroke();
+  ctx.strokeStyle='rgba(159,233,255,'+power*(1-focus**3)+')';ctx.lineWidth=lag?1:1.6;
+  ctx.setLineDash(lag?[2,5]:[36,1,3,1]);ctx.stroke();
  }
  ctx.restore();
 }
@@ -1143,7 +1160,13 @@ function projectorMask(frame,layout){
  if(!frame.aft){traceDisplays(sight);sight.fill()}
  mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
  const field=mask.field.getContext('2d');
- field.fillStyle='rgba(255,255,255,.22)';field.fillRect(0,0,mask.width,mask.height);field.drawImage(mask,0,0);
+ // Reduce gain along the line of sight and let the outer glass carry a
+ // stronger curve. The surface behind the lettering remains transparent.
+ const gain=field.createRadialGradient(350,197,20,350,197,390);
+ gain.addColorStop(0,'rgba(255,255,255,.20)');gain.addColorStop(.42,'rgba(255,255,255,.41)');
+ gain.addColorStop(1,'rgba(255,255,255,.96)');
+ field.fillStyle=gain;field.fillRect(0,0,mask.width,mask.height);
+ field.globalAlpha=.76;field.drawImage(mask,0,0);
  // Separate the narrow strip bordering a window or instrument. Optical
  // softness and slight misregistration belong only to that strip.
  const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
@@ -1204,6 +1227,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
   if(u<0||u>=mask.width||v<0||v>=mask.height)return 0;
   const index=v*mask.width+u;
   if(caption){
+   // The aft status cards float above the plate. Their rectangles already
+   // use the projector's screen coordinates, independent of the plate roll.
+   if(frame.panels?.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom))return 0;
    if(mask.displays?.[index])return 0;
    for(const [x,y,w,h] of controls)if(u>=x-4&&u<=x+w+4&&v>=y-4&&v<=y+h+4)return 0;
   }
@@ -1253,19 +1279,20 @@ function drawCockpitProjector(w,h,frame,layout=false){
  minorPose.push(Math.round((flight.controlBank||0)*100),Math.round((flight.consoleLean||0)*100),frame.aft,w,h,...renderer.lens);
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){
-  const path=new Path2D();
-  for(const arc of projectorGraticule(true)){
+  const path=new Path2D(),spines=new Path2D();
+  for(const arc of [...projectorGraticule(true),...windings]){
+   const stroke=windings.includes(arc)?spines:path;
    let drawing=false;
    for(const p of arc){
     const q=optics.field(p);if(!q){drawing=false;continue}
-    path[drawing?'lineTo':'moveTo'](...q);drawing=true;
+    stroke[drawing?'lineTo':'moveTo'](...q);drawing=true;
    }
   }
-  projectorField.minorKey=minorKey;projectorField.minorPath=path;
+  projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
  }
  const fine=boot?.minor??1;
  if(fine>0){
-  field.save();field.globalAlpha=fine;field.strokeStyle='rgba(162,192,177,.113)';field.lineWidth=.80/factor;
+  field.save();field.globalAlpha=fine;field.strokeStyle='rgba(136,196,209,.134)';field.lineWidth=.78/factor;
   const threading=fine<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if(threading)field.setLineDash([32*fine,32*(1-fine)]);
   field.stroke(projectorField.minorPath);
@@ -1274,18 +1301,45 @@ function drawCockpitProjector(w,h,frame,layout=false){
    // The filled portion keeps its low operating intensity.
    const length=Math.min(6,32*fine);
    field.lineDashOffset=length-32*fine;field.setLineDash([length,32-length]);
-   field.strokeStyle='rgba(239,224,174,'+(.83*Math.sin(Math.PI*fine))+')';
-   field.lineWidth=1.65/factor;field.stroke(projectorField.minorPath);
+   field.strokeStyle='rgba(172,235,255,'+(.58*Math.sin(Math.PI*fine))+')';
+   field.lineWidth=1.35/factor;field.stroke(projectorField.minorPath);
   }
   field.restore();
  }
  const striking=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.1+.92*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.57*striking)+')';
- for(const arc of windings)strokeProjectorArc(field,arc,optics);
- field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
- for(const arc of windings)strokeProjectorArc(field,arc,optics);
+ field.lineWidth=(1.15+.6*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.28+.49*striking)+')';
+ field.stroke(projectorField.spines);
+ field.lineWidth=1.05/factor;field.strokeStyle='rgba(196,236,246,.36)';field.setLineDash([4/factor,16/factor]);
+ field.stroke(projectorField.spines);
  field.setLineDash([]);
+ // The outer windings catch grazing light. Never flood the glass. A
+ // travelling pulse lights the copper taps and the next piece of the
+ // circuit in sequence, taking one long lap after the startup checks.
+ const horizon=field.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w,h)/2);
+ horizon.addColorStop(0,'rgba(135,223,255,0)');horizon.addColorStop(.46,'rgba(135,223,255,.02)');
+ horizon.addColorStop(.83,'rgba(135,223,255,.13)');horizon.addColorStop(1,'rgba(135,223,255,.29)');
+ field.lineWidth=3.1/factor;field.strokeStyle=horizon;field.stroke(projectorField.spines);
+ if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
+  const angle=2.44+2*Math.PI*(Math.min(age,period)/period+Math.max(0,age-period)/10);
+  const u=Math.cos(angle)*renderer.lens[0]*.94,v=-Math.sin(angle)*renderer.lens[1]*.96;
+  const pulse=optics.field(V.mul(V.unit([frame.aft?-u:u,v,frame.aft?-1:1]),projectorRadius));
+  if(pulse){
+   const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);
+   crest.addColorStop(0,'#c9f7ff');crest.addColorStop(.46,'#8eeaff75');crest.addColorStop(1,'#80dbff00');
+   field.save();field.globalCompositeOperation='lighter';field.strokeStyle=crest;
+   const power=.54+.46*striking;
+   field.globalAlpha=.24*power;field.lineWidth=6/factor;field.stroke(projectorField.spines);
+   field.globalAlpha=power;field.lineWidth=1.6/factor;field.stroke(projectorField.spines);
+   if(fine>0){
+    field.globalAlpha=fine*power;field.lineWidth=1.2/factor;
+    field.setLineDash([2/factor,12/factor]);field.lineDashOffset=-age*17/factor;
+    field.stroke(projectorField.minorPath);
+   }
+   field.restore();
+  }
+ }
  // Ceramic emitter taps sit at fixed angular intervals. A dark lip under
  // each lit tap keeps its bearing legible against both daylight and metal.
  for(const [j,arc] of windings.entries()){

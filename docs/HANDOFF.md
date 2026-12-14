@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · Canopy ignition
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Two Sable Anchor flights and eight frame pairs](http://127.0.0.1:8942/canopy-4685/) · [Launch](http://127.0.0.1:8942/sphere-4685/review-starts.html?start=launch) · [45 playable starts](http://127.0.0.1:8942/review/#canopy). Server 71276 at /private/tmp/rook-dec12-tank-replot-site on 8942. /private/tmp/rook-ward27-game144 is 46850c3c793e023c, GAME 1dfdb8f0bd8a. Watch2028 chose all 45 pilots, refreshed their screenshots and checked the starting states. Verified 766 links. Rebuild pilots using scripts/play/review-starts.mjs with /private/tmp/rook-sphere88-starts.json. Watch2033 recaptured Eisenmark from this build. Keep every future preview tied to fresh game footage.
+
+**Visual work.** See HOLOSPHERE.md for research, review and recapture. The first net folded in the corners. The two families now share a radial mapping on the original 28 cm sphere. Keep the aiming projection independent. Rear rock captions must clear the guns panel. Watch2026 and Watch2027 recorded the same pilot, launch, return and relaunch in the earlier game143 and current game144. Watch2029 and Watch2030 covered phone and normal desktop widths, Watch2034–2035 exercised the comparison, Watch2036 reduced motion and Watch2037 the failed projector. 105 focused tests and a 15-test projector selection passed with some overlap. Browser checks were muted. Visual sign-off and a physical phone remain open.
+
+**Next work.** Continue from dist/review/dec13-ink245/checkpoints/cell-keel.json using --cell-escape, then --juniper-recovery. Recheck the transition from the lower lock during continuous flight. Keep the art and performance checks in the preceding entries. Do not infer approval from technical checks. Preserve the painting and compare complete shots as well as the individual objects.
+
 ## December 13 · The wheel gallery
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -104,6 +104,19 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   if(i===1)assert.ok(row.boot.focus>0&&row.boot.focus<1&&row.boot.minor===0,
    'Major grid still missed its capture window at '+row.t+'s. Retake without concurrent recordings.');
   if(i===2)assert.ok(row.boot.minor>0&&row.boot.minor<1);
+  if(i===1||i===2){
+   // Check emitted light independently of the animation clock. The bearing
+   // and reticle above live on different canvases from the spherical net.
+   const grid=await read(`(()=>{
+    const {width:w,height:h}=projectorLayer;
+    const pixels=projectorLayer.getContext('2d').getImageData(0,0,w,h).data;
+    let lit=0;
+    for(let j=3;j<pixels.length;j+=4)if(pixels[j]>40)lit++;
+    return lit/(w*h);
+   })()`);
+   play.note('Grid coverage above alpha 40 at stage '+i+' = '+grid);
+   assert.ok(grid>.0001,'No visible projector grid during ignition');
+  }
   if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0&&row.pixels.bearing>0&&row.pixels.reticle>0);
   if(i===4)assert.ok(row.boot.wires>0&&row.boot.wires<1);
   await play.shot('launch-'+i);
@@ -113,6 +126,15 @@ export default async function sableLaunch(play,{lookBack=true}={}){
  const pixels=await read(`(${sightPixels})()`);
  play.note(JSON.stringify({released:pixels}));
  assert.ok(pixels.bearing>90&&pixels.reticle>25,'sights lost at manual handoff');
+ // A station transmission temporarily owns the centre display. Verify the
+ // console remains usable, then test the instruments when they return.
+ if(await read("!!ui.deck.center.querySelector('.comms:not(.hidden)')")){
+  assert.ok(await read(`(()=>{
+   const button=ui.deck.center.querySelector('.console-open'),r=button.getBoundingClientRect();
+   return button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  })()`),'Controls blocked by incoming transmission');
+  await play.waitFor("!ui.deck.center.querySelector('.comms:not(.hidden)')",12000);
+ }
  // Panel and key share a perspective transform. Read local coordinates so
  // even a slight bank does not turn their bounding boxes into a false hit.
  const panel=await read(`(()=>{

@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from './helpers/legacy-game.mjs';
+
+test('the holosphere wraps above and below the forward glass and rear lookout without folding',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.controlBank=0;flight.consoleLean=0;
+  renderer.lens=[.96,.6];
+  function inspect(aft){
+   renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const {field}=cockpitOptics(1440,900,{aft});
+   const middle=aft?48:0;
+   const windings=projectorGraticule();
+   const rows=windings.slice(windings.length/2);
+   // The second line above the sight and its reflection below.
+   const a=rows[rows.length/2+1],b=rows[rows.length/2-2];
+   const point=(path,step)=>field(path[(middle+step+96)%96]);
+   for(const side of [-1,1]){
+    if(point(a,side*8)[1]-point(a,0)[1]<24)return false;
+    if(point(b,0)[1]-point(b,side*8)[1]<24)return false;
+   }
+   for(const minor of [false,true])for(const arc of projectorGraticule(minor)){
+    for(const p of arc)if(Math.abs(V.len(p)-projectorRadius)>1e-8)return false;
+    const vertical=Math.abs(arc[0][0])>1e-6;
+    const coord=vertical?1:0;
+    for(let i=1;i<=14;i++){
+     // Both halves must advance away from the centre, including at the corners.
+     for(const side of [-1,1]){
+      const center=point(arc,0)[coord];
+      const edge=point(arc,i*side),prev=point(arc,(i-1)*side);
+      if(edge&&prev&&Math.abs(edge[coord]-center)<=Math.abs(prev[coord]-center))return false;
+     }
+    }
+   }
+   return true;
+  }`);
+ assert.ok(run('inspect(false)'));
+ assert.ok(run('inspect(true)'));
+});
+
+test('the advancing charge reaches each bearing once before fine lines and tags',()=>{
+ const run=game();
+ const angles=run(`Array.from({length:121},(_,i)=>{
+  simTime=.2+i/100;return projectorIgnition(0).front;
+ })`);
+ assert.equal(angles[0],0);
+ assert.equal(angles.at(-1),Math.PI);
+ for(let i=1;i<angles.length;i++){
+  assert.ok(angles[i]>angles[i-1]&&angles[i]-angles[i-1]<.09);
+ }
+});

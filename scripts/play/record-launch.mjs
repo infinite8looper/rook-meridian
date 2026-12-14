@@ -1,7 +1,8 @@
 // Silent local review. Capture the composited browser page, including HTML
 // labels and the separately composited projector. Never reuse an old take.
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,writeFileSync,rmSync,renameSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,renameSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import launch from './sable-launch.mjs';
 import bank from './sable-bank.mjs';
@@ -28,6 +29,9 @@ export default async function recordLaunch(play){
   }
   await flight({...play,async loadSave(file){
    await play.loadSave(file);
+   const pilot=createHash('sha256').update(typeof file==='string'?readFileSync(file):JSON.stringify(file)).digest('hex');
+   const bundle=await play.evaluate(`document.querySelector('script[src*="rook-meridian.js"]')?.src.split('?v=')[1]`);
+   play.note(JSON.stringify({launchSource:{pilot,bundle}}));
    if(!tracking)await startTake();
   }},{lookBack:process.env.LOOK_BACK==='1',onApproach:startTake});
   if(tracking)await play.wait(6500);
