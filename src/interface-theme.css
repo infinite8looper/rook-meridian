@@ -496,6 +496,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-radio[data-wing]:has(.comms:not(.hidden))::after{content:attr(data-wing);display:block;margin:0 13px 6px;padding:6px 0;border-top:1px solid #416164;color:var(--deck-ink);font:600 16px/1.2 var(--mono);letter-spacing:.3px}
 .deck-radio[data-wing*="Cover"]:has(.comms:not(.hidden))::after{color:#ffc183}
 .deck-center .comms .minilabel{display:block;font:600 12px var(--mono);margin-bottom:5px}
+#ui.flight .comms .boat-call{color:#91e8ec;letter-spacing:.04em}
 .deck-notice:not(:empty){position:absolute;grid-area:2/1/3/2;inset:auto 0 0;padding:2px 6px;font:600 13px/1.1 var(--mono);background:#1b2c2d;color:#efce98;pointer-events:none}
 @media(pointer:coarse){
  .deck-notice:not(:empty){font-size:16px}
@@ -1939,3 +1940,44 @@ button.ward-row i{right:auto;left:-11px}
 .yard-bells .bell-cylinder{border:1px solid #c79359;padding:.65em .15em;background:repeating-linear-gradient(90deg,#16090433 0 1px,transparent 1px 5px),linear-gradient(#2a140e,#8e562a 13%,#f2cb8b 28%,#97643f 44%,#5a3018 72%,#1f110f 91%,#cfa071);box-shadow:0 5px 12px #0008,inset 6px 0 6px #281911bb,inset -6px 0 6px #281911dd}
 .yard-bells .bell-cylinder b{font:bold 1.15em monospace;background:#1e1513;border-radius:50%;color:#ccac7b;box-shadow:inset 0 6px 5px black,0 1px 1px #fedc97;width:2em;line-height:2em}
 .yard-bells .bell-cylinder .set{color:#1e1308;background:linear-gradient(145deg,#f0bd63,#fff0bf 32%,#b37629 73%);box-shadow:inset 0 0 0 2px #5d391e,inset 0 0 0 3px #edc87f,0 4px 2px #321909,0 7px 5px #160f0daa}
+
+/* Passenger telephone board. Put the text and plugs on one bus per name. */
+.night-list{
+ max-width:760px;margin:0 auto;padding:clamp(12px,2vw,24px);border:1px solid #7294a3;
+ background:linear-gradient(115deg,#152934fa,#09141bf7);box-shadow:inset 0 0 24px #081013,0 10px 38px #0005;
+ color:#e6eff2;font-size:16px;line-height:1.4
+}
+.night-list :is(header,footer,.night-row,.night-message){
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px
+}
+.night-list :is(h2,h3,p){margin:0}
+.night-list h2{font-size:26px}
+.night-list h3{font-size:18px}
+.night-list small{color:#a4bfc9;font-size:14px;font-weight:400}
+.night-list section,.night-list footer{border-top:1px solid #60859865;padding:10px 0}
+.night-list section p{margin:6px 0 9px;color:#cbdee3}
+.night-message{margin:12px 0;padding:10px 13px;background:#070e14;border-left:3px solid #e9b16f;color:#ffe1af}
+.night-message p{flex:1 1 315px}
+.night-switches,.night-boats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.night-boats{list-style-position:inside;text-align:center;margin:10px 0 0;padding:8px 0;background:#13252d}
+.night-boats small{display:block}
+.night-switches button{
+ min-height:40px;padding:4px 2px;border:1px solid #678087;border-radius:3px;text-align:center;
+ background:linear-gradient(#324a54,#152832);color:#e0edf4;box-shadow:0 2px 2px #0009;cursor:pointer
+}
+.night-switches button::before{
+ content:"";display:inline-block;width:7px;height:7px;margin-right:7px;
+ border:1px solid #75878f;border-radius:50%;background:#10191d;box-shadow:inset 0 1px 2px #000
+}
+.night-switches button[aria-pressed=true]{color:#ffe4ac;border-color:#d2a15e;background:#2d281f;box-shadow:inset 0 2px 6px #000c}
+.night-switches button[aria-pressed=true]::before{background:#fff3ac;box-shadow:0 0 9px #ffbd4a}
+.night-switches button:is(:hover,:focus-visible){border-color:white}
+.night-list footer{padding-bottom:0;color:#ffce8c}
+@media(max-width:620px){
+ .night-list{font-size:14px;padding:10px}
+ .night-switches button,.night-boats{font-size:13px}
+ .night-switches button::before{display:block;margin:0 auto 3px}
+ .night-list small{font-size:12px}
+ .night-list h3{font-size:16px}
+ .night-list .smallBtn,.night-switches button{min-height:44px}
+}

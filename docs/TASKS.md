@@ -207,7 +207,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Follow Greyfin from the receiver, take the gate after Kade’s clearance, land after her, meet Ivers and close the shutter. Keep the ticket and missing-crew branches for comparison at the debriefing.
 - [x] Follow [the ticket pilot to Hearth](BROWSER-QA.md#the-return-gate-and-wards-boat-list). Record the three returns by name, read Ivers’s answer and leave Strider’s daughter the umbrella story.
-- [ ] Fly the missing-crew pilot from the repair berth through the full return and the family letter. Check the envelope and the cost of losing a boat. The ticket pilot took shield damage and finished with full hull. Compare a second loadout before changing pursuit strength.
+- [x] [Fly the missing-crew pilot](BROWSER-QA.md#the-second-repair-berth-pilot) from the repair berth through the return and the family letter. Check the dented plate and slow clock. Compare the two loadouts before changing pursuit strength.
+- [x] [Put the three names on the receiver and the passenger board](BROWSER-QA.md#the-night-list). Verify a wrong answer, a partial save, the actual trip to Hearth and the three replies. Keep the separate family letter available.
+- [ ] Fly an evacuation where a boat is lost and follow that pilot to Hearth. Both flown story branches got all three through. The lost and incomplete records have simulation and desk checks only. Listen to Ward’s seven lines in the station mix.
 - [x] [Fly the cleared mine lane](BROWSER-QA.md#flying-the-cleared-passage) in Free Flight, turn back toward the shipyard, check the projected lane markers and verify trigger clearance at the ceiling and basin.
 - [ ] Compare the unaided crossing with F4 at a higher difficulty and on a physical phone. Record how early a new player can read the bounds, react to the drift warning and recover. Verify the two-second warning under sustained turns and after leaving formation.
 

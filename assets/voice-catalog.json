@@ -55896,5 +55896,131 @@
       "direction": "A man in his late fifties, light Irish accent, a soft and meticulous tenor, speaking slowly in English as he settles into his chair."
     },
     "scene": "yard-bells"
+  },
+  {
+    "key": "Ellis Ward\nThat list on the wall is for boat drill. Three people changed places that night. I’ve got their families on the line at Hearth.",
+    "line": "That list on the wall is for boat drill. Three people changed places that night. I’ve got their families on the line at Hearth.",
+    "speaker": "Ellis Ward",
+    "text": "That list on the wall is for boat drill. Three people changed places that night. I’ve got their families on the line at Hearth.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nI saw Pella catch the key on the rail. She was still on deck when the first boat pulled away.",
+    "line": "I saw Pella catch the key on the rail. She was still on deck when the first boat pulled away.",
+    "speaker": "Ellis Ward",
+    "text": "I saw Pella catch the key on the rail. She was still on deck when the first boat pulled away.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nLew cast off Pella’s boat. He could tie that knot with one hand. His dad taught Captain Rusk the same way.",
+    "line": "Lew cast off Pella’s boat. He could tie that knot with one hand. His dad taught Captain Rusk the same way.",
+    "speaker": "Ellis Ward",
+    "text": "Lew cast off Pella’s boat. He could tie that knot with one hand. His dad taught Captain Rusk the same way.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nFara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.",
+    "line": "Fara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.",
+    "speaker": "Ellis Ward",
+    "text": "Fara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nHold the line. Who was still on deck to cast off the next boat?",
+    "line": "Hold the line. Who was still on deck to cast off the next boat?",
+    "speaker": "Ellis Ward",
+    "text": "Hold the line. Who was still on deck to cast off the next boat?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nAll three through. Let me give them the line. They can tell their people themselves.",
+    "line": "All three through. Let me give them the line. They can tell their people themselves.",
+    "speaker": "Ellis Ward",
+    "text": "All three through. Let me give them the line. They can tell their people themselves.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
+  },
+  {
+    "key": "Ellis Ward\nI’ll take the search calls here. Write down the name of the boat, and keep the line free for the families.",
+    "line": "I’ll take the search calls here. Write down the name of the boat, and keep the line free for the families.",
+    "speaker": "Ellis Ward",
+    "text": "I’ll take the search calls here. Write down the name of the boat, and keep the line free for the families.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "night-list"
   }
 ]

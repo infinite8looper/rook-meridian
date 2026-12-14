@@ -3293,5 +3293,12 @@ Object.assign(VoiceBank.clips,{
   "Fern Dey\nThe smudge is a seven. Sorry about that.": "assets/voices/74225b217c161fffd902.mp3",
   "Bren Yeo\nWould you turn that spoon over for me? Every time the lift comes up, it rattles.": "assets/voices/4829301be5bc1324d8f0.mp3",
   "Bren Yeo\nI put a bit of felt under the saucer.": "assets/voices/d4872482ff0d4bcf782b.mp3",
-  "Bren Yeo\nThe sound comes up the test wire. Pull the plug and you can watch them knock all night in perfect silence.": "assets/voices/7c4d1cb4c2f4fd287533.mp3"
+  "Bren Yeo\nThe sound comes up the test wire. Pull the plug and you can watch them knock all night in perfect silence.": "assets/voices/7c4d1cb4c2f4fd287533.mp3",
+  "Ellis Ward\nThat list on the wall is for boat drill. Three people changed places that night. I\u2019ve got their families on the line at Hearth.": "assets/voices/e3407982246d14d169ba.mp3",
+  "Ellis Ward\nI saw Pella catch the key on the rail. She was still on deck when the first boat pulled away.": "assets/voices/1106b819b1cc23f72a6f.mp3",
+  "Ellis Ward\nLew cast off Pella\u2019s boat. He could tie that knot with one hand. His dad taught Captain Rusk the same way.": "assets/voices/3d2cded039f547660e68.mp3",
+  "Ellis Ward\nFara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.": "assets/voices/51988c1860d5797b6257.mp3",
+  "Ellis Ward\nHold the line. Who was still on deck to cast off the next boat?": "assets/voices/59dd1bdf64e58e9dac20.mp3",
+  "Ellis Ward\nAll three through. Let me give them the line. They can tell their people themselves.": "assets/voices/e5c91e725f27540e9361.mp3",
+  "Ellis Ward\nI\u2019ll take the search calls here. Write down the name of the boat, and keep the line free for the families.": "assets/voices/67b4facd27a4ba3d7d8d.mp3"
 });

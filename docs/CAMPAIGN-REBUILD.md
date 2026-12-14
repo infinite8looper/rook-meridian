@@ -2,6 +2,12 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The night list
+
+At the Frostline gate Ward promises to find out who was on the boats. Carry that question into the next landing. Rook sees the names in flight and the order of the launches in the log. After the recovery interview the Night Ferry concourse and Hearth passenger enquiries share the same telephone board. The assignment is optional and remains open after the campaign. Read or replay Ward’s three messages and put one name on each launch. The first boat was already leaving when Pella caught the key. Lew stood on deck until Pella’s boat was away. The story of Rusk’s knot comes back in a call to Lew’s father.
+
+The board keeps unfinished work. It sends nothing on a wrong match. Each seat on the corrected list uses the pilot’s record for that particular boat. A missing or contradictory record needs checking. A lost boat opens a search and leaves the person’s fate unresolved. The families leave three individual replies at Hearth. Rook can keep them in the log alongside the page for Strider’s daughter. The list has no effect on the letter, the visitor pass, the player’s standing or the chapter reward. Use [the browser procedure](BROWSER-QA.md#the-night-list) to test both orders of business.
+
 ## When the crews go home
 
 Evan Arlen’s daughter has stopped sleeping since the yard cut the test wire to the houses. The pilot who carried his shirt gets a line about the embroidered fox. He remembers a paid tender too. A new pilot can take the same job without ever meeting Hettie. The music box is a favor and leaves the contract slot free.

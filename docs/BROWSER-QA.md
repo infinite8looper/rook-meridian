@@ -1,5 +1,26 @@
 # Local browser verification
 
+## The night list
+
+December 14. [Try the telephone board](http://127.0.0.1:8942/night-edaa/review-starts.html?start=desk) · [Read the replies](http://127.0.0.1:8942/night-edaa/review-starts.html?start=replies) · [Test a missing record](http://127.0.0.1:8942/night-edaa/review-starts.html?start=trace) · [Watch the launches](http://127.0.0.1:8942/night-edaa/review-starts.html?start=boats). Local reviews use temporary storage. Recreate the starts on another machine from the checkpoints below.
+
+1. Run [night-list.mjs](../scripts/play/night-list.mjs) via play-driver.mjs with AMBER_PILOT set to a recovery-complete or letter-open checkpoint. The driver presses the actual keys, reloads a partial draft, tries boat drill order and corrects it. Repeat with TAP=1 at 390 × 844. Watch62 and Watch63 exposed a cropped correction. Watch66 and Watch67 checked the full message and each opened reply within the panel.
+2. For the ticket pilot use dec13-ink235/checkpoints/recovery-complete.json. Watch66 exported sent.json. Continue with campaign-driver.mjs, --chapters 12 and --greyfin-letter clock. The route in dec14-ink12 followed the two lanes to Hearth. Use its letter-clock checkpoint with night-list.mjs to collect the three calls after answering Strider’s sister. Watch77 verified all three read bits in storage, the log and the preserved clock answer.
+3. Watch68 used a **test copy** of the letter-open pilot with boat 2 through, 1 lost and 0 unreported. Verify three distinct results. The missing record must stay unresolved. tests/night-list.test.mjs checks every combination of the three returns, including a contradictory report. The simulation in tests/game-silver-frostline.test.mjs loses Linnet and verifies the two survivors after Continue.
+4. Run [downriver-crossing.mjs](../scripts/play/downriver-crossing.mjs) from dec14-ink8/checkpoints/outbound-blockade.json. Watch75 passed the order checks but the receiver hid them during Rusk’s call. Watch76 showed the second launch can fall between calls. The test now requires the actual name on the receiver or notice strip before the boat passes through. Keep the scope available between calls and give navigation warnings priority.
+
+Watch80 caught all three names but the unattended ship was destroyed before the last tally. The driver now uses the pilot’s shield batteries and nanobots when needed. On build edaa706be63aec42 Watch83 saw Dipper, Linnet and Little May in sequence. The orders switched to Greyfin’s bridge with three through and none lost. Watch81 collected the ticket pilot’s replies in portrait. Watch82 opened all seven local starts and checked the normal browser slots were untouched.
+
+### The second repair berth pilot
+
+Begin with the short-passage checkpoint in dec13-ink226. Use [ward-refit.mjs](../scripts/play/ward-refit.mjs) to buy armor and drive at the repair berth. Watch57 checked the 1,650 credit debit, the resulting 518.5 hull and a reload. The pilot asked about the missing crew. The restock on departure took the balance to 88,992.
+
+The dec14-ink runs used muted Chrome and the real flight clock. Follow the Chapter Eleven driver switches in order. Ink1–3 flew the inner fold, receiver and convoy. Ink4 fought through the gate watch, then the browser driver timed out after the gate opened. Ink5 resumed the saved gate-open checkpoint and made the crossing. Ink6–10 took the prison approach, ward visit, escape, carrier and interview. The earlier WebGL flight build contained a discarded software renderer experiment and predated the telephone board. Watch78 checked its actual post-interview save at the new desk.
+
+Ink8 recorded 242 flight seconds and four kills. All three boats got through. The 235 shield fell to 54 in one status sample and the hull fell from 518.5 to 499.75. A 10,000 credit payment brought the balance to 98,992. The ticket pilot had finished with full hull. The two runs differ in equipment and combat events. Keep pursuit strength unchanged until there are more trials. The machine was busy, so use the simulation clock for pacing.
+
+Ink11 flew to Hearth after the interview. See shots/ch12/033-pre-letter-open.webp for the dent under the S and 036-pre-letter-clock.webp for the slow clock. Compare with the ticket and umbrella answers from dec13-ink236. The letter remains separate from the telephone board.
+
 ## Sable Anchor lamp
 
 December 14. Follow [the launch procedure](HOLOSPHERE.md#record-both-flights) with RELAUNCH=1 and LOOK_BACK=1. Watch59 and Watch58 compare builds 5be1458243d8dc07 and 9aa1dde4d88d130d at 1600 × 900. Watch61 and Watch60 repeat at 390 × 844. All four reached manual control, returned to the pad and launched again. Both new runs saw the aft hardware and station label with no overlap. Only the desktop run sampled an aft rock caption. Watch64 and Watch65 exercised both [comparison pages](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp), nine still pairs apiece and three playback speeds. The 78 holosphere, lens and orbital flight checks passed. A physical handset and visual approval are still outstanding.

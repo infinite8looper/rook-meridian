@@ -1070,6 +1070,8 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  const onlyOne=!!expeditionShip('boat0')&&!expeditionShip('boat1')&&!expeditionShip('boat2');
  for(let i=0;i<1000&&!expeditionShip('boat2');i++){updateRadio(.1);updateRescueFlight(.1)}`);
  assert.ok(run("onlyOne&&radio.flightOrder==='downriverLast'&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"));
+ assert.equal(run("[0,1,2].map(i=>expeditionShip('boat'+i).name).join('/')"),'Dipper/Linnet/Little May');
+ assert.equal(run('downriverTally(s)'),'Dipper · Linnet · Little May still crossing');
  run(`hurt(expeditionShip('boat1'),1e5);save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
  const seen=[];let closeDistance=null,lastGap;for(let i=0;i<4000&&s.phase!=='open';i++){
   updateRadio(.1);updateRescueFlight(.1);
@@ -1080,6 +1082,7 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
   if(!seen.includes(s.phase))seen.push(s.phase);
  }`);
  assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
+ assert.equal(run('downriverTally(s)'),'2 of 3 boats clear · 1 lost');
  assert.ok(run('r.contactGap>110&&r.contactGap<145&&Math.abs(lastGap-r.contactGap)<.1'));
  run(`const debrisAt=t=>{
   const rows=[],copy=JSON.parse(JSON.stringify(s));copy.prisonEscape.clock=r.fuseAt+3+t;

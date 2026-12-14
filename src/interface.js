@@ -134,6 +134,7 @@ function stationTabs(){
 function stationPage(tab,receipt){
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+ if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -222,6 +223,7 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
+  if(tab==='concourse')body=nightListInvitation()+body;
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
@@ -241,6 +243,7 @@ function stationPage(tab,receipt){
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  if(tab==='concourse')body=wardInbox()+laundryDesk()+body;
+ if(tab==='nightList')body=nightListDesk();
  if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
@@ -680,6 +683,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(entry){entry.open=true;entry.querySelector?.('summary')?.focus?.({preventScroll:true});entry.scrollIntoView?.({block:'start'})}
   return;
  }
+ if(a==='nightList'){nightListAction(k);return}
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}

@@ -289,14 +289,20 @@ function greyfinPostLog(){
     '<p>Strider’s sister has left a letter for me at passenger enquiries on the Hearth landing concourse in Concord.</p>')+
    '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';
 }
-function downriverBoatLog(){
+const downriverNames=['Dipper','Linnet','Little May'];
+function downriverReturns(){
  // Ward reads them in launch order. Both saved lists hold zero-based boat
  // numbers, not arrival order. A missing return is no proof of a loss.
  const boats=p.downriverBoats;
- const rows=['Dipper','Linnet','Little May'].map((name,i)=>{
+ return downriverNames.map((name,i)=>{
   const clear=Array.isArray(boats?.escaped)&&boats.escaped.includes(i);
   const lost=Array.isArray(boats?.lost)&&boats.lost.includes(i);
-  return clear===lost?'':'<li>'+name+' · '+(clear?'through the gate':'lost')+'</li>';
+  return {name,status:clear===lost?'unknown':clear?'clear':'lost'};
+ });
+}
+function downriverBoatLog(){
+ const rows=downriverReturns().map(({name,status})=>{
+  return status==='unknown'?'':'<li>'+name+' · '+(status==='clear'?'through the gate':'lost')+'</li>';
  }).join('');
  return rows?'<p>I copied the names of Downriver’s boats into my book. I’ll want them when I get asked who came through.</p><ul>'+rows+'</ul>':'';
 }
@@ -337,7 +343,7 @@ function vigilRescueLog(){
   if(question==='aunt')report+='<p>I slipped his plate into the envelope. I should have put a piece of card round the corners.</p>';
   pages+=entry('report','Night Ferry · The open envelope',report);
  }
- return pages+greyfinPostLog();
+ return pages+greyfinPostLog()+nightListLog();
 }
 function rescueLines(room){
  const scenes={
@@ -758,15 +764,34 @@ function buildEvacuationBoats(){
   if(s.prisonEscape?i>=(s.prisonEscape.boatsAway||0)&&!s.ships['boat'+i]:(s.cover||0)<i*16)continue;
   if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
-  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
+  const name=s.prisonEscape?downriverNames[i]:'Greyfin evacuation boat '+(i+1);
+  rescueActor('boat'+i,name,1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
  }
+}
+function downriverCrossing(){
+ return downriverNames.filter((_,i)=>expeditionShip('boat'+i));
+}
+function downriverRadio(s){
+ if(!s?.prisonEscape?.boatsAway||!['blockade','evacuate'].includes(s.phase))return '';
+ const crossing=downriverCrossing();
+ if(crossing.length)return crossing.join(' · ')+' crossing';
+ const lost=s.lost.filter(q=>/^boat[0-2]$/.test(q)).length;
+ return (s.evacuated?.length||0)+'/3 clear'+(lost?' · '+lost+' lost':'');
+}
+function downriverTally(s){
+ const crossing=downriverCrossing();
+ if(crossing.length)return crossing.join(' · ')+' still crossing';
+ return (s.evacuated?.length||0)+' of 3 boats clear · '+s.lost.filter(q=>/^boat[0-2]$/.test(q)).length+' lost';
 }
 function rescueOrders(){
  const s=expeditionState();
  if(s.prisonReturn)return recoveryFlightOrders(s);
  if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
- if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',(s.evacuated?.length||0)+' of 3 boats clear · '+(s.lost.filter(q=>q.startsWith('boat')).length)+' lost'];
- if(s.prisonEscape&&s.phase==='evacuate')return ['Cover the surviving boats.','Listen to Greyfin’s bridge channel.'];
+ if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverTally(s)];
+ if(s.prisonEscape&&s.phase==='evacuate'){
+  const active=downriverCrossing().length;
+  return [active?'Cover the surviving boats.':'Listen to Greyfin’s bridge channel.',downriverTally(s)];
+ }
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
  if(s.prisonArrival){
   if(s.phase==='berth')return ['Dock at the visitors’ ward.','Kade has cleared the visitors’ entrance.'];
@@ -942,6 +967,7 @@ function moveRescueShip(e,dt){
  }
  if(e.rescueBoat!==undefined){
   if(steerPatrol(e,rescueGateOffset([(e.rescueBoat-1)*48,0,0]),165,dt)){
+   if(s.prisonEscape)log('Downriver · '+e.name+' through the gate.');
    (s.evacuated??=[]).push(e.rescueBoat);e.dead=true;delete s.ships[role];effect3D('jump',e.pos,26);save();
   }return true;
  }

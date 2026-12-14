@@ -587,7 +587,15 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
- let cm=$('#comms');if(message){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(message.speaker)+'</span>'+esc(message.line)}else cm.classList.add('hidden')
+ let cm=$('#comms');
+ if(message){
+  // The radio replaces the orders display while Rusk is calling. Carry the
+  // launch name on the receiver for a pilot facing away from the boats.
+  const boat=downriverRadio(p.mission?.expeditionState);
+  cm.classList.remove('hidden');
+  cm.innerHTML='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(message.speaker)+
+   (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
+ }else cm.classList.add('hidden');
  updateRadioThreat(ui.deck?.threat);
 }
 let canopyProjection=null;

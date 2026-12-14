@@ -763,7 +763,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const roleLabel=deckRoleAction(fit.role)[1];
  if(deck.roleKey.title!==roleLabel){deck.roleKey.title=roleLabel;deck.roleKey.setAttribute('aria-label',roleLabel)}
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
- const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
+ // The second boat casts off in the pause between Rusk's calls. Leave
+ // the scope active and let navigation warnings take priority here.
+ const text=visible?notice.text:radio?.time?'':downriverRadio(p.mission?.expeditionState);
+ if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
  const convoy=!!wing&&longMeasureWatch();
  if(wing!==deck.lastWing||deck.convoy.hidden===convoy){

@@ -350,5 +350,10 @@ for(const q of bells.yardBellRoom.people){
   lines.find(r=>r.key===VoiceBank.key(line,q.name)).scene='yard-bells';
  }
 }
+const nightList=vm.runInNewContext(fs.readFileSync('src/downriver-desk.js','utf8')+'\nnightListLines');
+for(const line of Object.values(nightList)){
+ add(line,'Ellis Ward');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='night-list';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

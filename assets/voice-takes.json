@@ -33731,5 +33731,75 @@
     "text": "He put your name back on the list in pencil.",
     "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
     "reference_text": "I can walk. Let her have my place."
+  },
+  "e3407982246d14d169ba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3812653442,
+    "speaker": "Ellis Ward",
+    "text": "That list on the wall is for boat drill. Three people changed places that night. I\u2019ve got their families on the line at Hearth.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1106b819b1cc23f72a6f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 285653017,
+    "speaker": "Ellis Ward",
+    "text": "I saw Pella catch the key on the rail. She was still on deck when the first boat pulled away.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3d2cded039f547660e68.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1026350800,
+    "speaker": "Ellis Ward",
+    "text": "Lew cast off Pella\u2019s boat. He could tie that knot with one hand. His dad taught Captain Rusk the same way.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "51988c1860d5797b6257.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1368951832,
+    "speaker": "Ellis Ward",
+    "text": "Fara threw the bakehouse key back through the hatch of the first boat. Said the morning shift would need it at six.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "59dd1bdf64e58e9dac20.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1507662815,
+    "speaker": "Ellis Ward",
+    "text": "Hold the line. Who was still on deck to cast off the next boat?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "e5c91e725f27540e9361.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3855162994,
+    "speaker": "Ellis Ward",
+    "text": "All three through. Let me give them the line. They can tell their people themselves.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "67b4facd27a4ba3d7d8d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1739913933,
+    "speaker": "Ellis Ward",
+    "text": "I\u2019ll take the search calls here. Write down the name of the boat, and keep the line free for the families.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

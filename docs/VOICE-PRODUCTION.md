@@ -1,5 +1,11 @@
 # Voice production
 
+## The night list
+
+[Review Ellis Ward’s seven messages](voice-review.html?scene=night-list). Ward speaks into a passenger telephone after a difficult shift. Keep the routine words clear and let the fatigue come through in the pauses. Check that Lew, Pella, Fara and Rusk sound like names and that the line about the key is easy to follow over the station music.
+
+Run `node scripts/voice-catalog.cjs`, then use `scripts/record-qwen.py` with `--scene night-list --speaker "Ellis Ward" --limit 7` and the existing synthetic Ellis Ward reference in `docs/voice-auditions`. Use a fresh output directory. The local transcription check on the installed batch heard Lew as Lou, Fara as Farrah and threw as through. No missing phrases were found. Listen to the actual takes before giving final approval.
+
 ## The shipyard music box
 
 [Audition the 29 lines](voice-review.html?scene=yard-bells). The speaker directions are in src/voice-bank.js. The reference takes for Evan Arlen, Fern Dey and Bren Yeo are under voice-auditions/yard-bells. Kit Linn uses the same voice as the medical launch and drying rail, in voice-auditions/supporting-cast. The clock, rigging and display actions remain playable when muted.

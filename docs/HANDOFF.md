@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The night list
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Fly this build.** [Start at Sable](http://127.0.0.1:8942/night-edaa/review-starts.html?start=launch) · [The evacuation](http://127.0.0.1:8942/night-edaa/review-starts.html?start=boats) · [Match the names](http://127.0.0.1:8942/night-edaa/review-starts.html?start=desk) · [Collect the replies](http://127.0.0.1:8942/night-edaa/review-starts.html?start=replies). The local site on 8942 is /private/tmp/rook-dec12-tank-replot-site. Watch82 checked all seven disposable pilots in /private/tmp/rook-nightlist15-final.json on build edaa706be63aec42. Regenerate from current builds with scripts/play/review-starts.mjs. Keep local pilots out of Pages.
+
+**Holosphere.** [Bank across the sill](http://127.0.0.1:8942/bank-50d7/) · [Desktop](http://127.0.0.1:8942/arc-9aa1/) · [Portrait](http://127.0.0.1:8942/arc-mobile-9aa1/). See HOLOSPHERE-RESEARCH.md for the lamp probe and matched captures. Watch72 followed one tracked rock through both banks with steering held and a brief second-button shot. Watch74 verified playback. Visual judgement of enclosure and physical phone checks remain open.
+
+**The two pilots.** See BROWSER-QA.md for the actual flights and test cases. Ink11 finished the missing-crew route with the plate and clock. Ink12 carried the ticket pilot’s new list to Hearth. Watch81 collected the replies using touch. The 204 and 77 test groups overlap. Both campaign walkthroughs passed in the separate 52-test run. Keep that simulation evidence distinct from the flights. Next check a real lost-boat branch from the outbound blockade through passenger enquiries. Preserve both successes. Use the search fixture only for repeatable UI checks. Voice review and Senet remain open.
+
 ## December 14 · Across the lamp
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
