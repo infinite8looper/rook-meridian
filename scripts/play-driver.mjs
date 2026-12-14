@@ -44,9 +44,9 @@
      note(text) errors() assertNoErrors()
      log                       the object written to <output>/log.json        */
 import {spawn} from 'node:child_process';
-import {createServer} from 'node:http';
-import {createReadStream,rmSync} from 'node:fs';
-import {mkdtemp,mkdir,readFile,rm,stat,writeFile} from 'node:fs/promises';
+import {gameServer} from './previews/static-server.mjs';
+import {rmSync} from 'node:fs';
+import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -54,8 +54,6 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
-
 // code -> [key, shifted key, windowsVirtualKeyCode, location]
 const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],Delete:['Delete','Delete',46],
  ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38],ArrowRight:['ArrowRight','ArrowRight',39],ArrowDown:['ArrowDown','ArrowDown',40],
@@ -114,13 +112,8 @@ export async function runPlay(scenario,options={}){
  const say=(...a)=>{if(!quiet)console.log('[play '+(wall()/1000).toFixed(1)+'s]',...a)};
  const warn=text=>{log.warnings.push({t:wall(),text});console.warn('\n*** PLAY DRIVER WARNING: '+text+' ***\n')};
 
- const server=createServer(async(req,res)=>{
-  try{
-   const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
-   if(!file.startsWith(root+path.sep)||!(await stat(file)).isFile())throw Error();
-   res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');createReadStream(file).pipe(res);
-  }catch{res.writeHead(404).end()}
- });
+ // Chromium needs byte ranges to seek to the saved syllable in a take.
+ const server=gameServer(root);
  const profile=await mkdtemp(path.join(tmpdir(),'rook-play-driver-'));
  let chrome=null,ws=null,sheetSocket=null,sampler=null,finished=false;
  const killChrome=()=>{try{if(chrome&&chrome.exitCode===null&&chrome.signalCode===null)chrome.kill('SIGKILL')}catch{}};

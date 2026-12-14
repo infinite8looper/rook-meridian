@@ -43,7 +43,7 @@ function weighHouseHere(){
 function weighHouseNote(){
  const s=p.weighHouse;
  if(!s?.sent)return 'Milo named the old fish market at Willow Reach in Sunward. Ask for the weigh house at the bar.';
- if(s.sent==='desk')return 'The weigh house kept the tally. In the morning there were six marks in chalk beside the door. Somebody had drawn a little handle on each one.';
+ if(s.sent==='desk')return 'The weigh house kept the tally. There are six marks in chalk beside the door. Somebody drew a little handle on each one. '+willowChangeNote(s);
  if(s.collected)return 'The sixth fare was used. A cup came back to the arrivals bar at Hearth, wrapped in the ticket stub.';
  return 'The relief office accepted the corrected count. Check the arrivals bar at Hearth for the sixth fare.';
 }
@@ -53,7 +53,8 @@ function atFareDesk(){
 // Keep the appointment on the helm. Opening a second address in the pilot
 // log should neither start an autopilot nor take over the escort contract.
 function weighHouseAddress(){
- if(p.slot!=='classic'||!p.sunwardWitness||p.weighHouse?.sent||p.system!=='California'||weighHouseHere())return;
+ const s=p.weighHouse;
+ if(p.slot!=='classic'||!p.sunwardWitness||s?.sent&&!(s.sent==='desk'&&!s.ticket)||p.system!=='California'||weighHouseHere())return;
  if(p.mission&&!(p.mission.source==='story'&&p.mission.index===2&&step()?.willardMeeting==='moon'))return;
  const port=laneRoutePort('Los Angeles');
  return port&&chartContactVisible(port)?port:null;
@@ -102,6 +103,7 @@ function willowInterview(s,alive){
 }
 function weighHouseBody(tab){
  if(tab==='bar'&&residentVisit()?.selected)return '';
+ if(atWillowPost())return willowPost(tab);
  if(tab==='bar'&&atFareDesk()&&p.weighHouse.collected)return '<details class="section sixth-fare"><summary>Hearth · The sixth fare</summary>'+
   '<p>On the back of the stub, in pencil. “'+esc(willowVoices.back[1])+'”</p>'+willowListen()+'</details>';
  if(tab==='bar'&&atFareDesk())return '<article class="leftcard section"><span class="eyebrow">Hearth · Relief office</span><h2>One way</h2>'+
@@ -109,11 +111,12 @@ function weighHouseBody(tab){
   button('Unroll the stub','weigh:stub','act')+'</article>';
  if(!weighHouseHere())return '';
  const s=p.weighHouse,alive=p.sunwardWitness==='saved';
- if(tab==='concourse')return s?.sent?'':'<article class="leftcard section"><span class="eyebrow">Willow Reach · Fish market</span><h2>The weigh house</h2>'+
+ if(tab==='concourse')return s?.sent&&(s.sent!=='desk'||s.ticket)?'':'<article class="leftcard section"><span class="eyebrow">Willow Reach · Fish market</span><h2>The weigh house</h2>'+
   button('Ask about the scales at the bar','dock:bar','act')+'</article>';
  if(tab!=='bar')return '';
  const speech=willowLines().map(willowQuote).join('');
  let body;
+ if(s?.sent==='desk')return willowCounter(s,alive);
  if(s?.sent){
   body='<p>'+esc(weighHouseNote())+'</p>'+speech+'<p>'+(alive?'Milo keeps a mug here now. It has two handles, one for each of us.':
     'They put Milo’s cup back on the hook by the scales. The woman behind the counter washes it with the others every night.')+'</p>';
@@ -174,3 +177,236 @@ function weighHouseAction(key){
  save();refreshStation();ui.querySelector('.weigh-house')?.scrollIntoView?.({block:'center'});
  if(play)willowPlay(...willowLines());
 }
+
+// The private count stays in the market. The money belongs to the ward,
+// never Rook's inventory or the relief office's passenger list.
+const willowScaleId='willow-balance',willowMasses=[100,50,25,10,5];
+function willowChangeNote(s){
+ if(s?.post)return s.ticket==='supper'?
+  'The sixth passenger came through Hearth. In his envelope I found a clean spoon wrapped in a napkin. “I put two chairs together and slept until they came round with the soup.”':
+  'A rubbing of a brass token on the back of a Hearth arrival slip. “I got home.” Underneath, in the boy’s square hand, “I’ve started the next roll.”';
+ if(s?.ticket)return 'One passage to Hearth. '+(s.ticket==='supper'?'I put the change on his meal card.':'The change went back to the boy.')+' Check for mail at the Hearth arrivals bar.';
+ if(s?.roll)return 'Ista keeps this balance for the small stuff. Weigh the sealed roll at the Willow Reach bar. Paper weighs 5 g. Each token weighs 10 g.';
+ return 'The boy from the ward left something at the Willow Reach bar. We promised to leave word under the third weight from the left.';
+}
+function willowCounter(s,alive){
+ const rack=willowMasses.map((g,i)=>'<button type="button" data-action="brass:lift-'+i+'" aria-label="Lift weight '+(i+1)+', '+g+' grams">'+g+' g</button>').join('');
+ const under=['An orange pip pressed flat.','The blue string runs on beneath the next weight.','',
+  'A scrap of old ticket. The string leads left.','A ring of clean wood where the brass has worn it smooth.'];
+ const family=alive?'Milo keeps a mug here now. It has two handles, one for each of us.':
+  'They put Milo’s cup back on the hook by the scales. Ista washes it with the others every night.';
+ const find='<p>A loop of blue string pokes out of the rack. '+(alive?'Milo':'Ista')+' taps the counter three times. Where did we agree to leave word?</p>'+
+  '<div class="willow-weights" aria-label="Lift a weight">'+rack+'</div><p role="status">'+(under[s.lift]||'Lift one of the five weights.')+'</p>'+
+  '<details><summary>Remember the promise</summary>'+willowQuote(alive?'promise':'memory')+'</details>';
+ const slip='<div class="willow-slip">For the man who got off before the steps. We pooled our ferry tokens. Please keep the seal on or they won’t take them.<br>— Bed 4, window side</div>';
+ return '<article class="leftcard section weigh-house"><span class="eyebrow">Willow Reach · The weigh house</span><h2>Small change</h2>'+
+  (s.ticket?'<p>'+esc(willowChangeNote(s))+'</p>':s.roll?slip+button('Weigh the sealed roll','brass:open','act primary'):find)+
+  '<p>'+family+'</p><details><summary>Ista’s arrangement</summary>'+willowQuote('desk')+willowListen()+'</details>'+button('Inspect the cup','weigh:inspect')+'</article>';
+}
+function atWillowPost(){
+ return p.slot==='classic'&&p.weighHouse?.sent==='desk'&&!!p.weighHouse.ticket&&p.system==='New York'&&p.port==='Manhattan';
+}
+function willowPost(tab){
+ const s=p.weighHouse;
+ if(tab==='concourse'&&!s.post)return '<article class="leftcard section"><h2>Mail from the early boat</h2>'+button('Collect at the arrivals bar','dock:bar')+'</article>';
+ if(tab!=='bar')return '';
+ if(s.post)return '<details class="section willow-post"><summary>Hearth · Small change</summary><p>'+esc(willowChangeNote(s))+'</p></details>';
+ return '<article class="leftcard section"><span class="eyebrow">Hearth · Arrivals</span><h2>Small change</h2><p>The postmark shows a little cup with a handle. Someone went over it six times.</p>'+
+  button('Open the envelope','brass:post','act primary')+'</article>';
+}
+function willowMass(bits){
+ return willowMasses.reduce((sum,g,i)=>sum+((bits>>i)&1?g:0),0);
+}
+const willowRollMass=135;
+function willowScalePanel(){
+ const s=p.weighHouse;
+ if(!s?.roll||s.sent!=='desk')return '';
+ if(s.ticket)return '<p class="willow-slip">Early boat · Willow Reach to Hearth<br>One seat paid in full · '+(s.ticket==='supper'?'Hot supper':'Change returned')+'</p>';
+ if(!weighHouseHere())return '<p>Return to the weigh house on Willow Reach to use the brass weights.</p>';
+ const mass=willowMass(s.bits),level=mass===willowRollMass;
+ const weights=willowMasses.map((g,i)=>'<button type="button" data-action="brass:mass-'+i+'" aria-pressed="'+!!(s.bits&1<<i)+'">'+g+' g</button>').join('');
+ const result=level?'Level. How many tokens are inside?':mass<willowRollMass?'Roll heavier. Add weight.':'Brass heavier. Remove weight.';
+ const answer=[12,13,14].map(n=>button(n+' tokens','brass:count-'+n,'smallBtn')).join('');
+ const hint=s.guess===12?'Only subtract the wrapper once.':s.guess===14?'The paper adds weight. Take it off the total before dividing.':'';
+ if(s.countedRoll)return '<div class="willow-slip">13 tokens · Passage costs 12<br>The early boat leaves at six. One token left.</div><p>The boy wrote “for the crossing” on the roll.</p><div class="actions">'+
+  button('Buy supper aboard','brass:supper')+button('Return the change','brass:return')+'</div>';
+ return '<p>Balance the sealed roll. Tap to place a weight opposite the roll or take it off.</p>'+
+  '<div class="willow-weights">'+weights+'</div><p aria-live="polite"><b>'+mass+' g</b> · '+result+'</p>'+
+  (level?'<p>Paper 5 g · Each token 10 g</p><div class="actions">'+answer+'</div><p role="status">'+hint+'</p>':'');
+}
+function willowChangeAction(key){
+ const s=p?.weighHouse,choice=JSON.stringify(['artifact',willowScaleId]);
+ if(p?.slot!=='classic'||s?.sent!=='desk')return;
+ if(mode==='station'&&lastPortTab==='bar'&&!residentVisit()?.selected){
+  if(atWillowPost()&&!s.post&&key==='post'){
+   s.post=true;log('Hearth · '+willowChangeNote(s));save();refreshStation();
+   const reply=ui.querySelector('.willow-post');
+   if(reply){reply.open=true;reply.scrollIntoView?.({block:'nearest'})}
+   return;
+  }
+  if(!weighHouseHere()||s.ticket)return;
+  if(/^lift-[0-4]$/.test(key)&&!s.roll){
+   s.lift=Number(key.at(-1));
+   if(s.lift===2){s.roll=true;s.bits=0;delete s.lift}
+   save();refreshStation();setFocusAction(s.roll?'brass:open':'brass:'+key,true);
+   ui.querySelector('.weigh-house')?.scrollIntoView?.({block:'nearest'});return;
+  }
+  if(key!=='open'||!s.roll)return;
+  recordObservation('artifact',willowScaleId,'Ista’s balance','Willow Reach · Fish market');
+  save();notebookGroup='artifact';notebookChoice=choice;openPage('notebook');
+  const top=globalThis.matchMedia?.('(max-height:500px)').matches?'#modelbox':'.notebook-layout .product';
+  $(top)?.scrollIntoView?.({block:'start'});return;
+ }
+ if(!s.roll||s.ticket||!weighHouseHere()||mode!=='menu'||page!=='notebook'||notebookChoice!==choice||counter.view?.key!==willowScaleId)return;
+ const level=willowMass(s.bits)===willowRollMass;
+ let focus=key;
+ if(!s.countedRoll&&/^mass-[0-4]$/.test(key)){
+  s.bits^=1<<Number(key.at(-1));delete s.guess;
+ }else if(level&&!s.countedRoll&&/^count-1[234]$/.test(key)){
+  const n=Number(key.slice(6));
+  if(n===13){s.countedRoll=true;delete s.guess;focus='supper'}
+  else s.guess=n;
+ }else if(level&&s.countedRoll&&['supper','return'].includes(key)){
+  s.ticket=key;log('Willow Reach · '+willowChangeNote(s));
+ }else return;
+ save();
+ const panel=$('#willow-balance');
+ if(panel){
+  panel.innerHTML=willowScalePanel();
+  setFocusAction('brass:'+focus,true);
+  if(level||willowMass(s.bits)===willowRollMass||!key.startsWith('mass-'))panel.scrollIntoView?.({block:'nearest'});
+ }
+ const note=$('#brass-note');if(note)note.textContent=willowChangeNote(s);
+}
+
+// A Roberval balance. The two equal arms turn through the same angle, so
+// the paired end posts stay upright and neither pan rotates with the beam.
+const willowSeats=[[.162,-.105],[-.126,-.112],[.199,.141],[.013,.172],[-.19,.119]];
+// +X points left from the notebook camera. Keep the largest weight on the left.
+const willowRackX=i=>1.201-i*.274;
+function buildWillowScales({mesh,box,tube,shade,grow}){
+ const base=mesh(),arm=mesh(),pointer=mesh(),pan=mesh(),roll=mesh();
+ const brass='#c59047',glint='#f1c989',patina='#655038',paint='#24615f',edge='#68948a',iron='#253134',wood='#70412a',paper='#e3cd99';
+ const disk=(m,x,z,y,a,b,h,tint,n=32)=>tube(m,[x,y,z],[x,y+h,z],a,b,tint,n);
+ const axle=(m,x,y,z,r,d,tint)=>tube(m,[x,y,z],[x,y,z+d],r,r,tint,24);
+ const rand=grow(752);
+ // Stepped iron casting, oak drawer with brass catches and a felt-lined rack.
+ box(base,[0,-.679,.1],[2.76,.115,1.19],iron);
+ box(base,[0,-.605,.1],[2.7,.05,1.15],edge);
+ box(base,[0,-.554,.1],[2.65,.076,1.12],paint);
+ for(const x of [-1.21,1.21])for(const z of [-.35,.55]){
+  disk(base,x,z,-.79,.104,.088,.06,iron);
+  disk(base,x,z,-.52,.034,.025,.018,brass,6);
+ }
+ box(base,[-.709,-.465,.532],[1.117,.109,.245],wood);
+ for(let i=0;i<19;i++)box(base,[-.713,-.408,.43+i*.011],[1.08,.003,.008],shade(wood,.75+rand()*.6));
+ for(const x of [-1.139,-.28]){
+  box(base,[x,-.46,.534],[.054,.122,.26],brass);
+  axle(base,x,-.46,.663,.014,.009,patina);
+ }
+ axle(base,-.71,-.464,.65,.046,.04,brass);
+ box(base,[.647,-.466,.52],[1.39,.096,.318],patina);
+ for(let i=0;i<5;i++){
+  disk(base,willowRackX(i),.52,-.418,.131,.131,.009,brass);
+  disk(base,willowRackX(i),.52,-.409,.122,.122,.009,iron);
+ }
+ for(const z of [-.18,.18]){
+  tube(base,[0,-.52,z],[0,.37,z],.098,.058,paint,16);
+  disk(base,0,z,-.516,.169,.116,.057,brass);
+  disk(base,0,z,.32,.09,.09,.04,glint);
+  for(const y of [-.314,-.049]){
+   axle(base,0,y,z-.065,.079,.13,paint);
+   axle(base,0,y,z+.064,.051,.022,brass);
+   axle(base,0,y,z+.085,.026,.008,patina);
+  }
+ }
+ // A porcelain dial behind the rotating index.
+ axle(base,0,.467,-.235,.242,.126,paint);
+ axle(base,0,.467,-.108,.221,.021,brass);
+ axle(base,0,.467,-.087,.203,.012,paper);
+ for(let i=-6;i<=6;i++){
+  const a=i*.0305,sine=Math.sin(a),cos=Math.cos(a);
+  const p=r=>[sine*r,cos*r-.049,-.069];
+  tube(base,p(i%3?.626:.598),p(.665),i?.004:.009,.005,i?iron:'#aa451f',6);
+ }
+ axle(base,0,.467,-.075,.032,.013,brass);
+ tube(pointer,[0,0,0],[0,.632,0],.024,.006,'#ae3821',9);
+ box(arm,[0,0,0],[1.8,.069,.087],paint);
+ for(const y of [-.039,.039])box(arm,[0,y,.028],[1.78,.012,.045],edge);
+ for(const x of [-.9,.9]){
+  axle(arm,x,0,-.075,.069,.15,patina);
+  axle(arm,x,0,.075,.05,.039,brass);
+  axle(arm,x,0,.114,.027,.012,glint);
+ }
+ // Each pan's local origin lies on the upper knife edge.
+ for(const z of [-.082,.082])tube(pan,[0,-.318,z],[0,.218,z],.029,.037,edge,12);
+ disk(pan,0,0,.132,.126,.124,.064,patina);
+ disk(pan,0,0,.196,.123,.325,.063,brass);
+ disk(pan,0,0,.259,.358,.414,.042,glint,52);
+ disk(pan,0,0,.301,.414,.418,.012,patina,52);
+ disk(pan,0,0,.313,.418,.41,.017,brass,52);
+ disk(pan,0,0,.33,.395,.395,.004,glint,52);
+ disk(pan,0,0,.334,.367,.367,.003,brass,52);
+ // Folded paper sleeve, blue twine, wax seal and crimped ends.
+ const wrap=(a,b,r,tint)=>tube(roll,[a,.115,0],[b,.115,0],r,r,tint,32);
+ wrap(-.266,.266,.114,paper);
+ for(const sign of [-1,1]){
+  wrap(sign*.231,sign*.253,.115,'#a44b33');
+  wrap(sign*.262,sign*.274,.116,'#af925d');
+  wrap(sign*.274,sign*.276,.078,patina);
+  wrap(sign*.068,sign*.08,.117,'#285577');
+ }
+ box(roll,[0,.11,.113],[.449,.01,.004],shade(paper,.72));
+ disk(roll,0,0,.222,.062,.06,.022,'#a93823',15);
+ disk(roll,0,0,.244,.043,.04,.004,'#d76438',15);
+ const weights=willowMasses.map((g,i)=>{
+  const m=mesh(),r=.117*Math.cbrt(g/100),h=r*1.56;
+  const band=(a,b,c,d,color)=>disk(m,0,0,a*h,c*r,d*r,(b-a)*h,color,24);
+  band(0,.07,.94,1,patina);band(.07,.13,1,1,glint);
+  band(.13,.85,1,.94,shade(brass,1-i*.045));
+  band(.85,.93,.94,.88,glint);band(.93,1,.88,.46,brass);
+  band(1,1.22,.36,.31,patina);band(1.22,1.39,.37,.57,brass);
+  band(1.39,1.51,.57,.53,glint);band(1.51,1.54,.53,.43,brass);
+  for(let j=0;j<=i;j++)disk(m,(j-i*.5)*r*.144,0,h*1.54,.005,.005,.002,patina,8);
+  return m;
+ });
+ return {base,arm,pointer,pan,roll,weights};
+}
+function willowScaleModel(r){
+ const model=Landmarks.willowScales(),s=p.weighHouse||{};
+ const goal=i=>s.bits>>i&1;
+ const rig={steps:willowMasses.map((_,i)=>goal(i)),velocity:0,angle:willowTilt(willowMass(s.bits))};
+ const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function place(emit){
+  const sn=Math.sin(rig.angle),cs=Math.cos(rig.angle),axes=[[cs,sn,0],[-sn,cs,0],[0,0,1]];
+  for(const y of [-.314,-.049])emit('scale-arm',model.arm,[0,y,0],1,axes,35);
+  emit('scale-pointer',model.pointer,[0,-.049,-.044],1,axes,35);
+  for(const d of [-.9,.9])emit('scale-pan',model.pan,[d*cs,d*sn-.049,0],1,V.basis(),35);
+  emit('scale-roll',model.roll,[-.9*cs,.288-.9*sn,0],1,V.basis(),35);
+  model.weights.forEach((m,i)=>{
+   const [x,z]=willowSeats[i],t=rig.steps[i],a=smoothStep(clamp((t-.3)/.4,0,1));
+   const rack=[willowRackX(i),-.4,.52],end=[.9*cs+x,.288+.9*sn,z];
+   const pos=V.mix(rack,end,a);
+   pos[1]+=(.66-pos[1])*smoothStep(Math.min(1,t/.3,(1-t)/.3));
+   emit('scale-weight-'+i,m,pos,1,V.basis(),35);
+  });
+ }
+ return {key:willowScaleId,mesh:model.base,mode:35,depthTest:true,desk:true,fitOrbit:true,fov:.43,rig,inspectionParts:place,extra(){
+  const time=performance.now(),dt=clamp((time-(rig.last??time))*.001,0,.1);rig.last=time;
+  let load=0;
+  for(let i=0;i<rig.steps.length;i++){
+   const t=rig.steps[i],dest=goal(i);
+   rig.steps[i]=still?dest:t+clamp(dest-t,-dt*2.5,dt*2.5);
+   load+=willowMasses[i]*smoothStep(clamp((rig.steps[i]-.96)/.04,0,1));
+  }
+  const target=willowTilt(load);
+  if(still)rig.angle=target;
+  for(let left=dt;!still&&left>0;left-=.008){
+   const step=Math.min(.008,left);
+   rig.velocity+=((target-rig.angle)*290-rig.velocity*22)*step;
+   rig.angle+=rig.velocity*step;
+  }
+  place((...args)=>r.mesh(...args));
+ }};
+}
+function willowTilt(grams){return .16*Math.tanh((willowRollMass-grams)/24)}

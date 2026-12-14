@@ -87,11 +87,17 @@ export default async function willowScales(play){
  await act('warning:open');
  if(live)await line('warning:next','landed');else await act('warning:next');
  await play.shot('bench');
- await line(live?'warning:count':'warning:private',live?'tally':'kept');
- if(live)await line('warning:next','protect');
+ const privateTicket=await read("p.weighHouse?.sent==='desk'&&p.weighHouse.ticket");
+ if(privateTicket){
+  assert.ok(await read("!document.querySelector('[data-action=\"warning:count\"]')"));
+ }else{
+  await line(live?'warning:count':'warning:private',live?'tally':'kept');
+  if(live)await line('warning:next','protect');
+ }
  await act('warning:next');await play.shot('receiver');
  await act(live?'warning:withhold':'warning:next');
  assert.equal(await read('p.rellStatement.signed'),!live);
- assert.equal(await read('p.weighHouse.disclosure'),live?'count':'private');
+ assert.equal(await read('p.weighHouse.disclosure||null'),privateTicket?null:live?'count':'private');
+ if(privateTicket)assert.equal(await read('p.weighHouse.ticket'),privateTicket);
  await store('account');
 }

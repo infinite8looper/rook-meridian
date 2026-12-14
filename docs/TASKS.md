@@ -6,6 +6,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] [Fly the clearance link](BROWSER-QA.md#flying-alongside-milo) through the patrol turn. Test an early join, both replies, a timed save and the aft receiver.
 - [x] Carry each outcome to the weigh house and on to Kade. Check the civilian broadcast, receiver and range above the landscape phone switches.
+- [x] Give the private tally its own [unmarked passage](CAMPAIGN-REBUILD.md#small-change). Check both letters, the working 3D balance and Kade’s report.
+- [x] Record the two resumed takes in Chrome. Verify the saved offset, audible gap and response deadline.
 - [ ] Listen to a save halfway through the plea. Check the gap before the patrol answers and the taps on a physical phone.
 
 ## Strider’s daughter

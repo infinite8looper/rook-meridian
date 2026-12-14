@@ -244,3 +244,24 @@
  .glass-desk .glass-player p{font-size:13px;line-height:1.18;margin:4px 0}
  .glass-desk .glass-player .act{font-size:13px;padding:4px 6px}
 }
+
+/* Brass weights on the fish market bench and in Rook's model viewer. */
+.willow-weights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:26rem;margin:.6rem 0}
+.willow-weights button{display:grid;place-items:center;text-align:center;font:600 clamp(11px,3vw,14px)/1.2 ui-monospace,monospace;min-width:0;min-height:44px;padding:.3em 0;cursor:pointer;
+ color:#ffedc8;background:linear-gradient(115deg,#423122,#715532 48%,#402815);border:1px solid #d4af73;border-radius:5px;box-shadow:inset 0 -3px #24180f}
+.willow-weights button[aria-pressed=true]{background:#214a48;color:#bcfff8;border-color:#81ece0;box-shadow:inset 0 -4px #77c3bc}
+.willow-weights button:focus-visible,.willow-weights button:hover{outline:2px solid white;outline-offset:1px}
+.willow-slip{padding:1rem;margin:.6rem 0;background:linear-gradient(101deg,#dbc29c,#fff1cf 65%,#e0c39e);color:#252023;
+ border-inline:3px dotted #65492e;font:600 .93rem/1.45 ui-monospace,monospace}
+#willow-balance p{margin:.45em 0}
+.notebook-layout .product:has(#willow-balance) .modelbox{height:clamp(164px,min(46vh,54vw),365px)}
+#willow-balance .actions:has([data-action="brass:count-13"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#willow-balance .actions button{padding-inline:4px;white-space:normal;text-align:center}
+@media(min-width:560px) and (max-height:500px){
+ .notebook-layout .product:has(>#willow-balance){display:grid;grid-template-columns:44% minmax(0,1fr);gap:0 10px;align-items:start}
+ .notebook-layout .product:has(>#willow-balance)>:not(.modelbox,#willow-balance){grid-column:1/-1}
+ .notebook-layout .product:has(>#willow-balance) .modelbox{min-height:0;height:clamp(132px,41vh,188px)}
+ #willow-balance{font-size:13px}
+ #willow-balance .actions button{font-size:12px}
+ #willow-balance .willow-weights button{font-size:11px}
+}

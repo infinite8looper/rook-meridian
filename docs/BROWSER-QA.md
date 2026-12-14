@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Small change
+
+Use [willow-change](../scripts/play/willow-change.mjs) with AMBER_PILOT set to a counted.json from [willow-scales](../scripts/play/willow-scales.mjs). Set TAP=1 and ROOK_TOUCH=1 together on the phone runs. Try a wrong weight, move the brass across, reload at 150 g, correct the balance, miscount, then read the letter. The last step stages arrival at Hearth to check the mail independently of the flight.
+
+Watch531–532 showed the rack mirrored relative to the switches. Watch533–535 caught the balance disappearing above the short landscape window. On 097ba57d038d5a61 Watch536–538 used Canvas at 667 × 375 and 375 × 667, then WebGL at 1440 × 900. The pans, total and three choices fit together. Watch539–540 used the paid.json saves with willow-scales for the actual flight to Copper Reach, including docking, Kade’s report and keeping the passenger count private. Watch541 verified all 24 [local starts](CAMPAIGN-REBUILD.md#small-change) and the ordinary slots.
+
+## Saved radio audio
+
+Run [rell-voice](../scripts/play/rell-voice.mjs) with AMBER_PILOT set to an answer.json from rell-receiver and FFmpeg on the path. Set RELL_MIDDLE=1 to advance to the middle of the recording, save and load again. The scenario captures only the two voice elements in a muted profile. Listen to plea.webm separately to judge the delivery.
+
+Watch542 caught Chrome playing from the beginning under the play driver’s former whole-file server. The mission clock still counted down from the saved time. The driver now imports the same byte-range server as the preview recorder. Watch544 resumed at 1.58 s and Watch545 at 3.68 s. The measured gaps between the last audible syllable and the patrol were 2.19 and 2.48 s respectively. Playback events alone miss the silence recorded on the takes. The pilot’s deadline still belongs to the simulation.
+
 ## Flying alongside Milo
 
 **Onward flights.** Watch515 and 516 used [willow-scales](../scripts/play/willow-scales.mjs) with `AMBER_PILOT` pointing to the closed.json exports from Watch511 and 512. Both used the pilot log to find the weigh house, followed the chart, docked and went to the bar. One found Milo. The other got his packet and could read the private permit number. Both inspected the cup, tried the wrong counts, deduced six and paid the fare. They returned to Copper Reach, where one shared the tally and withheld a signature, and the other kept the tally private and signed. The driver checked that the corresponding voice clips started. The two market.json saves are the source of the bar starts.
@@ -984,7 +996,8 @@ The chooser shows the build ID from the game bundle. The review generator checks
 Check all links with the same manifest. The driver launches a fresh profile, opens each pilot, checks the chosen station and ship identity, captures the game and verifies the ordinary slots remain unchanged on return.
 
 ```sh
-mkdir -p /tmp/rook-private/scripts
+mkdir -p /tmp/rook-private/scripts/previews
+cp scripts/previews/static-server.mjs /tmp/rook-private/scripts/previews/
 cp scripts/play-driver.mjs /tmp/rook-private/scripts/
 REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs --scenario scripts/play/check-review-starts.mjs --output /tmp/rook-start-check
 ```
@@ -1008,7 +1021,8 @@ For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in
 ```sh
 take=$(mktemp -d)
 node scripts/build.mjs --output "$take/game"
-mkdir -p "$take/game/scripts"
+mkdir -p "$take/game/scripts/previews"
+cp scripts/previews/static-server.mjs "$take/game/scripts/previews"/
 cp scripts/play-driver.mjs "$take/game/scripts/"
 node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output "$take/review"
 ```

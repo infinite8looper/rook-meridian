@@ -10620,6 +10620,7 @@
     lampCast:(kind,code)=>cache['grebe-'+kind+'-'+code]??=buildLampCast({mesh,box,tube,join,cap,shade,grow},kind,code),
     lampHammer:()=>cache.lampHammer??=buildLampCast({mesh,box,tube,join,cap,shade,grow},'hammer'),
     havenCup:()=>cache.havenCup??=havenCup(),
+    willowScales:()=>cache.willowScales??=buildWillowScales({mesh,box,tube,shade,grow}),
     nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

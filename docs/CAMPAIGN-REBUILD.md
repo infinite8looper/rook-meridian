@@ -2,6 +2,16 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## Small change
+
+[Look under the weights](http://127.0.0.1:8942/brass-097b/review-starts.html?start=change) · [Resume a weighing](http://127.0.0.1:8942/brass-097b/review-starts.html?start=rolls)
+
+When Rook leaves the count with Ista, the ward can get the sixth passenger home without giving the relief office a list. Return to the bar at Willow Reach. Someone has tucked a note under one of the weights. Recall the promise from the crossing. It works whether Milo made it home or Ista kept his packet.
+
+The ward pooled its ferry tokens. The cashier refuses a broken seal. Use Ista’s balance to weigh the roll, account for the paper and decide what to do with the change. Check the Hearth arrivals bar for a letter. The result stays in the notebook beside the balance and in the pilot log under The night lighter.
+
+The two letters are available on local review pilots. [The passenger’s envelope](http://127.0.0.1:8942/brass-097b/review-starts.html?start=spoon) · [The boy’s reply](http://127.0.0.1:8942/brass-097b/review-starts.html?start=penny). The review starts stage the Hearth arrival. The campaign pilot takes the ordinary route back, and can return after the campaign. The relief office route still leads through the stub and Strider’s drawing.
+
 ## The flyleaf
 
 At Hearth in chapter eleven, Rook can write to Strider’s daughter. His answer is still on the blue carbon in the log. At the next port away from Hearth, the printer sends a proof to the concourse. Rook can leave it there, take it aboard to read later or open it at the counter. This also works for a pilot returning to a completed campaign with the letter already sent.

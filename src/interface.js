@@ -580,6 +580,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='sync'){tunePatrolClock(k);return}
  if(a==='rell'){rellLinkAction(k);return}
  if(a==='weigh'){weighHouseAction(k);return}
+ if(a==='brass'){willowChangeAction(k);return}
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='swim'){swimAction(k);return}
