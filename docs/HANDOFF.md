@@ -1,5 +1,16 @@
 # Rook Meridian handoff
 
+## December 14 · The receiving sky
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Launch from Sable](http://127.0.0.1:8942/sky-2215/review-starts.html?start=launch) · [Portrait comparison](http://127.0.0.1:8942/arc-3c92/) · [Through the ring](http://127.0.0.1:8942/sky-2215/review-starts.html?start=crossing). Private build 221527a593007b15 in /private/tmp/rook-ward27-game269. See HOLOSPHERE-RESEARCH.md for the light around the pilot, peripheral curvature and staged scans. Check enclosure by eye on a phone. Watch347 checked ten local starts and ordinary storage isolation.
+
+**Evidence.** Watch343 found zero changed bytes between worker and foreground on the complete receiving panorama and three projections. Watch344–346 confirmed twelve escorts, no synchronous repaints at release in Canvas and the regular WebGL path. Watch348 shows a remaining garbage collection hitch. See BROWSER-QA.md, The receiving sky and /private/tmp/rook-wing34-N.log. All 403 focused tests passed in /private/tmp/rook-watch66-188.tap. Keep profiling the triangle loop and then check arrival at the outer wall. Preserve the scale, detail, exposure and current camera.
+
+**Pages.** [Main run](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) for 8fbd8e2f passed validation and audio. Crossing rejected the brighter grid at 11.18% combined coverage. Development 917193ad separates the field and returns. Its cherry-pick f54710a6 is in the detached /private/tmp/rook-choir31-site checkout. The release film in /private/tmp/rook-sky35-film.log cleared the previous failure. Check the completed movie, audio and all six gallery results before pushing the correction to main. Fetch main first and use only a fast-forward. Check the deployment receipt before saying the public site changed. The narrower grid revision and later game work remain on development. Preserve the unrelated blank lines here and changes in npc-cargo.js.
+
+
 ## December 14 · Over the wall
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

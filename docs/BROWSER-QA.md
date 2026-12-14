@@ -1,5 +1,22 @@
 # Local browser verification
 
+## The receiving sky
+
+[Take the helm](http://127.0.0.1:8942/sky-2215/review-starts.html?start=crossing) in development build 221527a593007b15. Press N and F3. Hold V from the approach until the last escort is through. Release V and watch the spires as Ward speaks. Check the cloud texture on both sides of the turn.
+
+Canvas now prepares the seam and cloud texture in a worker. The camera, fog and exposure still update in the main renderer. The worker receives a cloud stamp scaled directly from the original image. Sending a full-size bitmap and shrinking it after transfer produced a measurable filtering difference. Watch343 compared the new path to the old one on every channel of a 2811 × 1536 panorama and three 960 × 540 camera views, including the seam and near the pole. Zero differences in Chrome on this Mac. Run scripts/play/arrival-sky.mjs with --canvas and the same AMBER_PILOT used below.
+
+| Flight at 1440 × 900 | Moon fps | Longest moon frame | When |
+| --- | ---: | ---: | --- |
+| Watch332 · Canvas baseline, no shots | 36.9 | 300 ms | Frame 2 |
+| Watch344 · Canvas, no shots | 37.1 | 200 ms | Frame 10 |
+| Watch345 · Canvas, with shots | 36.5 | 217 ms | Frame 12 |
+| Watch346 · WebGL, with shots | 59.7 | 100 ms | Frame 1 |
+
+Use CHECK_PREPARED_SKY=1 on the Canvas runs of gate-wing.mjs to require the prepared pixels before release and their use on the far side. Add GATE_TIMING_ONLY=1 to skip screenshots. Twelve escorts made the crossing in each run. Chrome was also recording Frostline in a separate software renderer during Watches344–346. Treat these as observations. Watch348 with ROOK_CPU_PROFILE=1 shows garbage collection during a remaining 217 ms pause on frame 13. Further profiling should include the first battle at the wall.
+
+For Frostline, scripts/previews/frostline.js checks that the field reaches all three instruments, compares the composed layer with the field alone at the same pixels, and checks the planet and gate in the contact list. The old check counted the windings themselves as contact returns. It rejected the current cockpit at 11.18% coverage. Run tests/frostline-projection.test.mjs for missing returns, missing windings, excess contact ink and whole-screen tint. The actual film still requires both the complete flight and matching recorded audio.
+
 ## Over the wall
 
 [Fly the crossing](http://127.0.0.1:8942/wall-230f/review-starts.html?start=crossing). Press N and F3. Hold V through the gate, then release V and follow the flight down toward the ochre moon. Watch the antennas against the sky, the surface under them and the brackets around the wells. Try a turn and a retreat. The plate must stay in place when the camera moves.

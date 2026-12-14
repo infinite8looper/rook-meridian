@@ -19,6 +19,7 @@ function queueGateArrival(jobs,r){
  const sky='art/sky-frontier.webp',metal='art/material-dyson.webp';
  jobs.push(()=>Art.cache(metal));
  if(r.gl)jobs.push(()=>Art.cache(sky),()=>r.tex(sky));
+ else jobs.push(()=>r.prepareArrivalSky(sky));
  jobs.push(()=>r.gl?Landmarks.sphereShell():Landmarks.distantShell());
 }
 function buildGateSortie(s){

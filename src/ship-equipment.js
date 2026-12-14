@@ -195,7 +195,15 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  const base={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};
  const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
-function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
+function mountToWorld(local,pos,basis,scale){
+ // Equipment, formation slots and projected contours all use this same
+ // rigid transform. Preserve the sum order without five temporary vectors.
+ const x=local[0]*scale,y=local[1]*scale,z=local[2]*scale;
+ const a=basis[0],b=basis[1],c=basis[2];
+ return [pos[0]+(a[0]*x+(b[0]*y+c[0]*z)),
+         pos[1]+(a[1]*x+(b[1]*y+c[1]*z)),
+         pos[2]+(a[2]*x+(b[2]*y+c[2]*z))];
+}
 function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
  const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
  const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&!socket.bore&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);

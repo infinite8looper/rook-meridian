@@ -50,7 +50,7 @@ test('the crossing schedules the right wall between frames even if the next sky 
  const prepare=gl=>{
   const jobs=[],seen=[];
   Art.cache=path=>seen.push(path);
-  const r={gl,tex:path=>{seen.push(path);return null}};
+  const r={gl,tex:path=>{seen.push(path);return null},prepareArrivalSky:path=>seen.push('worker '+path)};
   queueGateArrival(jobs,r);
   if(seen.length)throw Error('work ran on the caller frame');
   jobs.shift()();
@@ -58,6 +58,9 @@ test('the crossing schedules the right wall between frames even if the next sky 
   if(gl){
    jobs.shift()();jobs.shift()();
    if(seen.length!==3||seen[2]!=='art/sky-frontier.webp')throw Error('missing sky');
+  }else{
+   jobs.shift()();
+   if(seen[1]!=='worker art/sky-frontier.webp')throw Error('missing worker');
   }
   return jobs.shift()();
  };

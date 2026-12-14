@@ -1445,6 +1445,39 @@ class SpaceRenderer{
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)];
  }
+ // Prepare only the full-resolution texels. The pilot can still turn,
+ // look aft or resize the window while crossing the gate.
+ async prepareArrivalSky(path){
+  if(this.gl||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'||
+     this.arrivalJob?.path===path||this.arrivalSky?.path===path)return;
+  this.arrivalJob?.worker.terminate();
+  this.arrivalJob=null;
+  let worker;
+  try{
+   const url=file=>new URL(file,document.baseURI).href;
+   worker=new Worker(url('src/sky-worker.js'));
+   this.arrivalJob={path,worker};
+   const finish=data=>{
+    worker.terminate();
+    if(this.arrivalJob?.worker!==worker)return;
+    this.arrivalJob=null;
+    if(data?.width>0&&data.height>0&&data.pixels?.byteLength===data.width*data.height*4)
+     this.arrivalSky={path,width:data.width,height:data.height,skyPixels:new Uint32Array(data.pixels)};
+   };
+   worker.onmessage=event=>finish(event.data);
+   worker.onerror=event=>{event.preventDefault();finish(null)};
+   const images=[path,'art/nebula-filaments.webp'].map(name=>{
+    Art.cache(name);return Art.images.get(name);
+   });
+   await Promise.all(images.map(img=>img.decode()));
+   if(this.arrivalJob?.worker!==worker)return;
+   const [image,filaments]=images;
+   const tile=skyCloudStamp(image.width-skyOverlap(image.width),image.height,filaments);
+   const pair=await Promise.all([createImageBitmap(image),createImageBitmap(tile)]);
+   if(this.arrivalJob?.worker===worker)worker.postMessage(pair,pair);
+   else pair.forEach(image=>image.close());
+  }catch{worker?.terminate();if(this.arrivalJob?.worker===worker)this.arrivalJob=null}
+ }
  drawCanvasPanorama(image){
   const w=this.canvas.width,h=this.canvas.height;
   // No more samples than the original painting supplies at the optical centre.
@@ -1454,9 +1487,9 @@ class SpaceRenderer{
   this.projectedSkies??=new Map();
   let view=this.projectedSkies.get(image);
   if(!view){
-   const source=image.getContext('2d').getImageData(0,0,image.width,image.height);
+   const pixels=image.skyPixels||new Uint32Array(image.getContext('2d').getImageData(0,0,image.width,image.height).data.buffer);
    const canvas=document.createElement('canvas');
-   view={pixels:new Uint32Array(source.data.buffer),canvas,ctx:canvas.getContext('2d',{willReadFrequently:true})};
+   view={pixels,canvas,ctx:canvas.getContext('2d',{willReadFrequently:true})};
    // Two skies may each have a plain and a detailed source during the
    // aperture's short texture fade. Keep all four until the fade completes.
    if(this.projectedSkies.size>=4)this.projectedSkies.delete(this.projectedSkies.keys().next().value);
@@ -1481,6 +1514,12 @@ class SpaceRenderer{
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
   this.surfacePlateRect=plate;
+  // A late worker must never swap skies in the middle of a flight.
+  if(this.arrivalJob&&this.arrivalJob.path===sky){this.arrivalJob.worker.terminate();this.arrivalJob=null}
+  const prepared=this.arrivalSky;
+  if(prepared?.used&&prepared.path!==sky&&!plate){
+   this.projectedSkies?.delete(prepared);this.arrivalSky=null;
+  }
   if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
   if(life?.skyline)image=life.skyline.works?paintCopperfieldSkyline(life,surfaceTime):paintEmberSkyline(life,surfaceTime);
   let tex;
@@ -1498,6 +1537,8 @@ class SpaceRenderer{
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,band?band.top:0,gl.RGBA,gl.UNSIGNED_BYTE,band?band.strip:image);
    }
    this.horizonFrame=life.last;this.horizonWeather=life.weatherTick;
+  }else if(prepared&&prepared.path===sky&&!plate&&!portal&&!camera.greenwater){
+   prepared.used=true;tex=prepared;
   }else tex=this.tex(sky);
   const surfaceSky=plate||sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
@@ -1507,6 +1548,7 @@ class SpaceRenderer{
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
    const paint=(image,city,orbital)=>{
+    if(image.skyPixels){this.drawCanvasPanorama(image);return}
     // The orbital filament pattern is stationary in panorama coordinates. Bake it
     // once at full resolution instead of soft-light blending it every camera frame.
     let baked=null;
@@ -1514,22 +1556,8 @@ class SpaceRenderer{
      this.canvasSkies??=new Map();
      const key=camera.greenwater?'race-cloud':image;
      if(!this.canvasSkies.has(key)){
-      const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
-      const g=layer.getContext('2d',{willReadFrequently:true});
-      // Resample one cloud tile to its actual sky footprint before repeating it.
-      const tile=document.createElement('canvas');tile.width=Math.ceil(layer.width/14);tile.height=Math.ceil(layer.height/7);
-      tile.getContext('2d',{willReadFrequently:true}).drawImage(filaments,0,0,tile.width,tile.height);
-      g.drawImage(image,0,0);g.scale(layer.width/(14*tile.width),layer.height/(7*tile.height));
-      g.globalCompositeOperation='soft-light';g.globalAlpha=.87;g.fillStyle=g.createPattern(tile,'repeat');
-      g.fillRect(0,0,14*tile.width,7*tile.height);
-      if(camera.greenwater){
-       g.resetTransform();g.globalCompositeOperation='screen';g.globalAlpha=.46;
-       const color=g.createLinearGradient(0,0,0,layer.height);
-       for(const [at,tint] of [[0,'#000'],[.37,'#14081d'],[.49,'#087950'],[.6,'#551e4a'],[.7,'#000']])color.addColorStop(at,tint);
-       g.fillStyle=color;g.fillRect(0,0,layer.width,layer.height);
-       g.globalCompositeOperation='overlay';g.globalAlpha=.85;
-       g.drawImage(filaments,0,0,layer.width,layer.height);
-      }
+      const tile=skyCloudStamp(image.width,image.height,filaments);
+      const layer=paintSkyClouds(image,tile,camera.greenwater?filaments:null);
       if(this.canvasSkies.size>=2)this.canvasSkies.delete(this.canvasSkies.keys().next().value);
       this.canvasSkies.set(key,layer);
      }
@@ -2226,9 +2254,12 @@ class SpaceRenderer{
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
-    const localNormal=[0,1,2].map(k=>(n[i+k]+n[i+3+k]+n[i+6+k])/scale[k]);
+    // Capture the offset only for reflective glass. Capturing the loop
+    // counter in either callback creates a scope for every triangle.
+    const start=i;
+    const localNormal=[0,1,2].map(k=>(n[start+k]+n[start+3+k]+n[start+6+k])/scale[k]);
     const normal=worldWeaponAxis(localNormal,basis);
-    const center=[0,1,2].map(k=>scale[k]*(p[i+k]+p[i+3+k]+p[i+6+k])/3);
+    const center=[0,1,2].map(k=>scale[k]*(p[start+k]+p[start+3+k]+p[start+6+k])/3);
     const view=V.unit(V.sub(this.cam.eye,mountToWorld(center,pos,basis,1))),nv=clamp(V.dot(view,normal),0,1);
     const ray=V.sub(V.mul(normal,2*nv),view),probe=this.apronProbe;
     const u=Math.atan2(ray[0],ray[2])/(Math.PI*2)+.5,v=.5-Math.asin(clamp(ray[1],-1,1))/Math.PI;

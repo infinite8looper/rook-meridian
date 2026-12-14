@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {game,finite} from './helpers/legacy-game.mjs';
 import {legacyPassageGame} from './helpers/flight-fixtures.mjs';
 
+test('the same local fitting reaches exactly the same world point through turns and rolls',()=>{
+ const run=game();
+ run(`for(const angles of [[0,0,0],[.53,-1.1,2.9],[-3.12,1.57,-2.67]]){
+  const axes=V.basis(...angles),position=[1e6,-198.25,771.65];
+  for(const scale of [-.7,0,.03,1,124.08])for(const local of [[.55,-.38,-1],[0,1,0],[200,-89,17]]){
+   const expected=V.add(position,V.add(V.mul(axes[0],local[0]*scale),
+    V.add(V.mul(axes[1],local[1]*scale),V.mul(axes[2],local[2]*scale))));
+   const point=mountToWorld(local,position,axes,scale);
+   if(!expected.every((v,i)=>Object.is(v,point[i])))throw Error('Mount drift');
+  }
+ }`);
+});
 
 test('legacy jump entry preserves incoming motion and joins the portal passage continuously',()=>{
  for(const kind of ['gate','hole']){const run=legacyPassageGame();run(`let portal=world.find(e=>e.kind==='${kind}'&&e.destination==='Colorado');flight.pos=V.add(portal.pos,[10,5,-90]);flight.vel=[12,-3,72];flight.yaw=.6;flight.pitch=.2;flight.roll=.3;let initial=flight.pos.slice();transitStart(portal);let path=transit;updateTransit(0)`);

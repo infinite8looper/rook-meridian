@@ -342,6 +342,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] [Fly out of the Choir echo](BROWSER-QA.md#in-the-echo) and check that the saved mark, both outcomes and Kade’s memory agree.
 - [ ] Listen for the first and returning notes over the wing radio. Try clearing the second mark using only touch controls on a phone.
 - [x] [Measure the crossing and moon approach](BROWSER-QA.md#over-the-wall) in both renderers with the same twelve escorts. Improve Canvas frame times and verify the distant surface against a fresh render.
+- [x] [Prepare the receiving sky](BROWSER-QA.md#the-receiving-sky) outside the Canvas frame loop. Compare every channel with the original painter, verify switching views and retain the normal path for late or unavailable workers.
 - [ ] Reduce the remaining long Canvas frames on gate entry and release. Measure cold flights with and without screenshots and check for a delayed garbage collection pause after release.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.

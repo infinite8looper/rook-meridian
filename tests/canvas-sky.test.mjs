@@ -4,6 +4,58 @@ import { game } from '../scripts/play/seed-chapter.mjs';
 
 const {run}=game();
 const project=run('projectCanvasPanorama'),basis=run('V.basis');
+function arrival(){
+ const {run}=game();
+ run(`
+ const skyJobs=[],seen=[],path='art/sky-frontier.webp',other='art/sky-rim.webp';
+ const viewer=Object.assign(Object.create(SpaceRenderer.prototype),{
+  canvas:{width:800,height:600},ctx:{fillRect(){}},resize(){},tex(){return null},
+  projectedSkies:new Map(),drawCanvasPanorama(image){seen.push(image);this.projectedSkies.set(image,1)}
+ });
+ const begin=sky=>viewer.begin({eye:[0,0,0],basis:V.basis(),fov:1},sky,'#fff');
+ const delivered={width:2,height:1,pixels:new ArrayBuffer(8)};
+ Art.cache=name=>Art.images.set(name,{width:80,height:40,decode:async()=>{}});
+ globalThis.OffscreenCanvas=class{};
+ globalThis.createImageBitmap=async source=>source;
+ globalThis.Worker=class{
+  constructor(url){this.url=url;skyJobs.push(this)}
+  postMessage(pair){this.sent=pair.length}
+  terminate(){this.closed=true}
+  deliver(data=delivered){this.onmessage({data})}
+ };
+ `);
+ return run;
+}
+test('the receiving sky is prepared once, used on arrival and released at departure',async()=>{
+ const run=arrival();
+ await run('viewer.prepareArrivalSky(path)');
+ await run('viewer.prepareArrivalSky(path)');
+ assert.equal(run('skyJobs.length'),1);
+ assert.equal(run('skyJobs[0].sent'),2);
+ run('skyJobs[0].deliver();begin(other);begin(path);begin(path)');
+ assert.ok(run('skyJobs[0].closed&&seen.length===2&&seen.every(i=>i===viewer.arrivalSky)&&viewer.arrivalSky.used'));
+ run('begin(other)');
+ assert.ok(run('!viewer.arrivalSky&&!viewer.projectedSkies.size'));
+});
+test('a superseded job or a slow reply cannot replace the sky mid-flight',async()=>{
+ const run=arrival();
+ await run('viewer.prepareArrivalSky(other)');
+ await run('viewer.prepareArrivalSky(path)');
+ run('skyJobs[0].deliver()');
+ assert.ok(run('skyJobs[0].closed&&viewer.arrivalJob.worker===skyJobs[1]&&!viewer.arrivalSky'));
+ run('begin(path);skyJobs[1].deliver();begin(path)');
+ assert.ok(run('skyJobs[1].closed&&!viewer.arrivalJob&&!viewer.arrivalSky&&!seen.length'));
+});
+test('missing workers, decode failure and invalid pixels fall back to the ordinary sky',async()=>{
+ const run=arrival();
+ await run('viewer.prepareArrivalSky(path)');
+ run('skyJobs[0].deliver({...delivered,width:3});begin(path)');
+ assert.ok(run('skyJobs[0].closed&&!viewer.arrivalSky&&!viewer.arrivalJob'));
+ await run('Art.cache=name=>Art.images.set(name,{decode:async()=>{throw Error("bad image")}});viewer.prepareArrivalSky(path)');
+ assert.ok(run('skyJobs[1].closed&&!viewer.arrivalJob'));
+ await run('globalThis.Worker=undefined;viewer.prepareArrivalSky(path)');
+ assert.ok(run('skyJobs.length===2&&!viewer.arrivalJob&&!viewer.arrivalSky'));
+});
 const sw=256,sh=128,image=new Uint32Array(sw*sh);
 // Smooth, periodic longitude encodes sine and cosine independently. Latitude is blue.
 for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){

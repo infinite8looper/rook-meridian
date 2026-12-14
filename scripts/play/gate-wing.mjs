@@ -68,12 +68,16 @@ export default async function gateWing(play){
   const ready=await read(`(()=>{
    const sky=Art.panoramas.get('art/sky-frontier.webp');
    const layer=sky&&renderer.canvasSkies?.get(sky);
-   return {panorama:!!sky,clouds:!!layer,pixels:!!layer&&!!renderer.projectedSkies?.has(layer)};
+   return {panorama:!!sky,clouds:!!layer,pixels:!!layer&&!!renderer.projectedSkies?.has(layer),
+    prepared:renderer.arrivalSky?.skyPixels.length||0};
   })()`);
   play.note('Receiving sky before release '+JSON.stringify(ready));
+  if(process.env.CHECK_PREPARED_SKY==='1')assert.ok(ready.prepared>0&&!ready.panorama);
   await capture('ring');
   await play.waitFor('!!wingCheck.inbound');
   await play.wait(650);await capture('clear');
+  if(process.env.CHECK_PREPARED_SKY==='1')
+   assert.ok(await read("renderer.arrivalSky?.used&&!Art.panoramas.has('art/sky-frontier.webp')"));
  }finally{await play.keyUp('KeyV')}
  await play.waitFor('!!wingCheck.moon',30000);
  await capture('moon');
