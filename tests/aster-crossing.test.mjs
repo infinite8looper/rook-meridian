@@ -40,10 +40,30 @@ for(const south of [true,false])test('Aster '+(south?'south':'north')+' freight 
  assert.ok(run(`const entry=berthFrame(dock(),lead()).exit;
   lead().pos=entry;lead().vel=[0,0,0];flyAsterTrade(lead(),.05);reload();
   flight.auto==null&&lead().npcPort.phase==='approach'`));
- assert.ok(run(`const first=lead();for(let i=0;i<600&&!first.dead;i++)updateNpcPort(first,.05);
-  first.dead&&p.log.some(line=>line.includes('Cargo delivered'))`));
- run("reload()");
- assert.equal(run("cargo().length"),1);
+ assert.ok(run(`const first=lead();for(let i=0;i<600&&!first.docked;i++)updateNpcPort(first,.05);
+  first.docked&&!first.dead&&p.log.some(line=>line.includes('Cargo delivered'))`));
+ assert.ok(run(`reload();cargo().length===2&&lead().docked&&!lead().scanReport&&!Object.keys(npcCargo(lead())).length`));
+ assert.ok(run(`updateNpcPort(lead(),12);reload();lead().npcPort.age===12&&lead().health===before`));
+ assert.ok(run(`updateNpcPort(lead(),12);reload();lead().npcPort.phase==='launch'&&!lead().docked&&lead().backhaul`));
+ assert.ok(run(`const goods=Object.keys(npcCargo(lead()));
+  goods.length===1&&CommodityMarkets.stock(p.system,portName).includes(goods[0])&&
+  asterFreightGoods[0].includes(goods[0])&&p.log.filter(line=>line.includes('Cargo delivered')).length===1`));
+ assert.ok(run(`const home=()=>laneRoutePort('gate:Kepler');
+  updateNpcPort(lead(),12);lead().formedUp=true;cargo()[1].dead=true;
+  flight.pos=V.add(home().pos,[250,0,-400]);lead().pos=V.add(home().pos,[240,0,-480]);
+  scanShip(lead());maneuver('formation',lead());lead().scanReport.destination===home().name`));
+ assert.ok(run(`departAsterFreight(lead(),home());reload();pilot()===home()&&flight.autoMode==='dock'`));
+ assert.ok(run(`transitStart(home());complete();reload();complete();reload();
+  p.system==='Kepler'&&transit.passagePhase==='in'&&cargo().length===1`));
+ assert.ok(run(`complete();reload();pilot()===lead()&&lead().asterDestination==='freeport'&&
+  lead().hullBirth===birth&&lead().health===before&&npcCargo(lead())[goods[0]]>0&&!p.asterCrossing`));
+ assert.ok(run(`const hub=laneRoutePort('Ames Research Station'),b=asterDockFrame(hub,'E',lead());
+  lead().asterLeg='port-inbound';lead().asterVisit={phase:'approach',slot:'E'};
+  lead().pos=b.inside.slice();lead().vel=[0,0,0];flyAsterPortVisit(lead(),.05);
+  const receipts=()=>p.log.filter(line=>line.includes('Cargo delivered to '+hub.name));
+  receipts().length===1&&!lead().asterReceiptDue&&!lead().scanReport&&!Object.keys(npcCargo(lead())).length`));
+ assert.ok(run(`reload();flyAsterPortVisit(lead(),6.1);
+  receipts().length===1&&Object.keys(npcCargo(lead())).every(g=>CommodityMarkets.stock('Kepler',hub.name).includes(g))`));
 });
 
 test('watching from a distance, flying a mission or leaving formation never orders a jump',()=>{
@@ -105,4 +125,45 @@ test('a blackout during the Four Winds ride releases both ships in place and sur
   const offline=escortRing(ref);
   laneOffline(offline)&&Math.abs(offline.disabledUntil-simTime-23)<1e-6&&flight.auto==null`));
  assert.ok(run('simTime+=24;updateLaneRepairs();!laneOffline(offline)&&offline.laneHull===180'));
+});
+
+test('a landed consignment is finite, tied to the receiving port and available only for this visit',()=>{
+ const run=group();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};
+  lead().cargo={Oxygen:5};leave(lead());leave(lead());cross();complete();
+  const index=U.goods.findIndex(g=>g.name==='Oxygen'),good=U.goods[index];
+  const carrier=lead().name;
+  const place=()=>{lead().pos=berthFrame(dock(),lead()).exit;lead().vel=[0,0,0];flyAsterTrade(lead(),.05)};
+  place();`);
+ assert.ok(run('lead().npcPort.phase==="approach"&&!p.asterReceipt'));
+ assert.ok(run(`updateNpcPort(lead(),20);reload();p.asterReceipt.lots.Oxygen.count===5&&lead().docked`));
+ assert.ok(run(`dockAt(dock());!p.asterReceipt&&buybackLot(good).count===5&&dealerStock('goods').includes(index)`));
+ assert.ok(run(`p.credits=25000;stationPage('concourse');ui.innerHTML.includes('manifestlot:'+index)`));
+ assert.ok(run(`counter.stock='hold';counter.qty=12;doAction('manifestlot:'+index);
+  const offer=ui.innerHTML,start=p.credits,price=counterQuote(good).buy;
+  counter.qty===1&&counter.stock==='dealer'&&counter.selected.goods===index&&p.credits===25000&&
+  offer.includes('5 left this visit')&&offer.includes('Offloaded by')&&buybackLot(good).carrier===carrier`));
+ assert.ok(run(`!tradeCommodity(index,6,false)&&tradeCommodity(index,2,false)&&p.credits===start-2*price`));
+ assert.ok(run(`reload();lead().docked&&buybackLot(good).count===3&&p.cargo.Oxygen===2&&!p.asterReceipt`));
+ assert.ok(run(`tradeCommodity(index,3,false)&&!dealerStock('goods').includes(index)&&!tradeCommodity(index,1,false)`));
+ assert.ok(run(`!asterLandingCard()&&tradeCommodity(index,1,true)&&buybackLot(good).count===1&&!asterLandingCard()`));
+ assert.ok(run(`
+  finishLaunch();!p.commodityBuyback&&!p.asterReceipt&&lead().docked`));
+});
+
+test('a straggler outside the gate queue stays behind without recalling the pilot',()=>{
+ const run=group();
+ assert.ok(run(`const escort=cargo()[1];escort.pos=V.add(gate().pos,[0,0,-11000]);leave(lead());
+  !escort.dead&&pilot()===gate()&&p.asterCrossing.ships.length===1`));
+ assert.ok(run(`reload();cross();complete();cargo().length===1&&pilot()===lead()&&lead().asterSlot===0`));
+});
+
+test('regular stock stays unlimited and the desk does not release a destroyed shipment',()=>{
+ const run=group(false);
+ assert.ok(run(`lead().cargo={Oxygen:8};leave(lead());leave(lead());cross();complete();
+  lead().pos=berthFrame(dock(),lead()).exit;flyAsterTrade(lead(),.05);updateNpcPort(lead(),20);
+  lead().docked&&!p.asterReceipt`));
+ const lost=group();
+ assert.ok(lost(`lead().cargo={Oxygen:8};leave(lead());leave(lead());cross();complete();
+  lead().dead=true;reload();!p.asterReceipt&&cargo().length===1`));
 });

@@ -2,15 +2,25 @@
 
 ## Through freight from Aster
 
-[Follow the freighter](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=redmesa)
+[Follow the freighter](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=redmesa)
 
 Choose the highlighted temporary pilot. The goal is to follow a working transport to its delivery berth. Keep Formation engaged. Watch the carrier and escort clear Aster, then look for the same ships ahead when the tunnel clears. Check the manifest again. The cargo and hull condition should carry over and the destination should change to the receiving station. Once the transport requests its berth, watch it turn into the doors. Its delivery appears in the log when it docks. Request your own clearance if you want to land.
 
-[Ride with two freighters](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=double) · [Check the second delivery](http://127.0.0.1:8942/carrier-454/review-landscape.html?start=queue)
+[Ride with two freighters](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=double) · [Check the second delivery](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=queue)
 
 The two transports should approach in file, turn successively and receive separate entries in the pilot log. The rear ship may still be en route when the first unloads. A trade lane outage releases both the carrier and the pilot. The remaining repair time should survive Continue.
 
 Repeat with a manual break during the approach and a different destination selected in the receiving tunnel. Neither should pull you back into formation. Try a direct half turn with a thumb on the throttle on each phone.
+
+### The return load
+
+[At the receiving desk](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=desk) · [After buying one unit](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=purchase)
+
+Try the trade first. At Silver Landing, select **Just off the freighter** on the concourse. Check the name of the carrier and inspect the lot. Opening the quote should leave all 79 units of Construction Machinery on the counter. Buy one for 100 credits and use Continue. Expect 78 left, one in the hold and 6,400 credits. The second pilot has already made that purchase at Verdant Reach. Launch and land again to check that the dealer released the remaining stock.
+
+[Watch the relaunch](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=load) · [Return in formation](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=homebound) · [Ride into Aster](http://127.0.0.1:8942/carrier-455/review-landscape.html?start=consignment)
+
+For the other branch stay in space. Watch for the same transport after its 24 seconds at the berth. Scan again to see what the station put aboard. Select the lead and choose **Formation** as the convoy gathers clear of the doors. Follow it through the gate and down the Aster lane. A second entry in the log should appear when the new load reaches the freeport. Try breaking off before gate clearance. An escort still fighting far behind should not pull the pilot away from the gate.
 
 To reproduce the simulation, use fresh output directories.
 
@@ -19,9 +29,13 @@ node scripts/play/aster-through.mjs north dist/review/through-north
 node scripts/play/aster-through.mjs south dist/review/through-south
 node scripts/play/aster-through.mjs north dist/review/paired-north double
 node scripts/play/aster-through.mjs south dist/review/paired-south double
+node scripts/play/aster-return.mjs dist/review/paired-north/unloaded.json dist/review/market-north market
+node scripts/play/aster-return.mjs dist/review/paired-south/unloaded.json dist/review/market-south market
+node scripts/play/aster-return.mjs dist/review/paired-north/unloaded.json dist/review/home-north formation
+node scripts/play/aster-return.mjs dist/review/paired-south/unloaded.json dist/review/home-south formation
 ```
 
-The script places the group 1.2 km from the Aster gate, chooses Formation and runs the normal flight loop. It exports and reloads the first save in each phase. The northern test reached Silver Landing via the Four Winds trade lane in 118 simulated seconds. The southern test took 223.5 seconds to reach Verdant Reach under cruise power in Red Mesa. With two freighters, the second delivery registered at 131 and 250.5 simulated seconds respectively. Traffic and engagements can change these timings. These are simulation checks. Visual review and physical touch checks are open.
+The script places the group 1.2 km from the Aster gate, chooses Formation and runs the normal flight loop. It exports and reloads the first save in each phase. The northern test reached Silver Landing via the Four Winds trade lane in 118 simulated seconds. The southern test took 223.5 seconds to reach Verdant Reach under cruise power in Red Mesa. With two freighters, the second delivery registered at 135 and 249.5 simulated seconds respectively. Starting from those deliveries, the return took another 239.5 seconds from Silver Landing and 324 seconds from Verdant Reach. Traffic and engagements can change these timings. These are simulation checks. Visual review and physical touch checks are open.
 
 ## The return from Donryu
 

@@ -2,6 +2,12 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Aster freight
+
+In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.
+
+The returning transport takes a fresh load from the station’s own inventory where its carrier permits it. Scan again on departure. Follow the same hull back to Aster to see the consignment reach the freeport. [Try both branches](BROWSER-QA.md#the-return-load).
+
 ## The green sheet
 
 On a crossing where both ships came home after Alder’s distress call, check Iona’s time card too. A signed card leaves a pay stub with one surname written out three times. If the captains took the next watch, two ferry tickets patch the tear in the tally. Carry the tally to Foundry to keep that account in the pilot log. The card is optional and independent of the damage slip.

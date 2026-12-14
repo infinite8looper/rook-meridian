@@ -103,6 +103,10 @@ function flyAsterPortVisit(e,dt){
  if(travel<gap)return;
  e.vel=[0,0,0];
  if(v.phase==='approach'){
+  if(e.asterReceiptDue){
+   delete e.asterReceiptDue;
+   unloadAsterDelivery(e,port.name);
+  }
   v.phase='service';v.time=6;e.docked=v.slot<'E';return;
  }
  delete v.slot;v.phase='rally';

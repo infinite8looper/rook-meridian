@@ -193,7 +193,7 @@ function stationPage(tab,receipt){
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
-  const post=quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
+  const post=asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
   body=post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
@@ -791,6 +791,9 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   const index=Number(k);if(!Number.isInteger(index)||!U.goods[index])return;
   const quantity=Number(document.getElementById('eject-quantity-'+index)?.value??1);
   jettison(index,quantity);cargoPage();return;
+ }
+ if(a==='manifestlot'&&mode==='station'&&U.goods[+k]&&buybackLot(U.goods[+k])?.carrier){
+  counter.stock='dealer';counter.selected.goods=+k;counter.qty=1;stationPage('market');return;
  }
  if(navigationAction(a,k))return;if(['stock','pickware','lot','orbit','fit','unfit','sellware','transact'].includes(a)&&mode==='station'){checkout(a,k);return}
  if(weaponBankAction(a,k))return;

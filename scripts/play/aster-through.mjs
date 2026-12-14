@@ -31,7 +31,7 @@ tick(`arrive('Kepler');const outbound=${direction==='south'},double=${group==='d
  const delivered=()=>p.log.filter(line=>line.includes('Cargo delivered')).length;
  const phase=()=>transit?.passagePhase||(transit?.formation?'lane':
   p.system==='Kepler'?(flight.autoMode==='dock'?'clearance':'approach'):
-  carrier()?.npcPort?'berth':flight.cruise?'cruise':carrier()?'arrival':delivered()===(double?2:1)?'unloaded':'second');
+  delivered()===(double?2:1)?'unloaded':delivered()?'second':carrier()?.npcPort?'berth':flight.cruise?'cruise':'arrival');
  const fly=()=>{for(let i=0;i<10&&mode==='flight';i++){gameClock+=.05;updateFlight(.05)}};
  maneuver('formation',freighter)`);
 
@@ -42,7 +42,6 @@ for(let half=0;half<720;half++){
  if(!seen.has(stage)){
   seen.add(stage);
   console.log(half/2,stage,tick("DisplayNames.text(p.system+' · '+(p.asterCrossing?.port||gate.name))"));
-  if(stage==='unloaded')break;
   if(stage==='arrival'){
    assert.ok(tick("freight().length===(double?3:2)&&getE(flight.auto)===carrier()&&carrier().scanReport.destination===p.asterCrossing.port&&JSON.stringify(npcCargo(carrier()))===goods"));
   }
@@ -52,6 +51,7 @@ for(let half=0;half<720;half++){
   writeFileSync(join(folder,stage+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}),{flag:'wx'});
   tick("startPilot('free')");
   assert.deepEqual(JSON.parse(tick('state()')),JSON.parse(before),stage);
+  if(stage==='unloaded')break;
  }
  tick('fly()');
 }

@@ -22,6 +22,35 @@ function buybackLot(good){
  const lot=visitBuybackLots()?.[good.name];
  return Number.isSafeInteger(lot?.count)&&lot.count>0&&Number.isSafeInteger(lot.price)&&lot.price>0?lot:null;
 }
+// The desk releases unscheduled stock only after a ship has actually
+// unloaded. Use the existing finite lot, capacity and departure rules.
+function receiveAsterLots(){
+ const receipt=p.asterReceipt;
+ if(!receipt||p.system!==receipt.system||p.port!==receipt.port)return;
+ delete p.asterReceipt;
+ const regular=standardDealerStock('goods');
+ for(const [name,load] of Object.entries(receipt.lots)){
+  const index=U.goods.findIndex(g=>g.name===name);
+  if(index<0||regular.includes(index)||!Number.isSafeInteger(load.count)||load.count<=0)continue;
+  const good=U.goods[index],prior=buybackLot(good);
+  if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
+  p.commodityBuyback.lots[name]={count:(prior?.count||0)+load.count,
+   price:prior?.price??quoteAt(good).sell,carrier:load.carrier};
+ }
+ if(mode==='station'&&lastPortTab==='market')refreshCounter();
+ else if(mode==='station'&&lastPortTab==='concourse')refreshStation();
+}
+function asterLandingCard(){
+ if(!visitBuybackLots())return '';
+ const lines=[];
+ for(const [i,g] of U.goods.entries()){
+  const lot=buybackLot(g);
+  if(lot?.carrier)lines.push(button(g.name+' · '+lot.count+' at '+num(lot.price)+' cr','manifestlot:'+i,'smallBtn'));
+ }
+ if(!lines.length)return '';
+ return '<div class="dockbanner"><span class="eyebrow">Receiving desk</span><h2>Just off the freighter</h2>'+
+  '<p>Choose a lot to inspect it at the market. We can hold it until you launch.</p>'+lines.join(' ')+'</div>';
+}
 function dealerStock(type){
  const regular=standardDealerStock(type);
  if(type!=='goods'||!p.commodityBuyback)return regular;
@@ -40,7 +69,7 @@ function tradeCommodity(index,quantity,selling){
   if(quantity>aboard)return false;
   if(!regular){
    if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
-   p.commodityBuyback.lots[name]={count:(lot?.count||0)+quantity,price};
+   p.commodityBuyback.lots[name]={...lot,count:(lot?.count||0)+quantity,price};
   }
   p.cargo[name]=aboard-quantity;
   if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
@@ -217,7 +246,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
    if(held)detail+=' · '+p.cargo[item.name]+' units';
    else if(anchorOrder(item))detail+=' · Silver Anchor wants stock';
    else if(swimOrder(item.name))detail+=' · First water';
-   else if(lot)detail+=' · '+lot.count+' left';
+   else if(lot)detail+=(lot.carrier?' · Just landed':'')+' · '+lot.count+' left';
   }else detail=esc(detail);
   return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
  }).join('');
@@ -229,6 +258,8 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
+ const delivery=buybackLot(o);
+ if(!held&&delivery?.carrier)notes='<p class="small">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
  const best=bestSurveyedBid(o);
  if(best)notes+='<p class="small">Best surveyed bid · '+esc(tradePortName(best))+' · '+num(best.price)+' cr</p>'+
   button('Compare buyers','tradebid:compare','act compare-bids');

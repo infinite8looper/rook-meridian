@@ -146,6 +146,7 @@ function placeOuterHorizon(restore,arrival){
  if(worldBody.planetRing)fitPlanetRingBattery(worldBody);
 }
 function spawnLocal(restore=false,arrival=null){
+ if(p.asterReceipt&&p.asterReceipt.system!==p.system)delete p.asterReceipt;
  if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.zone21Survey=1;
  if(p.system==='Alaska'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.prisonSurvey=1;
  world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
@@ -871,6 +872,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  else terminalPrisonerDock();
  if(p.dispatchRevision||p.arrivalStandings){p.dispatchVisit=(p.dispatchVisit||0)+1;p.dispatchRefresh=boardSeed=0}
  flight.vel=[0,0,0];p.shield=maxShield();p.shieldRecovery=0;log('Docked · '+e.name);sound('dock');
+ receiveAsterLots();
  receiveTobinPost(e.name);
  receiveWardPost(e.name);
  receiveLinnetPost(e.name);
@@ -1453,6 +1455,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
 }
 function updateFlight(dt){
  if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
+ else if(p.asterCrossing?.back)checkAsterClearance(p.asterCrossing.back);
  if(activeSphereFilm()){updateSphereFlight(dt);return}
  flight.sideThrust=0;flight.turnThrust=0;
  const firePressed=mouse.firePressed;mouse.firePressed=false;
@@ -1516,7 +1519,7 @@ function updateFlight(dt){
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
- const deliverySlot=f.autoMode==='formation'&&auto.deliveryPort;
+ const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
  const leadSlot=liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);

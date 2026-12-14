@@ -69,12 +69,22 @@ function updateAsterGateTraffic(dt){
 }
 function flyAsterGateEntry(e,dt){
  const south=e.asterGate==='Colorado',entry=asterLaneEnd(south,true),exit=asterLaneEnd(south,false);
+ const inbound=e.asterDestination==='freeport';
+ const lead=inbound&&asterTradeLeader(e);
+ if(lead&&lead!==e&&lead.asterLeg==='gate-entry'&&!lead.fleeing&&dist(lead.pos,e.pos)<1800){
+  followAsterFile(e,lead,dt);
+  return;
+ }
+ const paired=inbound&&flight.autoMode==='formation'&&flight.auto===e.id;
  if(dist(e.pos,entry.pos)<22){
+  if(paired&&!laneOffline(entry)&&!canCoupleFormation(e,entry)&&(e.slotWait||0)<8){
+   e.slotWait=(e.slotWait||0)+dt;e.vel=[0,0,0];advanceNpcCruise(e,dt,false);return;
+  }
   e.asterLeg=south?'south':'north';
   if(!laneOffline(entry))startNpcLane(e,entry,exit);
   return;
  }
  const delta=V.sub(entry.pos,e.pos),gap=V.len(delta),avoid=npcSceneryDetour(e,entry,V.unit(delta),gap);
- advanceNpcCruise(e,dt,!avoid&&gap>650);
+ advanceNpcCruise(e,dt,!avoid&&gap>650&&(!paired||dist(flight.pos,e.pos)<190));
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):entry.pos,e.cruise?565:90,dt);
 }

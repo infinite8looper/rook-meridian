@@ -5,6 +5,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Landscape phone flight
 
 - [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks with one and two freighters in simulation. Check that a damaged Four Winds lane releases the formation and retains the repair countdown across Continue.
+- [x] [Trade a landed shipment or follow it home](BROWSER-QA.md#the-return-load). Check both Aster routes through station service, purchase, launch, a second scan, gate, lane and freeport delivery with save and reload.
+- [ ] Check the receiving desk and the quantity control on phones in both landscape orientations. Check the carrier description at the smallest width and the freeport mooring from the cockpit.
 - [ ] Review both crossings on a physical phone. Check the two ships at gate exit, a manual break before clearance, a course change in the tunnel and separate berths at the station. Repeat with a double transport and after a lane disruption.
 
 - [x] [Qualify for the slag run](CAMPAIGN-REBUILD.md#the-slag-run). Fly both circuits from the concourse with a saved grid approach and two returns to Dispatch. Compare the gate aiming error, bank on Continue, lap records and both entry buttons on a short screen.
@@ -1203,7 +1205,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Eject NPC travelers in place when either lane endpoint is disabled.
 - [x] Keep NPC lane travel advancing while the player is in transit.
 - [x] Carry a followed Aster group across the gate into Four Winds or Red Mesa and record each freighter's delivery at the receiving station.
-- [ ] Extend through freight beyond the first two destinations. Track unloads, subsequent departures and unaccompanied groups without duplicating a ship or showing cargo before it arrives.
+- [ ] Extend through freight beyond the first two destinations. Track unaccompanied groups without duplicating a ship or showing cargo before it arrives. The two Aster round trips currently follow the pilot’s group.
 - [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.
 
 ## Formation lane coupling

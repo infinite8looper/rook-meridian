@@ -160,7 +160,8 @@ function updateNpcPort(e,dt){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.newgateDuty)e.cargo={};
+  if(e.deliveryPort)loadAsterReturn(e,port);
+  else if(e.newgateDuty)e.cargo={};
   else if(e.cedarHaul)launchCedarFreight(e);
   else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
@@ -188,8 +189,8 @@ function updateNpcPort(e,dt){
  }
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.hudsonOrder?.stops||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  if(e.deliveryPort&&s.phase==='docked'){
-  if(e.asterTrade==='transport'||e.asterTrade==='freighter')log(e.name+' · Cargo delivered to '+e.deliveryPort);
-  e.dead=true;
+  s.duration=24;
+  unloadAsterDelivery(e,port.name);
  }
  return true;
 }
