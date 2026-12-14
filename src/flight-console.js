@@ -336,6 +336,10 @@ function updateFlightConsole(){
   }else if(Object.hasOwn(maneuvers,key)){
    const state=pilotControlState(maneuvers[key],selection,active);
    control.disabled=!state.available;control.setAttribute('aria-pressed',String(state.selected));
+   if(key==='F4'){
+    const label=state.selected&&selection?.passageFoe?'Break away':'Formation';
+    if(control.textContent!==label)control.textContent=label;
+   }
   }else if(Object.hasOwn(selected,key))control.setAttribute('aria-pressed',String(!!selected[key]));
   if(key==='Delete')control.disabled=!selection;
   if(Object.hasOwn(stocks,key)){control.dataset.stock=String(stocks[key]);control.disabled=!stocks[key]}

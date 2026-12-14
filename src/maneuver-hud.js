@@ -80,6 +80,9 @@ function currentManeuver(hold=heldDockOrder()){
 }
 function selectedManeuverTarget(id,selection,hold){
  if(!selection)return true;
+ // Marking a raider leaves the escort slot engaged. F4 can release that
+ // slot without making the pilot select the transport and lose the mark.
+ if(id==='wing'&&selection.passageFoe&&p?.mission?.passage?.phase==='fight')return true;
  if(id==='dock'&&hold)return selection===hold.target;
  return selection.id===flight.auto||id==='dock'&&outerLockTarget(selection);
 }
@@ -120,6 +123,10 @@ function updateManeuverStrip(){
  for(let i=0;i<buttons.length;i++){
   const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);
   button.disabled=!state.available;button.setAttribute('aria-pressed',String(state.selected));
+  if(id==='wing'){
+   const hint=state.selected&&selection?.passageFoe?'Break formation and keep the target':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
   const shortcut=stick.active&&pad?pad:key,kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;
  }
 }
@@ -128,7 +135,7 @@ function pilotCommand(id){
  const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
-  else if(!transit&&!warp)notify(id==='wing'?'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
+  else if(!transit&&!warp)notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
   return;
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}

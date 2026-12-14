@@ -143,6 +143,11 @@ function passageWatch(){
  const phase=p?.mission?.passage?.phase;
  return !!phase&&phase!=='border'&&phase!=='clearance'&&!!step()?.barrera;
 }
+// A carrier can close its formation slot to Rook. It is still carrying
+// the shipment, and never makes an attack run on the pilot.
+function passageFreight(e){
+ return e.passageRole==='lead'||e.passageRole==='wing';
+}
 function passageMark(i){return world.find(e=>e.passageMark===i)}
 // Each carrier reports the nearest contact running in on it. Keep a lock
 // through a close pass unless another attacker is appreciably closer.
@@ -187,12 +192,26 @@ function scanPassageCargo(){
  flight.scanSwitchTime=simTime;
  scanShip(carrier);
 }
+function passageBridge(lead,wing){
+ return [lead,wing].find(e=>e&&!e.dead&&!e.docked&&!isHostile(e));
+}
+function passageRefusal(e){
+ if(!e?.passageRole||convoySlot(e)<0||!isHostile(e))return '';
+ const name=e.passageRole==='lead'?'Alder':e.passageRole==='wing'?'Iona':'Kade';
+ return name+' refused formation · '+passageJoinOrder(passageShip('lead'),passageShip('wing'));
+}
 function passageJoinOrder(lead,wing){
- if(!lead||!isHostile(lead))return 'Convoy roster → Alder → Form up';
- // A deliberate hit can close a bridge to formation. Keep the player
- // within reach of the convoy without overriding that crew's refusal.
- if(wing&&!isHostile(wing))return 'Convoy roster → Iona → Form up';
- return 'Follow Alder manually';
+ const bridge=passageBridge(lead,wing);
+ return bridge?'Convoy roster → '+(bridge===lead?'Alder':'Iona')+' → Form up':'Follow Alder manually';
+}
+// A ticket is permission to approach the station, not to rejoin a crew
+// that has refused Rook. Both a new request and Continue use this route.
+function followPassageBerth(port){
+ const bridge=passageBridge(passageShip('lead'),passageShip('wing'));
+ if(bridge)maneuver('formation',bridge);
+ else maneuver('goto',port);
+ flight.berthQueued=true;
+ return bridge?bridge.passageRole==='lead'?'Following Alder':'Following Iona':'Approaching independently';
 }
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
@@ -268,8 +287,8 @@ function savePassage(){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders&&!p.port&&flight.paleTrafficLoaded){
   const s=p.mission.passage,port=defenseStation();
   s.berthShips=world.filter(e=>e.paleArrivalRole&&!e.dead&&(e.routeDestination===port.id||e.npcPort?.port===port.id)).map(e=>{
-   const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole}=e;
-   return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,...escortShipPose(e),berth:escortPortVisit(e)};
+   const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating}=e;
+   return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating,...escortShipPose(e),berth:escortPortVisit(e)};
   });
   s.resumeDock=flight.auto===port.id&&flight.autoMode==='dock'||flight.portRequest?.port===port.id&&flight.portRequest.kind==='dock';
   if(s.resumeDock&&flight.portRequest?.port===port.id)s.berthTicket=flight.portRequest.ticket;
@@ -282,7 +301,7 @@ function savePassage(){
  delete s.formationRole;delete s.selectedRole;
  if(passageWatch()&&!flight.berthQueued&&!transit&&flight.autoMode==='formation'){
   const leader=getE(flight.auto),selected=target();
-  if(convoySlot(leader)>=0){
+  if(convoySlot(leader)>=0&&!isHostile(leader)){
    s.formationRole=leader.passageRole;
    if(convoySlot(selected)>=0)s.selectedRole=selected.passageRole;
   }
@@ -307,6 +326,7 @@ function restorePaleTraffic(s){
   if(berth){
    if(pending&&berth.ticket>s.berthTicket){s.berthTicket=++portQueueTicket;pending=false}
    e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
+   if(['lead','wing','kade'].includes(e.paleArrivalRole))e.npcPort.committed=true;
    if(berth.phase==='approach'||berth.phase==='launch')reserveShutters(port,Math.max(0,berth.duration-berth.age));
   }
  }
@@ -468,7 +488,8 @@ function queuePassageBerth(port){
  const s=passageState();
  if(surveyedBorder()&&s.phase!=='hold'){
   if(s.stationOrders&&s.approachCall){
-   maneuver('formation',passageShip('lead'));flight.berthQueued=true;save();notify('Berth request queued · follow the convoy to the station');
+   const course=followPassageBerth(port);
+   save();notify('Berth request queued · '+course);
   }else notify('Research berth reserved · complete the escort assignment');
   return true;
  }
@@ -582,6 +603,17 @@ function updatePassageRadio(s,dt){
 }
 function updatePassage(dt){
  const s=passageState(),lead=passageShip('lead');
+ // A direct hit can close a slot while Rook is already flying in it.
+ // Retain a berth request, but never silently change ordinary formation.
+ if(flight.autoMode==='formation'&&!transit){
+  const refusal=passageRefusal(getE(flight.auto));
+  if(refusal){
+   if(flight.berthQueued&&s.stationOrders&&s.approachCall)
+    notify('Berth request queued · '+followPassageBerth(defenseStation()));
+   else{manualFlight(false);notify(refusal,5000)}
+   save();
+  }
+ }
  s.age+=dt;updatePassageRadio(s,dt);
  if(surveyedBorder()&&s.phase==='border'){
   if(s.boarded&&!transit){objectiveId=passageTarget().id}
@@ -636,10 +668,13 @@ function updatePassage(dt){
   const port=laneRoutePort('Willard Research Station');p.passageArrival=passageShip('wing')?'both':'leader';
   const queued=flight.berthQueued,kadeAtBerth=passageShip('kade');
   for(const e of world.filter(q=>q.passageRole&&!q.dead)){
-   const carrier=e===lead||e.passageRole==='wing';if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;
+   const carrier=passageFreight(e);if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;
    if(s.stationOrders)e.paleArrivalRole=e.passageRole;
    delete e.passageRole;e.mission=false;e.routeDestination=port.id;
-   if(carrier||s.stationOrders&&e===kadeAtBerth)startNpcPortVisit(e,port);
+   // The convoy is under station orders. A bridge that refused Rook
+   // must finish its delivery instead of leaving the queue to retaliate.
+   if(s.stationOrders&&(carrier||e===kadeAtBerth))queueNpcBerth(e,port,true);
+   else if(carrier)startNpcPortVisit(e,port);
   }
   log(p.passageArrival==='both'?'Sable Passage · Alder and Iona delivered both artifact shipments.':'Sable Passage · Alder delivered the lead shipment. Iona’s carrier was lost.');
   flight.paleTrafficLoaded=!!s.stationOrders;flight.berthQueued=false;progressStage();
@@ -685,6 +720,27 @@ function passageDeskKey(){
  if(!p.passageStatement)return p.passageArrival;
  return p.passageStatement==='read'?(both?'proof':'proofLoss'):(both?'account':'accountLoss');
 }
+// A crossed shot can damage freight without the bridge closing its slot.
+// Use the crew's account of a direct hit, never the final hull percentage.
+function passageDamageCrew(){
+ const poses=p.mission?.passage?.poses;
+ const alder=poses?.lead?.aggressed,iona=p.passageArrival==='both'&&poses?.wing?.aggressed;
+ return alder&&iona?'both':alder?'lead':iona?'wing':null;
+}
+function passageDamageSlip(){
+ if(!p.passageStatement)return '';
+ const record=p.passageDamage,crew=record?.crew||passageDamageCrew();
+ if(!crew)return '';
+ const name=crew==='both'?'Alder and Iona':crew==='lead'?'Alder':'Iona';
+ const reply=record?.copy==='office'?
+  'The clerk rolls my carbon into the register. He underlines “escort” twice and gives me the yellow sheet.':
+  crew==='both'?'Alder folds his letter into quarters. Iona reads hers twice and asks me for a second envelope.':
+  crew==='wing'?'Iona reads my letter. She borrows my pen and writes “Received” across the flap.':
+  'Alder puts my letter in his top pocket. The flap sticks out. He buttons the pocket over it.';
+ return '<aside class="timing-strip"><b>Damage slip · '+name+'</b><p>'+
+  (record?reply:'The clerk slips carbon paper under my sheet. I write, “The shots came from my ship.” I can put my name on the station record or pull the carbon out and write to '+name+' in private.')+'</p>'+
+  (record?'':button('File a signed report','freightdesk:office','smallBtn')+button('Write to '+name,'freightdesk:crew','smallBtn'))+'</aside>';
+}
 function passageDeskBody(){
  const [speaker,line]=passageDeskLines[passageDeskKey()];
  const actions=p.passageReply?button('Hear the captain’s answer','freightdesk:continue','act primary'):
@@ -692,10 +748,18 @@ function passageDeskBody(){
   (p.passageScanned?button('Countersign the cargo scan','freightdesk:read','act'):'');
  return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
   (foundryLarchLoss()?'<p>Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
-  actions+button('Listen','freightdesk:replay','smallBtn')+'</article>';
+  actions+button('Listen','freightdesk:replay','smallBtn')+passageDamageSlip()+'</article>';
 }
 function passageDeskAction(key){
  if(mode!=='station'||!passageDeskAvailable())return;
+ if(key==='office'||key==='crew'){
+  const crew=passageDamageCrew();
+  if(!crew||!p.passageStatement||p.passageDamage)return;
+  p.passageDamage={crew,copy:key};
+  log(key==='office'?'Pale Reach · I signed for my own fire on the convoy. The yellow copy is mine.':
+   'Pale Reach · I pulled out the carbon and wrote to '+(crew==='both'?'both captains':crew==='lead'?'Alder':'Iona')+' about my fire on the crossing.');
+  stationPage('bar');save();return;
+ }
  if(key==='continue'&&p.passageReply){
   p.passageStatement=p.passageReply;delete p.passageReply;
   log(p.passageStatement==='read'?'Research freight · I countersigned my cargo scan and returned the receipt to the crew.':'Research freight · I took the captain’s own account on the back of my flight record.');

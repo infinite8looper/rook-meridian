@@ -436,7 +436,7 @@ function deckRoleAction(role){
 // The receiver replaces the scope during calls. Keep a physical contact key
 // above the scrolling transcript, independent of the canopy projector.
 function radioThreat(e){
- return isFlightVessel(e)&&!(e.cloak>=.99)&&dist(e.pos,flight.pos)<=shipContactRange&&isHostile(e)&&sensorVisible(e);
+ return isFlightVessel(e)&&!passageFreight(e)&&!(e.cloak>=.99)&&dist(e.pos,flight.pos)<=shipContactRange&&isHostile(e)&&sensorVisible(e);
 }
 function receiverActive(){
  return mode==='flight'&&flight.view==='cockpit'&&radio?.time>0&&!flight.consolePage&&!flight.sequence&&!transit&&!warp&&!lookingBack()&&!activeSphereFilm();

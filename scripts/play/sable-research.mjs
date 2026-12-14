@@ -118,6 +118,57 @@ export default async function research(play){
      assert.ok(await read("!flight.consolePage&&target()?.passageFoe&&passageOpponent(target())===passageShip('lead')"));
      await play.shot('reported');
     }
+    if(process.env.COMPARE_TARGETS){
+     // Let the screen separate from the carriers. R must follow the local
+     // scope, even with the convoy's priority contact still in range.
+     if(process.env.TAP){
+      if(!await read('flight.consolePage'))await press('console:Helm');
+      await press('console:Combat');
+     }
+     // A second pilot can overtake the first during paperControl's 210 ms
+     // settle. Read the scope at the instant the real command completes.
+     await read(`(()=>{
+      const find=findTarget,mission=missionTarget;
+      findTarget=function(...args){
+       const result=find(...args);
+       window.depotRanges=[target(),nearest(world.filter(radioThreat)),obj()].map(e=>
+        [e?.passageRole,e&&Math.round(dist(flight.pos,e.pos))]);
+       findTarget=find;
+       return result;
+      };
+      missionTarget=function(...args){
+       const result=mission(...args);
+       window.depotPriority=target()===obj()&&target()?.passageFoe;
+       missionTarget=mission;
+       return result;
+      };
+      return true;
+     })()`);
+     await play.waitFor(`(()=>{
+      const near=nearest(world.filter(radioThreat)),order=obj();
+      return near?.passageFoe&&order?.passageFoe&&dist(near.pos,flight.pos)+250<dist(order.pos,flight.pos);
+     })()`,45000);
+     if(process.env.TAP)await press('flightcmd:KeyR','.flight-console');
+     else await play.tap('KeyR');
+     const ranges=await read('window.depotRanges');
+     play.note('Selected, scope and convoy '+JSON.stringify(ranges));
+     assert.ok(ranges?.every(([role])=>role?.startsWith('raider')));
+     assert.deepEqual(ranges[0],ranges[1]);
+     assert.notEqual(ranges[0][0],ranges[2][0]);
+     await play.shot('nearest');
+     await go('KeyN');
+     assert.ok(await read('window.depotPriority'));
+     await play.shot('priority');
+     assert.ok(await read("currentManeuver()==='wing'"));
+     const mark=await read('target().id');
+     if(process.env.TAP){
+      assert.equal(await read(`document.querySelector('.flight-console [data-action="flightcmd:F4"]').textContent`),'Break away');
+      await press('flightcmd:F4','.flight-console');
+     }else await play.tap('F4');
+     assert.ok(await read("currentManeuver()==='manual'&&target()?.id==="+mark));
+     await play.shot('free');
+     play.assertNoErrors();return;
+    }
     if(process.env.TAP){
      assert.ok(await read("p.passageScanned&&bandContacts('Convoy').length===3"));
      break;

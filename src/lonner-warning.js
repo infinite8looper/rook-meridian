@@ -296,7 +296,7 @@ function resumeCopperRide(){
  }
  const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m)return;
  if(surveyedBorder()&&m.passage?.pendingBerth){
-  if(m.passage.phase==='travel'&&m.passage.approachCall)maneuver('formation',passageShip('lead'));
+  if(m.passage.phase==='travel'&&m.passage.approachCall)followPassageBerth(defenseStation());
   flight.berthQueued=true;return;
  }
  if(passageWatch()&&m.passage.formationRole){

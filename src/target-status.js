@@ -270,8 +270,10 @@ function updateLiveReturns(host){
  if(band==='Convoy'){
   const join=host.querySelector('[data-action="flightcmd:convoywing"]');
   const attached=contact&&flight.auto===contact.id&&flight.autoMode==='formation';
-  const label=attached?'Break away':'Form up';
+  const refusal=passageRefusal(contact);
+  const label=attached?'Break away':refusal?'Slot closed':'Form up';
   if(join.textContent!==label)join.textContent=label;
+  if(join.title!==refusal)join.title=refusal;
   join.disabled=!convoyFormation(contact);
   join.setAttribute('aria-pressed',String(!!attached));
   const cover=host.querySelector('[data-action="flightcmd:cover"]');

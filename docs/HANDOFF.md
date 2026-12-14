@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · The closed slot
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** [Launch](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=launch) · [Call for cover](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=depot) · [Join Iona](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=refused) · [Two refusals](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=solo) · [Alder’s letter](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=carbon) · [Both crews](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=letters). Watch707 opened all twelve starts. Broader review links follow below.
+
+**Flight.** In the abandoned depot fight R now agrees with the receiver, N marks the convoy threat and Break away releases formation while keeping a raider selected. A direct hit on Alder closes his slot. Crossfire can damage him. A berth request uses Iona or an independent approach. Both carriers keep their delivery orders. Check the bar after taking a statement. A signed report or private letter resurfaces in the post-campaign green sheet. These are written choices.
+
+**Checks.** [The closed slot](BROWSER-QA.md#the-closed-slot) documents the starter pilot, save filenames and replay steps. On isolated build 0786534eaa3f4877, Watch705 and 706 landed after resuming each berth route. Watch701–704 checked the damage slips and an unflagged save. Watch708 repeated touch targeting at 667 × 375 with no warning. 538 targeted tests passed, including the later archive branches. The latter use a staged post-campaign pilot. Keep the unrelated npc-cargo.js and earlier HANDOFF whitespace edits separate.
+
+**Next.** Fly the entire ambush in a stock Waylark without inspection stops before changing difficulty. Check the receiver during rescue, the aft frame on slower hardware and both launches on a physical phone. Keep developing the original campaign beyond this route. Senet and the other art reviews stay open.
+
+**Release.** At 16:09 UTC [run 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) still had gallery 1 recording. Keep it running. Once terminal, inspect the last job and recheck origin/main. The isolated recorder fixes and their release steps are in the next entry. Keep development separate.
+
 ## December 14 · Three taps, then wait
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -1320,7 +1320,7 @@ function restoreManualDrive(d){
 }
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}if(heldDockOrder())manualFlight();flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=engineCruiseChargeTime;notify('Charging cruise engines')}}
 function sensedHostiles(){
- return world.filter(e=>isHostile(e)&&!(e.cloak>=.99)&&sensorVisible(e));
+ return world.filter(e=>isHostile(e)&&!passageFreight(e)&&!(e.cloak>=.99)&&sensorVisible(e));
 }
 function nearestCombatTarget(contacts=sensedHostiles()){
  // A short window to intercept. Preserve the mission designation for N
@@ -1330,7 +1330,8 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  if(incoming&&dist(incoming.pos,flight.pos)<=gun().range&&(!marked||dist(incoming.pos,flight.pos)<dist(marked.pos,flight.pos)))return incoming;
  // Once the convoy's disruptor is down, the next marked fighter can
  // be kilometres away. R follows the nearest ship. N keeps the order.
- if(marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())
+ if((marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())||
+    (p?.mission?.passage?.phase==='fight'&&passageWatch()))
   return nearest(contacts.filter(isFlightVessel))||marked;
  // Both blockade ships stay marked for identification. During the evacuation
  // the escort can actually draw the fighters off Downriver.

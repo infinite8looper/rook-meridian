@@ -2,6 +2,10 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## The green sheet
+
+In The Second Copy, choose **27 · Bridge tally** at Pale Reach. A signed damage report from the crossing leaves a double underline under “escort.” A private letter brings back Alder’s missing button or Iona’s empty envelope. Compare with a pilot who never received a slip. The file still opens normally and carries no added inscription. The saved decision survives the end of the convoy mission. See tests/second-copy.test.mjs for the office copy, private replies and older save path.
+
 ## Last orders at Quiet Hollow
 
 [Fly the errand](http://127.0.0.1:8942/pell-538e/review-starts.html?start=pell) · [Try the returned pilot’s player](http://127.0.0.1:8942/pell-538e/review-starts.html?start=glasses) · [Flight checks](BROWSER-QA.md#last-orders)

@@ -276,6 +276,66 @@ test('surveyed convoy triggers at physical buoys, takes one mine hit and retains
  `);
  for(const key of ['entranceHeld','checkpoint','firstHeld','secondHeld','quiet','deployed','responded','oneHit','limit','retry','clear','escorts'])assert.ok(run(key),key);
 });
+test('a direct hit closes a formation slot through the Pale Reach approach and Continue',()=>{
+ for(const alternate of ['available','lost','refused']){
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:null});
+   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+   spawnLocal();enterFlight();
+   Object.assign(passageState(),{phase:'travel',mark:6,convoyOrders:true,entrance:true,relief:true});
+   buildStage(false);
+   const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
+   const reload=()=>{save();startPilot('classic')};
+   lead().pos=V.add(defenseStation().pos,[4200,0,0]);
+   flight.pos=V.add(lead().pos,[50,10,-90]);wing().pos=V.add(lead().pos,[50,-50,0]);
+   maneuver('formation',lead());
+   hurt(lead(),4,4,'laser',true,true);
+   updatePassage(.1);`);
+  assert.ok(run("flight.auto===lead().id&&!isHostile(lead())&&!passageRefusal(lead())"));
+  assert.equal(run("savePassage();passageDamageCrew()"),null);
+  run("hurt(lead(),4,4,'laser',true,false);updatePassage(.1)");
+  assert.equal(run("savePassage();passageDamageCrew()"),'lead');
+  assert.ok(run("!flight.auto&&!flight.autoMode&&!passageState().formationRole"));
+  assert.match(run('passageRefusal(lead())'),/Alder refused formation.*Iona/);
+  if(alternate==='lost')run("hurt(wing(),1e5,1e5,'explosive',false)");
+  if(alternate==='refused')run("hurt(wing(),4,4,'laser',true,false)");
+  run(`lead().pos=V.add(defenseStation().pos,[3400,0,0]);updatePassage(.1);
+   maneuver('dock',defenseStation());`);
+  const course=alternate==='available'?"flight.autoMode==='formation'&&flight.auto===wing().id":
+   "flight.autoMode==='goto'&&flight.auto===defenseStation().id";
+  assert.ok(run('flight.berthQueued&&'+course),alternate);
+  run('reload()');
+  assert.ok(run('isHostile(lead())&&flight.berthQueued&&'+course),'resume '+alternate);
+  if(alternate==='available'){
+   run("hurt(wing(),4,4,'laser',true,false);updatePassage(.1);reload()");
+   assert.ok(run("flight.berthQueued&&flight.autoMode==='goto'&&flight.auto===defenseStation().id"));
+  }
+  run('manualFlight();reload()');
+  assert.ok(run('!flight.berthQueued&&!flight.auto'));
+ }
+});
+
+test('a refused bridge still delivers its cargo and retains the assigned collar ahead of Rook across Continue',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:null});
+  p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+  spawnLocal();enterFlight();
+  Object.assign(passageState(),{phase:'hold',mark:6,convoyOrders:true,stationOrders:true,approachCall:true,relief:true});
+  buildStage(false);
+  flight.pos=V.add(defenseStation().pos,[1400,0,0]);
+  hurt(passageShip('lead'),4,4,'laser',true,false);
+  queuePassageBerth(defenseStation());updatePassage(.1);
+  const first=()=>world.find(e=>e.paleArrivalRole==='lead');
+  const check=()=>{
+   const e=first();
+   return e.aggressed&&e.retaliating&&updateNpcPort(e,.05)&&e.npcPort?.ticket<flight.portRequest?.ticket;
+  };`);
+ assert.ok(run('step().convoyStop&&check()'));
+ run("save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.ok(run('check()'));
+});
+
 test('Pale Reach patrol challenges at 3.5 km and clearance waits for identification and the pilot’s 1.5 km crossing',()=>{
  for(const damaged of [false,true]){
   const run=game(true);
@@ -344,6 +404,24 @@ test('freight receipt requires a scan for physical evidence and remembers the su
  passageDeskAction('continue');const response=passageDeskKey();p=JSON.parse(JSON.stringify(p));
  const locked=passageDeskBody();passageDeskAction('read');`);
  assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
+});
+
+test('the damage slip needs a statement and a surviving crew that refused formation, and seals only once',()=>{
+ const run=game();
+ run(`Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both',mission:null});
+ mode='station';stationPage=()=>{};const balance=p.credits;
+ const poses={lead:{health:10},wing:{health:5,aggressed:true}};
+ p.mission={passage:{poses}};passageDeskAction('crew');`);
+ assert.ok(run("!p.passageDamage&&!passageDamageSlip()"));
+ assert.equal(run("p.passageStatement='listen';passageDamageCrew()"),'wing');
+ assert.equal(run("p.passageArrival='leader';passageDamageSlip()"),'');
+ assert.equal(run("p.passageArrival='both';poses.wing.aggressed=false;passageDamageSlip()"),'');
+ assert.ok(run("passageDeskAction('office');!p.passageDamage"));
+ assert.match(run("poses.lead.aggressed=poses.wing.aggressed=true;passageDeskBody()"),/Write to Alder and Iona/);
+ run("passageDeskAction('crew');p=JSON.parse(JSON.stringify(p));p.mission=null;passageDeskAction('office')");
+ assert.ok(run("p.passageDamage.crew==='both'&&p.passageDamage.copy==='crew'&&balance===p.credits"));
+ assert.match(run("passageDeskBody()"),/second envelope/);
+ assert.doesNotMatch(run("passageDeskBody()"),/freightdesk:office/);
 });
 
 test('the first Pale Reach relaunch intercepts any course at 6.5 km and sends Kade to the moon after the 8 km and 5 km calls',()=>{
@@ -912,6 +990,16 @@ test('the convoy reports threats to each carrier without taking the pilot’s se
  assert.match(run('passageOrders()[1]'),/Nav → Objective/);
  run("missionTarget()");
  assert.ok(run("target()===b"));
+ run('findTarget(true,0)');
+ assert.ok(run('target()===decoy&&obj()===b&&nearest(world.filter(radioThreat))===decoy'));
+ run("hurt(lead,4,4,'laser',true,false);findTarget(true,0)");
+ assert.ok(run("isHostile(lead)&&!radioThreat(lead)&&!sensedHostiles().includes(lead)&&target()===decoy"));
+ run("missionTarget()");
+ assert.ok(run('target()===b'));
+ run("maneuver('formation',wing);missionTarget();keyFlight('F4',{})");
+ assert.ok(run("target()===b&&currentManeuver()==='manual'"));
+ run("keyFlight('F4',{})");
+ assert.ok(run("!flight.auto&&target()===b"));
 });
 
 test('the Orders scanner records Iona’s manifest only in range and keeps Alder in formation',()=>{
