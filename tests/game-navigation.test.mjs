@@ -411,6 +411,7 @@ test('the cockpit reports only vessels ahead in the same corridor and times the 
  flight.pos=[0,0,130];flight.throttle=0;maneuver('dock',port);
  const late=queue('Later',port),ticket=flight.portRequest.ticket;`);
  assert.match(run('flightDriveStatus()'),/BERTH · 2 AHEAD/);
+ assert.equal(run('pilotHoldCaption().full'),'AUTO DOCK · 2 AHEAD · Merchant docking');
  assert.match(run('pilotBerthQueue().text'),/Merchant docking/);
  assert.ok(run('pilotBerthQueue().hint.startsWith(Math.ceil(trader.npcPort.duration)+" s on this transit")'));
  assert.ok(run("pilotBerthQueue().ahead===2&&pilotBerthQueue().ship==='Merchant'&&pilotBerthQueue().action==='docking'"));
@@ -419,6 +420,7 @@ test('the cockpit reports only vessels ahead in the same corridor and times the 
  run('updateNpcPort(trader,trader.npcPort.duration*.5);updateNpcPort(second,.05)');
  assert.match(run('flightDriveStatus()'),/BERTH · 1 AHEAD/);
  assert.match(run('pilotBerthQueue().text'),/Larch docking/);
+ assert.equal(run('pilotHoldCaption().full'),'AUTO DOCK · 1 AHEAD · Larch docking');
  assert.ok(run("pilotBerthQueue().ahead===1&&pilotBerthQueue().ship==='Larch'&&pilotBerthQueue().progress<.1"));
  run('second.dead=true');
  assert.ok(run('!pilotBerthQueue()&&!portCorridorBusy(port)&&flight.portRequest.ticket===ticket'));

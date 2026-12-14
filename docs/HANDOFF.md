@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · Landscape controls and Quiet Hollow clearance
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Phone controls](http://127.0.0.1:8942/phone-a53c/) · [Two visitors at Quiet Hollow](http://127.0.0.1:8942/berth-a53c/) · [How to repeat the flights](BROWSER-QA.md#landscape-phone-flight). Watch907 caught an obscured throttle. Watch916 on game412, a53c23ab3796294f, passed upright, shortened upright, launch, both landscape directions, all five control pages at three viewport heights and the courier waybill. The 336 focused tests passed, including steering from gravity samples on each side. Physical phones remain untested.
+
+**Approach.** Watch906 flew back from Watch892/south.json and reached Oren in 125 seconds. A VM approach yielded briefly to Civilian flight Three. The original 30-second wait from Watch892 is still unexplained. Keep BERTH_CHECK=1 on the next two-scan round trip to observe it without reloading traffic between legs. The regular entrance waypoint is 216.7 m from the station center. No controller change. Watch914 and 915 staged a two-ship queue to test the new amber caption through a phone turn. Both docked automatically with the comms screen occupied. Do not count those as independent evidence of the earlier wait.
+
+**Next.** Continue individual port characters under Local mission terminals in TASKS.md. Check Scholar’s Reach seating and individual services against RESIDENT-BARS.md. Keep Senet as the only human study until reviewed. Preserve the existing unrelated HANDOFF blank lines, npc-cargo edit, .claude, notes and cast targets.
+
+**Release.** Work is on the development branch. At 19:25 UTC the separate main [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) was recording gallery 3–6 and apron 1. Validation, gallery 2, apron 2–3, audio and crossing passed. Verify the remaining captures and deployment separately.
+
 ## December 14 · The cabin recorder
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

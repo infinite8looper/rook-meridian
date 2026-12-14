@@ -65,6 +65,23 @@ export default async function lastOrders(play){
  await play.loadSave(process.env.ORDER_PILOT||await read("Object.assign(newPilot('free'),{system:'Omicron Theta',port:'Freeport 9',thetaPatrolChart:1,visited:['New York','Omicron Theta'],hullRegistry:3})"));
  const funds=()=>read('[p.credits,p.cargo,p.contracts,p.mission?.def?.key]');
  const before=await funds();
+ // A deliberately staged queue. Keep the pilot and port from the
+ // two-scan save and send two local ships through the real berth first.
+ if(process.env.STAGE_QUEUE){
+  assert.ok(await read("mode==='flight'&&!orderMissing().length"));
+  await read(`(()=>{
+   const port=laneRoutePort('Freeport 9'),entry=navigationPoint(port);
+   manualFlight(false);
+   Object.assign(flight,{pos:V.add(entry,[34,0,0]),vel:[0,0,0],speed:0,yaw:0,pitch:0,roll:0,controlBank:0,
+    direction:V.basis(0,0,0),cam:null,throttle:0,cruise:false,charge:0});
+   for(let i=0;i<2;i++){
+    const ship=add('traffic',['Hollow ferry','Relay tug'][i],V.add(entry,[-45-i*60,25,-65]),{r:6,model:0,vel:[0,0,15],faction:'Zoners'});
+    ship.routeDestination=port.id;startNpcPortVisit(ship,port);
+   }
+   return true;
+  })()`);
+  play.note('Staged two ships for clearance review');
+ }
  // Staged fit check only. Rewind the recorder flag on a disposable copy
  // of a real scan save, retaining the ship, its position and the wreck.
  if(process.env.CHECK_RECEIVER){
@@ -101,13 +118,52 @@ export default async function lastOrders(play){
   await atDesk();await snapshot('offer');await press('glass:take');await snapshot('accepted');
  }
  const leg=async key=>{
+  let inbound=false,heldAt=null,followed=false,cleared=false;
+  const positions=new Set();
   await play.waitFor("mode==='flight'&&!transit&&!warp&&!flight.sequence",45000);
   if(await read("!flight.consolePage"))await press('console:Helm');
   await press('console:Nav');await play.shot(key+'-nav');await press('glass:'+key);
   for(let i=0;i<340;i++){
    const state=await read("[mode,p.port,Math.round(p.hull),flight.autoMode,target()?.name,Math.round(dist(flight.pos,target()?.pos||flight.pos)),orderScanTrack(target())?.key,!!transit,Math.round(simTime)]");
    if(i%5===0)play.note(key+' '+JSON.stringify(state));
+   if((process.env.BERTH_CHECK||process.env.STAGE_QUEUE)&&key==='bar'&&state[0]==='flight'&&state[5]<1000){
+    const info=await read(`({
+     speed:Math.round(flight.speed),step:flight.portRequest,queue:pilotBerthQueue(),
+     wait:flight.dockingWait,yieldTo:getE(flight.trafficHold)?.name,
+     traffic:world.filter(e=>e.npcPort?.port===target()?.id&&!e.dead)
+      .map(e=>[e.name,e.npcPort.phase,e.npcPort.ticket,Math.round(e.npcPort.age)]),
+     caption:pilotHoldCaption()?.full
+    })`);
+    play.note('Inbound '+state[8]+'s '+state[5]+'m '+JSON.stringify(info));
+    if(process.env.STAGE_QUEUE&&info.queue?.ship){
+     const n=info.queue.ahead;
+     assert.ok(info.caption.includes(n+' AHEAD')&&info.caption.includes(info.queue.ship));
+     if(!positions.has(n)){
+      positions.add(n);await play.shot('queue-'+n);
+      if(n===2&&process.env.TAP){
+       await play.phoneScreen(play.height,play.width);
+       await play.waitFor('turningPhone');
+       const clock=()=>read('JSON.stringify([simTime,flight.portRequest,pilotBerthQueue()])');
+       const paused=await clock();await play.wait(850);assert.equal(await clock(),paused);
+       await play.phoneScreen(play.width,play.height,true);await play.waitFor('!turningPhone');
+      }
+     }
+    }else if(!inbound){inbound=true;await play.shot('inbound')}
+    if(!process.env.STAGE_QUEUE&&(info.wait||info.yieldTo||info.speed<3)){
+     if(heldAt===null){heldAt=state[8];await play.shot('held')}
+     else if(!followed&&state[8]-heldAt>=5){followed=true;await play.shot('waiting')}
+    }
+   }
+   if(process.env.STAGE_QUEUE&&state[0]==='approach'&&!cleared){
+    assert.ok(await read('!pilotHoldCaption()&&!flight.dockingWait'));
+    await play.shot('cleared');cleared=true;
+   }
    if(state[0]==='station'){
+    if(process.env.STAGE_QUEUE){
+     assert.deepEqual([...positions],[2,1]);
+     assert.ok(cleared);
+     assert.ok(await read('!pilotHoldCaption()&&!flight.dockingWait'));
+    }
     assert.equal(key,'bar');assert.equal(state[1],'Freeport 9');return;
    }
    assert.ok(['flight','approach'].includes(state[0]),'Flight interrupted '+state);
@@ -162,6 +218,7 @@ export default async function lastOrders(play){
   await leg('bar');await play.wait(1000);
  }
  await atDesk();await snapshot('desk');
+ if(process.env.BERTH_CHECK||process.env.STAGE_QUEUE){play.assertNoErrors();return}
  await press('glass:voice');
  const voice="VoiceBank.key(lastOrdersLines[orderStage()],'Oren Pell')";
  await play.waitFor('AudioDeck.recordedTime('+voice+')>.08');

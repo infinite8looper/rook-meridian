@@ -1024,6 +1024,21 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    g.restore();
   }
  }
+ // Keep the clearance above the bearing tape. The drive readout is
+ // inside the center instrument, too small to read on a short canopy.
+ if(canopy&&!aft&&(flight.dockingWait||flight.trafficHold)){
+  const hold=pilotHoldCaption();
+  if(hold){
+   const size=clamp(Math.round(w/72),13,16);
+   for(const text of [hold.full,hold.short]){
+    const half=Math.ceil(text.length*size*.32)+6;
+    const slot=flightCaptionSlot(visible,occupiedLabels,cx,Math.max(24,h*.07),half,1,false);
+    if(!slot)continue;
+    label(text,slot.x,slot.y,'#ffcf87',size);
+    break;
+   }
+  }
+ }
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
@@ -1399,6 +1414,19 @@ function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
  g.restore();
 }
 
+function pilotHoldCaption(){
+ const f=flight;
+ if(!f.auto||f.sequence||transit)return;
+ if(f.dockingWait){
+  const queue=pilotBerthQueue();
+  const short='AUTO DOCK · '+(queue?queue.ahead+' AHEAD':'AWAITING CLEARANCE');
+  return {short,full:queue?.ship?short+' · '+DisplayNames.text(queue.text):short};
+ }
+ if(f.trafficHold){
+  const ship=getE(f.trafficHold),short='YIELDING TO TRAFFIC';
+  return {short,full:ship?.name?'YIELDING · '+DisplayNames.text(ship.name):short};
+ }
+}
 function flightDriveStatus(){
  const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='track'?'TRACK':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):holdingCruiseCharge(f)?'CRUISE HELD · DEBRIS':f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';

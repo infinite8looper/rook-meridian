@@ -75,6 +75,8 @@ Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to en
 
 To travel, open **Controls → Ship → Nav map → Local system**. Tap a gate label or pick a destination in **Contact directory**. **Best path + jump** takes the available freight lanes and requests transit. Choose **Best path + dock** for a station.
 
+If the ship slows on approach, look above the compass. **Yielding** means the pilot is letting another ship cross. **Auto Dock · 2 Ahead** means two ships have priority at your berth. Keep Auto Dock engaged and the ship will move in when the corridor clears.
+
 When the selected contact offers an action, look beside **Controls** on the center glass. Close in until the key lights up. At a wreck this might say **Copy cabin track** or **Tractor target**. For a closer look, open **Controls → Ship → Target schematic**.
 
 Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.

@@ -655,10 +655,11 @@ test('Go To yields to crossing traffic then reaches the selected waypoint',()=>{
   const fix=add('waypoint','Watch buoy',[0,0,420],{r:1});maneuver('goto',fix);
   let held=0,gap=Infinity,named=false;for(let i=0;i<1800&&flight.auto;i++){
    updateFlight(1/120);gap=Math.min(gap,dist(ferry.pos,flight.pos));
-   if(flight.trafficHold===ferry.id){held++;named ||= flightDriveStatus().includes(ferry.name);}
+   if(flight.trafficHold===ferry.id){held++;named ||= flightDriveStatus().includes(ferry.name)&&pilotHoldCaption()?.full==='YIELDING · Slate ferry';}
   }`);
  assert.ok(run('held>100&&named&&gap>40&&flight.lastHit<0'));
  assert.ok(run('!flight.auto&&!flight.trafficHold&&dist(flight.pos,fix.pos)<85'));
+ assert.equal(run('pilotHoldCaption()'),undefined);
 });
 
 test('Go To passes an oncoming routed freighter and returns to its original heading',()=>{
