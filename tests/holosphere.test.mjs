@@ -154,6 +154,37 @@ test('readback winds from aft to port and closes before the first caption',()=>{
  assert.ok(trace[50].readback>.5&&trace[50].readback<1);
 });
 
+test('the charge splits at the brow, rounds both sides and clears before tags',()=>{
+ const run=game();
+ run(`flight.direction=renderer.cam.basis=V.basis();
+  function crestAt(t){simTime=t;return projectorCrownPass(projectorIgnition(0))}
+  function checkCrest(w,h,aft){
+   renderer.lens=[.6*w/h,.6];renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const optics=cockpitOptics(w,h,{aft}),contact={x:.6,y:.4,z:120};
+   let previous=75;
+   for(let n=0;n<=114;n++){
+    const pass=crestAt(.93+n*.01);
+    if(!pass||pass.index>=previous||pass.power<=0||pass.power>1)return false;
+    previous=pass.index;
+    for(const side of [-1,1]){
+     const [x,y]=optics.field(projectorScalePoint(side,pass.index,aft));
+     const u=x/w-.5,v=y/h-.5;
+     if(u*side*(aft?-1:1)<=0||Math.hypot(u,v)<.39)return false;
+     if(n===0&&(Math.abs(u)>.02||v>-.4))return false;
+     if(n===76&&Math.abs(u)<.42)return false;
+     if(n===114&&v<.35)return false;
+    }
+    const mark=optics.contact(contact);
+    if(mark[0]!==.6*w||mark[1]!==.4*h)return false;
+   }
+   return true;
+  }`);
+ assert.ok(run('!crestAt(.91)&&!crestAt(2.11)&&!crestAt(2.5)&&!crestAt(6)'));
+ assert.ok(run('crestAt(1.4).power===1&&crestAt(1.7).power===1'));
+ for(const size of ['390,844','1600,900'])for(const aft of [true,false])
+  assert.ok(run('checkCrest('+size+','+aft+')'));
+});
+
 test('peripheral graduations bow inward on the shell in either seat at phone and capped raster sizes',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.consoleLean=0;flight.controlBank=0;

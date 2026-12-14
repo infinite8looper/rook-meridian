@@ -135,7 +135,9 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
 function buildLockPetal({mesh,quad,tri,tube}){
  const m=mesh(),edge='#263439',brass='#a77c51',lip='#84aeaa',jade='#466963';
  const green='#80f8d0',dark='#101d24',light='#ffb96c',half=Math.PI/6;
- const at=(r,a,z=0)=>[r*Math.cos(a),r*Math.sin(a),.007*r*r+z];
+ // The outer apron runs flat along the guides. Continuing the bowl's
+ // curve past the last joint would expose the sector on wide displays.
+ const at=(r,a,z=0)=>[r*Math.cos(a),r*Math.sin(a),.007*Math.min(r,23)**2+z];
  function band(lo,hi,a,b,z,c,e=0,n=6,rise=0){
   for(let i=0;i<n;i++){
    const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n;

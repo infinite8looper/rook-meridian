@@ -321,7 +321,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Recess the [wheel gallery](BROWSER-QA.md#the-wheel-gallery) around the blade tips, verify the sweep and recover the cell from an earned pilot.
 - [x] Build the [transfer bell](BROWSER-QA.md#under-the-keel) in 3D. Cover both changes of coordinates with six leaves, fly the opening turn toward Kade and signal with the ship’s own lights when the projector is damaged.
 - [x] Spread preparation of the escorts and the field over separate frames. Repeat the cold lower lock on desktop WebGL and Canvas, and inspect the sequence on a portrait Canvas viewport.
-- [ ] Check the bell and both escorts on a physical phone. Profile the remaining slow frames on entry to the exterior and release to the pilot. Review whether the shaft appears to turn with the ship in external and rear views.
+- [x] Keep the Lintel and its cargo in view through both seals. Check the turn from [both external angles](BROWSER-QA.md#looking-across-the-lintel), the rear cockpit, Canvas and a wide display.
+- [ ] Check the bell and both escorts on a physical phone. Profile the remaining slow frames on entry to the exterior and release to the pilot.
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
@@ -402,7 +403,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Anchor the contacts, labels, curved emitter windings and stepped raster to a spherical surface inside both cockpit views. Put the shell in front of the three instrument faces and preserve their click targets. Compare the signal after shield and hull hits, complete failure and station repair.
 - [x] Check launch from a real port through the expanding ignition wave, final focus and flight handoff. Verify the aft seat, skip, damaged hardware, reduced-motion setting and a fresh documentation animation.
 - [x] Start each cockpit launch with the glass markings dark. Animate the major grid, the fine grid, the windshield and obscured-contact labels, then the 3D returns. Record the full sequence at Foundry in the live game.
-- [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
+- [x] Carry the [starter pulse](BROWSER-QA.md#around-the-seat) down both side windows while the main wave passes behind the seat. Check for moving light against the stationary ticks.
+- [ ] Review the enclosure illusion at normal speed. Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [x] Give the four cockpit families distinct aft glazing, structure and instruments. Turn the camera around the same seat and operate the return switch in free flight, docking and launch on desktop and portrait browser emulation.
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.
 - [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.

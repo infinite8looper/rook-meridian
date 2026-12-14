@@ -77,6 +77,31 @@ test('the pressure leaves actually cover the view across both handoffs and retra
   assert.ok(run(`[[1.07,.6],[.44,.96],[1.44,.6]].every(lens=>lockTest(${exit},${age},lens))`),JSON.stringify({exit,age}));
  }
 });
+test('external cameras keep the whole cradle in front of the seal and its lamps steady at transfer',()=>{
+ const {run}=game({startFree:false});run(enter);
+ run(`const outsideSeal=(lens,depth,age)=>{
+  const parts=[],eye=[34,-8,119],cam={eye,basis:V.basis(2.7,-1.46,.32)};
+  const hull=V.add(eye,V.mul(cam.basis[2],depth));
+  const lamps=drawCoreLock({cam,lens,mesh:(key,build,pos,scale,basis)=>{
+   parts.push({mesh:build(),pos,scale,basis});
+  }},{exit:true,age},hull);
+  const lighting=cradleLighting({sample(){throw Error('Sector leaked through the seal')}},lamps,1);
+  if(lighting.sample(hull)!==lamps||parts.length!==6)return false;
+  for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){
+   const dir=worldWeaponAxis([lens[0]*i/5,lens[1]*j/4,1],cam.basis);
+   let near=Infinity;
+   for(const o of parts){
+    const hit=orientedMeshContact(o.mesh,o.pos,o.basis,o.scale,eye,dir);
+    if(hit)near=Math.min(near,hit.distance);
+   }
+   if(!Number.isFinite(near)||near*V.dot(dir,cam.basis[2])<depth+8)return false;
+  }
+  return true;
+ }`);
+ for(const depth of [15.2,17.5])for(const age of [2.8,3.16]){
+  assert.ok(run(`[[1.07,.6],[.44,.96],[2.25,.6]].every(lens=>outsideSeal(lens,${depth},${age}))`),JSON.stringify({depth,age}));
+ }
+});
 test('rendering, beams and the fitted stationary hull follow the same saved rotation',()=>{
  const {run}=game({startFree:false});run(enter+`
   r().clock=r().enteredAt;const at=chamberReactorCenter;

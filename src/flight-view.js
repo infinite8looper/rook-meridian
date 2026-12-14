@@ -86,9 +86,22 @@ function passageShipLighting(ordinary,basis,weight,linear){
   }))};
  }};
 }
-function drawExternalPilot(r,jump){
+function cradleLighting(sector,lamps,stroke){
+ // Fade the shaft out before changing sectors. The lamps must remain
+ // steady across the change of basis, even on the external fittings.
+ const t=smoothStep(clamp(stroke/.85,0,1));
+ const fade=(rays,k)=>rays.map(ray=>({axis:ray.axis,rgb:V.mul(ray.rgb,k)}));
+ return {sample(pos){
+  if(t===1)return lamps;
+  const sky=sector?.sample(pos);
+  if(!sky)return {...lamps,weight:t};
+  return {ambient:V.mix(sky.ambient,lamps.ambient,t),rays:[...fade(sky.rays,1-t),...fade(lamps.rays,t)]};
+ }};
+}
+function drawExternalPilot(r,jump,lamps,stroke){
  const drive=(jump?.surveyedTunnel||jump?.ordinaryHole)?smoothStep(jump.opacity):0,sector=r.systemLighting;
  if(drive)r.systemLighting=passageShipLighting(sector,flight.direction,drive,!!r.gl);
+ else if(lamps)r.systemLighting=cradleLighting(sector,lamps,stroke);
  r.canvasBody=r.gl?null:inLairCore()?coreFieldOrigin:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
 function drawPilotHull(r,jumpDrive=0){
@@ -453,11 +466,13 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
   r.finish();r.beginForeground();drawContact(coupling,r,camera,t);
  }
  const lock=!cinematic&&p.mission?.expeditionState?.plasmaWatch?.lock;
- if(coreLockStroke(lock)){
+ const stroke=coreLockStroke(lock);
+ let lamps;
+ if(stroke){
   r.finish();r.beginForeground();
-  drawCoreLock(r,lock);
+  lamps=drawCoreLock(r,lock,external?flight.pos:null);
  }
- if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
+ if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump,lamps,stroke);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
  r.finish(!!camera.opaqueDeck||!!coupling);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
@@ -477,7 +492,9 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
  return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),
   basis:[right,V.add(V.mul(up,c),V.mul(nose,s)),V.sub(V.mul(nose,c),V.mul(up,s))],fov};
  }
- const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));if(!f.cam||dist(eye,f.cam)>105)f.cam=eye;else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
+ const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));
+ if(!f.cam||dist(eye,f.cam)>105||p.mission?.expeditionState?.plasmaWatch?.lock)f.cam=eye;
+ else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
  f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
   const lockedEye=V.add(f.pos,V.add(V.mul(transit.axis,-16),V.mul(base[1],4.1)));

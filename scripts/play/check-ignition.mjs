@@ -46,9 +46,16 @@ export default async function checkIgnition(play){
  await read("document.querySelector('figure').scrollIntoView({block:'center'});true");
  await play.wait(300);
  await play.shot('split');
+ if(await read("!!document.querySelector('#follow')")){
+  await play.clickSelector('#follow');
+  await play.waitFor("document.querySelector('video').currentTime>1.55&&document.querySelector('video').playbackRate===.5");
+  await read("document.querySelector('video').currentTime=3.88;true");
+  await play.waitFor("document.querySelector('video').currentTime<2");
+ }
  for(const rate of ['.25','.5','1']){
   await play.clickSelector('button[data-rate="'+rate+'"]');
   await play.waitFor("document.querySelector('video').playbackRate==="+rate+"&&document.querySelector('video').currentTime>.1",10000);
+  assert.ok(await read("!document.querySelector('#follow[aria-pressed=true]')"));
  }
  await read("document.querySelector('details').open=true;document.querySelector('details video').play();true");
  await play.waitFor("[...document.querySelectorAll('video')].every(el=>el.currentTime>.1&&el.videoWidth==="+width+")",15000);

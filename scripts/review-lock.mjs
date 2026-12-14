@@ -19,8 +19,12 @@ const takes=dirs.map(dir=>{
  const count=notes.find(t=>t.includes(' live frames over '));
  assert.ok(count&&log.screenshots.some(s=>s.name==='under-the-keel'));
  assert.ok(statSync(join(dir,'lock.mp4')).size>0);
- return {pilot,bundle,viewport:log.viewport,renderer:log.renderer,started:log.startedAt,count};
+ const camera=notes.find(t=>t.startsWith('{"lockView":'));
+ const view=camera?JSON.parse(camera).lockView:'cockpit';
+ return {pilot,bundle,view,viewport:log.viewport,renderer:log.renderer,started:log.startedAt,count};
 });
+const chase=takes[1].view==='chase';
+assert.deepEqual(takes.map(t=>t.view),chase?['chase','chase','chase-rear']:['cockpit','cockpit','cockpit']);
 assert.equal(takes[0].pilot,takes[1].pilot);
 assert.notEqual(takes[0].bundle,takes[1].bundle);
 assert.equal(takes[1].bundle,takes[2].bundle);
@@ -47,7 +51,7 @@ button:hover,button:focus-visible{border-color:white}button[aria-pressed=true]{b
 video{display:block;width:100%;aspect-ratio:8/5;max-height:62vh;margin:15px 0;background:black}
 p{max-width:85ch;margin:.75em 0}a{display:inline-block;padding:.6em}footer{color:#91a8ae;font:13px monospace;margin-top:1.4em}
 </style><small>ROOK MERIDIAN &nbsp; / &nbsp; NIGHT FERRY</small><h1>Under the keel</h1>
-<nav aria-label="Flight"><button data-id="1">New crossing</button><button data-id="0">Earlier crossing</button><button data-id="2">Second pilot</button></nav>
+<nav aria-label="Flight"><button data-id="1">New crossing</button><button data-id="0">Earlier crossing</button><button data-id="2">${chase?'Reverse angle':'Second pilot'}</button></nav>
 <p id="guide" aria-live="polite"></p>
 <video muted controls playsinline preload="auto"></video>
 <nav aria-label="Playback"><button data-rate="1">Replay</button><button data-rate=".5">Half speed</button>
@@ -55,7 +59,10 @@ p{max-width:85ch;margin:.75em 0}a{display:inline-block;padding:.6em}footer{color
 <footer></footer>
 <script>
 const film=document.querySelector('video'),select=document.querySelectorAll('[data-id]');
-const guide=['The same pilot on the previous build. Watch the view through the glass when the coordinate system changes.',
+const guide=${chase}?['The old shutter slid between us and the Lintel. Watch the engines disappear.',
+ 'Follow the two engines and the cell beneath the hull. The seal should close beyond the nose and the light should hold steady through the turn.',
+ 'Look back from in front of the second ship. Check the wing tips as the leaves part behind the engines.']:
+ ['The same pilot on the previous build. Watch the view through the glass when the coordinate system changes.',
  'The projector was damaged in combat. Follow the six leaves as they close, then look for Kade’s wing lights when the cradle turns.',
  'A separate flight with the projector working. Look for sensor contacts to return as the seal opens.'];
 const takes=${JSON.stringify(takes.map(t=>t.bundle))};

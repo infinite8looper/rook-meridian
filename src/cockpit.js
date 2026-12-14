@@ -1003,6 +1003,59 @@ function projectorScales(optics,aft){
  }
  return {rail,marks,taps};
 }
+// When the main wave goes behind the seat, carry its last visible crest
+// from the crown down both side rails. The short inner edge travels along
+// the ends of the graduations, converging with the rail at the head.
+function projectorCrownPass(boot){
+ if(!boot)return null;
+ const t=(boot.age-.72)/1.18;
+ if(t<=0||t>=1)return null;
+ return {index:75-114*t,power:smoothStep(Math.min(1,t/.12,(1-t)/.2))};
+}
+function lightProjectorRails(field,optics,aft,factor,pass,radius){
+ const {index,power}=pass;
+ field.save();field.globalCompositeOperation='lighter';field.lineCap='round';
+ for(const side of [-1,1]){
+  const at=(i,inset=0)=>optics.field(projectorScalePoint(side,i,aft,inset));
+  const end=Math.min(75,index+18),head=at(index),tail=at(end);
+  if(!head||!tail)continue;
+  // Excite the winding at the head, including the divisions just inside
+  // the rim. Only the tiny emitter itself blooms into the empty glass.
+  field.save();
+  field.beginPath();field.arc(...head,radius,0,2*Math.PI);field.clip();
+  const charge=field.createRadialGradient(...head,0,...head,radius);
+  charge.addColorStop(0,'#ffedd0');charge.addColorStop(.22,'#bafcffce');
+  charge.addColorStop(.6,'#68ccff5a');charge.addColorStop(1,'#65caff00');
+  field.strokeStyle=charge;field.globalAlpha=.85*power;
+  field.lineWidth=1.9/factor;field.stroke(projectorField.spines);
+  field.lineWidth=2.3/factor;field.stroke(projectorField.scales.marks);
+  field.lineWidth=3.6/factor;field.stroke(projectorField.scales.taps);
+  const glow=field.createRadialGradient(...head,0,...head,radius*.24);
+  glow.addColorStop(0,'#fff3d3');glow.addColorStop(.13,'#a5e8ffac');
+  glow.addColorStop(.43,'#56c5ff35');glow.addColorStop(1,'#3b9dff00');
+  field.fillStyle=glow;field.fill();
+  field.restore();
+  const strip=field.createLinearGradient(...head,...tail);
+  strip.addColorStop(0,'#ffefbd');strip.addColorStop(.18,'#c5f6ff');
+  strip.addColorStop(.6,'#7adfff6b');strip.addColorStop(1,'#7adfff00');
+  field.strokeStyle=strip;
+  for(const inset of [0,.021]){
+   field.beginPath();field.moveTo(...head);
+   for(let i=1;i<=18;i++){
+    const q=at(index+(end-index)*i/18,inset*smoothStep(Math.min(1,i/8)));
+    if(q)field.lineTo(...q);
+   }
+   if(!inset){
+    field.save();field.globalCompositeOperation='source-over';
+    field.strokeStyle='#082238';field.lineWidth=5.8/factor;field.globalAlpha=.52*power;field.stroke();
+    field.restore();
+    field.lineWidth=12/factor;field.globalAlpha=.30*power;field.stroke();
+   }
+   field.lineWidth=(inset?1.35:2.2)/factor;field.globalAlpha=(inset?.62:.90)*power;field.stroke();
+  }
+ }
+ field.restore();
+}
 // controlBank already follows the turn with a 250 ms time constant. The
 // harness allows a few millimetres of lateral travel before taking the load.
 function projectorSway(bank){
@@ -1492,7 +1545,10 @@ function drawCockpitProjector(w,h,frame,layout=false){
  field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking;field.stroke(rail);
  field.lineWidth=2/factor;field.globalAlpha=.75+.25*striking;field.stroke(taps);
  field.restore();
- if(motion){
+ const crown=motion&&projectorCrownPass(boot);
+ if(crown)lightProjectorRails(field,optics,frame.aft,factor,crown,Math.min(w,h)*.14);
+ // Hand off to the slower perimeter check as the two side pulses fade.
+ if(motion&&fine>.7){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
   const angle=2.44+2*Math.PI*(Math.min(age,period)/period+Math.max(0,age-period)/10);
   const pulse=optics.field(projectorScalePoint(frame.aft?-1:1,-angle*150/Math.PI,frame.aft));
@@ -1500,7 +1556,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
    const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);
    crest.addColorStop(0,'#c9f7ff');crest.addColorStop(.46,'#8eeaff75');crest.addColorStop(1,'#80dbff00');
    field.save();field.globalCompositeOperation='lighter';field.strokeStyle=crest;
-   const power=.54+.46*striking;
+   const power=.54*smoothStep((fine-.7)/.3);
    field.globalAlpha=.24*power;field.lineWidth=6/factor;field.stroke(projectorField.spines);
    field.globalAlpha=power;field.lineWidth=1.6/factor;field.stroke(projectorField.spines);
    field.lineWidth=2/factor;field.stroke(rail);field.stroke(taps);

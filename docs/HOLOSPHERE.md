@@ -1,10 +1,14 @@
 # Cockpit holosphere
 
+[Watch the light split](http://127.0.0.1:8942/rim-light-0b93/) · [Portrait](http://127.0.0.1:8942/rim-mobile-0b93/) · [Launch on this Mac](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=launch)
+
+Watch the first departure at normal speed. Then select **Loop the pulse**. The light at the top of the field divides and the nearest scale marks catch it one after another. Follow it past the window posts. Does the return sweep feel as though it comes from around the seat? Check whether the fine grid settles before the first bearings appear. Use **Replay from launch** to leave the loop.
+
+## Earlier studies
+
 [Launch under thrust](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Launch on this Mac](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch)
 
 Start at normal speed. Watch the blue scale slide against the bronze window post as the ship pulls away. At quarter speed, follow the scale back to rest. The first return should give the impression of light passing behind your head and coming forward along both sides. Look for a gap between the lamp and the virtual rim above it. Check that the aiming marks still hold their bearing.
-
-## Earlier studies
 
 [Watch both departures](http://127.0.0.1:8942/arc-5987/) · [Portrait view](http://127.0.0.1:8942/arc-mobile-5987/) · [Bank and pitch](http://127.0.0.1:8942/bank-5987/) · [Fly the local study](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
 

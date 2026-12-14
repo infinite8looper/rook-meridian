@@ -914,6 +914,9 @@ async function main() {
     if(opt['folio-bench']&&(!['print','tape'].includes(opt['folio-bench'])||pilot.system!=='Omicron Minor'||pilot.port!=='Toledo'||
        pilot.mission?.index!==11||![3,4].includes(pilot.mission.step)||pilot.lairReading&&pilot.lairReading!==opt['folio-bench']))
       throw Error('Use --folio-bench print|tape with a matching save at the valley runway or reader');
+    if(opt['trace-glider']&&pilot.juniperLeaf!=='traced'&&
+      (pilot.juniperLeaf==='passed'||pilot.mission?.step!==3||!pilot.mission?.colonyWing))
+      throw Error('Use the valley-pad checkpoint before giving Kade the page, or resume a pilot who already traced the glider');
     if(opt['juniper-recovery']&&(pilot.system!=='Omicron Minor'||pilot.mission?.index!==11||pilot.mission.step!==2||!pilot.mission.colonyWing))
       throw Error('Start after the crossing with the cell aboard');
     if((opt['plasma-survey']||opt['shell-feeds']||opt['cell-chamber']||opt['cell-escape'])&&(pilot.system!=='Omicron Beta'||pilot.mission?.index!==11||pilot.mission.step!==1))

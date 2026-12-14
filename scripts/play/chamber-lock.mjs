@@ -8,6 +8,12 @@ export default async function chamberLock(play){
   "mode==='flight'&&!inLairCore()&&p.cellCustody==='Rook'";
  await play.loadSave(process.env.AMBER_PILOT);
  assert.ok(await read(upper?"!inLairCore()&&lairState().phase==='lip'":"inLairCore()&&lairState().phase==='coreExit'&&p.cellCustody==='Rook'"));
+ const view=process.env.LOCK_VIEW||'cockpit';
+ if(view.startsWith('chase'))await play.tap('F5');
+ if(view.endsWith('rear'))await play.keyDown('KeyV');
+ const checkView=async()=>assert.equal(await read("lookingBack()?(flight.view==='chase'?'chase-rear':'rear'):flight.view"),view);
+ await checkView();
+ play.note(JSON.stringify({lockView:view}));
  await play.tap('KeyN');
  if(!await read('flight.auto'))await play.tap('F2');
  if(upper){
@@ -39,6 +45,8 @@ export default async function chamberLock(play){
    await play.shot(name);
   }
   await play.waitFor('!lairState().plasmaWatch.lock');
+  await checkView();
+  if(view.endsWith('rear'))await play.keyUp('KeyV');
   assert.ok(await read(arrived));
   play.assertNoErrors();
   return;
@@ -58,6 +66,7 @@ export default async function chamberLock(play){
  })()`);
  await play.waitFor('window.lockSampled',20000);
  const frames=await read('window.lockSamples');
+ await checkView();
  assert.ok(frames.some(([,age,crossed])=>age!==null&&!crossed));
  assert.ok(frames.some(([,age,crossed])=>age!==null&&crossed));
  assert.ok(await read(arrived));

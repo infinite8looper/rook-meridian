@@ -100,17 +100,22 @@ function coreLockSignal(){
  const stroke=coreLockStroke(p?.mission?.expeditionState?.plasmaWatch?.lock);
  return 1-smoothStep(clamp((stroke-.28)/.5,0,1));
 }
-function drawCoreLock(r,lock){
+function drawCoreLock(r,lock,hull){
  const stroke=coreLockStroke(lock);
  if(!stroke)return;
  // The pressure bell travels with the cradle as it turns between volumes.
  // Describe it in the bell's frame so crossing into a new coordinate
  // system while sealed doesn't change the distance, phase or aperture.
  const [right,up,forward]=r.cam.basis;
+ // An observer behind the cradle must see the whole ship on this side
+ // of the seal. Back the dish out along the optical axis and widen its
+ // travel with it. Never let the hidden world leak past a wide lens.
+ const depth=hull?Math.max(0,V.dot(V.sub(hull,r.cam.eye),forward)):0;
  const far=Math.hypot(...r.lens),reach=13+1.4*far;
- const slide=(1-stroke)**1.45*Math.max(19,far*reach);
+ const scale=(1+depth/11)*Math.max(1,far/2.4);
+ const slide=scale*(1-stroke)**1.45*Math.max(19,far*reach);
  const wheel=(lock.exit?1:-1)*smoothStep(clamp((lock.age-2.35)/1.55,0,1));
- const center=V.add(r.cam.eye,V.mul(forward,13-2*stroke-.44*Math.sin(Math.PI*wheel)));
+ const center=V.add(r.cam.eye,V.mul(forward,depth+13-2*stroke-.44*Math.sin(Math.PI*wheel)));
  // Both lamps ride the bell. Let the moving relief catch a raking key
  // and blue bounce from the opposite side even in the dark of the shaft.
  const axis=(x,y,z)=>V.unit(V.add(V.add(V.mul(right,x),V.mul(up,y)),V.mul(forward,z)));
@@ -122,8 +127,9 @@ function drawCoreLock(r,lock){
   const a=i*Math.PI/3+wheel*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
   const radial=V.add(V.mul(right,c),V.mul(up,s)),tangent=V.add(V.mul(right,-s),V.mul(up,c));
   const offset=V.add(center,V.mul(radial,slide));
-  r.mesh('choir-lock-petal',Landmarks.lockPetal,offset,1,[radial,tangent,forward],{mode:7,lights},'#ffffff','art/material-choir.webp');
+  r.mesh('choir-lock-petal',Landmarks.lockPetal,offset,scale,[radial,tangent,forward],{mode:7,lights},'#ffffff','art/material-choir.webp');
  }
+ return lights;
 }
 function drawLairCore(r){
  const s=p.mission.expeditionState;

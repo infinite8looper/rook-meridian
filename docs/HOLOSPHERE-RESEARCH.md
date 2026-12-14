@@ -50,6 +50,14 @@ Use the acceleration of the departure in `approachPose` to ease the eye back wit
 
 To judge the result, watch the right scale against the post while the fine winding returns. A change in perspective should be visible even if you ignore the glow. The launch trace samples the projected end of the scale each frame. That measures geometry. The film is needed to judge whether the line catches the eye and whether it feels like an enclosing field.
 
+## Following the charge around the seat
+
+Between the two sweeps, the main ring travels behind the pilot. In the earlier Sable take the grid seemed to stop while the ring was out of sight. [Retro Studios UI lead Jon Wofford describes keeping the visor subordinate to the game world](https://www.nintendolife.com/news/2024/07/metroid-prime-4-beyond-lead-ui-artist-details-work-on-samus-visor-and-hud). We use the existing side scales to show that the current is still moving.
+
+From 0.92 to 2.10 seconds after power, look for a pair of short traces splitting at the lamp and rounding both sides of the seat. Their tails follow the inside ends of the graduations. Check at normal speed that the light passes from overhead to the periphery while the center stays clear. Reduced motion omits the pair. The contact positions and the timing of the four scans stay the same.
+
+The first pair of filaments disappeared against Sable’s bright metal in the live recording. In the [revised take](http://127.0.0.1:8942/rim-light-0b93/) the graduations and nearby windings briefly brighten as the crest reaches them. A dark hairline separates the two reflections against the brass. The empty spaces between the lines stay transparent outside a small glow at the leading edge. See the [light measurements and negative controls](BROWSER-QA.md#around-the-seat).
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

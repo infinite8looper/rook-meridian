@@ -1,5 +1,23 @@
 # Local browser verification
 
+## Around the seat
+
+December 14 · [Desktop](http://127.0.0.1:8942/rim-light-0b93/) · [Portrait](http://127.0.0.1:8942/rim-mobile-0b93/) · [Play](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=launch)
+
+Build 0b930bcbd7ba6648. Watch202 and Watch203 showed a faint streak over bright metal. Watch210 and Watch211 record the revised departure, docking and restart. Use the Kestrel save in dec12-watch463/sable.json with RELAUNCH=1 and record-launch.mjs as below. Compare against Watch160 and Watch161 using compare-ignition.mjs. Use PRE_CROWN=1 only if recapturing the older game without the moving crest. Watch217 and Watch218 checked the half-speed loop, all playback rates, both films and nine still pairs. Watch216 checked all seven temporary starts.
+
+The crest falls between the major and minor grid stills. In sable-launch.mjs, sample two 15 × 15 patches around each projected tip at about 1.37 and 1.70 seconds. Compare each to the same graduation two divisions ahead. Require 32 extra bright pixels at each tip. Watch214 measured at least 98 extra pixels at 1600 × 900. Watch215 measured at least 66 at 390 × 844. Watch212 and Watch213 failed as expected with only the call to lightProjectorRails disabled in a private build. The unlit ticks alone gave up to 17 extra pixels. Check on real hardware and review the illusion by eye.
+
+### Looking across the Lintel
+
+[Compare the three films](http://127.0.0.1:8942/cradle-0b93/) · [Play](http://127.0.0.1:8942/rim-0b93/review-starts.html?start=light)
+
+Set LOCK_VIEW to chase, chase-rear, rear or cockpit in the crossing procedure below. Watch197 and Watch206 use Ink37 in chase view, on the previous and revised builds. Watch207 looks back from ahead of Ink30. Use those three directories in order with review-lock.mjs. Watch219 and Watch220 verified playback. The old shutter passed between the chase camera and the ship. The lamps now hold steady across the transfer. Watch198–201 covered both external directions, the rear cockpit and a Canvas chase before the wide apron correction. Watch208 covered the wider seal at 2400 × 640. Watch209 entered through the upper seal. Inspect the cell, both wing tips and engine lights before and after the transfer.
+
+### Carrying the ticket to Juniper
+
+Ink41 used Watch191/handover with --folio-bench tape. Ink42 restarted from Ink32/checkpoints/valley-pad with --folio-bench print --trace-glider. Both reached folio-awake with Senet. Watch169/handover had already given Kade the page. Ink40 discovered this at the end of the laboratory. Ink46 verified the driver now rejects the incompatible request before opening the pilot. On the tape route Ink43 signed at stores, Ink44 defended the ridge and Ink45 reached lift-ready with the register checked. These campaign flights used the preceding builds.
+
 ## Under the keel
 
 December 14 · [Compare the three flights](http://127.0.0.1:8942/keel-40ec/) · [Damaged projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=dark) · [Working projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=light) · [Give Ward the cup](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=ward) · [Hear from the desk](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=phones).
