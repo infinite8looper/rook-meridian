@@ -12,6 +12,18 @@ function launch(){
  return run;
 }
 
+test('a lock exit starts in the clear pocket even when the saved fix is still inside the vault',()=>{
+ const run=launch();
+ run(`world=[];p.loc={pos:coreOutlet.slice()};
+  const departure=V.add(plasmaPoint(-1373,-130,-1237),[0,-240,0]);
+  setupLairSector(departure);
+  const firstCells=flight.plasmaCellKey;
+  const initialCount=fixed().length;
+  updatePlasmaCells(departure);`);
+ assert.ok(run('initialCount===0&&firstCells&&firstCells===flight.plasmaCellKey&&fixed().length===0'));
+ assert.ok(run('dist(p.loc.pos,coreOutlet)===0'));
+});
+
 test('charted launch restores the same six-rock occupied cells around each of the three surveyed clearings',()=>{
  const run=launch();
  run(`const sources=[[-5773,9663,4274,500],[-969,0,10819,500],[-1441,0,-1406,7000]];

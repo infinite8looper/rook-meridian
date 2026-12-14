@@ -8,14 +8,16 @@ import launch from './sable-launch.mjs';
 import bank from './sable-bank.mjs';
 import mailboat from './mailboat-lock.mjs';
 import crossing from './downriver-crossing.mjs';
+import chamber from './chamber-lock.mjs';
 
 export default async function recordLaunch(play){
  const banking=process.env.BANK_TURN==='1',tracking=process.env.TRACK_MAILBOAT==='1';
- const tow=process.env.TRACK_TOW==='1';
- if([banking,tracking,tow].filter(Boolean).length>1)throw Error('Choose one flight per take.');
+ const tow=process.env.TRACK_TOW==='1',lock=process.env.TRACK_LOCK==='1';
+ if([banking,tracking,tow,lock].filter(Boolean).length>1)throw Error('Choose one flight per take.');
+ if(lock&&process.env.LOCK_SHOTS)throw Error('Keep screenshots separate from the live crossing.');
  if(tow&&(process.env.RELOAD||!['key','miss'].includes(process.env.MAY)))throw Error('Record a single tow from cable.json using MAY=key or MAY=miss');
- const flight=tow?crossing:tracking?mailboat:banking?bank:launch;
- const filename=tow?'tow.mp4':tracking?'mailboat.mp4':banking?'bank.mp4':'launch.mp4';
+ const flight=lock?chamber:tow?crossing:tracking?mailboat:banking?bank:launch;
+ const filename=lock?'lock.mp4':tow?'tow.mp4':tracking?'mailboat.mp4':banking?'bank.mp4':'launch.mp4';
  const dir=mkdtempSync(join(play.output,'take-')),times=[];
  let last=-Infinity;
  try{
@@ -39,6 +41,7 @@ export default async function recordLaunch(play){
   }},{lookBack:process.env.LOOK_BACK==='1',onApproach:startTake});
   if(tracking)await play.wait(6500);
   if(banking)await play.wait(1200);
+  if(lock)await play.wait(1800);
   await play.screencast(null);
   const duration=times.at(-1)-times[0];
   if(!(duration>10&&times.length/duration>12))throw Error('Insufficient live frames for a review take');

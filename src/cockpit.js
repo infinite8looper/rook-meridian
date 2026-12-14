@@ -1416,6 +1416,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
   returns.restore();
   projectorSample={tick,glass,flight,aft:frame.aft,panels:frame.panelBounds,focus:focusId,startup:!!boot,tracked};
  }
+ g.save();g.globalAlpha=coreLockSignal();
  g.drawImage(projectorReturns,0,0,w,h);
  if(tracked){
   // Same optics, interference, pixel gaps and stencil as the cached field.
@@ -1424,6 +1425,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
   drawProjectorContacts(g,w,h,coverage,optics,g,frame.glassLabels,null,{only:tracked});
   g.restore();
  }
+ g.restore();
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
  const windings=projectorGraticule();

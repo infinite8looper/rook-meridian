@@ -382,7 +382,7 @@ function setupPlasmaFerry(){
  Object.assign(port,{recoveryFerry:physical,scale:physical?1:43,r:physical?242:88,yaw:bearing.yaw,pitch:bearing.pitch});
  if(physical)fitTidalGuns(port,s.plasmaWatch);
 }
-function setupLairSector(){
+function setupLairSector(arrival){
  // A fresh independent visit gets the same planet and approaches as the
  // recovery flight. Keep an old airborne fix or signed job on its chart.
  if(p.slot==='free'&&p.system==='Omicron Minor'){
@@ -401,7 +401,7 @@ function setupLairSector(){
   add('hole','Folding passage',cellAperture().slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});
   setupPlasmaFerry();
   add('lairHull','Choir lair',lairCenter.slice(),{r:lairExtent(),scale:1});
-  if(p.mission.lairChart&&setupPlasmaRocks())return;
+  if(p.mission.lairChart&&setupPlasmaRocks(arrival))return;
   const rand=seeded('Cold hearth plasma scree');
   for(let i=0;i<100;i++){
    const mid=V.mix(cellDrop(),lairCenter,rand()),a=rand()*Math.PI*2,d=680+rand()*4200,r=14+80*rand()**2;

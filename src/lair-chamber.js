@@ -130,6 +130,59 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
  tube(m,[-2.37,.26,-1667.20],[-2.37,.26,-1667.14],61.72,61.72,shell,6);
  return m;
 }
+// One of six pressure leaves. The fascia is a shallow dish with overlapping
+// skins behind its bevel. Local +X is the slide axis and -Z faces the ship.
+function buildLockPetal({mesh,quad,tri,tube}){
+ const m=mesh(),edge='#263439',brass='#a77c51',lip='#84aeaa',jade='#466963';
+ const green='#80f8d0',dark='#101d24',light='#ffb96c',half=Math.PI/6;
+ const at=(r,a,z=0)=>[r*Math.cos(a),r*Math.sin(a),.007*r*r+z];
+ function band(lo,hi,a,b,z,c,e=0,n=6,rise=0){
+  for(let i=0;i<n;i++){
+   const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n;
+   quad(m,at(lo,l,z),at(lo,h,z),at(hi,h,z+rise),at(hi,l,z+rise),c,e);
+  }
+ }
+ // The overlap is behind the leading edge, so adjacent leaves never
+ // share a lit face. Seal the very tip where all six sections seat.
+ tri(m,[-.18,0,.36],[2,1.28,.36],[2,-1.28,.36],dark,.35);
+ for(const [a,b] of [[0,1.72],[1.72,4.4],[4.4,8.7],[8.7,13.9],[13.9,23],[23,42]]){
+  band(a,b,-half-.008,half+.008,.3,dark,.35);
+  band(a,b,-half,half,0,edge,.11);
+  const gap=.035/Math.max(1,a),angle=half-gap;
+  band(a+.08,b-.08,-angle,angle,-.07,jade,.15);
+  band(a+.03,a+.17,-angle,angle,-.08,lip,.18,6,-.09);
+  band(a+.17,a+.29,-angle,angle,-.17,brass,.19,6,.1);
+  band(b-.31,b-.18,-angle,angle,-.1,dark);
+  for(const sign of [-1,1]){
+   const tip=sign*(angle-.06);
+   tube(m,at(a+.31,tip,-.1),at(b-.31,tip,-.1),.045,.084,brass,7);
+  }
+ }
+ // Recessed channels, scalloped edges, fasteners and the short luminous
+ // elements of the locking ring all move with their own leaf.
+ for(const r of [1.16,3.92,7.31,12.25]){
+  band(r-.23,r+.22,-.46,.46,-.21,dark,.14);
+  const count=Math.ceil(1.8*r);
+  for(let i=0;i<count;i++){
+   const a=-.44+i*.88/count,b=a+.72/count;
+   band(r-.094,r+.093,a,b,-.25,r>4?green:light,1.12,2);
+  }
+ }
+ for(let i=-3;i<=3;i++){
+  const a=i*.106;
+  for(const r of [2.32,5.14,9.56]){
+   const end=r+(r>8?2.1:r>4?1.56:.97)-Math.abs(i)*.12;
+   band(r,end,a-.043,a+.043,-.2,dark,.12,1);
+   band(r+.06,end-.06,a-.032,a+.032,-.24,i%2?edge:jade,.25,1,-.14);
+   if(!i)band(r+.11,end-.13,-.012,.012,-.29,green,1,1,-.15);
+  }
+ }
+ for(const a of [-.39,.39])for(const r of [2.53,5.66,9.86,11.02]){
+  tube(m,at(r,a,-.14),at(r,a,-.39),.2,.13,brass,8);
+  tube(m,at(r,a,-.39),at(r,a,-.45),.083,.083,dark,6);
+ }
+ return m;
+}
 function drawLairChamber(r){
  if(!surveyedLairChamber()){
   r.mesh('choir-core-chamber',Landmarks.lairChamber,[0,0,0],1,V.basis(0),6,'#ffffff','art/material-choir.webp');return;

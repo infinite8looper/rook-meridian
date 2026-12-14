@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Under the keel
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Lower lock films](http://127.0.0.1:8942/keel-40ec/) · [Fly without a projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=dark) · [Fly with a projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=light) · [Ward’s cup](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=ward) · [The phone desk](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=phones). Press N then F2 for the lower lock. The launch studies remain linked below. Build 40ecf6a8a85959fd in /private/tmp/rook-ward27-game230, private server on 8942 from /private/tmp/rook-dec12-tank-replot-site. Watch194 checked all seven temporary starts from /private/tmp/rook-lock21-starts.json. Never publish the private pilots.
+
+**Flight evidence.** Both complete ticket routes now have earned landing saves. Watch169 and Watch191 continued from dec14-ink32 and dec14-ink39 valley-pad respectively, including replay and transfer to Senet. Ink30 had lost the projector. Ink37 still had it. The long campaign flights used earlier builds. Watch189 and Watch190 replayed both lower locks on the revised build. Watch192 and Watch193 verified the comparison player. See BROWSER-QA.md under Under the keel. 188 checks passed and all five asteroid tests passed after adding the arrival regression. Keep the physical phone check, voice listening and human study open.
+
+**Next.** Follow the two replies through the laboratory and the next chapter. Look for a consequence in the final approach or a later visit that makes the passengers’ calls matter. Avoid a generic reward. Check the lock in rear and external views, especially the framing of the rotating leaves, and keep working on the remaining slow exterior frames. Use the existing task list for campaign depth, the open world and art approval. Rebuild review films with TRACK_LOCK=1 and fresh pilot footage when the lock changes.
+
 ## December 14 · The last cup
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

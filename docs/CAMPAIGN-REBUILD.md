@@ -10,6 +10,12 @@ Ward offers Rook the last cup. Send it to the people waiting by the phones or pu
 
 The loss screen offers the real recovery point and the original departure. Early rescue keeps the shrinking window. Once inside, the free retry returns to the upper lock with its own stores, time and cell still in the chamber. Starting again restores the purchases made before launch and a full window. The work order records what actually happened on the previous attempt.
 
+## Under the keel
+
+The player needs to find Kade after the chamber even if the projector has failed. The transfer bell closes six ribbed leaves around the ship and indexes the collar while both volumes are sealed. The outside bearings return as the bell opens, provided the projector survived. At the lower outlet the cradle lowers the ship and turns it toward Kade. Light spills onto the escorts. Their wing tips flash in sequence before they leave the pocket.
+
+The ship and pilot still have to make the run through the folding passage. Selecting the upper lock retry after a loss sends them back to the chamber before pickup. Check that the same coffee ticket is in Ward’s book after the retry, the jump, the five formations and the flight to Juniper.
+
 ## The last cable
 
 Mira Rusk knew Lew’s father before Lew was born. He taught them both how to cast off. Her last call to Lew, Ward’s memory of his hands and the decision at the passenger desk come from that relationship.

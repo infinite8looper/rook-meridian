@@ -314,11 +314,14 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Give Downriver’s families, the telephone desk and the clinic distinct tickets. Remember Rook’s answer at Juniper. Let the pilot replay Ward’s lines from the work order. See [The last cup](BROWSER-QA.md#the-last-cup).
 - [x] Show the real retry point and launch inventory after a loss. Record what came back, allow a return to the dealer and preserve the punched ticket.
 - [ ] Review the five recordings in sequence, including the pronunciation of Pella. Check the work order, retry choices and ticket on a physical phone.
-- [ ] Compare the same pilot with and without a refit through the shell. Check whether a first-time pilot understands the time needed to reach the upper lock, then play both Juniper replies from flown saves.
+- [x] Compare the same pilot with and without a refit through the shell. Play both Juniper replies from [flown saves](BROWSER-QA.md#under-the-keel).
+- [ ] Check whether a first-time pilot understands the time needed to reach the upper lock and how the shipyard can help.
 - [x] Carry [Ward’s old guarantee](BROWSER-QA.md#wards-old-work-order), Rook’s condition and the dealer’s actual charges across the transfer. Fly the same pilot through the offer with and without a refit.
 - [ ] Check the turn on a physical phone and review the performance at the table by ear.
 - [x] Recess the [wheel gallery](BROWSER-QA.md#the-wheel-gallery) around the blade tips, verify the sweep and recover the cell from an earned pilot.
-- [ ] Reduce remaining slow frames at the lower lock. Repeat the cold exit on a phone and under Canvas. Check the view through the whole shutter opening.
+- [x] Build the [transfer bell](BROWSER-QA.md#under-the-keel) in 3D. Cover both changes of coordinates with six leaves, fly the opening turn toward Kade and signal with the ship’s own lights when the projector is damaged.
+- [x] Spread preparation of the escorts and the field over separate frames. Repeat the cold lower lock on desktop WebGL and Canvas, and inspect the sequence on a portrait Canvas viewport.
+- [ ] Check the bell and both escorts on a physical phone. Profile the remaining slow frames on entry to the exterior and release to the pilot. Review whether the shaft appears to turn with the ship in external and rear views.
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.

@@ -57,6 +57,26 @@ test('only the fully opaque exit shutter permits partial draws, without saving t
   return second.next===17&&second.until>100&&coreLockWarmup({...lock}).next===0&&JSON.stringify(lock)===saved;
  })()`));
 });
+
+test('the pressure leaves actually cover the view across both handoffs and retract before pilot control',()=>{
+ const {run}=game({startFree:false});run(enter);
+ run(`const lockTest=(exit,age,lens)=>{
+   const lock=r().lock={exit,age},parts=[],eye=[31,27,-4];
+   const cam={eye,basis:V.basis(1.3,-.35,.15)};
+   drawCoreLock({cam,lens,mesh:(key,build,pos,scale,basis)=>parts.push({shape:build(),pos,scale,basis})},lock);
+   const sealed=coreLockStroke(lock)===1;
+   if(!sealed)return !parts.length&&coreLockSignal()===1;
+   if(parts.length!==6||coreLockSignal()!==0)return false;
+   for(let i=-8;i<=8;i++)for(let j=-5;j<=5;j++){
+    const dir=worldWeaponAxis([lens[0]*i/8,lens[1]*j/5,1],cam.basis);
+    if(!parts.some(o=>orientedMeshContact(o.shape,o.pos,o.basis,o.scale,eye,dir,50)))return false;
+   }
+   return true;
+  }`);
+ for(const exit of [true,false])for(const age of [0,2.75,2.999,3.015,3.4,5.4]){
+  assert.ok(run(`[[1.07,.6],[.44,.96],[1.44,.6]].every(lens=>lockTest(${exit},${age},lens))`),JSON.stringify({exit,age}));
+ }
+});
 test('rendering, beams and the fitted stationary hull follow the same saved rotation',()=>{
  const {run}=game({startFree:false});run(enter+`
   r().clock=r().enteredAt;const at=chamberReactorCenter;

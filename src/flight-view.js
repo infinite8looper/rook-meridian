@@ -347,6 +347,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.burnEpoch!==undefined)drawPaleGuardFuses(r,e,rot,range);
  if(e.kadeWing)drawCedarLandingLights(e,r,rot,range,t);
+ if(e.plasmaEscort)drawReturnWingLights(e,r,rot,range);
  if(vollWingSlot(e)===0&&e.model===15&&!genuine)
   r.mesh('voll-scorch',Models.vollTailDamage,e.pos,e.scale,rot);
  drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase)?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
@@ -402,7 +403,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // depth. Keep the surrounding sky in the regular Canvas pass.
  const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
   (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
- const warm=plasma&&r.gl&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
+ const warm=plasma&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
  // Partial draws behind the closed lock must never feed the wireframe HUD.
  if(warm)r.projectorContacts=null;
  for(let i=warm?warm.next:0;i<world.length;i++){
@@ -450,6 +451,11 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(!(jump?.opacity>0))renderHoleEmergence(r,transit);
  if(coupling){
   r.finish();r.beginForeground();drawContact(coupling,r,camera,t);
+ }
+ const lock=!cinematic&&p.mission?.expeditionState?.plasmaWatch?.lock;
+ if(coreLockStroke(lock)){
+  r.finish();r.beginForeground();
+  drawCoreLock(r,lock);
  }
  if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
@@ -693,7 +699,7 @@ function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
  if(chartedGammaStars())drawGammaLens(renderer,pen,w,h);
- screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
+ screenEffects(w,h);portalVFX(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
  const labelProgress=canopy?(projectorOnline()?(projectorIgnition()?.labels??1):0):1;
  const layout=frame&&projectorLayout(w,h,frame);
@@ -851,7 +857,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();
  // The last second of mist is outside the windshield. Once the helm
  // releases, the pilot needs a full-strength sight on the receiving side.
- g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):1;
+ g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):coreLockSignal();
  drawBridgeAir(w,h,g,visible,occupiedLabels);
  if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);

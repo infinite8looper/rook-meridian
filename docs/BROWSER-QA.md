@@ -1,5 +1,19 @@
 # Local browser verification
 
+## Under the keel
+
+December 14 · [Compare the three flights](http://127.0.0.1:8942/keel-40ec/) · [Damaged projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=dark) · [Working projector](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=light) · [Give Ward the cup](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=ward) · [Hear from the desk](http://127.0.0.1:8942/bell-40ec/review-starts.html?start=phones).
+
+Both answers now have complete browser flights on separate copies of the same all-clear family ticket. Ink26–32 started after Rook pocketed the ticket. Ink33–39 picked up at the choice and sent it to the telephone desk. Each pilot deferred the job for a refit and signed on returning. The two refitted Lintels completed the three shell objectives without a loss in 261 and 263 seconds. The earlier unrefitted Lintel lost eight ships on those objectives and ran out of time. These runs establish a viable path for that pilot. A first-time player's understanding of the time pressure and the dealer is still an open question.
+
+Ink30 reached the cell with a broken projector. Ink37 retained the projector. Both took the cell out, made the folding passage, met all five formations and landed at Juniper. The pilots had 78% and 95% hull and each had 55,334 cr. Watch169 and Watch191 checked the two answers from the earned valley-pad saves, reloaded each punched ticket, handed the cell to Senet and played both recordings. Keep the older staged examples as isolated checks only.
+
+### Repeating the crossing
+
+1. Run [chamber-lock.mjs](../scripts/play/chamber-lock.mjs) with `AMBER_PILOT` set to the earned cell-coreExit.json and `LOCK_SHOTS=1`. Use `UPPER_LOCK=1` with cell-lip.json for entry. Watch178 lost the ship in combat before reaching the vent. Watch183 and Watch184 used the pilot's repair supplies and cleared it on both pilots. Watch188 checked the exit on portrait Canvas. The geometry test casts rays through all six moving leaves at four times across both transfers and three lens shapes.
+2. For the films, run [record-launch.mjs](../scripts/play/record-launch.mjs) with `TRACK_LOCK=1` at 1440 × 900 without taking intermediate screenshots. Watch175 used Ink30 on build 62e4361220465467. Watch189 and Watch190 captured Ink30 and Ink37 on 40ecf6a8a85959fd. The camera stayed in the cockpit. The long campaign runs supplied the pilots. The revised lock was replayed separately from those pilots. Run `node scripts/review-lock.mjs BEFORE AFTER SECOND_PILOT NEW_DIRECTORY` with the three take directories. The script checks matching pilots, build changes and viewports. Watch192 and Watch193 opened all three videos and tested seeking and replay at two speeds on desktop and portrait.
+3. For timing, omit both capture options. The slowest frame in the WebGL exit went from 72 ms in Watch165 to 45 ms in Watch177. Watch182 measured 119 ms in Canvas. With partial draws during the closed interval, Watch186 and Watch187 measured 57 and 51 ms. Each pair used the same pilot. These are local Chrome measurements on an M2 Max, with other game runs in progress. A 60 Hz frame takes 16.7 ms. Profile the first exterior draws and the release to manual flight next. A portrait browser viewport still needs a physical phone check.
+
 ## Departure under thrust
 
 December 14 · [Desktop](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Play](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch)

@@ -9,6 +9,24 @@ const setup=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron B
  const k=()=>expeditionShip('kade'),w=()=>expeditionShip('ward'),one=()=>expeditionShip('shell-S-watch0-0'),seven=()=>expeditionShip('shell-S-watch2-0');
  const snapshot=()=>{save();startPilot('classic')};`;
 
+test('the keel light illuminates the waiting wing and both ships signal on the hull with a broken projector',()=>{
+ const {run}=game({startFree:false});run(setup);
+ run(`p.projectorIntegrity=0;
+  const lamps=[],probe={glow:(pos,color,size)=>lamps.push({pos,color,size})};
+  const view=V.basis(.1,.2,.3);
+  const fix=plasmaPoint(...plasmaReturnWingFixes[0]),sky=()=>plasmaCloudLighting.sample(fix,true);
+  const ordinary=sky().rays.length;
+  r().clock=62.03;r().exitAt=60;buildPlasmaEscorts();
+  const shine=ship=>drawReturnWingLights(ship,probe,view,140);
+  shine(k());shine(w());`);
+ assert.ok(run("!projectorOnline()&&sky().rays.length===ordinary+2"));
+ assert.ok(run(`lamps.filter(l=>l.color==='#fff6dc').length===2&&
+  [k(),w()].every(ship=>hullSignalSockets(shipMesh(ship.model,skinFor(ship))).every(socket=>
+   lamps.some(l=>dist(l.pos,mountToWorld(socket.pos,ship.pos,view,ship.scale))<1e-6&&l.size>0)))`));
+ run('lamps.length=0;r().clock=78;shine(k());shine(w())');
+ assert.ok(run('!lamps.length&&sky().rays.length===ordinary'));
+});
+
 test('both lair pilots launch in their own D12 fighters and keep their issued hardware, gun profile and independent damage on Continue',()=>{
  const {run}=game({startFree:false});run(setup);
  assert.ok(run(`k().model===Models.shipIndex('Defender')&&w().model===Models.shipIndex('Anubis')&&

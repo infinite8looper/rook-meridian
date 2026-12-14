@@ -10601,6 +10601,7 @@
     oreTransferHead:upper=>cache['ore head '+upper]??=oreTransferHead(upper),
     oreLockShoe:()=>cache.oreLockShoe??=oreLockShoe(),
     sternFittings:()=>cache.sternFittings??=sternFittings(),
+    lockPetal:()=>cache.lockPetal??=buildLockPetal({mesh,quad,tri,tube}),
     generatorCovers:seed=>cache['generator covers '+seed]??=outerSphereGenerator(seed,true),
     splitPlate:slot=>cache['shear plate '+slot]??=splitPlate(slot),
     bellSleeve:()=>cache.bellSleeve??=bellSleeve(),
