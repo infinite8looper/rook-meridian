@@ -10,6 +10,25 @@ export default async function phoneTurn(play){
  };
  await play.waitFor("mode==='home'&&document.querySelector('#phone-turn[open]')");
  await play.shot('upright');
+ const button=await read(`(()=>{
+  const b=document.querySelector('#turn-fullscreen'),r=b.getBoundingClientRect();
+  const available=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&screen.orientation?.lock);
+  const x=r.x+r.width/2,y=r.y+r.height/2;
+  return {available,hidden:b.hidden,x,y,height:r.height,clear:document.elementFromPoint(x,y)===b};
+ })()`);
+ assert.equal(button.hidden,!button.available);
+ if(button.available){
+  assert.ok(button.clear&&button.height>=44);
+  if(process.env.TURN_FULLSCREEN){
+   await play.touch(button.x,button.y);
+   await play.waitFor('!!document.fullscreenElement');
+   await play.wait(500);
+   await play.shot('landscape-request');
+   assert.ok(await read('innerWidth>innerHeight||turningPhone'));
+   await read('document.exitFullscreen()');
+   await turn(390,844);
+  }
+ }
  await play.tap('Escape');
  assert.ok(await read("turningPhone&&document.querySelector('#phone-turn').open"));
  await turn(844,390);

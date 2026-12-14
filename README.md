@@ -69,7 +69,7 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 
 ## Flying on a phone
 
-**Hold your phone sideways.** If you turn it upright, the game pauses and releases the controls. Turn it back to resume. If the screen stays upright, turn off rotation lock.
+**Hold your phone sideways.** If you turn it upright, the game pauses and releases the controls. Turn it back to resume. When available, tap **Fullscreen landscape** on the rotation prompt to ask your browser to rotate the game. If the screen stays upright, turn off rotation lock.
 
 Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
 

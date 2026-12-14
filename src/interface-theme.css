@@ -2400,10 +2400,20 @@ button.ward-row i{right:auto;left:-11px}
 #phone-turn h1{font-size:clamp(23px,6.4vw,32px);line-height:1.15;max-width:14em;margin:0;color:inherit}
 #phone-turn p{max-width:18em;line-height:1.5;margin:0;font-size:17px}
 #phone-turn .turn-help{color:#a2bcc9;font-size:14px}
+#turn-fullscreen[hidden]{display:none}
+#turn-fullscreen{
+ min-height:46px;padding:10px 22px;border:1px solid #8de6e2;border-radius:6px;
+ font:700 16px/1.25 var(--sans,system-ui);color:#abfff7;background:#12313f;
+ box-shadow:inset 0 0 16px #53edff14,0 0 18px #56d5ef18;touch-action:manipulation
+}
+#turn-fullscreen:active{color:#06101a;background:#8de6e2}
 @media(max-height:400px){
  #phone-turn .rotate-deck{padding-block:12px;gap:7px}
  #phone-turn .rotate-id{display:none}
  #phone-turn svg{width:88px;height:76px}
+}
+@media(max-height:350px){
+ #phone-turn:has(#turn-fullscreen:not([hidden])) svg{display:none}
 }
 @media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
  /* Keep the selector in the same place as the pilot changes pages.

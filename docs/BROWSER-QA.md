@@ -17,6 +17,10 @@ Watch919 and 920 exposed a stale notification after an immediate reload. Keep th
 
 ## Landscape phone flight
 
+[Turn prompt and flight on this Mac](http://127.0.0.1:8942/phone-deea/) · [Try the build](http://127.0.0.1:8942/flight-deea/)
+
+Add `TURN_FULLSCREEN=1` to the phone-turn scenario below. Watch932 on deeab0d2a49ec63e tapped **Fullscreen landscape** in Chrome phone emulation. Fullscreen opened and the orientation request failed. The prompt stayed up with manual instructions and **Exit fullscreen**. The driver left fullscreen and supplied an actual landscape viewport. Launch, the upright hold, both landscape directions, the five control pages at all three sizes and the courier waybill passed. The mock browser test also covers denied fullscreen, missing support and a successful lock before resize. Check automatic rotation on physical hardware.
+
 [Quiet Hollow clearance on this Mac](http://127.0.0.1:8942/berth-a53c/) · [Ferry first](http://127.0.0.1:8942/berth-a53c/small-queue-2.png) · [Tug next](http://127.0.0.1:8942/berth-a53c/wide-queue-1.png)
 
 Run scripts/play/last-orders.mjs with `ORDER_PILOT=dist/review/dec14-watch892/south.json ROOK_PHONE=1 TAP=1 BERTH_CHECK=1` at 844 × 390 to fly from the second scan. Watch906 flew the full return in 125 seconds. A civilian departed as the Lintel came in. A separate simulation yielded briefly to Civilian flight Three. Neither reproduced Watch892’s 30-second stop at 216 m. The berth entry is 216.7 m from the station center. The windshield range measures the entrance, so the readings differ.

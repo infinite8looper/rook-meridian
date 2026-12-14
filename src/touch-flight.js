@@ -13,6 +13,15 @@ function phoneDisplay(){
  return !!(globalThis.navigator?.maxTouchPoints>0&&screen?.width&&screen.height&&
    Math.min(screen.width,screen.height)<=540);
 }
+function updateTurnButton(){
+ const button=document.getElementById('turn-fullscreen');
+ if(!button)return;
+ const full=!!document.fullscreenElement;
+ button.hidden=full?!document.exitFullscreen:!(document.fullscreenEnabled&&
+  document.documentElement.requestFullscreen&&globalThis.screen?.orientation?.lock);
+ button.textContent=full?'Exit fullscreen':'Fullscreen landscape';
+ button.disabled=false;
+}
 function syncPhoneTurn(){
  // A soft keyboard can make the viewport wider than it is tall without a
  // turn. Check the physical short side too. Older phones sometimes report
@@ -30,6 +39,8 @@ function syncPhoneTurn(){
  lastRender=0;
  AudioDeck.holdForTurn?.(hold);
  if(hold){
+  updateTurnButton();
+  document.getElementById('turn-help').textContent='If the screen stays upright, turn off rotation lock.';
   document.getElementById('turn-state').textContent=mode==='home'?
    'Play in landscape to see the full flight deck.':'Game paused. Turn either way to resume.';
   if(prompt.showModal)prompt.showModal();
@@ -49,11 +60,24 @@ function installPhoneLayout(){
  prompt.addEventListener('cancel',e=>e.preventDefault());
  addEventListener('resize',syncPhoneTurn);
  globalThis.screen?.orientation?.addEventListener?.('change',syncPhoneTurn);
- document.addEventListener('fullscreenchange',()=>{
+ const button=document.getElementById('turn-fullscreen');
+ function manualTurn(){
+  if(turningPhone)document.getElementById('turn-help').textContent='Turn off rotation lock, then turn your phone sideways.';
+ }
+ button?.addEventListener('click',async()=>{
+  if(!turningPhone||button.disabled)return;
+  button.disabled=true;
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+  }catch{updateTurnButton();manualTurn()}
+ });
+ // Fullscreen can also start from the regular game menu. The orientation
+ // request alone never dismisses the prompt. Wait for the actual resize.
+ document.addEventListener('fullscreenchange',async()=>{
+  if(turningPhone)updateTurnButton();
   if(!document.fullscreenElement||!phoneDisplay())return;
-  // Fullscreen is pilot-initiated. Keep the turn cue on browsers which
-  // lack orientation locking or decline a lock.
-  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
+  try{await screen.orientation?.lock?.('landscape')}catch{manualTurn()}
  });
  syncPhoneTurn();
 }

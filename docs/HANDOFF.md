@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 14 · Fullscreen from the turn prompt
+
+**Phone review.** [Launch and controls on this Mac](http://127.0.0.1:8942/phone-deea/) · [Try game418](http://127.0.0.1:8942/flight-deea/) · [Repeat the test](BROWSER-QA.md#landscape-phone-flight). The portrait prompt can now request fullscreen landscape on supported phones. Keep the game paused until the dimensions change. Watch932 used a real tap in Chrome emulation on deeab0d2a49ec63e. It exercised the refused orientation request, manual turn, launch, pause and resume, five console pages and waybill. All 88 phone, cockpit and audio tests passed. Physical phone checks still open. Development branch only.
+
+**Continue from The seventh paper below.** In src/interface.js stationPage('bar') automatically calls startMission when canMeetVoss(), even on a deferred interview. Preserve the existing scripted entry and reload paths in tests/game-border-crossings.test.mjs. Look for a separate way to reach Ruth and the other regulars while Kade waits.
+
 ## December 14 · The seventh paper
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

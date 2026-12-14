@@ -30,6 +30,38 @@ test('a phone holds the game and clears its controls until the viewport is lands
  assert.equal(run('held.join()'),'true,false');
 });
 
+test('the turn prompt offers fullscreen only with orientation support and waits for a real turn',async()=>{
+ const run=game();
+ run(`const turnKey=document.getElementById('turn-fullscreen'),root=document.documentElement;
+ globalThis.performance={now:()=>2000};
+ const prompt=document.getElementById('phone-turn');
+ prompt.showModal=()=>prompt.open=true;prompt.close=()=>prompt.open=false;
+ let tap,change,requests=0,lock='',deny=true;
+ turnKey.addEventListener=(event,callback)=>tap=callback;
+ document.addEventListener=(event,callback)=>{if(event==='fullscreenchange')change=callback};
+ globalThis.screen={width:390,height:844,orientation:{}};
+ navigator.maxTouchPoints=5;innerWidth=390;innerHeight=844;
+ document.fullscreenEnabled=true;
+ root.requestFullscreen=async()=>{requests++;if(deny)throw Error();document.fullscreenElement=root};
+ document.exitFullscreen=async()=>{document.fullscreenElement=null};
+ installPhoneLayout()`);
+ assert.ok(run('turningPhone&&turnKey.hidden&&!requests'));
+ run(`screen.orientation.lock=async value=>{lock=value;throw Error()};updateTurnButton()`);
+ assert.ok(run('!turnKey.hidden&&!requests'));
+ await run('tap()');
+ assert.ok(run('requests===1&&turningPhone&&!turnKey.disabled&&!lock'));
+ await run('deny=false;tap()');
+ await run('change()');
+ assert.ok(run("lock==='landscape'&&turningPhone&&turnKey.textContent==='Exit fullscreen'"));
+ await run('tap()');
+ await run('change()');
+ assert.ok(run("!document.fullscreenElement&&turningPhone&&turnKey.textContent==='Fullscreen landscape'"));
+ await run('tap()');
+ await run('screen.orientation.lock=async()=>{};change()');
+ assert.ok(run('turningPhone'));
+ assert.ok(run('innerWidth=844;innerHeight=390;syncPhoneTurn();!turningPhone&&!prompt.open'));
+});
+
 test('tilt steering recenters and responds in the same direction in either landscape orientation',()=>{
  const run=game();
  run(`globalThis.screen={width:844,height:390,orientation:{type:'landscapePrimary',angle:90}};
