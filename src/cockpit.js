@@ -798,6 +798,12 @@ function coatedCanopy(im,fit){
  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);
  cachedCanopy={fit,image:im,plate};return plate;
 }
+function auxiliaryLayout(w,h,fit){
+ if(fit.frame==='fighter')return fighterRotorLayout(w,h,fit);
+ if(fit.frame==='scout')return scoutTractorCompact(w,h,fit);
+ if(fit.frame==='courier')return courierAuxiliaryBank(w,h,fit);
+ return false;
+}
 function pilotPlateFrame(w,h){
  const f=flight;if(f.view!=='cockpit')return null;
  const hull=ship(),fit=cockpitFit(hull),aft=lookingBack(),im=Art.image(aft?'art/cockpit-aft-'+fit.frame+'.webp':fit.path);
@@ -841,7 +847,10 @@ function pilotPlateFrame(w,h){
  const spanX=(w*c+h*s)/2+1,spanY=(h*c+w*s)/2+1;
  width=Math.max(width,2*spanX);height=Math.max(height,2*spanY);
  left=clamp(left,spanX-width,-spanX);top=clamp(top,spanY-height,-spanY);
- return {fit,im,width,height,left,top,roll};
+ const auxiliary=auxiliaryLayout(w,h,fit);
+ // Measure the hardware before scaling the glass raster for a large screen.
+ const controls=projectorControls({fit,width,height},w<h?'portrait':auxiliary);
+ return {fit,im,width,height,left,top,roll,auxiliary,controls};
 }
 // Summed opacity on the painted plate lets labels find clear glass without
 // reading the flight canvas or testing every character on every frame.
@@ -869,9 +878,10 @@ function windshieldBox(w,h,frame){
  const {im,width,height,left,top,roll}=frame,cols=160,rows=90,stride=cols+1;
  const mask=windshieldMask(im);if(!mask)return null;
  const cos=Math.cos(roll),sin=Math.sin(roll);
- // The four portrait brackets are painted after the canopy texture. Test
- // their castings in the same coordinates as the rotated glass mask.
- const sill=w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height).map(([x,y,span])=>[
+ // Compact controls are painted after the canopy texture, including the
+ // two raised switch banks on landscape phones. Reserve their full width.
+ const controls=frame.controls??(w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height):null);
+ const sill=controls?.length?controls.map(([x,y,span])=>[
   x*cols/700-6*cols/width,(x+span)*cols/700+6*cols/width,y*rows/394-7*rows/height
  ]):null;
  return (x,y,half,tall)=>{
@@ -1508,7 +1518,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(plate,layout);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
- const controls=projectorControls(plate,layout);
+ const controls=plate.controls??projectorControls(plate,layout);
  const coverage=(x,y,caption=false)=>{
   const dx=x-w/2,dy=y-h/2;
   const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
@@ -2020,7 +2030,7 @@ function paintPilot(w,h,frame){
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
  const maneuvers=fit.frame==='courier'?courierManeuverReadings():null;
- const auxiliary=fit.frame==='fighter'?fighterRotorLayout(w,h,fit):fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
+ const auxiliary=frame.auxiliary??auxiliaryLayout(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
  drawCockpitProjector(w,h,frame,w<h?'portrait':auxiliary);

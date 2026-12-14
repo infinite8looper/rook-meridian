@@ -62,7 +62,7 @@ function surveyedWitnessMove(e,dt,s){
   }
   if(e.witnessRole==='lighter'){
     const leg=s.freightLeg||0;
-    const target=leg===0?witnessPoint(58810,-254,-42210):leg===1?witnessPoint(58838,-231,-42150):witnessGate().pos;
+    const target=leg===0?witnessPoint(...witnessTurn):leg===1?witnessPoint(58838,-231,-42150):witnessGate().pos;
     const gap=dist(e.pos,target)-(leg===0?30:leg===1?50:850);
     if(gap<=.01){e.vel=[0,0,0];if(leg<2)s.freightLeg=leg+1;return}
     steerPatrol(e,target,Math.min(leg===0?54:10,gap/dt),dt);return;
@@ -73,17 +73,33 @@ function surveyedWitnessMove(e,dt,s){
   if(lighter&&s.heard>=4){const aim=V.unit(V.sub(lighter.pos,e.pos));e.yaw=Math.atan2(aim[0],aim[2]);e.pitch=Math.asin(aim[1])}
 }
 function witnessFollowFix(){return world.find(e=>e.witnessFix)}
+// Rook exits the gate just ahead of Milo. Keep to the right of the
+// outbound track, even as the lighter turns back to answer the patrol.
+// Rotating an ordinary wing slot through that turn crosses the lighter.
+const witnessStart=[59941,50,-42880],witnessTurn=[58810,-254,-42210];
+const witnessRelayTrack=V.unit(V.sub(witnessTurn,witnessStart));
+const witnessRelaySide=V.unit(V.cross([0,1,0],witnessRelayTrack));
+const witnessRelayOffset=V.add(V.mul(witnessRelayTrack,-84),V.mul(witnessRelaySide,14));
+// Hold the sight below and to starboard of Milo so his hull clears the
+// switch bank on a narrow helm, even as the pilot backs away.
+const witnessRelayHeading=V.add(V.add(V.mul(witnessRelayTrack,84),V.mul(witnessRelaySide,-6)),[0,-14,0]);
 function resumeWitnessFollow(){
   const s=witnessAssignment()?.witness;if(!s)return;
   const fix=witnessFollowFix();if(s.following&&fix)maneuver('goto',fix);
   if(s.link?.wing&&witnessShip('lighter'))maneuver('formation',witnessShip('lighter'));
-  if(s.lastCall&&s.age<s.voiceUntil)witnessCall(s,s.lastCall);
+  // Replaying the entire plea would also extend the pilot's deadline.
+  // Resume the recorded take without changing the saved mission clock.
+  if(s.lastCall&&s.age<s.voiceUntil){
+    const [speaker,line]=witnessRadio[s.lastCall];
+    const time=witnessSeconds[s.lastCall]+.15-(s.voiceUntil-s.age);
+    if(time<witnessSeconds[s.lastCall])say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time});
+  }
 }
 function witnessActor(role,name,model,offset){
   const s=witnessState();if(s.lost.includes(role))return null;
   const existing=witnessShip(role);if(existing)return existing;
   const {center,side,axis}=witnessFlightPath(),origin=witnessShip('lighter')?.pos||center;
-  const pos=s.surveyed?(role==='lighter'?witnessPoint(59941,50,-42880):witnessPatrolPoint(role,false)):V.add(origin,V.add(V.mul(side,offset[0]),V.add([0,offset[1],0],V.mul(axis,offset[2]))));
+  const pos=s.surveyed?(role==='lighter'?witnessPoint(...witnessStart):witnessPatrolPoint(role,false)):V.add(origin,V.add(V.mul(side,offset[0]),V.add([0,offset[1],0],V.mul(axis,offset[2]))));
   const civilian=role==='lighter',health=civilian?95:175;
   return add('traffic',name,pos,{mission:witnessAssignment()===p.mission,witnessRole:role,model,scale:civilian?4.1:2.8,r:civilian?12:7,
     faction:civilian?'Universal Shipping':'Liberty Navy',vesselClass:civilian?'Civilian lighter':'Naval interception flight',health,maxHealth:health,shield:civilian?24:60,
@@ -241,7 +257,7 @@ function updateWitness(dt){
     const patrol=witnessShip('navy0')||witnessShip('navy1')||witnessShip('navy2');
     if(s.contactAge==null&&patrol&&contact&&dist(patrol.pos,contact.pos)<=500)s.contactAge=s.age;
     const lines=['hail','lists','meet','sighted','arrest','plea','order'];
-    if(s.age<(s.voiceUntil||0)+(s.lastCall==='plea'?2:0))return;
+    if(s.age<witnessCallEnd(s))return;
     if(s.heard<lines.length){
       if(s.heard>=3&&s.contactAge==null)return;
       if(lines[s.heard]==='order'&&s.link?.filed){
@@ -264,6 +280,9 @@ function updateWitness(dt){
 // Stay in range for one clean frame. The reply to Shear supplies the second
 // signature. Neither record requires a passenger list on the open channel.
 const rellLinkRange=230,rellSampleTime=6;
+// Control accepts a relay during Milo's last transmission and the two
+// seconds of open channel after it. The instrument uses the same clock.
+function witnessCallEnd(s){return (s.voiceUntil||0)+(s.lastCall==='plea'?2:0)}
 function rellLinkOpen(s){
   return !!(s?.surveyed&&s.started&&!s.ending&&s.heard<7&&!s.lost.length);
 }
@@ -296,17 +315,22 @@ function rellLinkAction(key){
 function rellLinkBody(s,contact){
   if(!contact||!rellLinkOpen(s))return '';
   const l=s.link;
-  if(!l)return button('Fly alongside Milo · Copy clearance','rell:join','smallBtn');
+  const deadline=s.heard===6?' <span data-rell-clock></span>':'';
+  if(!l)return (deadline?'<b>Rell · Relay closes in'+deadline+'</b>':'')+button('Fly alongside Milo · Copy clearance','rell:join','smallBtn');
   if(l.private)return '<b>Private copy only · Control has no record</b>';
   if(l.filed)return '<b>Sunward traffic · Clearance witnessed</b><small>Passenger list withheld. Shear flight recalled.</small>';
   const gap=dist(flight.pos,contact.pos),near=gap<=rellLinkRange;
   const rejoin=flight.auto!==contact.id||flight.autoMode!=='formation';
-  const head='<b>Rell · <span data-gap></span> · '+esc(l.seal||'Clearance link')+'</b>';
-  if(!near)return head+'<small>Close to '+rellLinkRange+' m to receive the signal.</small>'+(rejoin?button('Join formation','rell:join','smallBtn'):'');
-  if(!l.seal)return head+'<small>Stay inside '+rellLinkRange+' m for six seconds</small><progress max="6" value="'+l.seconds.toFixed(1)+'"></progress>';
+  const head='<b>Rell · <span data-gap></span> · '+esc(l.seal||'Clearance link')+deadline+'</b>';
+  if(!near){
+    const join=rejoin?button('Join formation','rell:join','smallBtn'):'';
+    const keep=l.seal&&deadline?button('Keep private','rell:keep','smallBtn'):'';
+    return head+'<small>Close to '+rellLinkRange+' m to '+(l.seal?'relay the permit.':'copy the clearance.')+'</small><div>'+join+keep+'</div>';
+  }
+  if(!l.seal)return head+'<small>Stay within '+rellLinkRange+' m for '+rellSampleTime+' s to copy.</small><progress aria-label="Clearance copied" data-rell-copy max="'+rellSampleTime+'"></progress>';
   if(s.heard<6)return head+'<small>Hold position. Relay the permit when Milo answers the patrol.</small>';
-  return head+'<small>Control can stop the patrol. Both copies omit passenger names.</small><div>'+
-    button('Relay permit to control','rell:file','smallBtn')+button('Keep private','rell:keep','smallBtn')+'</div>';
+  return head+'<small>Relay to stop the patrol. No names sent.</small><div>'+
+    button('Relay permit','rell:file','smallBtn')+button('Keep private','rell:keep','smallBtn')+'</div>';
 }
 function updateRellLink(){
   const panel=$('#rell-link');
@@ -321,6 +345,14 @@ function updateRellLink(){
   if(!contact){
     if(html){const bar=panel.querySelector('[data-sync]');if(bar)bar.value=patrolReceiver().clock?.seconds||0}
     return;
+  }
+  const copy=panel.querySelector('[data-rell-copy]');
+  if(copy)copy.value=s.link.seconds;
+  const clock=panel.querySelector('[data-rell-clock]');
+  if(clock){
+    const seconds=Math.ceil(Math.max(0,witnessCallEnd(s)-s.age));
+    const label=seconds+' s left';
+    if(clock.textContent!==label)clock.textContent=label;
   }
   const readout=panel.querySelector('[data-gap]');
   if(readout){

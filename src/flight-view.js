@@ -740,18 +740,22 @@ function overlayFlight(){
     left:(b.left+w/2-pad)*scale,right:(b.right+w/2+pad)*scale,
     top:(b.top+h/2-pad)*scale,bottom:(b.bottom+h/2+pad)*scale
    }));
-  }else if(frame&&flight.consolePage){
-   // The touch controls can rise above the painted screen. Exclude their
-   // actual bounds from captions on both the glass and the inner shell.
-   const consoleFace=ui.querySelector('.deck-center .flight-console[data-open=true]');
-   const box=consoleFace?.getBoundingClientRect?.();
-   if(box?.width&&box.height){
+  }else if(frame){
+   // Touch controls and unmounted receivers can rise above the painted
+   // screen. Exclude their bounds from both the glass and the inner shell.
+   const reserve=panel=>{
+    const box=panel?.getBoundingClientRect?.();
+    if(!box?.width||!box.height)return;
     const ink=layout?.frame??frame,sx=(layout?.w??w)/innerWidth,sy=(layout?.h??h)/innerHeight;
     const left=Math.floor(box.left*sx)-5,right=Math.ceil(box.right*sx)+5;
     const top=Math.floor(box.top*sy)-5,bottom=Math.ceil(box.bottom*sy)+5;
-    ink.panels=[{left,right,top,bottom}];
-    ink.panelBounds=[left,right,top,bottom].join('/');
-   }
+    (ink.panels??=[]).push({left,right,top,bottom});
+    ink.panelBounds=(ink.panelBounds||'')+[left,right,top,bottom].join('/')+'|';
+   };
+   if(flight.consolePage)reserve(ui.querySelector('.deck-center .flight-console[data-open=true]'));
+   const call=ui.deck?.receiver;
+   if(call&&!call.hidden&&call.parentElement===ui)reserve(call);
+   if(p.policeWatch?.order)reserve(ui.querySelector('.police-demand:not([hidden])'));
   }
   if(layout){
    pen.save();pen.scale(1/layout.scale,1/layout.scale);

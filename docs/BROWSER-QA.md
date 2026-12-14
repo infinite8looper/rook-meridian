@@ -1,5 +1,29 @@
 # Local browser verification
 
+## Flying alongside Milo
+
+**Onward flights.** Watch515 and 516 used [willow-scales](../scripts/play/willow-scales.mjs) with `AMBER_PILOT` pointing to the closed.json exports from Watch511 and 512. Both used the pilot log to find the weigh house, followed the chart, docked and went to the bar. One found Milo. The other got his packet and could read the private permit number. Both inspected the cup, tried the wrong counts, deduced six and paid the fare. They returned to Copper Reach, where one shared the tally and withheld a signature, and the other kept the tally private and signed. The driver checked that the corresponding voice clips started. The two market.json saves are the source of the bar starts.
+
+**Landscape controls.** Watch517 caught the civilian transcript behind the join switch. Watch518 and 519 separated them but part of the range still fell behind a row of switches. The original windshield check only knew about the painted plate in this orientation. After including the actual switch banks, Watch520 and 521 correctly rejected both clearances. Lowering the nose slightly gives the hull and range more space above the switches. Repeat with the same 48 × 28 clearance on both short landscape and upright screens. See [the live comparisons](CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house).
+
+On ee1fe4cd0b59bea7 the hull cleared the switches on all 7,594 frames in Watch523–526. In Watch524 the radio still covered the start of Milo’s name. The forward projector now reserves space for the receiver when it floats outside the console. The driver transforms the drawn name’s four corners into screen pixels and checks them against the visible receiver separately from the hull test.
+
+On 4afbc1e460a77e3e, Watch528 at 667 × 375 kept the copy. All 1,944 hull samples cleared the glass and none of 1,884 names intersected the receiver. Watch529 at 844 × 390 saved and reloaded before filing. All 1,934 samples cleared both tests. The clock went from 7.65 to 7.20 seconds. Both ran in Chrome with Canvas and emulated touch. Watch530 opened all 20 local review starts and verified the regular pilot slots.
+
+Use [rell-receiver](../scripts/play/rell-receiver.mjs) from the compiled play driver. Its default stages a chapter two pilot at the surveyed gate exit. The pilot joins from the actual broadcast, copies the clearance in formation and attends the patrol call. For a specific pilot use `RELL_PILOT` with an export before joining. Set `RELL_RESUME=1` to reload mid-sentence or `RELL=keep` to test the private copy. The outcome must carry the same seal as the one copied in flight.
+
+December 14 · Watch507 and 508 exposed a course reversal and a stale notice over the broadcast. In the simulator a join after 0.85 s brought the ship centers within 8.75 m. Aiming for a moving slot that rotates with Milo also sent the helm back across him during the turn. The revised position stays on one side of the outbound track and the pilot uses reverse thrust and the lateral jets.
+
+On ac9b7d687e9454fb Watch511 flew WebGL 1440 × 900 with reload and Watch512 tapped through Canvas 390 × 844 with `ROOK_TOUCH=1 TAP=1` and the private choice. Between the seal and reply, a 48 × 28 pixel rectangle centered on the projected lighter cleared the windshield mask on all 1,971 and 1,946 sampled frames respectively. Minimum center separations observed after joining were 24.0 and 22.7 m. The game clock read 7.69 seconds at the save and 7.29 after reload. Both outcomes passed. This checks the recording offset in code and the clock on screen. Listen to the join in the spoken line separately.
+
+For the rear seat run [aft-calls](../scripts/play/aft-calls.mjs) with `RELL=file` or `RELL=keep`. This stages the reply at close range. Watch499 showed the manual flight notice over the receiver. Watch500–506 exercised 390 × 844, 667 × 375, 375 × 667, 844 × 390, 1440 × 900, 1024 × 768 and 768 × 1024. The desktop rerun included the notice in the overlap test.
+
+## First view of the reserve
+
+Watch495 and 496 used an instrumented first glance from Ink61’s sortie-open.json in Chrome Canvas. The first frame spent 54.5 and 32.7 ms in mesh drawing and 4.9 and 4.4 ms in hull wire sections respectively. Total draw time went from 99.3 to 76.6 ms in those two samples. With [gate-wing](../scripts/play/gate-wing.mjs) alone and the three timing switches below, Watch498 averaged 43.8, 47.6 and 38.2 fps over approach, transit and the moon. Maximum frame intervals were 99.9, 50.0 and 83.4 ms. The slow frames still need attention.
+
+Run [rear-samples](../scripts/play/rear-samples.mjs) separately with the same pilot, `--canvas` and 1440 × 900. This replays each affected tile with the rejection disabled at exactly the same pose. Watch513 checked all 198,644 pixels including alpha from 505 tiles on 14 ships over the first three rear frames. Skipping 191,972 faces that missed the four sample centers changed zero pixels. This test covers the small opaque tiles only. It leaves the renderer’s existing full paths for transparent, textured and near geometry intact.
+
 ## The flyleaf
 
 [Turn the proof](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=proof) · [Try the clock](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=clock) · [Read her note](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=reading)

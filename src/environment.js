@@ -300,6 +300,8 @@ function radarPosition(e){
 }
 function sensorVisible(e){
  if(!e||e.dead||e.docked||e.kind==='decoy'||e.outerBattery!=null||e.plasmaBattery)return false;
+ // The distant follow waypoint is redundant while flying on Milo's wing.
+ if(e.witnessFix&&flight.autoMode==='formation'&&getE(flight.auto)?.witnessRole==='lighter')return false;
  if(e.kind==='brokenRelay')return !!winterRelay(e);
  if(e.cloak>=.99&&(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null))return false;
  const distance=dist(e.pos,flight.pos);

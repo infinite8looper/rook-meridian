@@ -434,6 +434,12 @@ Use the **berth-paid** save made by the second command above. The last save afte
 
 ### Milo’s clearance and the weigh house
 
+[Fly from the gate](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=rell) · [Join the open channel](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=permit) · [Meet Milo in the bar](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=live) · [Open his packet](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=packet)
+
+The gate start is a local chapter two review pilot. The second start is a save made during Milo’s plea. Rook arrives a little ahead of the lighter. Answering the hail brings Milo past the canopy, then the helm keeps station off his starboard quarter. Watch for the patrol behind him. As Milo turns back, Rook backs away and the distance steadies near 85 m. The old follow marker returns if you break formation.
+
+The starboard receiver counts down during Milo’s plea and the two seconds of open channel that follow. Saving during the reply preserves the clock and the position in his recording. If you drift out of range with a sealed copy you can keep it private or rejoin to relay it. The patrol will act even if you never choose. The private copy and the control receipt lead to different conversations at Willow Reach.
+
 The [crossing and canteen comparison](#copper-reach-to-the-willard-distress-call) raises two questions for Rook. Will he risk being identified as a survivor to help a stranger? What can he tell Kade without giving away everyone on the boat? Keep the consequences separate from signing the paid escort.
 
 On the civilian channel choose **Fly alongside Milo**. Stay within 230 m for six uninterrupted seconds. A break in range resets an incomplete copy. When Milo answers Shear, relay the completed clearance from inside that radius. Traffic control can vouch for his ship without seeing a single passenger name. The three patrol ships leave. Keeping the copy aboard or missing the transmission leaves the interception unresolved and the patrol can still destroy his lighter. The civilian route pays no bounty. The pilot log distinguishes the private permit from a witnessed clearance.

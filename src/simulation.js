@@ -1474,9 +1474,11 @@ function updateFlight(dt){
  const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
- const leadSlot=liftSlot||testSlot;
+ const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
+ const leadSlot=liftSlot||testSlot||relaySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
- if(f.autoMode==='formation'){
+ if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
+ else if(f.autoMode==='formation'){
   const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?[-32,18,-86]:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
  }
@@ -1514,7 +1516,17 @@ function updateFlight(dt){
   if(holeDock&&!avoid&&(d<holeDockArrivalRange||V.dot(frame[2],to)<=aimD*holeDockThrustCos))desiredSpeed=0;
   if(builtDock&&!avoid&&V.dot(frame[2],to)<aimD*builtGateDockHeading)desiredSpeed=0;
   if(!port&&(auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
-  if(leadSlot)desiredSpeed=aimD*clamp(V.dot(frame[2],to)/Math.max(1,aimD),.12,1);
+  if(relaySlot&&!avoid&&d<170){
+   // Let the lighter pass before accelerating. Match its velocity with
+   // the main drive and trim sideways on the jets, keeping it in sight.
+   const follow=V.add(auto.vel,V.mul(V.sub(intended,f.pos),.85));
+   const [yaw,pitch]=pilotAimError(frame,witnessRelayHeading);
+   yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);
+   desiredSpeed=clamp(V.dot(follow,frame[2]),-.2*fullDrive,fullDrive);
+   strafe=clamp(V.dot(follow,frame[0])/67,-1,1);
+   lift=clamp(V.dot(follow,frame[1])/64,-1,1);
+  }
+  else if(leadSlot)desiredSpeed=aimD*clamp(V.dot(frame[2],to)/Math.max(1,aimD),.12,1);
   else if(f.autoMode==='formation'||f.autoMode==='trail'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));const [yaw,pitch]=pilotAimError(frame,V.basis(auto.yaw,auto.pitch)[2]);yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);desiredSpeed=V.len(auto.vel)}}
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.

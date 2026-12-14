@@ -2,21 +2,33 @@
 // exterior mesh's actual vertices and pose without sampling its materials.
 'use strict';
 const projectorHullSections=new WeakMap();
+const hullSectionX=Float64Array.from({length:8},(_,i)=>Math.cos(i*Math.PI/4));
+const hullSectionY=Float64Array.from({length:8},(_,i)=>Math.sin(i*Math.PI/4));
 function hullWireSections(mesh){
  if(projectorHullSections.has(mesh))return projectorHullSections.get(mesh);
- const vertices=mesh.p,sections=Array.from({length:6},()=>Array(8).fill(null));
+ const vertices=mesh.p,outer=new Float64Array(48).fill(-Infinity),indices=new Uint32Array(48);
  let min=Infinity,max=-Infinity;
  for(let i=2;i<vertices.length;i+=3){min=Math.min(min,vertices[i]);max=Math.max(max,vertices[i]);}
- const axes=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+ // Keep the first furthest vertex in each direction. Construct points only
+ // for the final silhouette, once all the ribs of the hull have been seen.
+ const span=Math.max(.0001,max-min);
  for(let i=0;i<vertices.length;i+=3){
   const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
-  const row=sections[Math.min(5,Math.floor(6*(z-min)/Math.max(.0001,max-min)))];
+  const row=8*Math.min(5,Math.floor(6*(z-min)/span));
   for(let j=0;j<8;j++){
-   const dot=x*axes[j][0]+y*axes[j][1];
-   if(!row[j]||dot>row[j].dot)row[j]={dot,point:[x,y,z]};
+   const dot=x*hullSectionX[j]+y*hullSectionY[j];
+   if(dot>outer[row+j]){outer[row+j]=dot;indices[row+j]=i}
   }
  }
- const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
+ const rings=[];
+ for(let row=0;row<48;row+=8){
+  if(outer[row]===-Infinity)continue;
+  const ring=[];
+  for(let j=0;j<8;j++){
+   const i=indices[row+j];ring.push([vertices[i],vertices[i+1],vertices[i+2]]);
+  }
+  rings.push(ring);
+ }
  projectorHullSections.set(mesh,rings);return rings;
 }
 // Renderer shapes live for one frame. Reuse the same transformed sections

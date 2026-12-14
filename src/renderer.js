@@ -2184,6 +2184,10 @@ class SpaceRenderer{
   const {xy,first,size,depth:depths,ink,textureAt,shade,styles,part}=faces;
   const ox=offset[0],oy=offset[1],oz=offset[2],[m00,m01,m02]=matrix[0],[m10,m11,m12]=matrix[1],[m20,m21,m22]=matrix[2];
   const halfW=w*.5,halfH=h*.5,inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
+  // For a distant opaque hull entirely ahead of the near plane the patch
+  // renderer samples a fixed grid. Only skip work once the first 32 faces
+  // have guaranteed the patch path. Small meshes still use native paths.
+  const sampledTile=tile&&!material&&!ring&&depth-bound>near&&typeof ImageData!=='undefined';
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
   for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
    if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
@@ -2200,6 +2204,7 @@ class SpaceRenderer{
     // Whole triangle ahead of the near plane: project without building a polygon.
     const x0=halfW+ax*sx/az,y0=halfH-ay*sy/az,x1=halfW+bx*sx/bz,y1=halfH-by*sy/bz,x2=halfW+cx*sx/cz,y2=halfH-cy*sy/cz;
     minX=Math.min(x0,x1,x2);maxX=Math.max(x0,x1,x2);minY=Math.min(y0,y1,y2);maxY=Math.max(y0,y1,y2);
+    if(sampledTile&&total>=32&&CanvasPatches.missesSamples(minX,maxX,minY,maxY))continue;
     if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
     xy[at]=x0;xy[at+1]=y0;xy[at+2]=x1;xy[at+3]=y1;xy[at+4]=x2;xy[at+5]=y2;
     depth=(az+bz+cz)/3;clear=az>near+.01&&bz>near+.01&&cz>near+.01;

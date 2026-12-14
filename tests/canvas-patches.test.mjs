@@ -29,6 +29,23 @@ test('opaque colours, subpixel coverage and clearing between frames',()=>{
  assert.deepEqual([...draw([[0xffffff,1,1,2,1,3,1]],1,1)],[0,0,0,0]);
 });
 
+test('rejecting empty bounds retains hairlines, translated quarter-pixel ties and the original painter order',()=>{
+ const miss=run('CanvasPatches.missesSamples');
+ assert.ok(!miss(-1.25,-1.25,.75,.75));
+ assert.ok(miss(-1.24,-.76,.75,.76));
+ let seed=4396;
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ for(const origin of [-7,0,1141]){
+  const input=Array.from({length:3000},(_,i)=>{
+   const x=origin+Math.floor(random()*40)/4,y=origin+random()*9;
+   return [i*1579,x,y,x+(random()-.5)*1e-6,y+random(),x+random(),y+random()*.25];
+  });
+  const kept=input.filter(([,a,b,c,d,e,f])=>!miss(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f)));
+  assert.ok(kept.length<input.length*.8);
+  assert.deepEqual(draw(kept,10,10,origin,origin),draw(input,10,10,origin,origin));
+ }
+});
+
 test('scanlines agree with independent point-in-triangle sampling under translation and clipping',()=>{
  let state=24367;
  const random=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);

@@ -2,6 +2,12 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Milo’s crossing
+
+- [x] [Fly the clearance link](BROWSER-QA.md#flying-alongside-milo) through the patrol turn. Test an early join, both replies, a timed save and the aft receiver.
+- [x] Carry each outcome to the weigh house and on to Kade. Check the civilian broadcast, receiver and range above the landscape phone switches.
+- [ ] Listen to a save halfway through the plea. Check the gap before the patrol answers and the taps on a physical phone.
+
 ## Strider’s daughter
 
 - [x] Follow the chapter eleven letter through [the printer’s proof and the first reading](CAMPAIGN-REBUILD.md#the-flyleaf). Check the four memories, both page orders and arrival in a different port after saving.
@@ -23,7 +29,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Canopy depth
 
 - [x] [Check incoming calls in the rear glass](BROWSER-QA.md#calls-in-the-rear-glass) with the patrol clocks and an inspection. Move the transcript clear of the calls and measure projected text against the live controls.
-- [ ] Profile the first escort meshes and hull wire sections on a cold glance astern. Check the whole crossing alone before drawing conclusions about Canvas performance.
+- [x] [Profile escort meshes and hull wire sections](BROWSER-QA.md#first-view-of-the-reserve) and compare the complete Canvas crossing alone. Verify skipped work pixel by pixel.
+- [ ] Investigate the remaining 100 ms Canvas hitch and the two long moon frames. Check the first view in other systems and on slower hardware.
 
 - [x] [Bend the narrow field around the seat](HOLOSPHERE-RESEARCH.md#around-the-side-windows). Check forward and rear winding order, compare both portrait launches, and verify Canvas and desktop operation.
 - [ ] Get a visual read on the side arcs after lock on a physical phone. Confirm the reticle stays clear and the rocker legends remain legible.

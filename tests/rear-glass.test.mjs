@@ -2,6 +2,56 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from './helpers/legacy-game.mjs';
 
+test('forward labels clear both raised banks in a banked landscape phone and on the scaled glass',()=>{
+ const run=game();
+ run(`globalThis.matchMedia=()=>({matches:true});
+ const im={};windshieldMasks.set(im,new Uint16Array(161*91));
+ for(const kind of ['courier','fighter','scout']){
+  const fit={frame:kind,seat:0,zoom:1};
+  for(const [w,h] of [[667,375],[844,390],[2100,1100]]){
+   const plate={fit,im,width:w,height:h,left:-w/2,top:-h/2,roll:.022};
+   const type=auxiliaryLayout(w,h,fit);
+   plate.controls=projectorControls(plate,type);
+   if(w<1000&&plate.controls.length<2)throw Error('Missing '+kind+' switches');
+   const view=projectorLayout(w,h,plate),frame=view?.frame||plate;
+   const clear=windshieldBox(view?.w||w,view?.h||h,frame);
+   for(const [x,y,span,high] of plate.controls){
+    const u=((x+span/2)/700-.5)*frame.width,v=((y+high/2)/394-.5)*frame.height;
+    const X=u*Math.cos(frame.roll)-v*Math.sin(frame.roll),Y=u*Math.sin(frame.roll)+v*Math.cos(frame.roll);
+    if(clear(X+frame.width/2,Y+frame.height/2,10,5))throw Error('Label behind '+kind+' bank');
+   }
+   if(!clear(frame.width/2,frame.height*.21,12,4))throw Error('Glass blocked');
+  }
+ }`);
+});
+
+test('the rear projection keeps the first extreme vertex for all eight bearings and skips empty ribs',()=>{
+ const run=game();
+ assert.equal(run(`(()=>{
+  const samples=[Models.ship(30),Models.ship(15),{p:[1,0,1,1,0,1.1,-1,0,8,0,1,8]},{p:[0,0,0]}];
+  for(const m of samples){
+   const rows=hullWireSections(m);
+   if(rows!==hullWireSections(m))return false;
+   const points=[];
+   for(let i=0;i<m.p.length;i+=3)points.push(m.p.slice(i,i+3));
+   const lo=Math.min(...points.map(p=>p[2])),hi=Math.max(...points.map(p=>p[2]));
+   let row=0;
+   for(let r=0;r<6;r++){
+    const rib=points.filter(p=>Math.min(5,Math.floor(6*(p[2]-lo)/Math.max(.0001,hi-lo)))===r);
+    if(!rib.length)continue;
+    for(let j=0;j<8;j++){
+     const angle=j*Math.PI/4,score=p=>p[0]*Math.cos(angle)+p[1]*Math.sin(angle);
+     const point=rib.reduce((a,b)=>score(b)>score(a)?b:a);
+     if(!point.every((v,k)=>v===rows[row][j][k]))return false;
+    }
+    row++;
+   }
+   if(rows.length!==row)return false;
+  }
+  return true;
+ })()`),true);
+});
+
 test('rear glass warms once per plate, yielding between the label and wire masks',async()=>{
  const run=game();
  await run(`(async()=>{

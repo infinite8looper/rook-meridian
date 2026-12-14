@@ -5,6 +5,12 @@
 // painter's order, colours (including material samples), lighting and fog.
 class CanvasPatches{
  static rgbaLE=new Uint8Array(Uint32Array.of(1).buffer)[0]===1;
+ // Sample centres are a quarter and three quarters of a pixel from each
+ // integer tile origin. Keep both edges on a tie. The rasterizer decides
+ // which triangle owns a shared edge.
+ static missesSamples(x0,x1,y0,y1){
+  return Math.ceil(x0*2-.5)>x1*2-.5||Math.ceil(y0*2-.5)>y1*2-.5;
+ }
  static atlasWords(tile){
   // Use a single fetch per sample. Keep R in the low byte on all hosts,
   // including an atlas supplied as a view into a larger byte buffer.
