@@ -27,6 +27,46 @@ function consoleControl(label,code,hold=false){
  const kind=hold?'hold':'cmd';
  return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';
 }
+// Keep both handles mounted throughout a turn, including the instant an
+// echo arrives. Replacing the pressed button would lose pointer capture.
+function lateralHelm(){
+ const handle=(code,arrow)=>'<button type="button" data-action="flighthold:'+code+'" aria-label="Strafe '+(code==='KeyA'?'left':'right')+'">'+arrow+'</button>';
+ return '<div class="console-lateral" role="group" aria-label="Lateral thrusters">'+handle('KeyA','← Strafe')+
+  '<div class="lateral-display"><span></span><strong></strong></div>'+handle('KeyD','Strafe →')+'</div>';
+}
+function lateralReading(echo){
+ if(echo)return {title:'ECHO · '+echo.time,value:echo.action,fraction:echo.fraction,
+  state:echo.clear?'clear':echo.left<1.5?'urgent':'move'};
+ const speed=Math.round(V.dot(flight.direction[0],flight.vel));
+ return {title:'LATERAL',value:(speed<0?'← ':speed>0?'→ ':'')+Math.abs(speed)+' M/S',state:'drift'};
+}
+function updateLateralHelm(host){
+ const dial=host.querySelector('.lateral-display');
+ if(!dial)return;
+ const {title,value,fraction,state}=lateralReading(gateEchoReading());
+ if(dial.dataset.state!==state)dial.dataset.state=state;
+ if(dial.firstElementChild.textContent!==title)dial.firstElementChild.textContent=title;
+ if(dial.lastElementChild.textContent!==value)dial.lastElementChild.textContent=value;
+ const percent=fraction==null?null:Math.floor(100*fraction);
+ if(percent!==dial.escapePercent){
+  dial.escapePercent=percent;
+  if(percent!==null)dial.style.setProperty('--escape',percent+'%');
+ }
+}
+function echoHelmCue(host,page){
+ if(!navigator.maxTouchPoints)return;
+ const key=host.querySelector('[data-action="console:Helm"]');
+ if(!key)return;
+ const echo=gateEchoReading(),warn=!!echo&&!echo.clear&&page!=='Helm';
+ if(!!key._echoCue===warn)return;
+ key._echoCue=warn;
+ key.classList.toggle('echo-helm',warn);
+ if(!page){
+  key.textContent=warn?'↔ Strafe':'Controls';
+  key.title=warn?'Open helm and hold either strafe switch to move clear':'Open flight controls';
+  key.setAttribute('aria-label',key.title);
+ }
+}
 // Bits mirror the two independently operated panels. Older pilots start with both open.
 function foldedFlightPanels(){return (p?.foldedPanels||0)&3}
 function flightPanelSwitch(side,compact=false){
@@ -111,7 +151,7 @@ function consoleMarkup(page,command=''){
  else if(page==='Mounts'){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
- }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
+ }else controls+=consolePages[page].filter(([,code])=>page!=='Helm'||code!=='KeyA'&&code!=='KeyD').map(args=>consoleControl(...args)).join('');
  if(page==='Nav'){
   const berth=consoleBerth();
   if(berth)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
@@ -131,7 +171,8 @@ function consoleMarkup(page,command=''){
  const relay=page==='Ship'&&departureRelay();
  if(relay)controls=button(relay+' camera','flightcmd:launchFeed','receiver-open')+controls;
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
- return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
+ return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav>'+
+  (page==='Helm'?lateralHelm():'')+'<div class="console-grid">'+controls+'</div>';
 }
 function setConsolePage(page){
  if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='School'&&swimMailAvailable())&&!(page==='Cart'&&cartReaderAvailable())&&!(page==='Larch'&&larchReaderAvailable())&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
@@ -237,6 +278,7 @@ function updateFlightConsole(){
  if(host._page!==signature){
   host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page,command);if(page==='Helm')updateTouchControls();
  }
+ echoHelmCue(host,page);
  if(!page){
   if(command&&!projectorOnline()){
    const dial=host.querySelector('.console-bearing canvas');
@@ -258,6 +300,7 @@ function updateFlightConsole(){
  if(page==='Receiver'){
   updateSurveyReceiver(host);return;
  }
+ if(page==='Helm')updateLateralHelm(host);
  const seal=host.querySelector('[data-action="courierseal"]');
  if(seal){seal.disabled=!courierSealReady(target(),p.mission?.courier);seal.title=seal.disabled?'Hail a witness launch and approach within 500 m':'Transmit the case seal to the selected launch'}
  const throttle=host.querySelector('[data-helm-throttle]');
@@ -266,7 +309,7 @@ function updateFlightConsole(){
  const selected={Backslash:flight.projectorCheckUntil>simTime,BracketRight:simTime<(flight.signalUntil||0),KeyZ:flight.engineKill,KeyU:flight.view==='turret',rear:lookingBack()};
  const maneuvers={manual:'manual',F2:'goto',F3:'dock',F4:'wing',KeyC:'cruise',Space:'mouse'};
  const selection=target(),active=currentManeuver();
- for(const control of host.querySelectorAll('.console-grid button[data-action^="flight"]')){
+ for(const control of host.querySelectorAll(':is(.console-grid,.console-lateral) button[data-action^="flight"]')){
   const [action,key]=control.dataset.action.split(':');
   if(action==='flighthold')control.setAttribute('aria-pressed',String(consoleHeld(key)));
   else if(key.startsWith('bank/')){

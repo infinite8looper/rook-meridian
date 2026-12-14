@@ -31,6 +31,8 @@ Sable Passage now uses its surveyed ice-cloud boundary, eight cleared pockets, t
 
 ## Mobile flight and interactive cockpit controls
 
+The Helm pairs its left and right strafe switches around a signed drift meter. It measures speed along the ship’s own right axis, even in a bank. In the [Choir encounter](BROWSER-QA.md#touch-at-the-choir-gate) the meter instead shows the returning echo, seconds to impact and metres left to escape. The bar fills with distance from the marked position. Moving back inside drains it. The controls stay under the same fingers through a hit or an escape.
+
 Each flight deck has an amber optical signal switch. The Nav console and **]** operate the same lamps on the ship’s exterior. Inside Lantern Anchor’s western cloud, the lookout answers a returning pilot’s flash from the hoist bridge. Rook records the number of survivors in the station’s notebook entry.
 
 The completion target is a phone-only playthrough. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.

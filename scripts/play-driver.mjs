@@ -24,6 +24,7 @@
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
      touch(x,y)                single touch at CSS pixel coordinates
+     touchDown(x,y), touchUp() hold one finger while observing the flight
      insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
@@ -246,6 +247,15 @@ export async function runPlay(scenario,options={}){
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    record('touch',{x,y});
   },
+  async touchDown(x,y){
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   record('touchDown',{x,y});
+  },
+  async touchUp(){
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   record('touchUp',{});
+  },
   async drag(x1,y1,x2,y2,{button='left',steps=12,ms=300,holdMs=0,release=true}={}){
    await play.mouseMove(x1,y1);await play.mouseDown(button);await play.mouseMove(x2,y2,{steps,ms});
    if(holdMs)await delay(holdMs);if(release)await play.mouseUp(button);
@@ -367,6 +377,7 @@ export async function runPlay(scenario,options={}){
     await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
     await send('Emulation.setFocusEmulationEnabled',{enabled:true});
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    if(process.env.ROOK_TOUCH==='1')await send('Emulation.setTouchEmulationEnabled',{enabled:true});
     // Fresh pilot without touching a real save; frame counter beside the game loop; GL probe before any fallback is forced.
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(window,'localStorage',{get:()=>sessionStorage});
      window.__playFrames=0;(function tick(){window.__playFrames++;requestAnimationFrame(tick)})();

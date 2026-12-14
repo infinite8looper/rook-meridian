@@ -164,8 +164,9 @@ function gateEchoReading(r=p?.mission?.expeditionState?.gateSortie){
  if(!echo||echo.settled)return null;
  const distance=dist(flight.pos,echo.origin),left=Math.max(0,echo.due-r.clock);
  const clear=distance>=choirEchoRadius,move=Math.ceil(choirEchoRadius-distance);
- const text=(clear?'ECHO CLEAR':'ECHO · MOVE '+move+' M')+' · '+Math.max(.1,left).toFixed(1)+' S';
- return {clear,left,text};
+ const time=Math.max(.1,left).toFixed(1)+' S',action=clear?'CLEAR':'MOVE '+move+' M';
+ const text=(clear?'ECHO ':'ECHO · ')+action+' · '+time;
+ return {clear,left,text,time,action,fraction:Math.min(1,distance/choirEchoRadius)};
 }
 function updateGateEcho(r){
  const ship=expeditionShip('gateCapital');
@@ -188,7 +189,7 @@ function updateGateEcho(r){
  if(!r.marked||!r.guardHull||echo&&r.clock<echo.due+3||dist(flight.pos,ship.pos)>900)return;
  r.echo={origin:flight.pos.slice(),axis:V.unit(V.sub(ship.pos,flight.pos)),due:r.clock+choirEchoDelay};
  sound('choir-imprint');
- if(!echo)notify('Choir echo · Fly 165 m from this spot before it returns.',3400);
+ if(!echo)notify('Choir echo · Move '+choirEchoRadius+' m before it returns. '+(navigator.maxTouchPoints?'Helm · Hold either strafe switch.':'Hold A or D to strafe.'),3400);
 }
 // Interference fringes close around the bearing to the source. The poles
 // and the centre stay in world space, even when Rook turns or flies out.

@@ -1,5 +1,22 @@
 # Local browser verification
 
+## Touch at the Choir gate
+
+[Lintel](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=broadback). Start a review pilot. Tap Controls → Nav → Objective → Go To. Close the controls. Let the ship fly through the first mark. When the second mark appears, tap the amber **Strafe** key, hold either arrow and stay at least 165 m away until the countdown ends. On desktop, press N and F2, then hold A or D on the second mark. Repeat in the freighter and stay put to see the difference.
+
+The old 844 × 390 and 667 × 375 glass lost the countdown below the sill. Watch362–364 also put Strafe left at the right edge and Strafe right one row lower on the left. Watch365 caught a one-tick difference between the new meter and the glass. They now use the same simulation frame. The open console excludes contact captions from its touch area. The new top line clears the freighter lamp and leaves room below for the target.
+
+Use the compiled driver with scripts/play/gate-echo.mjs and ROOK_TOUCH=1, plus AMBER_PILOT pointing at sortie-marked.json from Ink61 or Ink64. ECHO_CLOSED=1 makes the pilot find the switch during the countdown. ECHO_LEFT=1 holds the left side. ECHO_HOLD=1 leaves the ship in place. The browser checks the actual button bounds, dispatches touch events, compares the projected text and the helm while the pilot flies, and checks release. These are emulated touch runs on the Mac.
+
+| Take | View | Action | Distance from mark | Outcome |
+| --- | --- | --- | ---: | --- |
+| Watch371 | Broadback, 667 × 375 | Open and hold right | 240 m | 428 shield left |
+| Watch373 | Lintel, 320 × 568 Canvas | Open and hold left | 252 m | 479 shield left |
+| Watch374 | Broadback, 390 × 844 | Stay put | 1.6 m | Shield gone and hull damaged |
+| Watch375 | Lintel, 844 × 390 | Open and hold left | 261 m | 479 shield left |
+
+Build 2eec560d71e3831c for 371–373. Build dee63fdbc89a2f38 for 374–375 adds an extra high slot below the freighter’s lamp. The 553 paired readings on the stationary flight and 258 after opening the helm on the moving flight agreed. Physical phone play, motion permission, tilt and the urgency of the warning still need pilot feedback.
+
 ## Two departures
 
 [1600 × 900](http://127.0.0.1:8942/light-2215/) · [390 × 844](http://127.0.0.1:8942/light-mobile-2215/) · [Capture procedure](HOLOSPHERE.md#record-both-flights)

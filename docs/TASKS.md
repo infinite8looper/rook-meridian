@@ -342,7 +342,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Listen to all eight school recordings, especially Mina and Otto. Check the knocks, reply lamps and both sockets on a physical phone. Try the clamp and weight with one thumb.
 - [x] Compare [the home gate escort](BROWSER-QA.md#through-the-ring) on a slower ship and with a pilot below half hull. Check Kade comes to help, Ward covers the reserve and both bombers follow Rook.
 - [x] [Fly out of the Choir echo](BROWSER-QA.md#in-the-echo) and check that the saved mark, both outcomes and Kade’s memory agree.
-- [ ] Listen for the first and returning notes over the wing radio. Try clearing the second mark using only touch controls on a phone.
+- [x] Fly the second mark on emulated touch with the helm closed, in both directions, with a stationary hit for comparison. [Cockpit readings and distances](BROWSER-QA.md#touch-at-the-choir-gate).
+- [ ] Listen for the first and returning notes over the wing radio. Try clearing the second mark using only touch controls on a physical phone.
 - [x] [Measure the crossing and moon approach](BROWSER-QA.md#over-the-wall) in both renderers with the same twelve escorts. Improve Canvas frame times and verify the distant surface against a fresh render.
 - [x] [Prepare the receiving sky](BROWSER-QA.md#the-receiving-sky) outside the Canvas frame loop. Compare every channel with the original painter, verify switching views and retain the normal path for late or unavailable workers.
 - [ ] Reduce the remaining long Canvas frames on gate entry and release. Measure cold flights with and without screenshots and check for a delayed garbage collection pause after release.

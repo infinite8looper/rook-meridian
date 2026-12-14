@@ -717,6 +717,9 @@ function projectorLayout(w,h,frame){
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
+ // A normal instrument tick is longer than a tenth of a second. Sample
+ // the drift meter with the glass so their countdowns agree at release.
+ if(flight.consolePage==='Helm')updateLateralHelm(ui);
  if(chartedGammaStars())drawGammaLens(renderer,pen,w,h);
  screenEffects(w,h);portalVFX(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
@@ -735,6 +738,18 @@ function overlayFlight(){
     left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
     top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
    }));
+  }else if(frame&&flight.consolePage){
+   // The touch controls can rise above the painted screen. Exclude their
+   // actual bounds from captions on both the glass and the inner shell.
+   const consoleFace=ui.querySelector('.deck-center .flight-console[data-open=true]');
+   const box=consoleFace?.getBoundingClientRect?.();
+   if(box?.width&&box.height){
+    const ink=layout?.frame??frame,sx=(layout?.w??w)/innerWidth,sy=(layout?.h??h)/innerHeight;
+    const left=Math.floor(box.left*sx)-5,right=Math.ceil(box.right*sx)+5;
+    const top=Math.floor(box.top*sy)-5,bottom=Math.ceil(box.bottom*sy)+5;
+    ink.panels=[{left,right,top,bottom}];
+    ink.panelBounds=[left,right,top,bottom].join('/');
+   }
   }
   if(layout){
    pen.save();pen.scale(1/layout.scale,1/layout.scale);
@@ -921,8 +936,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
  const echo=gateEchoReading();
  if(echo){
-  const size=clamp(Math.round(w/92),12,16),half=Math.ceil(echo.text.length*size*.32)+6;
-  const slot=flightCaptionSlot(visible,occupiedLabels,cx,h*.29,half,1);
+  // Keep the warning steady as the distance loses digits. In a short
+  // canopy the usual line can fall below the sill or behind a dial.
+  const size=clamp(Math.round(w/92),12,16),half=Math.ceil('ECHO · MOVE 000 M · 0.0 S'.length*size*.32)+6;
+  const slot=echoCaptionSlot(w,h,half,visible,occupiedLabels);
   if(slot){
    // Local contrast where the bright crest crosses the text. Fade at
    // both ends so the rest of the window stays transparent.
@@ -1143,6 +1160,19 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
 }
 // A mullion can hide the first few letters of a target on the side glass.
 // Allow one mask cell and a bracket corner past the text edge. The reticle never moves.
+function echoCaptionSlot(w,h,half,visible,occupied){
+ const cx=w/2;
+ const y=h*.29;
+ const high=Math.max(20,Math.min(h*.13,112));
+ const placements=w>h&&h<500?[[w*.23,26],[w*.77,26],[cx,24],[cx,high],[cx,y]]:
+  [[cx,high],[cx,high+16],[cx,y],[cx,24],[w*.23,32],[w*.77,32]];
+ for(const [x,cy] of placements){
+  if(x-half<2||x+half>w-2||visible&&!visible(x,cy-5,half,11))continue;
+  if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||17)&&Math.abs(x-o.x)<half+o.half+4))continue;
+  const slot={x,y:cy,half,clearance:19};occupied.push(slot);return slot;
+ }
+ return flightCaptionSlot(visible,occupied,cx,y,half,-1);
+}
 function glassCaptionX(visible,x,y,half){
  if(!visible||visible(x,y-4,half,9))return x;
  for(let offset=3;offset<=Math.min(68,half+18);offset+=3){

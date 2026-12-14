@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Strafe around the echo
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Lintel](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=broadback). Tap Controls → Nav → Objective → Go To, close the controls and watch for the second mark. Tap Strafe and hold either arrow until it clears. Repeat staying still. [Touch at the Choir gate](BROWSER-QA.md#touch-at-the-choir-gate) gives the launch flags and results. Both launch comparison reels below still apply. The later portrait flight has noticeably more curvature across the glass and the screen. Jeremy's visual review, real phone and audio checks remain open.
+
+**Evidence.** Watch362–377. The landscape countdown used to disappear and lateral thrusters were on opposite ends of two different rows. The paired keys now flank a live meter and the glass avoids the controls. Last build /private/tmp/rook-ward27-game276, dee63fdbc89a2f38. On the final build the Lintel escaped at 261 m while a stationary Broadback took hull damage. Watch376 checked the review starts and Watch377 escaped by keyboard at 286 m. No page errors or warnings in either. 466 tests passed before moving the freighter caption clear of the lamp, 60 targeted checks passed after. Logs /private/tmp/rook-watch66-191.tap and -192.tap.
+
+**Next.** Check release 49261398208 as described below. All six galleries were recording at 11:22 UTC. Preserve unrelated unstaged changes here and in npc-cargo.js. Continue original gameplay and resident stories. Keep the allocation investigation in the previous entry open.
+
 ## December 14 · Both starts
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

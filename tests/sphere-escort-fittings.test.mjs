@@ -239,6 +239,23 @@ test('the gate echo remembers the original spot across Continue and clears on a 
  assert.match(run('hearthReunionLog()'),/wet ring/);
 });
 
+test('the helm and windshield agree on escape, re-entry and the last tenth of an echo',()=>{
+ const run=gateSortie();
+ run(`openBattle();const r=expeditionState().gateSortie;
+  r.echo={origin:flight.pos.slice(),due:r.clock+1.49};
+  const reading=()=>lateralReading(gateEchoReading());
+  const shift=m=>flight.pos=V.add(r.echo.origin,[0,m,0]);`);
+ assert.ok(run("reading().state==='urgent'&&reading().value==='MOVE 165 M'&&reading().fraction===0"));
+ run('shift(164.9)');
+ assert.ok(run("reading().value==='MOVE 1 M'&&reading().fraction<1"));
+ run('shift(165)');
+ assert.ok(run("reading().value==='CLEAR'&&reading().fraction===1&&gateEchoReading().clear"));
+ run('shift(-60);r.clock=r.echo.due-.02');
+ assert.ok(run("reading().value==='MOVE 105 M'&&reading().title==='ECHO · 0.1 S'&&!gateEchoReading().clear"));
+ run('r.echo.settled=true');
+ assert.equal(run("reading().state"),'drift');
+});
+
 test('an echo discharges once, respects the cooldown, and dies with its source',()=>{
  const run=gateSortie();
  run(`openBattle();const mark=actor('gateCapital'),r=expeditionState().gateSortie;

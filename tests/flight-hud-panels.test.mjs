@@ -2,6 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('lateral handles bracket the drift meter and read velocity along the banked pilot axis',()=>{
+ const {run}=game();
+ run(`flight.direction=V.basis(.4,.7,1.3);
+ flight.vel=V.add(V.mul(flight.direction[0],-51),V.mul(flight.direction[2],328));`);
+ const html=run("consoleMarkup('Helm')");
+ assert.match(html,/flighthold:KeyA.*lateral-display.*flighthold:KeyD/);
+ assert.equal(html.match(/flighthold:Key[AD]/g).length,2);
+ assert.equal(run('lateralReading(null).value'),'← 51 M/S');
+ run('flight.vel=V.mul(flight.direction[0],17)');
+ assert.equal(run('lateralReading(null).value'),'→ 17 M/S');
+});
+
+test('the short windshield can carry a full echo above the sight with the lower glass blocked',()=>{
+ const {run}=game();
+ const slot=run(`echoCaptionSlot(667,375,102,(x,y,half,tall)=>
+  y+tall<75&&x-half>12&&x+half<655,[{x:333,y:26,half:40}])`);
+ assert.ok(slot&&slot.y<66&&Math.abs(slot.x-333)>142);
+});
+
 test('Backspace closes each open panel and reopens both from folded flight',()=>{
  const {run}=game();
  run("const berth=world.find(e=>e.kind==='station');focusId=berth.id;maneuver('goto',berth);flight.showSchematic=true;flight.weaponPanel=true");
