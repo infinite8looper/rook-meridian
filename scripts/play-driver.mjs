@@ -25,6 +25,7 @@
      clickSelector(css)        real mouse click on the centre of an element
      touch(x,y)                single touch at CSS pixel coordinates
      touchDown(x,y), touchUp() hold one finger while observing the flight
+     touchDrag(x,y,toX,toY)    move one finger across the screen and lift it
      insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
@@ -274,6 +275,17 @@ export async function runPlay(scenario,options={}){
   async touchUp(){
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    record('touchUp',{});
+  },
+  async touchDrag(x,y,toX,toY,{steps=12,ms=300}={}){
+   await play.touchDown(x,y);
+   try{
+    for(let i=1;i<=steps;i++){
+     await delay(ms/steps);
+     const point={x:x+(toX-x)*i/steps,y:y+(toY-y)*i/steps};
+     await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+     record('touchMove',point);
+    }
+   }finally{await play.touchUp()}
   },
   async drag(x1,y1,x2,y2,{button='left',steps=12,ms=300,holdMs=0,release=true}={}){
    await play.mouseMove(x1,y1);await play.mouseDown(button);await play.mouseMove(x2,y2,{steps,ms});

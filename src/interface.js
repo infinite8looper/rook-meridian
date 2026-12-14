@@ -650,7 +650,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='bookentry'&&notebookRows[+k]){
    const y=$('.catalogList').scrollTop;
    notebookChoice=notebookRows[+k][0];notebookPage();$('.catalogList').scrollTop=y;
-   if(innerWidth<=760){
+   if(innerWidth<=760||$('.notebook-layout .notebook-return')?.offsetWidth){
     setFocusAction('booklist',true);
     $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
    }else setFocusAction(action);

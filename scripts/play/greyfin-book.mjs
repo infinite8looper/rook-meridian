@@ -6,6 +6,21 @@ import {paperControl} from './kez-ticket.mjs';
 
 export default async function proof(play){
  const read=play.evaluate,press=paperControl(play),answer=process.env.OPEN_WITH||'home';
+ const checkSpread=async side=>{
+  if(!process.env.ROOK_PHONE)return;
+  const row=await read(`(()=>{
+   const shown=b=>{
+    const r=b.getBoundingClientRect(),x=r.left+r.width/2;
+    return [r.top+4,r.bottom-4].every(y=>b.contains(document.elementFromPoint(x,y)));
+   };
+   const model=counter.view.el,letter=ui.querySelector('#flyleaf .hearth-letter');
+   const keys=[...ui.querySelectorAll('#flyleaf .actions button')];
+   return {model:shown(model),page:ui.querySelector('.vlabel').textContent,
+    sheet:shown(letter||ui.querySelector('#flyleaf-note')),keys:keys.map(shown)};
+  })()`);
+  assert.ok(row.model&&row.sheet&&row.page.includes(side),JSON.stringify(row));
+  if(row.keys.length)assert.deepEqual(row.keys,[true,true]);
+ };
  const save=async name=>{
   const pilot=await read("JSON.parse(localStorage.getItem(slotKey('classic')))");
   await writeFile(play.output+'/'+name+'.json',JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
@@ -46,15 +61,19 @@ export default async function proof(play){
   await play.shot('delivery');await press('flyleaf:open');
   await play.waitFor("counter.view?.key===greyfinProofId+greyfinEdition()");
   await play.wait(600);await play.shot('ship');
+  await checkSpread('Ship');
   if(process.env.TURN_BY_HAND){
    const [x,y]=await read("(()=>{const b=counter.view.el.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()");
-   await play.drag(x-140,y,x+140,y,{steps:24,ms:700});
+   const drag=process.env.TAP?play.touchDrag:play.drag;
+   await drag(x-140,y,x+140,y,{steps:24,ms:700});
   }else await press('flyleaf:turn');
   await play.waitFor('!counter.view.turn&&p.greyfinBook.turned');
   await play.wait(300);await play.shot('home');
+  await checkSpread('Home');
   await press('flyleaf:'+answer);
   await play.waitFor(`p.greyfinBook.first==='${answer}'`);
   await play.wait(300);await play.shot('answer');
+  await checkSpread(answer==='home'?'Home':'Ship');
   const choice=await save('choice');
   await play.loadSave(choice);
  }else assert.equal(await read('p.port'),'Rochester Base');
@@ -69,5 +88,16 @@ export default async function proof(play){
   return letter.textContent.includes(greyfinReading())&&Math.max(...ink)<105&&
    [r.top+3,r.bottom-3].every(y=>letter.contains(document.elementFromPoint(r.left+r.width/2,y)));
  })()`));
- await save('done');play.assertNoErrors();
+ const done=await save('done');
+ if(process.env.ROOK_PHONE){
+  await play.loadSave(done);
+  await press('log');await press('notebook');await press('bookgroup:artifact');
+  const i=await read("notebookRows.findIndex(([,e])=>e.id===greyfinProofId)");
+  assert.ok(i>=0);
+  await press('bookentry:'+i);
+  await play.wait(450);await play.shot('reopened');
+  await checkSpread(answer==='home'?'Home':'Ship');
+  assert.ok(await read("ui.querySelector('#flyleaf').textContent.includes(greyfinReading())"));
+ }
+ play.assertNoErrors();
 }

@@ -191,6 +191,12 @@ Run [rear-samples](../scripts/play/rear-samples.mjs) separately with the same pi
 
 ## The flyleaf
 
+[Compare the landscape proofs](http://127.0.0.1:8942/flyleaf-18b2/) · [Reopen the two replies](http://127.0.0.1:8942/flyleaf-18b2/#reopened). On 18b243753dc0985e the open proof sits opposite the text of the letter. The original 667 × 375 layout left the lower edge of the model and all of the controls outside the visible area. The first change brought the sheet into view, but turning it scrolled past the first lines of her question. Check both ends of the sheet and the hit areas of the two answers before sending one. The next view should keep the chosen cover next to Rook’s note.
+
+Watch810 used the signed cap letter and a finger drag at 667 × 375. Watch811 used the open letter, the kitchen clock and the turn button at 844 × 390. Both reloaded the pilot after sending a choice and again after receiving the note. Log → Notebook → Artifacts → The flyleaf must show the chosen side and her final account. Watch812 repeated the cap letter with the mouse at 1440 × 900 on Canvas. These three checks stage the landings. The earlier full flights are below.
+
+Run scripts/play/greyfin-book.mjs with ROOK_PHONE=1 TAP=1 and AMBER_PILOT set to dist/review/dec12-pale837/checkpoints/letter-cap.json with TURN_BY_HAND=1. For the clock use letter-open.json, LETTER=clock OPEN_WITH=ship and omit TURN_BY_HAND. The touch drag uses a single contact from press through release. A physical phone is still needed for the feel of the page turn, especially near the browser’s edge gesture.
+
 [Turn the proof](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=proof) · [Try the clock](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=clock) · [Read her note](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=reading)
 
 Run [greyfin-book](../scripts/play/greyfin-book.mjs) with `AMBER_PILOT` set to a chapter eleven save after writing at Hearth. For the other opening use the open letter and `LETTER=clock OPEN_WITH=ship`. Watch464 tapped through the latter in 390 × 844 Canvas with `ROOK_TOUCH=1 TAP=1`. Watch465 used `TURN_BY_HAND=1` at 1440 × 900 WebGL. These two checks stage the landings, turn the sheet, save the choice and reload. The note must have dark ink and be visible at the top and bottom.

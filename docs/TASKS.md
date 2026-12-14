@@ -37,7 +37,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Strider’s daughter
 
 - [x] Follow the chapter eleven letter through [the printer’s proof and the first reading](CAMPAIGN-REBUILD.md#the-flyleaf). Check the four memories, both page orders and arrival in a different port after saving.
-- [ ] Review the two sides side by side with the original letter. Try the manual turn on a phone and check that the reply is easy to find after a long absence.
+- [x] [Compare two editions in landscape](BROWSER-QA.md#the-flyleaf), turn the sheet with an emulated finger and recover the reply from Artifacts after a reload.
+- [ ] Try the drag on physical phones. Check the browser’s edge gesture and ask a returning pilot to find the reply without directions.
 
 ## Quiet Hollow
 

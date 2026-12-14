@@ -60,24 +60,35 @@ function greyfinMail(){
 function greyfinBookPanel(){
  const b=p.greyfinBook,pages=greyfinPages();
  if(!b?.opened||!pages)return '';
- const order=b.turned&&!b.first?(p.port?'<p>Send one answer to the binder.</p><div class="actions">'+
+ const order=b.turned&&!b.first?(p.port?'<div class="actions" role="group" aria-label="Send one answer to the binder">'+
   button('Her page first · Home','flyleaf:home')+button('My page first · Ship','flyleaf:ship')+'</div>':'<p>Land at any port to send your answer.</p>'):'';
  const letter=b.finished?'<div class="hearth-letter"><b>After the reading</b><p>'+greyfinReading()+'</p></div>':'';
- return button('Turn the proof over','flyleaf:turn')+letter+
+ const ship='<div class="hearth-letter carbon"><b>Ship · My page</b><p>'+greyfinMemory()+'</p></div>';
+ return (!b.turned?ship:'')+letter+
   (b.turned&&!b.first?'<div class="hearth-letter"><p>'+pages.home+'</p><p>They’re letting me read the first two pages out loud. Which one ought to come first?</p></div>':'')+order+
-  '<details class="mine-watch-roll"><summary>Read the ship page</summary><p>'+greyfinMemory()+'</p></details>'+
+  button('Turn the proof over','flyleaf:turn')+
+  (b.turned?'<details class="mine-watch-roll"><summary>Read the ship page</summary><p>'+greyfinMemory()+'</p></details>':'')+
   (b.first?'<details class="mine-watch-roll"><summary>Read the home page</summary><p>'+pages.home+'</p></details>':'');
 }
 function readGreyfinProof(){
  const b=p.greyfinBook,v=counter.view;
- if(!b?.opened||b.turned||page!=='notebook'||v?.key!==greyfinProofId+greyfinEdition()||
-    v.turn||Math.cos(counter.heading)*Math.cos(counter.tilt)>-.82)return;
+ if(!b?.opened||page!=='notebook'||v?.key!==greyfinProofId+greyfinEdition()||v.turn)return;
+ const facing=Math.cos(counter.heading)*Math.cos(counter.tilt);
+ const side=facing<0?'Home · Her page':'Ship · My page';
+ if(v.flyleafSide!==side){
+  v.flyleafSide=side;
+  const label=v.el?.querySelector?.('.vlabel');
+  if(label)label.textContent=side;
+ }
+ if(b.turned||facing>-.82)return;
  b.turned=true;save();
  $('#flyleaf-note').textContent=greyfinBookNote();
  const panel=$('#flyleaf'),focused=panel.contains?.(document.activeElement);
  panel.innerHTML=greyfinBookPanel();
  if(focused)panel.querySelector?.('button')?.focus?.({preventScroll:true});
- if(v.flyleafButton)panel.querySelector?.('.actions')?.scrollIntoView?.({block:'nearest'});
+ // Keep the beginning of her letter in view when the reply replaces the
+ // shorter transcript. The pilot needs to read it before choosing an order.
+ panel.querySelector?.('.hearth-letter')?.scrollIntoView?.({block:'nearest'});
 }
 function greyfinBookAction(key){
  const b=p.greyfinBook,pages=greyfinPages();
@@ -100,13 +111,13 @@ function greyfinBookAction(key){
  if(key==='turn'){
   const reverse=counter.view.turn?!counter.view.turn.back:Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
   turnFieldObject(reverse,reverse?'Home · Her page':'Ship · My page','flyleaf:turn','Turn the proof over');
-  counter.view.turn.back=reverse;
-  counter.view.flyleafButton=reverse;
+  counter.view.turn.back=reverse;delete counter.view.flyleafSide;
   return;
  }
  if(!p.port||!b.turned||b.first||!['home','ship'].includes(key))return;
  Object.assign(b,{first:key,system:p.system,port:p.port});
  log('The flyleaf · '+greyfinBookNote());save();notebookPage();
+ $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
  $('#flyleaf-note')?.scrollIntoView?.({block:'nearest'});
 }
 

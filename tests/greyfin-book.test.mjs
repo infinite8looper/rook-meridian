@@ -37,6 +37,7 @@ for(const [reply,choice,detail,first] of [
   run("stationPage('bar');book('open');stationPage('concourse');book('ship')");
   assert.ok(run('!copy()&&!p.greyfinBook.first'));
   run("book('open');book('ship')");
+  assert.ok(run("greyfinBookPanel().includes(original)&&!greyfinBookPanel().includes(greyfinPages().home)"));
   assert.ok(run("copy()&&page==='notebook'&&!p.greyfinBook.first&&counter.view.mesh.surfaceAtlas==='paper/greyfin-'+greyfinEdition()"));
   assert.ok(run(`(()=>{
    const {uv,p}=counter.view.mesh;
@@ -50,6 +51,7 @@ for(const [reply,choice,detail,first] of [
    run('delete counter.view.turn');
   }
   run("counter.heading=Math.PI;counter.view.extra()");
+  assert.ok(run("counter.view.flyleafSide==='Home · Her page'&&greyfinBookPanel().includes(original)"));
   assert.ok(run(`greyfinBookPanel().includes('${detail}')&&p.greyfinBook.turned`));
   run("resume();book('open');const here=p.port;p.port=null;book('ship');p.port=here");
   assert.ok(run('!p.greyfinBook.first'));

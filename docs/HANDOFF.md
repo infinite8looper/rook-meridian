@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Two letters in landscape
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Two letters in landscape](http://127.0.0.1:8942/flyleaf-18b2/) · [Flight controls](http://127.0.0.1:8942/console-f196/). Runtime 18b243753dc0985e at /private/tmp/rook-ward27-game377. Watch810 and Watch811 compared a touch drag and a button turn on different letters. Both saved, reloaded and reopened her note through the artifact list. Watch812 used desktop Canvas. All three staged the two landings. See [The flyleaf](BROWSER-QA.md#the-flyleaf) and the earlier full route checks. The 49 focused tests passed. Keep the handwritten model, transcript and saved reply together. Test physical gestures when devices are available.
+
+**Next.** Return to gameplay in TASKS.md and CAMPAIGN-REBUILD.md. Fly a manual win in the Waylark at the research depot, compare time and supplies with the recorded losses, carry forward the actual survivor and check equipment and formation after a successful flight. Check the postgame damage report against that outcome. Keep the pre-existing npc-cargo.js change, HANDOFF.md whitespace and untracked materials separate. Copy the full current test suite when reusing an isolated build.
+
+**Release.** [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) for the isolated main branch at 79117346 passed validation and is recording media. Development remains separate. Verify assembly, deployment and fresh media after capture. Refresh published phone images from gameplay when this branch is released.
+
 ## December 14 · Landscape controls and traffic
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
