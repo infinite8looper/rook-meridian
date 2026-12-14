@@ -4,7 +4,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
-- [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks in simulation.
+- [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks with one and two freighters in simulation. Check that a damaged Four Winds lane releases the formation and retains the repair countdown across Continue.
 - [ ] Review both crossings on a physical phone. Check the two ships at gate exit, a manual break before clearance, a course change in the tunnel and separate berths at the station. Repeat with a double transport and after a lane disruption.
 
 - [x] [Qualify for the slag run](CAMPAIGN-REBUILD.md#the-slag-run). Fly both circuits from the concourse with a saved grid approach and two returns to Dispatch. Compare the gate aiming error, bank on Continue, lap records and both entry buttons on a short screen.

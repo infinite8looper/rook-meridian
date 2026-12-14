@@ -83,7 +83,13 @@ function asterLaneEnd(south,gateward){
  return gateward?start:getE(start?.mate);
 }
 function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead&&!(q.deliveryPort&&q.npcPort))}
-function asterPlayerSeat(e){return e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
+function asterPlayerSeat(e){
+ // On the receiving side even a double transport files aft. Leave
+ // enough room off the lead hull to accelerate together under cruise.
+ if(e.deliveryPort)return [55,-40,-80];
+ if(e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners')return [0,-50,-105];
+ return e.asterDouble?[26,50,-13]:[55,-40,-80];
+}
 function createRegionalTransport(faction,pos,slot){
   const gun=U.guns.findIndex(w=>w.registry==='Freight train turret'),aft=U.guns.findIndex(w=>w.registry==='Transport U3 turret');
   const health=Math.round(120*(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1));
@@ -393,6 +399,8 @@ function saveAsterDelivery(){
  run.follow=follow?.deliveryPort?follow.asterSlot:null;
  run.drive=run.follow!=null&&!transit?pilotDriveRecord():null;
  run.ride=transit?.formation&&run.follow!=null?surveyedRideRecord():null;
+ run.rings=world.filter(e=>e.kind==='lane'&&e.laneHull!=null&&e.laneHull<180)
+  .map(e=>({key:escortLaneKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  run.ships=ships.map(e=>{
   const lane=e.npcLane;
   return {...asterFreightRecord(e),berth:savedNpcBerth(e),
@@ -408,6 +416,10 @@ function restoreAsterDelivery(restore,arrival){
   delete p.asterCrossing;return;
  }
  run.received=true;
+ for(const {key,hull,remaining} of run.rings||[]){
+  const ring=escortRing(key);
+  if(ring){ring.laneHull=hull;ring.disabledUntil=remaining>0?simTime+remaining:0}
+ }
  for(const [i,record] of run.ships.entries()){
   const {fleet,role,slot,double,berth,next,used,lane,...ship}=record;
   const e=createAsterTrader(fleet,role,slot,run.group,double,p.system==='Colorado',ship.pos);

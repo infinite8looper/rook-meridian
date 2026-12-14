@@ -89,3 +89,20 @@ test('each freight station keeps the delivery turning circle clear of generated 
   })`),name);
  }
 });
+
+test('a blackout during the Four Winds ride releases both ships in place and survives Continue',()=>{
+ const run=group(false);
+ run(`leave(lead());leave(lead());cross();complete();
+  const ring=npcRouteLane(lead(),dock()),ref=escortLaneKey(ring);
+  lead().pos=ring.pos.slice();flight.pos=V.add(ring.pos,[30,0,0]);startNpcLane(lead(),ring);
+  const advance=()=>{updateTransit(.05);updateNpcLane(lead(),.05)};
+  for(let i=0;i<80;i++)advance();
+  const point=lead().pos.slice();
+  reload()`);
+ assert.ok(run("transit.formation===lead().id&&lead().npcLane===transit.path&&dist(point,lead().pos)<.01"));
+ assert.ok(run("damageLane(escortRing(ref),200);advance();!transit&&!lead().npcLane&&dist(point,lead().pos)<.01"));
+ assert.ok(run(`simTime+=7;reload();
+  const offline=escortRing(ref);
+  laneOffline(offline)&&Math.abs(offline.disabledUntil-simTime-23)<1e-6&&flight.auto==null`));
+ assert.ok(run('simTime+=24;updateLaneRepairs();!laneOffline(offline)&&offline.laneHull===180'));
+});
