@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The inboard starter
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local review.** [Portrait comparison](http://127.0.0.1:8942/canopy-1794/) · [NAV lamp](http://127.0.0.1:8942/canopy-1794/starter.png) · [Desktop comparison](http://127.0.0.1:8942/canopy-fe12/) · [Fly the updated Kestrel](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) · [Listen to the six beds](http://127.0.0.1:8942/roll-1794/review-starts.html?start=read). The current game is /private/tmp/rook-ward27-game170, 17942fae3722e91e. Use /private/tmp/rook-roll95-1794-starts.json for the seven temporary pilots. For the local gallery see the previous entry, then /private/tmp/rook-portrait97-gallery.py. Actual flights only. Keep the desktop comparison with its earlier game. Watch2194 checked all seven starts.
+
+**Correction to the earlier note.** The portrait coil is visible now. Its ray goes through the physical NAV light. Watch2191 recorded both starts and measured the light, Watch2193 used the earlier build at the same size, Watch2192 tested surface lifts and Watch2195–96 opened the comparison and tried all playback rates. All passed, as did 97 tests in /private/tmp/rook-watch66-93.tap. Check visual weight, readability and performance on a physical device. See HOLOSPHERE-RESEARCH.md. Leave approval open.
+
+**Continuity.** Ink275 escorted the lighter and Ink276 briefed four flights. Ink277 reached the home gate approach. Follow session 43162 as described below. The next open check is still the complete crew-assisted reading, including Rook’s recorded question to Ivers. Stage only the work for this project change. Preserve the unrelated local edits.
+
 ## December 13 · Six voices in Frostline
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

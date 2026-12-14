@@ -169,6 +169,21 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   if(i===3)assert.ok(row.boot.labels>0&&row.boot.wires===0&&row.pixels.bearing>0&&row.pixels.reticle>0);
   if(i===4)assert.ok(row.boot.wires>0&&row.boot.wires<1);
   await play.shot('launch-'+i);
+  if(i===0&&await read('innerWidth<innerHeight')){
+   await play.waitFor("flight.sequence.t>=.45",2000);
+   const start=await read(`(()=>{
+    const w=innerWidth,h=innerHeight,frame=pilotPlateFrame(w,h);
+    const optics=cockpitOptics(w,h,frame),[x,y]=optics.field(V.mul(optics.source,projectorRadius));
+    const lamp=ui.deck.lamps[0].getBoundingClientRect();
+    const g=projectorLayer.getContext('2d');
+    const light=g.getImageData(Math.round(x*g.canvas.width/w)-4,Math.round(y*g.canvas.height/h)-4,9,9).data;
+    return {x,y,t:flight.sequence.t,error:Math.hypot(x-lamp.left-lamp.width/2,y-lamp.top-lamp.height/2),
+     peak:Math.max(...light.filter((v,i)=>i%4===3))};
+   })()`);
+   play.note('NAV starter '+JSON.stringify(start));
+   await play.shot('starter');
+   assert.ok(start.error<2&&start.peak>90,'The first charge missed the inboard lamp');
+  }
  }
  await play.waitFor("mode==='flight'");
  await checkTrace(play);

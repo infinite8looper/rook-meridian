@@ -20,6 +20,26 @@ test('lateral head motion saturates in the harness and respects reduced motion',
  assert.equal(run('projectorSway(.4)'),0);
 });
 
+test('the narrow helm starts its charge on the inboard NAV lamp across the four cockpit families',()=>{
+ const run=game();
+ run(`flight.direction=V.basis(.7,.2);renderer.cam.basis=flight.direction;
+  flight.controlBank=.12;
+  function lampError(w,h){
+   renderer.lens=[.6*w/h,.6];
+   return Math.max(...Object.keys(flightDecks).map(frame=>{
+    const width=w*2.48,height=h*1.04,roll=.003;
+    const f={fit:{frame},width,height,left:-width/2,top:-height/2,roll};
+    const optics=cockpitOptics(w,h,f);
+    const [sx,sy]=optics.field(V.mul(optics.source,projectorRadius));
+    const x=width*(313/700-.5),y=height*((flightDecks[frame].center[0][1]-21)/394-.5);
+    const c=Math.cos(roll),s=Math.sin(roll);
+    const angle=optics.emitterAngle(2*sx/w-1,1-2*sy/h);
+    return Math.max(Math.abs(w/2+x*c-y*s-sx),Math.abs(h/2+x*s+y*c-sy),angle*1000);
+   }));
+  }`);
+ for(const size of ['320,640','390,844','768,1024'])assert.ok(run('lampError('+size+')<.1'));
+});
+
 test('the lamp and windings stay in the seat frame while the harbour gives way to orbit',()=>{
  const run=game();
  run(`renderer.lens=[.96,.6];flight.direction=V.basis(1.9,.3);

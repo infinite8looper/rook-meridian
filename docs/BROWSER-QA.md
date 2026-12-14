@@ -2,7 +2,9 @@
 
 ## Spherical canopy ignition
 
-[Compare the two departures](http://127.0.0.1:8942/canopy-fe12/) · [Launch from Sable Anchor](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
+[Desktop departures](http://127.0.0.1:8942/canopy-fe12/) · [Portrait departures](http://127.0.0.1:8942/canopy-1794/) · [Launch from Sable Anchor](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
+
+In portrait watch the NAV light below the left pair of switches. Watch2191 measured the center of the charge against the actual button on the 390 × 844 deck. The error was under 0.02 CSS pixels and the source reached full opacity. Watch2193 captured the same pilot in the earlier build. Watch2192 flew the two daylight lifts. Watch2195 and Watch2196 verified both movies and all nine pairs of stills. Use the driver from the corresponding revision when recording the old build. The current portrait test requires the new light.
 
 Select the highlighted pilot and launch. Watch the light move up the side posts. The fine lines should fill the curved field before the tags appear. Look for the reticle and wireframes. Check the physical displays during the sweep. After release hold **V** for the aft window. The rock caption should clear the armament card. Use **F3** to return to the berth and launch again.
 
@@ -14,11 +16,11 @@ Watch2157 and Watch2183 used the same Kestrel pilot at 1600 × 900. The new take
 
 ## Six names at Frostline
 
-[From the gate](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=passage) · [Last 13 km](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=fold) · [At the signal](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=search) · [Open the spool](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=read) · [Laundry](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=laundry) · [Ivers](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=president)
+[From the gate](http://127.0.0.1:8942/roll-1794/review-starts.html?start=passage) · [Last 13 km](http://127.0.0.1:8942/roll-1794/review-starts.html?start=fold) · [At the signal](http://127.0.0.1:8942/roll-1794/review-starts.html?start=search) · [Open the spool](http://127.0.0.1:8942/roll-1794/review-starts.html?start=read) · [Laundry](http://127.0.0.1:8942/roll-1794/review-starts.html?start=laundry) · [Ivers](http://127.0.0.1:8942/roll-1794/review-starts.html?start=president)
 
 The pilot survived the final sortie with a broken projector. Press **Go To** on the chart. At the bend, use **Approach launch** on the backup display. In portrait the same command appears beside **Controls**. Wait for **Tractor spool**. Open the pilot log and choose **Read the six names**. Find the missing receiving stamp. Send one copy and land at Cedar Harbor. The reply opens from the concourse and stays in the notebook.
 
-Select **Play all** on the notebook page. Follow each lit name and the changing tape position. The nurse pauses for two pairs of knocks on bed six, then speaks again. Once the mail arrives, try switching from **Play my message** to **Play reply** before Rook finishes. Leave the page during a line. Any playing recording should stop. [Review the six mixes](http://127.0.0.1:8942/roll-fe12/docs/voice-review.html?scene=ward-transfer) or [compare all five messages](http://127.0.0.1:8942/roll-fe12/docs/voice-review.html?scene=ward-post).
+Select **Play all** on the notebook page. Follow each lit name and the changing tape position. The nurse pauses for two pairs of knocks on bed six, then speaks again. Once the mail arrives, try switching from **Play my message** to **Play reply** before Rook finishes. Leave the page during a line. Any playing recording should stop. [Review the six mixes](http://127.0.0.1:8942/roll-1794/docs/voice-review.html?scene=ward-transfer) or [compare all five messages](http://127.0.0.1:8942/roll-1794/docs/voice-review.html?scene=ward-post).
 
 Run [ward-recording.mjs](../scripts/play/ward-recording.mjs) with an exported `aboard.json`. Watch2169 and Watch2170 checked the real media clock, all six cuts, names, response timing, knock count and stop controls at 1440 × 900 and 390 × 844. For the correspondence use the transfer scenario below with an unread `reply.json`. Watch2171 and Watch2172 checked both recipients with the independent reading.
 

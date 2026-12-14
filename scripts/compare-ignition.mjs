@@ -33,7 +33,10 @@ assert.equal(takes[0].renderer,takes[1].renderer);
 assert.equal(takes[0].pilot,takes[1].pilot,'Repeat the flight with exactly the same pilot file');
 assert.notEqual(takes[0].bundle,takes[1].bundle,'Both takes came from the same build');
 assert.notEqual(takes[0].started,takes[1].started);
+const {width,height}=takes[1].viewport;
+const starter=width<height&&JSON.parse(readFileSync(join(after,'log.json'),'utf8')).screenshots.some(s=>s.name==='starter');
 mkdirSync(out);
+if(starter)copyFileSync(join(after,'starter.png'),join(out,'starter.png'));
 for(const [i,dir] of [before,after].entries()){
  for(const file of ['launch.mp4',...shots.map(name=>name+'.png')])copyFileSync(join(dir,file),join(out,i+'-'+file));
 }
@@ -48,15 +51,16 @@ h1{font-size:clamp(1.5rem,3vw,2.5rem);margin:.1em 0 .4em}header span{font:600 .8
 p{color:#b7c6ca;margin:.5em 0 1em;max-width:85ch}button,a{font:inherit;color:#a5e3eb}button{border:1px solid #354650;background:#101e26;padding:.45em .8em;cursor:pointer;border-radius:4px}
 button[aria-pressed=true]{color:#111d26;background:#efc68b}nav{justify-content:start}
 figure{position:relative;margin:1em 0 0;background:#020409}img,video{width:100%;display:block}video{max-height:72vh} [hidden]{display:none!important}
+${width<height?'figure,footer,video{max-width:min(100%,'+(76*width/height)+'vh);margin-inline:auto}footer{gap:.5em}':''}
 #earlier{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 figure:after{content:'';position:absolute;inset:0 auto 0 var(--x);width:1px;background:#f4bd77;pointer-events:none}
 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:2px solid #efc68b}
 footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{margin-top:.8em}details{margin:1em 0}
 </style>
 <header><div><span>ROOK MERIDIAN &nbsp; / &nbsp; SABLE ANCHOR</span><h1>Canopy ignition</h1></div><a href="1-launch.mp4">Open new film ↗</a></header>
-<p>Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal. The second launch follows the return to the same berth.</p>
+<p>${starter?'Watch the <a href="starter.png">NAV lamp under the windshield</a>. The charge should spread from its center and the fine lines should return to it.':'Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal.'} The second launch follows the return to the same berth.</p>
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
-<video poster="1-launch-0.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
+<video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
 <h2>Compare a phase</h2>
 <p>Drag across the cockpit or use the arrow keys on the divider. Both runs use the same pilot and viewport. The stills show corresponding stages. Their capture times can differ slightly.</p>

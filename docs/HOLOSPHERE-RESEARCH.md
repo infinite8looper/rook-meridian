@@ -14,7 +14,7 @@ In the first banking take the eye travelled about 0.36 mm. The scales almost stu
 
 The four interlaced fields used to clear straight rows across the entire window. Now each pass follows a latitude projected through the camera lens. The arc bows more toward the side panes. A short glint affects luminous strokes only. One slower blue sweep checks the label pass from top to bottom. An amber sweep comes back up as the wireframes resolve. The middle stays clear. On a hit the same broken scan travels from the brow to the sill across the ticks, grid and contacts in 320 ms.
 
-In [the second comparison](http://127.0.0.1:8942/canopy-fe12/), look along a side post during **Labels** and **Wireframes**. For parallax, [fly the Kestrel](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=launch) and bank gently in manual flight. The station should pass across the glass while the side graduations move a little against the nearby brass. Check whether the blue and amber arcs help the transitions read at full speed before judging the stills.
+In [the second comparison](http://127.0.0.1:8942/canopy-fe12/), look along a side post during **Labels** and **Wireframes**. For parallax, [fly the Kestrel](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) and bank gently in manual flight. The station should pass across the glass while the side graduations move a little against the nearby brass. Check whether the blue and amber arcs help the transitions read at full speed before judging the stills.
 
 ## Repeat the optical check
 
@@ -28,6 +28,6 @@ Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the
 | 3.75–5.2 s | Look over the metal and screens for the wire returns. Keep the center of the window clear. |
 | Manual flight | Check both side scales against a moving contact and against text on each instrument. Hold V and check the aft view. Return and launch again. |
 
-Repeat at 390 × 844 and 2560 × 1440. The narrow view crops the port emitter, so the first charge enters from the left. On the large display the optical frame can be smaller than the browser viewport. The luminous front and the mask must use the same frame dimensions or they separate as the circle expands.
+Repeat at 390 × 844 and 2560 × 1440. The narrow view crops the port emitter. The [inboard NAV lamp](http://127.0.0.1:8942/canopy-1794/starter.png) now starts the field on that helm. The ring, bright points and mask use the same ray through the lamp. Check that the fine grid returns to it in [both portrait departures](http://127.0.0.1:8942/canopy-1794/). On the large display the optical frame can be smaller than the browser viewport. The luminous front and the mask must use the same frame dimensions or they separate as the circle expands.
 
 Run `node --test tests/holosphere.test.mjs tests/game-orbits-flight.test.mjs tests/lens-bases.test.mjs` to check sphere geometry, phase order, and contact alignment. The tests can detect a folded grid or a mistimed pulse. Judge brightness and the sense of enclosure from both live departures.

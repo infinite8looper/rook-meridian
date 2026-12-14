@@ -1010,7 +1010,20 @@ function cockpitOptics(w,h,frame){
  // a contact. The same turn or lean moves metal and projected ink differently.
  const offset=[projectorSway(flight.controlBank||0),-(frame.aft?0:flight.consoleLean||0)*.009,.0015];
  const eye=axes.map(a=>V.dot(offset,a));
- const emitter=axes.map(a=>V.dot(a,projectorEmitter));
+ // The port coil lies outside an upright handset's field of view. The
+ // narrow helm routes its starter through the inboard NAV indicator.
+ let source=projectorEmitter;
+ if(w<h&&!frame.aft&&frame.fit&&frame.width){
+  const [px,py]=cockpitControls(flightDecks[frame.fit.frame],true).lamps[0];
+  const x=frame.left+px*frame.width/700,y=frame.top+py*frame.height/394;
+  const c=Math.cos(frame.roll),s=Math.sin(frame.roll);
+  const u=2*(c*x-s*y)*sx/w,v=-2*(s*x+c*y)*sy/h;
+  const barrel=1-.009*Math.min(2,u*u+v*v);
+  const ray=V.unit(V.add(V.add(V.mul(axes[0],u/barrel),V.mul(axes[1],v/barrel)),axes[2]));
+  const ahead=V.dot(ray,offset),travel=Math.sqrt(ahead*ahead+projectorRadius**2-V.dot(offset,offset))-ahead;
+  source=V.unit(V.add(offset,V.mul(ray,travel)));
+ }
+ const emitter=axes.map(a=>V.dot(a,source));
  const eyeSquared=V.dot(eye,eye),eyeDotEmitter=V.dot(eye,emitter);
  function pixel(x,y,z){
   z-=eye[2];if(z<projectorRadius*.2)return null;
@@ -1019,7 +1032,7 @@ function cockpitOptics(w,h,frame){
   return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
  }
  return {
-  axes,width:w,height:h,sway:offset[0],
+  axes,width:w,height:h,sway:offset[0],source,
   // Angle from the physical emitter to this pixel's intersection with the shell.
   emitterAngle:(u,v)=>{
    let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
@@ -1042,7 +1055,6 @@ function cockpitOptics(w,h,frame){
 }
 // Direction of the emitter on the port coaming, in the ship's frame.
 const projectorEmitter=V.unit([-.38,-.43,1]);
-const projectorRimU=V.unit(V.cross(projectorEmitter,[0,1,0])),projectorRimV=V.cross(projectorEmitter,projectorRimU);
 let projectorIgnitionRaster=null;
 const projectorStartupSeconds=5.2;
 // Charge from the port console. The readback runs in reverse, lighting the
@@ -1174,7 +1186,8 @@ function lightProjectorShell(ctx,layer,optics,boot,returning=false){
  // The optical frame is capped independently of the DOM viewport. Keep
  // the bright filaments registered with the mask on large displays.
  ctx.scale(w/optics.width,h/optics.height);
- const source=optics.field(V.mul(projectorEmitter,projectorRadius));
+ const emitter=optics.source,rimU=V.unit(V.cross(emitter,[0,1,0])),rimV=V.cross(emitter,rimU);
+ const source=optics.field(V.mul(emitter,projectorRadius));
  if(source&&!returning){
   const size=clamp(optics.height*.07,24,72),glow=ctx.createRadialGradient(...source,0,...source,size);
   glow.addColorStop(0,'#fffad9');glow.addColorStop(.10,'#91edff');
@@ -1190,7 +1203,7 @@ function lightProjectorShell(ctx,layer,optics,boot,returning=false){
   ctx.beginPath();let drawing=false;
   for(let j=0;j<=144;j++){
    const a=j*Math.PI/72,u=radial*Math.cos(a),v=radial*Math.sin(a);
-   const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
+   const q=optics.field(emitter.map((n,k)=>axial*n+u*rimU[k]+v*rimV[k]));
    if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
   }
   ctx.strokeStyle='rgba(159,233,255,'+level*power+')';ctx.lineWidth=lag?1:1.6;
@@ -1202,8 +1215,8 @@ function lightProjectorShell(ctx,layer,optics,boot,returning=false){
  const signal=power*smoothStep(clamp(front/.19,0,1));
  ctx.setLineDash([]);
  for(let j=0;j<36&&signal>.01;j++){
-  const angle=j*Math.PI/18,dir=V.add(V.mul(projectorRimU,Math.cos(angle)),V.mul(projectorRimV,Math.sin(angle)));
-  const at=t=>optics.field(V.mul(V.add(V.mul(projectorEmitter,Math.cos(t)),V.mul(dir,Math.sin(t))),projectorRadius));
+  const angle=j*Math.PI/18,dir=V.add(V.mul(rimU,Math.cos(angle)),V.mul(rimV,Math.sin(angle)));
+  const at=t=>optics.field(V.mul(V.add(V.mul(emitter,Math.cos(t)),V.mul(dir,Math.sin(t))),projectorRadius));
   const q=at(front);
   if(!q||q[0]<-18||q[1]<-18||q[0]>optics.width+18||q[1]>optics.height+18)continue;
   const a=at(front+(returning?1:-1)*(.032+.022*Math.sin(j*9)));
