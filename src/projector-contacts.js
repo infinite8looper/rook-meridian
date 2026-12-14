@@ -105,7 +105,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   g.restore();return;
  }
  const eye=renderer.cam.eye,selected=target(),candidates=[];
- const slips=new Map(),patrols=[],focusedSlip=projectorSlip(selected);
+ const slips=new Map(),patrols=[],lenses=[],focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
   return optics.contact(renderer.project(pos));
@@ -179,6 +179,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
     g.strokeStyle='#fffdeb';
     path(circle(glass,basis[0],basis[1],e.scale*.043,16));
     path(circle(glass,basis[0],basis[1],e.scale*.022,12));
+    const centre=project(glass);
+    if(centre&&coverage(...centre)>.9)lenses.push({x:centre[0],y:centre[1],r:Math.max(5,apparent*.05)});
    });
   }else if(shape&&apparent>=4){
    const rings=projectedHullRows(e,shape);
@@ -208,7 +210,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   // The distant city fills a whole quadrant. Leave the returns intact,
   // but wait for a close pass, a lock or Kade's marks to name equipment.
   if(!primary&&(e.cityGun!=null||e.innerCrystal!=null)&&range>6000)continue;
-  const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
+  const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary||preview?0:band==='Hostile'?1:2,range,
    masked,battery:e.cityGun!=null&&!primary};
   // Four separate meshes share a landing fix. Keep every contour but give
   // the intact collar one caption, anchored to any available quadrant.
@@ -255,6 +257,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   search:for(const dy of rows)for(const [x,y] of anchors)for(const dx of [9,-width-9]){
    const left=x+dx,cy=y+dy;
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
+   if(lenses.some(p=>Math.abs(p.y-cy)<p.r+9&&left<p.x+p.r+4&&left+width>p.x-p.r-4))continue;
    if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
    if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-7,true)>.9&&coverage(u,cy+7,true)>.9))continue;
    // The character row follows the local tangent of the coated shell.
