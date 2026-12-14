@@ -21,7 +21,7 @@ AMBER_PILOT="$GLASS/checkpoints/apron.json" ROOK_PHONE=1 TAP=1 \
 
 ## Two bells
 
-Watch935 → Ink70–76 carried the ticket and Voss’s paper question through the Rift, the tally handoff at Golden Anchor, evacuation of eight workers, the darkroom, the perimeter fight, Amber Crossing and the handover to Senet at Tobin’s shop. The earned home-safe export still had both witnesses in the log after fifty entries. The simulated in-flight chart resolved Cambridge. The browser return from this export is still outstanding.
+Watch935 → Ink70–76 carried the ticket and Voss’s paper question through the Rift, the tally handoff at Golden Anchor, evacuation of eight workers, the darkroom, the perimeter fight, Amber Crossing and the handover to Senet at Tobin’s shop. The earned home-safe export still had both witnesses in the log after fifty entries. An offline run loaded the earned export with the game’s Node harness, selected both chart courses from the pilot log and advanced updateFlight at 120 steps per second, using finishApproach for launch and docking. Ruth gave the home reply when Rook spoke to her at the counter. The DOM and renderer were stubbed. The browser return from this export is still outstanding.
 
 [Play the notebook on this Mac](http://127.0.0.1:8942/bells-4719/review-starts.html?start=bells) · [Desktop](http://127.0.0.1:8942/bells-4719/desktop.png) · [Landscape phone](http://127.0.0.1:8942/bells-4719/phone.png) · [Canvas](http://127.0.0.1:8942/bells-4719/canvas.png)
 
