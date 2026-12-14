@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 14 · Pages run for the new cockpit
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Published branch.** Pushed 8fbd8e2f to main from /private/tmp/rook-choir31-site. The final build was d8d449dc6177a307. All three prior failures passed on the exact merge (/private/tmp/rook-choir31-retry.tap). The complete earlier run and the separate reruns are described below. [Actions run 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) started validation. Confirm all jobs and the live previews/captures.json revision before saying the site has updated. The final documentation stamp may be a newer docs-only commit. Keep that stamp on the next integration. Do not push another main build over this one while captures run.
+
+**Review and next work.** [Current desktop launch](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). Loop the pulse and judge the light on the rivets and enclosure from the seat. See Three ranks at the gate for the earlier playable crossing, balance and Canvas checks. The Ward and Kade routes need player review. Keep questions of appearance and acting open. The review server root is /private/tmp/rook-dec12-tank-replot-site on loopback port 8942.
+
 ## December 14 · Launch and release checks
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
