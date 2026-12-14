@@ -1121,3 +1121,105 @@ test('the bridges can redirect cover under attack without diverting Rook or draw
  run("pick('lead');passageState().phase='travel';cover()");
  assert.ok(run("!passageState().cover&&!consoleMarkup('Returns').includes('Call cover')"));
 });
+
+test('the two receiver switches select the calling bridge without dropping formation or changing the assigned raider',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{phase:'fight',convoyOrders:true,mark:4});buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ lead.pos=V.add(flight.pos,[60,0,80]);wing.pos=V.add(flight.pos,[120,0,80]);
+ lead.health=lead.maxHealth*.8;wing.health=wing.maxHealth*.3;
+ maneuver('formation',lead);const order=objectiveId;
+ // This VM has no DOM children. The browser driver tests the rendered rows.
+ updateLiveReturns=()=>{};
+ const tap=role=>consoleCommand('bridge/'+role);tap('wing');`);
+ assert.ok(run("flight.consolePage==='Returns'&&flight.sensorBand==='Convoy'&&target()===wing&&flight.auto===lead.id&&objectiveId===order"));
+ assert.equal(run("depotBridges().map(b=>b.condition).join()"),'damaged,critical');
+ run("consoleCommand('cover');consoleCommand('report')");
+ assert.ok(run("!flight.consolePage&&target().passageFoe&&passageOpponent(target())===wing&&depotBridges()[1].covered"));
+ run("tap('lead')");
+ assert.ok(run("target()===lead&&flight.auto===lead.id&&objectiveId===order"));
+ run("wing.dead=true;tap('wing')");
+ assert.ok(run("target()===lead&&depotBridges()[1].condition==='lost'&&!depotBridges()[1].available"));
+ run("s.phase='travel';flight.consolePage=null;tap('lead')");
+ assert.ok(run("!flight.consolePage&&!depotBridges()"));
+});
+
+for(const [loss,cover] of [['lead','wing'],['kade','lead'],['pilot','split']]){
+ test('the depot recorder holds the loss of '+loss+' through Continue and retries with '+cover+' cover',()=>{
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,projectorIntegrity:.84,mounts:[0]});
+   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+   spawnLocal();enterFlight();
+   Object.assign(passageState(),{phase:'fight',mark:4,convoyOrders:true,entrance:true});
+   buildStage(false);
+   const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
+   flight.pos=V.add(lead().pos,[50,10,-90]);maneuver('formation',lead());
+   const atStart=p.missiles,initial=lead().health,kit=p.mounts.slice();
+   const s=passageState();recordPassageCheckpoint(s);
+   s.cover='lead';
+   for(let i=0;i<=73;i++){
+    s.age=i;sampleDepot(s);sampleDepot(s);
+   }
+   p.missiles-=2;p.projectorIntegrity=.1;p.mounts=[];
+   lead().health=initial*.5;
+   const role='${loss}';
+   if(role==='pilot'){p.shield=0;takeHit(1e6,'laser')}
+   else hurt(passageShip(role),1e6,1e6,'laser',false);
+   const tape=passageState().depotLoss;`);
+  assert.equal(run('mode'),'dead');
+  assert.equal(run('tape.role'),loss);
+  assert.equal(run('tape.frames.length'),61);
+  assert.equal(run('tape.frames[0].at'),13);
+  assert.equal(run('tape.frames.at(-1)[role]'),0);
+  assert.ok(run('Number.isFinite(tape.frames.at(-1).gap)'));
+  assert.equal(run('tape.missiles'),2);
+  assert.ok(run("tape.frames.at(-1).cover==='lead'&&passageState().formationRole==='lead'"));
+  run("startPilot('classic')");
+  assert.ok(run("mode==='dead'&&page==='loss'&&ui.innerHTML.includes('Cover Iona')"));
+  assert.equal(run('JSON.stringify(passageState().depotLoss)'),run('JSON.stringify(tape)'));
+  run("AudioDeck.unlock=()=>{};doAction('depotretry:bad')");
+  assert.equal(run('mode'),'dead');
+  run(cover==='split'?'back()':"doAction('depotretry:"+cover+"')");
+  assert.ok(run("mode==='flight'&&flight.autoMode==='formation'&&flight.auto===lead().id"));
+  assert.ok(run("p.missiles===atStart&&p.projectorIntegrity===.84&&p.mounts.join()===kit.join()&&lead().health===initial"));
+  assert.equal(run("passageState().cover||'split'"),cover);
+  assert.ok(run("!passageState().depotLoss&&!passageState().depotTape"));
+  run("save();startPilot('classic')");
+  assert.ok(run("mode==='flight'&&flight.auto===lead().id&&!passageState().depotLoss"));
+  assert.equal(run("passageState().cover||'split'"),cover);
+  run("p.mounts.length=0;p.bats=0;takeHit(1e6,'laser')");
+  assert.ok(run("mode==='dead'&&passageState().depotLoss.role==='pilot'&&p.mounts.join()===kit.join()"));
+  run("doAction('respawn')");
+  assert.ok(run("mode==='flight'&&p.bats===passageState().restartStores.bats&&!passageState().cover"));
+ });
+}
+
+test('damage reports keep the distress call in order, then use the first quiet gap for critical warnings',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{phase:'fight',mark:4,convoyOrders:true,entrance:true,mineGone:true});
+ buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ flight.pos=V.add(lead.pos,[75,0,0]);
+ s.calls=['attack','damage'];lead.health=110;wing.health=85;
+ updatePassageConvoy(s,lead);
+ `);
+ assert.equal(run("s.calls.join()"),'attack,critical,wingCritical');
+ run("updatePassageRadio(s,0)");
+ assert.ok(run("s.requestSent&&radio.line===barreraRadio.attack[1]"));
+ run(`s.calls.unshift('relief');
+ const tick=n=>{updateRadio(n);updatePassageRadio(s,n)};
+ tick(2);const early=radio.line;
+ AudioDeck.isSpeaking=()=>true;tick(4);const speaking=radio.line;
+ AudioDeck.isSpeaking=()=>false;tick(.1)`);
+ assert.ok(run("early===barreraRadio.attack[1]&&speaking===early&&radio.line===barreraRadio.critical[1]"));
+ assert.equal(run('s.calls.join()'),'relief,wingCritical');
+ run("hurt(wing,1e6,1e6,'laser',false)");
+ assert.equal(run("s.calls.join()"),'relief,loss');
+});

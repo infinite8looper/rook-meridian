@@ -132,7 +132,17 @@ function reliefTelemetry(){
  if(weakest&&fraction<=.6)return weakest.name+' · Cover requested · '+Math.ceil(fraction*100)+'% hull';
  return crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
 }
-function cockpitConsole(g,hull,fit,wing,dose){
+function depotBridges(){
+ const s=p?.mission?.passage;
+ if(!s?.convoyOrders||s.phase!=='fight'||!passageWatch())return;
+ return ['lead','wing'].map((role,i)=>{
+  const e=passageShip(role),health=e?convoyHull(e):0,name=i?'Iona':'Alder';
+  return {role,name,health,covered:s.cover===role,available:passageCoverAvailable(e),
+   condition:!e?'lost':health<=30?'critical':health<=80?'damaged':'sound',
+   label:name+' '+(e?health+'%':'lost')};
+ });
+}
+function cockpitConsole(g,hull,fit,wing,dose,bridges){
  const f=flight,ink='#dcf8ef',muted='#83a4a3';
  g.save();
  const bg=g.createLinearGradient(0,0,0,120);
@@ -158,7 +168,13 @@ function cockpitConsole(g,hull,fit,wing,dose){
  deckInstrument(g,hull,fit,ink,muted);
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
- if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
+ if(bridges&&!dose.loss&&!chartedFurnace()){
+  bridges.forEach(({label,condition,covered},i)=>{
+   const ink={sound:fit.accent,damaged:'#ffca80',critical:'#ff8878',lost:'#c1b7ab'}[condition];
+   deckText(g,(covered?'◆ ':'')+label.toUpperCase(),103+i*78,114,9,ink,'left',76);
+  });
+ }
+ else if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
  else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
  g.restore();
 }
@@ -479,6 +495,33 @@ function fitCockpitSwitch(key){
   if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
  });
 }
+// Use the same strip of instrument glass during the distress call.
+// Both switches survive changing percentages and a second finger at the helm.
+function updateBridgeKeys(deck,bridges){
+ if(!bridges){
+  if(deck.bridges){deck.bridges.remove();delete deck.bridges}
+  return;
+ }
+ if(!deck.bridges){
+  const strip=deck.bridges=document.createElement('div');strip.className='deck-bridges';
+  for(const {role} of bridges){
+   const key=document.createElement('button');
+   key.type='button';key.dataset.action='flightcmd:bridge/'+role;
+   fitCockpitSwitch(key);strip.appendChild(key);
+  }
+  deck.receiverRoll.appendChild(strip);
+ }
+ bridges.forEach(({label,condition,covered,available},i)=>{
+  const key=deck.bridges.children[i];
+  const text=(covered?'◆ ':'')+label+' ›';
+  if(key.textContent!==text){
+   key.textContent=text;key.dataset.condition=condition;
+   key.title=label+(covered?' · Kade covering':'')+' · Open convoy roster';
+   key.setAttribute('aria-label',key.title);
+  }
+  if(key.disabled===available)key.disabled=!available;
+ });
+}
 // Inboard knurled caps on the 700 × 394 fighter plate. The next cap out on
 // the port console carries the throttle. Both halves turn the same spindle.
 const fighterRotors=[
@@ -773,6 +816,8 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
  const convoy=!!wing&&convoyWatch();
+ const bridges=convoy&&depotBridges();
+ updateBridgeKeys(deck,bridges);
  if(wing!==deck.lastWing||deck.convoy.hidden===convoy){
   deck.convoy.hidden=!convoy;
   if(convoy)deck.convoy.textContent=wing+' ›';
@@ -788,7 +833,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const density=Math.max(width*deck.glassWidth/360,height*deck.glassHeight/120)*(devicePixelRatio||1);
  const scale=clamp(Math.ceil(density),2,4);
  if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
- const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose);
+ const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose,bridges);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.

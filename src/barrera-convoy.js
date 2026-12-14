@@ -296,6 +296,9 @@ function savePassage(){
  }
  if(!step()?.barrera||p.system!=='California'||!p.mission.passage)return;
  const s=passageState(),kade=passageShip('kade');
+ // The restored slot belongs to the next attempt. There is no live
+ // autopilot to sample while the flight recorder is open.
+ if(s.depotLoss)return;
  // Entity ids are local to this flight. Preserve the chosen escort slot
  // and a separately selected carrier when saving an inspection in flight.
  delete s.formationRole;delete s.selectedRole;
@@ -447,10 +450,76 @@ function movePassageShip(e,dt){
  }
  return true;
 }
+// Keep a minute of bridge telemetry. A save in mid-fight carries the tape
+// but the clean checkpoint predates it. Never retain transient entity IDs.
+const depotEquipment=['projectorIntegrity','gunStock','gunOwned','gunWear','mounts','turretMounts','gun',
+ 'weaponStandby','launcherOwned','launcherWear','secondary','ammo','thrusterLocker'];
+function recordDepotEquipment(){
+ return JSON.parse(JSON.stringify(Object.fromEntries(depotEquipment.map(key=>[key,p[key]]))));
+}
+function sampleDepot(s,loss,casualty){
+ const at=Math.floor(s.age),frames=s.depotTape??=[];
+ // A pilot saved on the buoy before equipment snapshots were introduced.
+ if(!s.restartKit&&at===0)s.restartKit=recordDepotEquipment();
+ if(frames.at(-1)?.at===at){
+  if(!loss)return;
+  frames.pop();
+ }
+ // hurt marks the victim dead before notifying the mission. Keep the
+ // bridge's last position so the closing runs don't vanish at impact.
+ const lead=loss==='lead'?casualty:passageShip('lead'),wing=passageShip('wing'),kade=passageShip('kade');
+ const hull=(e,role)=>role===loss||!e?0:convoyHull(e);
+ const frame={at,lead:hull(lead,'lead'),wing:hull(wing,'wing'),kade:hull(kade,'kade'),
+  pilot:loss==='pilot'?0:Math.ceil(100*p.hull/maxHull()),gap:lead?Math.round(dist(flight.pos,lead.pos)):null,
+  cover:s.cover,leadRuns:0,wingRuns:0,relief:!!s.relief};
+ for(const foe of world){
+  if(!foe.passageFoe||foe.dead)continue;
+  const role=passageVictimRole(foe,wing);
+  const bridge=role==='lead'?lead:role==='wing'?wing:null;
+  if(!bridge||dist(bridge.pos,foe.pos)>650)continue;
+  if(bridge===lead)frame.leadRuns++;else if(bridge===wing)frame.wingRuns++;
+ }
+ frames.push(frame);
+ while(frames[0].at<at-60)frames.shift();
+}
+function depotFailure(role,casualty){
+ const s=p.mission?.passage;
+ if(!s?.convoyOrders||s.phase!=='fight'||!s.checkpoint||!s.restartPose||!passageWatch())return false;
+ if(s.depotLoss)return true;
+ sampleDepot(s,role,casualty);
+ const frames=s.depotTape,stores=s.restartStores||{};
+ const spent=key=>Math.max(0,(stores[key]??p[key]??0)-(p[key]??0));
+ const loss={role,frames,bats:spent('bats'),bots:spent('bots'),missiles:spent('missiles')};
+ p.mission.passage={...JSON.parse(s.checkpoint),checkpoint:s.checkpoint,depotLoss:loss};
+ if(s.restartKit){
+  p.mission.passage.restartKit=s.restartKit;
+  const kit=JSON.parse(JSON.stringify(s.restartKit));
+  for(const key of depotEquipment)if(key in kit)p[key]=kit[key];else delete p[key];
+ }
+ Object.assign(p,stores);
+ const {pos,yaw,pitch}=s.restartPose;
+ Object.assign(flight,{pos:pos.slice(),yaw,pitch,roll:0,vel:[0,0,0],speed:0,throttle:0,auto:null,autoMode:null,
+  cruise:false,charge:0,energy:100,engineKill:false,direction:V.basis(yaw,pitch),cam:null});
+ radio=null;AudioDeck.stopVoice();releaseInputs();
+ // Drop projectiles from the failed attempt before reissuing contact IDs.
+ bolts=[];beamShots=[];flash=shake=0;
+ buildStage(false,true);
+ save();mode='dead';deathPage();return true;
+}
+function retryDepot(cover){
+ const s=p.mission?.passage;
+ if(mode!=='dead'||!s?.depotLoss||!passageWatch())return;
+ if(cover&&(!['lead','wing'].includes(cover)||!passageShip(cover)))return;
+ delete s.depotLoss;
+ if(cover)s.cover=cover;else delete s.cover;
+ enterFlight();resumeCopperRide();save();
+ if(cover)notify('Kade · covering '+(cover==='lead'?'Alder':'Iona'));
+}
 function passageLoss(e,credit){
  if(!e.passageRole||!step()?.barrera)return false;
  const s=passageState(),role=e.passageRole;
  if(role==='lead'||role==='kade'){
+  if(depotFailure(role,e))return true;
   const ids=new Set(world.filter(q=>q.passageRole).map(q=>q.id));
   bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));world=world.filter(q=>!q.passageRole&&!q.passageMine);
   const checkpoint=s.checkpoint;
@@ -471,7 +540,7 @@ function passageLoss(e,credit){
  s.lost.push(role);delete s.poses[role];
  if(role==='wing'){
   if(s.cover==='wing')delete s.cover;
-  s.calls=s.calls.filter(key=>barreraRadio[key][0]!=='Iona');
+  s.calls=s.calls.filter(key=>key!=='wingCritical'&&barreraRadio[key][0]!=='Iona');
   if(s.convoyOrders&&s.phase==='fight'&&!s.mineGone)s.mineArmed=true;
   passageCall('loss');
  }
@@ -499,6 +568,7 @@ function queuePassageBerth(port){
  notify('Berth request queued · carriers have first clearance');return true;
 }
 function recordPassageCheckpoint(s){
+ if(s.phase==='fight')s.restartKit=recordDepotEquipment();
  savePassage();s.restartPose={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};
  s.restartStores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
  const {checkpoint,...snapshot}=s;s.checkpoint=JSON.stringify(snapshot);save();
@@ -511,6 +581,7 @@ function updatePassageConvoy(s,lead){
   else if(s.outside&&gap<limit-100){s.outside=false;s.calls=s.calls.filter(key=>key!=='distance');save()}
  }
  if(s.phase==='fight'){
+  sampleDepot(s);
   // Update the marker, leaving the pilot's current selection alone.
   if((s.nextReport??0)<=s.age){
    objectiveId=passageThreat(lead).id;
@@ -522,14 +593,17 @@ function updatePassageConvoy(s,lead){
   }
   for(const [key,vessel,fraction] of [['critical',lead,.30],['damage',lead,.80],['wingCritical',wing,.30]]){
    if(vessel&&vessel.health<=vessel.maxHealth*fraction&&!s[key]){
-    s[key]=true;if(key!=='damage'||!s.critical)passageCall(key);
+    s[key]=true;
+    if(key==='critical')s.calls=s.calls.filter(call=>call!=='damage');
+    if(key!=='damage'||!s.critical)passageCall(key);
    }
   }
   if(!s.relief&&s.requestSent){
    s.relief=true;buildPassage();passageCall('relief');save();
   }
   if(s.relief&&s.mineGone&&!world.some(e=>e.passageFoe&&!e.dead)){
-   delete s.cover;
+   delete s.cover;delete s.depotTape;delete s.restartKit;
+   s.calls=s.calls.filter(key=>key!=='critical'&&key!=='wingCritical');
    s.mark=5;s.arrived=false;passageCall('clear');passagePhase('travel');buildPassage();save();
   }
   return;
@@ -591,6 +665,18 @@ function restorePassageRadio(s){
 }
 function updatePassageRadio(s,dt){
  s.delay=Math.max(0,s.delay-dt);
+ // Keep the mine report and distress signal in order. Once help is on
+ // the way, a failing bridge gets the next quiet gap. Allow a minimum
+ // reading interval on muted flights and finish any recorded speech.
+ if(s.convoyOrders&&s.phase==='fight'&&s.requestSent&&s.calls.length){
+  const urgent=s.calls.findIndex(key=>key==='critical'||key==='wingCritical');
+  if(urgent>=0){
+   if(AudioDeck.isSpeaking())return;
+   if(s.delay>5||radio?.time>5)return;
+   if(urgent)s.calls.unshift(s.calls.splice(urgent,1)[0]);
+   s.delay=0;
+  }
+ }
  if(s.stationAir&&!s.delay){
   if(AudioDeck.isSpeaking()&&radio?.line===barreraRadio[s.stationAir][1])s.delay=.12;
   else delete s.stationAir;
@@ -603,6 +689,7 @@ function updatePassageRadio(s,dt){
 }
 function updatePassage(dt){
  const s=passageState(),lead=passageShip('lead');
+ if(s.depotLoss)return;
  // A direct hit can close a slot while Rook is already flying in it.
  // Retain a berth request, but never silently change ordinary formation.
  if(flight.autoMode==='formation'&&!transit){
@@ -768,4 +855,58 @@ function passageDeskAction(key){
   p.passageReply=key;
  }
  stationPage('bar');const [speaker,line]=passageDeskLines[passageDeskKey()];AudioDeck.speak(line,speaker);save();
+}
+
+// Read the pilot's own last minute. Ship histories share the same scale,
+// including a flat zero after the loss of an optional transport.
+function depotRecorderPage(loss){
+ const {role,frames}=loss,last=frames.at(-1);
+ const title={pilot:'Your ship was lost',lead:'Alder was lost',kade:'Kade was lost'}[role];
+ const tracks=[['lead','Alder','#fac37e'],['wing','Iona','#82dcd9'],['kade','Kade','#b9a7fa'],['pilot','Rook','#ebf5fc']];
+ const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const runs=f=>Number(f.leadRuns)+Number(f.wingRuns);
+ const peak=frames.reduce((best,f)=>runs(f)>runs(best)?f:best);
+ const peakIndex=frames.indexOf(peak);
+ const review=runs(peak)>0?button('Review '+clock(peak.at)+' · '+runs(peak)+(runs(peak)===1?' raider close':' raiders close'),'depotpeak','smallBtn'):'';
+ const x=i=>frames.length===1?600:600*i/(frames.length-1);
+ const hulls=tracks.map(([key,,color])=>'<polyline stroke="'+color+'" points="'+frames.map((f,i)=>x(i).toFixed(1)+','+(100-f[key])).join(' ')+'"/>').join('');
+ const chart='<svg viewBox="0 -4 600 108" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path stroke="#8dbccb40" d="M0 0H600M0 25H600M0 50H600M0 75H600M0 100H600M150 0V100M300 0V100M450 0V100"/>'+
+  (review?'<path stroke="#ffc486" stroke-dasharray="3 3" d="M'+x(peakIndex)+' -4V104"/>':'')+
+  hulls+'<path id="depotHead" stroke="#fff" d="M600 -4V104"/></svg>';
+ const stamp='<div class="depot-time"><b class="eyebrow">Hull remaining</b><strong id="depotTime">'+clock(last.at)+'</strong></div>';
+ function readings(f){
+  return tracks.map(([key,name,color])=>'<span style="color:'+color+'">'+name+' <b>'+Number(f[key])+'%</b></span>').join('');
+ }
+ function situation(f){
+  const cover=f.cover==='lead'?'Cover on Alder':f.cover==='wing'?'Cover on Iona':'Split cover';
+  return (f.gap==null?'Alder off scope':displayDistance(f.gap)+' from Alder')+' · '+cover+' · '+(f.relief?'Linden on station':'Waiting for Linden')+
+   '<br>Raiders attacking within 650 m · Alder '+Number(f.leadRuns)+' / Iona '+Number(f.wingRuns);
+ }
+ const body='<div class="depot-review"><article class="card">'+stamp+
+  '<div class="depot-readings" id="depotReadings">'+readings(last)+'</div>'+chart+
+  '<input id="depotTimebar" aria-label="Review convoy hulls by time" type="range" min="0" max="'+(frames.length-1)+'" value="'+(frames.length-1)+'">'+
+  '<div class="depot-time"><span>'+clock(frames[0].at)+'</span><span>Drag to review</span><span>'+clock(last.at)+'</span></div>'+
+  '<p id="depotDetails">'+situation(last)+'</p>'+review+'</article>'+
+  '<article class="card"><span class="eyebrow">Next attempt · Depot approach</span><h2>Keep Alder and Kade alive</h2>'+
+  '<p>'+(role==='pilot'?(navigator.maxTouchPoints?'Use Combat to restore shields and repair the hull.':'Use F to restore shields and G to repair the hull.')+
+   ' Let Kade cover Alder while you break away.':role==='kade'?'Follow Kade in the convoy roster. Keep her clear until Linden answers the distress call.':
+   'When the drive fails, Alder can’t outrun the raiders. Send Kade to cover him and watch Iona’s side until Linden arrives.')+'</p>'+
+  '<p>'+(navigator.maxTouchPoints?'In Nav, choose Convoy roster. Select a carrier and mark its attacker. Break away keeps the mark.':
+   'N selects the convoy threat. R selects the nearest hostile. F4 breaks formation without losing a marked raider.')+'</p>'+
+  '<p>Used on this run · '+Number(loss.bats)+' batteries · '+Number(loss.bots)+' nanobots · '+Number(loss.missiles)+' missiles. Supplies restored.</p></article></div>';
+ page='loss';
+ shell('Sable Passage · Flight recorder',title,body,
+  '<div class="depot-retry">'+button('Retry · Split cover','respawn','act primary')+
+  button('Cover Alder','depotretry:lead','act')+(passageShip('wing')?button('Cover Iona','depotretry:wing','act'):'')+'</div>');
+ const bar=$('#depotTimebar');
+ if(!bar)return;
+ const select=()=>{
+  const i=Number(bar.value),f=frames[i];if(!f)return;
+  $('#depotHead').setAttribute('d','M'+x(i)+' -4V104');
+  $('#depotTime').textContent=clock(f.at);$('#depotReadings').innerHTML=readings(f);
+  $('#depotDetails').innerHTML=situation(f);
+  bar.setAttribute('aria-valuetext',clock(f.at)+' · '+tracks.map(([key,name])=>name+' '+f[key]+'%').join(', '));
+ };
+ bar.oninput=select;bar.dataset.peak=String(peakIndex);select();
 }

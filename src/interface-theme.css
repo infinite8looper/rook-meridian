@@ -2256,3 +2256,33 @@ button.ward-row i{right:auto;left:-11px}
 #ui.flight .deck-center:has(>.linnet-key) .minilabel{margin-bottom:3px}
 #ui.flight .deck-center:has(>.linnet-key){grid-template-columns:minmax(0,1fr) auto}
 #ui.flight .deck-center .linnet-key{min-width:0;white-space:normal;font-size:16px;letter-spacing:0}
+
+/* Sable Passage flight recorder */
+.depot-review{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:16px;align-items:start;max-width:1280px;margin:auto}
+.depot-review .card{gap:10px;align-items:stretch;min-width:0;min-height:0;height:auto;padding:clamp(14px,2vw,28px);font-variant-numeric:tabular-nums}
+.depot-review h2{margin:.5em 0}
+.depot-review p{margin:.45em 0 0;line-height:1.45}
+.depot-readings,.depot-time,.depot-retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.depot-readings,.depot-time{justify-content:space-between}
+.depot-readings{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0}
+.depot-readings span{white-space:nowrap}
+.depot-review .smallBtn{align-self:flex-start}
+.depot-time{color:#abc5cd;font-size:13px}
+.depot-time strong{font-size:20px;color:#fff}
+.depot-review svg{display:block;width:100%;height:clamp(90px,20vh,210px);background:#04111899;fill:none}
+.depot-review svg>*{vector-effect:non-scaling-stroke}
+.depot-review polyline{stroke-width:2;stroke-linejoin:round}
+#depotTimebar{width:100%;margin:0;height:34px;accent-color:#ffc486;cursor:ew-resize}
+@media(max-width:850px){.depot-review{grid-template-columns:minmax(0,1fr)}.depot-retry{gap:5px}.depot-retry button{font-size:13px;padding:8px}}
+
+@media(max-width:520px){.depot-readings{grid-template-columns:repeat(2,1fr)}.depot-review .card{gap:6px}.depot-review svg{height:14vh}}
+@media(max-height:480px){.depot-review .card{gap:2px;padding:8px 12px}.depot-review svg{height:64px}.depot-readings{margin:0}.depot-time strong{font-size:15px}.depot-review p{font-size:13px}.depot-review #depotTimebar{height:26px}}
+
+/* The nearest hostile keeps its own key above the transcript. */
+.deck-radio .deck-bridges,.deck-radio:has(.deck-bridges) .comms:not(.hidden)~.deck-convoy:not([hidden]){display:none}
+.deck-radio .comms:not(.hidden)~.deck-bridges{display:flex;gap:6px;flex:none;margin:0 12px 4px}
+.deck-bridges button{flex:1;min-width:0;min-height:32px;padding:5px 0;font:600 16px/1.12 var(--mono);letter-spacing:0;
+ color:var(--deck-ink);border:1px solid #427070;background:#0e282b;pointer-events:auto;touch-action:manipulation}
+.deck-bridges [data-condition="damaged"]{color:#ffda96;background:#3b2915;border-color:#bb9056}
+.deck-bridges [data-condition="critical"]{color:#ffe4df;background:#622922;border-color:#ff8878;box-shadow:inset 4px 0 #ff8878}
+.deck-bridges button:is(:hover,:focus-visible){border-color:white}

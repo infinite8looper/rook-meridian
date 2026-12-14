@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · The last minute
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** [The last minute](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape) · [Fly from first contact](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=depot) · [Launch at Sable Anchor](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch). Pick Review 0:32. Watch all four hulls. Restart with cover on Iona. In the radio display tap Alder, call cover and mark his attacker. The diamond shows which bridge has cover. The synchronized holosphere comparisons are in the next entry.
+
+**Flight recorder.** [The two uninterrupted flights](BROWSER-QA.md#the-last-minute-at-the-depot) both lost Alder. The old instant checkpoint also erased formation. Losing Alder, Kade or Rook in this fight now holds the last minute through Continue. Retry restores the original supplies, formation and recorded equipment and offers three cover assignments if Iona is present. Old mid-fight saves without a kit can restore only the fields they recorded. Iona’s loss alone still lets the story continue. Both carrier keys can select a bridge without dropping formation. The warning queue keeps essential calls in order and gets critical reports through in a quiet gap.
+
+**Verification.** Watch729 recorded a fresh flight, the critical caption 0.27 s after observing the flag, the loss and direct retry on 729e79501af9ca2c. Watch730 opened all thirteen starts, including Watch721’s real loss at 1:07. Watch724–726 exercised receiver keys on desktop and both phone layouts. These were muted tests. Physical phone and first-time player reviews remain open. All 700 tests in a broader sweep passed before adding the bridge keys and changing the warning queue. All 356 targeted tests passed on the final game code.
+
+**Next.** Continue the browser retry from the recorded loss and verify both transports after a win and reload. Keep the automation results distinct from a human playtest. Check Alder’s exposed freight containers in Watch729/distress.png against the ship reference. Keep the camera and the starter pilot fixed for the first detail comparison. Continue the independent campaign and art work in TASKS.md.
+
+**Release.** At 16:42 UTC [run 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) had one remaining job, gallery 1. Check its final log before publishing the isolated recorder changes. The remote main branch is still 8fbd8e2f. See The closed slot below for the release checkout.
+
 ## December 14 · From first light
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

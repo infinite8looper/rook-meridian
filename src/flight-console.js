@@ -190,6 +190,11 @@ function consoleBerth(){
 }
 function consoleCommand(code){
  if(mode!=='flight')return;
+ if(code==='bridge/lead'||code==='bridge/wing'){
+  const bridge=passageShip(code.slice(7));
+  if(!passageWatch()||!passageCoverAvailable(bridge))return;
+  focusId=bridge.id;flight.sensorBand='Convoy';setConsolePage('Returns');updateTargetPanel();return;
+ }
  if(code==='cover'){requestPassageCover();return}
  if(code==='report'){
   if(flight.consolePage!=='Returns'||flight.sensorBand!=='Convoy')return;

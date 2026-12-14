@@ -1,5 +1,26 @@
 # Local browser verification
 
+## The last minute at the depot
+
+[First contact](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=depot) · [Review the final minute](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape). Watch717 used the earned Watch605/fight-4--3.json with the stock Waylark in a muted 1200 × 750 Chrome session. I sent discrete keyboard, mouse and console inputs over a terminal and inspected live screenshots. No pauses, no automatic aiming driver and no changes to the simulation. Several seconds passed between inputs. These flights measure what the pilot can observe and how the checkpoint behaves. Human difficulty is still an open question.
+
+| Approach | Farthest sampled range from Alder | Alder at last full second | Iona | Rook hull minimum | Used |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Call cover for Alder and stay near | 169 m | 2 / 460 at 66 s | 157 / 340 | 100 | 2 batteries |
+| Chase the assigned contact after retry | 842 m | 14 / 460 at 79 s | 112 / 340 | 51 | 4 batteries, 1 nanobot, 1 missile |
+
+Alder went below 30% at the 51 and 67 second samples. In both cases the scene reset as soon as he went down. The checkpoint contained the lead formation slot but rebuilding the convoy erased it. Watch717/turn11 shows the second attempt without the slot. These two approaches differed in several other respects. They do not establish that a chase or close cover is preferable.
+
+Use scripts/play/depot-recorder.mjs and AMBER_PILOT pointing to that same first contact to record an uninterrupted loss in formation. Watch718 showed the final range disappearing, since the ship was already marked dead at impact. Watch721 retained the range and found five simultaneous close runs at 0:32. The ship was 63 m away when contact ended at 1:07. It is this pilot’s recorder.json that supplies the review. The review window keeps up to 61 one-second samples, including both endpoints. Kade and pilot losses, repeated attempts, the old save path and equipment restoration are covered by tests/game-copper-reach.test.mjs.
+
+Set RESERVE to lead, wing or split. Set BRIDGE to lead or wing to operate a specific physical receiver switch after retry. Watch724–726 restored Watch721’s recorder, tried all three assignments, selected the opposite bridge and marked an actual attacker without releasing formation. Desktop used WebGL. The 390 × 844 and 667 × 375 tests used TAP=1 and ROOK_TOUCH=1 with Canvas on the Mac. Watch728 ran from first contact with IN_PLACE=1, bypassing the intervening load to test a direct retry.
+
+Watch729 recorded build 729e79501af9ca2c with IN_PLACE=1 RESERVE=wing BRIDGE=lead. Chrome first observed the critical flag at 56.73 seconds and the radio line at 57.00. Chrome was muted, so this measures caption timing. In distress.png Alder’s key is red at 27% and Iona’s is amber at 50%. The flight ended in the 67th second. The direct retry put Rook back with Alder, assigned cover to Iona, then sent Kade back to Alder and marked his attacker. Watch730 opened all 13 review pilots from this build without affecting the pilot slots. Review runs are local. Physical device testing and player judgement remain open.
+
+For a combat retry use scripts/play/sable-research.mjs with AMBER_PILOT pointing to Watch721/recorder.json and RETRY_DEPOT set to lead, wing or split. COVER=1 asks Alder for a mark and assigns him cover from the roster after a split start. HOLD_SLOT=1 waits until the inbound mark is within 800 m. BREAK_SLOT=1 uses F4 and avoids afterburner. HOLD_REPORT=1 waits for contact within 1.6 km before opening the roster and stays with the marked ship until it goes down. A pass requires clearing the depot, checking the recorder is gone, saving and resuming at mark five.
+
+Watch731 chased the first mark almost two kilometres ahead. Watch732 and 733 tried to steer while still in formation and scored no kills. Watch734 broke away after holding the slot, lost Alder and scored two kills. Treat these as evidence about the automation. Keep player difficulty open.
+
 ## The closed slot
 
 Use the development [depot save](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=depot) on this Mac. The Waylark has 100 hull, 90 shield and 12 missiles. In Controls → Nav → Convoy roster, call cover for Alder and mark its attacker. In Watch690, individual control inputs with inspection stops during the first 34 seconds exposed two problems. R selected the distant assignment even as the receiver warned of a close ship. F4 would only drop formation after giving up the mark. This was a control check. A full uninterrupted manual run remains open.

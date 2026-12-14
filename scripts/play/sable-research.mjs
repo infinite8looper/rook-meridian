@@ -53,6 +53,14 @@ export default async function research(play){
   }
  };
  await play.loadSave(process.env.AMBER_PILOT);
+ if(process.env.RETRY_DEPOT){
+  const side=process.env.RETRY_DEPOT;
+  assert.ok(['split','lead','wing'].includes(side));
+  assert.ok(await read("mode==='dead'&&!!p.mission?.passage?.depotLoss"));
+  await press(side==='split'?'respawn':'depotretry:'+side);
+  await play.waitFor("mode==='flight'&&p.mission.passage.phase==='fight'");
+  assert.equal(await read("p.mission.passage.cover||'split'"),side);
+ }
  const account=await read('[p.weighHouse,p.rellStatement]');
  if(await read("step()?.willardMeeting==='moon'")){
   assert.ok(await read("p.mission.canteenPhase==='accepted'"));
@@ -108,6 +116,9 @@ export default async function research(play){
     if(row.approach)await follow('F3');else await form();
    }
    else if(row.phase==='fight'){
+    if(process.env.HOLD_REPORT){
+     await play.waitFor("obj()?.passageFoe&&dist(flight.pos,obj().pos)<1600",45000);
+    }
     if(process.env.COVER){
      await roster();
      await press('livereturn:'+await read("passageShip('lead').id"));
@@ -173,11 +184,21 @@ export default async function research(play){
      assert.ok(await read("p.passageScanned&&bandContacts('Convoy').length===3"));
      break;
     }
+    // A distant objective can draw the escort kilometres out of position.
+    // Give the caller time to identify an inbound run before breaking away.
+    if(process.env.HOLD_SLOT){
+     await play.waitFor("obj()?.passageFoe&&dist(flight.pos,obj().pos)<800",45000);
+     await play.shot('inbound-run');
+    }
+    if(process.env.BREAK_SLOT&&await read("currentManeuver()==='wing'")){
+     await play.tap('F4');
+     await play.waitFor("currentManeuver()==='manual'");
+    }
     let clear=false,report=0;
-    const stats=await fly(play,{maxMs:270000,until:()=>clear,wantTarget:s=>s.tg?.hostile,onTick:async(s,stats)=>{
+    const stats=await fly(play,{maxMs:270000,noBurn:!!process.env.BREAK_SLOT,until:()=>clear,wantTarget:s=>s.tg?.hostile,onTick:async(s,stats)=>{
      const [phase,priority,closing]=await read("[p.mission?.passage?.phase,objectiveId,!!obj()?.passageFoe&&!!passageOpponent(obj())]");
      clear=phase!=='fight';
-     if(!clear&&s.tg?.id!==priority&&(!s.tg?.hostile||closing&&Date.now()>report&&s.tg.dist>550)){
+     if(!clear&&s.tg?.id!==priority&&(!s.tg?.hostile||!process.env.HOLD_REPORT&&closing&&Date.now()>report&&s.tg.dist>550)){
       await play.tap('KeyN');report=Date.now()+3200;
      }
      if(stats.ticks%70===0)play.note(JSON.stringify([s.hull,s.shield,s.tg?.name,
@@ -185,6 +206,14 @@ export default async function research(play){
     }});
     play.note(JSON.stringify(stats));
     assert.ok(clear,'Convoy did not clear the depot');
+    if(process.env.RETRY_DEPOT){
+     assert.ok(await read("mode==='flight'&&!p.mission.passage.depotTape&&!p.mission.passage.depotLoss&&p.mission.passage.mark===5"));
+     await save('clear');
+     await play.loadSave(play.output+'/clear.json');
+     assert.ok(await read("mode==='flight'&&p.mission.passage.phase==='travel'&&!!passageShip('lead')&&!world.some(e=>e.passageFoe&&!e.dead)"));
+     await play.shot('clear-resumed');
+     play.assertNoErrors();return;
+    }
    }
   }
   if(row.phase==='travel'&&await read("passageScanCandidate()&&inInspectionRange(passageScanCandidate())"))await scan();

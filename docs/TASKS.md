@@ -12,7 +12,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Follow the public fare to the freight receipt and Kade’s reply. Use the reserve and mark a specific carrier’s attacker on both touch layouts.
 - [x] [Test the depot controls](BROWSER-QA.md#the-closed-slot). Call cover, mark a carrier’s attacker and release formation without losing the mark. Compare R for the nearest threat with N for the assignment.
 - [x] Join Iona after a direct hit closes Alder’s slot. Repeat with both slots closed. Carry both refusals through a save, the convoy queue, the damage slip and the archive test.
-- [ ] Fly the entire depot fight without pauses in the starter Waylark. Compare staying close and chasing a distant mark. Record both hulls, supplies spent and whether the warnings give a new pilot time to react.
+- [x] [Fly the depot to a decision without pauses](BROWSER-QA.md#the-last-minute-at-the-depot) in a starter Waylark. Compare the warning time, both carrier hulls, distance and supplies used on two losses. Check the live recorder, both bridge switches, saved retry and the restored formation.
+- [ ] Get a first-time pilot’s read on the new warning window and the time required to mark a run on a phone. Compare an uninterrupted manual win with the two losses before changing difficulty. Check equipment and cover after repeating a successful flight.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
 - [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.
 - [x] Fly [both private letter routes](BROWSER-QA.md#a-borrowed-suit) from the canteen to Hearth through the intervening work. Check the recovered shoes, both ferry messages and the tuned receiver on the same saves.
