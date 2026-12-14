@@ -146,7 +146,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
  e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol)&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
  let cruiseRange=clearance>(e.cruise?500:800);
  if(!assignedPort){

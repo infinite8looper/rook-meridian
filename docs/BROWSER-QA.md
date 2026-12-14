@@ -1,5 +1,22 @@
 # Local browser verification
 
+## Through freight from Aster
+
+[Follow the freighter](http://127.0.0.1:8942/carrier-453/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-453/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-453/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-453/review-landscape.html?start=redmesa)
+
+Choose the highlighted temporary pilot. The goal is to follow a working transport to its delivery berth. Keep Formation engaged. Watch the carrier and escort clear Aster, then look for the same ships ahead when the tunnel clears. Check the manifest again. The cargo and hull condition should carry over and the destination should change to the receiving station. Once the transport requests its berth, watch it turn into the doors. Its delivery appears in the log when it docks. Request your own clearance if you want to land.
+
+Repeat with a manual break during the approach and a different destination selected in the receiving tunnel. Neither should pull you back into formation. Try a direct half turn with a thumb on the throttle on each phone.
+
+To reproduce the simulation, use fresh output directories.
+
+```sh
+node scripts/play/aster-through.mjs north dist/review/through-north
+node scripts/play/aster-through.mjs south dist/review/through-south
+```
+
+The script places the group 1.2 km from the Aster gate, chooses Formation and runs the normal flight loop. It exports and reloads the first save in each phase. The northern test reached Silver Landing via the Four Winds trade lane in 118 simulated seconds. The southern test took 223.5 seconds to reach Verdant Reach under cruise power in Red Mesa. Traffic and engagements can change both timings. These are simulation checks. Visual review and physical touch checks are open.
+
 ## The return from Donryu
 
 [Landscape repair bay on this Mac](http://127.0.0.1:8942/coils-439/landscape.html) · [Return flight](http://127.0.0.1:8942/coils-439/review-starts.html?start=restart) · [Repairs](http://127.0.0.1:8942/coils-439/review-starts.html?start=repair) · [Equipment locker](http://127.0.0.1:8942/coils-439/review-starts.html?start=locker)

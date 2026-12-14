@@ -198,7 +198,19 @@ function spawnLocal(restore=false,arrival=null){
   e.scale=51+(hash(e.name)%17);e.r=e.scale*2.28;
   e.fleetBerth=!['Battleship Wager','Battleship Platte','Battleship Broadland','Battleship Night Ferry'].includes(e.name);
  }
- const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+(hash(e.name)%6283)/1000;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
+ const solids=[];
+ for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){
+  // Leave the two through-freight galleries and their turning circles clear.
+  let tries=0;
+  while(solids.some(other=>{
+   const apron=e.kind==='rock'&&(other.name==='Deshima Station'||other.name==='Pueblo Station');
+   return dist(e.pos,other.pos)<e.r+other.r+(apron?310:35);
+  })&&tries++<40){
+   const theta=tries*.73+(hash(e.name)%6283)/1000;
+   e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)];
+  }
+  solids.push(e);
+ }
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
@@ -1440,6 +1452,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
  if(activeSphereFilm()){updateSphereFlight(dt);return}
  flight.sideThrust=0;flight.turnThrust=0;
  const firePressed=mouse.firePressed;mouse.firePressed=false;
@@ -1503,7 +1516,8 @@ function updateFlight(dt){
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
- const leadSlot=liftSlot||testSlot||relaySlot;
+ const deliverySlot=f.autoMode==='formation'&&auto.deliveryPort;
+ const leadSlot=liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
@@ -1577,7 +1591,7 @@ function updateFlight(dt){
   if(approach&&d<3500)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
-  const chargingTogether=liftSlot&&(auto.cruiseCharge>0||auto.cruise);
+  const chargingTogether=(liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
   const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
   if(awaitingBerth){desiredSpeed=0;f.charge=0;f.cruise=false}

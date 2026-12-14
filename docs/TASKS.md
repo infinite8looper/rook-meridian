@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks in simulation.
+- [ ] Review both crossings on a physical phone. Check the two ships at gate exit, a manual break before clearance, a course change in the tunnel and separate berths at the station. Repeat with a double transport and after a lane disruption.
+
 - [x] [Qualify for the slag run](CAMPAIGN-REBUILD.md#the-slag-run). Fly both circuits from the concourse with a saved grid approach and two returns to Dispatch. Compare the gate aiming error, bank on Continue, lap records and both entry buttons on a short screen.
 - [ ] Repeat in both landscape orientations on a physical phone. Turn during the approach, hold cruise through gate one, steer the last bend and compare the targeting marks at the sill with an aft view. Verify the touch throttle, card, report and tilt calibration after a half turn.
 
@@ -1199,6 +1202,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Preserve continuous movement through coupling, transit and exit.
 - [x] Eject NPC travelers in place when either lane endpoint is disabled.
 - [x] Keep NPC lane travel advancing while the player is in transit.
+- [x] Carry a followed Aster group across the gate into Four Winds or Red Mesa and record each freighter's delivery at the receiving station.
+- [ ] Extend through freight beyond the first two destinations. Track unloads, subsequent departures and unaccompanied groups without duplicating a ship or showing cargo before it arrives.
 - [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.
 
 ## Formation lane coupling

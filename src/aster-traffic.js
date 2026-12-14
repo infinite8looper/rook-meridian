@@ -82,7 +82,7 @@ function asterLaneEnd(south,gateward){
  const start=world.find(e=>e.laneRoute===name&&e.laneForward);
  return gateward?start:getE(start?.mate);
 }
-function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead)}
+function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead&&!(q.deliveryPort&&q.npcPort))}
 function asterPlayerSeat(e){return e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
 function createRegionalTransport(faction,pos,slot){
   const gun=U.guns.findIndex(w=>w.registry==='Freight train turret'),aft=U.guns.findIndex(w=>w.registry==='Transport U3 turret');
@@ -207,8 +207,9 @@ function updateAsterTrade(dt,south=true){
  }
  return true;
 }
-function asterTradeGate(e){return laneRoutePort(e.asterOutbound?'gate:Colorado':'gate:Shikoku')}
+function asterTradeGate(e){return laneRoutePort(e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'))}
 function flyAsterTrade(e,dt){
+ if(e.deliveryPort){flyAsterDelivery(e,dt);return}
  if(e.asterLeg==='port-inbound'){flyAsterPortVisit(e,dt);return}
  if(e.asterLeg==='gate-entry'){flyAsterGateEntry(e,dt);return}
  if(e.asterLeg==='hole-trade'){flyAsterHoleTrade(e,dt);return}
@@ -235,7 +236,7 @@ function flyAsterTrade(e,dt){
    return;
   }
  }else if(dist(e.pos,gate.pos)<22){
-  e.dead=true;releasePatrolLeader(e);return;
+  departAsterFreight(e,gate);return;
  }
  const distance=dist(e.pos,target.pos),leader=asterTradeLeader(e);
  let point=target.pos;
@@ -250,6 +251,7 @@ function flyAsterTrade(e,dt){
  steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
 }
 function saveAsterTrade(){
+ saveAsterDelivery();
  saveVeil19Refineries();saveCobaltClearance();saveLensPorts();saveRift5Ports();if(!chartedAster())return;
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
  const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
@@ -274,6 +276,7 @@ function saveAsterTrade(){
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
 }
 function restoreAsterTrade(restore,arrival){
+ restoreAsterDelivery(restore,arrival);
  const state=p.asterTraffic;if(!state)return;
  if(!chartedAster()||arrival||!restore){delete p.asterTraffic;return}
  for(const {key,hull,remaining} of state.rings||[]){
@@ -296,6 +299,7 @@ function restoreAsterTrade(restore,arrival){
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.serial,'aster');
 }
 function resumeAsterFormation(){
+ resumeAsterDelivery();
  const s=p.asterTraffic;if(!s)return;
  const ride=s.playerRide,entry=gridRing(ride?.entry);
  if(s.course&&asterCivilianFlight())resumeSurveyedCourse(s.course,entry);
@@ -311,4 +315,146 @@ function resumeAsterFormation(){
   }
  }
  else {flight.auto=e.id;flight.autoMode='formation';focusId=e.id}
+}
+
+// Keep a file of the ships that actually crossed while the player held a
+// formation berth. A straggler, a wreck or a ship that turned back stays behind.
+function asterFreightRecord(e){
+ return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,
+  slot:e.asterSlot,double:e.asterDouble,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,
+  missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+  retaliating:e.retaliating,aggressed:e.aggressed};
+}
+function flyAsterDelivery(e,dt){
+ const lead=asterTradeLeader(e),port=asterTradeGate(e);
+ // Hand over to the port's existing orbital approach. A straight
+ // course to the door can hit the back wall of the station.
+ if(dist(e.pos,port.pos)<port.r+230){
+  const following=focusId===e.id&&flight.auto===e.id&&flight.autoMode==='formation';
+  if(startNpcPortVisit(e,port)){
+   if(following)focusId=port.id;
+   return;
+  }
+ }
+ // Hold the freight screen in open space. Each hull needs its own
+ // entrance to a lane and its own place in the station queue.
+ if(lead&&lead!==e&&!lead.npcPort&&!lead.npcLane&&dist(lead.pos,port.pos)>1100&&
+    !e.routeLane&&!e.npcPort&&dist(e.pos,lead.pos)<1800){
+  const entry=getE(lead.routeLane);
+  if(!entry||dist(entry.pos,lead.pos)>160){
+   // File aft of the carrier and opposite the pilot's starboard seat.
+   const slot=e.asterSlot;
+   followWingSlot(e,dt,[slot%2?-94:94,25,-155*slot],lead);
+   e.cruise=lead.cruise;e.cruiseCharge=lead.cruiseCharge;
+   return;
+  }
+  e.routeLane=entry.id;
+ }
+ e.routeDestination=port.id;
+ updateNpcRoute(e,dt);
+}
+function departAsterFreight(e,gate){
+ const leader=getE(flight.auto);
+ const following=!p.mission&&!p.port&&!transit&&mode==='flight'&&flight.autoMode==='formation'&&
+  leader?.asterTrade&&leader.asterGroup===e.asterGroup&&!isHostile(leader)&&!isHostile(e)&&
+  dist(flight.pos,gate.pos)<1100&&surveyedBuiltGate(gate)&&!concordGateRestriction(gate);
+ e.dead=true;releasePatrolLeader(e);
+ if(!following)return;
+ let run=p.asterCrossing;
+ if(run?.group!==e.asterGroup||run.system!==gate.destination){
+  const port=e.asterOutbound?'Pueblo Station':'Deshima Station';
+  run=p.asterCrossing={group:e.asterGroup,system:gate.destination,port,ships:[]};
+ }
+ run.ships.push(asterFreightRecord(e));
+ if(flight.auto!=null)return;
+ run.ships.sort((a,b)=>a.slot-b.slot);
+ run.jump=true;
+ maneuver('dock',gate);
+ if(flight.auto===gate.id)notify('Formation crossing · '+run.port+' via '+gate.name+' · Break away for manual flight');
+ save();
+}
+function checkAsterClearance(run){
+ const target=transit?.e||getE(flight.auto);
+ if(run.jump?target?.destination!==run.system||!transit&&flight.autoMode!=='dock':
+    target?.asterGroup!==run.group||flight.autoMode!=='formation')delete p.asterCrossing;
+}
+function saveAsterDelivery(){
+ const run=p.asterCrossing;if(!run)return;
+ if(p.port||p.mission){delete p.asterCrossing;return}
+ if(p.system==='Kepler'){
+  checkAsterClearance(run);
+  if(!transit)run.drive=pilotDriveRecord();
+  return;
+ }
+ if(run.system!==p.system||!run.received){delete p.asterCrossing;return}
+ const ships=world.filter(e=>e.deliveryPort===run.port&&!e.dead&&!e.docked);
+ if(!ships.length){delete p.asterCrossing;return}
+ const follow=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
+ run.follow=follow?.deliveryPort?follow.asterSlot:null;
+ run.drive=run.follow!=null&&!transit?pilotDriveRecord():null;
+ run.ride=transit?.formation&&run.follow!=null?surveyedRideRecord():null;
+ run.ships=ships.map(e=>{
+  const lane=e.npcLane;
+  return {...asterFreightRecord(e),berth:savedNpcBerth(e),
+   next:escortLaneKey(getE(e.routeLane)),used:(e.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
+   lane:lane?{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))}:null};
+ });
+}
+function restoreAsterDelivery(restore,arrival){
+ const run=p.asterCrossing;if(!run)return;
+ if(restore&&p.system==='Kepler'&&!run.received)return;
+ const port=laneRoutePort(run.port),entering=arrival?.previous==='Kepler'&&arrival.e.kind==='gate'&&run.jump;
+ if(p.port||p.mission||!port||p.system!==run.system||!(entering||restore&&run.received)){
+  delete p.asterCrossing;return;
+ }
+ run.received=true;
+ for(const [i,record] of run.ships.entries()){
+  const {fleet,role,slot,double,berth,next,used,lane,...ship}=record;
+  const e=createAsterTrader(fleet,role,slot,run.group,double,p.system==='Colorado',ship.pos);
+  Object.assign(e,ship,{asterLeg:'delivery',deliveryPort:port.name,routeDestination:port.id});
+  if(entering){
+   // The pilot is last through. The first ship has cleared the ring
+   // furthest, with space between the long hulls for the next release.
+   const d=200+(run.ships.length-1-i)*230;
+   e.pos=mountToWorld([0,0,d],flight.pos,flight.direction,1);
+   e.yaw=flight.yaw;e.pitch=flight.pitch;e.roll=flight.roll;
+   e.vel=V.mul(flight.direction[2],85);e.cruise=false;e.cruiseCharge=0;
+   if(e.scanReport)e.scanReport.destination=port.name;
+   continue;
+  }
+  if(berth)restoreNpcBerth(e,port,berth);
+  e.routeLane=escortRing(next)?.id;
+  e.routeLaneUsed=(used||[]).map(key=>escortRing(key)?.id).filter(id=>id!=null);
+  if(lane){
+   const entry=escortRing(lane.entry),exit=escortRing(lane.exit);
+   if(entry&&exit)e.npcLane={...lane,entry:entry.id,exit:exit.id};
+  }
+ }
+}
+function finishAsterCrossing(t){
+ const run=p.asterCrossing;
+ if(!run?.received||!run.jump||t.e.destination!=='Kepler')return;
+ delete run.jump;
+ const lead=world.find(e=>e.deliveryPort&&!e.dead&&!isHostile(e));
+ if(!lead||t.arrivalOrder)return;
+ maneuver('formation',lead);
+ notify('Rejoined '+lead.name+' · '+run.port);
+}
+function resumeAsterDelivery(){
+ const run=p.asterCrossing;
+ if(!run||transit)return;
+ if(p.system==='Kepler'){
+  if(run.jump)maneuver('dock',laneRoutePort('gate:'+run.system));
+  if(!transit)restoreManualDrive(run.drive);
+  return;
+ }
+ if(!run.received||run.follow==null)return;
+ const e=world.find(q=>q.deliveryPort&&q.asterSlot===run.follow);
+ if(!e||isHostile(e))return;
+ focusId=e.id;
+ if(run.ride&&e.npcLane){
+  coupleFormation(e,getE(e.npcLane.entry));
+  Object.assign(transit,run.ride.motion);
+  flight.vel=run.ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=true;
+ }else{flight.auto=e.id;flight.autoMode='formation';restoreManualDrive(run.drive)}
 }
