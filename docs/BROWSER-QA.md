@@ -161,6 +161,16 @@ For a repeatable comparison run `scripts/play/cedar-canvas.mjs` with the compile
 
 Watch1870 recorded about 8,700 individual texture applications per frame on approach. Deferring the texture lookup until the full list was drawn was slower. Filtering a smaller texture lost grain. The final path interpolates the full atlas within each span and preserves four coverage samples. It stops before a clipped face, a translucent surface, a cached picture or an unsupported texture. Watch1886 measured 365 changed coverage pixels against 451,577 reference pixels at half opacity and mean absolute channel change of 3.06 out of 255. The comparison checks coverage and colour. It cannot establish how stable the image is during motion.
 
+For timing, run the same driver with `scripts/play/cedar-pass.mjs` and the same size. Use Ink189’s siege pilot for the cliff and turn. Use Ink193’s `cedar-feed-4.json` for the last approach. The second pilot selects the lock with N and requests docking with F3. Omit `--canvas` for WebGL.
+
+| Flight at 1440 × 900 | Before | With sparse tiles and integer lighting |
+| --- | --- | --- |
+| Cliff and turn in Canvas | 16.9 / 17.1 and 16.8 / 16.6 fps | 17.6 / 18.3 and 19.3 / 18.9 fps |
+| Shaft and lamps in Canvas | 38.1 / 37.5 fps | 38.4 / 38.0 fps |
+| Shaft and lamps in WebGL | — | 59.9 / 60 fps |
+
+Watch2251–57 alternated builds for the slower flight. These are short local measurements, sensitive to other activity. Watch2248 compared the previous resolve with the candidate on the same three live buffers. All covered pixels matched in RGB and coverage. Against independent paths Watch2249 saw 322 coverage changes on 451,045 pixels with a mean channel difference of 3.06. Keep the slower turn open.
+
 Ink189 flew from the ore lift to Cedar Spire in 122 seconds, including 66 seconds of combat and 49 seconds of autopilot. The pilot stayed in range without a recall. Five other ships were lost. From that run’s `silver-intercept.json`, Ink191 and Ink192 used `--silver-patrol --cpu-profile` with 1440 × 900 Metal Chrome. Before and after simplifying the formation updates and excluding stationary field rocks from the ship loop, the driver measured mean flight rates of 34.8 and 51.0 fps and minima of 7.3 and 12.4 fps. Both pilots arrived with full hull, five wing losses and no retries. Compare the same starting file when profiling again. This is one pair of real-time runs under load. The encounters took different lengths of time, so the means alone cannot isolate the effect of each change.
 
 Watch1842–44 caught differences when the displaced band was out of view but two trailing strokes remained on the glass. The final code checks the full extent of all three strokes including joins. Watch1846 compared all 128 addresses directly against the previous renderer. Watch1847–48 repeated the comparison with `scripts/play/projector-bands.mjs` at 1440 × 900 and 390 × 844. Both orientations used 52 copies instead of 128 with zero differing pixels in either viewport. This covers the hit effect on test canvases using live windshield ink, with extra stripes to reveal faults. It cannot establish the quality of the complete scene or physical phone performance.

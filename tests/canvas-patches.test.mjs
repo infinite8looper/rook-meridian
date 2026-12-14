@@ -149,3 +149,32 @@ test('a queued contact applies its turn around the projected centre and restores
  paint(ctx,['boat',-7,-8,2000,transform]);paint(ctx,['lamp',64,36,300]);
  assert.deepEqual(calls,[['save'],['transform',...transform],['drawImage','boat',-7,-8],['restore'],['drawImage','lamp',64,36]]);
 });
+
+test('every byte of the rock atlas under every light level agrees with straight RGB, including the extremes',()=>{
+ const w=256,pixels=new Uint8ClampedArray(w*w*4),out=new Uint8ClampedArray(pixels.length);
+ const faces={first:[],ink:[],part:[],textureAt:[],lightInk:[],xy:[]};
+ const uv=[],order=[],parts=[{rockTile:{width:w,data:pixels},uv}];
+ for(let y=0;y<w;y++){
+  for(let x=0;x<w;x++)pixels.set([x,255-x,x,255],4*(w*y+x));
+  const y1=y+1;
+  for(const tri of [[0,y,w,y,w,y1],[0,y,w,y1,0,y1]]){
+   order.push(order.length);faces.first.push(faces.xy.length);faces.xy.push(...tri);
+   faces.ink.push(0);faces.part.push(0);faces.textureAt.push(uv.length);
+   faces.lightInk.push((y<<16)|((255-y)<<8)|(255-y));uv.push(...tri.map(q=>q/w));
+  }
+ }
+ patch.raster(faces,order,0,order.length,0,0,w,w,out,parts);
+ for(let y=0;y<w;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x);
+  assert.equal(out[i],Math.round(x*y/255));
+  assert.equal(out[i+1],Math.round((255-x)*(255-y)/255));
+  assert.equal(out[i+2],Math.round(x*(255-y)/255));
+  assert.equal(out[i+3],255);
+ }
+ // Reuse the previous full page for two isolated slivers. The intervening
+ // blocks must cease to contribute to the window and the open shaft.
+ patch.raster(faces,[1,510],0,2,0,0,w,w,out,parts);
+ assert.equal(out[3],255);
+ assert.equal(out[4*(w*128+128)+3],0);
+ assert.equal(out.at(-1),255);
+});

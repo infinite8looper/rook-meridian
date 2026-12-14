@@ -35,6 +35,13 @@ class CanvasPatches{
  raster(faces,order,start,end,left,top,width,height,data,materials=null){
   const {xy,first,ink}=faces,sw=width*2,sh=height*2,buf=this.samples;
   buf.fill(0,0,sw*sh);
+  // A depth layer of the cliff can cover only a few disjoint ledges
+  // inside a full window. Track the 32 by 8 blocks touched by any face.
+  const blocks=(width+31)>>5,blockCount=blocks*((height+7)>>3);
+  const sparse=materials&&width*height>60000;
+  if(sparse&&(!this.touched||this.touched.length<blockCount))this.touched=new Uint8Array(blockCount);
+  const touched=this.touched;
+  if(sparse){touched.fill(0,0,blockCount);data.fill(0,0,width*height*4)}
   for(let k=start;k<end;k++){
    const t=order[k],p=first[t];
    const colour=ink[t]|0x1000000;
@@ -45,6 +52,12 @@ class CanvasPatches{
    if(y1<y0){let q=y0;y0=y1;y1=q;q=x0;x0=x1;x1=q}
    const lo=Math.max(0,Math.ceil(y0)),hi=Math.min(sh,Math.ceil(y2));
    if(lo>=hi)continue;
+   if(sparse){
+    const firstBlock=Math.floor(Math.max(0,Math.min(x0,x1,x2))/64);
+    const lastBlock=Math.floor(Math.min(sw-1,Math.max(x0,x1,x2))/64);
+    for(let row=lo>>4;row<=((hi-1)>>4);row++)
+     for(let col=firstBlock;col<=lastBlock;col++)touched[row*blocks+col]=1;
+   }
    const slope=(x2-x0)/(y2-y0);
    const upper=y1>y0?(x1-x0)/(y1-y0):0,lower=y2>y1?(x2-x1)/(y2-y1):0;
    // Compute texture gradients once per face. Sample the source atlas
@@ -60,14 +73,17 @@ class CanvasPatches{
      const u0=(uv[i]+du*(left+.25-ax)+eu*(top+.25-ay))*w;
      const v0=(uv[i+1]+dv*(left+.25-ax)+ev*(top+.25-ay))*w;
      du*=w*.5;eu*=w*.5;dv*=w*.5;ev*=w*.5;
-     const light=faces.lightInk[t],red=(light>>16)/255,green=(light>>8&255)/255,blue=(light&255)/255;
+     // 0x010101 / 2^24 is 1/255 to more than enough precision for
+     // byte products. The closest product is 1/510 away from a tie.
+     const light=faces.lightInk[t],red=(light>>16)*0x010101,green=(light>>8&255)*0x010101,blue=(light&255)*0x010101;
      for(let y=lo;y<hi;y++){
       const a=x0+(y-y0)*slope,b=y<y1?x0+(y-y0)*upper:x1+(y-y1)*lower;
       const stop=Math.min(sw,Math.ceil(Math.max(a,b))),row=sw*y;
       const u=u0+eu*y,v=v0+ev*y;
       for(let x=Math.max(0,Math.ceil(Math.min(a,b)));x<stop;x++){
        const at=4*((Math.floor(u+du*x)&mask)+w*(Math.floor(v+dv*x)&mask));
-       buf[row+x]=0x1000000|(pixels[at]*red+.5)<<16|(pixels[at+1]*green+.5)<<8|(pixels[at+2]*blue+.5);
+       buf[row+x]=0x1000000|((Math.imul(pixels[at],red)+0x800000)>>>8&0xff0000)|
+        ((Math.imul(pixels[at+1],green)+0x800000)>>>16&0xff00)|((Math.imul(pixels[at+2],blue)+0x800000)>>>24);
       }
      }
      continue;
@@ -81,14 +97,27 @@ class CanvasPatches{
   }
   // ImageData takes straight RGB. Only covered samples contribute to
   // colour, so a half covered edge won't acquire a dark fringe.
-  for(let y=0,i=0;y<height;y++)for(let j=sw*2*y,last=j+sw;j<last;j+=2,i+=4){
-   const a=buf[j],b=buf[j+1],c=buf[j+sw],d=buf[j+sw+1];
-   const n=(a>>24)+(b>>24)+(c>>24)+(d>>24);
-   if(!n){data[i+3]=0;continue}
-   data[i]=((a>>16&255)+(b>>16&255)+(c>>16&255)+(d>>16&255))/n;
-   data[i+1]=((a>>8&255)+(b>>8&255)+(c>>8&255)+(d>>8&255))/n;
-   data[i+2]=((a&255)+(b&255)+(c&255)+(d&255))/n;
-   data[i+3]=n*255/4;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x+=32){
+   if(sparse&&!touched[(y>>3)*blocks+(x>>5)])continue;
+   for(let j=sw*2*y+2*x,i=4*(y*width+x),last=j+Math.min(32,width-x)*2;j<last;j+=2,i+=4){
+    const a=buf[j],b=buf[j+1],c=buf[j+sw],d=buf[j+sw+1];
+    if(!(a|b|c|d)){data[i+3]=0;continue}
+    if(a&b&c&d&0x1000000){
+     // Resolve two independent ten-bit sums in one integer. Adding one
+     // plus the low quotient bit before dividing by four rounds ties
+     // to even, exactly as ImageData's clamped byte stores do.
+     let rb=(a&0xff00ff)+(b&0xff00ff)+(c&0xff00ff)+(d&0xff00ff);
+     let g=(a&0xff00)+(b&0xff00)+(c&0xff00)+(d&0xff00);
+     rb+=0x10001+((rb>>2)&0x10001);g+=0x100+((g>>2)&0x100);
+     data[i]=rb>>18;data[i+1]=g>>10;data[i+2]=rb>>2&255;data[i+3]=255;
+     continue;
+    }
+    const n=(a>>24)+(b>>24)+(c>>24)+(d>>24);
+    data[i]=((a>>16&255)+(b>>16&255)+(c>>16&255)+(d>>16&255))/n;
+    data[i+1]=((a>>8&255)+(b>>8&255)+(c>>8&255)+(d>>8&255))/n;
+    data[i+2]=((a&255)+(b&255)+(c&255)+(d&255))/n;
+    data[i+3]=n*255/4;
+   }
   }
  }
  // Only the opaque rock with a repeating square power-of-two atlas can
