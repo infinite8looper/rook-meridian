@@ -112,7 +112,7 @@ function openPage(key,push=true){
  resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
  if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='addresses')addressBookPage(push);else if(key==='about'||key==='references')referencePage()}
 function back(){
- if(page==='log')AudioDeck.stopConversation();
+ if(page==='log'||page==='addresses')AudioDeck.stopConversation();
  if(page==='notebook')releaseNotebookOrbit();
  if(mode==='station'&&counter.view?.apron){closeApronInspection();return}if(mode==='station'&&ui.classList.contains('apron-view')){toggleApronView();return}if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven cost Elias Rook his ship. The man who owes him a fortune is in hospital. Nami Kade has a convoy job for him.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
@@ -774,7 +774,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='fenn'){fennClaimAction(k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
  if(a==='rumor'||a==='round'){barRoundAction(a);return}
- if(a==='addressmap'||a==='addressview'){addressBookAction(a,k);return}
+ if(a==='addressmap'||a==='addressview'||a==='addressplay'){addressBookAction(a,k);return}
  if(a==='veilreturn'){callVeilPilot(k);return}
  if(a==='presstow'){towPressPilot(k);return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}cancelMailCourses();routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else{routeEnd=null;cancelMailCourses();}save();mapPage();return}

@@ -243,6 +243,7 @@ function quietTalk(resident){
  }else if(resident.offer?.kind==='rumor'&&person.rumorActive?.(resident.offer.id)!==false){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;
   if(!p.residentHeard?.[id]){
+   (p.barNotes??=[]).unshift([p.port,person.id,id]);
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
    for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
   }

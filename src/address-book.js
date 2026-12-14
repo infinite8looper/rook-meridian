@@ -4,8 +4,35 @@
 // Rebuild the directory from those, without generating anyone's next shift.
 let addressView='people';
 let addressSearch='';
+// Older pilots knew the topic but kept the attribution only in the last
+// fifty log entries. A topic can be shared by several people and ports.
+function recoverBarNotes(){
+ const sources=new Map(),ports=new Set();
+ const landed=Object.values(p.notebook||{});
+ // A docked legacy pilot can resume before the first notebook landing stamp.
+ if(p.port)landed.push({name:p.port,system:p.system,landed:true});
+ for(const base of landed){
+  if(!base?.landed||!p.residentHistory?.[base.name]||ports.has(base.name))continue;
+  const room=residentRoomAt(base.system,base.name);
+  if(!room)continue;
+  ports.add(base.name);
+  for(const person of room.people){
+   if(!p.residentHistory[base.name][person.id]?.talks)continue;
+   for(const [id] of person.rumors){
+    if(!p.residentHeard[id]||!room.lines[id])continue;
+    const text=person.name+' · '+room.lines[id];
+    sources.set(text,sources.has(text)?null:[base.name,person.id,id]);
+   }
+  }
+ }
+ p.barNotes=[];
+ for(const text of new Set(p.log||[])){
+  const source=sources.get(text);
+  if(source)p.barNotes.push(source);
+ }
+}
 function pilotAddresses(){
- const people=[],introductions=new Map(),ports=new Set();
+ const people=[],introductions=new Map(),ports=new Set(),rooms=new Map();
  function lead(faction,location,person){
   if(!introductions.has(faction))introductions.set(faction,[]);
   introductions.get(faction).push({location,person});
@@ -32,6 +59,7 @@ function pilotAddresses(){
    people.push({location,person:{name:'Bess Lask',role:'Sorting clerk'},note:postcardNote(p.hearthPost.card)});
   }
   if(!room)continue;
+  rooms.set(name,{room,location});
   for(const [id,memory] of Object.entries(p.residentHistory?.[name]||{})){
    const person=room.byId.get(id);
    if(!person||!memory?.talks)continue;
@@ -60,7 +88,17 @@ function pilotAddresses(){
  for(const name of Object.keys(p.introductionReceipts||{})){
   if(!introductions.has(name)&&factionLedgerIndex.has(name)&&introductionReceipt(name))introductions.set(name,[]);
  }
- return {people,introductions};
+ const tips=[];
+ for(const entry of p.barNotes||[]){
+  if(!Array.isArray(entry))continue;
+  const [port,speaker,id]=entry,source=rooms.get(port);
+  const person=source?.room.byId.get(speaker);
+  if(!person||!p.residentHistory?.[port]?.[speaker]?.talks||!p.residentHeard?.[id]||
+     !person.rumors.some(([topic])=>topic===id))continue;
+  const line=source.room.lines[id];
+  if(line)tips.push({location:source.location,person,line,clip:VoiceBank.clips[VoiceBank.key(line,person.name)]});
+ }
+ return {people,introductions,tips};
 }
 function addressLink(location){
  const {name,system,key,closed}=location;
@@ -69,12 +107,17 @@ function addressLink(location){
   button(system===p.system?'Local chart':'Sector chart','addressmap:'+encodeURIComponent(key),'smallBtn','Show '+name+' · '+system+' on chart',disabled)+'</div>';
 }
 function addressBookPage(reset){
- const {people,introductions}=pilotAddresses();
+ const {people,introductions,tips}=pilotAddresses();
  if(reset){addressView=people.length?'people':'brokers';addressSearch=''}
- const atBar=addressView==='people';
- const tabs='<div class="tabs">'+[['people','People',people.length],['brokers','Introductions',introductions.size]].map(([key,title,count])=>
+ const atBar=addressView==='people',heard=addressView==='tips';
+ const tabs='<div class="tabs">'+[['people','People',people.length],['tips','Bar notes',tips.length],['brokers','Introductions',introductions.size]].map(([key,title,count])=>
   button(title+' · '+count,'addressview:'+key,'tab'+(addressView===key?' active':''))).join('')+'</div>';
- const cards=atBar?people.map(({location,person,note})=>
+ const cards=heard?tips.map(({location,person,line,clip},index)=>
+  '<article class="card"><span class="eyebrow">'+esc(person.role)+'</span><h3>'+esc(person.name)+'</h3>'+
+  '<p class="small">'+esc(person.faction)+'</p><p class="address-quote">“'+esc(line)+'”</p>'+
+  (clip&&prefs.voice?'<div class="actions">'+button('Listen','addressplay:'+index,'smallBtn','Listen to '+person.name)+
+   button('Stop','addressplay:stop','smallBtn','Stop playback')+'</div>':'')+addressLink(location)+'</article>'):
+  atBar?people.map(({location,person,note})=>
   '<article class="card"><span class="eyebrow">'+esc(person.role)+'</span><h3>'+esc(person.name)+'</h3>'+
   (person.faction?'<p class="small">'+esc(person.faction)+' · '+standingText(factionStanding(person.faction))+'</p>':'')+
   '<p>'+esc(note)+'</p>'+addressLink(location)+'</article>'):
@@ -85,11 +128,12 @@ function addressBookPage(reset){
     '<p>'+(!leads.length?'Prior payment only · no current contact on file':rep>=brokerStanding?'Already friendly':num(price)+' cr to reach +60'+(short>0?' · '+num(short)+' cr short':''))+'</p>'+
     leads.map(({location,person})=>'<div class="small">'+(person?esc(person.name)+' · previous offer':'Bar broker')+'</div>'+addressLink(location)).join('')+'</article>';
   });
- const line=atBar?'People I’ve spoken to in port. The regulars work different shifts.':
+ const line=heard?'Things people told me over a drink, newest first. The chart shows where we spoke.':
+  atBar?'People I’ve spoken to in port. The regulars work different shifts.':
   'Public desks at ports I’ve landed at and offers I’ve heard in person. Check the price and rival factions before paying at the bar.';
- const search=cards.length?'<input class="address-search" type="search" aria-label="Search address book" placeholder="Name, port or faction" maxlength="70" value="'+esc(addressSearch)+'">':'';
+ const search=cards.length?'<input class="address-search" type="search" aria-label="Search address book" placeholder="'+(heard?'Words, speaker or port':'Name, port or faction')+'" maxlength="70" value="'+esc(addressSearch)+'">':'';
  shell('Pilot log','Address book',search+'<p class="small">'+line+'</p><div class="address-cards">'+
-  (cards.join('')||'<article class="card">'+(atBar?'Talk to someone at the bar to add a name.':'Visit a broker or ask around at the bar.')+'</article>')+'</div>'+
+  (cards.join('')||'<article class="card">'+(heard?'Ask around at a bar. I’ll keep the rumors here.':atBar?'Talk to someone at the bar to add a name.':'Visit a broker or ask around at the bar.')+'</article>')+'</div>'+
   '<p class="address-empty" role="status" hidden>No matching entries.</p>','',tabs);
  const field=ui.querySelector('.address-search');
  if(field&&cards.length){
@@ -108,14 +152,23 @@ function addressBookPage(reset){
    }
    ui.querySelector('.address-empty').hidden=!!shown;
   };
-  field.addEventListener('input',filter);
+  field.addEventListener('input',()=>{if(heard)AudioDeck.stopConversation();filter()});
   if(addressSearch)filter();
  }
 }
 function addressBookAction(action,key){
  if(mode!=='menu'||page!=='addresses')return;
+ if(action==='addressplay'){
+  if(addressView!=='tips')return;
+  if(key==='stop'){AudioDeck.stopConversation();return}
+  if(!prefs.voice||!/^\d+$/.test(key))return;
+  const tip=pilotAddresses().tips[key];
+  if(tip?.clip)AudioDeck.playConversation(tip.person.name,[tip.line]);
+  return;
+ }
  if(action==='addressview'){
-  if(!['people','brokers'].includes(key))return;
+  if(!['people','brokers','tips'].includes(key))return;
+  if(addressView==='tips')AudioDeck.stopConversation();
   addressView=key;addressSearch='';addressBookPage(false);setFocusAction(action+':'+key);return;
  }
  const base=chartBaseEntries().find(([id])=>encodeURIComponent(id)===key)?.[1];

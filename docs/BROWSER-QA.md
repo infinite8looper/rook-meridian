@@ -1,5 +1,13 @@
 # Local browser verification
 
+## What Tess said
+
+At [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes), speak to Vera Pike and Tess Vey in that order. Open Pilot log → Address book → Bar notes. Tess should be first. Search for **cuffs**, press Listen and stop the recording. Use the local chart. Back returns to the same single result.
+
+Run scripts/play/bar-notes.mjs via the compiled play driver. It stages the first landing of a Free Flight pilot with hull registry 3. The game seats the regulars and assigns offers. Watch378 checked 390 × 844. Watch379 and Watch380 checked the final quote and touch treatment at 320 × 568 and 1440 × 900 on de7a59909ae569bc. All three runs checked the recorded line’s playback clock and stop, the selected berth, saved filter and unchanged shift, credits, route, history, contract, log and standing. Chrome was muted. This does not check the sound by ear.
+
+The save carries only the port, speaker ID and topic ID for each new rumor. On an older save, recovery requires a landing, a conversation with that person, a heard flag and the exact attributed text in the surviving log. Leave missing or ambiguous entries out. Do not reassign a shared tip to another member of the same crew.
+
 ## Touch at the Choir gate
 
 [Lintel](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=broadback). Start a review pilot. Tap Controls → Nav → Objective → Go To. Close the controls. Let the ship fly through the first mark. When the second mark appears, tap the amber **Strafe** key, hold either arrow and stay at least 165 m away until the countdown ends. On desktop, press N and F2, then hold A or D on the second mark. Repeat in the freighter and stay put to see the difference.

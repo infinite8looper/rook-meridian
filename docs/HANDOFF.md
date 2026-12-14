@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · What Tess said
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Holosphere comparison](http://127.0.0.1:8942/light-2215/) · [Portrait](http://127.0.0.1:8942/light-mobile-2215/) · [Fly from Sable](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=launch) · [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes). Ask Vera and Tess, then Pilot log → Address book → Bar notes. Search for cuffs. Replay Tess, use the chart and go Back. See BROWSER-QA.md, What Tess said. Only the first spoken rumor is filed, with its actual speaker. Existing pilots retain old rumors where a surviving log entry unambiguously identifies the source. Older unattributed flags alone cannot establish who spoke.
+
+**Checks.** Watch378–381 passed. Build /private/tmp/rook-ward27-game279 is de7a59909ae569bc. Watch381 checked all eleven review starts including the new Silver Anchor room and unchanged regular slots. 122 resident tests passed and 25 focused tests passed after streamlining legacy recovery. See /private/tmp/rook-watch66-194.tap and -195.tap. Browser checks used muted headless Chrome. Jeremy’s impression of enclosure, physical device and listening checks are open.
+
+**Next.** Check [run 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208). All six galleries were still recording at 11:28 UTC. Follow the release procedure under Both starts. Preserve unrelated HANDOFF and npc-cargo edits. Continue original postgame port stories and flight performance checks. Keep the Senet review boundary.
+
 ## December 14 · Strafe around the echo
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

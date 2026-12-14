@@ -15,6 +15,10 @@ After Juniper, check the medical launch in Frostline and read the answer to Rook
 
 ## Finding someone again
 
+**Pilot log › Address book › Bar notes** keeps what a regular told you, even after it drops out of the flight log. Search for a word you remember, a speaker, a faction or a port. **Listen** plays that speaker’s recording when available and voices are on. The chart takes you to the place you talked. The newest tip comes first.
+
+Try [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes) on the development Mac. Ask Vera Pike about freight and speak with Tess Vey. Search for **cuffs**. [Browser check](BROWSER-QA.md#what-tess-said)
+
 Open **Pilot log › Address book**. People appear after a conversation, even if they declined to talk business. The entry can record a job result or a favor such as taking the bell at Silver Anchor. Regulars may be off duty on your next visit. Introductions lists public brokers at ports you landed at and personal offers you heard. Buying a directory report alone does not put the broker on this list. Check current standing before returning. A port can turn hostile after your last visit. Buying a round raises local standing once per landing.
 
 Search by displayed name, port or faction. A chart button selects the local port or shows the distant system while keeping your existing course. To check search and Back on a completed hotel trip, run `WATCH_PILOT=/path/to/sold.json node scripts/play-driver.mjs --scenario scripts/play/address-book.mjs --output /tmp/rook-book`. Repeat at `--width 390 --height 844` in a separate folder.

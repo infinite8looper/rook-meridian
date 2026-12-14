@@ -716,6 +716,7 @@ function startPilot(slot){
   p.mission.foundryRevision=1;
  }
  if(stored&&p.mission?.source==='story')storySalvageReceipts(p.mission);
+ if(stored&&p.residentHeard&&!p.barNotes)recoverBarNotes();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.foundryRevision===1){
   if(p.mission.step>=4)p.mission.step++;
   p.mission.foundryRevision=2;
