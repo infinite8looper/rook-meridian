@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 
 export default async function gateWing(play){
  const capture=process.env.GATE_TIMING_ONLY==='1'?()=>{}:name=>play.shot(name);
+ const heap=process.env.ROOK_HEAP_PROFILE==='1'?label=>play.heapCheckpoint(label):()=>{};
+ await heap('home');
  await play.loadSave(process.env.AMBER_PILOT);
+ await heap('pilot');
  const read=play.evaluate;
  assert.ok(await read("expeditionState().phase==='open'&&!!expeditionState().gateSortie"));
  await read(`(()=>{
@@ -65,22 +68,31 @@ export default async function gateWing(play){
   await play.waitFor("!!transit",22000);
   await capture('joining');
   await play.waitFor('wingCheck.entry>8');
+  await heap('transit');
   const ready=await read(`(()=>{
    const sky=Art.panoramas.get('art/sky-frontier.webp');
    const layer=sky&&renderer.canvasSkies?.get(sky);
-   return {panorama:!!sky,clouds:!!layer,pixels:!!layer&&!!renderer.projectedSkies?.has(layer),
+   const metal='art/material-dyson.webp';
+   const plated=renderer.gl?renderer.images.has(metal):!!renderer.mappedMaterials?.has(Art.images.get(metal));
+   return {plated,panorama:!!sky,clouds:!!layer,pixels:!!layer&&!!renderer.projectedSkies?.has(layer),
     prepared:renderer.arrivalSky?.skyPixels.length||0};
   })()`);
   play.note('Receiving sky before release '+JSON.stringify(ready));
+  if(process.env.CHECK_GATE_METAL==='1')assert.ok(ready.plated);
   if(process.env.CHECK_PREPARED_SKY==='1')assert.ok(ready.prepared>0&&!ready.panorama);
   await capture('ring');
   await play.waitFor('!!wingCheck.inbound');
   await play.wait(650);await capture('clear');
+  await heap('released');
   if(process.env.CHECK_PREPARED_SKY==='1')
    assert.ok(await read("renderer.arrivalSky?.used&&!Art.panoramas.has('art/sky-frontier.webp')"));
  }finally{await play.keyUp('KeyV')}
  await play.waitFor('!!wingCheck.moon',30000);
  await capture('moon');
+ if(process.env.ROOK_HEAP_PROFILE==='1'){
+  await play.wait(3000);
+  await heap('wings');
+ }
  const {intervals,stalls,...result}=await read('wingCheck');
  play.note('Frames over 80 ms '+JSON.stringify(stalls));
  for(const [leg,dt] of Object.entries(intervals)){

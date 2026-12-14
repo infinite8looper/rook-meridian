@@ -215,3 +215,27 @@ test('packed atlas lookups respect slice offsets and preserve byte order on unal
   assert.deepEqual([...data],[...Array(offset).fill(93),...colors,...Array(16-offset).fill(93)]);
  }
 });
+
+test('two fittings sharing a picture slot keep distinct views through the last draw',()=>{
+ assert.ok(run(`(()=>{
+  const r=Object.create(SpaceRenderer.prototype),draws=[];
+  r.canvas={width:240,height:160};r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.66];
+  r.ctx={drawImage(image){draws.push(image)}};r.fog={density:0};
+  const obj={m:Landmarks.alborada(),radius:550},owner={};
+  const parts=[.4,1.2,2.1].map(yaw=>({obj,owner,pos:[0,0,3000],scale:[1,1,1],
+   basis:V.basis(yaw,.2,.09),mode:21,color:'#ffffff'}));
+  r.drawCanvasBody(parts);
+  const images=new Set(draws);
+  if(draws.length!==3||images.size!==3)return false;
+  draws.length=0;r.drawCanvasBody(parts);
+  return draws.length===3&&new Set(draws).size===3&&draws.some(v=>images.has(v));
+ })()`));
+});
+
+test('the reserve of retired surfaces stays bounded with crowded and changing views',()=>{
+ const r=run('Object.create(SpaceRenderer.prototype)');
+ for(let width=6;width<=106;width+=2){
+  for(let n=0;n<60;n++)r.retireCanvasTile({width});
+  assert.equal(r.retiredTiles.get(width).length,Math.min(24,Math.floor(65536/(width*width))));
+ }
+});

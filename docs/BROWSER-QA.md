@@ -1,5 +1,28 @@
 # Local browser verification
 
+## Through the Choir gate with the reserve
+
+[Try the crossing](http://127.0.0.1:8942/wing-3934/review-starts.html?start=crossing) · [Launch from Sable](http://127.0.0.1:8942/wing-3934/review-starts.html?start=launch) · [Compare projector starts](http://127.0.0.1:8942/light-2215/)
+
+Press N, then F3. Hold V through the crossing and watch the rear rank. Release it as the moon comes into view. Look for jumps in the formation, a missing or duplicated fitting, any freeze in the hologram and whether the wing stays clear of the pilot. The light comparisons use the two builds documented under Two departures. The playable links use 393441be4123a866.
+
+Use the compiled play driver, scripts/play/gate-wing.mjs and Ink61’s sortie-open.json as AMBER_PILOT. Run each flight by itself at 1440 × 900. Set GATE_TIMING_ONLY=1 to omit screenshots and CHECK_GATE_METAL=1 to check that the receiving wall’s material is ready in transit. For the software path add --canvas and CHECK_PREPARED_SKY=1. These observations are from Chrome 159 on the M2 Max. Averages cover the indicated leg only. A slow first frame can disappear into the average.
+
+| Flight | Renderer and change | Transit fps | Moon fps | Longest moon frame |
+| --- | --- | ---: | ---: | ---: |
+| Watch393 | Canvas baseline | 36.6 | 38.1 | 233 ms |
+| Watch395 | Unpack contact faces on demand | 36.5 | 38.3 | 233 ms |
+| Watch400 and 403 | Reuse retired surfaces | 41.9 and 42.6 | 39.1 and 39.2 | 117 ms each |
+| Watch405 | Also prepare wall material | 42.2 | 39.4 | 83 ms |
+| Watch404 | WebGL before material preparation | 60.0 | 59.7 | 100 ms |
+| Watch406 | WebGL with material preparation | 60.0 | 59.8 | 67 ms |
+
+The slowest approach frame still measured 150 ms on Canvas and 100 ms on WebGL. Both final flights kept all 12 escorts, with at least 45 m between ships. These local measurements do not establish a frame budget on a phone.
+
+For memory, run separately with ROOK_HEAP_PROFILE=1. This deliberately forces collection at the menu, after loading, in transit, after release and three seconds after reaching the moon. The heap entries in log.json include bytes before and after collection and sampled allocation stacks. Backing storage is separate. Watch394 retained 96 MiB of JS data at the last checkpoint. Watch396 retained 82 MiB after delaying the copies of individual collision triangles. Cache misses keep the same full precision bounds. In CPU profiles from separate flights, the longest continuous block of garbage collection samples fell from 175 ms in Watch348 to 12 ms in Watch401. The timings in the table exclude profiles.
+
+For pixels use scripts/play/wing-surfaces.mjs with the same pilot and --canvas. It takes the live rear formation, renders the same members with fresh and recycled surfaces, then changes their orientation and materials to force multiple repaints. Watch410 compared 39,989 visible pixel samples across seven passes with zero differences. It counted 354 changes between raster and path painting on a reused surface. Watch408 had no such changes, which is why the last four passes now alternate translucent and opaque materials. Keep this test separate from the normal flight.
+
 ## Last orders
 
 [Begin at the bar](http://127.0.0.1:8942/pell-538e/review-starts.html?start=pell) · [Both recordings aboard](http://127.0.0.1:8942/pell-538e/review-starts.html?start=glasses) · [Pilot instructions](POSTGAME-PORTS.md#last-orders-at-quiet-hollow)

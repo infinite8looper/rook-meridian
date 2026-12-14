@@ -1,37 +1,63 @@
 'use strict';
 // Cache a median-split tree over each rendered mesh. Rays and distances are in mesh space.
 const meshContactTrees=new WeakMap();
-function partitionMeshFaces(faces,start=0,end=faces.length){
+// Many meshes are only queried near a few sockets. Keep offsets into the
+// immutable vertex list, unpacking (and reusing) just the leaves we visit.
+class ContactLeaf{
+ constructor(lo,hi,p,offsets){
+  this.lo=lo;this.hi=hi;this.p=p;this.offsets=offsets;
+ }
+ get faces(){
+  if(!this.triangles){
+   const p=this.p;
+   this.triangles=Array.from(this.offsets,i=>{
+    const tri=[p.slice(i,i+3),p.slice(i+3,i+6),p.slice(i+6,i+9)];
+    tri.lo=tri[0].map((a,k)=>Math.min(a,tri[1][k],tri[2][k]));
+    tri.hi=tri[0].map((a,k)=>Math.max(a,tri[1][k],tri[2][k]));
+    return tri;
+   });
+  }
+  return this.triangles;
+ }
+}
+function partitionMeshFaces(p,order,bounds,start=0,end=order.length){
  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  for(let i=start;i<end;i++){
-  const tri=faces[i];
-  for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],tri.lo[k]);hi[k]=Math.max(hi[k],tri.hi[k]);}
+  const at=order[i]*6;
+  for(let k=0;k<3;k++){
+   lo[k]=Math.min(lo[k],bounds[at+k]);hi[k]=Math.max(hi[k],bounds[at+k+3]);
+  }
  }
- if(end-start<=14)return {lo,hi,faces:faces.slice(start,end)};
+ if(end-start<=14)return new ContactLeaf(lo,hi,p,order.subarray(start,end).map(i=>i*9));
  const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=(start+end)>>>1;
  // Find the median in place. Each child needs its half of the faces, in any order.
+ const centre=i=>bounds[order[i]*6+axis]+bounds[order[i]*6+axis+3];
  let left=start,right=end-1;
  while(left<right){
-  const ref=faces[(left+right)>>>1],pivot=ref.lo[axis]+ref.hi[axis];let i=left,j=right;
+  const pivot=centre((left+right)>>>1);let i=left,j=right;
   while(i<=j){
-   while(faces[i].lo[axis]+faces[i].hi[axis]<pivot)i++;
-   while(faces[j].lo[axis]+faces[j].hi[axis]>pivot)j--;
-   if(i<=j){const swap=faces[i];faces[i++]=faces[j];faces[j--]=swap;}
+   while(centre(i)<pivot)i++;
+   while(centre(j)>pivot)j--;
+   if(i<=j){const swap=order[i];order[i++]=order[j];order[j--]=swap;}
   }
   if(mid<=j)right=j;else if(mid>=i)left=i;else break;
  }
- return {lo,hi,children:[partitionMeshFaces(faces,start,mid),partitionMeshFaces(faces,mid,end)]};
+ return {lo,hi,children:[partitionMeshFaces(p,order,bounds,start,mid),partitionMeshFaces(p,order,bounds,mid,end)]};
 }
 function contactTree(mesh){
  let tree=meshContactTrees.get(mesh);
  if(!tree){
-  const faces=[],p=mesh.p;
-  for(let i=0;i<p.length;i+=9){
-   const tri=[p.slice(i,i+3),p.slice(i+3,i+6),p.slice(i+6,i+9)];
-   tri.lo=tri[0].map((a,k)=>Math.min(a,tri[1][k],tri[2][k]));tri.hi=tri[0].map((a,k)=>Math.max(a,tri[1][k],tri[2][k]));
-   faces.push(tri);
+  const p=mesh.p,count=p.length/9,order=new Uint32Array(count),bounds=new Float64Array(count*6);
+  for(let i=0;i<count;i++){
+   order[i]=i;
+   for(let k=0;k<3;k++){
+    const j=i*9+k,a=p[j],b=p[j+3],c=p[j+6];
+    bounds[i*6+k]=Math.min(a,b,c);bounds[i*6+k+3]=Math.max(a,b,c);
+   }
   }
-  tree=partitionMeshFaces(faces);tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));meshContactTrees.set(mesh,tree);
+  tree=partitionMeshFaces(p,order,bounds);
+  tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));
+  meshContactTrees.set(mesh,tree);
  }
  return tree;
 }

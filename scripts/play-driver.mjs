@@ -181,6 +181,24 @@ export async function runPlay(scenario,options={}){
 
  const play={
   log,output,width,height,canvas,evaluate,
+  // Separate diagnostic flights only. Collection deliberately stalls the page.
+  async heapCheckpoint(label){
+   const before=await send('Runtime.getHeapUsage');
+   await send('HeapProfiler.collectGarbage');
+   const after=await send('Runtime.getHeapUsage');
+   const {profile}=await send('HeapProfiler.getSamplingProfile');
+   const sites=[];
+   function visit(node,stack){
+    const f=node.callFrame;
+    const path=[f.functionName||'@'+(f.lineNumber+1),...stack.slice(0,5)];
+    if(node.selfSize)sites.push([node.selfSize,...path]);
+    for(const child of node.children)visit(child,path);
+   }
+   visit(profile.head,[]);
+   sites.sort((a,b)=>b[0]-a[0]);
+   (log.heap??=[]).push({label,before,after,sites});
+   say('Heap '+label+' '+Math.round(before.usedSize/1048576)+' → '+Math.round(after.usedSize/1048576)+' MiB, backing '+Math.round(after.backingStorageSize/1048576)+' MiB');
+  },
   async screencast(listener){
    if(listener){
     if(castListener)throw Error('Already capturing a review flight');
@@ -383,6 +401,10 @@ export async function runPlay(scenario,options={}){
      window.__playFrames=0;(function tick(){window.__playFrames++;requestAnimationFrame(tick)})();
      window.__playGL=(()=>{try{const g=document.createElement('canvas').getContext('webgl');if(!g)return null;const x=g.getExtension('WEBGL_debug_renderer_info');return {renderer:x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),vendor:x?g.getParameter(x.UNMASKED_VENDOR_WEBGL):g.getParameter(g.VENDOR)}}catch(e){return null}})();
      ${canvas?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:get.call(this,type,...args)};":''}`});
+    if(process.env.ROOK_HEAP_PROFILE==='1'){
+     await send('HeapProfiler.enable');
+     await send('HeapProfiler.startSampling',{samplingInterval:65536});
+    }
     await send('Page.navigate',{url});await send('Page.bringToFront');
     await play.waitFor("document.readyState==='complete'&&typeof renderer!=='undefined'&&!!renderer&&typeof showHome==='function'",30000);
     const gl=await evaluate('window.__playGL');

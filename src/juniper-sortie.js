@@ -21,6 +21,9 @@ function queueGateArrival(jobs,r){
  if(r.gl)jobs.push(()=>Art.cache(sky),()=>r.tex(sky));
  else jobs.push(()=>r.prepareArrivalSky(sky));
  jobs.push(()=>r.gl?Landmarks.sphereShell():Landmarks.distantShell());
+ // The wall's first draw otherwise pays for a texture upload or Canvas
+ // readback just as the gate releases the formation.
+ jobs.push(()=>r.gl?r.tex(metal):r.canvasMappedMaterial(metal));
 }
 function buildGateSortie(s){
  const r=s.gateSortie,pulse=U.guns.findIndex(g=>g.name==='Ghost Current');

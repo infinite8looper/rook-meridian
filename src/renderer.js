@@ -2158,9 +2158,9 @@ class SpaceRenderer{
     }
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
-   // A single rotating rock can repaint its own tile. Joined parts may
-   // still have a pending draw, so they always get a fresh surface.
-   tile=!body&&o.mode===3&&cached?.tile?.width===side?cached.tile:orbitalTile(side,side);
+   // The current picture can still be waiting in a joined body's draw
+   // list. Take only surfaces retired after their final draw.
+   tile=this.retiredTiles?.get(side)?.pop()??orbitalTile(side,side);
    picture={dx:left-px,dy:top-py,visibility,shape,beam,tint,footprint,direction};
   }
   // A mesh that shares its body with others is painted with them: the first
@@ -2346,7 +2346,6 @@ class SpaceRenderer{
   if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0||textureAt[i]>=0){patch=false;break}
   if(patch){
    (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
-   if(!body)picture.tile=tile;
   }else if(!tile&&o.mode===17&&total>=1500&&typeof ImageData!=='undefined'&&
     (this.patches??=new CanvasPatches()).opaque(paint,order,0,total)===total){
    // Distant trusses can otherwise require thousands of path fills per frame.
@@ -2356,13 +2355,23 @@ class SpaceRenderer{
    this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
   }
   if(tile){
-   picture.image=picture.tile||tile.transferToImageBitmap?.()||tile;
+   picture.image=tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
    // replaced picture may still be waiting in the body's list to be drawn.
-   const old=views.get(obj);if(body&&old)body.stale.push(old.image);else old?.image.close?.();views.set(obj,picture);
+   const old=views.get(obj);
+   if(old){if(body)body.stale.push(old.image);else this.retireCanvasTile(old.image)}
+   views.set(obj,picture);
    if(body)body.pictures.push([picture.image,left,top,depth]);else ctx.drawImage(picture.image,left,top);
   }
   return false;
+ }
+ retireCanvasTile(tile){
+  // Squares range from 6 to 106 pixels. Limit each size to 24 tiles
+  // and 64k pixels, regardless of the number of ships in a formation.
+  const pools=this.retiredTiles??=new Map(),side=tile.width;
+  if(!pools.has(side))pools.set(side,[]);
+  const pool=pools.get(side);
+  if(pool.length<24&&(pool.length+1)*side*side<=65536)pool.push(tile);
  }
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
@@ -2411,7 +2420,7 @@ class SpaceRenderer{
    faces.first[total]=i;faces.size[total]=0;faces.depth[total]=depth;if(!(depth>0))positive=false;total++;
   }
   this.paintCanvasFaces(this.ctx,total,sortCanvasFaces(total,positive),body.parts,body.pictures);
-  for(const image of body.stale)image.close?.();
+  for(const image of body.stale)this.retireCanvasTile(image);
  }
  // Meshes queued for one world object and centred inside its largest mesh are
  // painted together, at that mesh's place in the far-to-near order.

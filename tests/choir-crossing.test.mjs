@@ -50,7 +50,8 @@ test('the crossing schedules the right wall between frames even if the next sky 
  const prepare=gl=>{
   const jobs=[],seen=[];
   Art.cache=path=>seen.push(path);
-  const r={gl,tex:path=>{seen.push(path);return null},prepareArrivalSky:path=>seen.push('worker '+path)};
+  const r={gl,tex:path=>{seen.push(path);return null},prepareArrivalSky:path=>seen.push('worker '+path),
+   canvasMappedMaterial:path=>seen.push('samples '+path)};
   queueGateArrival(jobs,r);
   if(seen.length)throw Error('work ran on the caller frame');
   jobs.shift()();
@@ -62,7 +63,10 @@ test('the crossing schedules the right wall between frames even if the next sky 
    jobs.shift()();
    if(seen[1]!=='worker art/sky-frontier.webp')throw Error('missing worker');
   }
-  return jobs.shift()();
+  const shell=jobs.shift()();
+  jobs.shift()();
+  if(seen.at(-1)!==(gl?'':'samples ')+'art/material-dyson.webp')throw Error('cold wall at exit');
+  return shell;
  };
  `);
  assert.ok(run('prepare(false)===Landmarks.distantShell()'));
