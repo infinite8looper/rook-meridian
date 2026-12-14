@@ -22,7 +22,7 @@ jobs:
       - run: bash scripts/ci/check-ffmpeg.sh
       - run: npm test
       - id: plan
-        run: echo "parts=$(node scripts/generate-previews.mjs --parts)" >> "$GITHUB_OUTPUT"
+        run: echo "parts=$(node scripts/previews/apron.mjs --parts)" >> "$GITHUB_OUTPUT"
   capture:
     needs: validate
     runs-on: ubuntu-latest
@@ -39,7 +39,14 @@ jobs:
       - name: Record this part from the current game
         env:
           PART: ${{ matrix.part }}
-        run: npm run previews -- --part "$PART" --output capture-output
+        run: |
+          if [[ "$PART" == apron-* ]]; then
+            npm run build
+            ROOK_CAPTURE_BUILD="$PWD/dist" node scripts/render-previews.mjs \
+              --only hearth-east-apron --apron "$PART" --output capture-output
+          else
+            npm run previews -- --part "$PART" --output capture-output
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: capture-${{ matrix.part }}
@@ -65,6 +72,8 @@ jobs:
         with:
           pattern: capture-*
           path: capture-parts
+      - name: Check overlapping frames and encode the full Hearth arrival with game audio
+        run: node scripts/previews/apron.mjs --join
       - name: Verify and assemble the complete capture from this build
         run: node scripts/assemble-previews.mjs capture-parts dist
       - id: names
