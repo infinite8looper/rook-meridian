@@ -94,8 +94,10 @@ function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='men
 function openPage(key,push=true){
  if(page==='notebook')releaseNotebookOrbit();
  if(push)stack.push(descriptor());
- if(mode==='flight'){
+ if(mode==='flight'||key==='log'){
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
+ }
+ if(mode==='flight'){
   save();
   const bell=p.mission?.bellFlight?.recording;
   if(radio&&AudioDeck.isSpeaking()&&(radio.orderBook&&radio.orderVoiced||bell?.voice&&bell.voice===VoiceBank.key(radio.line,radio.speaker)))radio=null;
@@ -107,6 +109,7 @@ function openPage(key,push=true){
  resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
  if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='addresses')addressBookPage(push);else if(key==='about'||key==='references')referencePage()}
 function back(){
+ if(page==='log')AudioDeck.stopConversation();
  if(page==='notebook')releaseNotebookOrbit();
  if(mode==='station'&&counter.view?.apron){closeApronInspection();return}if(mode==='station'&&ui.classList.contains('apron-view')){toggleApronView();return}if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven cost Elias Rook his ship. The man who owes him a fortune is in hospital. Nami Kade has a convoy job for him.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
@@ -168,6 +171,7 @@ function stationPage(tab,receipt){
  if(tab==='departure'&&atDeparturePad()){showDeparturePad();return}
  if(tab==='warning'&&atWillardMeeting()){openWarningRoom();return}
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
+ const watch=tab==='concourse'&&p.port===ferryName&&inLairPocket()&&p.mission.lairChart;
  if(tab==='concourse'){
   const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);
   const waiting=!p.mission&&waitingForHollis();
@@ -178,8 +182,7 @@ function stationPage(tab,receipt){
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
-  const watch=p.port===ferryName&&inLairPocket()&&p.mission.lairChart;
-  body=post+(watch?plasmaDeckNote():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
+  body=post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
    '<div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(next)+'</h2><p>'+esc(detail)+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>';
@@ -223,7 +226,7 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
-  if(tab==='concourse')body=nightListInvitation()+body;
+  if(tab==='concourse'&&!watch)body=nightListInvitation()+body;
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
@@ -497,7 +500,10 @@ function recorderPage(){
 function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+winterLog()+cylinderLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+supperLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
+function deathPage(){
+ const deck=lairDeckRecord();
+ if(deck)return lairRecoveryPage(deck);
+ if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
  const failure=p.mission.expeditionState.prisonReturn?.recallFailed;
  page='loss';shell('Meridian flight recorder',frostlineRecallFailure[failure]||'Ship lost on the return from Frostline',button('Retry from the receiving gate','respawn','act primary'));return
  }if(p.mission?.expeditionState?.prisonCheckpoint){
@@ -685,6 +691,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='nightList'){nightListAction(k);return}
  if(a==='ropereply'){playRopeReply();return}
+ if(a==='cuprecord'){playMessCup(k);return}
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}
@@ -747,6 +754,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(terminalDeskAction(a,k))return;
  if(a==='clearhold'){sellRecoveryLot(k);return}
  if(a==='commission'){showCommissionBrief(Number(k));return}
+ if(a==='lairdeck'){restartLairRaid(true);return}
  if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
  if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}

@@ -1,5 +1,24 @@
 # Local browser verification
 
+## Departure under thrust
+
+December 14 · [Desktop](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Play](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch)
+
+Watch160 and Watch161 recorded the same Kestrel pilot in build 62e4361220465467. Run `scripts/play/record-launch.mjs` with `AMBER_PILOT=dist/review/dec12-watch463/sable.json` and `RELAUNCH=1`. Use 1600 × 900 and 390 × 844. Include the return to the berth and second launch. Compare with Watch95 and Watch96 using `scripts/compare-ignition.mjs`. Watch163 and Watch164 played both films and checked all nine pairs on the comparison pages.
+
+The right scale moved inward 6.35 px on desktop and 1.19 px in portrait. Peak eye travel was 1.88 mm about 1.37 seconds after ignition. Travel returned to zero in all four launches. Both sizes showed the four ordered stages, a forward cockpit camera, a visible sight and bearing after startup, and no early tags. Desktop captured 823 frames over 38.44 s, portrait 1,036 over 38.19 s. Game frame rate was near 60 in both. The videos preserve elapsed time. Look at the live view for motion quality, particularly on a phone. See [the optical study](HOLOSPHERE-RESEARCH.md).
+
+## The last cup
+
+December 14 · [The families](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=families) · [Passenger enquiries](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=watch) · [The clinic](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=clinic) · [The night desk](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=phones) · [Ward](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=ward) · [Back on deck](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=refit)
+
+1. Use [last-cup.mjs](../scripts/play/last-cup.mjs) with the Chapter 12 starts from Ink11 or Ink16. Check both `POCKET=1` and the phone desk. For the clinic, Watch141 flew the return from Watch93’s Cedar Reach receipt with `RETURN=1`. Watch149 repeated it from the saved carrier arrival. The three physical tickets, choice, bookmark, dealer and replay controls have separate checks.
+2. The two landing starts are staged. They carry the watch records from Watch140 and Watch142 into the landed pilot from dec13-ink247. Watch144 and Watch148 read the two different callbacks, continued the handoff and replayed the recordings. The log shows the runway take only once heard. Check the timing and the reading of Pella’s name by ear.
+3. Use [lair-recovery.mjs](../scripts/play/lair-recovery.mjs) on Ink22’s shell-1 and dec13-ink245’s cell-keel. Cause a controlled loss. Watch152 checked the paid rescue, Watch150 the free upper lock. The latter rewinds from 208 s to 236 s and requires another pickup. Watch158 and Watch159 used `DECK=1`, reloaded the restored pilot, then launched with a new clock. Check the stores and remaining time before choosing a retry. The passenger list follows the work order on deck.
+4. Ink21 and Ink22 tried the unrefitted Lintel. The pilot lost eight ships during the shell objectives and ran out of time. A scripted result is only one indication of difficulty. Ink26 and Ink27 went through Ward’s refit option on a pilot who had kept the coffee ticket. Ink28 reached the same objectives. The clock and opponent strengths were unchanged.
+
+Watch162 opened all seven private starts from the latest build, including launch, and confirmed ordinary pilot slots stayed unchanged. These review links need the local server. No test pilots belong in the public build.
+
 ## Getting within tractor range
 
 December 14 · [Reach Little May](http://127.0.0.1:8942/reach-9596/review-starts.html?start=approach) · [Lose the line](http://127.0.0.1:8942/reach-9596/review-starts.html?start=recover). Choose Approach on the console, then Tractor when it lights. In the second flight press B immediately, let the ship drift off, then try again.

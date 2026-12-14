@@ -311,6 +311,10 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 
 ## The plasma lair and Juniper Beacon
 
+- [x] Give Downriver’s families, the telephone desk and the clinic distinct tickets. Remember Rook’s answer at Juniper. Let the pilot replay Ward’s lines from the work order. See [The last cup](BROWSER-QA.md#the-last-cup).
+- [x] Show the real retry point and launch inventory after a loss. Record what came back, allow a return to the dealer and preserve the punched ticket.
+- [ ] Review the five recordings in sequence, including the pronunciation of Pella. Check the work order, retry choices and ticket on a physical phone.
+- [ ] Compare the same pilot with and without a refit through the shell. Check whether a first-time pilot understands the time needed to reach the upper lock, then play both Juniper replies from flown saves.
 - [x] Carry [Ward’s old guarantee](BROWSER-QA.md#wards-old-work-order), Rook’s condition and the dealer’s actual charges across the transfer. Fly the same pilot through the offer with and without a refit.
 - [ ] Check the turn on a physical phone and review the performance at the table by ear.
 - [x] Recess the [wheel gallery](BROWSER-QA.md#the-wheel-gallery) around the blade tips, verify the sweep and recover the cell from an earned pilot.

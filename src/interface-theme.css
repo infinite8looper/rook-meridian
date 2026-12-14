@@ -1253,6 +1253,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .sphere-recorder article .eyebrow{float:left;margin:32px 0 0}
  .sphere-recorder p,.recorder-reserves{font-size:12px;margin:6px 0}
 }
+#game:has(.lair-recorder) #toast{visibility:hidden}
+.lair-recorder article{display:flex;flex-direction:column}
+.lair-recorder article .eyebrow{float:none;margin:0}
+.lair-recorder h2{color:var(--amber);margin:.5em 0}
+.lair-recorder p{text-align:left;line-height:1.4}
+.lair-recorder button{margin-top:auto}
 .bay-stock{padding:8px 0 4px;border-top:1px solid #91bfca24}
 .bay-stock span,.bay-meter b{font:14px var(--mono);color:#9cebe2}
 .bay-trade{padding-top:6px}
@@ -1399,6 +1405,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  width:min(100%,28em);perspective:72em;filter:drop-shadow(.2em .6em .62em #0806048a);
  font:600 clamp(13px,min(2.05vh,1.45vw),18px)/1.3 var(--mono);
 }
+.coffee-ticket{width:min(94%,27em);margin:1.2em auto}
+.coffee-stock{
+ display:grid;grid-template-columns:70% 30%;position:relative;transform:rotate(-3.3deg);
+ color:#39261a;
+ background:radial-gradient(ellipse 4.7em 4.3em at 30% 6%,transparent 85%,#88402136 87%,#85411d57 89%,transparent 94%),
+ linear-gradient(93deg,#824e2324,transparent 47%,#64362336 49.6%,#fffffba6 50%,transparent 52%),
+ repeating-linear-gradient(72deg,#9f53120a 0 1px,transparent 1px 3px),#edd8ae;
+ box-shadow:inset 0 0 1.6em #66341247;
+ --second:0em;--extra:0em;
+ mask:radial-gradient(circle at 0 50%,transparent .13em,black .17em) 0 0/100% .48em repeat-y,
+      radial-gradient(circle at 100% 50%,transparent .13em,black .17em) 0 0/100% .48em repeat-y,
+      radial-gradient(circle at 80.6% 4.45em,transparent .61em,black .68em),
+      radial-gradient(circle at 89.4% 4.45em,transparent var(--second),black calc(var(--second) + .06em)),
+      radial-gradient(circle at 36% 12%,transparent var(--extra),black calc(var(--extra) + .06em)),
+      radial-gradient(circle at 59% 41%,transparent var(--extra),black calc(var(--extra) + .06em)),
+      radial-gradient(circle at 62% 47%,transparent var(--extra),black calc(var(--extra) + .06em));
+ mask-composite:intersect;
+}
+.coffee-stock.spent{--second:.61em}
+.coffee-stock.cupHome{--extra:.39em}
+.coffee-body{padding:1em 1.1em}
+.coffee-ticket small{color:#67432d;line-height:1.2}
+.coffee-title{font:italic bold 2.1em/1.28 Georgia,serif;letter-spacing:-.06em}
+.coffee-credit{color:#8b2c20;font:700 1em/1.3 var(--mono)}
+.coffee-names{margin-top:.55em;border-bottom:1px dotted #5c432b;color:#1f4263;font:italic bold 1.21em/1.4 Georgia,serif}
+.cupFound .coffee-names{color:#725b41;transform:rotate(-4deg);text-shadow:1px 1px #fff8ce,-1px -1px #38220c60}
+.coffee-stub{padding:.95em .45em;text-align:center;border-left:2px dashed #75532a99;
+ background:repeating-linear-gradient(-36deg,#57717516 0 1px,transparent 1px 4px),#55828123}
+.coffee-stub small{letter-spacing:.12em;font-weight:800}
+.coffee-punches{display:flex;justify-content:space-evenly;margin:1.2em auto}
+.coffee-punches b{border:1px solid #7e3d2b;color:#793627;line-height:1.9em;width:1.9em;border-radius:50%}
+.coffee-status{display:block;border:3px double currentColor;padding:.25em .1em;transform:rotate(-8deg);
+ color:#8a301d;text-transform:uppercase;font-size:.84em;line-height:1.2;letter-spacing:.04em}
+.coffee-stock::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(177deg,transparent 0 2px,#62390a0a 2px 3px)}
 .ward-face{
  position:relative;color:#43301f;padding:1.1em 1.6em 1.05em 2.1em;
  border-radius:.15em;transform:rotate(-2deg);backface-visibility:hidden;

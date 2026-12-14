@@ -1,5 +1,9 @@
 # Voice production
 
+## The last cup
+
+Review [Ward’s five takes](voice-review.html?scene=last-cup) in the mess and on the runway. The offline Qwen recording pass used Ellis Ward and scene `last-cup`. The selected family line uses `--seed-offset 14` and a spoken override of “Pell-ah’s” for “Pella’s”. Check that name and “a round” by ear. The local transcription still joined the latter and wrote the name phonetically. The other four takes matched after punctuation normalization. Confirm the change from the table voice to the injured hand, the pause before Kade interrupts, and playback from the work order.
+
 ## The last cable and the rope room
 
 Review Ward’s [gate calls](voice-review.html?scene=little-may) and [telephone messages](voice-review.html?scene=rope-room). Both batches use the existing synthetic Ellis Ward reference. Use `--scene little-may` or `--scene rope-room` with `--speaker "Ellis Ward" --limit 3`. Offline transcription rendered the spoken range as digits and Lew as Lou. Listen for intelligibility against the bridge traffic. The two recordings you can send are Rusk’s actual third launch order and Ward’s existing passenger clue.

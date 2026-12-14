@@ -72,8 +72,11 @@ const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+f
 for(const [speaker,line] of sphere)add(line,speaker);
 const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.values(evacuationTalk)');
 for(const [speaker,line] of evacuation)add(line,speaker);
-const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.values(lairTalk)');
-for(const [speaker,line] of lair)add(line,speaker);
+const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.entries(lairTalk)');
+for(const [key,[speaker,line]] of lair){
+ add(line,speaker);
+ if(key.startsWith('cup'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='last-cup';
+}
 const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','utf8')+'\nrescueTalk');
 for(const [key,[speaker,line]] of Object.entries(rescue)){
  add(line,speaker);

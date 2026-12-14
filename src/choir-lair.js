@@ -7,6 +7,11 @@ const lairTalk={
  messSignature:['Ward','Turn it over. That’s my signature. I figured if you skipped town I’d at least get your wrench set.'],
  messSide:['Rook','I used to think the uniform made you a safe man to owe money. These days I look at the person wearing it first.'],
  messMugs:['Ward','You can keep the wrenches. I’d settle for having coffee with somebody who remembers me in that uniform.'],
+ cupHome:['Ward','The families bought us a round. All three boats, one little bill. See those extra holes? Pella’s nephew got hold of the punch.'],
+ cupFound:['Ward','This came from the yard clinic. They gave Pella her coat back. First thing she did was take that key and scratch our names on here.'],
+ cupWatch:['Ward','The woman on the night desk sent these up. She says you can tell who’s waiting for a call. They let the coffee go cold.'],
+ cupDesk:['Ward','Got a note from the night desk. They took the pot down to the phones. Now nobody has to give up a place in line.'],
+ cupPocket:['Ward','You saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.'],
  messChair:['Kade','That chair’s mine. Ellis, give me a minute with him before you sell him anything else.'],
  messJob:['Rook','Pull up another chair. Every time you ask me to stand up we end up a long way from my coffee.'],
  messTerms:['Kade','One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.'],
@@ -117,14 +122,38 @@ function lairRoom(){
  const st=step();return st?.lairRoom&&p.port===st.targetName&&p.system===st.system?st.lairRoom:null;
 }
 function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
+// Freeze the issuer when the ticket comes out. A report arriving later
+// must never change what Ward read across the table.
+const cupIssuers={
+ cupHome:['Downriver families','Three boats · Paid together'],
+ cupFound:['Silver Harbor clinic','P. Hart · scratched with a key'],
+ cupWatch:['Passenger enquiries','For the two on the late watch']
+};
+function messCupSource(){
+ if(p.wardOrder?.cup)return p.wardOrder.cup.source;
+ if(!nightListAvailable())return;
+ const routes=downriverReturns();
+ if(routes.some(r=>r.status==='unknown'))return;
+ if(routes[1].status==='missing'&&p.downriverDesk?.answer)return 'cupFound';
+ return routes.every(r=>r.status==='clear')?'cupHome':'cupWatch';
+}
+function messCupReturn(){
+ const route=p.wardOrder?.cup?.route;
+ return route==='desk'?'cupDesk':route==='pocket'?'cupPocket':null;
+}
 function lairLines(room){
  if(room==='offer'){
   // Keep an answer already on screen, including saves from before we tracked payment.
   const reply=['messReturn','messUnpaid'].includes(p.lairBookmark)?p.lairBookmark:p.lairServicePaid?'messReturn':'messUnpaid';
   const reunion=p.lairDeferred?['messRefit',reply]:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
+  const cup=messCupSource();
+  if(!p.lairDeferred&&cup)reunion.splice(reunion.indexOf('messChair'),0,cup);
   return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
  }
- if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore',...(p.mission.colonyWing?['leaf']:[]),'unload','shift','hand'];
+ if(room==='pad'){
+  const cup=messCupReturn();
+  return [...(p.mission.lairRecalled||[]),'place','shore',...(p.mission.colonyWing?['leaf']:[]),'unload','shift',...(cup?[cup]:[]),'hand'];
+ }
  return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','recorder','answer']:['print','negative','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
 function lairLine(room){
@@ -185,6 +214,38 @@ function restoreWardOrder(){
   if(flight&&(m.lairChart||past('messReceipt')))p.wardOrder.condition=true;
  }
 }
+function messCupTicket(cup){
+ const [issuer,note]=cupIssuers[cup.source];
+ const stamp=cup.route==='desk'?'Telephone desk':cup.delivered?'Juniper · Served':cup.route==='pocket'?'Held for Ward':'One cup left';
+ return '<div class="ward-paper coffee-ticket"><div class="coffee-stock '+cup.source+(cup.route==='desk'||cup.delivered?' spent':'')+'">'+
+  '<div class="coffee-body"><div class="ward-heading">Night Ferry<span>№ 0486</span></div>'+
+  '<div class="coffee-title">Watch mess</div><div class="coffee-credit">'+issuer+'</div><small>'+note+'</small>'+
+  '<div class="coffee-names">E. Rook &amp; E. Ward</div></div>'+
+  '<div class="coffee-stub"><small>COFFEE</small><div class="coffee-punches"><b>1</b><b>2</b></div>'+
+  '<span class="coffee-status">'+stamp+'</span></div></div></div>';
+}
+function messCupLog(cup){
+ if(!cup||!Object.hasOwn(cupIssuers,cup.source))return '';
+ const note=cup.route==='pocket'?(cup.delivered?'I carried that ticket all the way through the cloud. Ellis took his coffee on the runway.':'I tucked the stub in my pocket. I owe Ellis a drink when we put down.'):
+  cup.route==='desk'?'My coffee was paid for. I sent the other cup back to the phones.':'One punch left. Ellis pushed it across the table to me.';
+ const reply=cup.delivered&&messCupReturn();
+ return '<section id="coffee-record"><h3>The last cup</h3><p>'+note+'</p>'+messCupTicket(cup)+
+  '<p>Ward in the mess · “'+lairTalk[cup.source][1]+'”</p>'+
+  (reply?'<p>Ward at the sling · “'+lairTalk[reply][1]+'”</p>':'')+
+  ropePlayer()+'<div class="actions">'+button('Play the mess recording','cuprecord:mess','smallBtn')+
+  (reply?button('Play the runway recording','cuprecord:pad','smallBtn'):'')+
+  button('Stop','cuprecord:stop','smallBtn')+'</div></section>';
+}
+function playMessCup(which){
+ const cup=p.wardOrder?.cup;
+ if(page!=='log'||!cup||!Object.hasOwn(cupIssuers,cup.source)||!ui.querySelector('#ward-order[open] #coffee-record'))return;
+ if(which==='stop')return AudioDeck.stopConversation();
+ const key=which==='mess'?cup.source:which==='pad'&&cup.delivered&&messCupReturn();
+ if(!key)return;
+ const [speaker,line]=lairTalk[key];
+ AudioDeck.playConversation(speaker,[line]);
+ readRopeStrip([speaker,line],'#coffee-record');
+}
 function wardOrderLog(){
  const order=p.wardOrder;
  if(p.slot!=='classic'||!order?.guarantee)return '';
@@ -198,7 +259,7 @@ function wardOrderLog(){
   '<p>I thought the clerk let me off the deposit because he liked me. Ellis had put his next pay on the line. He kept that piece of paper all the way from Hearth.</p>'+
   (Object.hasOwn(memory,p.wardReply)?'<p>'+memory[p.wardReply]+'</p>':'')+
   (order.condition?'<p>My turn to ask for something in writing. If the doctors put me on a table, one of the two of them stays by the door.</p>':'')+
-  '<div class="ward-copies">'+hearthWorkOrder()+hearthWorkOrder(true,order.condition)+'</div>'+receipt+'</details>';
+  '<div class="ward-copies">'+hearthWorkOrder()+hearthWorkOrder(true,order.condition)+'</div>'+receipt+messCupLog(order.cup)+'</details>';
 }
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
@@ -211,6 +272,17 @@ function showLairRoom(turnOrder=false){
  if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
  if(key==='lit')actions+=act('Sound them again','listen');
  let scene=lairRooms[room];
+ if(room==='offer'&&Object.hasOwn(cupIssuers,key)){
+  const order=p.wardOrder??={guarantee:true};
+  order.cup??={source:key};
+  scene={...scene,title:'The last cup',paper:messCupTicket(order.cup)};
+  actions=act('Send the spare cup to the phone desk','next',true)+act('Save it for Ward’s next landing','pocket');
+ }
+ if(room==='pad'&&key===messCupReturn()){
+  const cup=p.wardOrder.cup;
+  cup.delivered=true;
+  scene={...scene,title:'The last cup',paper:messCupTicket(cup)};
+ }
  if(room==='pad'&&key==='leaf'){
   const traced=p.juniperLeaf==='traced';
   const note=traced?'The pencil went through the paper on the last stitch. Kade put her thumb over the hole.':
@@ -236,6 +308,13 @@ function showLairRoom(turnOrder=false){
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
  const m=p.mission,key=lairLine(room);
+ if(room==='offer'&&Object.hasOwn(cupIssuers,key)){
+  const cup=p.wardOrder?.cup;
+  if(!cup||cup.route||cup.source!==key||!['next','pocket'].includes(action))return;
+  cup.route=action==='pocket'?'pocket':'desk';
+  log(cup.route==='pocket'?'Night Ferry · I kept the other coffee ticket for Ellis.':'Night Ferry · The spare coffee went to the phone desk.');
+  action='next';
+ }
  if(room==='lab'&&['negative','recorder'].includes(key)){
   if(!handleFolioEvidence(key,action))return;
   action='next';
@@ -412,7 +491,7 @@ function lairOrders(){
  if(s.colonyRescue){text.fight='Engage the fighters around the recovery aperture.';text.relief='Assist von Kessel against the Choir.';text.homeward='Escort the recovery flight to Juniper Beacon.'}
  text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
  text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
- const left=Math.max(0,Math.ceil(s.timeLeft)),countdown=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse';
+ const countdown=apertureTime(s);
  if(p.mission.lairChart>=2&&s.leg==='cellRaid'&&(s.phase==='start'||s.phase==='approach'&&s.plasmaWatch.contactAt!=null))return ['',countdown];
  const time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?countdown+' · ':'';
  return [text[s.phase]||step().text,time+(lairObjective()?.name||'')];
@@ -433,33 +512,82 @@ function recoverLairCell(e){
  p.mission.cradleEngine=juniperEngine();
  e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
+function apertureTime(s){
+ if(s.plasmaWatch?.apertureHeld)return 'Aperture held';
+ const left=Math.max(0,Math.ceil(s.timeLeft??600));
+ return Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse';
+}
+function lairDeckRecord(){
+ if(!inLairPocket()||!p.mission.lairChart)return null;
+ const record=p.mission.expeditionState?.deckPilot;
+ if(!validPilotRecord(record)||record.slot!==p.slot||record.port!==ferryName||record.system!==p.system||
+    record.mission?.index!==p.mission.index||record.mission.step!==p.mission.step||record.mission.cellTaken)return null;
+ return record;
+}
+function clearedFeeds(s){
+ return (s.lost||[]).filter(role=>/^feed[0-2]$/.test(role)).length;
+}
+function lairRecoveryPage(record){
+ const s=p.mission.expeditionState,core=s.coreCheckpoint;
+ const stores=pilot=>'<div class="recorder-reserves">'+num(pilot.credits)+' cr · '+pilot.bots+' bots · '+pilot.bats+' batteries</div>';
+ const custody=core?(p.mission.cellTaken?'You lost the ship with the cell aboard. Collect it again inside the chamber.':
+  'Reenter the chamber before pickup. The cell is still inside.'):
+  p.mission.cellTaken?'Recovery has your cradle. The cell stays with you.':
+  s.plasmaWatch?.cellTow?'The tractor let go. Pick up the cell again.':'The cell is still in the chamber.';
+ const cleared=clearedFeeds(s);
+ const fee=Math.min(250,p.credits);
+ $('#toast').classList.remove('show');delete flight.deckNotice;
+ page='loss';shell('Night Ferry · Flight recorder','Escape pod recovered',
+  '<div class="sphere-recorder lair-recorder"><article><div class="eyebrow">'+(core?'Upper lock':'Current flight')+'</div>'+
+  '<h2>'+apertureTime(core?.mission.expeditionState||s)+'</h2><p>'+custody+'</p>'+
+  (core?'<p>Restore the clock and stores at the lock. No recovery charge.</p>':
+  '<p>Resume with hull and shields restored. Keep your progress and remaining supplies.</p>')+
+  button(core?'Retry from the upper lock':'Recover ship · '+num(fee)+' cr','respawn','act primary')+stores(core||p)+'</article>'+
+  '<article><div class="eyebrow">Before launch</div><h2>10:00 on departure</h2>'+
+  '<p>Return to Night Ferry with your launch supplies and credits. You can refit on deck.</p>'+
+  '<p>This undoes the recovery flight, including any cell pickup.</p>'+
+  button('Restart from Night Ferry','lairdeck','act')+stores(record)+'</article>'+
+  '<small>Shield generators cleared on this flight · '+cleared+' of 3</small></div>');
+}
 function plasmaDeckNote(){
  const m=p.mission,hull=ship(),worn=weakestFitting();
  const used=(p.mounts||[p.gun]).filter(Number.isInteger).length;
- const message=m.apertureLost?
+ const message=m.deckRetry?
+  'Your place on the line is still open. Check the stores against my slip. We have ten minutes once we’re away.':
+  m.apertureLost?
   'I’ve crossed out the time and signed us back in. The next ten minutes start when we launch. Take a look at the ship before you put your name under mine.':
   m.clerkPaid?
   'Your receipt’s under the clip. I checked both jaws twice. The old slip’s yours to keep. Fold it the other way this time. My name’s wearing off.':
   'Both boots accounted for. I’ve tied your wrench set to the cradle. You can pay me back by bringing the whole lot home.';
  const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
  if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
+ const last=m.lastApproach;
+ const summary=last?'<p><b>Last flight</b> · '+(last.cell?'Cell recovered before loss':last.core?'Reached the upper lock':
+  'Shield generators cleared '+num(last.feeds)+' / 3')+' · '+(m.apertureLost?'Time ran out':last.held?'Aperture held':apertureTime(last))+
+  '<br>Left aboard · '+num(last.bots)+(last.bots===1?' bot':' bots')+' · '+num(last.bats)+(last.bats===1?' battery':' batteries')+'</p>':'';
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
-  '<h2>Ward’s work order</h2><p>'+message+'</p><p>'+lines.map(esc).join(' · ')+'</p>'+
+  '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+
+  (last?button('Repair & resupply','service','smallBtn')+button('Visit equipment dealer','dock:outfit','smallBtn'):'')+
   (p.wardOrder?.guarantee?button(p.wardOrder.charges?.length?'Read the order and receipt':'Read the old work order','wardOrder','smallBtn'):'')+'</article>';
 }
-function restartLairRaid(){
+function restartLairRaid(fromRecorder=false){
+ if(fromRecorder&&(mode!=='dead'||page!=='loss'||!lairDeckRecord()))return;
  if(p.mission.lairChart){
   // A fresh aperture needs a fresh departure. An older airborne save
   // has no receipt, but must still let its pilot reach the repair desk.
-  const point=p.mission.expeditionState?.deckPilot;
+  const state=p.mission.expeditionState,point=state?.deckPilot;
+  const last=state&&{timeLeft:state.timeLeft,feeds:clearedFeeds(state),core:!!state.coreCheckpoint,
+   cell:!!p.mission.cellTaken,bots:p.bots,bats:p.bats,held:!!state.plasmaWatch?.apertureHeld};
   if(point)p=restoreStoryCombatPilot(point);
   const m=p.mission;
   delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;
-  delete m.expeditionHull;m.expeditionCalls=[];m.plasmaDeck='ventral';m.apertureLost=true;
+  delete m.expeditionHull;m.expeditionCalls=[];m.plasmaDeck='ventral';
+  m.apertureLost=!fromRecorder;m.deckRetry=fromRecorder;
+  m.lastApproach=last;
   releaseInputs();radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;
   p.port=ferryName;routeEnd=null;stationFerry(p.system);spawnLocal();
   stationPage('concourse');
-  say(lairTalk.failed[1],lairTalk.failed[0],2);
+  if(!fromRecorder)say(lairTalk.failed[1],lairTalk.failed[0],2);
   save();return;
  }
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;

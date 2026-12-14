@@ -47,8 +47,8 @@ function ropeRoomReady(){
 function ropeRoomStrip(id){
  return id==='captain'?rescueTalk.downriverLast:['Ellis Ward',nightListLines.knot];
 }
-async function readRopeStrip([speaker,line]){
- const panel=ui.querySelector('#rope-room .strip-player');
+async function readRopeStrip([speaker,line],selector='#rope-room'){
+ const panel=ui.querySelector(selector+' .strip-player');
  if(!panel)return;
  const key=VoiceBank.key(line,speaker);
  const take=panel.track=Symbol();

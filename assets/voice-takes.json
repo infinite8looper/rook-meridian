@@ -33891,5 +33891,56 @@
     "text": "He took my strip down to the beginners\u2019 class. Made them all put one hand in a pocket. He says the boy on the end got it first try.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "aad570f642fedaa7856f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2866114820,
+    "speaker": "Ellis Ward",
+    "text": "The families bought us a round. All three boats, one little bill. See those extra holes? Pella\u2019s nephew got hold of the punch.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "spoken_text": "The families bought us a round. All three boats, one little bill. See those extra holes? Pell-ah's nephew got hold of the punch."
+  },
+  "feb485026e9494743ee7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4273243394,
+    "speaker": "Ellis Ward",
+    "text": "This came from the yard clinic. They gave Pella her coat back. First thing she did was take that key and scratch our names on here.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "7da08cb31f4491ee9453.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2107673779,
+    "speaker": "Ellis Ward",
+    "text": "The woman on the night desk sent these up. She says you can tell who\u2019s waiting for a call. They let the coffee go cold.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "39a9c93f361f93200cac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 967428415,
+    "speaker": "Ellis Ward",
+    "text": "Got a note from the night desk. They took the pot down to the phones. Now nobody has to give up a place in line.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5092e77b443d4befdfa9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1351804795,
+    "speaker": "Ellis Ward",
+    "text": "You saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

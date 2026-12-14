@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The last cup
+
+The passenger list reaches the mess before Rook signs for the recovery flight. When all three boats make it, the families pay for a round. Pella’s nephew leaves two extra holes in the coffee ticket. If the Silver Harbor clinic confirmed Pella’s rescue, she scratches the names into it with her key. In the other documented cases the night desk sends the coffee. Missing or inconsistent boat records keep the earlier conversation.
+
+Ward offers Rook the last cup. Send it to the people waiting by the phones or put the ticket aside for Ward. The sender is fixed when the paper first changes hands. The choice survives the refit and any flight retry. After Ward hurts his hand at Juniper, he either passes on a message from the desk or asks Rook to put the cup in his other hand. Senet still has to receive the cell. Both recordings and the punched ticket stay in Ward’s order.
+
+The loss screen offers the real recovery point and the original departure. Early rescue keeps the shrinking window. Once inside, the free retry returns to the upper lock with its own stores, time and cell still in the chamber. Starting again restores the purchases made before launch and a full window. The work order records what actually happened on the previous attempt.
+
 ## The last cable
 
 Mira Rusk knew Lew’s father before Lew was born. He taught them both how to cast off. Her last call to Lew, Ward’s memory of his hands and the decision at the passenger desk come from that relationship.

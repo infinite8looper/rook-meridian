@@ -12166,6 +12166,96 @@
     }
   },
   {
+    "key": "Ward\nThe families bought us a round. All three boats, one little bill. See those extra holes? Pella’s nephew got hold of the punch.",
+    "line": "The families bought us a round. All three boats, one little bill. See those extra holes? Pella’s nephew got hold of the punch.",
+    "speaker": "Ward",
+    "text": "The families bought us a round. All three boats, one little bill. See those extra holes? Pella’s nephew got hold of the punch.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "last-cup"
+  },
+  {
+    "key": "Ward\nThis came from the yard clinic. They gave Pella her coat back. First thing she did was take that key and scratch our names on here.",
+    "line": "This came from the yard clinic. They gave Pella her coat back. First thing she did was take that key and scratch our names on here.",
+    "speaker": "Ward",
+    "text": "This came from the yard clinic. They gave Pella her coat back. First thing she did was take that key and scratch our names on here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "last-cup"
+  },
+  {
+    "key": "Ward\nThe woman on the night desk sent these up. She says you can tell who’s waiting for a call. They let the coffee go cold.",
+    "line": "The woman on the night desk sent these up. She says you can tell who’s waiting for a call. They let the coffee go cold.",
+    "speaker": "Ward",
+    "text": "The woman on the night desk sent these up. She says you can tell who’s waiting for a call. They let the coffee go cold.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "last-cup"
+  },
+  {
+    "key": "Ward\nGot a note from the night desk. They took the pot down to the phones. Now nobody has to give up a place in line.",
+    "line": "Got a note from the night desk. They took the pot down to the phones. Now nobody has to give up a place in line.",
+    "speaker": "Ward",
+    "text": "Got a note from the night desk. They took the pot down to the phones. Now nobody has to give up a place in line.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "last-cup"
+  },
+  {
+    "key": "Ward\nYou saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.",
+    "line": "You saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.",
+    "speaker": "Ward",
+    "text": "You saved that ticket? Here, put the cup in my other hand. I can still feel my fingers on that one.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "last-cup"
+  },
+  {
     "key": "Kade\nThat chair’s mine. Ellis, give me a minute with him before you sell him anything else.",
     "line": "That chair’s mine. Ellis, give me a minute with him before you sell him anything else.",
     "speaker": "Kade",

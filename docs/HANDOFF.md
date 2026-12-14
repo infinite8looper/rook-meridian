@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · The last cup
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Launch film](http://127.0.0.1:8942/load-62e4/) · [Portrait](http://127.0.0.1:8942/load-mobile-62e4/) · [Live launch](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=launch) · [Take the ticket](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=families) · [Return to the flight line](http://127.0.0.1:8942/cup-62e4/review-starts.html?start=refit). Build 62e4361220465467 in /private/tmp/rook-ward27-game224. Local site /private/tmp/rook-dec12-tank-replot-site on 8942. Seven isolated starts from /private/tmp/rook-cup20-final-starts.json. See BROWSER-QA.md for the captures, pilot sources and staged landings.
+
+**Cockpit.** The holosphere review found a rigid attachment to the brass lamp during takeoff. The forward acceleration now moves the near winding against the post while leaving aim alone. Watch160 and Watch161 recorded both departures. Watch162 checked all seven starts. Watch163 and Watch164 played the films. Keep visual and physical phone review open. Compare at normal speed first. The portrait shift is about 1.2 pixels. See HOLOSPHERE-RESEARCH.md.
+
+**Chapter twelve.** The last cup carries three outcomes of the passenger search through Ward’s offer and two choices to Juniper. Five new takes are in voice-review.html?scene=last-cup. Listen for Pella’s name. The flight recorder now distinguishes paid recovery, free upper lock retry before pickup, and restarting from the deck. A report compares the stores left aboard to the refit. 161 tests passed including both campaign walkthroughs. The focused suite passed 107 checks after the deck report change.
+
+**Next.** Follow the live refitted Lintel from Watch145/chosen through Ink26–32. Check the last /private/tmp/rook-dec14-ink*.log and dist/review/dec14-ink*/checkpoints before continuing. The pilot is keeping the ticket for Ward. Ink29 reached shell-1 after 82 seconds. The earlier unrefitted flight in Ink22 ran out of time after eight losses. Finish the flight through the upper lock, cell pickup and Juniper with this same order. Use scripts/play/last-cup.mjs at valley-pad with SOURCE=cupPocket. Repeat with a phone desk choice. The landing review links currently use staged pilots. Preserve the original gameplay challenge. Keep broader visual, audio and postgame work in TASKS.md moving.
+
 ## December 14 · Within reach
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
