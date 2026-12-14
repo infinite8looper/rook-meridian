@@ -4427,6 +4427,84 @@
     }
     return {frame,drum,hammers};
   }
+  // The schoolroom copy rolls on the long pin through the two uprights.
+  // Keep the stand, the moving balance and the fabric in separate meshes.
+  function schoolGlider(book){
+    const plane=mesh(),stand=mesh(),rider=mesh(),rng=grow(217);
+    const brass='#df9e4d',leather='#884829',thread='#ffebac',blue='#227da5',welt='#183753';
+    const rod=(m,a,b,r,c,n=7)=>tube(m,a,b,r,r,c,n);
+    const wing=(x,u,h=0)=>{
+      const [a,b,c]=surveyWingPoint(x,u);
+      return [a/10,.054+(b-2.46)/10-.006*Math.sin(Math.PI*u)*Math.sin(Math.PI*x)**2+h,c/10];
+    };
+    for(const side of [-1,1]){
+      // Ivory rib tape, cloth stretched over each rib, and a rolled leading edge.
+      for(let i=0;i<12;i++){
+        const dye=i===9?'#e78c2f':i===10?'#154e77':shade(blue,.87+rng()*.31);
+        for(let j=0;j<6;j++){
+          const a=side*(i+j/6),b=side*(i+(j+1)/6);
+          for(let k=0;k<9;k++){
+            const u=k/9,v=(k+1)/9;
+            const color=k===1?shade(dye,1.45):k===8?shade(dye,.71):dye;
+            for(const face of [1,-1]){
+              const h=face*.005;
+              quad(plane,wing(a,u,h),wing(a,v,h),wing(b,v,h),wing(b,u,h),
+                face===1?color:shade(color,.78),0,wing((a+b)/2,(u+v)/2,-h));
+            }
+            if(!j)rod(plane,wing(a,u,.005),wing(a,v,.005),.0037,i%3?'#76bed5':thread,5);
+          }
+          for(const u of [0,1])rod(plane,wing(a,u),wing(b,u),u?.006:.009,welt);
+        }
+      }
+      for(let k=0;k<9;k++)rod(plane,wing(side*12,k/9),wing(side*12,(k+1)/9),.007,brass);
+      // Three stitches on the old wing. Mina repaired the other one at the door.
+      const rip=side<0?-11.45:11.27;
+      rod(plane,wing(rip-.62,.6,.008),wing(rip+.61,.53,.008),.009,welt);
+      for(let j=0;j<(side<0?3:1);j++){
+        const x=side<0?-11.8+.49*j:11.27;
+        for(const face of [1,-1])for(let k=0;k<6;k++)
+          rod(plane,wing(x+k*.04,.27+k*.1,.009*face),wing(x+(k+1)*.04,.37+k*.1,.009*face),.006,thread);
+      }
+      // The heavier patch is an old library seal or a strip of binding.
+      if(side===(book?1:-1)){
+        const pt=(x,u)=>wing(x*side,u,-.009);
+        quad(plane,pt(6,.25),pt(6,.77),pt(8,.77),pt(8,.25),'#edc690',0,wing(side*7,.5,.1));
+        for(let j=0;j<4;j++)rod(plane,pt(6.2,.35+j*.095),pt(j===3?7:7.7,.35+j*.095),.003,leather);
+      }
+      rod(plane,[0,-.09,.015],wing(side*5,.32),.009,brass);
+      rod(plane,[0,-.09,.015],wing(side*5,.81),.005,welt);
+      rod(plane,wing(side*7,.37),[0,.038,-.76],.0022,'#ceac79',5);
+    }
+    // Laminated keel, leather nose buffer and tail pennant.
+    const spine=[[.47,.023],[.45,.048],[.31,.071],[.14,.076],[-.08,.066],[-.27,.028],[-.86,.012]];
+    const hoop=([z,r])=>Array.from({length:20},(_,i)=>[r*Math.cos(i*TAU/20),-.026+r*Math.sin(i*TAU/20)+Math.max(0,-z)*.086,z]);
+    const hoops=spine.map(hoop);
+    for(let i=1;i<hoops.length;i++)join(plane,hoops[i-1],hoops[i],[leather,brass,blue,welt,blue,'#a36236'][i-1]);
+    for(const end of [0,6])cap(plane,hoops[end],brass,0,[0,0,0]);
+    const foil=(corners,normal,color)=>{
+      const top=corners.map(q=>add(q,normal)),bottom=corners.map(q=>sub(q,normal)),center=mean(corners);
+      cap(plane,top,color,0,center);cap(plane,bottom,color,0,center);join(plane,top,bottom,welt);
+    };
+    foil([[-.33,.062,-.86],[0,.062,-.73],[.33,.062,-.86],[.29,.062,-.93],[-.29,.062,-.93]],[0,.007,0],blue);
+    foil([[0,.041,-.7],[0,.28,-.9],[0,.28,-1],[0,.04,-.91]],[.008,0,0],blue);
+    foil([[0,.275,-.94],[0,.23,-.94],[.03,.236,-1.17]],[.003,0,0],'#fa843d');
+    // Pivot and stops. The travelling rider is a bored brass spool.
+    rod(plane,[0,0,-.34],[0,0,.33],.019,brass,16);
+    for(const s of [-1,1]){
+      rod(plane,[s*.27,.063,.022],[s*.27,.142,.022],.014,welt);
+      const z=s*.31;
+      for(const d of [-1,1])rod(stand,[d*.155,-.29,z],[0,0,z],.014,brass);
+      rod(stand,[0,0,z-.014],[0,0,z+.014],.034,leather,16);
+      box(stand,[0,-.295,z],[.39,.038,.072],leather);
+    }
+    box(stand,[0,-.307,0],[.19,.023,.67],'#b47442');
+    rod(plane,[-.27,.134,.022],[.27,.134,.022],.009,'#cfdae0',12);
+    for(let j=-2;j<=2;j++)rod(plane,[j*.11-.006,.134,.022],[j*.11+.006,.134,.022],.014,welt);
+    rod(rider,[-.035,0,0],[.035,0,0],.032,brass,24);
+    for(const d of [-1,1])rod(rider,[d*.025,0,0],[d*.036,0,0],.039,thread,24);
+    rod(rider,[-.007,0,0],[.007,0,0],.033,leather,24);
+    return {plane,stand,rider};
+  }
   function winterRing(seam){
     const m=mesh(),steps=192,rng=grow(81044),brass='#d7a354',edge='#ffe3a4',patina='#653b23';
     // Turn a continuous annular section. A narrow solder joint runs through
@@ -10522,6 +10600,7 @@
   globalThis.Landmarks=Object.freeze({
     berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box,join,cap}),
     payTokens:()=>cache.payTokens??=payTokens(),
+    schoolGlider:book=>cache['school-glider-'+book]??=schoolGlider(book),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
     bunkHook:()=>cache.bunkHook??=bunkHook(),

@@ -2,6 +2,11 @@
 
 // Runway registration at 1120 px across. The two figures leave a wedge of
 // open concrete between x=530 and the cargo tractor at x=617, y=410.
+// The school model uses the same camber, sweep and taper at rest.
+function surveyWingPoint(x,u,flex=0){
+ const d=Math.abs(x)/12;
+ return [x,2.46+d*d*(.68+flex)+.29*Math.sin(Math.PI*u),1.6-2.3*d-u*(3.4-2*d)];
+}
 function windSurveyWing(t){
  const gust=Math.sin(1.7*t)+.38*Math.sin(3.7*t+.4);
  // Body coordinates in decimetres. The tethered skid stays on the apron.
@@ -11,10 +16,7 @@ function windSurveyWing(t){
   const scale=4.25/(1-depth/114);
   return [589+side*scale,350-(y-.185*depth)*scale];
  }
- const wing=(x,u)=>{
-  const d=Math.abs(x)/12,flex=d*d*(.68+.13*gust+.07*Math.sin(4*t-d));
-  return point(x,2.46+flex+.29*Math.sin(Math.PI*u),1.6-2.3*d-u*(3.4-2*d));
- };
+ const wing=(x,u)=>point(...surveyWingPoint(x,u,.13*gust+.07*Math.sin(4*t-Math.abs(x)/12)));
  return {wing,point,gust};
 }
 function runwayInk(g){

@@ -2,6 +2,10 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Hearth arrivals · Boiler Court
+
+Pilots who connected the teacher to Mina or Class Two at Night Ferry can pick up a parcel after the reunion. Unpack it at Hearth and open **Mina’s survey glider** under Artifacts. **Under wing** shows the repair. Release the clamp and move the brass weight toward whichever wing is higher. Try again until the tips hang level. Return to the concourse, leave Mina a note and look for a local report in the news. You can leave the job half done and return through the notebook. It costs no credits and takes no contract slot.
+
 ## Cedar Harbor to Silver Harbor Shipyard
 
 After the campaign, take the freighter passage past the medical launch in Frostline. The course crosses the bend a little above the wreck. A second turn lines up with the opening beside the shipyard. The chart keeps the final destination selected throughout the flight. Watch for the yard’s pressure works as cruise drops out.

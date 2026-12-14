@@ -27,11 +27,16 @@ function buildGateSortie(s){
  }
  if(r.seenAt!=null)evacHeavy('gateCapital','Choir gate battleship',juniperFix(46199,0,-10737),{cloak:1});
  if(r.ambushAt!=null){
+  // Keep an old in-progress encounter intact, including its remaining hull.
+  // A fresh formation uses the same interceptors as the other side of the gate.
+  const fit=r.guardHull?{gatePatrol:true,npcHull:cityPatrolHull,pilotLevel:13,gunSlots:3,
+   cmStock:0,mineStock:0,missileStock:0,disruptorStock:0,guardBots:4,
+   shield:0,maxShield:0,shieldType:'No shield fitted'}:{};
   for(const [g,fix] of [[47064,0,-11047],[46838,0,-10387]].entries()){
    const form=surveyFormation(fix,ridgeHeading,juniperFix);
-   for(const [i,offset] of [[-25,0,0],[25,0,0],[0,25,0]].entries()){
-    rescueActor('gateRaid'+g+'-'+i,'Choir gate wing '+(g+1)+' · '+(i+1),38,form.position(offset),240,true,
-     {gateRaid:g,passSlot:i,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],cloak:1,faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
+   for(const [i,offset] of sphereGuardSeats.entries()){
+    rescueActor('gateRaid'+g+'-'+i,'Choir gate wing '+(g+1)+' · '+(i+1),38,form.position(offset),r.guardHull||240,true,
+     {...fit,...(r.guardHull?{turretLoadout:[],cargo:{}}:{}),gateRaid:g,passSlot:i,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],cloak:1,faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
    }
   }
  }
@@ -50,7 +55,12 @@ function sortieVictim(e,s){
  }
  if(e.evacHeavy)return nearest(expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked).concat(flight),e.pos);
  if(e.sortiePair===0)return null;
- return nearest(expeditionHostiles().filter(q=>!q.evacHeavy&&q.cloak<.5),e.pos)||expeditionShip('gateCapital');
+ const fighter=nearest(expeditionHostiles().filter(q=>!q.evacHeavy&&q.cloak<.5),e.pos);
+ if(fighter)return fighter;
+ // Ward promised to cover the bombers. After the interceptors break up,
+ // the other pairs screen the crossing instead of all taking Rook's mark.
+ // Kade can still get a wounded pilot through the last stretch.
+ return e.expeditionRole==='kade'&&p.hull<.5*maxHull()?expeditionShip('gateCapital'):null;
 }
 function moveSortieShip(e,s,dt){
  const r=s.gateSortie,gate=evacGate(),leader=expeditionShip('orrel');
@@ -70,13 +80,22 @@ function moveSortieShip(e,s,dt){
   }else if(leader)followWingSlot(e,dt,e.sortieSlot,leader);
   return true;
  }
- if(e.sortiePair===0){
+ if(e.sortiePair===0||e.expeditionRole==='ward'&&s.phase==='guard'&&!expeditionHostiles().some(q=>q.gateRaid!=null)){
   const inward=V.unit(V.sub(juniperPass.center,gate.pos));
-  const hold=V.add(gate.pos,V.add(V.mul(inward,2000),e.sortieSlot));
+  const slot=e.expeditionRole==='ward'?[-180,110,-70]:e.sortieSlot;
+  const hold=V.add(gate.pos,V.add(V.mul(inward,2000),slot));
   steerPatrol(e,hold,240,dt);return true;
  }
  const target=sortieVictim(e,s);
  if(e.evacHeavy){if(target)updateDefenseBattery(e,target,dt);return true}
+ if(e.gatePatrol){
+  updateSphereInterceptor(e,dt);
+  if(flySphereCombatStation(e,target,dt))return true;
+  if(target&&dist(target.pos,e.pos)>600&&dist(target.pos,e.pos)<e.weaponBank.guard.range){
+   updateNpcEquipment(e,V.unit(V.sub(target.pos,e.pos)),dt,target);
+   fireSphereInterceptor(e,target,dt);
+  }
+ }
  if(target&&dist(target.pos,e.pos)>600){steerPatrol(e,target.pos,e.expeditionFoe?285:335,dt);return true}
  if(target)return false;
  if(!e.expeditionFoe)followWingSlot(e,dt,e===leader?[-100,30,-140]:e.sortieSlot);
@@ -94,11 +113,15 @@ function updateGateSortie(s,dt){
   if(r.clock-r.departAt>=25)queueFlightOrders(r,'gateFeint','gateWager','gateStake');
  }
  const d=dist(flight.pos,gate.pos);
+ // Allow the three approach calls to finish before the 2.5 km ambush.
+ // The carrier's position and the actual visual reveal stay unchanged.
+ if(s.phase==='approach'&&d<10500)queueFlightOrders(r,'gateStone','gateSilence','gateLook');
  if((s.phase==='approach'||s.phase==='start'&&d<2500)&&d<6500&&r.seenAt==null){
   r.seenAt=r.clock;buildGateSortie(s);queueFlightOrders(r,'gateStone','gateSilence','gateLook');save();
  }
  if((s.phase==='approach'||s.phase==='start')&&d<2500){
-  r.ambushAt=r.clock;queueFlightOrders(r,'gateHeavy','gateVolley');expeditionPhase('guard');
+  r.ambushAt=r.clock;r.guardHull=sphereInterceptorHull();
+  queueFlightOrders(r,'gateHeavy','gateVolley');expeditionPhase('guard');
  }
  if(s.phase==='guard'&&r.clock-r.ambushAt>=2&&!r.marked){r.marked=true;selectExpedition();save()}
  if(s.phase==='guard'&&s.lost.includes('gateCapital')){

@@ -20,6 +20,14 @@ The player chooses whether to give the teacher a quiet conversation with Mina or
 
 The [two flown variants](BROWSER-QA.md#the-school-line) are original conversations for the Rook Meridian cast. Old pilots who never saw the ticket or the register continue directly to the briefing.
 
+## The crossing and Boiler Court
+
+On the run to the gate, Ward needs time to finish giving the order. The radio starts at 10.5 km. Keep the sighting at 6.5 km, contact at 2.5 km and the two seconds before the mark appears. The screening pairs break up the patrol. Ward then rejoins the reserve bombers while Rook clears the marked ship. Kade helps if Rook falls below half hull. Check both a quick arrival and a damaged arrival before tuning this again.
+
+At Hearth, the reason for the call comes back as something Rook can hold. Mina has made the glider on her father's page. In the private call she was reading a library book. Its stamp now covers a tear under the right wing. In the class call the children all signed a strip from the register. Look for it under the left wing. The two repairs pull the tips down on opposite sides, so knowing the answer for one pilot won't solve the other.
+
+Release the clamp, watch which tip falls and slide the weight toward the high wing. Back at arrivals, choose where Mina should fly. The school roof changes the laundry schedule. The mail sheds get the children a locker. The news desk has the story and Rook keeps the model. Earlier saves without a call don't invent a conversation.
+
 ## Under the keel
 
 The player needs to find Kade after the chamber even if the projector has failed. The transfer bell closes six ribbed leaves around the ship and indexes the collar while both volumes are sealed. The outside bearings return as the bell opens, provided the projector survived. At the lower outlet the cradle lowers the ship and turns it toward Kade. Light spills onto the escorts. Their wing tips flash in sequence before they leave the pocket.

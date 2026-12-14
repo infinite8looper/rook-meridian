@@ -1,5 +1,16 @@
 # Local browser verification
 
+## Boiler Court
+
+December 14 · [The library stamp](http://127.0.0.1:8942/glider-2094/review-starts.html?start=book) · [Class Two](http://127.0.0.1:8942/glider-2094/review-starts.html?start=roll) · [Gate approach](http://127.0.0.1:8942/glider-2094/review-starts.html?start=approach)
+
+1. Use the Night Ferry pilots from [The school line](#the-school-line). Ink53 took Kade's help and used the handset. Watch227 worked the key and used the speaker. Continue with the Chapter 13 driver, saving at each step. Ink54–56 and Ink57–59 each flew the gate, the outer wall and the city in fa55426c9b42e06e. Each arrived at the Hearth bulletin with the original connection. At that point the pilots had 643 and 558 hull respectively.
+2. Repeat the approach with the handset pilot. The earlier two flights cleared the gate in 10 and 11 seconds of fighting. Check the orders stored at the sighting, the ambush and the open gate. Ink60 cleared the approach queue by the ambush but all the pairs rushed the marked objective. Ink61 resumed at that sighting on 2094429bc310e9b5. The driver counted 37 seconds in combat, with about 40 seconds between the ambush and the open gate. The pilot passed through to the wall. These are single runs with one loadout. A slow and damaged crossing still needs a flight.
+3. On 2094429bc310e9b5, use --after-watch keep with Ink56's hearth-return.json and --after-watch later with Ink59's. Read **Hearth · After the watch**. Check for page nine on the handset route and the register on the speaker route.
+4. Give each completed pilot to AMBER_PILOT for [boiler-court.mjs](../scripts/play/boiler-court.mjs). Inspect the patch, drop the wrong tip, save and reload. Correct the weight and return to the concourse. Pick the roof or sheds. Reopen the save and clip the matching local report. Reload the clipping and inspect the model from Artifacts. The weight should stay put.
+
+Ink62 and Ink63 finished both conversations. Watch258 used Ink62 at 1440 × 900. Watch259 used Ink63 in a 390 × 844 touch viewport. Watch260 repeated Ink63 in Canvas at 1280 × 720. Watch261 repeated Ink62 with taps at 320 × 568. The three balance keys fit on one line after scrolling to the controls on the smallest screen. All four finished without page errors or warnings. Watch262 opened all eight local pilots and verified that the ordinary slots were unchanged. These were browser checks on a Mac.
+
 ## Below the switches
 
 December 14 · [Desktop film](http://127.0.0.1:8942/seat-fa55/) · [Portrait film](http://127.0.0.1:8942/seat-mobile-fa55/) · [Fly from the berth](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch)

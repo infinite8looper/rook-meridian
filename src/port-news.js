@@ -78,6 +78,16 @@ function availablePortReports(){
       'The recorder shows that the tug held outside until 14:08:48. We withdraw the report and apologise to the captain and crew.',
       'Pilots should use the clamp time on the lower half of the new slip. The tug office will exchange old pads at no charge.']
   });
+  const launch=schoolBench()?.sent;
+  if(launch)reports.push(launch==='roof'?{
+    id:'school-roof',desk:'Boiler Court Gazette',place:'Hearth',title:'Friday wash moved to Thursday',
+    body:['The tenants of Boiler Court voted last night to clear the roof on Fridays for Class Two. Anyone wanting a wind reading before setting out can ring the school.',
+      'The first request came from the laundry downstairs. The answer was delivered through an upstairs window by glider.']
+  }:{
+    id:'school-sheds',desk:'Hearth Post',place:'Mail sheds',title:'Pilots lend Class Two a locker',
+    body:['The early crew has cleared a locker by the weather office for visiting pilots from Boiler Court. The new arrivals have already asked for a lower hook.',
+      'Friday’s bag included a letter carried the length of the sheds under a blue wing. The postmaster has agreed to honour the hand drawn stamp.']
+  });
   if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
     id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',

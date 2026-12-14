@@ -5,7 +5,7 @@
 const sphereGuardSeats=[[-25,0,0],[25,0,0],[0,25,0]];
 
 function sphereCombatLead(e){
- const group=e.cityPatrol?(e.outerRaid!=null?'outerRaid':'innerRaid'):'outerGuard';
+ const group=e.gatePatrol?'gateRaid':e.cityPatrol?(e.outerRaid!=null?'outerRaid':'innerRaid'):'outerGuard';
  let lead=e;
  for(const other of world){
   if(other[group]===e[group]&&other.passSlot<lead.passSlot&&!other.dead&&!other.docked&&!other.cruise)lead=other;

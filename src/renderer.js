@@ -406,6 +406,13 @@ class SpaceRenderer{
      vec3 paint=col*(.64+.43*max(0.,dot(nn,key))+.10*dot(nn,high)+.036*fleck);
      vec3 highlight=vec3(.65,.86,1.)*(window*.58+edge*.36)+vec3(1.,.87,.65)*glint;
      result=shade*(paint+gloss*highlight);
+   }else if(mode==39){
+     // Taut blue linen. A bench lamp moves with the observer so the
+     // binding on the underside is as legible as the upper rib tape.
+     float lamp=max(0.,dot(nn,normalize(view+vec3(.34,.29,.15))));
+     vec3 weave=sin(loc*vec3(541.,227.,689.));
+     float thread=.035*weave.x*weave.z+.028*weave.y;
+     result=col*(.52+.55*lamp+thread)+vec3(.07,.13,.17)*pow(1.-lamp,3.);
    }else if(mode==35){
      // The grooves turn with the lathe axis of each pay token. The two
      // soft boxes stay still as the reader turns the ring under them.

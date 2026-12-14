@@ -175,6 +175,7 @@ function hearthReunionLog(){
   'Kade took me to Boiler Court. She knocked low, just as Otto had written. A little hatch swung open at knee height and Mina asked if we had brought her glider.');
  if(p.schoolCall?.line==='bunk')lines.push('Mina’s teacher lent me the book she read over the phone. On page nine there’s a pencil mark where I could hear her father helping with a word.');
  if(p.schoolCall?.line==='class')lines.push('The school register hangs in the hall at Boiler Court. The children put the teachers on the last page. Next to each name, in a different hand, someone has written “Here.”');
+ if(schoolParcel())lines.push(schoolBench()?schoolBenchNote():'There’s a parcel for me at Hearth arrivals. The address is in Mina’s handwriting.');
  if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
  if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
  return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';

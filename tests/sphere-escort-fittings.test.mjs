@@ -142,3 +142,44 @@ test('a lost escort’s flare retains the same-shooter protection through repeat
  assert.equal(run("checks.join(',')"),'true,true,true');
  assert.ok(run("!actor('sortie1-0')&&!world.some(e=>e.flareSpec)"));
 });
+
+test('the empty-sky exchange has time to finish before the gate patrol appears',()=>{
+ const run=gateSortie();
+ run(`const s=expeditionState(),r=s.gateSortie;
+  flight.pos=actor('orrel').pos.slice();updateEvacuationFlight(.02);
+  const at=d=>{flight.pos=V.add(evacGate().pos,[0,0,d]);updateEvacuationFlight(.1)};
+  updateEvacuationFlight(50);at(10499);`);
+ assert.ok(run("r.calls.concat(r.heard).includes('gateStone')&&!actor('gateCapital')&&r.seenAt==null"));
+ run("at(6501);at(6499);at(3000)");
+ assert.ok(run("actor('gateCapital').cloak===1&&expeditionHostiles().length===1&&r.calls.filter(k=>k==='gateLook').length===1"));
+ run("at(2499);updateEvacuationFlight(2.1)");
+ assert.ok(run("r.marked&&expeditionHostiles().length===7&&r.calls.indexOf('gateHeavy')>r.calls.indexOf('gateLook')"));
+});
+
+test('both gate patrols keep separate leaders, damage, repairs and scans when a combat save reopens',()=>{
+ const run=gateSortie();
+ run(`prefs.difficulty='Normal';openBattle();
+  const a=actor('gateRaid0-0'),b=actor('gateRaid1-0'),c=actor('gateRaid1-1');
+  const guards=expeditionHostiles().filter(e=>e.gatePatrol);`);
+ assert.ok(run("guards.length===6&&guards.every(e=>e.health===600&&!e.shield&&e.weaponBank.guard&&e.guardBots===4)"));
+ assert.ok(run("sphereCombatLead(c)===b&&sphereCombatLead(a)===a&&a.cargo!==b.cargo"));
+ run(`c.pos=V.add(flight.pos,[0,0,180]);scanShip(c);c.health=105;
+  updateSphereInterceptor(c,.01);updateSphereInterceptor(c,.21);
+  const hp=c.health;save();prefs.difficulty='Ace';startPilot('classic');
+  const restored=actor('gateRaid1-1');`);
+ assert.ok(run("restored.health===hp&&hp===195&&restored.maxHealth===600&&restored.guardBots===3"));
+ assert.ok(run("restored.scanReport.activity==='Home gate patrol · D13'&&restored.scanReport.magazines.includes('3 repair')"));
+ run("hurt(actor('gateRaid1-0'),1e6);");
+ assert.ok(run("sphereCombatLead(restored)===restored"));
+});
+
+test('Ward goes back to the reserve and Kade helps a wounded leader after the screen clears',()=>{
+ const run=gateSortie();
+ run(`openBattle();const s=expeditionState(),kade=actor('kade'),ward=actor('ward'),cap=actor('gateCapital');
+  const before=sortieVictim(ward,s);
+  for(const foe of expeditionHostiles())if(foe.gatePatrol)hurt(foe,1e6);
+  const wing=expeditionShips().filter(e=>!e.expeditionFoe);`);
+ assert.ok(run('before?.gatePatrol&&wing.length===12&&wing.every(e=>!sortieVictim(e,s))'));
+ run("p.hull=maxHull()*.4;moveSortieShip(ward,s,.1);moveSortieShip(actor('sortie2-0'),s,.1)");
+ assert.ok(run("sortieVictim(kade,s)===cap&&!sortieVictim(ward,s)&&actor('sortie2-0').slotLeader==='pilot'"));
+});

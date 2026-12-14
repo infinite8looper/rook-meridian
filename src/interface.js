@@ -248,7 +248,7 @@ function stationPage(tab,receipt){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
- if(tab==='concourse')body=wardInbox()+laundryDesk()+body;
+ if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(tab==='nightList')body=nightListDesk();
  if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
@@ -585,6 +585,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='coat'){coatAction(k);return}
  if(a==='blackout'){blackoutAction(k);return}
  if(a==='winter'){winterAction(k);return}
+ if(a==='glider'){schoolBenchAction(k);return}
  if(a==='classplate'){nightClassAction(k);return}
  if(a==='cylinder'){cylinderAction(k);return}
  if(a==='sorn'){knockAction(k);return}

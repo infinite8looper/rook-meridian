@@ -735,6 +735,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-layout .modelbox.paper-desk{overflow:visible;margin-bottom:61px}
 .notebook-layout .paper-desk .viewCmd{inset:calc(100% + 7px) 0 auto;justify-content:center}
 .notebook-layout .paper-desk .viewCmd button{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.notebook-layout .product:has(#school-balance) .modelbox{
+ height:clamp(178px,min(35vh,56vw),465px);
+ background:repeating-linear-gradient(0deg,#88bace0d 0 1px,transparent 1px 21px),
+ repeating-linear-gradient(90deg,#88bace0d 0 1px,transparent 1px 21px),radial-gradient(ellipse at 50% 48%,#294651,#0a1721 80%);
+ border-color:#82aab876
+}
+#school-balance{max-width:42em;margin:0 auto;line-height:1.35}
+#school-balance output{display:block;padding-block:.25em .6em}
+#school-balance output>span{display:flex;align-items:center;gap:1em;color:#d7c7a8;font:600 .85em var(--mono);margin-top:.4em}
+.school-gauge{display:flex;align-items:center;justify-content:space-between;flex:1;max-width:13em;height:2px;background:#627b84}
+.school-gauge i{width:3px;height:9px;background:#92b9bf}
+.school-gauge .weight{width:10px;height:14px;border-radius:3px;background:linear-gradient(#996637,#ffe7ac 40%,#ad631d);box-shadow:0 0 8px #ffc15a77}
+#school-balance .actions{display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 .5em}
+#school-balance .act{min-height:44px;padding:5px;white-space:normal}
+#school-balance .actions .act:nth-child(2){background:#754326;border-color:#daa773;color:#ffebc4}
+#school-balance small{display:block;color:#b1cad4}
+.school-views{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:.65em}
+.school-views summary{padding:.75em .2em;cursor:pointer;color:#f6c483}
+.school-views details[open]{width:100%}
+@media(max-width:480px){
+ #school-balance .act,.school-views summary{font-size:13px}
+ #school-balance output>span{font-size:12px}
+}
+@media(max-width:370px){
+ .panel:has(.notebook-layout) .viewhead .wealth{display:none}
+ .notebook-layout .paper-desk .viewCmd{gap:2px}
+ #school-balance .actions{gap:3px}
+ #school-balance .actions .act{padding-inline:1px}
+}
 #watch-card-actions .row{gap:6px;flex-wrap:wrap}
 #watch-card-actions .act{min-height:44px;white-space:normal}
 .golden-inspection .modelbox{align-self:center;flex:1 1 auto;min-height:145px;max-height:43vh;width:min(620px,94%);margin:8px 0}

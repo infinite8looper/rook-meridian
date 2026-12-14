@@ -363,7 +363,7 @@ function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!
  if(cv.turn){
   const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
   counter.heading=turn.from+turn.delta*t;
-  counter.tilt=turn.tilt*(1-t)+.08*t+.12*Math.sin(t*Math.PI);
+  counter.tilt=turn.tilt*(1-t)+(turn.endTilt??.08)*t+(turn.lift??.12)*Math.sin(t*Math.PI);
   if(t===1)delete cv.turn;
  }
  if(cv.apron){renderApronInspection(cv);return}

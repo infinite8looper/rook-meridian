@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Boiler Court
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Launch comparison](http://127.0.0.1:8942/seat-fa55/) and [portrait](http://127.0.0.1:8942/seat-mobile-fa55/) remain available. See HOLOSPHERE-RESEARCH.md for the agent’s research and playback criteria. [Fly from Sable](http://127.0.0.1:8942/glider-2094/review-starts.html?start=launch) in build 2094429bc310e9b5. [Read the letter from Class Two](http://127.0.0.1:8942/glider-2094/review-starts.html?start=roll) or [try the private call’s stamp](http://127.0.0.1:8942/glider-2094/review-starts.html?start=book). Release the clamp. Move the weight toward the high wing and release again. Go back to choose a launch site. The news, personal log and retained model reflect the result. This is a written follow-up. No new voice session.
+
+**Flights.** See [Boiler Court](BROWSER-QA.md#boiler-court) for the two earned save chains through the finale, the orders and both pilots. Ink62 and Ink63 each finished the bar in 145 s. Preserve dist/review/dec14-ink62/checkpoints/after-watch-keep.json and dec14-ink63/checkpoints/after-watch-later.json. Watch258–261 verified the letters, tilt and reloads in WebGL, Canvas and two touch viewports with scripts/play/boiler-court.mjs. Watch262 checked the eight isolated starts. Both campaign handler walkthroughs passed in the 62-test run. The earlier game already had the intercom. Nothing forces a call onto old pilots.
+
+**Next.** Use [the gate sighting](http://127.0.0.1:8942/glider-2094/review-starts.html?start=approach) as the control. The updated patrol saves each fighter’s condition. The pairs cover the crossing and Ward returns to the bombers. Ink61 counted 37 s of combat, up from 12 s in Ink60. Try a slower ship and damaged arrival, including Kade’s support below half hull. Review school voices and physical phone controls, then check finale release readiness in TASKS.md. The private starts and personal pilots must stay out of Pages. Visual approval of the field and the human study remains open.
+
 ## December 14 · Below the switches
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
