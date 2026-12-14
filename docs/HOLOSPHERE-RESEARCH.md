@@ -16,6 +16,12 @@ The four interlaced fields used to clear straight rows across the entire window.
 
 In [the second comparison](http://127.0.0.1:8942/canopy-fe12/), look along a side post during **Labels** and **Wireframes**. For parallax, [fly the Kestrel](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) and bank gently in manual flight. The station should pass across the glass while the side graduations move a little against the nearby brass. Check whether the blue and amber arcs help the transitions read at full speed before judging the stills.
 
+## Closing the top of the field
+
+At normal size the two side arcs still read as separate rulers once the main light went out. They reached the top of the viewport before they could meet. The new rail compresses positive elevations along a cubic curve and projects the result back onto the shell. Both sides meet 4.5 percent below the top edge before lens correction. The divisions stop on the sides so they stay clear of the compass. The moving glint follows that rail through the same optics. The scan, aiming and contact bearings use their original paths.
+
+Check [desktop](http://127.0.0.1:8942/brow-d13e/) and [portrait](http://127.0.0.1:8942/brow-mobile-d13e/) in motion. In each comparison, select **Manual flight** to see the stationary rail. The gray metal and warm lamps can overpower a fine stroke. Decide whether it reads as a continuous surface at normal playing size. The geometry test covers both cameras at 390 × 844, 1440 × 900 and 2560 × 1440.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

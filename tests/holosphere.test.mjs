@@ -147,3 +147,21 @@ test('peripheral graduations bow inward on the shell in either seat at phone and
   assert.ok(run(`inspectScale(${w},${h},${aft})`));
  }
 });
+
+test('the upper winding connects both panes without leaving the viewport or folding across the compass',()=>{
+ const run=game();
+ run(`function browCheck(w,h,aft){
+  renderer.lens=[.6*w/h,.6];
+  flight.direction=V.basis();
+  renderer.cam.basis=V.basis(aft?Math.PI:0,0);
+  const optics=cockpitOptics(w,h,{aft});
+  const points=Array.from({length:151},(_,i)=>projectorScalePoint(1,i,aft));
+  const projected=points.map(optics.field);
+  return points.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-8)&&
+   projected.every(([x,y],i)=>x>0&&x<w&&y>0&&y<h&&(!i||
+    ((x-projected[i-1][0])*(aft?1:-1)>0&&(y-projected[i-1][1])*(i>75?1:-1)>0)))&&
+   projected[75][1]<.07*h&&Math.abs(projected[75][0]-w*.5)<1;
+ }`);
+ for(const size of ['390,844','1440,900','2560,1440'])for(const aft of [true,false])
+  assert.ok(run('browCheck('+size+','+aft+')'));
+});

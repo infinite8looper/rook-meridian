@@ -971,26 +971,27 @@ function projectorGraticule(minor=false){
  }
  return arcs;
 }
-// Optical registration marks on the outside winding. These are two open
-// arcs on the shell, one beside each ear. Project their ticks through the
-// seat optics too, so leaning shifts both ends of every mark together.
+// Bend the tips of the two side scales into one continuous brow. Compress
+// positive elevations only. The derivative 1.24 - .99*y*y stays positive
+// up to the crown, so the rail can't double back above the side panes.
 function projectorScalePoint(side,i,aft,tick=0){
- const [sx,sy]=renderer.lens,phase=i*Math.PI/150;
+ const [sx,sy]=renderer.lens,phase=i*Math.PI/150,y=Math.sin(phase);
  return V.mul(V.unit([side*(sx*.88-tick)*Math.cos(phase),
-  (sy*1.24-tick)*Math.sin(phase),aft?-1:1]),projectorRadius);
+  sy*(1.24*y-.33*Math.max(0,y)**3)-tick*y,aft?-1:1]),projectorRadius);
 }
 function projectorScales(optics,aft){
  const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
- for(const side of [-1,1]){
-  let drawing=false;
-  for(let i=-56;i<=56;i++){
-   const q=optics.field(projectorScalePoint(side,i,aft));
-   if(!q){drawing=false;continue}
-   rail[drawing?'lineTo':'moveTo'](...q);drawing=true;
-   const p=optics.field(projectorScalePoint(side,i,aft,i%8?.008:.022));if(!p)continue;
-   const path=i%8?marks:taps;
-   path.moveTo(...p);path.lineTo(...q);
-  }
+ let drawing=false;
+ for(let i=-56;i<=206;i++){
+  const q=optics.field(projectorScalePoint(1,i,aft));
+  if(!q){drawing=false;continue}
+  rail[drawing?'lineTo':'moveTo'](...q);drawing=true;
+  // Leave the brow clear of divisions above the bearing tape.
+  const index=Math.min(i,150-i);
+  if(index>36)continue;
+  const p=optics.field(projectorScalePoint(1,i,aft,index%8?.008:.022));if(!p)continue;
+  const path=index%8?marks:taps;
+  path.moveTo(...p);path.lineTo(...q);
  }
  return {rail,marks,taps};
 }
@@ -1454,7 +1455,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // A narrow filament inside a broader glow gives the glass a lit edge.
  // Taper before reaching the switches, never fill the area between tracks.
  const filament=field.createLinearGradient(0,0,0,h);
- filament.addColorStop(0,'#63c1ff33');filament.addColorStop(.34,'#a6e9ff');
+ filament.addColorStop(0,'#8cdaffab');filament.addColorStop(.34,'#a6e9ff');
  filament.addColorStop(.62,'#c4f5ff');filament.addColorStop(1,'#63c1ff33');
  field.strokeStyle=filament;
  field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
@@ -1465,8 +1466,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  if(motion){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
   const angle=2.44+2*Math.PI*(Math.min(age,period)/period+Math.max(0,age-period)/10);
-  const u=Math.cos(angle)*renderer.lens[0]*.94,v=-Math.sin(angle)*renderer.lens[1]*.96;
-  const pulse=optics.field(V.mul(V.unit([frame.aft?-u:u,v,frame.aft?-1:1]),projectorRadius));
+  const pulse=optics.field(projectorScalePoint(frame.aft?-1:1,-angle*150/Math.PI,frame.aft));
   if(pulse){
    const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);
    crest.addColorStop(0,'#c9f7ff');crest.addColorStop(.46,'#8eeaff75');crest.addColorStop(1,'#80dbff00');

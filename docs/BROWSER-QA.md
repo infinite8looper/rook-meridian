@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Around the brow
+
+[Desktop comparison](http://127.0.0.1:8942/brow-d13e/) · [Portrait comparison](http://127.0.0.1:8942/brow-mobile-d13e/) · [Fly from Sable Anchor](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=launch)
+
+Pick **Manual flight** and drag the divider across the lamp above the compass. The graduated arcs used to run out of view. Follow the glint up one side, across the brow and down the other. Check the same curve in the second launch. Is it visible against the pipework without getting in the way of the heading? See [the optical notes](HOLOSPHERE-RESEARCH.md).
+
+Watch2208 and Watch2209 each recorded two departures, a rear look and a docking from the Sable pilot in dec12-watch463. The desktop check found 36 frames with a rear rock caption and no instrument overlap. The narrower view had no such caption. Watch2211 checked the selected rock through the bank and back. Compare the fresh takes to Watch2183 and Watch2191 respectively.
+
 ## Spherical canopy ignition
 
 [Desktop departures](http://127.0.0.1:8942/canopy-fe12/) · [Portrait departures](http://127.0.0.1:8942/canopy-1794/) · [Launch from Sable Anchor](http://127.0.0.1:8942/roll-1794/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
