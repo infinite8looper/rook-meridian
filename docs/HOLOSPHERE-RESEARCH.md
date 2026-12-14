@@ -1,0 +1,25 @@
+# Making the cockpit feel enclosed
+
+Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
+
+## What informed this pass
+
+- [The Star Citizen team's mobiGlas design notes](https://robertsspaceindustries.com/en/comm-link/engineering/14466-Design-Notes-MobiGlas) describe the parallax between projected screens and how the team combines 3D information and type. In Rook, the two graduated arcs share the pilot's eye position and the 28 cm shell with the contacts. A lean should move the scales relative to the instruments.
+- [Nintendo's Metroid Prime Trilogy manual](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/Wii_Metroid_Prime_Trilogy?_a=DATC1RAAZAA0#page=21) separates visor motion from opacity. That distinction is useful here. A short afterimage follows the moving charge while the gun sight stays registered with the aim point. Reduced motion keeps the electrical sequence and uses fades in place of travelling light.
+- [This Chalmers study of film interfaces](https://publications.lib.chalmers.se/records/fulltext/231283/231283.pdf#page=160) discusses the television scan lines and flicker in the original Star Wars hologram effect. Our two passes share a physical source, an angular scan and a return path. A few warmer points briefly retain light behind the front. Existing missing rows and damage interruptions affect the projected information. The stars and instrument readouts stay steady.
+
+## Repeat the optical check
+
+Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.
+
+| Time from power | Check |
+| --- | --- |
+| 0.2–1.4 s | The broad net opens from the left. Look for the small glints riding the bright edge. |
+| 1.4–2.4 s | Fine lines arrive from the far side of the shell. The last few should meet at the source. |
+| 2.4–3.75 s | Windshield tags, bearings and the sight resolve together. |
+| 3.75–5.2 s | Look over the metal and screens for the wire returns. Keep the center of the window clear. |
+| Manual flight | Check both side scales against a moving contact and against text on each instrument. Hold V and check the aft view. Return and launch again. |
+
+Repeat at 390 × 844 and 2560 × 1440. The narrow view crops the port emitter, so the first charge enters from the left. On the large display the optical frame can be smaller than the browser viewport. The luminous front and the mask must use the same frame dimensions or they separate as the circle expands.
+
+Run `node --test tests/holosphere.test.mjs tests/game-orbits-flight.test.mjs tests/lens-bases.test.mjs` to check sphere geometry, phase order, and contact alignment. The tests can detect a folded grid or a mistimed pulse. Judge brightness and the sense of enclosure from both live departures.

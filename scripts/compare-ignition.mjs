@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 
 const [before,after,out]=process.argv.slice(2);
 assert.ok(out&&resolve(before)!==resolve(after),'Supply two separate captures and a fresh output directory');
-const shots=['launch-1','launch-2','launch-3','launch-4','launch-6','forward','second-grid','second-lock'];
-const labels=['Major lines','Minor lines','Labels','Wireframes','Full field','Manual flight','Restart','Second lock'];
+const shots=['launch-0','launch-1','launch-2','launch-3','launch-4','launch-6','forward','second-grid','second-lock'];
+const labels=['First light','Major lines','Minor lines','Labels','Wireframes','Full field','Manual flight','Restart','Second lock'];
 const takes=[before,after].map(dir=>{
  const log=JSON.parse(readFileSync(join(dir,'log.json'),'utf8'));
  assert.equal(log.name,'record-launch');
@@ -55,8 +55,9 @@ footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{ma
 </style>
 <header><div><span>ROOK MERIDIAN &nbsp; / &nbsp; SABLE ANCHOR</span><h1>Canopy ignition</h1></div><a href="1-launch.mp4">Open new film ↗</a></header>
 <p>Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal. The second launch follows the return to the same berth.</p>
-<video poster="1-launch-2.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
-<details><summary>Watch the previous departure</summary><video poster="0-launch-2.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
+<nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
+<video poster="1-launch-0.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
+<details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
 <h2>Compare a phase</h2>
 <p>Drag across the cockpit or use the arrow keys on the divider. Both runs use the same pilot and viewport. The stills show corresponding stages. Their capture times can differ slightly.</p>
 <nav>${labels.map((s,i)=>'<button data-step="'+i+'">'+s+'</button>').join('')}</nav>
@@ -72,5 +73,12 @@ function select(i){
  pick('#current').src=pick('#right').href='1-'+shots[i]+'.png';
 }
 for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>select(+button.dataset.step);
-select(1);
+for(const button of document.querySelectorAll('[data-rate]'))button.onclick=()=>{
+ const film=pick('video');
+ pick('details video').pause();
+ film.currentTime=0;
+ film.playbackRate=Number(button.dataset.rate);
+ film.play();
+};
+select(0);
 </script></html>`);

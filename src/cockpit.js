@@ -959,14 +959,37 @@ function projectorGraticule(minor=false){
    const phase=i*Math.PI/48,z=Math.cos(phase),side=Math.sin(phase);
    const offset=slope*Math.abs(z);
    const x=vertical?offset:side,y=vertical?side:offset;
-   // The wider horizontal throw needs more bow above and below the sight.
+   // Bow both arms of the winding, including the side windows.
    // Keep the exponent below .5 so radius increases even at the rim.
-   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*x*x+.84*y*y)/(z*z))**.36;
+   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*x*x+1.32*y*y)/(z*z))**.38;
    const r=projectorRadius/Math.hypot(depth,side,offset);
    return [r*x,r*y,r*depth];
   }));
  }
  return arcs;
+}
+// Optical registration marks on the outside winding. These are two open
+// arcs on the shell, one beside each ear. Project their ticks through the
+// seat optics too, so leaning shifts both ends of every mark together.
+function projectorScalePoint(side,i,aft,tick=0){
+ const [sx,sy]=renderer.lens,phase=i*Math.PI/150;
+ return V.mul(V.unit([side*(sx*.88-tick)*Math.cos(phase),
+  (sy*1.24-tick)*Math.sin(phase),aft?-1:1]),projectorRadius);
+}
+function projectorScales(optics,aft){
+ const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
+ for(const side of [-1,1]){
+  let drawing=false;
+  for(let i=-56;i<=56;i++){
+   const q=optics.field(projectorScalePoint(side,i,aft));
+   if(!q){drawing=false;continue}
+   rail[drawing?'lineTo':'moveTo'](...q);drawing=true;
+   const p=optics.field(projectorScalePoint(side,i,aft,i%8?.008:.022));if(!p)continue;
+   const path=i%8?marks:taps;
+   path.moveTo(...p);path.lineTo(...q);
+  }
+ }
+ return {rail,marks,taps};
 }
 function cockpitOptics(w,h,frame){
  // The harbour camera uses local coordinates while flight.direction
@@ -988,7 +1011,7 @@ function cockpitOptics(w,h,frame){
   return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
  }
  return {
-  axes,
+  axes,width:w,height:h,
   // Angle from the physical emitter to this pixel's intersection with the shell.
   emitterAngle:(u,v)=>{
    let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
@@ -1010,6 +1033,13 @@ const projectorEmitter=V.unit([-.38,-.43,1]);
 const projectorRimU=V.unit(V.cross(projectorEmitter,[0,1,0])),projectorRimV=V.cross(projectorEmitter,projectorRimU);
 let projectorIgnitionRaster=null;
 const projectorStartupSeconds=5.2;
+// Charge from the port console. The readback runs in reverse, lighting the
+// fine winding from behind the head and converging back onto the emitter.
+function projectorChargeAngle(t){
+ const tail=clamp((t-.74)/.26,0,1);
+ return t<.74?1.26*(t/.74)**1.42:
+  1.26+(Math.PI-1.26)*smoothStep(tail)+.629*tail*(1-tail)**2;
+}
 function projectorIgnition(at=flight.projectorLaunchAt){
  if(at==null)return null;
  const elapsed=simTime-at;
@@ -1020,10 +1050,8 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  // sweep races past the glass while the pilot is still clearing the berth.
  // Give the visible forward arc most of the sweep, then close around
  // the head. Slow the advance near the coaming enough to read the source.
- const tail=clamp((major-.74)/.26,0,1);
- const front=major<.74?1.26*(major/.74)**1.42:
-  1.26+(Math.PI-1.26)*smoothStep(tail)+.629*tail*(1-tail)**2;
- return {age:elapsed-.2,front,focus:major,minor,labels,wires};
+ return {age:elapsed-.2,front:projectorChargeAngle(major),readback:projectorChargeAngle(1-minor),
+  focus:major,minor,labels,wires};
 }
 // Rows from four interlaced fields lock in succession. Each field scans top to
 // bottom so small tags acquire recognisable strokes before the last pass.
@@ -1040,7 +1068,7 @@ function rasterProjectorInk(ctx,w,h,progress){
   if(first<4)ctx.clearRect(0,y+first*line,w,(4-first)*line);
  }
 }
-function lightProjectorShell(ctx,layer,optics,boot){
+function lightProjectorShell(ctx,layer,optics,boot,returning=false){
  const w=layer.width,h=layer.height;
  if(boot.front===0){ctx.clearRect(0,0,w,h);return}
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
@@ -1055,35 +1083,40 @@ function lightProjectorShell(ctx,layer,optics,boot){
   const mask=make(),rim=make();
   projectorIgnitionRaster={mask,rim,coverage:mask.getContext('2d').createImageData(cols,rows),light:rim.getContext('2d').createImageData(cols,rows)};
  }
- const {mask,rim,coverage,light}=projectorIgnitionRaster,front=boot.front,focus=boot.focus;
+ const {mask,rim,coverage,light}=projectorIgnitionRaster;
+ const focus=returning?1-boot.minor:boot.focus,front=returning?boot.readback:boot.front;
+ const power=returning?.62*Math.sin(boot.minor*Math.PI):1-focus**3;
  // Before the scan locks, neighboring columns converge on the same address.
- if(focus<1&&front>0){
+ if(!returning&&focus<1&&front>0){
   const fringe=projectorFringe.getContext('2d');fringe.clearRect(0,0,w,h);fringe.save();
   const spread=1-focus;fringe.filter='blur('+(1.6*spread+.1)+'px)';fringe.globalAlpha=.32*spread;
   fringe.drawImage(layer,Math.sin(boot.age*12)*2*spread,spread);fringe.restore();ctx.drawImage(projectorFringe,0,0);
  }
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const i=4*(y*cols+x),angle=optics.emitterAngle(2*(x+.5)/cols-1,1-2*(y+.5)/rows),gap=front-angle;
+  const i=4*(y*cols+x),angle=optics.emitterAngle(2*(x+.5)/cols-1,1-2*(y+.5)/rows);
+  const gap=returning?angle-front:front-angle;
   const on=smoothStep(clamp((gap+.014)/.080,0,1)),settled=clamp(gap/.42,0,1);
-  coverage.data[i+3]=front===0?0:255*on*(.69+.31*Math.max(settled,focus));
+  coverage.data[i+3]=255*on*(returning?1:.69+.31*Math.max(settled,focus));
   const core=Math.exp(-((gap/.054)**2)),echo=Math.exp(-(((gap-.125)/.048)**2));
   const current=Math.exp(-((gap/.17)**2));
   light.data[i]=103+89*core;light.data[i+1]=202+52*core;light.data[i+2]=252;
-  light.data[i+3]=255*(.74*core+.19*echo+.32*current)*(1-focus**3);
+  light.data[i+3]=255*(.74*core+.19*echo+.32*current)*power;
  }
  mask.getContext('2d').putImageData(coverage,0,0);rim.getContext('2d').putImageData(light,0,0);
  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);
- ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.26;ctx.drawImage(rim,0,0,w,h);ctx.restore();
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=returning?.14:.26;ctx.drawImage(rim,0,0,w,h);ctx.restore();
  if(front<=0||front>=Math.PI)return;
  // The highest current follows the windings. Between them a thin double
  // trace marks the advancing charge front without filling the windshield.
  const trace=projectorFringe.getContext('2d');trace.clearRect(0,0,w,h);trace.save();
  trace.drawImage(projectorField,0,0);trace.globalCompositeOperation='source-in';trace.drawImage(rim,0,0,w,h);trace.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(projectorFringe,0,0);
- ctx.scale(w/overlay.clientWidth,h/overlay.clientHeight);
+ // The optical frame is capped independently of the DOM viewport. Keep
+ // the bright filaments registered with the mask on large displays.
+ ctx.scale(w/optics.width,h/optics.height);
  const source=optics.field(V.mul(projectorEmitter,projectorRadius));
- if(source){
-  const size=clamp(overlay.clientHeight*.07,24,72),glow=ctx.createRadialGradient(...source,0,...source,size);
+ if(source&&!returning){
+  const size=clamp(optics.height*.07,24,72),glow=ctx.createRadialGradient(...source,0,...source,size);
   glow.addColorStop(0,'#fffad9');glow.addColorStop(.10,'#91edff');
   glow.addColorStop(.29,'#55b9ff66');glow.addColorStop(1,'#449dff00');
   ctx.save();
@@ -1092,16 +1125,34 @@ function lightProjectorShell(ctx,layer,optics,boot){
   ctx.fillRect(source[0]-size,source[1]-size,2*size,2*size);
   ctx.fillRect(source[0]-3*size,source[1]-1,6*size,2);ctx.restore();
  }
- for(const [lag,power] of [[0,.94],[.018,.49],[.067,.29]]){
-  const theta=Math.max(0,front-lag),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
+ for(const [lag,level] of [[0,.94],[.018,.49],[.067,.29]]){
+  const theta=clamp(front+(returning?lag:-lag),0,Math.PI),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
   ctx.beginPath();let drawing=false;
   for(let j=0;j<=144;j++){
    const a=j*Math.PI/72,u=radial*Math.cos(a),v=radial*Math.sin(a);
    const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
    if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
   }
-  ctx.strokeStyle='rgba(159,233,255,'+power*(1-focus**3)+')';ctx.lineWidth=lag?1:1.6;
-  ctx.setLineDash(lag?[2,5]:[36,1,3,1]);ctx.stroke();
+  ctx.strokeStyle='rgba(159,233,255,'+level*power+')';ctx.lineWidth=lag?1:1.6;
+  ctx.setLineDash(lag||returning?[2,5]:[36,1,3,1]);ctx.stroke();
+ }
+ // Hot segments of the coil leave a short afterimage along the surface.
+ // Sweep the same angular addresses on the return. The glints converge
+ // on the source instead of hanging in front of the distant stars.
+ const signal=power*smoothStep(clamp(front/.19,0,1));
+ ctx.setLineDash([]);
+ for(let j=0;j<36&&signal>.01;j++){
+  const angle=j*Math.PI/18,dir=V.add(V.mul(projectorRimU,Math.cos(angle)),V.mul(projectorRimV,Math.sin(angle)));
+  const at=t=>optics.field(V.mul(V.add(V.mul(projectorEmitter,Math.cos(t)),V.mul(dir,Math.sin(t))),projectorRadius));
+  const q=at(front);
+  if(!q||q[0]<-18||q[1]<-18||q[0]>optics.width+18||q[1]>optics.height+18)continue;
+  const a=at(front+(returning?1:-1)*(.032+.022*Math.sin(j*9)));
+  if(!a)continue;
+  ctx.globalAlpha=signal*(j%3?.46:.9);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...q);
+  ctx.strokeStyle='#79d5ff46';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='#bdeeffac';ctx.lineWidth=1.1;ctx.stroke();
+  ctx.fillStyle='#fff0bf';ctx.fillRect(q[0]-1.5,q[1]-1.5,3,3);
  }
  ctx.restore();
 }
@@ -1296,26 +1347,25 @@ function drawCockpitProjector(w,h,frame,layout=false){
    }
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
+  projectorField.scales=projectorScales(optics,frame.aft);
  }
  const fine=boot?.minor??1;
+ const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const {rail,marks,taps}=projectorField.scales;
  if(fine>0){
-  field.save();field.globalAlpha=fine;field.strokeStyle='rgba(136,196,209,.134)';field.lineWidth=.78/factor;
-  const threading=fine<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if(threading)field.setLineDash([32*fine,32*(1-fine)]);
+  field.save();field.globalAlpha=motion?1:fine;
+  field.strokeStyle='rgba(136,209,228,'+(.175+(motion?.23*(1-fine):0))+')';field.lineWidth=.81/factor;
   field.stroke(projectorField.minorPath);
-  if(threading){
-   // A short warm tip travels along each winding as its phosphor energizes.
-   // The filled portion keeps its low operating intensity.
-   const length=Math.min(6,32*fine);
-   field.lineDashOffset=length-32*fine;field.setLineDash([length,32-length]);
-   field.strokeStyle='rgba(172,235,255,'+(.58*Math.sin(Math.PI*fine))+')';
-   field.lineWidth=1.35/factor;field.stroke(projectorField.minorPath);
+  field.lineWidth=1/factor;field.strokeStyle='#b7f2ffb8';field.stroke(marks);
+  if(fine<1&&motion){
+   field.resetTransform();
+   lightProjectorShell(field,projectorField,optics,boot,true);
   }
   field.restore();
  }
- const striking=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
+ const striking=boot&&motion?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.15+.6*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.28+.49*striking)+')';
+ field.lineWidth=(1.25+.5*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.34+.43*striking)+')';
  field.stroke(projectorField.spines);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(196,236,246,.36)';field.setLineDash([4/factor,16/factor]);
  field.stroke(projectorField.spines);
@@ -1327,7 +1377,19 @@ function drawCockpitProjector(w,h,frame,layout=false){
  horizon.addColorStop(0,'rgba(135,223,255,0)');horizon.addColorStop(.46,'rgba(135,223,255,.02)');
  horizon.addColorStop(.83,'rgba(135,223,255,.13)');horizon.addColorStop(1,'rgba(135,223,255,.29)');
  field.lineWidth=3.1/factor;field.strokeStyle=horizon;field.stroke(projectorField.spines);
- if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+ field.save();
+ // A narrow filament inside a broader glow gives the glass a lit edge.
+ // Taper before reaching the switches, never fill the area between tracks.
+ const filament=field.createLinearGradient(0,0,0,h);
+ filament.addColorStop(0,'#63c1ff33');filament.addColorStop(.34,'#a6e9ff');
+ filament.addColorStop(.62,'#c4f5ff');filament.addColorStop(1,'#63c1ff33');
+ field.strokeStyle=filament;
+ field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
+ field.lineWidth=5/factor;field.globalAlpha=.10+.14*striking;field.stroke(rail);
+ field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking;field.stroke(rail);
+ field.lineWidth=2/factor;field.globalAlpha=.75+.25*striking;field.stroke(taps);
+ field.restore();
+ if(motion){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
   const angle=2.44+2*Math.PI*(Math.min(age,period)/period+Math.max(0,age-period)/10);
   const u=Math.cos(angle)*renderer.lens[0]*.94,v=-Math.sin(angle)*renderer.lens[1]*.96;
@@ -1339,8 +1401,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
    const power=.54+.46*striking;
    field.globalAlpha=.24*power;field.lineWidth=6/factor;field.stroke(projectorField.spines);
    field.globalAlpha=power;field.lineWidth=1.6/factor;field.stroke(projectorField.spines);
-   if(fine>0){
-    field.globalAlpha=fine*power;field.lineWidth=1.2/factor;
+   field.lineWidth=2/factor;field.stroke(rail);field.stroke(taps);
+   if(fine===1){
+    field.lineWidth=1.2/factor;
     field.setLineDash([2/factor,12/factor]);field.lineDashOffset=-age*17/factor;
     field.stroke(projectorField.minorPath);
    }

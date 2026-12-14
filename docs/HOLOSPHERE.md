@@ -1,6 +1,6 @@
 # Cockpit holosphere
 
-[Watch both departures](http://127.0.0.1:8942/canopy-0f62/) · [Fly the local study](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=launch)
+[Watch both departures](http://127.0.0.1:8942/canopy-2576/) · [Fly the local study](http://127.0.0.1:8942/prism-2576/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
 
 At Sable Anchor, watch the left side of the instrument shelf as the launch starts. A bright point should spread into a ring that climbs the side posts and passes overhead. Follow one blue line from the instrument panel across the window and out past its edge. When the ship clears the bay, look back. The net should wrap around the aft glass as well.
 
@@ -50,6 +50,8 @@ The [field tests](../tests/holosphere.test.mjs) cover curvature, pole continuity
 The browser check follows actual glyphs and their outlines through both canvas transforms, retains the slower layer across frames and tests the visible DOM cards. Inspect the `aft` row in the log. A zero rock count on a narrow phone can be correct. Require a separate desktop run with a positive count before signing off on this case. Watch2133 sampled a rock in 51 of 196 frames and Watch2134 in 81 of 139. Watch2136 sampled 82 of 157 in the recorded take. Watch2139 checked 134 frames on the narrow phone with only the glass captions. No collisions in those passes. The test covers lettering. Inspect wires, leader lines and composition by eye.
 
 ### Record both flights
+
+Include the first launch frame. The comparison starts there so the viewer can see the shell form. Choose half or quarter speed to replay from the beginning. Serve the comparison directory locally, set `IGNITION_REVIEW` to its URL and run [check-ignition.mjs](../scripts/play/check-ignition.mjs) through the play driver. Repeat at portrait width.
 
 Use two isolated builds and an earned Sable Anchor pilot. Set `EARLIER` and `CURRENT` to the compiled directories with a copy of `scripts/play-driver.mjs` in each. Set `PILOT` to the exported JSON and `REVIEW` to a fresh directory. Run from the checkout with Node 22 and ffmpeg available.
 
