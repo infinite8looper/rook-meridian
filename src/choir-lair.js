@@ -158,7 +158,52 @@ function juniperLeafLog(){
   (p.juniperRegister?'<p>Quill brought the register down to the ramp. Mina and her father were on the first lift.</p>':'')+
   (traced||p.juniperRegister?'<div class="address-pages">'+juniperLeaf(!!p.juniperRegister)+'</div>':'')+'</details>';
 }
-function showLairRoom(){
+// The pressure mark belongs to the old Hearth form. Ward adds the new
+// condition in the margin only after Rook signs for the recovery flight.
+function hearthWorkOrder(reverse=false,condition=false,turn=false){
+ const header='<div class="ward-heading"><b>Hearth · Repair bay</b><span>H / 0417</span></div>';
+ const signature='<svg viewBox="0 0 220 52" aria-label="Ellis Ward’s signature" role="img">'+
+  '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M6 28 Q27 4 36 9 C45 14 2 17 29 21 C-16 35 13 46 39 30 C74 -11 38 8 36 32 C35 43 62 19 59 7 Q40 50 65 24 Q56 43 79 21 C72 28 85 34 69 37 L94 28 M69 17 l1 -2 M96 13 L102 39 Q125 -3 117 27 L116 38 C161 -8 142 4 138 21 M149 27 C128 19 124 44 144 31 L149 25 Q139 43 162 24 L159 34 Q166 18 175 24 C158 33 177 43 187 21 L195 7 Q174 44 204 29 L207 26 M202 37 Q135 42 67 44"/></svg>';
+ const print='<svg class="ward-print" viewBox="0 0 82 100" role="img" aria-label="A greasy thumbprint across the corner">'+
+  Array.from({length:17},(_,i)=>'<path d="M'+(5+2*i)+' 90 C'+(-6+2.4*i)+' '+(50-i)+' '+(3+2*i)+' '+(5+2*i)+' 40 '+(4+2.2*i)+' S'+(87-2.2*i)+' '+(40-i)+' '+(73-2*i)+' '+(86-i*.9)+'" stroke-dasharray="'+(30+i*4)+' 2 '+(13+i)+' 1" opacity="'+(.4+.26*Math.sin(i*8))+'"/>').join('')+'</svg>';
+ const front='<div class="ward-face">'+header+
+  '<strong>Work order</strong><div class="ward-row">Pilot <b>E. Rook</b></div><div class="ward-row">Deposit <b>Held over</b></div>'+
+  '<div class="ward-foot">Release on second signature</div>'+print+'</div>';
+ const back='<div class="ward-face ward-back">'+header+
+  '<strong>Guarantee</strong><div>Charge my pay if the pilot defaults.</div><div class="ward-sign">E. Ward'+signature+'</div>'+
+  '<div class="ward-foot">'+(condition?'Stay by the door. One of us.':'Accounts · Flight crew')+'</div></div>';
+ return '<div class="ward-paper'+(turn?' ward-turn':'')+'">'+(turn?front.replace('class="ward-face"','class="ward-face" aria-hidden="true"'):'')+(reverse?back:front)+'</div>';
+}
+function restoreWardOrder(){
+ // An old bookmark proves which side of the form Rook has seen. It
+ // doesn't tell us what he bought. Never reconstruct prices from his kit.
+ const m=p.mission,flight=m?.source==='story'&&m.index===11&&m.lairRevision;
+ const keys=lairLines('offer'),key=flight?m.lairLine:p.lairBookmark;
+ const past=mark=>keys.indexOf(mark)>=0&&keys.indexOf(key)>=keys.indexOf(mark);
+ if(!p.wardOrder&&p.chapter===11&&(p.lairDeferred||flight&&m.lairChart||past('messSignature'))){
+  p.wardOrder={guarantee:true};
+  if(flight&&(m.lairChart||past('messReceipt')))p.wardOrder.condition=true;
+ }
+}
+function wardOrderLog(){
+ const order=p.wardOrder;
+ if(p.slot!=='classic'||!order?.guarantee)return '';
+ const memory={
+  warn:'At Foundry I made him promise to tell me next time he was using a ship for bait. It never occurred to me to ask how long he’d been paying my bills.',
+  iona:'I asked Iona about a boat she’d had to leave behind. She told me why they put a light at each end of a tow. Here’s Ellis, all this time at the other end of mine.',
+  crew:'I asked him once if the crew of the Alder had a say. His daughter was on second watch. She’d voted to go. I wonder if she knows about this slip.'
+ };
+ const charges=Array.isArray(order.charges)?order.charges.filter(c=>typeof c?.item==='string'&&Number.isSafeInteger(c.paid)&&c.paid>0):[];
+ const receipt=charges.length?'<section class="ward-bill"><span class="eyebrow">Night Ferry · Purchases before signing</span>'+
+  charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
+  '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
+ return '<details class="section" id="ward-order"><summary>Night Ferry · Ward’s work order</summary>'+
+  '<p>I thought the clerk let me off the deposit because he liked me. Ellis had put his next pay on the line. He kept that piece of paper all the way from Hearth.</p>'+
+  (Object.hasOwn(memory,p.wardReply)?'<p>'+memory[p.wardReply]+'</p>':'')+
+  (order.condition?'<p>My turn to ask for something in writing. If the doctors put me on a table, one of the two of them stays by the door.</p>':'')+
+  '<div class="ward-copies">'+hearthWorkOrder()+hearthWorkOrder(true,order.condition)+'</div>'+receipt+'</details>';
+}
+function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
@@ -178,6 +223,14 @@ function showLairRoom(){
  if(room==='pad'&&p.mission.lairRecalled?.includes(key))
   return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
  if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
+ if(room==='offer'&&['messSlip','messDebt','messSignature','messReceipt'].includes(key)){
+  const reverse=key==='messSignature'||key==='messReceipt';
+  if(key==='messSignature')p.wardOrder??={guarantee:true};
+  if(key==='messReceipt'&&p.wardOrder?.guarantee)p.wardOrder.condition=true;
+  scene={...scene,paper:hearthWorkOrder(reverse,key==='messReceipt',key==='messSignature'&&turnOrder===true)};
+  if(key==='messDebt')actions=act('Turn the work order over','next',true);
+  if(key==='messSignature')actions=act('Put it beside the cups','next',true);
+ }
  if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
  showPortDialogue('lair',scene,lairTalk[key],actions);
 }
@@ -201,14 +254,14 @@ function lairAction(action){
  const keys=lairLines(room),next=keys[keys.indexOf(key)+1];
  if(next){
   if(m)m.lairLine=next;else p.lairBookmark=next;
-  showLairRoom();
+  showLairRoom(key==='messDebt');
   if(room==='lab'&&key==='sound')playFolioIntervals();
   return;
  }
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  if(p.lairServicePaid)m.clerkPaid=true;
+  if(p.lairServicePaid||p.wardOrder?.charges?.length)m.clerkPaid=true;
   delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
@@ -386,7 +439,8 @@ function plasmaDeckNote(){
  const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
  if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
-  '<h2>Ward’s work order</h2><p>'+message+'</p><p>'+lines.map(esc).join(' · ')+'</p></article>';
+  '<h2>Ward’s work order</h2><p>'+message+'</p><p>'+lines.map(esc).join(' · ')+'</p>'+
+  (p.wardOrder?.guarantee?button(p.wardOrder.charges?.length?'Read the order and receipt':'Read the old work order','wardOrder','smallBtn'):'')+'</article>';
 }
 function restartLairRaid(){
  if(p.mission.lairChart){

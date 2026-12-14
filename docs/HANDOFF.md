@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The old work order
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local review.** Server 71276 at /private/tmp/rook-dec12-tank-replot-site on 8942. [40 playable starts](http://127.0.0.1:8942/review/#cedar) · [Ward’s thumbprint story](http://127.0.0.1:8942/mess-c20b/review-starts.html?start=slip) · [The bill](http://127.0.0.1:8942/mess-c20b/review-starts.html?start=bill) · [Eisenmark comparison](http://127.0.0.1:8942/review/dec13-watch2004/#compare). Clean build /private/tmp/rook-ward27-game140, c20b9481d0df3937, GAME a7967c983511. Watch2009 chose every highlighted pilot and refreshed all 40 starts. Checked 754 links. Rebuild review pilots with scripts/play/review-starts.mjs and /private/tmp/rook-mess85-starts.json. Recapture from the game every time. See BROWSER-QA.md.
+
+**Continuity.** Ink237–238 brought the pilot from the prison rescue to the two cups. Ink239 exposed a brittle dealer rehearsal. The pilot hadn’t recovered the expected spares and lacked standing. Ink240 used the eligible Longwatch and locker gear, paid 44,478 and carried the guarantee and Rook’s condition onto the deck. Ink241 signed directly with all 99,642 credits. Ink242 launched after separate resupply and reached survey-feeds. Run --shell-feeds from there, then --cell-chamber at shell-climb. Check /private/tmp/rook-dec13-ink243.log before repeating the flight. Watch1997–2001 covered the turn and reduced motion. Watch2005–2008 checked the log and old signature on desktop and mobile widths. The 278 focused tests passed. Still check by ear and on a phone.
+
+**Art standard.** Preserve the painting through motion. Keep both versions available at matched size, viewpoint and time. Watch2004 again matched all seven Watch1987 measurements. Inspect the mast, upper steelwork, wake and lamp streaks. Check live speed separately from the fixed film. Do not replace painted people until the door performance passes. Inspect the moving chamber blades at the hexagonal walls and check against the actual pilot’s route. Keep new flight and artwork evidence separate from the earlier studies.
+
 ## December 13 · The boat list and the harbour lights
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

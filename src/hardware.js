@@ -139,7 +139,7 @@ function installShield(id,buy){
   const owned=(p.hardwareOwned??={}).shield??=[];
   if(owned.includes(id)){const spares=p.hardwareSpares??={};spares[id]=(spares[id]||0)+1}
   else owned.push(id);
-  p.credits-=spec.price;
+  payServiceDesk(spec.price,spec.name);
  }
  (p.hardware??={}).shield=id;p.shield=0;p.shieldRecovery=0;delete p.shieldCharge;
  log((buy?'Bought and installed · ':'Installed · ')+spec.name);save();return true;
@@ -169,7 +169,7 @@ function fitHardware(type,id,fromLocker=false){
   const restriction=marketRestriction(type,spec);
   if(restriction){notify(restriction);return false}
   if(p.credits<spec.price)return false;
-  p.credits-=spec.price;owned.push(id);
+  payServiceDesk(spec.price,spec.name);owned.push(id);
  }
  if(ordnanceFields[type])changeFeed(type,spec);
  p.hardware[type]=id;

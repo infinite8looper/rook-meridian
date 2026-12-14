@@ -59,7 +59,8 @@ function tradeRounds(id,count,selling=false){
  if(count>offer.limit)return false;
  const change=selling?-count:count;
  writeRounds(item,offer.aboard+change);
- p.credits-=change*item.price;
+ if(selling)p.credits+=count*item.price;
+ else payServiceDesk(count*item.price,count+' × '+item.name);
  observeCartridge(item,'Ammunition counter');save();return true;
 }
 function cartridgeNote(item){

@@ -104,9 +104,18 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
 // Record the receipt only after the dealer has accepted the transaction.
-function payServiceDesk(price){
+function payServiceDesk(price,item){
  p.credits-=price;
- if(price>0&&p.lairDeferred&&p.port===ferryName)p.lairServicePaid=true;
+ // Keep the clerk's copy for this visit. Sales, locker transfers and
+ // trades at other ports never count as money paid to the carrier.
+ if(!(price>0)||!p.lairDeferred||p.port!==ferryName)return;
+ p.lairServicePaid=true;
+ if(!p.wardOrder?.guarantee)return;
+ if(!Array.isArray(p.wardOrder.charges))p.wardOrder.charges=[];
+ const charges=p.wardOrder.charges;
+ const line=charges.find(row=>row?.item===item&&Number.isSafeInteger(row.paid));
+ if(line){line.paid+=price;line.lots=(line.lots||1)+1}
+ else charges.push({item,paid:price});
 }
 function weakestFitting(){
  const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
@@ -144,7 +153,7 @@ function repairGun(index,copy){
  if(!U.guns[index]||!(damage>0))return false;
  const cost=gunRepairCost(index,damage);
  if(p.credits<cost)return false;
- payServiceDesk(cost);p.gunWear[index][copy]=0;
+ payServiceDesk(cost,'Repair · '+U.guns[index].name);p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
 function launcherRepairCost(copy){
@@ -169,7 +178,7 @@ function launcherRepairRows(){
 function repairLauncher(copy){
  if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
  const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- payServiceDesk(cost);p.launcherWear[copy]=0;save();sound('select');return true;
+ payServiceDesk(cost,'Repair · '+U.secondaries[p.launcherOwned[copy]].name);p.launcherWear[copy]=0;save();sound('select');return true;
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
@@ -372,8 +381,8 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){beginHullExchange(idx);return true}
- else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
- else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
+ else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;payServiceDesk(cost,o.name);stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
+ else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;payServiceDesk(o.price,o.name);p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true
 }

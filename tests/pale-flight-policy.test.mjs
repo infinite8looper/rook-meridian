@@ -855,12 +855,31 @@ test('the shell run restores shields once and selects the ordered feed over the 
 test('a Night Ferry refit uses locker stock once, then walks back through the concourse',async()=>{
  const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']='lintel';ctx.ledger={event(){}};
  const s={mode:'station',page:'station',dom:{text:'Dealer',tab:'outfit'},
-  p:{messLine:'messRefit',fittings:{primary:[172,3,5,37]},refit:{owned:[37,172,221],turrets:[]}},
+  p:{messLine:'messRefit',fittings:{primary:[172,3,5,37]},refit:{owned:[37,172,221],turrets:[],models:{primary:172,spare:37,turret:221}}},
   buttons:['armtab:guns','stock:hold','pickware:221','fit:turret','dock:concourse','dock:lair']
     .map(action=>({action,cls:'active',hit:true,label:action}))};
  const press=async()=>{await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s)};
  await press();s.p.refit.turrets.push(221);await press();s.dom.tab='concourse';await press();
  assert.deepEqual(actions,['fit:turret','dock:concourse','dock:lair']);
+});
+
+test('the Lintel can refit after a different patrol haul and a lower Order standing',async()=>{
+ const {ctx,actions}=controls('watch-mess');ctx.opt['watch-mess']='lintel';ctx.ledger={event(){}};
+ const bank=[0,3,4],stock=[54,283],turrets=[];
+ const s={mode:'station',page:'station',dom:{text:'Dealer',tab:'outfit'},
+  p:{messLine:'messRefit',bats:22,missiles:8,fittings:{primary:bank},
+   refit:{up:{armor:3,shield:4,reactor:5},cm:6,owned:stock,turrets,models:{primary:163,spare:54,turret:283}}}};
+ async function press(...actions){
+  s.buttons=actions.map(action=>({action,cls:'active',hit:true,label:action}));
+  ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await dockedPolicy(ctx,{...s,buttons:[]}); // let the dealer screen settle
+ await press('armtab:guns','stock:dealer','pickware:163','transact');stock.push(163);
+ await press('armtab:guns','stock:hold','pickware:163','fit:primary');bank[0]=163;
+ await press('armtab:guns','stock:hold','pickware:54','fit:add');bank.push(54);
+ await press('armtab:guns','stock:hold','pickware:283','fit:turret');turrets.push(283);
+ await press('dock:concourse');
+ assert.deepEqual(actions,['transact','fit:primary','fit:add','fit:turret','dock:concourse']);
 });
 
 test('a hit does not cancel the route around the shell before the next feed is in sight',async()=>{

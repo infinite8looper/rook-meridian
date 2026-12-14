@@ -303,7 +303,19 @@ const READS = Object.freeze({
        });
      }
      if(p.chapter===11&&p.port==='Battleship Night Ferry'){
-       o.p.refit={up:p.up,cm:p.cm,owned:p.gunOwned,turrets:p.turretMounts||[]};
+       const owned=p.gunOwned||[],turrets=p.turretMounts||[];
+       // Only use stock this pilot can actually buy or fit. The patrol drops
+       // and the carrier's reputation threshold vary between playthroughs.
+       const eligible=i=>U.guns[i]?.tier<=ship().weaponClass;
+       const stock=dealerStock('gun');
+       const bank=o.p.fittings.primary;
+       const loose=i=>owned.includes(i)&&(p.gunStock?.[i]??1)>[...bank,...turrets].filter(k=>k===i).length;
+       const primary=[172,163,177].find(i=>eligible(i)&&
+         (bank[0]===i||loose(i)||!owned.includes(i)&&stock.includes(i)&&!marketRestriction('gun',U.guns[i])));
+       const spare=(turret,preferred)=>owned.filter(i=>i!==primary&&loose(i)&&eligible(i)&&!!U.guns[i].turret===turret)
+         .sort((a,b)=>Number(b===preferred)-Number(a===preferred)||U.guns[b].tier-U.guns[a].tier)[0];
+       const models={primary,spare:spare(false,37),turret:spare(true,221)};
+       o.p.refit={up:p.up,cm:p.cm,owned,turrets,models};
      }
      if(p.mission?.def?.steps?.[0]?.kind==='boardPrisoner'){
        const a=p.mission.arrest;
@@ -902,8 +914,8 @@ async function main() {
       throw Error('Start on the plasma deck or on the survey approach');
     if(opt['watch-mess']&&(!['sign','refit','lintel'].includes(opt['watch-mess'])||pilot.port!=='Battleship Night Ferry'||pilot.chapter!==11||pilot.mission&&(pilot.mission.index!==11||pilot.mission.step!==0)))
       throw Error('Start on Night Ferry before the plasma watch and choose sign, refit or lintel');
-    if(opt['watch-mess']==='lintel'&&(!pilot.lairDeferred||pilot.ship!==56||![37,221].every(i=>pilot.gunOwned?.includes(i))))
-      throw Error('Resume from watch-dealer with the Lintel and the recovered locker stock');
+    if(opt['watch-mess']==='lintel'&&(!pilot.lairDeferred||pilot.ship!==56))
+      throw Error('Resume from watch-dealer with the Lintel');
     if(opt['greyfin-letter']&&(!['cap','clock','eyelet'].includes(opt['greyfin-letter'])||pilot.system!=='New York'||pilot.chapter<11||pilot.mission||!['waiting','open'].includes(pilot.greyfinPost)))
       throw Error('Start in Concord with an unanswered letter and choose cap, clock or eyelet');
     if(opt['greyfin-letter']==='eyelet'&&!pilot.eyelet)throw Error('Use a pilot who drew the shoes with Strider at Copper Reach');

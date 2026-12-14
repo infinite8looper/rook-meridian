@@ -1258,15 +1258,21 @@ async function tugDesk(ctx,s){
 // Repeat the chapter 12 refit on the same Lintel Rook bought at Brass Spire.
 // Derive each next click from the current receipt so reloads cannot rebuy gear.
 function watchRefit(s){
-  const {up,cm,owned,turrets}=s.p.refit,bank=s.p.fittings.primary;
+  const {up,cm,owned,turrets,models}=s.p.refit,bank=s.p.fittings.primary;
   const find=a=>s.buttons.find(b=>b.action===a),active=a=>find(a)?.cls.includes('active');
-  if(bank[0]===172&&bank.includes(37)&&turrets.includes(221))return null;
+  const {primary,spare,turret}=models;
+  if(primary==null)throw Error('No eligible lead emitter at Night Ferry');
+  const add=spare!=null&&bank.filter(Number.isInteger).length<4;
+  const addTurret=turret!=null&&!turrets.some(Number.isInteger);
+  if(bank[0]===primary&&!add&&!addTurret)return null;
   if(!find('armtab:guns'))return 'service';
-  if(!owned.includes(172)){
+  if(!owned.includes(primary)){
     if(active('armtab:upgrades')){
-      for(const k of ['repairgun:3:0','repairgun:5:0','repairgun:37:0','repairgun:221:0','repairlauncher:1']){
+      for(const k of [...bank.slice(1),spare,turret].filter(Number.isInteger).map(i=>'repairgun:'+i+':0')){
         if(find(k))return k;
       }
+      const launcher=s.buttons.find(b=>!b.disabled&&b.action.startsWith('repairlauncher:'));
+      if(launcher)return launcher.action;
       for(const [k,level] of Object.entries({armor:3,shield:4,reactor:5}))if(up[k]<level)return 'upgrade:'+k;
       if(s.p.bats<22)return 'supply:bats';
       if(s.p.missiles<8)return 'supply:missiles';
@@ -1274,11 +1280,11 @@ function watchRefit(s){
     }else if(up.armor<3||up.shield<4||up.reactor<5||s.p.bats<22||s.p.missiles<8||cm<6)return 'armtab:upgrades';
   }
   if(!active('armtab:guns'))return 'armtab:guns';
-  const stock=owned.includes(172)?'stock:hold':'stock:dealer';
+  const stock=owned.includes(primary)?'stock:hold':'stock:dealer';
   if(!active(stock))return stock;
-  const id=bank[0]!==172?172:!bank.includes(37)?37:221;
+  const id=bank[0]!==primary?primary:add?spare:turret;
   if(!active('pickware:'+id))return 'pickware:'+id;
-  return !owned.includes(id)?'transact':id===172?'fit:primary':id===37?'fit:add':'fit:turret';
+  return !owned.includes(id)?'transact':id===primary?'fit:primary':id===spare?'fit:add':'fit:turret';
 }
 
 async function deskControl(ctx,s,action,task){

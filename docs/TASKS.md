@@ -269,6 +269,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 
 ## The plasma lair and Juniper Beacon
 
+- [x] Carry [Ward’s old guarantee](BROWSER-QA.md#wards-old-work-order), Rook’s condition and the dealer’s actual charges across the transfer. Fly the same pilot through the offer with and without a refit.
+- [ ] Check the turn on a physical phone and review the performance at the table by ear. Compare the chamber walls and moving blades against the pilot’s route from the northern vent.
+
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
 - [x] Compare the Chapter Thirteen projection, offer, optional refit, reoffer and flight clearance with the playthrough. Launch both browser renderers through the real dealer.
