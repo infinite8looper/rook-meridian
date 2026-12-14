@@ -7665,26 +7665,51 @@
     return m;
   }
   function prisonCradle(){
-    const m=mesh(),paint='#667a7b',primer='#a88763',metal='#9aa7a3';
+    const m=mesh(),paint='#465961',primer='#b8793c',metal='#8c928d',rubber='#202633';
+    m.materialScale=3.2;
     // Two parallel trusses with passageways down the outside. The centre is open at both ends.
     for(const side of [-1,1]){
       const x=side*63,outer=x+side*9;
+      // Two pressure lines run along the inboard beam. The inspection
+      // booths sit on saddles bolted through the vertical web, even at
+      // the end bays where there is no outer diagonal to support them.
+      for(const y of [24,27])tube(m,[x,y,-152],[x,y,152],.59,.59,y===24?primer:rubber,7);
       for(const rail of [x,outer])for(const y of [-31,32])tube(m,[rail,y,-157],[rail,y,157],1.8,1.8,paint,8);
       for(let bay=0;bay<=8;bay++){
         const z=-152+bay*38;
         tube(m,[x,-32,z],[x,32,z],2.1,2.1,metal,8);
         tube(m,[x,31,z],[outer,31,z],1,1,primer,8);
+        box(m,[x,25.5,z],[5.4,6.7,3],paint);
+        box(m,[x,26,z],[5.8,2,3.3],primer);
+        box(m,[side*68,-15,z],[13,1.8,3.6],metal);
+        tube(m,[x,-28,z],[outer+side*4,-15,z],.98,.98,paint,6);
+        box(m,[outer+side*4,-13.9,z],[.49,2.3,.49],primer);
         if(bay<8){
           tube(m,[x,-30,z],[x,31,z+38],1.15,1.15,primer,7);
           tube(m,[outer,31,z],[outer,-30,z+38],1.15,1.15,paint,7);
           box(m,[outer+side*2,-15,z+19],[6,1.4,38],paint);
           tube(m,[outer+side*4,-13,z],[outer+side*4,-13,z+38],.23,.23,metal,6);
         }
-        box(m,[x-side*2,33,z],[2,1.5,3],bay%2?amber:ice,.76);
+        box(m,[x-side*1.3,33.4,z],[4.9,2.2,5.2],rubber);
+        box(m,[x-side*2,34.7,z],[2,1.5,3],bay%2?amber:ice,.76);
         if(bay%2===0){
-          box(m,[outer+side*4,12,z],[10,10,19],paint);
-          for(let k=-2;k<=2;k++)box(m,[outer+side*9.2,14,z+k*3.2],[.3,1.3,1.9],ice,.48);
+          const hut=outer+side*4;
+          box(m,[side*72,6.6,z],[20,2.5,20],rubber);
+          tube(m,[x,-5,z],[hut,6,z],1.45,1.45,primer,8);
+          box(m,[hut,12,z],[10,10,19],paint);
+          box(m,[hut,17,z],[11,1.2,20],metal);
+          box(m,[hut,18,z],[8,1.4,12],rubber);
+          box(m,[hut,18.8,z],[7.2,.5,11],primer);
+          for(const dz of [-8.8,8.8]){
+            box(m,[hut,12,z+dz],[10.8,10.2,1.2],rubber);
+            box(m,[hut,10,z+dz],[11.1,2.2,1.35],primer);
+          }
+          box(m,[outer+side*9,14,z],[.6,2.7,16],rubber);
+          for(let k=-2;k<=2;k++)box(m,[outer+side*9.4,14,z+k*3.2],[.3,1.3,1.9],k===1?amber:ice,.48);
           tube(m,[x,-29,z],[side*43,-21,z],2.8,2.1,metal,12);
+          tube(m,[side*53,-25,z],[side*48,-23,z],3.45,3.45,primer,8);
+          box(m,[side*43,-21,z],[3,8,7],rubber);
+          box(m,[side*41,-21,z],[1.2,7,6],metal);
         }
       }
     }

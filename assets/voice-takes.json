@@ -33441,5 +33441,295 @@
     "text": "There you go. The blue figures are what they pay on delivery.",
     "reference_sha256": "a16535f27528315f543fcd41e5b585d360f47c53906e9e99ecd7c1f00127a163",
     "reference_text": "Can you tell my watch I\u2019ll miss the tide?"
+  },
+  "32a58d7957ad29fdf55a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 849710457,
+    "speaker": "Evan Arlen",
+    "text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "c874fd6b28f95d3c06c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3363110251,
+    "speaker": "Evan Arlen",
+    "text": "You can still drink out of it. Here, borrow my straw.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "6ca3a89749c9d1b22e3b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1822664855,
+    "speaker": "Evan Arlen",
+    "text": "My daughter used to fall asleep to the sound of the yard. They cut the line to the houses on Tuesday. She\u2019s been up every night since.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "84ca39e0792a881c9077.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2227845600,
+    "speaker": "Evan Arlen",
+    "text": "You brought my shirt back. She spent the whole ride home finishing that fox on the ticket.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "96cafab7c2309b55fca2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2529884855,
+    "speaker": "Evan Arlen",
+    "text": "The tender pilot said you paid the fare for my shirt.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "f03582713a1f7f61019f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4030038641,
+    "speaker": "Evan Arlen",
+    "text": "I\u2019ve got a little music box with three empty pins. Can you bring me the three notes from the night shift?",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "1d7601f48169b10058a7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 494273012,
+    "speaker": "Evan Arlen",
+    "text": "The clocks on the cradles keep running when the power goes off. Take the time off the clock.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "11dd15a08b2ba5fd0b62.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 299701664,
+    "speaker": "Evan Arlen",
+    "text": "Have a go. She always liked the part where the late crew answers.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "998cf084f8ffd306e4ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2576150660,
+    "speaker": "Evan Arlen",
+    "text": "That got the baby upstairs going. Let\u2019s try it in the order the crews went home.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "32ea65a06d98959c5ae9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 854222240,
+    "speaker": "Evan Arlen",
+    "text": "There. She used to hum that last one with her cheek against the pipe.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "6d9fdc71637f4a35a40d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1839193201,
+    "speaker": "Evan Arlen",
+    "text": "I left the box on her pillow. This morning she was still holding it.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "e34739c5d26d064d67c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3813095877,
+    "speaker": "Evan Arlen",
+    "text": "We put it on the house line. I came home to find every kid on the stairs, waiting for the last note.",
+    "reference_sha256": "6f13f19ed0a704c3839ffd3bc33ff6e7285f7bd084b63c69bb3fe2eb1c62049c",
+    "reference_text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there."
+  },
+  "4829301be5bc1324d8f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1210658843,
+    "speaker": "Bren Yeo",
+    "text": "Would you turn that spoon over for me? Every time the lift comes up, it rattles.",
+    "reference_sha256": "2799b81c0acfcf8ab03c66cb40b9c1edcbff73c71a3b485f7016d83823e48dec",
+    "reference_text": "Would you turn that spoon over for me? Every time the lift comes up, it rattles."
+  },
+  "d4872482ff0d4bcf782b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3565626498,
+    "speaker": "Bren Yeo",
+    "text": "I put a bit of felt under the saucer.",
+    "reference_sha256": "2799b81c0acfcf8ab03c66cb40b9c1edcbff73c71a3b485f7016d83823e48dec",
+    "reference_text": "Would you turn that spoon over for me? Every time the lift comes up, it rattles."
+  },
+  "7c4d1cb4c2f4fd287533.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2085428404,
+    "speaker": "Bren Yeo",
+    "text": "The sound comes up the test wire. Pull the plug and you can watch them knock all night in perfect silence.",
+    "reference_sha256": "2799b81c0acfcf8ab03c66cb40b9c1edcbff73c71a3b485f7016d83823e48dec",
+    "reference_text": "Would you turn that spoon over for me? Every time the lift comes up, it rattles."
+  },
+  "8ee645dd2c2e9879129e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2397455837,
+    "speaker": "Fern Dey",
+    "text": "I used to send people across the ice for a living. Now I have to ride along once a week.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "c0871a931dbc1afd03f9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3230079635,
+    "speaker": "Fern Dey",
+    "text": "I took the window seat this time.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "3ae2afd642c87ba1a3b4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 987934678,
+    "speaker": "Fern Dey",
+    "text": "I remember what happened to the last load.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "9efb40129e039495e977.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2667266066,
+    "speaker": "Fern Dey",
+    "text": "Talk to my supervisor.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "a7774b0d279d52e80574.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2809613069,
+    "speaker": "Fern Dey",
+    "text": "The tide reader at Cedar Harbor can tell you where to turn for the yard. I was her first passenger.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "d3c26f0bdb6b371e1024.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3552734987,
+    "speaker": "Fern Dey",
+    "text": "Want the landing prices across the ice? I brought the carbon home in my shoe.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "74225b217c161fffd902.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1948408609,
+    "speaker": "Fern Dey",
+    "text": "The smudge is a seven. Sorry about that.",
+    "reference_sha256": "0201802e6b10f2d0361ca47c4859810d4e12c22374bbb52c8c8fcdd6bb422d4d",
+    "reference_text": "I used to send people across the ice for a living. Now I have to ride along once a week."
+  },
+  "8df3b0f1b1f55c26fa90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2381558001,
+    "speaker": "Kit Linn",
+    "text": "I can get from here to the laundry on one cup of tea if the pilot takes the bend right.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "37af3e8a165b51d055bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 934231690,
+    "speaker": "Kit Linn",
+    "text": "Still got half a cup left.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "8a471bca1882284d62cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2319915978,
+    "speaker": "Kit Linn",
+    "text": "Leave your pass at the desk.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "281c4b926a13f410c56a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 672942994,
+    "speaker": "Kit Linn",
+    "text": "The officer wants to see you first.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "89f4b54cd3ffc4cacde5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2314515788,
+    "speaker": "Kit Linn",
+    "text": "On the medical boat I rode up front. It was the only seat where I couldn\u2019t see the hole in the floor.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "c8f8f5db4d19dc4144fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3371759081,
+    "speaker": "Kit Linn",
+    "text": "The watch officer\u2019s upstairs. I can take your papers up with his tea.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
+  },
+  "deb4ed5cea8e06a80565.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3736399210,
+    "speaker": "Kit Linn",
+    "text": "He put your name back on the list in pencil.",
+    "reference_sha256": "0d17f0e6afcfb9d6de01446a7e03715c474ee8af82f7963432790ed3072cafee",
+    "reference_text": "I can walk. Let her have my place."
   }
 }

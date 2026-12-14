@@ -163,6 +163,9 @@ globalThis.VoiceBank={clips:{},
 'Larch Four':'A woman in her forties, a clear light alto with a northern English accent. A fighter pilot speaking evenly to a familiar colleague over a radio in a loud cabin.',
 'Larch Five':'A young adult man with a low, soft Appalachian American accent. A thoughtful, quick-witted wingman who speaks quietly, even when frightened.',
 'Kestrel Four':'A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses.',
+'Evan Arlen':'A British man of about forty, quiet and slightly hoarse, with a warm West Midlands lilt. He is confiding in a friend across a table at the end of a long shift. Wry, affectionate, natural English.',
+'Fern Dey':'A woman in her mid thirties, clear Canadian English with a dry smile, speaking quickly and intimately across a cafe table.',
+'Bren Yeo':'A man in his late fifties, light Irish accent, a soft and meticulous tenor, speaking slowly in English as he settles into his chair.',
 'Hettie March':'A woman in her early fifties. Light Yorkshire accent, warm weathered alto with a quiet smile. Speaking English into the telephone after a long shift, relieved and a little surprised.',
 'Ship computer':'A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements.'};
 VoiceBank.profile=speaker=>{const id=VoiceBank.canonical(speaker),base=original(id);let hash=0;for(const c of id)hash=(hash*31+c.charCodeAt(0))>>>0;const slot=cast.includes(id)?cast.indexOf(id):hash;return {...base,id,slot,direction:directions[id]||'A distinctive adult English-speaking voice, '+(slot%2?'higher':'lower')+' middle register, clear articulation and '+(slot%3?'measured conversational':'brisk professional')+' delivery.'}};

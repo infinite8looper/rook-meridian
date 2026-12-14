@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The shipyard music box
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local pilots.** [Fly for Arlen](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=bells) · [Try the pins](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=pins) · [Compare the captures](http://127.0.0.1:8942/review/#bells) · [Canopy comparison](http://127.0.0.1:8942/brow-d13e/). Keep port 8942 serving /private/tmp/rook-dec12-tank-replot-site. The game in bells-7bec is 7bec041fcc6fd1a7. Watch20 checked six private pilots in /private/tmp/rook-bells14-starts.json. The first yard pilot pays for the damaged projector before meeting Arlen. The other starts with the notes in hand. No pilot copies on Pages.
+
+**When the crews go home.** Watch18 and Watch21 under dist/review/dec14-watch* are the actual house line and family flights from the pilot who delivered the shirt. Watch19 tried touch in portrait. BROWSER-QA.md describes reproduction, including how to trigger the return reply, pilot log playback and individual samples on the installation models. Voice review remains open. The two test groups passed 177 and 190 checks with overlap, plus the separate updated audio suite. Flight timing at the Cedar Spire cliff is still about 19 fps on Canvas. The two software optimizations have matching live pixel comparisons. See the Silver Spire section in BROWSER-QA.md.
+
+**Next.** On arrival at berth 2 and in the notebook, the pressure works and test labs look like loose grey boxes. Inspect the actual structures before changing the scene. Check dimensions against the docking path and six open frames. Continue the unfinished resident, campaign and effects tasks alongside this pass. Keep feedback on the spherical projection, the single human scene and physical touch tests open.
+
 ## December 14 · The receiving gallery
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

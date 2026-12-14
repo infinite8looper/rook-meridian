@@ -749,6 +749,20 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'yard-bell': {
+        // Contact mic under steel. A hard attack, a long body resonance
+        // and a short, slightly sharp overtone follow each clock strike.
+        for(const [i,key] of detail.notes.entries()){
+          const offset=i*.55,f=440*2**((key-69)/12);
+          n(offset,'bandpass',3400,840,.069,.064,1.5,.002);
+          t(offset,'sine',f*1.004,f,1.32,.088,.008);
+          t(offset,'sine',f*2.72,f*2.709,.72,.033,.003);
+          t(offset+.38,'sine',87,42,.26,.043,.026);
+          n(offset+.39,'lowpass',470,110,.23,.058,.7,.012);
+          samples?.note('glock',effects,at+offset,key+12,1.12,volume*.19,p,.003);
+        }
+        break;
+      }
       case 'watch-key': {
         const duration=detail.long?.51:.175;
         n(0,'bandpass',3100,910,.046,.055);

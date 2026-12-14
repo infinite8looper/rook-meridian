@@ -1,5 +1,12 @@
 # Voice production
 
+## The shipyard music box
+
+[Audition the 29 lines](voice-review.html?scene=yard-bells). The speaker directions are in src/voice-bank.js. The reference takes for Evan Arlen, Fern Dey and Bren Yeo are under voice-auditions/yard-bells. Kit Linn uses the same voice as the medical launch and drying rail, in voice-auditions/supporting-cast. The clock, rigging and display actions remain playable when muted.
+
+Export the catalog and use scripts/record-qwen.py with --scene yard-bells, --limit 20 and one --speaker per pass. Set --references to the matching directory above. Use a separate output for Kit’s two retakes with --seed-offset 14, installed as c8f8f5 and deb4ed. Compare against the checked-in recipes. Automated transcription rendered “tea” as the letter T. Check that phrase in context and listen to the balance between the three notes, the test reply and the room music. The test in audio.test.mjs checks the recorded glockenspiel pitches, steel overtones and timing without the sample bank.
+
+
 ## At the drying rail
 
 [Audition 26 lines](voice-review.html?scene=laundry). Hettie March returns from the exchange over Lio’s missing stamp. Mina Sol, Kit Linn and Sefi Nall speak with the voices of the passengers recorded on the spool. Their reference files in voice-auditions/supporting-cast come from the synthetic response tracks for beds 1, 5 and 3. The testimony buttons play the installed bed mixes directly.

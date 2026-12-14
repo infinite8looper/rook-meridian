@@ -2,6 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('the Silver Harbor cylinder plays the recorded sequence at its mechanical cadence, including before samples load',()=>{
+ const cue="AudioDeck.cue('yard-bell',0,{notes:[60,55,64]})";
+ const {run,notes}=audio(true);run(cue);
+ assert.deepEqual(notes.map(row=>[row[0],row[3],Math.round(row[2]*1000)]),
+  [['glock',72,5],['glock',67,555],['glock',76,1105]]);
+ const fallback=audio(),before=fallback.tones.length;
+ fallback.run(cue);
+ assert.deepEqual(fallback.tones.slice(before).map(t=>Math.round(t.begin*1000)),
+  [5,5,385,555,555,935,1105,1105,1485]);
+});
 test('the mounted Folio rings through the hull and the two catches have distinct impacts',()=>{
  const {run,notes,effects,advance}=audio(true);
  run("AudioDeck.cue('folio-hull',.31,{answer:false})");advance(.85);

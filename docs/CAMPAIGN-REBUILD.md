@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## When the crews go home
+
+Evan Arlen’s daughter has stopped sleeping since the yard cut the test wire to the houses. The pilot who carried his shirt gets a line about the embroidered fox. He remembers a paid tender too. A new pilot can take the same job without ever meeting Hettie. The music box is a favor and leaves the contract slot free.
+
+Three of the six real orbital frames have recordings. One carries the low note, one the middle and one the high. The choices and clock order stay with the pilot even across a ship trade. The recorded notes appear with their inspection models in the notebook. Retargeting or drifting away interrupts the pickup. Arlen asks Rook to reconstruct the order the crews left from their shift clocks. The evidence is readable without sound. A wrong order is audible and reversible. A player can save with one pin in place.
+
+The choice after the test is permanent. Leave the box with the family or put it on the shared line. Arlen reports the result only after Rook returns on a subsequent landing. Only the house line sounds when returning to the yard. The pilot keeps a playable copy either way. See [flight evidence](BROWSER-QA.md#when-the-crews-go-home).
+
 ## Required evidence for each chapter
 
 For each chapter record the pace of its investigation, pressure, setbacks, travel, downtime and recovery. Record the reference timestamps used to judge those qualities. For the playable Rook chapter, track each conversation, flight, trigger, failure, landing, reward and progression gate. Mark unverified details explicitly. Watch the whole sequence at normal speed.

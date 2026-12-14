@@ -29,10 +29,10 @@ function placePrisonSystem(){
  }
  const part=(name,type,pos,yaw,scale)=>{
   const m=veilSolidMesh(type);
-  add('installation',name,pos,{veilPart:type,vesselClass:name,faction:'Liberty Navy',r:contactTree(m).radius*scale,scale,yaw});
+  return add('installation',name,pos,{veilPart:type,vesselClass:'Shipyard',faction:'Liberty Navy',r:contactTree(m).radius*scale,scale,yaw});
  };
  for(const [i,z] of [29919,30419,30919,32044,32544,33044].entries())
-  part('Frostline assembly berth '+(i+1),'Prison yard cradle',[61600,-170,z],-Math.PI/2,1);
+  part('Frostline assembly berth '+(i+1),'Prison yard cradle',[61600,-170,z],-Math.PI/2,1).yardCradle=i+1;
  for(const [i,z] of [31581,29544].entries())part('Frostline test laboratory '+(i+1),'Prison laboratory',[61411,0,z],Math.PI,2.4);
  for(const [i,pos] of [[61949,0,31343],[61931,0,29550],[61949,0,33380]].entries())
   part('Frostline pressure works '+(i+1),'Prison pressure works',pos,Math.PI/2,3);

@@ -29,6 +29,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
  if(details.winterRig){entry.winterRig=details.winterRig;if(details.fittingHealth)entry.fittingHealth=details.fittingHealth}
  if(details.veil13Rig){entry.veil13Rig=true;delete entry.veilPart}
+ if(details.yardCradle)entry.yardCradle=details.yardCradle;
  if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
@@ -143,7 +144,7 @@ function observeContact(e,source,system=p.system){
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,saffronStacked:e.saffronStacked,ashenwaldRig:e.ashenwaldRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
- if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
+ if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,...(e.yardCradle?{yardCradle:e.yardCradle}:{})},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.newgatePost)return recordObservation('installation',[system,e.name],e.name,source,{newgatePost:e.newgatePost},system);
@@ -272,6 +273,8 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ const beam=yardBellRecord(e);
+ if(beam)return 'I took the '+['low','middle','high'][beam.slot]+' note off the test wire. The clock on the beam said '+beam.time+'. You can hear the lift settling before the sound dies away.';
  if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
@@ -629,6 +632,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
+ (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
  (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
  (e.type==='artifact'&&e.id===wardSpool.id?'<section id="ward-roll">'+wardTranscript()+'</section>':'')+
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1114383128,
+  "record": {
+    "key": "Evan Arlen\nI put my cup down on this table in the spring. Somebody\u2019s welded it there.",
+    "line": "I put my cup down on this table in the spring. Somebody\u2019s welded it there.",
+    "speaker": "Evan Arlen",
+    "text": "I put my cup down on this table in the spring. Somebody\u2019s welded it there.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Evan Arlen",
+      "slot": 2163908162,
+      "direction": "A British man of about forty, quiet and slightly hoarse, with a warm West Midlands lilt. He is confiding in a friend across a table at the end of a long shift. Wry, affectionate, natural English."
+    },
+    "scene": "yard-bells",
+    "audition_seed": 1114383128
+  }
+}

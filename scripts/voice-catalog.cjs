@@ -340,5 +340,15 @@ for(const [speaker,words] of [['Hettie March',Object.values(laundry.laundryLines
   lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='laundry';
  }
 }
+const bells=vm.runInNewContext(fs.readFileSync('src/yard-bells.js','utf8')+'\n({yardBellLines,yardBellRoom})',{anchorBarBody:null});
+for(const q of bells.yardBellRoom.people){
+ const words=[q.intro,q.returning,...(q.refusal||[]),...q.rumors.map(([id])=>bells.yardBellRoom.lines[id]),
+  ...[q.bribeLines,q.receipts,q.reportLines,q.reportReceipts].flatMap(group=>Object.values(group||{}))];
+ if(q.id==='arlen')words.push(...Object.values(bells.yardBellLines));
+ for(const line of words){
+  add(line,q.name);
+  lines.find(r=>r.key===VoiceBank.key(line,q.name)).scene='yard-bells';
+ }
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

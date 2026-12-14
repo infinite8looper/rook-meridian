@@ -151,9 +151,19 @@ function cockpitConsole(g,hull,fit,wing,dose){
  cockpitRadar(g,sx,60,27,fit);
  g.drawImage(hullPlot(hull),mx-30,28,60,60);
  deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
+ deckInstrument(g,hull,fit,ink,muted);
+ const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
+ deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
+ if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
+ else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
+ g.restore();
+}
+function deckInstrument(g,hull,fit,ink,muted){
+ const f=flight;
  const left=106,width=148;
  const legend={hold:'CARGO MANIFEST',survey:'SURVEY RECEIVER',arms:'FIRE CONTROL',drive:'DRIVE CONTROL',tow:'SALVAGE WINCH',race:'CIRCUIT TELEMETRY',manifest:'BONDED MANIFEST',water:'PUMP CONTROL',gate:'GATE INTERCEPT'};
  const queue=f.dockingWait&&!f.sequence&&pilotBerthQueue();
+ if(!queue&&p.yardBells&&yardBellScope(g,target(),fit.accent))return;
  deckText(g,legend[fit.role]+' ›',left,queue?96:36,queue?8:10,fit.accent);
  let value,detail,fraction;
  if(queue){
@@ -189,11 +199,6 @@ function cockpitConsole(g,hull,fit,wing,dose){
  }
  deckText(g,value,left,queue?53:62,queue?13:23,ink,'left',width);deckText(g,detail,left,queue?69:78,queue?11:9,queue?'#addbd2':muted,'left',width);
  for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,queue?76:85,width/20-1.5,5)}
- const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
- deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
- if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
- else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
- g.restore();
 }
 function cockpitLamps(){
  const band=radiationReading().band,lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;

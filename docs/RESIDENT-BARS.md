@@ -1,5 +1,12 @@
 # Station bar residents
 
+## Silver Harbor Shipyard
+
+[When the crews go home](BROWSER-QA.md#when-the-crews-go-home) is available in Free Flight and after the campaign. Evan Arlen stays at the welders’ table. Two guests share the bench and lift seats. Kit Linn can take a registry to the watch officer, Fern Dey can sell the Cedar Harbor landing prices and Bren Yeo knows how the test wire carries sound. All three use the resident history and rumor system. The broker, public board, survey desk and public rumors remain available.
+
+The shipyard is an original room. The guest count and weights are specific to this yard. Its bar still uses the shared painted scene. See the voice notes for recordings. The separate Sable Anchor and Cedar Harbor positions and the public ledger are unchanged.
+
+
 ## The drying rail at Cedar Harbor
 
 Hettie March keeps the chair by the stove for a returning pilot. She stays at the rail while two other seats change between Mina Sol, Kit Linn and Sefi Nall. Ask Kit about the watch officer or see if Sefi will sell her yard directory. The public channel, brokers and rounds remain available when you leave the conversation.

@@ -376,6 +376,9 @@ function sensorAction(e,d){
  const sleeve=winterRelay(e);
  if(sleeve)return ['sensorcmd:KeyO',winterScanned(sleeve)?'Sleeve on file':flight.winterScan?'Sampling '+Math.floor(flight.winterScan.elapsed/3*100)+'%':'Scan sleeve',!winterScanReady(e)||!!flight.winterScan];
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ const bell=yardBellSlot(e);
+ if(bell>=0&&flight.yardPickup?.id===e.id)return ['sensorcmd:KeyO','Recording beam',true];
+ if(bell>=0)return ['sensorcmd:KeyO',d>380?'Approach to 380 m':p.yardBells.samples[bell]?'Hear beam again':'Record beam',locked||d>380];
  if(wardSearchMarker(e)){
   const contact=wardSignalContact();
   return ['wardfollow',!contact?'Searching for launch':contact.artifactCase?'Target loose spool':'Approach launch',locked||!contact];

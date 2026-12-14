@@ -1,5 +1,16 @@
 # Local browser verification
 
+## When the crews go home
+
+[Start with the welder](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=bells) · [Try the pins](http://127.0.0.1:8942/bells-7bec/review-starts.html?start=pins) · [Compare captures](http://127.0.0.1:8942/review/#bells). These are local disposable pilots. The first start uses the repair desk to restore the damaged projector and opens Arlen’s table. A separate test flew without those repairs.
+
+1. Run scripts/play/yard-bells.mjs with the compiled play driver, AMBER_PILOT pointing at dec13-watch2200/ticket.json and a fresh capture directory. BELL_REPAIR=1 pays for service, BELL_BOOK=1 checks the pilot log and the matching interactive installation, BELL_RETURN=1 launches and docks again to hear Arlen’s next reply. BELL_END=home or wire selects the ending.
+2. With N, F2 and O, select each berth, approach and scan. Leave the target selected within 380 m for three seconds. The little lamps walk the length of the frame while the waveform grows. N and F3 return to the yard. Read the three clocks, deliberately enter the wrong tune, remove the pins and try again. Check the answer immediately, on loading the saved pilot and after the next landing.
+3. Run from returned.json with TAP=1 at 390 × 844 for the touch check. The helper scrolls controls into view and checks the real hit target. This does not test a physical phone.
+
+December 14, build 7bec041fcc6fd1a7. Watch18 repaired the ship for 142 credits at 1440 × 900 in WebGL. It recorded berths 2, 3 and 5, connected the house line, replayed the copy and the middle beam, then relaunched and landed. Watch21 at 1280 × 720 on Canvas flew with the projector out and left the box at home. Both used the actual apertures and reached the later reply without staging a position or a score. Watch19 touched the pins on the earlier returned pilot. Watch20 checked all six private starts including save isolation. Keep a listening review open. The two Kit retakes were installed between Watch18 and Watch20.
+
+
 ## The receiving gallery
 
 [Compare the approach](http://127.0.0.1:8942/review/#gallery-approach) · [Take the controls](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=gallery) · [Launch with a working projector](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=launch)
