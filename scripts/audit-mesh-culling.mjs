@@ -59,7 +59,7 @@ function loadGame(){
   new vm.Script(code,{filename:file}).runInContext(context);
  }
  const run=code=>vm.runInContext(code,context);
- run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
+ run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},playConversation(){},stopConversation(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};save=()=>{};p=newPilot('free');spawnLocal();enterFlight();`);
  return run;
 }

@@ -1,5 +1,9 @@
 # Cockpit holosphere
 
+[Light on the metal](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/) · [How the comparison works](HOLOSPHERE-RESEARCH.md#light-on-the-metal)
+
+Select **Loop the pulse**. Follow the light across the window fasteners and then down to the switches. Use **Replay from launch** to judge whether the sphere feels close to the seat at full speed.
+
 [Watch the circuit close](http://127.0.0.1:8942/seat-fa55/) · [Portrait](http://127.0.0.1:8942/seat-mobile-fa55/) · [Fly from Sable Anchor](http://127.0.0.1:8942/winding-fa55/review-starts.html?start=launch)
 
 Start with **Replay from launch**, then **Loop the pulse**. Follow one spark over the brow, down the side and back under the switches. Do both sides seem to belong to one surface around you? Check the sight, side windows and navigation labels again in flight. Use **Watch the previous departure** to judge how much the lower edge adds.

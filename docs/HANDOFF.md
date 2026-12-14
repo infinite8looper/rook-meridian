@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Launch and release checks
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Desktop](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). These two local films use build d8d449dc6177a307. Try Loop the pulse. The moving reflection on the metal is an estimate from the highlights painted on each casting. It still needs feedback at full speed and on a real phone. See Light on the metal below and HOLOSPHERE-RESEARCH.md.
+
+**Validation.** The initial integration ran 3,345 tests with 3,342 passes. Both campaign walkthroughs passed. The chart expected only three openings and the old audio doubles lacked stopConversation when closing the log in the Veil and Pike tests. Fixed. All 14 chart and Folio, 69 Silver and Frostline, 63 Wager and mine and 59 audio and conversation tests passed separately. See /private/tmp/rook-choir31-all.tap and /private/tmp/rook-watch66-{178,179,180,181}.tap. The final site candidate is in /private/tmp/rook-choir31-site. Its 119 focused tests passed. The production preview command captured 108 live ignition frames, 240 Sable departure frames with 10 seconds of audio and both problem stills. Software rendering also passed the ignition and both stills. No old media reused. Earlier cc8d build and release worktree are superseded.
+
+**Next.** Follow the new main run through validation, all eight capture jobs, assembly and deployment. Compare the live previews/captures.json with the commit before claiming publication. Last confirmed live receipt was 8c64d4e1. Keep private starts and pilots local. See Three ranks at the gate for the next flight balance work. Wider quality, listening and art reviews remain open.
+
 ## December 14 · Light on the metal
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
