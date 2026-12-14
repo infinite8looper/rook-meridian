@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Clear held flight controls, queued shots and chart drags on a direct half turn with no intervening portrait resize. Recheck orientation when returning to the tab. A toolbar resize alone must keep the current grip.
+
 - [x] [Check Wick Sound from the light table to launch](BROWSER-QA.md#wick-sound-on-a-phone). Keep the date, receiver and dialogue legible at the same time, line up the controls with the picture after rotation and keep the parked hull clear of the pressure alarm.
 
 - [x] [Offer fullscreen landscape from the turn prompt](BROWSER-QA.md#landscape-phone-flight) on supporting phones. Keep the game paused through a refused request or a delayed resize.

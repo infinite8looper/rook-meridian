@@ -60,6 +60,8 @@ Watch919 and 920 exposed a stale notification after an immediate reload. Keep th
 
 ## Landscape phone flight
 
+In `scripts/play/phone-turn.mjs`, hold a finger over the windshield and turn directly from one landscape side to the other at the same resolution. The grip should release without firing or opening a dialog. The same flip should cancel a live chart pan. Hide the tab, turn upright and return. The rotation prompt should precede the next flight frame. These additional cases have automated input coverage in `tests/phone-layout.test.mjs`. Repeat on both physical phone platforms.
+
 [Turn prompt and flight on this Mac](http://127.0.0.1:8942/phone-deea/) · [Try the build](http://127.0.0.1:8942/flight-deea/)
 
 Add `TURN_FULLSCREEN=1` to the phone-turn scenario below. Watch932 on deeab0d2a49ec63e tapped **Fullscreen landscape** in Chrome phone emulation. Fullscreen opened and the orientation request failed. The prompt stayed up with manual instructions and **Exit fullscreen**. The driver left fullscreen and supplied an actual landscape viewport. Launch, the upright hold, both landscape directions, the five control pages at all three sizes and the courier waybill passed. The mock browser test also covers denied fullscreen, missing support and a successful lock before resize. Check automatic rotation on physical hardware.

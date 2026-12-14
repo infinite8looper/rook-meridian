@@ -62,6 +62,29 @@ test('the turn prompt offers fullscreen only with orientation support and waits 
  assert.ok(run('innerWidth=844;innerHeight=390;syncPhoneTurn();!turningPhone&&!prompt.open'));
 });
 
+test('a direct landscape flip cancels both fingers and a pending shot without pausing on a toolbar resize',()=>{
+ const run=game();
+ run(`const listeners={},released=[];
+ globalThis.screen={width:844,height:390,orientation:{type:'landscapePrimary',angle:90,
+  addEventListener:(event,fn)=>listeners[event]=fn}};
+ navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390;
+ document.addEventListener=(event,fn)=>listeners[event]=fn;
+ ui.hasPointerCapture=()=>true;ui.releasePointerCapture=id=>released.push(id);
+ installPhoneLayout();
+ flightPointer=17;touchPress={drag:true};mouse.steer=true;secondTouch={id:21};touchShot={};motionHelm.yaw=.6;
+ let repaints=0;page='map';drawChart=()=>repaints++;
+ innerHeight=310;syncPhoneTurn()`);
+ assert.ok(run('mouse.steer&&touchPress.drag&&touchShot&&secondTouch.id===21&&motionHelm.yaw===.6'));
+ run(`screen.orientation.angle=270;listeners.change();listeners.change()`);
+ assert.equal(run('released.sort().join()'),'17,21');
+ assert.equal(run('repaints'),1);
+ assert.ok(run('!turningPhone&&!touchPress&&!touchShot&&!secondTouch&&!mouse.steer&&motionHelm.yaw===0'));
+ run(`document.hidden=true;innerWidth=390;innerHeight=844;listeners.visibilitychange()`);
+ assert.equal(run('turningPhone'),false);
+ run(`globalThis.performance={now:()=>2000};document.hidden=false;listeners.visibilitychange()`);
+ assert.equal(run('turningPhone'),true);
+});
+
 test('tilt steering recenters and responds in the same direction in either landscape orientation',()=>{
  const run=game();
  run(`globalThis.screen={width:844,height:390,orientation:{type:'landscapePrimary',angle:90}};

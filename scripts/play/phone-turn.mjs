@@ -49,6 +49,11 @@ export default async function phoneTurn(play){
  await play.shot('flight');
  await play.touchDown(423,99);
  assert.ok(await read("touchPress!=null"));
+ await turn(844,390,390,true);
+ await play.touchUp();
+ assert.ok(await read("!turningPhone&&!touchPress&&!touchShot&&flightPointer===null&&!mouse.steer"));
+ await play.touchDown(423,99);
+ assert.ok(await read("touchPress!=null"));
  await turn(390,844);
  await play.touchUp();
  const snapshot="JSON.stringify([simTime,flight.pos,flight.vel,gameClock])";
