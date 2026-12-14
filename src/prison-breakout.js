@@ -218,7 +218,10 @@ function towLittleMay(s,approach=false){
  const boat=expeditionShip('boat2'),r=s.prisonEscape;
  if(dist(tractorOrigin(),boat.pos)>tractorReach){
   if(!approach)return false;
-  navigate(boat);return true;
+  // Little May is registered as traffic. A formation order would follow
+  // her all the way to the gate after the cable breaks.
+  if(flight.auto!==boat.id||flight.autoMode!=='goto')maneuver('goto',boat);
+  return true;
  }
  if(may.fired!=null||r.clock>=may.until)return true;
  focusId=boat.id;may.fired=r.clock;may.reach=dist(tractorOrigin(),boat.pos)/tractorReachSpeed;
@@ -266,7 +269,11 @@ function updateLittleMay(s){
  if(m.fired!=null&&dist(tractorOrigin(),boat.pos)>tractorReach){
   delete m.fired;delete m.reach;notify('Little May · beam lost. Move closer and retry.');save();
  }
- if(littleMayPull(r)>=1&&m.fired+m.reach+2.4<=m.until){
+ const clear=littleMayPull(r)>=1&&m.fired+m.reach+2.4<=m.until;
+ if((clear||r.clock>=m.until)&&flight.auto===boat.id&&flight.autoMode==='goto'){
+  flight.auto=null;flight.autoMode=null;flight.throttle=0;flight.cruise=false;flight.charge=0;
+ }
+ if(clear){
   m.outcome='free';m.clearAt=r.clock+1.5;
   queueFlightOrders(r,'mayClear');log('The tractor tore Little May’s cable loose.');save();
  }else if(r.clock>=m.until){

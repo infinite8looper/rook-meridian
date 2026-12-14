@@ -612,7 +612,9 @@ function updateEvacuationKey(s){
  if(tow){
   const r=s.prisonEscape,gap=dist(tractorOrigin(),expeditionShip('boat2').pos);
   const pulling=tow.fired!=null,close=gap<=tractorReach;
-  const action=pulling?'Pulling '+Math.floor(littleMayPull(r)*100)+'%':close?'Tractor (B)':'Go to '+Math.ceil(gap)+' m';
+  const closing=flight.autoMode==='goto'&&getE(flight.auto)?.rescueBoat===2;
+  const action=pulling?'Pulling '+Math.floor(littleMayPull(r)*100)+'%':close?'Tractor (B)':
+   (closing?'Closing · ':'Approach · ')+Math.ceil(gap)+' m';
   const label='Little May · '+action+' · '+Math.ceil(tow.until-r.clock)+'s';
   if(key.textContent!==label)key.textContent=label;
   key.title=label;key.dataset.action='maytow';key.dataset.phase=pulling?'pull':close?'tow':'approach';

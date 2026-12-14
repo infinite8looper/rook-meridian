@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Within reach
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Launch film](http://127.0.0.1:8942/arc-5987/) · [Portrait](http://127.0.0.1:8942/arc-mobile-5987/) · [Bank and pitch](http://127.0.0.1:8942/bank-5987/) · [Launch live](http://127.0.0.1:8942/reach-9596/review-starts.html?start=launch) · [Reach Little May](http://127.0.0.1:8942/reach-9596/review-starts.html?start=approach) · [Recover the line](http://127.0.0.1:8942/reach-9596/review-starts.html?start=recover). The films show the earlier holosphere study. The playable build includes the subsequent Frostline and Downriver work. Keep visual approval and physical phone tests open.
+
+**Evidence.** See BROWSER-QA.md under Getting within tractor range. Watch134–137 finished the evacuation from staged approach pilots. Watch138 opened six starts from /private/tmp/rook-reach19-starts.json and checked ordinary slots. All four local links to review pages responded on 8942. Build 95960a794be3b200 in /private/tmp/rook-ward27-game217, served privately from /private/tmp/rook-dec12-tank-replot-site/reach-9596. The focused test run passed 116 checks.
+
+**Next.** Inspect the chapter eleven story after Downriver and compare early and late passenger outcomes on the next playable leg. Follow TASKS.md for pending in-game sound reviews, frame performance at the shaft, postgame coverage and visual sign-off. Keep original narrative and world design. Preserve the human study boundary and refresh documentation media from fresh gameplay only.
+
 ## December 14 · The helm at Frostline
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

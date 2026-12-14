@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Getting within tractor range
+
+December 14 · [Reach Little May](http://127.0.0.1:8942/reach-9596/review-starts.html?start=approach) · [Lose the line](http://127.0.0.1:8942/reach-9596/review-starts.html?start=recover). Choose Approach on the console, then Tractor when it lights. In the second flight press B immediately, let the ship drift off, then try again.
+
+Run scripts/play/downriver-crossing.mjs at 390 × 844 with AMBER_PILOT set to dec14-watch101/cable.json, APPROACH=1 TAP=1 MAY=tap. These are separate tests starting from the same late distress call. Each places the ship once and retains the remaining time and evacuation results. The boat and the tender stay on their campaign tracks.
+
+- Watch133 showed the approach button joining formation. Watch134 added HOLD=1 to wait for a stop on the corrected helm. The Lintel slowed to 4 m/s about 977 m from Little May with 13.7 seconds to spare. Watch135 took the line as soon as it came within reach. In both flights the boat left alone.
+- RETRY=1 in Watch136 put the Lintel on an outbound heading. The beam dropped just beyond 1,500 m. The ship turned and took the cable again at 1,470 m with 17.1 seconds left on the same clock.
+- HOLD=1 RELOAD=1 in Watch137 restored the pilot during the pull. All four runs on 95960a794be3b200 brought the third boat through. Watch138 opened six review pilots and checked the ordinary save slots before and after.
+
 ## Steering through Frostline
 
 December 14 · [Start level](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=lane) · [Approach the ceiling](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=roof) · [Approach the floor](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=floor) · [Join Greyfin](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=wing).

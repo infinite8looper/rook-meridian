@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {placePlayer} from './staging.mjs';
 
 export default async function crossing(play){
  const read=play.evaluate;
@@ -39,6 +40,44 @@ export default async function crossing(play){
   await play.waitFor('expeditionState().prisonEscape.linnet.outcome==="guided"');
  }
  async function pull(){
+  if(process.env.APPROACH){
+   // Offset this test pilot once, keeping the earned clock and boat positions.
+   const retry=!!process.env.RETRY;
+   const spot=await play.stage(retry=>{
+    const boat=expeditionShip('boat2'),axis=V.unit(V.sub(boat.pos,flight.pos));
+    if(retry)return {pos:V.sub(boat.pos,V.mul(axis,1290)),yaw:Math.atan2(-axis[0],-axis[2]),
+     pitch:Math.asin(-axis[1]),speed:105,throttle:1};
+    return {pos:V.sub(boat.pos,V.mul(axis,1900)),yaw:Math.atan2(axis[0],axis[2]),
+     pitch:Math.asin(axis[1]),speed:0,throttle:0};
+   },retry);
+   await placePlayer(play,spot);
+   const start=await play.stage(()=>{save();return JSON.parse(localStorage.getItem(slotKey(p.slot)))});
+   await writeFile(join(play.output,'approach.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:start}));
+   const helm=()=>read(`(()=>{
+    const boat=expeditionShip('boat2'),ship=expeditionShip('tender'),r=expeditionState().prisonEscape;
+    return {range:Math.round(dist(tractorOrigin(),boat.pos)),left:r.may.until-r.clock,
+     tender:ship&&Math.round(dist(flight.pos,ship.pos)-ship.r),auto:flight.autoMode,
+     selected:target()===boat,speed:Math.round(flight.speed)};
+   })()`);
+   play.note(JSON.stringify(await helm()));
+   if(retry){
+    const until=await read('expeditionState().prisonEscape.may.until');
+    await signal('tow');
+    await play.waitFor(key+'?.dataset.phase==="pull"',1300,20);
+    await play.waitFor(key+'?.dataset.phase==="approach"',3900,20);
+    assert.equal(await read('expeditionState().prisonEscape.may.until'),until);
+    assert.ok(await read('expeditionState().prisonEscape.may.fired==null'));
+    play.note(JSON.stringify(await helm()));
+   }
+   await signal('approach');
+   await play.waitFor('flight.auto===expeditionShip("boat2").id',2000);
+   assert.equal((await helm()).auto,'goto');
+   await play.waitFor(key+'?.dataset.phase==="tow"',12000);
+   if(process.env.HOLD)await play.waitFor('!flight.auto&&flight.speed<5',9500);
+   const arrived=await helm();
+   play.note(JSON.stringify(arrived));
+   assert.ok(arrived.range>800&&arrived.range<=1500&&arrived.tender>0&&arrived.selected);
+  }
   await play.shot('caught');
   const saved='JSON.parse(localStorage.getItem(slotKey(p.slot)))';
   const keep=async name=>{
@@ -63,6 +102,7 @@ export default async function crossing(play){
   await play.shot('line');
   if(process.env.LOOK_BACK&&!process.env.TRACK_TOW)await play.keyUp('KeyV');
   await play.waitFor('expeditionState().prisonEscape.may.outcome==="free"',4000);
+  if(process.env.APPROACH)assert.ok(await read('!flight.auto&&!flight.cruise&&!flight.charge&&!flight.throttle'));
   await play.shot('parted');
  }
  let final,tried=false;

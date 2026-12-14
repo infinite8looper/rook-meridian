@@ -1501,6 +1501,9 @@ function updateFlight(dt){
   // A sleeve reading needs a clear view of both rails. Do not steer
   // through the bore as we would when transiting an intact lane.
   if(stationary&&winterRelay(auto))stop=325;
+  // Leave room for the launch to pull away from the tender and cross
+  // our bow. The pilot can engage the tractor while still slowing down.
+  if(stationary&&auto.rescueBoat===2&&littleMayRequest(p.mission?.expeditionState))stop=tractorReach*.65;
   const holeDock=(dock||f.autoMode==='use')&&surveyedHolePassage(auto);
   if(relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);

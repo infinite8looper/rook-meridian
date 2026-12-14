@@ -157,3 +157,19 @@ test('the search is unavailable for an absent fix, an unconfirmed record or a de
   assert.ok(r(`(()=>{const original=JSON.stringify(p.downriverBoats);${edit};tap('profile');tap('echo2');const ok=!linnetPlotReady()&&!p.downriverDesk.dispatch;p.downriverBoats=JSON.parse(original);return ok})()`));
  }
 });
+
+test('the tractor approach closes to Little May once and lets the launch leave alone',()=>{
+ const r=lastBoat();
+ r(`openChannel();flight.pos=V.add(may().pos,[0,0,1900]);doAction('maytow')`);
+ assert.ok(r("flight.auto===may().id&&flight.autoMode==='goto'&&!r.may.fired"));
+ r("flight.charge=1;doAction('maytow')");
+ assert.ok(r('flight.charge===1&&flight.auto===may().id'));
+ r("near();doAction('maytow');towTick(3.5)");
+ assert.ok(r("r.may.outcome==='free'&&!flight.auto&&!flight.autoMode&&!flight.throttle&&!flight.charge"));
+});
+
+test('clearing the cable preserves an independent course the pilot has selected',()=>{
+ const r=lastBoat();
+ r("openChannel();doAction('maytow');const other=expeditionShip('strider');maneuver('goto',other);towTick(3.5)");
+ assert.ok(r("r.may.outcome==='free'&&flight.auto===other.id&&flight.autoMode==='goto'"));
+});
