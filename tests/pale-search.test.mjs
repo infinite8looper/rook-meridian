@@ -51,3 +51,36 @@ test('diverting to local medics closes the search without learning the name or c
  assert.ok(run("p.credits===funds&&!p.mission&&!p.contracts&&!paleSearchJob()"));
  assert.ok(run("paleWatchLog().includes('local medics')&&!/Mina|Jori|Balance paid/.test(paleWatchLog())&&!paleWatchEvidence()"));
 });
+
+test('the distress pattern, identity and family line arrive in order and keep working after another receipt',()=>{
+ const run=search(false);
+ run(`const samples=[],calls=[];prefs.voice=true;
+ AudioDeck.playConversation=(speaker,lines)=>calls.push([speaker,...lines]);
+ AudioDeck.cue=(name,pan,d)=>{if(name==='suit-valve')samples.push(d.taps)};
+ doAction('job:0');finishApproach();read('north');`);
+ assert.equal(run('samples.length'),0);
+ run("read('deep');read('rim');flight.pos=V.add(obj().pos,[0,0,740]);collect(true);updateSalvageTractor(10);dockAt(obj());stationPage('dispatch')");
+ assert.equal(run('JSON.stringify(samples)'),'[[0,0.22,0.43,1.28,1.48,1.72]]');
+ run("doAction('olt:phone');choose('listen');choose('jori')");
+ assert.equal(run('calls.length'),0);
+ run("choose('mina');choose('listen');choose('tag');choose('jori');choose('jori')");
+ assert.equal(run("calls.map(c=>c[1]).join('|')"),run("['name','name','disc','phone'].map(k=>oltLines['Mina Olt'][k]).join('|')"));
+ run("p.lastFieldReport=null;reload();stationPage('dispatch');doAction('olt:phone');openPage('log');doAction('olt:mail');doAction('olt:phone')");
+ assert.ok(run("calls.length===5&&calls.every(([who,line])=>who==='Mina Olt'&&VoiceBank.clips[VoiceBank.key(line,who)])&&calls.at(-1)[1]===oltLines['Mina Olt'].phone"));
+ run("p.paleWatch.transfer=true;doAction('olt:phone');doAction('olt:mail')");
+ assert.ok(run("calls.length===5&&!paleWatchLog().includes('olt:')"));
+});
+
+test('Jori’s recorded note keeps the ferry he described even when later trips change the log',()=>{
+ const run=search(false);
+ run(`p.port='Manhattan';p.system='New York';p.rank=7;p.paleWatch.rescue='the lab';
+ p.paleWatch.ferry={early:true,ship:'Morning Rounds',line:'Safe'};
+ spawnLocal();startMission('story',3);
+ const s=p.mission.departure,act=departureAction;
+ while(s.line<departureDialogue(s).length-1)act('next');
+ act('review');const calls=[];AudioDeck.playConversation=(speaker,lines)=>calls.push([speaker,...lines]);
+ act('listen');act('message');act('listen');act('tune');delete p.paleWatch.ferry;
+ reload();openPage('log');doAction('olt:mail');`);
+ assert.ok(run("calls.length===3&&calls.every(([speaker,...lines])=>speaker==='Jori Olt'&&lines.length===3&&lines.every(line=>VoiceBank.clips[VoiceBank.key(line,speaker)])&&lines[0].includes('pie'))"));
+ assert.ok(run("paleWatchLog().includes('pie')&&p.paleWatch.receiver&&p.paleWatch.greeting==='pie'"));
+});

@@ -429,6 +429,7 @@ function locateLifeboat(){
  const boat=nearest(world.filter(e=>e.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)));
  if(!boat){notify('Rescue cradle · No free lifeboat signal in range');return}
  focusId=boat.id;
+ playSuitValve(V.dot(flight.direction[0],V.unit(V.sub(boat.pos,flight.pos))));
  notify('Valve signal · '+boat.name+' · '+displayDistance(dist(flight.pos,boat.pos)),4000);
 }
 function rescueResoluteBoat(e){

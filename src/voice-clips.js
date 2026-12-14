@@ -3335,5 +3335,13 @@ Object.assign(VoiceBank.clips,{
   "Oren Pell\nFirst light, then. I\u2019ll leave the doors open so the greenhouse crew can hear it on their way in.": "assets/voices/2ca39d4694b3b2621552.mp3",
   "Oren Pell\nLast orders. I\u2019ll get the pilots to turn their sets down for a minute.": "assets/voices/af437716fed3617e7a47.mp3",
   "Oren Pell\nOne of the girls from the greenhouse came in with two little jars of water. She got the first four notes before I\u2019d even poured her tea.": "assets/voices/9bfaea53802d7af51553.mp3",
-  "Oren Pell\nWe had a whole table of hunters here last night. When the tune finished, every one of them slid a glass back to me.": "assets/voices/e5d69a34b2b98a14b38f.mp3"
+  "Oren Pell\nWe had a whole table of hunters here last night. When the tune finished, every one of them slid a glass back to me.": "assets/voices/e5d69a34b2b98a14b38f.mp3",
+  "Mina Olt\nDad? It\u2019s me. Yes, both of us. He\u2019s asleep. I\u2019m going to sit here until he wakes up.": "assets/voices/6eb46bb57aa8a7ecd86d.mp3",
+  "Mina Olt\nThat\u2019s my name you\u2019re about to send. Look underneath.": "assets/voices/d1f908d30ab4decdd58a.mp3",
+  "Mina Olt\nJori Olt. My brother. He\u2019s a head taller than me. I let the cuffs out while they were sealing the doors.": "assets/voices/a2ac3820bd704901897b.mp3",
+  "Jori Olt\nI heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.": "assets/voices/64d4f9e48bc82d9b7ce6.mp3",
+  "Jori Olt\nMost receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.": "assets/voices/5669d56e6076bd71a83a.mp3",
+  "Jori Olt\nMina brought my cuff back from the wash.": "assets/voices/720252372e0011543c15.mp3",
+  "Jori Olt\nDad\u2019s still got your plate on the table. Mina says I can have your pie.": "assets/voices/38904b1e927e701f20a6.mp3",
+  "Jori Olt\nThey turned our ferry back. Mina\u2019s asleep under my chair and I can\u2019t feel my left foot. I think she\u2019s lying on it.": "assets/voices/cfd854925cbf0e540f84.mp3"
 });

@@ -138,6 +138,15 @@ test('the crossing schedules the right wall between frames even if the next sky 
   const shell=jobs.shift()();
   jobs.shift()();
   if(seen.at(-1)!==(gl?'':'samples ')+'art/material-dyson.webp')throw Error('cold wall at exit');
+  if(gl&&jobs.length)throw Error('Canvas work queued for WebGL');
+  if(!gl){
+   const parts=[Landmarks.outerAirlock(),Landmarks.outerDome(),...outerFeeds.map((_,i)=>Landmarks.outerSphereGenerator(i))];
+   for(const part of parts){
+    if(canvasFacingCache.has(part))throw Error('premature face preparation');
+    jobs.shift()();
+    if(!canvasFacingCache.has(part))throw Error('cold assembly on release');
+   }
+  }
   return shell;
  };
  `);

@@ -24,6 +24,15 @@ function queueGateArrival(jobs,r){
  // The wall's first draw otherwise pays for a texture upload or Canvas
  // readback just as the gate releases the formation.
  jobs.push(()=>r.gl?r.tex(metal):r.canvasMappedMaterial(metal));
+ // The moon-side lock and its four individually weathered feeds appear
+ // together on the release frame. Prime one mesh per idle slice instead
+ // of building the whole assembly during the change of system.
+ if(!r.gl){
+  for(const build of [Landmarks.outerAirlock,Landmarks.outerDome,
+    ...outerFeeds.map((_,i)=>()=>Landmarks.outerSphereGenerator(i))]){
+   jobs.push(()=>canvasFacingNormals(build()));
+  }
+ }
 }
 function buildGateSortie(s){
  const r=s.gateSortie,pulse=U.guns.findIndex(g=>g.name==='Ghost Current');

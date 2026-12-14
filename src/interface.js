@@ -141,6 +141,7 @@ function stationPage(tab,receipt){
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
+ if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -664,6 +665,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='birthday'){birthdayAction(k);return}
  if(a==='postreply'){postBirthdayReply();return}
  if(a==='surveyhandoff'){surveyHandoff(k);return}
+ if(a==='olt'){replayOltMessage(k);return}
  if(a==='reliefsearch'){searchAction(k);return}
  if(a==='patrolmail'){filePatrolMail(k);return}
  if(a==='tidemail'&&mode==='station'&&lastPortTab==='concourse'&&tideLetterWaiting()){

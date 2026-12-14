@@ -13,7 +13,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Play the depot fight by hand with the same roster and loadout. Check friendly fire, cover, marking and whether a starter pilot can keep Alder alive. Verify joining Iona from a new save where Alder refuses formation.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
 - [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.
-- [ ] Fly the new private letter routes from the canteen to Hearth, including the intervening work for Chapter Four. Verify the passenger’s claim without staging an arrival.
+- [x] Fly [both private letter routes](BROWSER-QA.md#a-borrowed-suit) from the canteen to Hearth through the intervening work. Check the recovered shoes, both ferry messages and the tuned receiver on the same saves.
+- [ ] Play the search and the flight home by ear. Judge the two bursts against the engines and Jori’s cadence against the apron music. Check the trace and notebook player on a physical phone.
 - [x] Record the two resumed takes in Chrome. Verify the saved offset, audible gap and response deadline.
 - [x] Listen to Milo in the full mix after Continue. Replace the clipped ending and check the silence, cue and clearance deadline.
 - [x] Fly the public fare to Hearth, turn the ticket over and return to Kade. Verify the old collected stub, desktop and both phone orientations in Chrome.
@@ -41,7 +42,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] [Check incoming calls in the rear glass](BROWSER-QA.md#calls-in-the-rear-glass) with the patrol clocks and an inspection. Move the transcript clear of the calls and measure projected text against the live controls.
 - [x] [Profile escort meshes and hull wire sections](BROWSER-QA.md#first-view-of-the-reserve) and compare the complete Canvas crossing alone. Verify skipped work pixel by pixel.
-- [ ] Investigate the remaining 100 ms Canvas hitch and the two long moon frames. Check the first view in other systems and on slower hardware.
+- [x] [Profile the Canvas crossing](BROWSER-QA.md#through-the-ring-with-the-rear-glass-open), prepare the receiving lock between frames and verify the worker sky against every channel of the ordinary sky.
+- [ ] Reduce the first aft hitch further. Check the first view in other systems and on slower hardware. The latest desktop run reached 83 ms aft and 67 ms at the moon.
 
 - [x] [Bend the narrow field around the seat](HOLOSPHERE-RESEARCH.md#around-the-side-windows). Check forward and rear winding order, compare both portrait launches, and verify Canvas and desktop operation.
 - [ ] Get a visual read on the side arcs after lock on a physical phone. Confirm the reticle stays clear and the rocker legends remain legible.

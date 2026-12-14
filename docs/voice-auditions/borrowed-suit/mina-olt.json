@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 40556,
+  "record": {
+    "key": "Mina Olt\nDad? It\u2019s me. Yes, both of us. He\u2019s asleep. I\u2019m going to sit here until he wakes up.",
+    "line": "Dad? It\u2019s me. Yes, both of us. He\u2019s asleep. I\u2019m going to sit here until he wakes up.",
+    "speaker": "Mina Olt",
+    "text": "Dad? It\u2019s me. Yes, both of us. He\u2019s asleep. I\u2019m going to sit here until he wakes up.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Mina Olt",
+      "slot": 2990836454,
+      "direction": "Woman in her early thirties, natural English with a slight northern Irish accent. Warm low alto, quiet but clear, a little rough from a long night. Telling her family good news without waking a patient beside her."
+    },
+    "scene": "borrowed-suit",
+    "audition_seed": 40556
+  }
+}

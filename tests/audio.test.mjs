@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('two groups of three valve taps cannot overlap on repeated contact requests',()=>{
+ const {run,tones,advance}=audio(),before=tones.length;
+ const cue="AudioDeck.cue('suit-valve',0,{taps:[0,.22,.43,1.28,1.48,1.72]})";
+ run(cue);advance(1.7);run(cue);
+ assert.deepEqual(tones.slice(before).map(t=>Math.round(t.begin*1000)),
+  [8,80,228,300,438,510,1288,1360,1488,1560,1728,1800]);
+ advance(2);run(cue);
+ assert.equal(tones.length-before,24);
+});
 test('the Silver Harbor cylinder plays the recorded sequence at its mechanical cadence, including before samples load',()=>{
  const cue="AudioDeck.cue('yard-bell',0,{notes:[60,55,64]})";
  const {run,notes}=audio(true);run(cue);

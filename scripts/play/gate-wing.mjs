@@ -15,6 +15,7 @@ export default async function gateWing(play){
   // Include screenshot frames. The tail during the crossing matters as
   // much as the final rate after the wing reaches the moon.
   log.intervals={approach:[],transit:[],moon:[]};log.stalls=[];
+  const timeline=${process.env.ROOK_CPU_PROFILE==='1'}?(log.timeline=[]):null;
   let previous,phase;
   function sample(now){
    if(previous!==undefined){
@@ -25,6 +26,7 @@ export default async function gateWing(play){
    previous=now;
    const inbound=p.system==='Omicron Major';
    phase=inbound?'moon':transit?'transit':'approach';
+   if(timeline&&now!==undefined)timeline.push([now,performance.now(),phase]);
    const wing=expeditionShips().filter(e=>!e.expeditionFoe&&e.escortFit);
    const ids=wing.map(e=>e.expeditionRole+'@'+e.escortFit.gateSeat).sort().join(';');
    const gate=inbound?expeditionPortal('gate','Omicron Minor'):evacGate();
@@ -93,7 +95,8 @@ export default async function gateWing(play){
   await play.wait(3000);
   await heap('wings');
  }
- const {intervals,stalls,...result}=await read('wingCheck');
+ const {intervals,stalls,timeline,...result}=await read('wingCheck');
+ if(timeline)play.log.gateTimeline=timeline;
  play.note('Frames over 80 ms '+JSON.stringify(stalls));
  for(const [leg,dt] of Object.entries(intervals)){
   if(!dt.length)continue;

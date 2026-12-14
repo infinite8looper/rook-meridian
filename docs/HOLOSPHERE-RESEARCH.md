@@ -4,11 +4,11 @@ Follow the light on the left of the instrument shelf. It travels up the side win
 
 ## Compare the full change
 
-[Desktop](http://127.0.0.1:8942/sphere-5afc/) · [Portrait](http://127.0.0.1:8942/sphere-mobile-5afc/) · [Launch in the current build](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=launch)
+[Desktop](http://127.0.0.1:8942/sphere-b851/) · [Portrait](http://127.0.0.1:8942/sphere-mobile-b851/) · [Launch in the current build](http://127.0.0.1:8942/suit-b851/review-starts.html?start=launch)
 
 On the recording Mac, choose **Compare both starts**. At first light look from the instrument shelf to the overhead lamp. Follow the two lights out along the sides and see where they meet. Choose **Inspect the lower arc** to compare the field over the row of switches, then **Resume both**. In the current game, bank as soon as you have the helm. Watch whether the grid moves against the brass while the sight stays on its bearing. Feedback on the sense of enclosure, readability and first moment the surface feels flat is especially useful.
 
-Both builds were flown again with the same Sable Anchor pilot. The older build 83d4366eadd7a9bf needs the launch observer from 3683ac84 because it predates the winding and seat movement. Use the current record-launch wrapper for both so compositor timestamps are present. Watch627 and 628 recorded the earlier desktop and portrait launches. Watch626 and 625 recorded the current ones on 5afc864c540f60df. Watch624 had a gap of 267 ms under load and was excluded. Longest ignition gaps in the selected pairs were 67 and 50 ms on desktop, 50 and 83 ms in portrait. Watch630 and 631 exercised the comparison, pause, magnifier, resume, stills and lamp test. Both phone recordings used desktop Chrome at 390 × 844. These local comparisons still need visual approval.
+The two recordings use the same Sable Anchor pilot. The earlier build 83d4366eadd7a9bf needs the launch observer from 3683ac84 because it predates the winding and seat movement. Use the current record-launch wrapper for both so compositor timestamps are present. Watch627 and 628 recorded the earlier desktop and portrait launches. Watch674 and 675 recorded two new launches apiece on b851ab8e9455fba3. The longest ignition gaps in the desktop pair were 67 and 50 ms. Both portrait recordings reached 50 ms. Watch676 and 677 checked paired playback, pause, magnifier, resume, stills and the lamp. Watch678 checked the playable start. Portrait used desktop Chrome at 390 × 844. These local comparisons still need visual approval and a physical phone test.
 
 ## Carrying the light into the first letters
 

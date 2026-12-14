@@ -759,7 +759,7 @@
     while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,custodyField:.82,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
-  const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
+  const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13,'suit-valve':1.95};
   function prepareFolio(){
     if(samples)samples.ready.then(()=>{
       for(const voice of ['marimba','glass','glock'])
@@ -1000,6 +1000,18 @@
           const pitch=far?688:486,pan=far?.38:-.25;
           t(delay,'sine',pitch,pitch-6,i===finish+2?.32:.12,far?.062:.085,.001,pan);
           t(delay,'sine',pitch*2.7,pitch*2.68,.08,.031,.001,pan);
+        }
+        break;
+      }
+      case 'suit-valve':{
+        // Receiver output. A spring drops onto the seat, a puff escapes,
+        // and the short tube rings at a lower pitch as pressure falls.
+        for(const [i,delay] of detail.taps.entries()){
+          const pitch=798-i*14;
+          n(delay,'bandpass',4300,1480,.022,.093,1.7,.001);
+          n(delay+.009,'bandpass',2220,760,.106,.075,1.15,.009);
+          t(delay+.003,'sine',pitch,pitch*.86,.089,.067,.002);
+          t(delay+.075,'sine',pitch*.57,pitch*.54,.057,.037,.001);
         }
         break;
       }

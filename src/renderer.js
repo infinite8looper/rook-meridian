@@ -1467,20 +1467,32 @@ class SpaceRenderer{
     this.arrivalJob=null;
     if(data?.width>0&&data.height>0&&data.pixels?.byteLength===data.width*data.height*4)
      this.arrivalSky={path,width:data.width,height:data.height,skyPixels:new Uint32Array(data.pixels)};
+    else Art.cache(path);
    };
-   worker.onmessage=event=>finish(event.data);
    worker.onerror=event=>{event.preventDefault();finish(null)};
-   const images=[path,'art/nebula-filaments.webp'].map(name=>{
-    Art.cache(name);return Art.images.get(name);
-   });
-   await Promise.all(images.map(img=>img.decode()));
+   const clouds='art/nebula-filaments.webp';
+   Art.cache(clouds);
+   const filaments=Art.images.get(clouds);
+   await filaments.decode();
    if(this.arrivalJob?.worker!==worker)return;
-   const [image,filaments]=images;
-   const tile=skyCloudStamp(image.width-skyOverlap(image.width),image.height,filaments);
-   const pair=await Promise.all([createImageBitmap(image),createImageBitmap(tile)]);
-   if(this.arrivalJob?.worker===worker)worker.postMessage(pair,pair);
-   else pair.forEach(image=>image.close());
-  }catch{worker?.terminate();if(this.arrivalJob?.worker===worker)this.arrivalJob=null}
+   // The worker measures the joined panorama so only it needs the large
+   // image. Filter the tiny cloud stamp from the HTML image, exactly as
+   // in the ordinary painter. A late stamp belongs to the old flight.
+   worker.onmessage=async({data})=>{
+    if(this.arrivalJob?.worker!==worker)return;
+    if(!data?.stamp){finish(data);return}
+    try{
+     const stamp=await createImageBitmap(skyCloudStamp(data.width,data.height,filaments));
+     if(this.arrivalJob?.worker===worker)worker.postMessage(stamp,[stamp]);
+     else stamp.close();
+    }catch{finish(null)}
+   };
+   worker.postMessage(url(Art.url(path)));
+  }catch{
+   worker?.terminate();
+   if(this.arrivalJob?.worker===worker)this.arrivalJob=null;
+   Art.cache(path);
+  }
  }
  drawCanvasPanorama(image){
   const w=this.canvas.width,h=this.canvas.height;

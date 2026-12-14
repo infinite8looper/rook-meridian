@@ -117,15 +117,36 @@ const apronShotDescription={
 function hasOltMail(s){
  return s.room==='offer'&&p.paleWatch?.rescue&&!p.paleWatch.transfer&&!p.paleWatch.receiver;
 }
+function oltGreeting(){
+ const {ferry,greeting}=p.paleWatch;
+ // The ferry may fly after Rook tuned the cradle. Keep the original take.
+ if(['wash','pie','ferry'].includes(greeting))return greeting;
+ return !ferry?'wash':ferry.early?'pie':'ferry';
+}
+function oltLetter(){
+ const jori=oltLines['Jori Olt'];
+ return [jori[oltGreeting()],jori.signal,jori.cradle];
+}
+function replayOltMessage(key){
+ const w=p.paleWatch;
+ if(!w?.rescue||w.transfer)return;
+ const inBook=mode==='menu'&&page==='log'||mode==='station'&&lastPortTab==='paleWatch'&&atPaleWatch();
+ if(key==='phone'){
+  const receipt=mode==='station'&&lastPortTab==='dispatch'&&atPaleWatch()&&p.lastFieldReport?.line===oltLines['Mina Olt'].phone;
+  if(receipt||inBook)AudioDeck.playConversation('Mina Olt',[oltLines['Mina Olt'].phone]);
+ }
+ if(key==='mail'&&inBook&&w.receiver)AudioDeck.playConversation('Jori Olt',oltLetter());
+}
 function oltMessage(){
- const ferry=p.paleWatch.ferry;
- const place=!ferry?'Mina brought my cuff back from the wash.':ferry.early?
-  'Dad’s still got your plate on the table. Mina says I can have your pie.':
-  'They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.';
+ const strip=suitTaps.map(t=>{
+  const x=12+t*160;
+  return '<path d="M'+x+' 9l2 15 3 -10 6 -4 9 -1" fill="none" stroke="currentColor" stroke-width="2"/>';
+ }).join('');
  return '<span class="eyebrow">Personal mail / Jori Olt</span><h2>Three taps, then wait</h2>'+
-  '<p>'+place+'</p><p>I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.</p>'+
-  '<p>Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.</p>'+
-  '<aside class="timing-strip">Suit 16 · Valve telemetry<br>Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
+  oltLetter().map(line=>'<p>'+esc(line)+'</p>').join('')+
+  '<aside class="timing-strip">Suit 16 · Valve telemetry'+
+  '<svg class="suit-trace" viewBox="0 0 320 32" role="img" aria-label="Three pressure drops, a pause, then three more"><path d="M0 9h320M0 24h320" opacity=".25" stroke="currentColor"/>'+strip+'</svg>'+
+  'Fit this pattern to locate the nearest drifting lifeboat with Shift + N or Controls → Nav.</aside>';
 }
 function showDeparturePad(){
  if(!atDeparturePad())return;
@@ -146,6 +167,8 @@ function showDeparturePad(){
  const mail=hasOltMail(s);
  if(mail)actions=s.message?button('Tune the rescue cradle','departure:tune','act primary')+button('Back to flight plan','departure:close'):
    actions+button('Message from Jori Olt','departure:message');
+ if(mail&&s.message&&prefs.voice)actions+=button('Listen again','departure:listen','smallBtn');
+ if(mail&&s.message)actions+=button('Play valve signal','departure:signal','smallBtn');
  if(s.room==='decline'&&last)actions=button('Return to the concourse','departure:next','act primary');
  if(witness&&last&&!s.question)actions=button(departureTalk.ledgerQuestion[1],'departure:ledger')+button(departureTalk.buyerQuestion[1],'departure:buyer');
  if(officer&&last)actions=button('Stow the stone and return to the ship','departure:leave','act primary');
@@ -166,7 +189,12 @@ function showDeparturePad(){
    '<aside class="timing-strip">The stitches are as long as the ones in Jori’s cuff. Somebody had to do this in a hurry.</aside>':'';
  const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+(mail&&s.message?oltMessage():details)+slip+'<div class="actions">'+actions+'</div></section>';
- ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
+ ensurePadFocus();
+ if(offer){
+  AudioDeck.stopVoice();
+  if(mail&&s.message)AudioDeck.playConversation('Jori Olt',oltLetter());
+ }else AudioDeck.speak(line,speaker);
+ save();
 }
 function departureAction(key){
  if(mode!=='station'||!atDeparturePad())return;
@@ -178,8 +206,23 @@ function departureAction(key){
  }
  if(hasOltMail(s)){
   if(s.message){
+   if(key==='signal'){
+    AudioDeck.stopConversation();
+    playSuitValve();
+    const trace=ui.querySelector('.suit-trace');
+    if(trace&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+     trace.querySelectorAll('path[fill]').forEach((pulse,i)=>{
+      pulse.getAnimations().forEach(a=>a.cancel());
+      pulse.animate([{stroke:'#fff',strokeWidth:4},{stroke:'currentColor',strokeWidth:2}],{duration:200,delay:suitTaps[i]*1000});
+     });
+    }
+    return;
+   }
+   if(key==='listen'){AudioDeck.playConversation('Jori Olt',oltLetter());return}
    if(key!=='tune'&&key!=='close')return;
    if(key==='tune'){
+    playSuitValve();
+    p.paleWatch.greeting=oltGreeting();
     p.paleWatch.receiver=true;
     log('Suit 16 · Tuned my rescue cradle to Jori’s valve signal. Shift + N or Controls → Nav to locate a lifeboat.');
    }

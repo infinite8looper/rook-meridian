@@ -415,6 +415,11 @@ export async function runPlay(scenario,options={}){
    await evaluate(pageHelpers);
    // Opt in on a separate run. The sampling overhead can bias rate checks.
    if(process.env.ROOK_CPU_PROFILE==='1'){
+    await send('Performance.enable');
+    const {metrics}=await send('Performance.getMetrics');
+    // DevTools' CPU sample times are monotonic microseconds. Frame times
+    // in the page use milliseconds since navigation.
+    log.navigationStart=metrics.find(m=>m.name==='NavigationStart')?.value;
     await send('Profiler.enable');
     await send('Profiler.start');
     await scenario(play);

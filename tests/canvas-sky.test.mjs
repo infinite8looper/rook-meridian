@@ -16,12 +16,13 @@ function arrival(){
  const delivered={width:2,height:1,pixels:new ArrayBuffer(8)};
  Art.cache=name=>Art.images.set(name,{width:80,height:40,decode:async()=>{}});
  globalThis.OffscreenCanvas=class{};
- globalThis.createImageBitmap=async source=>source;
+ const decoded=[];
+ globalThis.createImageBitmap=async source=>{decoded.push(source);return source};
  globalThis.Worker=class{
   constructor(url){this.url=url;skyJobs.push(this)}
-  postMessage(pair){this.sent=pair.length}
+  postMessage(data,transfer){this.sent=data;this.transfer=transfer}
   terminate(){this.closed=true}
-  deliver(data=delivered){this.onmessage({data})}
+  deliver(data=delivered){return this.onmessage({data})}
  };
  `);
  return run;
@@ -31,7 +32,10 @@ test('the receiving sky is prepared once, used on arrival and released at depart
  await run('viewer.prepareArrivalSky(path)');
  await run('viewer.prepareArrivalSky(path)');
  assert.equal(run('skyJobs.length'),1);
- assert.equal(run('skyJobs[0].sent'),2);
+ assert.ok(run("skyJobs[0].sent.endsWith('/sky-frontier.webp')&&!Art.images.has(path)&&!decoded.length"));
+ await run('skyJobs[0].deliver({stamp:true,width:2811,height:1536})');
+ assert.ok(run(`decoded.length===1&&decoded[0].width===201&&decoded[0].height===220&&
+  skyJobs[0].transfer.length===1&&skyJobs[0].transfer[0]===decoded[0]&&skyJobs[0].sent===decoded[0]`));
  run('skyJobs[0].deliver();begin(other);begin(path);begin(path)');
  assert.ok(run('skyJobs[0].closed&&seen.length===2&&seen.every(i=>i===viewer.arrivalSky)&&viewer.arrivalSky.used'));
  run('begin(other)');
@@ -46,11 +50,25 @@ test('a superseded job or a slow reply cannot replace the sky mid-flight',async(
  run('begin(path);skyJobs[1].deliver();begin(path)');
  assert.ok(run('skyJobs[1].closed&&!viewer.arrivalJob&&!viewer.arrivalSky&&!seen.length'));
 });
+test('a flight change during cloud filtering closes the stamp without posting it to another worker',async()=>{
+ const run=arrival();
+ await run('viewer.prepareArrivalSky(path)');
+ run(`
+ let release,closed=0;
+ globalThis.createImageBitmap=()=>new Promise(resolve=>{release=()=>resolve({close(){closed++}})});
+ const pending=skyJobs[0].deliver({stamp:true,width:2811,height:1536});
+ `);
+ await run('viewer.prepareArrivalSky(other)');
+ await run('release();pending');
+ assert.ok(run('closed===1&&skyJobs[0].closed&&!skyJobs[0].transfer&&viewer.arrivalJob.worker===skyJobs[1]'));
+ run('skyJobs[1].deliver(null)');
+ assert.ok(run('!viewer.arrivalJob&&!Art.images.has(path)&&Art.images.has(other)'));
+});
 test('missing workers, decode failure and invalid pixels fall back to the ordinary sky',async()=>{
  const run=arrival();
  await run('viewer.prepareArrivalSky(path)');
  run('skyJobs[0].deliver({...delivered,width:3});begin(path)');
- assert.ok(run('skyJobs[0].closed&&!viewer.arrivalSky&&!viewer.arrivalJob'));
+ assert.ok(run('skyJobs[0].closed&&!viewer.arrivalSky&&!viewer.arrivalJob&&Art.images.has(path)'));
  await run('Art.cache=name=>Art.images.set(name,{decode:async()=>{throw Error("bad image")}});viewer.prepareArrivalSky(path)');
  assert.ok(run('skyJobs[1].closed&&!viewer.arrivalJob'));
  await run('globalThis.Worker=undefined;viewer.prepareArrivalSky(path)');

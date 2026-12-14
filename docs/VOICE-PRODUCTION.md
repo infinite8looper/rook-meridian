@@ -1,5 +1,11 @@
 # Voice production
 
+## Mina and Jori Olt
+
+[Listen to the eight recordings](voice-review.html?scene=borrowed-suit). The two independently designed Qwen3 voices use the prompts, model and seed in [borrowed-suit](voice-auditions/borrowed-suit/). The shared seed is 40556. The second takes of Mina’s call and Jori’s turned-back ferry line kept their endings. The other six use the first take. Keep the final “it” on the line about Jori’s foot. The catalog now contains 3,344 clips.
+
+In [the flight check](BROWSER-QA.md#a-borrowed-suit) compare the field scan with the signal on the landing apron. The same six valve times drive the pressure sounds and the trace. Check the pause after the third puff at ordinary music volume. Listen for the family call after returning from the rescue and the appropriate opening at Hearth. The automated runs check playback clocks with Chrome muted. Listen on physical speakers before signing off on the mix.
+
 ## Milo Rell at idle
 
 The first reading of “engines cold” cut off the final consonant. The replacement in [Sunward interception](voice-review.html?scene=sunward-interception) uses Milo’s existing synthetic reference. From the repository root, use the Qwen environment and an empty output directory.

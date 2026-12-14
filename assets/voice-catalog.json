@@ -56645,5 +56645,141 @@
       "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
     },
     "scene": "last-orders"
+  },
+  {
+    "key": "Mina Olt\nDad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.",
+    "line": "Dad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.",
+    "speaker": "Mina Olt",
+    "text": "Dad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Mina Olt",
+      "slot": 2990836454,
+      "direction": "Woman in her early thirties, natural English with a slight northern Irish accent. Warm low alto, quiet but clear, a little rough from a long night. Telling her family good news without waking a patient beside her."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Mina Olt\nThat’s my name you’re about to send. Look underneath.",
+    "line": "That’s my name you’re about to send. Look underneath.",
+    "speaker": "Mina Olt",
+    "text": "That’s my name you’re about to send. Look underneath.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Mina Olt",
+      "slot": 2990836454,
+      "direction": "Woman in her early thirties, natural English with a slight northern Irish accent. Warm low alto, quiet but clear, a little rough from a long night. Telling her family good news without waking a patient beside her."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Mina Olt\nJori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.",
+    "line": "Jori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.",
+    "speaker": "Mina Olt",
+    "text": "Jori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Mina Olt",
+      "slot": 2990836454,
+      "direction": "Woman in her early thirties, natural English with a slight northern Irish accent. Warm low alto, quiet but clear, a little rough from a long night. Telling her family good news without waking a patient beside her."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Jori Olt\nI heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "line": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "speaker": "Jori Olt",
+    "text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Jori Olt\nMost receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "line": "Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "speaker": "Jori Olt",
+    "text": "Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Jori Olt\nMina brought my cuff back from the wash.",
+    "line": "Mina brought my cuff back from the wash.",
+    "speaker": "Jori Olt",
+    "text": "Mina brought my cuff back from the wash.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Jori Olt\nDad’s still got your plate on the table. Mina says I can have your pie.",
+    "line": "Dad’s still got your plate on the table. Mina says I can have your pie.",
+    "speaker": "Jori Olt",
+    "text": "Dad’s still got your plate on the table. Mina says I can have your pie.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit"
+  },
+  {
+    "key": "Jori Olt\nThey turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "line": "They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "speaker": "Jori Olt",
+    "text": "They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit"
   }
 ]

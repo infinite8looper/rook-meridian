@@ -1,5 +1,28 @@
 # Local browser verification
 
+## Through the ring with the rear glass open
+
+Use a sortie-open.json as AMBER_PILOT for [gate-wing](../scripts/play/gate-wing.mjs) on Canvas, 1440 × 900. Keep GATE_TIMING_ONLY, CHECK_PREPARED_SKY and CHECK_GATE_METAL set to 1. When diagnosing a long frame, set ROOK_CPU_PROFILE=1 on a separate flight and pass the output directory to `node scripts/play/gate-profile.mjs`. The second argument is an optional threshold in milliseconds. The columns compare consecutive animation timestamps and actual times in the callback. Inspect both the long frame and its neighbor. The samples show where the main thread spent time between callbacks. They cannot account for GPU execution.
+
+On the local M2 Max, the early look aft exposed cold triangle planes and wire returns. Precomputing formation liveries in Watch671 still gave a 100 ms frame, so that experiment was removed. The lock, dome and four feeds are now prepared separately while outbound. The sky worker fetches and decodes the panorama and sends the joined dimensions to the page. The page filters only the small cloud stamp. Filtering the filament image inside the worker changed millions of bytes and was discarded. Watch672 ran [arrival-sky](../scripts/play/arrival-sky.mjs) on b851ab8e9455fba3. All 4,317,696 pixels and three projected camera views agreed exactly with the ordinary painter.
+
+Watch673 flew with sampling off. Approach, crossing and arrival averaged 43.5, 47.5 and 38.4 fps. Their longest intervals were 83.4, 50.1 and 66.6 ms. The first look aft is still visible in the timing trace. All twelve escorts arrived and the smallest gap was 45.5 m. Repeat on slower hardware before drawing conclusions from one run.
+
+## A borrowed suit
+
+Start from the two canteen courses in Watch633 and Watch634. Use the [campaign driver](../scripts/play/campaign-driver.mjs), point `--from` to the previous checkpoint and give each leg its own output directory. Use `--checkpoint-every-step` and keep the clocks at normal speed.
+
+| Pilot | December 14 output | Chapters 3–4 | Chapter 4 |
+| --- | --- | --- | --- |
+| Supper | return9 → 11 → 13 → 15 → 17 | `--until-pale-diversion`, then `--pale-relief wing --watch-copy yard` | `--pale-search`, then `--pale-patrol --skip-ferry-scan`, then `--hearth-ledger` |
+| Token | return10 → 12 → 14 → 16 → 18 | `--until-pale-diversion`, then `--pale-relief ahead --watch-copy control` | `--pale-search`, then `--pale-patrol`, then `--hearth-ledger` |
+
+The first escort kept every hull. The second lost Bellwether. Hand off at relief, serviced, infirmary and patrol-paid. Both pilots located Jori, recovered the suit, earned 4,600 credits and still needed 2,400 toward the next rank. Both drew Morning Rounds on reload. Leaving the scanner alone sent the ferry back. Warning it in time got Mina home. Both reached Kade’s offer through the lanes and the ordinary approach.
+
+Set AMBER_PILOT to suit-tag.json for [olt-family](../scripts/play/olt-family.mjs). Try the name on the tape, check under the stitching and listen to Mina phone home. Watch648 and 649 tested both rescues. At private-plan.json try the same script again. Watch665 and 667 heard the pie and the chair respectively. Listen for two groups of three drops. The six marks should remain readable with sound off. After tuning, reload and replay the same recording in the log. For touch use ROOK_TOUCH=1 and TAP=1.
+
+With the same arrivals, [brass-hooks](../scripts/play/brass-hooks.mjs) exposed G.47 and returned the drawing to Rook in Watch664 and 666. Turn it over and check for green cord. Both passengers collected the shoes. Watch668 and 669 started from the resulting return.json and finished the receiver exchange. The signed and torn copies, reversed drawing, stamp and respective greetings survived together. Watch670 checked six local review entries on 13c83572160ae543. No page errors or changes to the ordinary slots. Phone dimensions here are desktop Chrome emulation.
+
 ## Strider’s carbon copy
 
 Fly the return with `--kade-return duty --listen-clocks` or `--kade-return freedom --listen-clocks --challenge-patrol` and save each step. For the canteen, use [third-eyelet](../scripts/play/third-eyelet.mjs) with AMBER_PILOT set to canteen.json. Try the collected stub and both opened envelopes. Check a wrong mark, leaving the table, the right mark, the recorded reply, Continue and the answer to the commission. For touch set ROOK_TOUCH=1 and EYELET_TOUCH=1.

@@ -168,6 +168,7 @@ function updateFieldSurvey(dt){
  }
  if(m.def.paleSearch){
   const signal=['Suit 16 · Oxygen valve cycling.','Suit 16 · Manual signal. Three taps, a pause, three taps.','Fix confirmed · One heartbeat. Tractor the pod.'][Object.keys(s.readings).length-1];
+  if(Object.keys(s.readings).length===2)playSuitValve();
   log(signal);notify(signal,6000);
  }else notify(key==='source'&&surveyPost()&&!surveyPost().lost?'Archive recovered · Nav → Field receiver to send the forecast ahead.':receipt,6000);
 }
@@ -326,11 +327,30 @@ function surveyHandoff(action){
 function surveyReceiptBody(){
  const receipt=p.lastFieldReport;
  if(!receipt||receipt.port!==p.port||receipt.system!==p.system)return '';
- return '<article class="leftcard"><span class="eyebrow">Last field report · '+num(receipt.reward)+' cr paid</span><h2>'+esc(receipt.title)+'</h2><p>'+esc(receipt.speaker||'Lane control')+' · “'+esc(receipt.line)+'”</p></article>';
+ const call=receipt.line===oltLines['Mina Olt'].phone&&prefs.voice?button('Listen to the call','olt:phone','smallBtn'):'';
+ return '<article class="leftcard"><span class="eyebrow">Last field report · '+num(receipt.reward)+' cr paid</span><h2>'+esc(receipt.title)+'</h2><p>'+esc(receipt.speaker||'Lane control')+' · “'+esc(receipt.line)+'”</p>'+call+'</article>';
 }
 
 // The extra pulse belongs to a person, not to the ship on the watch sheet.
 // One suit and two names came out of the same shift change.
+const suitTaps=[0,.22,.43,1.28,1.48,1.72];
+function playSuitValve(pan=0){
+ sound('suit-valve',{taps:suitTaps,pan});
+}
+const oltLines={
+ 'Mina Olt':{
+  phone:'Dad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.',
+  name:'That’s my name you’re about to send. Look underneath.',
+  disc:'Jori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.'
+ },
+ 'Jori Olt':{
+  signal:'I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.',
+  cradle:'Most receivers throw those little pressure drops away. Mina pulled my pattern from the suit. She says you can teach your cradle to listen for it.',
+  wash:'Mina brought my cuff back from the wash.',
+  pie:'Dad’s still got your plate on the table. Mina says I can have your pie.',
+  ferry:'They turned our ferry back. Mina’s asleep under my chair and I can’t feel my left foot. I think she’s lying on it.'
+ }
+};
 function paleSearchJob(){
  if(!atPaleWatch()||p.paleWatch.rescue||p.mission)return null;
  const {hulls,copy}=p.paleWatch;
@@ -349,27 +369,37 @@ function paleSearchJob(){
 }
 function paleSearchDesk(){
  const {fieldSurvey:s,def}=p.mission;
+ const mina=oltLines['Mina Olt'];
  return '<article class="leftcard section"><span class="eyebrow">Pale Reach / Infirmary</span><h2>A borrowed suit</h2>'+
   '<p>The medic rolls the stretcher through the double doors. The woman at the desk is picking stitches out of the collar.</p>'+
   '<div class="equiprow"><b>Suit 16 · '+esc(def.paleSearch)+'</b><span>Issued to Mina Olt</span></div>'+
-  (s.checkedTag?'<p>Under Mina’s tape there’s a brass disc on a thread. “Jori Olt. My brother. He’s a head taller than me. I let the cuffs out while they were sealing the doors.”</p>':
+  (s.checkedTag?'<p>Under Mina’s tape there’s a brass disc on a thread. “'+mina.disc+'”</p>':
    '<p>The clerk has a notice ready to send to Mina’s family. She asks me for a knife.</p>')+
-  (s.badName?'<p role="status">Mina holds out her hand for the knife. “That’s my name you’re about to send. Look underneath.”</p>':'')+
+  (s.badName?'<p role="status">Mina holds out her hand for the knife. “'+mina.name+'”</p>':'')+
+  (prefs.voice&&(s.badName||s.checkedTag)?button('Hear Mina again','surveyhandoff:listen','smallBtn'):'')+
   '<div class="actions">'+(s.checkedTag?button('Report Jori safe · '+num(def.reward)+' cr','surveyhandoff:jori','act primary'):
    button('Cut the stitches','surveyhandoff:tag')+button('File the printed name','surveyhandoff:mina'))+'</div></article>';
 }
 function paleSearchHandoff(action){
  const {fieldSurvey:s,def}=p.mission;
+ const mina=oltLines['Mina Olt'];
+ if(action==='listen'&&(s.checkedTag||s.badName)){
+  AudioDeck.playConversation('Mina Olt',[s.checkedTag?mina.disc:mina.name]);return;
+ }
  if(action==='jori'&&s.checkedTag&&!p.paleWatch.rescue){
   p.paleWatch.rescue=def.paleSearch;
   p.lastFieldReport={system:p.system,port:p.port,title:def.title,reward:def.reward,speaker:'Mina Olt, on the family line',
-   line:'Dad? It’s me. Yes, both of us. He’s asleep. I’m going to sit here until he wakes up.'};
+   line:mina.phone};
   log('Pale Reach · Jori Olt came home in his sister’s suit. Mina made the call herself.');
-  progressStage();return;
+  const invited=p.ashbyInvited;
+  progressStage();
+  if(invited===p.ashbyInvited)AudioDeck.playConversation('Mina Olt',[mina.phone]);
+  return;
  }
  if(s.checkedTag||!['tag','mina'].includes(action))return;
  s.badName=action==='mina';s.checkedTag=action==='tag';
  save();stationPage('dispatch');
+ AudioDeck.playConversation('Mina Olt',[s.checkedTag?mina.disc:mina.name]);
 }
 
 // Els has the receiving times. Only the missing buoy has the queue delays.
