@@ -12,6 +12,14 @@ Greyhaven, after Tobin’s shop. Settle **Eight breakfasts** and ask the baker w
 
 Fly to Cedar Crossing Station. The wiring and glass lists use station time, including midnight. Evi needs ten minutes on the circuit before Sol signs on. The pit clerk checks the shaft and interval separately. Selections survive Continue. Until filing, the pilot can still return for a reference. Bring the brass check back to Wynn and visit again after leaving port for the letter. Tobin’s post, the address book and the pilot’s paid work stay independent. The log offers a chart shortcut in independent flight.
 
+### Two whites
+
+The people in the breakfast queue get a chance to make something Rook can actually fly with. After the first letter, collect Sol’s parcel on the landing deck of Battleship Wager. Evi thinks the turn lights will give a pilot more warning. Sol thinks pilots will steer into the glass. Either the story race or a later open heat can settle their disagreement. There is no extra rank requirement, race purse or compulsory diversion.
+
+Look for the two white inserts on the amber frame. They mark the side nearest the next bend as seen from the previous gate. Stay near the centre of the opening. After three valid crossings on one attempt, read the offsets in the pilot log. Send a recommendation from there or the Wager. The lights stay or come off as requested. On a later visit to Greyhaven, check the bread book. Sol describes what the pair did with the lights underground, and remembers the first pay packet.
+
+For a repeatable check, run `node scripts/play/two-whites.mjs /tmp/rook-whites` with a new directory. The fixture stages a Free Flight pilot with the earlier letter and lines up at the grid. Stick input at 120 Hz takes over from rest. Continue after gate one, compare the signed offsets on gate three and restore the pilot after sending. The two circuits need separate geometry checks. Looking along a gate’s own normal once put the lamps on the wrong side at the start. Check the bearing through the centre from the previous gate, both physical lenses, the wire outlines over the sill and a clear finish with no extra cue.
+
 ## The sixth fare
 
 [At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)

@@ -187,17 +187,121 @@ function quayCheckNote(e){
  const where=p.quayPair?.returned?'I left the brass with Wynn. She let me take a rubbing first.':'The clerk put one check in my hand. I thought he’d forgotten the other.';
  return where+' '+e.shaft+' shaft. Evi at '+e.evi+', Sol at '+e.sol+'. The man upstairs counts hooks. The woman who runs the cage counts names.';
 }
+// Two whites. A pair on the live frame points towards the next timing
+// plane. The same direction is used for the lights and the signed trace.
+function quayLampAxis(gate,index){
+ if(index>=wagerGateCount-1)return;
+ const surveyed=gate.wagerSurveyGate!==undefined,get=surveyed?foundersGate:wagerGate;
+ const next=get(index+1),entry=index?get(index-1)?.pos:surveyed?foundersGrid():wagerLongGrid();
+ if(!next||!entry)return;
+ // Sight through the centre from the previous gate. An oblique frame
+ // can face beyond the bend, reversing a normal-based turn indication.
+ // Project along the incoming leg so the pair lines up with the blue
+ // ring in the pilot's field of view, including on a banked approach.
+ const approach=V.unit(V.sub(gate.pos,entry)),n=gate.gateAxis,cos=V.dot(approach,n);
+ if(Math.abs(cos)<1e-6)return;
+ const d=V.sub(next.pos,gate.pos);
+ const side=V.sub(d,V.mul(approach,V.dot(n,d)/cos));
+ if(V.len(side)>.001)return V.unit(side);
+}
+function visitQuayLamps(e,eye,visit){
+ const test=p?.quayPair?.lamps;
+ if(!test||test.vote==='strip'||p.system!=='Dublin'||e.trialGate!==undefined)return;
+ const lap=flyingOpenHeat()?p.mission.trial:wagerIsRunning()?p.mission.wagerRace:null;
+ if(lap?.phase!=='lap')return;
+ const axis=quayLampAxis(e,lap.passed);if(!axis)return;
+ const across=V.cross(e.gateAxis,axis),face=V.dot(V.sub(eye,e.pos),e.gateAxis)>=0?.08:-.08;
+ for(const sign of [-1,1]){
+  const pos=V.add(e.pos,V.add(V.mul(axis,e.scale*1.07),V.mul(across,sign*e.scale*.115)));
+  visit(pos,[axis,across,e.gateAxis],V.add(pos,V.mul(e.gateAxis,face*e.scale)));
+ }
+}
+function quayLampCue(e,r,eye,range){
+ visitQuayLamps(e,eye,(pos,basis,glass)=>{
+  r.mesh('quay-lens',Landmarks.quayLens,pos,e.scale,basis);
+  r.glow(glass,'#fffdeb',clamp(range*.008,6,16));
+ });
+}
+function readQuayLamps(lap,gate,from,fraction){
+ const test=p.quayPair?.lamps,index=lap.passed;
+ if(!test||test.trace||index>=3||p.system!=='Dublin')return;
+ const axis=quayLampAxis(gate,index);if(!axis)return;
+ // A restart must never stitch together parts of two runs.
+ if(!index)lap.whiteTrace=[];
+ if(lap.whiteTrace?.length!==index)return;
+ const offset=V.sub(V.mix(from,flight.pos,fraction),gate.pos);
+ lap.whiteTrace.push(Math.round(V.dot(offset,axis)));
+ if(index===2){
+  test.trace=lap.whiteTrace.slice();
+  test.course=gate.wagerSurveyGate!==undefined?'Founders’ circuit':'Long circuit';
+  log('Two whites · Three crossings recorded. Send Evi and Sol your verdict from the pilot log.');
+ }
+}
+function quayLampReply(){
+ const t=p.quayPair?.lamps;
+ if(!t?.reply)return '';
+ const note=t.vote==='keep'?
+  'You were right about the pair. We tried it in the pit. First cage up, old Bill could tell which branch his daughter was on before he could make out her number. He waved. He’s never done that before.':
+  'We took them off the bend. Evi wouldn’t speak to me till dinner. Then she put both whites on the back of the last car. I can tell when she’s safely out now, even in the dust.';
+ return '<details class="quay-letter"><summary>Sol’s reply · Two whites</summary><p>'+note+'</p><p>'+
+  (p.quayPair.sponsor?'P.S. Wynn, the new soles are meant to squeak. They’re pit boots.':'P.S. Wynn, turn the pay slips over. We drew the wiring on the back.')+'</p></details>';
+}
+function quayLampCard(deck){
+ const s=p.quayPair;
+ if(!s?.letter||!s.returned)return '';
+ const t=s.lamps;
+ const act=(title,key)=>button(title,'quay:'+key,'act');
+ let body;
+ if(!t)body=deck?
+  '<p>Rook, we cut two white lenses for the timing crew. They mark the side of the amber ring you’ll turn towards next. Evi says you’ll see the bend sooner. I say you’ll fly into the lamps. Will you try them? — Sol</p>'+act('Fit the pair for Hollis’s race','fit'):
+  '<p>There’s a parcel from Evi and Sol on the landing deck of Battleship Wager in Greenwater. Try their lamps when you race Hollis. They’ll work in an open heat too.</p>';
+ else if(!t.trace)body='<p>Fly through the first three gates of one lap against Hollis. The twin whites show which way you’ll turn after the amber ring. Aim through the centre. Check your flight line here afterwards.</p>';
+ else{
+  const trace=t.trace.map((m,i)=>'<span>Gate '+(i+1)+' · '+(m===0?'centred':Math.abs(m)+' m '+(m>0?'towards':'away'))+'</span>').join('');
+  body='<p>'+esc(t.course)+' · Offset from centre along the line to the white pair</p><div class="quay-trace">'+trace+'</div>'+
+   (t.vote?'<p>'+(t.vote==='keep'?'You kept the turn lights.':'The timing crew removed the pair.')+(t.reply?' Sol wrote back.':' Check Wynn’s counter on your next visit to Greyhaven.')+'</p>':
+   '<p>Did you find the turn sooner, or did the lights draw you off centre? Send your trace with a recommendation.</p><div class="actions">'+act('Keep the turn lights','keep')+act('Take them off','strip')+'</div>');
+ }
+ return '<section class="quay-pair quay-lamps'+(deck?' leftcard':'')+'"><h3>Two whites · Cedar Crossing</h3>'+body+'</section>';
+}
+function quayLampAction(key){
+ const s=p.quayPair;
+ if(!s?.letter||!s.returned)return;
+ const deck=mode==='station'&&lastPortTab==='concourse'&&p.system==='Dublin'&&p.port==='Battleship Wager';
+ if(key==='fit'){
+  if(!deck||s.lamps)return;
+  s.lamps={};
+  log('Two whites · Fly the first three gates against Hollis. The pair marks the next bend.');
+ }else{
+  const t=s.lamps;
+  if(!t?.trace||t.vote||(!deck&&!(mode==='menu'&&page==='log')))return;
+  t.vote=key;t.sent=p.regionalBarArrivals?.Leeds||0;
+  log('Two whites · Trace sent to Cedar Crossing. Ask Wynn for news when you return to Greyhaven.');
+ }
+ save();
+ if(deck)stationPage('concourse');else logPage();
+ ui.querySelector('.quay-lamps')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
+}
 function quayMail(){
  const s=p.quayPair;
  if(!s?.letter)return '';
  const letter=s.sponsor?
   'Wynn, the first week came in full. We meant to send you the money for the breakfasts. Then we saw the split behind your heel. Try the boots indoors first. Sol says I have to keep the receipt.':
   'Wynn, you can take our names off the bread book. The trial finished Friday. They asked which of us wanted to take the money home. Sol said we’d like two envelopes. We’ve sent you the tops.';
- return '<details class="quay-letter"><summary>Letter from Evi · Cedar Crossing</summary><p>'+esc(letter)+'</p><p>We still come up together. Take care of yourself.</p><p>Evi</p></details>';
+ return '<details class="quay-letter"><summary>Letter from Evi · Cedar Crossing</summary><p>'+esc(letter)+'</p><p>We still come up together. Take care of yourself.</p><p>Evi</p>'+
+  '<p>P.S. If Rook’s going to Greenwater, tell him we’ve got a parcel on the Wager. Ask for it on the landing deck. Sol wants a second opinion.</p></details>'+quayLampReply();
 }
 function quayLetter(arrival){
  const s=p.quayPair;
- if(!s?.returned||s.letter||arrival<=s.arrival)return;
+ if(!s?.returned||arrival<=s.arrival)return;
+ if(s.letter){
+  const test=s.lamps;
+  if(test?.vote&&!test.reply&&arrival>test.sent){
+   test.reply=true;
+   log('Two whites · A note in Sol’s hand is pinned to the bread book. See Wynn at Greyhaven.');
+  }
+  return;
+ }
  s.letter=true;
  log('One hook · A letter from Cedar Crossing is waiting at Wynn’s counter.');
 }
@@ -224,7 +328,7 @@ function quayLog(){
  const dest=quayDestination();
  return '<article class="section"><span class="eyebrow">Quay bakery · Greyhaven</span><h3>One hook</h3><p>'+esc(quayNote())+'</p>'+
   (s.sponsor?'<p>Work reference · '+esc(quayRoom.byId.get(s.sponsor).name)+'</p>':'')+
-  (quayStamp()?button('Inspect the brass check','quay:inspect','smallBtn'):'')+quayMail()+
+  (quayStamp()?button('Inspect the brass check','quay:inspect','smallBtn'):'')+quayMail()+quayLampCard(false)+
   (dest?button('Show '+DisplayNames.text(dest.name)+' on chart','quay:locate','smallBtn'):'')+'</article>';
 }
 function quayAside(person){
@@ -274,6 +378,7 @@ function quayOffice(){
 }
 function quayAction(key){
  const s=p.quayPair;
+ if(['fit','keep','strip'].includes(key)){quayLampAction(key);return}
  if(key==='inspect'&&mode==='menu'&&page==='log'&&quayStamp()){
   fileQuayCheck();notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',quayCheckId]);
   openPage('notebook');

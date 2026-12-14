@@ -22,7 +22,13 @@
 .quay-roster button{padding:6px 2px;font:600 14px/1.3 var(--mono,monospace);border:1px solid var(--line);background:#11232edb;color:#e4f7f7}
 .quay-roster button[aria-pressed=true]{color:#0d1a22;background:var(--amber);border-color:#fff1cd}
 .quay-form [role=status]{color:#ffcf8e}
+.quay-trace{display:flex;flex-wrap:wrap;gap:6px}
+.quay-trace span{color:#aff5ea;background:#0c2431;border:1px solid var(--line);padding:6px 8px;font:600 14px/1.25 var(--mono,monospace)}
+.quay-lamps .actions{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
 @media(max-height:540px){
+ .quay-lamps h3{margin:0;font-size:17px}
+ .quay-lamps p{margin:4px 0;font-size:15px;line-height:1.2}
+ .quay-lamps button.act{padding:5px 10px;margin:0}
  .leftcard.quay-pair{max-width:800px;margin:0 0 8px;padding:4px 10px}
  .leftcard.quay-pair header,.quay-terms{display:flex;align-items:center;justify-content:space-between;gap:10px}
  .leftcard.quay-pair header{flex-wrap:wrap;gap:0 10px}

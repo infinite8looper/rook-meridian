@@ -25,6 +25,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Greyhaven quay
 
+- [x] [Follow Evi and Sol to the Wager](CAMPAIGN-REBUILD.md#two-whites). Fit the turn lamps, record live crossing offsets, send a verdict and read the later reply. Cover both race formats, retries, a missed gate, a save between frames and the final flag.
+- [ ] Test the lamps on a physical phone with the lower lens behind the sill. Follow both replies back to the bakery in uninterrupted campaign play.
 - [x] [Keep both clocks and the filing decision in view](BROWSER-QA.md#cedar-crossing-on-a-short-phone) through a wrong answer, correction and landscape size change in desktop Chrome.
 - [x] Follow [Eight breakfasts into One hook](CAMPAIGN-REBUILD.md#one-hook), carry a pair of applications, file across midnight, hand over the check and read the later outcome. Verify both pay routes and a saved wrong shift.
 - [ ] Run `scripts/play/quay-pair.mjs` in a working browser with the home-safe pilot on desktop and on a 667 × 375 landscape phone. Check both lists, wrong-shaft feedback, hit areas, reload and the return to Wynn.

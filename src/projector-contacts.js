@@ -140,7 +140,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
   const band=contactDisposition(e);
   const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;
-  const preview=timing&&wagerFrameSignal(e)==='next';
+  const frame=timing&&wagerFrameSignal(e),preview=frame==='next';
   const masked=primary&&maskedByPlate(e);
   const color=masked?'#ffbd68':preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
   g.strokeStyle=color;g.globalAlpha=(primary||preview) ? .77 : .56;
@@ -173,6 +173,13 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
     for(let i=0;i<64;i+=8)path(front.slice(i,i+5));
    }else path(front);
    path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
+   // The lower lens can pass behind the sill on a short landscape phone.
+   // Share the hardware's mount points and the projector's normal mask.
+   if(frame==='active')visitQuayLamps(e,eye,(_,basis,glass)=>{
+    g.strokeStyle='#fffdeb';
+    path(circle(glass,basis[0],basis[1],e.scale*.043,16));
+    path(circle(glass,basis[0],basis[1],e.scale*.022,12));
+   });
   }else if(shape&&apparent>=4){
    const rings=projectedHullRows(e,shape);
    for(const row of rings)path([...row,row[0]]);

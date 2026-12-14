@@ -231,6 +231,7 @@ function drawContact(e,r,camera,t){
     const beacon=Math.min(24,Math.max(10,range*.012));
     r.glow(pt,active?'#ffa344':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
    }
+   if(active)quayLampCue(e,r,camera.eye,range);
   }return;
  }
  if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}

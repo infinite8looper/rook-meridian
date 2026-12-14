@@ -39,7 +39,7 @@ function trialOffset(variant,index,count){
 }
 function layBoardTrial(st){
  if(st.variant===hollisHeatIndex){
-  const grid=wagerSurveyPosition([-10895,0,-11409]),gates=[];let previous=grid,length=0;
+  const grid=foundersGrid(),gates=[];let previous=grid,length=0;
   for(let i=0;i<wagerGateCount;i++){
    const gate=foundersGate(i);length+=dist(previous,gate.pos);previous=gate.pos;
    gates.push({pos:gate.pos.slice(),axis:gate.gateAxis.slice(),radius:gate.r,length});
@@ -166,6 +166,7 @@ function updateBoardTrial(dt,from){
  const deadline=trialDeadline(s);
  const mark=trialMark(s),fraction=from&&mark?wagerCrossing(from,flight.pos,mark):null;
  if(fraction!=null&&start+dt*fraction<=deadline){
+  if(s.variant===hollisHeatIndex)readQuayLamps(s,mark,from,fraction);
   const time=start+dt*fraction;s.passed++;delete s.missed;sound('scan');
   if(s.variant===hollisHeatIndex)s.gateStart=time;
   if(s.passed%({0:4,1:7,2:6,3:5}[s.variant])===0){s.splits.push(time);s.sectorStart=time}

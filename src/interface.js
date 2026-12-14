@@ -222,7 +222,7 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
- if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+quayLampCard(true)+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){
   const room=quillRooms[expeditionRoom()||'pub'];

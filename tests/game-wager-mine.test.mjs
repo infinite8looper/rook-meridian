@@ -104,6 +104,50 @@ test('copper scree leaves room for the whole gate, crossing turns and the Hollis
  }`);
  assert.ok(run('fragments.length>80&&corridor>=130&&curved>70'));
 });
+test('the two glass inserts clear the aperture on both circuits and stop at the flag',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);p.quayPair={lamps:{}};
+ const lens=Landmarks.quayLens();
+ if(![lens.p,lens.n,lens.c,lens.e].every(a=>a.every(Number.isFinite)))throw Error('invalid lens');
+ for(const track of ['founders','long']){
+  p.mission.wagerTrack=track;
+  if(track==='long'&&!wagerGate(0))layWagerCourse();
+  for(s.passed=0;s.passed<wagerGateCount;s.passed++){
+   const gate=wagerGate(s.passed),hits=[];
+   quayLampCue(gate,{mesh(key,build,pos,scale,basis){
+    if(build()!==lens)throw Error('unexpected lamp');
+    const d=V.sub(pos,gate.pos);
+    if(Math.abs(V.dot(d,gate.gateAxis))>.001)throw Error('lamp off frame');
+    for(let i=0;i<lens.p.length;i+=3){
+     const x=V.dot(d,basis[0])/scale+lens.p[i],y=V.dot(d,basis[1])/scale+lens.p[i+1];
+     if(Math.hypot(x,y)<1.005)throw Error('lens in opening');
+    }
+    hits.push(pos);
+   },glow(){}},flight.pos,200);
+   if(hits.length!==(s.passed===wagerGateCount-1?0:2))throw Error('lamp count at '+track+s.passed);
+   if(hits.length){
+    const eye=s.passed?wagerGate(s.passed-1).pos:wagerGrid(),nose=V.sub(gate.pos,eye);
+    const bearing=pos=>V.unit(V.cross(nose,V.sub(pos,eye)));
+    const lights=bearing(V.mix(hits[0],hits[1],.5)),next=bearing(wagerGate(s.passed+1).pos);
+    if(V.dot(lights,next)<.9999)throw Error('wrong turn from the seat at '+track+s.passed);
+   }
+  }
+ }`,12000);
+});
+test('a story lap can carry the Cedar Crossing trace without taking over the race',()=>{
+ const run=loadWagerHeat();
+ run(`AudioDeck.unlock=()=>{};p.quayPair={returned:true,letter:true,sponsor:'hobb',arrival:1,lamps:{}};
+ p.regionalBarArrivals={Leeds:2};
+ startWagerLap(s);cross(wagerGate(0),.1);save();startPilot('classic');s=wagerState();
+ cross(wagerGate(1),.1);cross(wagerGate(2),.1);
+ doAction('log');doAction('quay:keep');doAction('back');
+ const lamps=p.quayPair.lamps,lit=[];
+ quayLampCue(wagerGate(3),{mesh(){},glow:v=>lit.push(v)},flight.pos,300);
+ quayLetter(3);`);
+ assert.equal(run('lamps.trace.join()'),'0,0,0');
+ assert.ok(run("lamps.vote==='keep'&&lit.length===2&&quayMail().includes('pit boots')"));
+ assert.ok(run("mode==='flight'&&s.phase==='lap'&&s.passed===3&&wagerGate(3).id===objectiveId"));
+});
 test('the blue turn lights advance into the shared finish, never past it, and the flag frames Rook',()=>{
  const run=loadWagerHeat();
  run(`prefs.difficulty='Ace';startWagerLap(s);s.passed=20;selectWager();
@@ -113,6 +157,20 @@ test('the blue turn lights advance into the shared finish, never past it, and th
  cross(wagerGate(20),.1);const last=lights().length===0&&wagerFrameSignal(wagerGate(0))==='active';
  cross(wagerGate(21),.1);const cam=wagerFinishCamera(chaseCam(0)),delta=V.sub(flight.pos,cam.eye);`);
  assert.ok(run("s.difficulty==='Ace'&&approach&&last&&s.phase==='won'&&V.len(delta)>8&&V.dot(cam.basis[2],V.unit(delta))>.99"));
+});
+test('the short cockpit projects a rim and a lens for each installed white behind the sill',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);const first=wagerGate(0);
+ bolts=[];p.quayPair={lamps:{}};
+ renderer.cam.eye=wagerGrid();renderer.project=()=>({x:.5,y:.5,z:145});
+ const outlines=()=>{
+  let count=0;
+  const ctx={beginPath(){},moveTo(){},lineTo(){},stroke(){if(this.strokeStyle==='#fffdeb')count++}};
+  drawProjectorContacts(ctx,667,275,()=>0,{contact:()=>[333,138]},ctx,null,null,{only:first});
+  return count;
+ };`);
+ assert.equal(run("outlines()"),4);
+ assert.equal(run("p.quayPair.lamps.vote='strip';outlines()"),0);
 });
 test('the cockpit wire follows the timing frame and carries the dashed turn cue through the pillar',()=>{
  const run=loadWagerHeat();

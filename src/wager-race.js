@@ -328,7 +328,8 @@ function wagerState(){
  const m=p.mission;
  return m.wagerRace??={phase:'grid',time:0,passed:0,rivalPassed:0,attempt:1,heard:[]};
 }
-function wagerGrid(){return foundersRace()?wagerSurveyPosition([-10895,0,-11409]):wagerLongGrid()}
+function foundersGrid(){return wagerSurveyPosition([-10895,0,-11409])}
+function wagerGrid(){return foundersRace()?foundersGrid():wagerLongGrid()}
 function wagerLongGrid(){return V.add(laneRoutePort('Battleship Wager').pos,[920,90,670])}
 function wagerPoint(i){return foundersRace()?wagerSurveyPosition(wagerSurvey[i%wagerSurvey.length]):wagerLongPoint(i)}
 function wagerLongPoint(i){
@@ -853,6 +854,7 @@ function updateWagerRace(dt){
   s.missed=s.passed;save();notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
  }
  if(fraction!=null){
+  readQuayLamps(s,gate,from,fraction);
   s.passed++;s.gateStart=s.time-dt+fraction*dt;delete s.missed;sound('scan');
   if(s.passed===wagerGateCount&&(s.rivalFinish==null||s.time-dt+fraction*dt<=s.rivalFinish)){
    s.phase='won';s.finish=s.time-dt+fraction*dt;s.time=0;flight.auto=null;p.hollisTime=s.finish;
