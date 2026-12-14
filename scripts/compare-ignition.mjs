@@ -74,7 +74,12 @@ figure{position:relative;margin:1em 0 0;background:#020409}img,video{width:100%;
 ${width<height?'figure,footer,video{max-width:min(100%,'+(76*width/height)+'vh);margin-inline:auto}footer{gap:.5em}':''}
 #earlier{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 figure:after{content:'';position:absolute;inset:0 auto 0 var(--x);width:1px;background:#f4bd77;pointer-events:none}
-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:2px solid #efc68b}
+figure input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:2px solid #efc68b}
+#clock{display:flex;align-items:center;flex-wrap:wrap;gap:.6em;font-variant-numeric:tabular-nums;color:#efc68b}
+#elapsed{accent-color:#efc68b;flex:1 1 11rem;min-width:0;height:2rem;margin:0;cursor:ew-resize}
+#stamp{min-width:19ch}
+#moment[hidden]{display:inline!important;visibility:hidden}
+@media(max-width:640px){#elapsed{order:1;flex-basis:100%}}
 footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{margin-top:.8em}details{margin:1em 0}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .pair details{order:-1;margin:0}.pair summary{display:none}.pair video{margin:0}
@@ -88,6 +93,7 @@ ${width>=height?'@media(max-width:760px){.pair{grid-template-columns:100%}.pair 
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
 ${rails.every(samples=>samples?.length)?`<p><button id="follow" aria-pressed="false">Loop the pulse</button> Follow the light from the center lamp down both side windows at half speed.${closed?' Watch the two sparks meet below the switches just before the labels appear.':''}</p>`:''}
 ${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> '+(closed?'<button id="join">Inspect the lower arc</button> ':'')+'Follow both fields from first light to lock at half speed.</p>':''}
+<div id="clock" hidden><label for="elapsed">From first light</label><input id="elapsed" type="range" min="0" step=".05" value="0" aria-label="Seconds from first light in both films"><span id="stamp"></span><a id="moment" hidden>Link to this moment</a></div>
 <section id="films"><div><video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video></div>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
 </section>
@@ -97,7 +103,7 @@ ${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button>
 <figure style="--x:50%"><img id="current" alt="Current canopy"><img id="earlier" alt="Earlier canopy"><input aria-label="Portion showing earlier canopy" type="range" value="50" min="0" max="100"></figure>
 <footer><a id="left">Earlier frame ↗</a><button id="reset">Centre divider</button><a id="right">Current frame ↗</a></footer>
 <script>
-const shots=${JSON.stringify(shots)},pick=s=>document.querySelector(s),slider=pick('input');
+const shots=${JSON.stringify(shots)},pick=s=>document.querySelector(s),slider=pick('figure input');
 slider.oninput=()=>pick('figure').style.setProperty('--x',slider.value+'%');
 pick('#reset').onclick=()=>{slider.value=50;slider.oninput()};
 function select(i){
@@ -109,16 +115,34 @@ for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>
 const follow=pick('#follow'),film=pick('video'),pulseStart=${pulseStart},pulseEnd=${pulseEnd};
 const pair=pick('#pair'),hold=pick('#hold'),previous=pick('details video'),both=[previous,film];
 const starts=${JSON.stringify(starts)},end=${end??0};
+const clock=pick('#clock'),elapsed=pick('#elapsed'),stamp=pick('#stamp'),moment=pick('#moment');
+// Times are relative to each composited exposure of first light. A slider
+// move must not change the actual delay between ignition and the first tags.
+const stages=${JSON.stringify(takes[1].stages.map(t=>Number(t)-Number(takes[1].stages[0])))};
+function markTime(seconds){
+ elapsed.value=Math.max(0,seconds);
+ const stage=stages.findLastIndex(t=>t<=Math.max(0,seconds)+1e-6);
+ const text=Math.max(0,seconds).toFixed(2)+' s · '+(seconds>=5?'Full field':['Major lines','Minor lines','Labels','Wireframes'][stage]);
+ stamp.textContent=text;elapsed.setAttribute('aria-valuetext',text);
+ moment.href='?at='+Number(elapsed.value).toFixed(2);
+}
 function clearLenses(){
  for(const v of both){
   v.onloadedmetadata=v.onseeked=null;
   v.parentNode.querySelector('canvas')?.remove();
  }
 }
+function startFilm(video){
+ // A scrub can pause a pending play before its first frame is decoded.
+ video.play().catch(error=>{
+  if(error.name!=='AbortError'||!video.paused)throw error;
+ });
+}
 function playPair(){
  clearLenses();
+ moment.hidden=true;
  hold.textContent='Pause both';
- for(const v of both)v.play();
+ for(const v of both)startFilm(v);
 }
 function resetPair(){
  both.forEach((v,i)=>{v.currentTime=starts[i];v.playbackRate=.5});
@@ -126,15 +150,28 @@ function resetPair(){
 function stopPair(){
  if(!pair||pair.getAttribute('aria-pressed')!=='true')return;
  clearLenses();
- pair.setAttribute('aria-pressed','false');hold.hidden=true;
+ pair.setAttribute('aria-pressed','false');hold.hidden=clock.hidden=true;
  pick('#films').classList.remove('pair');pick('details').open=false;
  film.ontimeupdate=null;
  for(const v of both){v.pause();v.controls=true;v.playbackRate=1}
 }
 if(pair){
+ elapsed.max=Math.floor((end-starts[1])*20)/20;
+ elapsed.oninput=()=>{
+  const time=Number(elapsed.value);
+  clearLenses();
+  both.forEach((v,i)=>{
+   v.pause();
+   const seek=()=>{v.onloadedmetadata=null;v.currentTime=starts[i]+time};
+   if(v.readyState)seek();
+   else{v.onloadedmetadata=seek;v.preload='auto';v.load()}
+  });
+  moment.hidden=false;
+  hold.textContent='Resume both';markTime(time);
+ };
  function showPair(){
   loop(false);
-  pair.setAttribute('aria-pressed','true');hold.hidden=false;
+  pair.setAttribute('aria-pressed','true');hold.hidden=clock.hidden=false;markTime(0);
   pick('#films').classList.add('pair');pick('details').open=true;
   for(const v of both)v.controls=false;
   // Start both films at their own first ignition phase. Keep real timing
@@ -142,7 +179,8 @@ if(pair){
   resetPair();
   film.ontimeupdate=()=>{
    if(film.seeking||previous.seeking||film.paused)return;
-   if(film.currentTime>end){resetPair();return}
+   if(film.currentTime>end){resetPair();markTime(0);return}
+   markTime(film.currentTime-starts[1]);
    const target=starts[0]+film.currentTime-starts[1];
    if(Math.abs(previous.currentTime-target)>.065)previous.currentTime=Math.max(0,target);
   };
@@ -154,6 +192,8 @@ if(pair){
  hold.onclick=()=>{
   if(film.paused){playPair();return}
   for(const v of both)v.pause();
+  moment.hidden=false;
+  markTime(film.currentTime-starts[1]);
   hold.textContent='Resume both';
  };
  const join=pick('#join');
@@ -163,6 +203,8 @@ if(pair){
   // Hold both recordings just inside the label pass. Use the phase
   // observed in each flight since startup frame times can differ.
   const phases=${JSON.stringify(takes.map(t=>Number(t.stages[2])-Number(t.stages[0])))};
+  moment.hidden=false;
+  markTime(phases[1]+.055);
   both.forEach((v,i)=>{
    v.pause();
    const target=starts[i]+phases[i]+.055;
@@ -186,6 +228,11 @@ if(pair){
   });
   hold.textContent='Resume both';
  };
+ const at=new URLSearchParams(location.search).get('at');
+ if(at&&Number.isFinite(Number(at))&&Number(at)>=0&&Number(at)<=Number(elapsed.max)){
+  showPair();elapsed.value=at;elapsed.oninput();
+  clock.scrollIntoView({block:'start'});
+ }
 }
 function loop(on){
  if(follow)follow.setAttribute('aria-pressed',String(on));
@@ -198,7 +245,7 @@ if(follow)follow.onclick=()=>{
  pick('details video').pause();
  film.playbackRate=on?.5:1;
  if(on)film.currentTime=pulseStart;
- film.play();
+ startFilm(film);
 };
 for(const button of document.querySelectorAll('[data-rate]'))button.onclick=()=>{
  stopPair();
@@ -206,7 +253,7 @@ for(const button of document.querySelectorAll('[data-rate]'))button.onclick=()=>
  pick('details video').pause();
  film.currentTime=0;
  film.playbackRate=Number(button.dataset.rate);
- film.play();
+ startFilm(film);
 };
 select(0);
 </script></html>`);

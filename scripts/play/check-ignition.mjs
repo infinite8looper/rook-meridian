@@ -59,6 +59,17 @@ export default async function checkIgnition(play){
   assert.ok(await read("document.documentElement.scrollWidth<=innerWidth&&both.every(v=>v.offsetWidth>0&&v.offsetHeight>0)"));
   await read("document.querySelector('#films').scrollIntoView({block:'center'});true");
   await play.shot('pair');
+  if(await read("!!document.querySelector('#elapsed')")){
+   await play.clickSelector('#elapsed');
+   const at=await read("Number(elapsed.value)");
+   assert.ok(at>2.4&&at<3.5);
+   await play.tap('ArrowRight');
+   await play.waitFor("both.every((v,i)=>v.paused&&!v.seeking&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)");
+   assert.ok(Math.abs((await read('Number(elapsed.value)'))-at-.05)<.001);
+   assert.ok(await read("stamp.textContent.includes('Labels')&&elapsed.getAttribute('aria-valuetext')===stamp.textContent"));
+   await read("clock.scrollIntoView({block:'start'});true");
+   await play.shot('scrub');
+  }
   await play.clickSelector('#hold');
   await play.waitFor('both.every(v=>!v.paused)');
   await read("film.currentTime=end-.01;true");
@@ -93,5 +104,17 @@ export default async function checkIgnition(play){
  }
  await read("document.querySelector('details').open=true;document.querySelector('details video').play();true");
  await play.waitFor("[...document.querySelectorAll('video')].every(el=>el.currentTime>.1&&el.videoWidth==="+width+")",15000);
+ if(await read("!!document.querySelector('#pair')&&!!document.querySelector('#moment')")){
+  await play.clickSelector('#pair');
+  await play.clickSelector('#elapsed');
+  const link=await read('moment.href');
+  await play.clickSelector('#moment');
+  await play.wait(600);
+  await play.waitFor("location.href==="+JSON.stringify(link)+"&&both.every((v,i)=>v.readyState>=2&&v.paused&&!v.seeking&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)");
+  assert.ok(await read("moment.href===location.href&&!clock.hidden&&document.documentElement.scrollWidth<=innerWidth"));
+  await play.shot('linked');
+  await play.clickSelector('#hold');
+  await play.waitFor('both.every(v=>!v.paused)');
+ }
  play.assertNoErrors();
 }

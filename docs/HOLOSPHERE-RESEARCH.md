@@ -2,6 +2,19 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Review a moment together
+
+[Desktop comparison](http://127.0.0.1:8942/arc-0786b/) · [Portrait comparison](http://127.0.0.1:8942/arc-mobile-0786b/) · [Launch at Sable Anchor](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=launch)
+
+Choose **Compare both starts** and watch the lower corners as the light rounds the seat. Drag **From first light** to pause. With the slider focused, each arrow key moves both films by 0.05 seconds. Copy **Link to this moment** and include where you were looking and what felt wrong. The link opens both recordings at the same elapsed time on this Mac. It needs the local review server running on port 8942.
+
+- [Major lines at 0.85 s](http://127.0.0.1:8942/arc-0786b/?at=0.85). Does the wave start from a fitting and travel along a surface?
+- [The return pass at 1.85 s](http://127.0.0.1:8942/arc-mobile-0786b/?at=1.85). Follow the fine lines across the sides of the instrument shelf.
+- [Lettering at 2.80 s](http://127.0.0.1:8942/arc-0786b/?at=2.80). Check whether the contact marks stay legible as the shell dims.
+- [Wireframes at 4.10 s](http://127.0.0.1:8942/arc-0786b/?at=4.10). Check the transition over the windshield edge.
+
+Watch709 and 710 captured fresh departures, docking and second launches from development build 0786534eaa3f4877. Watch627 and 628 are the historical baseline. Both use the same Sable Anchor save. For a new comparison run scripts/play/record-launch.mjs with RELAUNCH=1 on the current game for each viewport. Use scripts/compare-ignition.mjs with the baseline folder, new capture folder and a fresh output folder. Test the served output with scripts/play/check-ignition.mjs and IGNITION_REVIEW set to the local URL. Watch715 and 716 checked playback, stepping and reopening the moment in both layouts. Frame selection follows the video timestamps, so a request can land between exposures. A phone viewport in Chrome leaves physical device verification open.
+
 ## Compare the full change
 
 [Desktop](http://127.0.0.1:8942/sphere-b851/) · [Portrait](http://127.0.0.1:8942/sphere-mobile-b851/) · [Launch in the current build](http://127.0.0.1:8942/suit-b851/review-starts.html?start=launch)
