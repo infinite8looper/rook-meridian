@@ -401,9 +401,15 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // depth. Keep the surrounding sky in the regular Canvas pass.
  const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
   (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
- for(const e of world){
+ const warm=plasma&&r.gl&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
+ // Partial draws behind the closed lock must never feed the wireframe HUD.
+ if(warm)r.projectorContacts=null;
+ for(let i=warm?warm.next:0;i<world.length;i++){
+  if(warm&&performance.now()>=warm.until)break;
+  if(warm)warm.next=i+1;
+  const e=world[i];
   if(e===camera.interiorPort||e===coupling)continue;
-  r.projectorContact=scan?e:null;
+  r.projectorContact=r.projectorContacts?e:null;
   // In Canvas the shell and its attached perimeter installations need the
   // same triangle-depth pass when viewed along the curved surface.
   const lairSurface=p.mission?.lairChart&&(e.plasmaBattery||e.kind==='lairHull'&&!e.coreChamber);

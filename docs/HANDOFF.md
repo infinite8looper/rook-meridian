@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 13 · The wheel gallery
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [43 temporary pilots](http://127.0.0.1:8942/review/#cedar) · [Wheel gallery](http://127.0.0.1:8942/lock-83d4/review-starts.html?start=wheel) · [Eisenmark painting and crossing](http://127.0.0.1:8942/review/dec13-watch2021/#compare). Server 71276 at /private/tmp/rook-dec12-tank-replot-site, port 8942. Isolated game143 in /private/tmp/rook-ward27-game143, 83d4366eadd7a9bf, GAME 5e5c154709b7. Watch2021 recaptured the vessel and all seven metrics. Watch2022 visited all 43 pilots from /private/tmp/rook-lock87-starts.json. Verified 760 links.
+
+**Flight.** Ink243 cleared the generators. Ink244 and Ink245 recovered the cell and left the lock. Use dist/review/dec13-ink245/checkpoints/cell-keel.json with --cell-escape, then --juniper-recovery. The reactor corners had been cutting 2.83 m into the walls. The recessed course now clears the full sweep. Cold resume on cell-coreExit.json made a 325 ms frame during the lower lock. Recheck with scripts/play/chamber-lock.mjs, without recording the crossing. Batching behind the opaque shutter and packing the mesh directly reduced the longest interval to 68–78 ms. Still slow, see BROWSER-QA.md. 177 focused tests passed.
+
+**Cockpit request.** Research convincing science fiction holograms and make the startup and continuous canopy read as a sphere around the pilot. Keep the view clear, the major, minor, tag and wire stages distinct, and every screen legible. Capture the same pilot in dist/review/dec12-watch463/sable.json from both builds at identical dimensions, including the return and relaunch. Show the differences in motion as well as registered stills. Review before broadening the changes.
+
 ## December 13 · The old work order
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -270,7 +270,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 ## The plasma lair and Juniper Beacon
 
 - [x] Carry [Ward’s old guarantee](BROWSER-QA.md#wards-old-work-order), Rook’s condition and the dealer’s actual charges across the transfer. Fly the same pilot through the offer with and without a refit.
-- [ ] Check the turn on a physical phone and review the performance at the table by ear. Compare the chamber walls and moving blades against the pilot’s route from the northern vent.
+- [ ] Check the turn on a physical phone and review the performance at the table by ear.
+- [x] Recess the [wheel gallery](BROWSER-QA.md#the-wheel-gallery) around the blade tips, verify the sweep and recover the cell from an earned pilot.
+- [ ] Reduce remaining slow frames at the lower lock. Repeat the cold exit on a phone and under Canvas. Check the view through the whole shutter opening.
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
@@ -648,7 +650,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add rear structure and edges to the six reflector panels on Quill’s Sounder. Verify the visible aft face.
 - [x] Seal the rescue capsule shell, panel seams and service hatch. Screen the nose and base in both renderers and check the capsule on the Slate receiving trolley.
 - [x] Cull smooth Canvas meshes by the triangle plane while preserving the authored shading. Check forearms and sleeves from 26 directions and compare the receiving deck in motion.
-- [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
+- [ ] Read the landmark builders the ray screen flagged but nobody examined: the legacy lair chamber for old saves, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
 - [x] Verify the original overlapping population query against the reconstructed engine. Patrol paths share the local list with the smallest bounding-radius area. Eligible neighbors and zones ahead can supply the encounter when the local draw fails. [Source comparison](RESEARCH.md#overlapping-population-volumes)
 - [x] Bring Rift-11's 81 density zones onto the shared arrival and three-second encounter rules. Compare a jump from Rift-5, overlapping gate and belt traffic, a zero-density boundary, a second flight of the same faction, and a five-ship diamond dispatch. [Native crossing and Continue](BROWSER-QA.md#rift-11-shared-traffic)
 - [x] Fly the South Dallas hunter field beyond the scrap belt and verify its separate D3/D2 Guild wing, seven population exclusions, signed-job clearance and Continue. [Original chart census and flight receipt](RESEARCH.md#south-dallas-hunter-field)

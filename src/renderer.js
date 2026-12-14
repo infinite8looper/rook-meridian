@@ -1663,8 +1663,13 @@ class SpaceRenderer{
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const fields=m.speechShape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
-     const at=i*fields;data.set(m.p.slice(3*i,3*i+3),at);data.set(m.n.slice(3*i,3*i+3),at+3);
-     data.set(m.c.slice(3*i,3*i+3),at+6);const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
+     // A single large hull has hundreds of thousands of vertices. Copy
+     // directly into its GPU buffer without three temporary arrays per vertex.
+     const at=i*fields,j=i*3;
+     data[at]=m.p[j];data[at+1]=m.p[j+1];data[at+2]=m.p[j+2];
+     data[at+3]=m.n[j];data[at+4]=m.n[j+1];data[at+5]=m.n[j+2];
+     data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
+     const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(m.speechShape&&6*i<m.speechShape.length)for(let k=0;k<6;k++)data[at+12+k]=m.speechShape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }

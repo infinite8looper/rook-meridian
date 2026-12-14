@@ -18,6 +18,45 @@ test('physical upper-lock entry separates the hexagonal galleries, narrower exit
   !coreSurface([433,0,525],[0,0,-1],250)&&!coreSurface([0,9,-530],[0,0,-1],580)&&
   coreSurface([0,0,-1119],[1,0,0],20)&&coreSurface([0,0,-1119],[-1,0,0],20)`));
 });
+test('the revolving blade corners clear the six flat walls and their ribs throughout the sweep',()=>{
+ const {run}=game({startFree:false});
+ const gap=run(`(()=>{
+  const wheel=Landmarks.lairReactor().p,vault=Landmarks.lairVault();
+  // Every corner traces a complete circle. Check each tip plane against
+  // the actual hexagon including the offset between the two centres.
+  const tips=new Map();
+  for(let i=0;i<wheel.length;i+=3){
+   const r=Math.hypot(wheel[i],wheel[i+1]),z=wheel[i+2];
+   if(r>400)tips.set(z,Math.max(r,tips.get(z)||0));
+  }
+  let closest=Infinity;
+  for(const [z,r] of tips){
+   const origin=V.add(chamberReactorCenter,[0,0,z]);
+   for(let degree=0;degree<360;degree++){
+    const a=degree*Math.PI/180;
+    const hit=meshContact(vault,origin,[Math.cos(a),Math.sin(a),0],520);
+    if(!hit)return -Infinity;
+    closest=Math.min(closest,hit.distance-r);
+   }
+  }
+  return closest;
+ })()`);
+ assert.ok(Number.isFinite(gap)&&gap>=5,'minimum clearance '+gap+' m');
+});
+test('only the fully opaque exit shutter permits partial draws, without saving the renderer cursor',()=>{
+ const {run}=game({startFree:false});
+ assert.ok(run(`(()=>{
+  globalThis.performance={now:()=>100};
+  const lock={exit:true,crossed:true,age:3.1},saved=JSON.stringify(lock);
+  if(coreLockWarmup({...lock,exit:false})||coreLockWarmup({...lock,crossed:false}))return false;
+  if(coreLockWarmup({...lock,age:2.99})||coreLockWarmup({...lock,age:3.4}))return false;
+  const first=coreLockWarmup(lock);
+  if(first.next!==0||first.until!==0)return false;
+  first.next=17;
+  const second=coreLockWarmup(lock);
+  return second.next===17&&second.until>100&&coreLockWarmup({...lock}).next===0&&JSON.stringify(lock)===saved;
+ })()`));
+});
 test('rendering, beams and the fitted stationary hull follow the same saved rotation',()=>{
  const {run}=game({startFree:false});run(enter+`
   r().clock=r().enteredAt;const at=chamberReactorCenter;

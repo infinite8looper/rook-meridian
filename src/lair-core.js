@@ -70,6 +70,19 @@ function updateCoreLock(s,dt){
  // Save after the player has control, with no transition state in the retry slot.
  s.coreCheckpoint=JSON.parse(JSON.stringify(p));save();
 }
+// The exterior can be completely cold when loading a pilot in the chamber.
+// Spread first draws across the opaque portion of the exit. Keep this
+// renderer cursor out of the saved mission and the simulation clock.
+const coreLockDraws=new WeakMap();
+function coreLockWarmup(lock){
+ if(!lock?.exit||!lock.crossed||lock.age<3||lock.age>=3.4)return null;
+ let pass=coreLockDraws.get(lock);
+ if(!pass){
+  // The frame that crossed already rebuilt the sector and the rock field.
+  pass={next:0,until:0};coreLockDraws.set(lock,pass);
+ }else pass.until=performance.now()+7;
+ return pass;
+}
 function drawCoreLock(w,h){
  const lock=p.mission?.expeditionState?.plasmaWatch?.lock;if(!lock)return;
  const opacity=smoothStep(clamp((lock.age-1.7)/1.05,0,1))*smoothStep(clamp((4.5-lock.age)/1.1,0,1));
@@ -77,6 +90,13 @@ function drawCoreLock(w,h){
  pen.save();pen.globalAlpha=opacity;pen.fillStyle='#151f29';pen.fillRect(0,0,w,h);pen.restore();
 }
 function drawLairCore(r){
+ const lock=p.mission.expeditionState.plasmaWatch.lock;
+ if(lock?.exit&&lock.age>=2.75&&p.mission.lairChart){
+  // The shutter is fully closed. Build the shell and then its collision
+  // tree on separate frames if the pilot resumed from inside the vault.
+  const hull=Landmarks.choirLair(true);
+  if(lock.age>=2.87)contactTree(hull);
+ }
  drawLairChamber(r);
  drawCoreField(r,p.mission.expeditionState.plasmaWatch);
 }

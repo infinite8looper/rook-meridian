@@ -36,7 +36,7 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
      const lo=n/spans,hi=(n+1)/spans,z1=za+(zb-za)*lo,z2=za+(zb-za)*hi;
      const r1=ra+(rb-ra)*lo,r2=ra+(rb-ra)*hi;
      const A=point(a,r1,z1),B=point(b,r1,z1),C=point(b,r2,z2),D=point(a,r2,z2);
-     quad(m,A,D,C,B,(i+k+n)%3===0?skin:back); // winding faces the pilot inside
+     quad(m,A,D,C,B,rows[i-1][2]??((i+k+n)%3===0?skin:back)); // winding faces the pilot inside
      if(sides===6&&n===0&&i%2)tube(m,A,B,1.4,1.4,joint,8);
     }
     tube(m,point(a,ra-2,za),point(a,rb-2,zb),sides===6?3.4:1.7,sides===6?3.4:1.7,rib,10);
@@ -75,9 +75,22 @@ function buildLairChamberPart(part,{mesh,quad,tri,tube}){
  }
  // Receiving corridor; central wheel gallery; narrow neck into the egg-shaped
  // power-cell vault; and the short axial collar leading to the lower lock.
+ // The hexagon's flat sides are closer to the axis than its vertices.
+ // Recess the lining over the full blade depth, including the end corners
+ // and the offset between the spindle and the gallery centreline.
+ const wheel=chamberReactorCenter[2];
  gallery([[-651,72],[-620,72],[-582,140],[-540,277],[-61,277],[8,365],[63,464],
-  [180,464],[284,474],[396,474],[524,468],[642,464],[740,464],[825,301],[871,277],
+  [180,464],[284,474],[wheel-48,474,rib],[wheel-30,488,'#202d36'],
+  [wheel+30,488,rib],[wheel+48,472],[524,468],[642,464],[740,464],[825,301],[871,277],
   [1319,277],[1354,224],[1387,102],[1416,71],[1430,55]],6,shell);
+ // Paired wear strips follow the fixed wall. Leave breaks by the corner
+ // ribs so a pilot can distinguish them from the amber veins on the rotor.
+ for(const z of [wheel-25,wheel+25])for(let i=0;i<6;i++){
+  const a=i*Math.PI/3,b=a+Math.PI/3;
+  const seat=(t,r)=>V.mix(point(a,r,z),point(b,r,z),t);
+  tube(m,seat(.025,487),seat(.975,487),2.3,2.3,light,8);
+  for(const t of [.07,.28,.49,.7])tube(m,seat(t,484.7),seat(t+.12,484.7),1.2,.8,'#8bd7c2',6,.67);
+ }
  // The receiving mouth closes behind the inlet. Its measured centre is
  // at Z 1438.1, and the face slopes back to Z 1431.1 at a 50 m radius.
  for(let i=0;i<6;i++)tri(m,[2,1,1438.1],point((i+1)*Math.PI/3,55,1430),point(i*Math.PI/3,55,1430),shell);
