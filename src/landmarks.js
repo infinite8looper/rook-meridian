@@ -9974,6 +9974,136 @@
     }
     return cache[key]=m;
   }
+  // Survey receiving bay, in metres. Keep the shell on the apron fragment
+  // so the approach, launch and broken station all share the same opening.
+  function wickPressureBay(m){
+    const graphite='#293237',rib='#8a9086',copper='#9b6243',lining='#45535b',brass='#d7a65b',lamp='#ffdeb0';
+    // Wing walls and sloping shoulders. Each rib crosses the roof in one
+    // piece. The gallery stays open to the terminal at the back of the bay.
+    const step=8.6;
+    for(const side of [-1,1]){
+      const x=side*29.4;
+      for(let j=0;j<8;j++){
+        const z=(j-3.5)*step;
+        box(m,[x,5,z],[.64,10,step],graphite);
+        for(const k of [-1,1]){
+          const panel=z+k*2.04;
+          havenPanelBox(m,[x-side*.38,2.15,panel],[3.95,4.18,.24],rib,-side*Math.PI/2,j===6&&k<0?0:j%2?1:3);
+          box(m,[x-side*.44,6.3,panel],[.40,3.45,4.02],lining);
+          for(let i=0;i<4;i++){
+            const cz=panel+(i-1.5)*.93;
+            box(m,[x-side*.66,6.65,cz],[.14,1.54,.86],graphite);
+            box(m,[x-side*.75,6.74,cz],[.05,1.13,.72],'#54818a',(i+j)%5===0?.02:.11+.035*((i*5+j*3)%7));
+            box(m,[x-side*.79,7.28,cz],[.05,.084,.70],lamp,.84);
+            if((j+i+k)%3)box(m,[x-side*.79,6.35,cz+.10],[.09,.44,.44],graphite);
+          }
+        }
+        box(m,[x-side*.96,5.66,z],[1.59,.26,step],rib);
+        box(m,[x-side*1.38,5.51,z],[.43,.09,3.75],lamp,.94);
+        const a=z-step/2,b=z+step/2;
+        const u=x,v=x-side*5.4;
+        quad(m,[u,9.85,a],[u,9.85,b],[v,12.45,b],[v,12.45,a],copper,0,[u,13,z]);
+        if(j===7)tri(m,[u,9.85,b],[v,9.85,b],[v,12.45,b],lining,0,[v,11,b+1]);
+        for(const f of [.21,.83]){
+          const px=u+(v-u)*f,y=9.78+2.6*f;
+          tube(m,[px,y,a],[px,y,b],.09,.09,graphite,8);
+          for(const k of [-2.2,2.2])tube(m,[px,y,z+k-.085],[px,y,z+k+.085],.14,.14,rib,8);
+        }
+        for(const [i,y] of [8.42,9.12,9.61].entries()){
+          const r=i?.17:.29,px=x-side*.88;
+          tube(m,[px,y,a],[px,y,b],r,r,i===1?rib:copper,10);
+          tube(m,[px,y,z-.11],[px,y,z+.11],r+.06,r+.06,graphite,10);
+        }
+      }
+      for(let j=-4;j<=4;j++){
+        const z=j*step;
+        box(m,[x-side*.94,4.8,z],[1.52,9.6,.44],rib);
+        box(m,[x-side*1.68,4.67,z],[.18,9.34,.71],lining);
+        tube(m,[x-side*1.06,9.18,z],[side*22.58,12.13,z],.67,.67,rib,8);
+        box(m,[x-side*1.81,3.65,z],[.13,1.32,.22],'#ff7346',.85);
+      }
+    }
+    // Keep the survey darkroom's two portholes above the roof.
+    for(let j=-4;j<=4;j++){
+      const z=j*step;
+      box(m,[0,12.15,z],[46,.87,.52],rib);
+      box(m,[0,11.72,z],[46,.12,.89],graphite);
+      for(const x of [-17,-6,6,17]){
+        for(const k of [-1,1])box(m,[x+k*1.23,11.63,z],[2.21,.14,.30],lamp,.97);
+      }
+      if(j<4){
+        box(m,[0,12.73,z+step/2],[48,.59,step],lining);
+        for(let i=-4;i<=4;i++){
+          box(m,[i*5,12.31,z+step/2],[.18,.28,step],graphite);
+          if((j+i)%3)tube(m,[i*5+.27,12.17,z],[i*5+.27,12.17,z+step],.13,.13,copper,8);
+        }
+      }
+    }
+    // The nose points 0.18 radians to port. Centre the threshold on
+    // the flight path at z=34, well to the left of the transfer cell.
+    const cx=-7.3;
+    for(const [left,right,count] of [[-29,-19.3,2],[4.7,29,5]]){
+      const mid=(left+right)/2,w=right-left,pitch=w/count;
+      box(m,[mid,5,34],[w,10,.8],graphite);
+      for(let i=0;i<count;i++){
+        const x=left+(i+.5)*pitch;
+        havenPanelBox(m,[x,2.45,33.45],[pitch-.22,4.8,.42],rib,Math.PI,i%2?1:3);
+        box(m,[x,6.99,33.39],[pitch-.18,3.66,.62],lining);
+        for(const k of [-1,0,1]){
+          const px=x+k*1.35;
+          box(m,[px,7.12,33.04],[1.26,2.64,.22],graphite);
+          box(m,[px,7.16,32.91],[1.04,2.17,.08],'#679398',i===2?.03:.12+.06*k);
+          box(m,[px+.16,6.38,32.84],[.59,.62,.12],graphite);
+          if(k!==0)box(m,[px+.16,6.74,32.77],[.46,.18,.04],'#70c7de',.61);
+          box(m,[px,8.18,32.81],[.96,.10,.13],lamp,.92);
+          box(m,[px,6.48,32.81],[1.17,.10,.14],graphite);
+        }
+        box(m,[x,5.52,32.91],[pitch,.33,1.42],rib);
+        box(m,[x,5.29,32.52],[2.7,.13,.44],lamp,.98);
+        box(m,[x,1.16,33.18],[pitch-.14,.19,.18],brass);
+      }
+    }
+    box(m,[0,11.22,34],[48,2.48,.80],lining);
+    for(const side of [-1,1]){
+      const x=cx+side*12.32;
+      box(m,[x,5.25,33.1],[1.22,10.5,1.65],rib);
+      box(m,[x,5.25,32.21],[.84,10.5,.18],graphite);
+      for(let j=0;j<6;j++)box(m,[x,.87+j*1.53,32.08],[.28,1.16,.16],j===5?'#ff5437':lamp,.95);
+      tube(m,[x,8.18,33.13],[x-side*3.22,11.4,33.13],.59,.59,rib,8);
+      for(const z of [32.62,33.64])tube(m,[x,8.18,z],[x-side*3.22,11.4,z],.13,.13,copper,8);
+      for(const y of [2.12,8.52]){
+        const px=x+side*1.18;
+        box(m,[x+side*.75,y,32.98],[.59,.4,.4],rib);
+        box(m,[px,y,32.85],[.94,1.43,1.55],graphite);
+        tube(m,[px,y-.48,32.02],[px,y+.48,32.02],.29,.29,'#dc3724',12,.94);
+        for(const dy of [-.47,0,.47])tube(m,[px,y+dy-.04,32.02],[px,y+dy+.04,32.02],.325,.325,graphite,12);
+      }
+    }
+    box(m,[cx,10.65,33.12],[24.8,1.41,1.46],rib);
+    for(const side of [-1,1])box(m,[cx+side*11,11.45,33.1],[3.4,.53,1.46],lining);
+    for(let i=-3;i<=3;i++){
+      box(m,[cx+i*3,10.6,32.34],[2.82,.89,.18],graphite);
+      box(m,[cx+i*3,10.6,32.22],[2.26,.21,.13],i===0?'#ff603e':lamp,.92);
+    }
+    // Recessed grates flank the maintenance lane. The centre line and
+    // inset guide lamps follow the same heading as the parked fighter.
+    for(const side of [-1,1]){
+      for(let i=0;i<16;i++){
+        const z=-27+4*i,x=-2.4-(z-7.2)*Math.tan(.18)+side*7.48;
+        if(side<0&&z>13&&z<25)continue;
+        const start=m.p.length;
+        box(m,[x,.009,z],[.85,.018,4.04],graphite,0,-.18);
+        mapSurfaceTriangles(m,start,m.p.length,(a,b,c,mid)=>mid[1]<.017?null:
+          [.125+.28*((a-x)*Math.cos(.18)+(c-z)*Math.sin(.18)),.75+.116*(c-z)]);
+        box(m,[x-side*.72,.01,z],[.095,.02,3.92],brass,0,-.18);
+        box(m,[x-side*1.08,.016,z],[.12,.032,1.14],'#a2e2f3',.84,-.18);
+      }
+      for(const z of [1.6,13.4]){
+        const x=-2.4-(z-7.2)*Math.tan(.18)+side*4.87;
+        box(m,[x,.013,z],[2.41,.026,.19],brass,0,-.18);
+      }
+    }
+  }
   function wickSampleApron(m){
     const bench=mesh(),gold='#ac8850',frame='#63706d',aluminum='#a4aaa1',rubber='#343b3c';
     const floorWidth=1.24*48,floorLength=1.45*48,dx=floorWidth/10,dz=floorLength/12;
@@ -9989,6 +10119,7 @@
         return [.502+.496*(finish&2?1-u:u),.004+.992*(finish&4?1-v:v)];
       });
     }
+    wickPressureBay(bench);
     // The runners stop outside the central launch path. Both ends of the gantry
     // carry a web and two flanges, and the hoist hangs from the lower flange.
     for(const x of [-20,-10]){

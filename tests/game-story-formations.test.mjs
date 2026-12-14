@@ -489,6 +489,31 @@ test('Wick backs onto its surveyed apron and keeps its hoist solid on the drifti
  assert.ok(state.green&&state.sealed);assert.equal(state.on,4);assert.equal(state.total,6);
 });
 
+test('Wick pressure shell stays solid beside and above the lane and clears every player hull',()=>{
+ const run=game();
+ const check=run(`(()=>{
+   const port={name:'Wick Sound Survey Station',kind:'station',wick:true,pos:[70,200,-120],r:74,scale:29,yaw:-.09,pitch:.32,roll:.27};
+   const rotation=V.basis(port.yaw,port.pitch,port.roll),station=Landmarks.wickSurvey();
+   const blocked=[],visited=new Set();
+   for(const [i,s] of U.ships.entries()){
+     if(visited.has(s.model))continue;
+     visited.add(s.model);p.ship=i;
+     const frame=berthFrame(port);
+     if(sweepHullMesh(shipMesh(s.model),frame.inside,frame.exit,frame.basis,pilotHullScale,station,port.pos,rotation,48))blocked.push(s.name);
+   }
+   const roofAndSides=[rotation[1],rotation[0],V.mul(rotation[0],-1)].map(dir=>
+     weaponRayContact(wickGalleryPoint(port,[1.09,-.0325+7/48,.92]),dir,port,40)?.distance);
+   const darkroom=wickGalleryPoint(port,[1.08,.26,.316]);
+   const sky=weaponRayContact(darkroom,rotation[2],port,75);
+   return {blocked,roofAndSides,clearView:!sky};
+ })()`);
+ assert.equal(check.blocked.length,0,check.blocked.join(', '));
+ assert.ok(check.clearView,JSON.stringify(check));
+ // Rays start seven metres above the landing surface. The lower edge
+ // of the central roof crossbeam is 11.66 m up, the ribs 27.63 m out.
+ assert.ok(check.roofAndSides.every((d,i)=>Math.abs(d-(i?27.63:4.66))<.01),JSON.stringify(check));
+});
+
 test('Wick Sound returns the field print and perimeter contacts to the launch deck after reload',()=>{
  const run=game(true);
  run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);

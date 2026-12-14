@@ -179,8 +179,8 @@ function buildWickPickets(){
 function atWickDeck(){return p.port==='Wick Sound Survey Station'&&expeditionLeg()==='breakout'&&p.mission.wickPrint}
 function showWickDeck(){
  mode='station';page='station';lastPortTab='wickDeck';buildExpedition();setBackdrop('');overlay.style.display='none';
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>Launch deck</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  '<section class="hearth-dialogue"><span class="eyebrow">Pressure alarm</span><p>The crew are sealed in the Dapple Mare. The gunboat has crossed the perimeter. Kade is waiting at the outer hatch.</p><div class="actions">'+button('Launch with the survey crew','launch','act primary')+'</div></section>';
+ ui.className='hearth-meeting wick-deck';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Wick Sound Survey Station</span><h1>Launch deck</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  '<section class="hearth-dialogue"><div><span class="eyebrow">Pressure alarm</span><p>Gunboat inside the perimeter. The crew are aboard the Dapple Mare. Join Kade at the outer hatch.</p></div>'+button('Launch','launch','act primary')+'</section>';
  ensurePadFocus();renderWickDeck(0);save();
 }
 // The parked hull sits 2.4 metres to port and 7.2 metres forward of the
@@ -195,6 +195,9 @@ function wickContactLight(){
  for(const x of [-20,-10])for(const z of [17,21])shade(x,z,1.5,1.6,.88);
  for(const z of [5.8,9.4,13])shade(-13.5,z,1.94,3.6,.91);
  shade(4.4,26,5.4,3.6,.95);
+ for(const x of [-23.9,16.8])shade(x,33,x<0?7:17,5.5,.84);
+ for(const x of [-28,28])shade(x,0,4,56,.87);
+ for(const x of [-15.8,-11.9,-19])shade(x,x===-11.9?22.2:18.75,1.7,1.7,.93);
  const axes=V.basis(-.18);
  const foot=(x,z)=>[-2.4+axes[0][0]*x+axes[2][0]*z,7.2+axes[0][2]*x+axes[2][2]*z];
  for(const section of hullWireSections(hull)){
@@ -212,10 +215,11 @@ function renderWickDeck(dt){
  const port=laneRoutePort('Wick Sound Survey Station');if(!port)return;
  worldClock+=dt;
  const sweep=.032*Math.sin(worldClock*.22);
- const eye=wickGalleryPoint(port,[1.25+sweep,.153,.81+sweep*.6]),aim=wickGalleryPoint(port,[1.04,-.044,1.07]);
+ const eye=wickGalleryPoint(port,[1.21+sweep,.076,.81+sweep*.6]),aim=wickGalleryPoint(port,[1.04,-.002,1.07]);
  const {basis,pos,floor,clearance}=wickDeckPose(port);
  const camera=lookAt(eye,aim,1.07);camera.interiorPort=port;camera.opaqueDeck=true;
- camera.workLamps=[[-12,4.64,16.77],[4.4,3.445,24.19]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
+ camera.wickAlarm=Math.max(0,Math.cos(worldClock*5))**4;
+ camera.workLamps=[[-12,4.64,16.77],[4.4,3.445,24.19],[-6,11.54,8.6]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
  renderWorld(camera,true,r=>{
   drawWickSurvey(port,r,V.basis(port.yaw,port.pitch,port.roll),worldClock,wickContactLight());
   const sockets=parkedGearSockets(shipMesh(ship().model));

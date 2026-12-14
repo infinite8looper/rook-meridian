@@ -396,7 +396,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime;
+  uniform float cityTime,wickAlarm;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -1087,7 +1087,17 @@ class SpaceRenderer{
     }
     // Fighter glazing has its own smooth loft normals. The plate relief and
     // chipped metal colour belong on the frame around the window.
-    if(mode==34){n2=nn;rough=.58;ao=1.;}
+    if(mode==34){
+     // The relief sampler holds the apron shadow map here. Recover
+     // fine scratches and an uneven finish from the worn steel tile.
+     n2=nn;rough=.58;ao=1.;
+     if(atlasReady>0.&&em==0.){
+      vec2 worn=vec2(.502,.004)+fract(tuv*9.6)*vec2(.496,.992);
+      float grain=texture2D(surfaceAtlas,worn).r;
+      rough=clamp(.26+grain*.82,.34,.73);
+      albedo*=clamp(.19+grain*2.7,.53,1.38);
+     }
+    }
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
@@ -1130,6 +1140,22 @@ class SpaceRenderer{
       linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
+    }
+    if(mode==34){
+     // The survey deck sits in shadow under its pressure shell. Admit
+     // starlight down the launch lane and spill the alarm onto the wall.
+     vec3 bay=(loc-vec3(1.09,-.0325,.92))*48.;
+     float lane=abs(bay.x+7.3);
+     float sky=smoothstep(7.,34.,bay.z)*(1.-smoothstep(10.,17.,lane));
+     linear*=mix(vec3(.058,.082,.106),vec3(.43,.57,.75),sky);
+     env*=.18;
+     float foot=exp(-.48*abs(bay.y-.4));
+     float strip=exp(-.41*abs(bay.y-5.)-.23*min(abs(bay.z-32.5),abs(abs(bay.x)-28.)));
+     linear+=albedo*(vec3(.36,.23,.13)*strip+vec3(.02,.042,.062)*foot);
+     vec3 bulb=vec3(abs(lane-13.50),abs(bay.y-5.32)-3.20,bay.z-32.02);
+     float flash=1./(1.+dot(bulb,bulb)*.19);
+     float hoist=1./(1.+dot(bay-vec3(-10.,5.65,17.),bay-vec3(-10.,5.65,17.))*.12);
+     linear+=vec3(1.,.078,.009)*wickAlarm*(2.4*flash+.95*hoist)*(.12+albedo);
     }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
     if(em<-.5){
@@ -1809,6 +1835,7 @@ class SpaceRenderer{
    while(lamps.length<12)lamps.push(0,0,0,0);
    gl.uniform1f(this.loc(this.geo,'enclosedWorkroom'),camera.enclosedWorkroom?1:0);
    gl.uniform1f(this.loc(this.geo,'wetYardTime'),camera.wetYardTime??-1);
+   gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);

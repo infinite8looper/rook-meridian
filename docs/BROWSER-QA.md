@@ -1,6 +1,27 @@
 # Local browser verification
 
+## Wick Sound on a phone
+
+[Launch](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=launch) · [Begin at the light table](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=darkroom) · [Compare live captures on this Mac](http://127.0.0.1:8942/wick-7ba1/bay.html)
+
+The pressure bay uses the lab apron and Wick observation gallery paintings for the overhead ribs, worn service panels, copper pipes and caged red lamps. The bay belongs to the same physical piece of station during docking, departure and breakup. The Dapple Mare is already outside. Keep the threshold centred on the launch heading. Check the darkroom sightline above the roof and the view aft when reversing into the bay. The model still needs visual review against the paintings.
+
+On December 14, Ink78 repeated the field comparison from Ink72 through the alarm. Watch956–959 on 7ba1541a24dc64fb checked the Waylark on desktop WebGL, 844 × 390 and 667 × 375 phone WebGL and phone Canvas. At 275 px available height both controls stayed at least 44 px tall, the hull cleared the briefing and rotating upright held the launch clock until reverse landscape. All seven contacts remained after launch. The formation tests sweep all 38 playable hull models through the opening and check roof, sides and porthole clearance. Watch960 opened all three temporary starts and verified ordinary saves were untouched.
+
+The first landscape start revealed the print over Senet’s subtitle. After the stylesheet correction, Watch962–964 touched the print, compared the stone, used the receiver and reached the deck. Watch962 took the ladder account at 667 × 375. Watch963 and 964 opened Kez’s half-ticket at 844 × 390 and 1440 × 900. Both phone runs turned upright and back with 275 px available. The picture and controls share a 900 × 506 frame, with text in a separate column. These checks used Chrome emulation. Physical phones remain open.
+
+With the play driver copied into the build as below, set GLASS to a campaign-driver --wick-glass output directory.
+
+```sh
+AMBER_PILOT="$GLASS/checkpoints/bench.json" ROOK_PHONE=1 TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/wick-room.mjs --width 667 --height 375 --output "$OUT/glass"
+AMBER_PILOT="$GLASS/checkpoints/apron.json" ROOK_PHONE=1 TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/wick-apron.mjs --width 844 --height 390 --output "$OUT/apron"
+```
+
 ## Two bells
+
+Watch935 → Ink70–76 carried the ticket and Voss’s paper question through the Rift, the tally handoff at Golden Anchor, evacuation of eight workers, the darkroom, the perimeter fight, Amber Crossing and the handover to Senet at Tobin’s shop. The earned home-safe export still had both witnesses in the log after fifty entries. The simulated in-flight chart resolved Cambridge. The browser return from this export is still outstanding.
 
 [Play the notebook on this Mac](http://127.0.0.1:8942/bells-4719/review-starts.html?start=bells) · [Desktop](http://127.0.0.1:8942/bells-4719/desktop.png) · [Landscape phone](http://127.0.0.1:8942/bells-4719/phone.png) · [Canvas](http://127.0.0.1:8942/bells-4719/canvas.png)
 
