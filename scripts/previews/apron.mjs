@@ -17,6 +17,14 @@ const scriptDir=fileURLToPath(new URL('../',import.meta.url));
 const file=i=>String(i).padStart(3,'0')+'.jpg';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
+// A stream with side data can have a trailing empty CSV field ("2142,").
+// Read the named field instead. Unknown counts must still fail the join.
+export function checkApronFrames(probe){
+ const count=probe.streams?.[0]?.nb_frames;
+ if(String(count)!==String(frames))
+  throw Error('Hearth movie has '+(count??'unknown')+' frames, expected '+frames);
+}
+
 export function apronRange(part){
  const index=workers.indexOf(part);
  if(index<0)throw Error('Unknown Hearth worker '+part);
@@ -95,8 +103,8 @@ export async function joinApron(root,parts){
   execFileSync('ffmpeg',['-nostdin','-v','error','-framerate',String(hz),'-i','%03d.jpg',
    '-i','audio.wav','-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz),
    '-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',name],{cwd:dir});
-  const count=execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=nb_frames','-of','csv=p=0',movie],{encoding:'utf8'});
-  if(Number(count)!==frames)throw Error('Hearth movie has '+count.trim()+' frames');
+  const probe=execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=nb_frames','-of','json',movie],{encoding:'utf8'});
+  checkApronFrames(JSON.parse(probe));
   verifyRecordedLines(movie,root,radio);
   const dest=path.join(parts,'capture-'+gallery),output='previews/'+name;
   await mkdir(path.join(dest,'previews'),{recursive:true});

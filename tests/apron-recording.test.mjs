@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {captureParts} from '../scripts/previews/parts.mjs';
-import {apronRange,captureWorkers,checkApronJoin} from '../scripts/previews/apron.mjs';
+import {apronRange,captureWorkers,checkApronJoin,checkApronFrames} from '../scripts/previews/apron.mjs';
 import {verifyApron} from '../scripts/previews/haven.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
 
@@ -23,6 +23,15 @@ test('Hearth workers cover every game frame, with one shared exposure per join',
  assert.equal(counts.filter(n=>n===2).length,2);
  assert.ok(counts.every(n=>n===1||n===2));
  assert.throws(()=>apronRange('apron-4'),/Unknown/);
+});
+
+test('Hearth checks the named video frame count even when ffprobe emits side data',()=>{
+ const n=scenes['hearth-east-apron'].motion.frames;
+ checkApronFrames({streams:[{nb_frames:String(n),side_data_list:[{}]}]});
+ for(const value of [n-1,n+1,'N/A',undefined,n+',',n+' extra']){
+  assert.throws(()=>checkApronFrames({streams:[{nb_frames:value}]}),/Hearth movie/);
+ }
+ assert.throws(()=>checkApronFrames({streams:[]}),/unknown frames/);
 });
 
 test('a changed picture or a large displaced edge fails the overlap check',()=>{
