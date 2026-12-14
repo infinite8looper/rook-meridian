@@ -202,17 +202,21 @@ async function preparePreview(scene){
  }else if(scene.kind==='workshopFilm'){
   workshopVisitBegin(scene.visit);paint=()=>scene.visit==='tobin'?renderTobinWorkshop(0):scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
  }else if(scene.kind==='lanternWorkshop'){
-  mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
-  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
-  click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
-  if(scene.desk){
-    click('desk');for(let i=0;i<20;i++)advanceLanternPress(.1);
-    if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
-  }
-  if(scene.gauge){
-    click('inspect');click('stroke');for(let i=0;i<24;i++)advanceLanternPress(.1);
-    if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
-  }
+  // Each control paints the entire workshop. Only the settled frame is
+  // photographed, so skip intermediate submissions on software WebGL.
+  withoutPreviewMeshes(()=>{
+   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
+   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+   click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
+   if(scene.desk){
+     click('desk');for(let i=0;i<20;i++)advanceLanternPress(.1);
+     if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
+   }
+   if(scene.gauge){
+     click('inspect');click('stroke');for(let i=0;i<24;i++)advanceLanternPress(.1);
+     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
+   }
+  });
   paint=()=>renderLanternWorkshop(0);
  }else if(scene.kind==='tobinWorkshop'){
   withoutPreviewMeshes(()=>{
@@ -1315,12 +1319,16 @@ async function preparePreview(scene){
   if(scene.battle){
    const mine=bellPort();flight.pos=V.add(mine.pos,[0,0,5900]);updateBell(.1);
    const boat=bellShip('battle-gun');
-   flight.pos=V.add(boat.pos,[95,45,-225]);flight.throttle=0;flight.vel=[0,0,0];pointShip(V.unit(V.sub(boat.pos,flight.pos)));
-   for(let i=0;i<9000&&mode==='flight'&&p.shield>0;i++){
+   // Stay close to the pickets through the hail. Give the battle its
+   // own clock so a longer transmission cannot consume the shot.
+   flight.pos=V.add(boat.pos,[72,38,-122]);flight.throttle=0;flight.vel=[0,0,0];pointShip(V.unit(V.sub(boat.pos,flight.pos)));
+   for(let i=0;i<1800&&mode==='flight'&&!bellState().weaponsFree;i++)updateFlight(1/20);
+   if(mode!=='flight'||!bellState().weaponsFree||p.shield<=0)throw Error('Bellwether hail failed before the battle');
+   for(let i=0;i<7200&&mode==='flight'&&p.shield>0;i++){
     updateFlight(1/120);
     if(i%20===0)pointShip(V.unit(V.sub(boat.pos,flight.pos)));
    }
-   if(mode!=='flight'||bellState().phase!=='battle'||p.shield>0)throw Error('Bellwether gunnery preview did not reach shield collapse');
+   if(mode!=='flight'||bellState().phase!=='battle'||p.shield>0)throw Error('Bellwether gunnery preview did not reach shield collapse · '+mode+' · '+p.shield+' shield');
    for(let i=0;i<24;i++)updateFlight(1/120);
    pointShip(V.unit(V.sub(boat.pos,flight.pos)));flight.view='cockpit';focusId=boat.id;
   }else{
