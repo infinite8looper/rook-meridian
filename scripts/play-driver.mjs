@@ -42,7 +42,7 @@
      sample(label)             telemetry row (see pageHelpers below)
      startSampling(hz) stopSampling()
      measureRate(ms)           rAF per wall second and simTime per wall second
-     phoneScreen(width,height,reverse=false) rotate an emulated touch phone
+     phoneScreen(width,height,reverse=false,viewportHeight=height) rotate a touch phone or shorten its viewport
      note(text) errors() assertNoErrors()
      log                       the object written to <output>/log.json        */
 import {spawn} from 'node:child_process';
@@ -175,10 +175,10 @@ export async function runPlay(scenario,options={}){
  const safeName=name=>String(name).replace(/[^\w.-]+/g,'-');
 
  const play={
-  async phoneScreen(width,height,reverse=false){
-   if(![width,height].every(n=>Number.isInteger(n)&&n>0))throw Error('Invalid screen size');
+  async phoneScreen(width,height,reverse=false,viewportHeight=height){
+   if(![width,height,viewportHeight].every(n=>Number.isInteger(n)&&n>0)||viewportHeight>height)throw Error('Invalid screen size');
    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-   await send('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,
+   await send('Emulation.setDeviceMetricsOverride',{width,height:viewportHeight,screenWidth:width,screenHeight:height,
     mobile:true,deviceScaleFactor:1,screenOrientation:width>height?
      (reverse?{type:'landscapeSecondary',angle:270}:{type:'landscapePrimary',angle:90}):{type:'portraitPrimary',angle:0}});
   },

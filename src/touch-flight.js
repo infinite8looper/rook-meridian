@@ -14,7 +14,12 @@ function phoneDisplay(){
    Math.min(screen.width,screen.height)<=540);
 }
 function syncPhoneTurn(){
- const hold=phoneDisplay()&&innerWidth<innerHeight;
+ // A soft keyboard can make the viewport wider than it is tall without a
+ // turn. Check the physical short side too. Older phones sometimes report
+ // fixed portrait screen dimensions even when the viewport has rotated.
+ const hold=phoneDisplay()&&(innerWidth<=innerHeight||
+  innerWidth<=Math.min(screen.width,screen.height)&&
+  (screen.orientation?.type?.startsWith('portrait')??screen.width<screen.height));
  if(hold===turningPhone)return;
  const prompt=document.getElementById('phone-turn');
  if(!prompt)return;

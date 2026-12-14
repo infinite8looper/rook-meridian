@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 export default async function phoneTurn(play){
  const read=play.evaluate;
- const turn=async(w,h)=>{
-  await play.phoneScreen(w,h);
-  await play.waitFor('innerWidth==='+w+'&&innerHeight==='+h+'&&turningPhone==='+String(w<h));
+ const turn=async(w,h,viewport=h,reverse=false)=>{
+  await play.phoneScreen(w,h,reverse,viewport);
+  await play.waitFor('innerWidth==='+w+'&&innerHeight==='+viewport+'&&turningPhone==='+String(w<h));
   await play.wait(180);
  };
  await play.waitFor("mode==='home'&&document.querySelector('#phone-turn[open]')");
@@ -34,6 +34,9 @@ export default async function phoneTurn(play){
  await play.touchUp();
  const snapshot="JSON.stringify([simTime,flight.pos,flight.vel,gameClock])";
  const frozen=await read(snapshot);
+ await turn(390,844,280);
+ await play.shot('upright-short');
+ assert.ok(await read("document.querySelector('#phone-turn .turn-help').getBoundingClientRect().bottom<=innerHeight"));
  await play.tap('ArrowRight');await play.wait(600);
  assert.equal(await read(snapshot),frozen);
  assert.ok(await read("!keys.size&&!touchPress&&!touchShot&&!mouse.fire&&!mouse.steer&&!secondTouch&&flightPointer===null"));
@@ -84,6 +87,8 @@ export default async function phoneTurn(play){
  await checkControls('small');
  await turn(844,390);
  await checkControls('wide');
+ await turn(667,375,275,true);
+ await checkControls('short');
  await turn(667,375);
  // Use the same real job setup as the phone gallery, then tap its live
  // timer. A mounted but covered clock should fail this check.

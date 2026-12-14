@@ -793,7 +793,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  // A landscape phone needs a tab strip and four full rows of switches.
  // Reserve a view ahead even when browser toolbars reduce the usable height.
  const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit);
- const room=Math.round((phoneDisplay()&&w>h?.8:.6)*h/unit);
+ // Let the open panel use the space above its usual top edge on short
+ // screens. Leave room for the glass bezel and scroll on smaller heights.
+ const room=Math.round(phoneDisplay()&&w>h?
+  Math.min(.93*h/unit,Math.max(.8*h/unit,5*touch+34)):.6*h/unit);
  if(deck.touch!==touch||deck.room!==room){deck.touch=touch;deck.room=room;deck.stage.style.setProperty('--deck-touch',touch+'px');deck.stage.style.setProperty('--deck-room',room+'px')}
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);

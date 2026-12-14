@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Check short landscape viewports](BROWSER-QA.md#landscape-phone-flight). Keep the throttle fully reachable at 667 × 275. Hold an upright phone through a keyboard-sized viewport change. Test steering with gravity samples in both landscape orientations.
+
 - [x] [Cross Four Winds](BROWSER-QA.md#through-four-winds) from Aster to Hoshin. Keep the selected gate and jump controls beside the plot. Interrupt a drag with a turn, touch a label and use the directory on short phones.
 - [x] [Compare the five control pages](http://127.0.0.1:8942/console-f196/) on 667 × 375 and 844 × 390. Hold the tabs steady, fit the navigation keys and check throttle movement by touch.
 

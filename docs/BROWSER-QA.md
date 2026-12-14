@@ -2,6 +2,10 @@
 
 ## Landscape phone flight
 
+[Compare the three landscape sizes on this Mac](http://127.0.0.1:8942/phone-0f6e/) · [Short Helm](http://127.0.0.1:8942/phone-0f6e/short-Helm.png) · [Short Nav](http://127.0.0.1:8942/phone-0f6e/short-Nav.png)
+
+Watch907 exposed a throttle that looked full size but lost its top and bottom edges when only 275 px of height remained. The open console now takes extra height for five rows and reserves the throttle’s whole touch area. Watch909 on 0f6ec3eaaf4890b7 repeated the Sable Anchor phone-turn scenario below. It checked the five pages at 844 × 390, 667 × 375 and reverse landscape with 667 × 275 available on a 667 × 375 screen. It hit-tested each key at its center and 21 px either side vertically, moved the throttle and opened the waybill. At 390 × 280 on an upright 390 × 844 screen, the turn prompt still fit and the simulation stayed frozen. These were emulated viewport changes. The real keyboard, browser bars and home gesture still need hardware checks.
+
 [Landscape cockpit on this Mac](http://127.0.0.1:8942/receiver-2394/phone.html) · [Try the cabin recorder](http://127.0.0.1:8942/receiver-2394/review-starts.html?start=receiver). The temporary pilot starts beside Red Ledger with the scan rewound. The flight model runs in real time, so watch the hull in the dust. These private links use the local development server.
 
 With Controls closed, select an unscanned wreck. The center glass should mirror the primary action on the right screen. At 650 m or less tap the amber **Copy cabin track** key. With the projector out, check the backup bearing. With a live courier deadline, the center row prioritizes the action, Controls and the clock. **Controls → Ship → Target schematic** still opens the target view.

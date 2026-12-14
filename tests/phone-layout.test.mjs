@@ -18,11 +18,31 @@ test('a phone holds the game and clears its controls until the viewport is lands
  run(`screen.width=390;screen.height=844;keys.add("ArrowUp");mouse.fire=true;touchShot={};motionHelm.yaw=.5;
  syncPhoneTurn();syncPhoneTurn()`);
  assert.ok(run('turn.open&&turningPhone&&!keys.size&&!mouse.fire&&!touchShot&&motionHelm.yaw===0'));
+ // The on-screen keyboard shortened the viewport, but the pilot is still upright.
+ run('innerHeight=280;syncPhoneTurn()');
+ assert.ok(run('turn.open&&turningPhone'));
+ run("screen.orientation={type:'portraitPrimary'};syncPhoneTurn()");
+ assert.ok(run('turn.open&&turningPhone'));
  assert.equal(run('tick+=5000;syncPhoneTurn();instrumentTime()'),2000);
  run('innerWidth=844;innerHeight=390;syncPhoneTurn()');
  assert.equal(run('tick+=300;instrumentTime()'),2300);
  assert.ok(run('!turn.open&&!turningPhone&&lastRender===0'));
  assert.equal(run('held.join()'),'true,false');
+});
+
+test('tilt steering recenters and responds in the same direction in either landscape orientation',()=>{
+ const run=game();
+ run(`globalThis.screen={width:844,height:390,orientation:{type:'landscapePrimary',angle:90}};
+ navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390;
+ let tick=2000;Date.now=()=>tick;
+ const motion=(x,y,z)=>{tick+=150;readHelmMotion({accelerationIncludingGravity:{x,y,z}})};
+ motionHelm.mode='on';motion(0,0,9.81);motion(2,3,9.1);
+ const before=[motionHelm.yaw,motionHelm.pitch]`);
+ assert.ok(run('before.every(v=>v>.2)'));
+ run(`screen.orientation={type:'landscapeSecondary',angle:270};syncPhoneTurn();motion(0,0,9.81)`);
+ assert.ok(run('!turningPhone&&motionHelm.yaw===0&&motionHelm.pitch===0'));
+ run('motion(-2,-3,9.1)');
+ assert.ok(run('Math.abs(before[0]-motionHelm.yaw)<.001&&Math.abs(before[1]-motionHelm.pitch)<.001'));
 });
 
 test('every phone gallery recipe uses a landscape viewport and orientation',()=>{
