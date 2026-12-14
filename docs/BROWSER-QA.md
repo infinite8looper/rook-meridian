@@ -1,5 +1,11 @@
 # Local browser verification
 
+## Cedar Spire and the Serpent wing
+
+The [failed Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49127293475) timed out twice each at cedar-folio-launch and serpent-night-wing. Both completed locally even before the change. The gallery now submits meshes only once the pilot reaches the selected line or flight position. The crew still crosses the museum, takes the service lift, flies out of the station and meets Serpent One through the real game actions in their respective shots. The browser still draws the selected shot twice, with the second draw after image decoding. The 90 second timeout and one clean retry remain.
+
+December 14 · Chrome with SwiftShader, build cc8d90abfd8b307d. All seven Cedar audience and Serpent sortie stills completed. The night flight prepared in 11.5 seconds. FFmpeg measured structural similarity of 0.9993 for the Folio and 0.9998 for the wing between the original and revised local captures. Look for the Folio release control, all three landing struts and the dialogue. Check the Serpent One brackets, 27 m range and the knock on the pipe. These comparisons cover the local stills. Confirm the next Pages run separately.
+
 ## Through the ring
 
 [Fly the crossing](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=crossing) · [Start before the ambush](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=approach)

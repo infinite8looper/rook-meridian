@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 14 · Two missing stills
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Publishing.** The live receipt was 8c64d4e1. The main run for 76feedd2 failed two stills twice. See [Cedar Spire and the Serpent wing](BROWSER-QA.md#cedar-spire-and-the-serpent-wing) for the changes, seven browser rerenders and visual checks. All 11 capture tests passed. An isolated integration at /private/tmp/rook-choir31-release preserves the eight documentation files with updated links from main. Verify it against development, build there and check the complete suite before release. Keep pilots and local reviews out of Pages. Check the Actions validation, eight capture jobs and the final live receipt before claiming publication.
+
+**Review.** [Cockpit](http://127.0.0.1:8942/seat-fa55/) · [Portrait](http://127.0.0.1:8942/seat-mobile-fa55/) · [Launch](http://127.0.0.1:8942/wing-cc8d/review-starts.html?start=launch). All responded locally. See HOLOSPHERE-RESEARCH.md for the design references. Check whether the two lights meeting below the switches make the field feel enclosed. Continue with Three ranks at the gate below.
+
 ## December 14 · Three ranks at the gate
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

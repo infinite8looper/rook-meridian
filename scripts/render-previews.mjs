@@ -233,12 +233,12 @@ async function capture(name,url,take){
    jobs.delete(msg.id);clearTimeout(job.timer);
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
-  const send=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,method)),take||scenes[name]?.nativePixels?300000:90000);
+  const send=(method,params={},stage='')=>new Promise((resolve,reject)=>{
+   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,stage?method+' ('+stage+')':method)),take||scenes[name]?.nativePixels?300000:90000);
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
-  const evaluate=async expression=>{
-   const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});
+  const evaluate=async (expression,stage)=>{
+   const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true},stage);
    if(r.exceptionDetails)throw Error(name+' '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text));
    return r.result.value;
   };
@@ -330,7 +330,9 @@ async function capture(name,url,take){
   if(['cockpit','projectorLaunch'].includes(scenes[name].kind))await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
   if(!scenes[name].motion)await evaluate('AudioDeck.setVoiceFallback(false);AudioDeck.setVoice(false);AudioDeck.setMusic(false);AudioDeck.setVolume(0)');
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
-  await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
+  const started=Date.now();
+  await evaluate('preparePreview('+JSON.stringify(scenes[name])+')','prepare '+scenes[name].kind);
+  if(Date.now()-started>10000)console.log('Prepared '+name+' in '+((Date.now()-started)/1000).toFixed(1)+'s');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
   async function checkDrawingBuffer(){
