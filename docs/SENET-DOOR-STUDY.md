@@ -4,6 +4,16 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 13 · Five moments against the painting
+
+[Open the comparison](http://127.0.0.1:8942/review/dec13-door59/#sequence) on the review Mac. Door59 is another way to inspect the original Door58 recording from build `d46e6af471ba8ee4`. The actors and cameras are unchanged. Each tile takes the same rectangle from the original camera or painting. There is no attempt to recenter Senet’s moving face. Select a frame to open the paired film at that crop. Use **Frame link** to send the exact view, plus the specific mismatch. Look at the following before deciding whether to proceed.
+
+- **25 and 43**. Follow the hair across the window, the nape above the collar, the jaw and the shoulder. The dark strands still form regular parallel ridges.
+- **67**. Her face sits farther right. Compare the width of the cheek, the direction of the eyes and the amount of leather over the shoulder. The painting has more irregular highlights and curls.
+- **121 and 182**. Check that her eyes stay on a listener and the mouth follows the recording. Switch to **Show listeners** and check timing against the people at the counter. A close crop cannot tell us whether the room is ready.
+
+For every new paired capture, the template decodes frames 25, 43, 67, 121 and 182 from that capture’s `study-senet-turn.mp4` only when the sheet is opened. Use the midpoint of each frame at 24 fps, numbering from one. Keep the second decoder muted so it never seeks the playing film. Set `SENET_REVIEW` to the local paired page and run `scripts/play/senet-turn.mjs` and `scripts/play/senet-frame-review.mjs` through the compiled play driver at 1440 × 900 and 390 × 844. Watch1899–1902 checked four crops, the link back to frame 67, listener changes and the previous material comparisons. Visual approval remains open.
+
 ### December 13 · Following the neck and shoulder through the turn
 
 [Game beside painting](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shot#match) · [Collar at 25 and 67](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=collar&pin=25#match) · [Shoulder roller](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shoulder#match) · [Room camera](http://127.0.0.1:8942/review/dec13-door58/?frame=121&area=jacket&pin=25&stance=1#match). Use the Frame link to identify a problem. This is still the only human study for sign-off.

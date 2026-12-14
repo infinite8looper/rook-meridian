@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · Comparing the whole turn
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**For Jeremy.** [The painting and five frames of the turn](http://127.0.0.1:8942/review/dec13-door59/#sequence) · [Larger view at 67](http://127.0.0.1:8942/review/dec13-door59/?frame=67&area=turn#match) · [Listener reactions](http://127.0.0.1:8942/review/dec13-door59/?frame=121&area=face&pin=67&listeners=1#match). Pick a crop and click a frame. The new sheet reads the original camera from the existing Door58 study. Door59 changes the review page only. Preserve the painting and keep approval open. The hair ridges, gaze, face position and room detail still need attention. See SENET-DOOR-STUDY.md and BACKGROUND-MOTION.md. Watch1899–1902 passed in muted Chrome at 1440 × 900 and 390 × 844. Three comparison tests passed.
+
+**Playable review.** Keep server 71276, [15 starts](http://127.0.0.1:8942/review/#cedar), latest game 72c24224d984, bundle f6959deb263eff12, /private/tmp/rook-ward27-game115. See previous entry for the return orders and build details. Use /private/tmp/rook-sheet77-publish.py for the updated gallery with Door59 and 702 links. No public Pages update.
+
+**Chapter ten.** Ink208 asked what Emil remembered. Ink209 loaded Ink208’s emil-read.json and took Rook’s hand away. Both versions reach Marta with the correct answer and five Veil crossings intact. The Vahls’ scene is still painted. Keep it until the entire cast and market can move together at the quality of the artwork. Check the industrial harbour on the Eisenmark concourse separately. It shares an industrial backdrop with Copperfield. Compare moving traffic, shifts, smoke, shore, lighting and depth with the source before adding unique landmarks.
+
+**Next.** Node 22 scripts/play/campaign-driver.mjs --from dist/review/dec13-ink208/checkpoints/tin-kettle.json --build /private/tmp/rook-ward27-game115 --port 8740 --chapters 10 --checkpoint-every-step --gpu metal --out dist/review/dec13-ink210 --tin-kettle. Follow CAMPAIGN-REBUILD.md. Keep Ink209 for comparison. New numbers from Ink210, Watch1903 and Door60. Leave unrelated src/npc-cargo.js, handoff whitespace and untracked files alone.
+
 ## December 13 · Five returns from Veil
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

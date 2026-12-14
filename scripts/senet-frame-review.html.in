@@ -10,6 +10,13 @@ div{text-align:center;margin:.8rem auto}img,canvas{display:block;width:100%}figu
 nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 #pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:left;font-size:.9rem;color:#eed19d}
 #pair canvas{min-width:0}
+#sequence{margin:1.5rem 0;scroll-margin:1rem}
+#sequence summary{color:#eed19d;font-size:1.25rem;cursor:pointer}
+#sheet{display:grid;gap:1rem .65rem;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+#sheet canvas{margin-bottom:.3rem;background:#0c1010}
+#sheet a{display:block;text-decoration-color:#739a9b;text-underline-offset:.2rem}
+#sheet :is(a:hover,a:focus-visible) canvas{outline:2px solid #eed19d}
+@media(max-width:780px){#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #motion{max-width:84rem;margin:1rem auto}
 #motion div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 #motion canvas{margin:.4rem auto}
@@ -38,7 +45,7 @@ nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0}
 @media(max-width:580px){#pair{grid-template-columns:1fr}body{padding:.6rem}button{font-size:.93rem}}
 </style>
 <h1>Senet at the service door · Two cameras</h1>
-<p>Experimental study. Watch the game camera above and Rook, Kade and Tobin below, from left to right. Sound starts muted. <a href="#match">Compare a frame with the painting</a></p>
+<p>Experimental study. Watch the game camera above and Rook, Kade and Tobin below, from left to right. Sound starts muted. <a href="#match">Compare a frame with the painting</a> · <a href="#sequence">See the whole turn</a></p>
 <video src="workshop.mp4" muted controls playsinline preload="auto" aria-label="Synchronized game and workshop views"></video>
 <div><button data-step="-1">Previous frame</button> <button data-step="1">Next frame</button> <output></output></div>
 <p>Full size · <a href="study-senet-turn.mp4">Game camera</a> · <a href="study-senet-listeners.mp4">Room camera</a> · <a href="study-senet-room.webp">Room still</a></p>
@@ -84,6 +91,13 @@ Check where contours separate at rest. Movement, different lighting and compress
 </table>
 <p>Light is average brightness from 0 to 255. Contrast measures the spread around that average. Fine detail measures the average brightness change between adjacent pixels. These readings use source pixels before display scaling. They can help locate lost texture. Motion, outlines, grain and video compression also affect them. Check the picture before adjusting a material.</p>
 </details>
+<details id="sequence">
+<summary>The painting and five moments in the turn</summary>
+<p>The camera stays fixed in these shots. Check the hairline against the window, then the jaw against the collar. Select a frame to compare it at a larger size. Include the frame number and the part that looks wrong in your feedback.</p>
+<nav aria-label="Compare five frames"></nav>
+<p role="status"></p>
+<div id="sheet"></div>
+</details>
 <h2>Check the stills</h2>
 <figure><img src="reference.webp" alt="Painting"><img src="study-senet-door.webp" alt="Rendered study" id="game"></figure>
 <div><label>Game on the left <input type="range" value="50" aria-label="Width of game still"></label> Painting on the right</div>
@@ -106,8 +120,74 @@ const areas={
  buckle:['Front buckle',849,570,192,202,'Check that the webbing passes under the buckle and hugs the vest. Look for a shadow under the roller.'],
  sash:['Rain glass',383,0,263,626,'Watch the rain on the dry side of the doorframe and the space around the curls. Check for repeated panes.'],
  collar:['Neck and collar',614,298,324,166,'Pin frame 25 and step to 43 and 67. Look for the nape showing through the folded edge, a hard hairline and any gap under the jaw.'],
- shoulder:['Shoulder buckle',563,411,288,175,'Watch the two ends of the roller, the rivets and the short leather loop. Check contact during the turn and compare the slope of the strap at frame 67.']
+ shoulder:['Shoulder buckle',563,411,288,175,'Watch the two ends of the roller, the rivets and the short leather loop. Check contact during the turn and compare the slope of the strap at frame 67.'],
+ turn:['Head and shoulders',445,0,698,565,'Compare the silhouette against the window, the tilt of the eyes and the space between jaw and collar.']
 };
+// Read the original camera directly. Sampling the stacked export here would
+// hide any detail lost in the second encode. Leave playback and pin untouched.
+const sequence=document.querySelector('#sequence'),sheet=document.querySelector('#sheet');
+const progress=sequence.querySelector('[role=status]'),cues=[25,43,67,121,182];
+const sources=new Map();
+let regionKey='turn',loadingSheet=false;
+function renderSheet(){
+ const [,x,y,w,h]=areas[regionKey];
+ for(const button of sequence.querySelectorAll('button'))button.setAttribute('aria-pressed',button.dataset.region===regionKey);
+ sheet.replaceChildren();
+ for(const n of [0,...cues]){
+  const source=sources.get(n);
+  const tile=document.createElement('a'),c=document.createElement('canvas');
+  tile.href=n?'?frame='+n+'&area='+regionKey+'#match':'reference.webp';
+  c.width=w;c.height=h;
+  if(source)c.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
+  tile.append(c,n?'Frame '+n:'Painting');sheet.append(tile);
+ }
+}
+for(const key of ['turn','face','jacket','shot']){
+ const button=document.createElement('button');
+ button.textContent=areas[key][0];button.dataset.region=key;
+ button.onclick=()=>{regionKey=key;renderSheet()};
+ sequence.querySelector('nav').append(button);
+}
+async function loadSheet(){
+ if(!sequence.open||loadingSheet||sources.has(cues.at(-1)))return;
+ loadingSheet=true;renderSheet();
+ const camera=document.createElement('video');
+ camera.muted=true;camera.playsInline=true;
+ function ready(event){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(fail,20000);
+   function clear(){clearTimeout(timer);camera.onerror=null;camera.removeEventListener(event,done)}
+   function fail(){clear();reject(new Error('Camera unavailable'))}
+   function done(){clear();resolve()}
+   camera.onerror=fail;camera.addEventListener(event,done);
+  });
+ }
+ try{
+  progress.textContent='Reading the original camera…';
+  await painting.decode();
+  sources.set(0,painting);renderSheet();
+  const loaded=ready('loadedmetadata');camera.src='study-senet-turn.mp4';camera.load();await loaded;
+  for(const n of cues){
+   const sought=ready('seeked');camera.currentTime=(n-.5)/24;await sought;
+   if(Math.floor(camera.currentTime*24)!==n-1)throw new Error('Frame missing');
+   const c=document.createElement('canvas');c.width=camera.videoWidth;c.height=camera.videoHeight;
+   c.getContext('2d').drawImage(camera,0,0);sources.set(n,c);renderSheet();
+  }
+  progress.textContent='';
+ }catch{
+  progress.textContent='Could not read every frame. Close and reopen this section to retry.';
+ }finally{
+  camera.removeAttribute('src');camera.load();loadingSheet=false;
+ }
+}
+sequence.ontoggle=loadSheet;
+function showSequence(){
+ if(location.hash!=='#sequence')return;
+ sequence.open=true;sequence.scrollIntoView();
+}
+window.addEventListener('hashchange',showSequence);
+document.querySelector('a[href="#sequence"]').onclick=()=>{sequence.open=true};
+showSequence();
 const params=new URLSearchParams(location.search);
 let tracing=params.get('trace')==='1';
 const listeners=document.querySelector('#listeners'),listen=document.querySelector('#listen');
