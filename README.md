@@ -73,6 +73,10 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 
 Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
 
+To travel, open **Controls → Ship → Nav map → Local system**. Tap a gate label or pick a destination in **Contact directory**. **Best path + jump** takes the available freight lanes and requests transit. Choose **Best path + dock** for a station.
+
+When the selected contact offers an action, look beside **Controls** on the center glass. Close in until the key lights up. At a wreck this might say **Copy cabin track** or **Tractor target**. For a closer look, open **Controls → Ship → Target schematic**.
+
 Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.
 
 On an escort run, tap **Combat → Objective** to pick up the current call for help. When the mark is a hostile ship, tap **Track** to turn with it through a close pass. On a keyboard use **N** then **F2**. You still choose when to fire. The amber light shows a held trigger and flashes when the bank fires. If the contact passes behind you, the bank waits for it to come back into view. Tap **Release** or press **F2** again to take the helm. Changing targets ends pursuit.

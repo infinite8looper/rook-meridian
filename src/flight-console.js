@@ -115,15 +115,15 @@ function updateFlightPanelControls(){
  }
 }
 function contractCourseLabel(){return p.mission?.recovery?.phase==='return'?'Plot return course':borderJob()?'Plot border course':arrestJob()?.variant===2&&p.mission?.arrest?.phase==='contact'?'Plot escape passage':arrestJob()?'Plot custody course':step()?.kind==='boardDisposal'?'Plot disposal course':step()?.kind==='boardWarrant'||step()?.warrantReceipt?'Plot warrant course':p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
-// A portrait seat crops both side screens. Mirror the primary sensor
+// Phone cockpits can crop both side screens. Mirror the primary sensor
 // command on the center instrument, using the same target and range lock.
 function centerSensorCommand(){
- if(innerWidth>=innerHeight||flight.pickingContact)return '';
+ if(flight.pickingContact||innerWidth>=innerHeight&&!phoneDisplay())return '';
  const e=target();
  if(!sensorVisible(e))return '';
  const action=sensorAction(e,dist(e.pos,flight.pos));
  const dial=projectorOnline()||flight.sequence?'':'<button type="button" class="console-sensor console-bearing" data-action="console:Target" aria-label="Backup bearing · open target schematic"><canvas width="368" height="112"></canvas></button>';
- return dial+(action?button(action[1],action[0],'console-sensor',e.name,action[2]):'');
+ return dial+(action?button(action[1],action[0],'console-sensor',action[1]+' · '+e.name,action[2]):'');
 }
 function consoleMarkup(page,command=''){
  if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');

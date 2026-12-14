@@ -604,7 +604,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  }
  .deck-center .console-open{padding-inline:7px;font-size:21px}
 }
-@media(orientation:portrait){
+@media(orientation:portrait),(orientation:landscape) and (max-height:540px){
  .deck-center .flight-console[data-open=false]:has(.console-sensor){grid-column:1/-1;justify-self:center;display:flex;align-items:stretch;gap:5px;width:88%;justify-content:center}
  .deck-center .flight-console .console-sensor{color:#bfebda;font-size:19px;min-height:44px;flex:1;max-width:238px;padding:3px 5px}
  .deck-center .flight-console .console-bearing{padding:0;flex:0 0 184px;background:#06151b}
@@ -2419,4 +2419,20 @@ button.ward-row i{right:auto;left:-11px}
   &:has(.comms:not(.hidden))>.deck-notice{display:none}
  }
  .deck-center:has(.flight-console[data-open=true])>.courier-clock{display:none}
+ .deck-center .flight-console[data-open=false]:has(.console-sensor){
+  width:96%;
+  & button{min-width:var(--deck-touch,44px);text-align:center;font-size:clamp(19px,calc(.22 * var(--deck-touch,90px)),31px);padding-inline:3px;letter-spacing:0}
+  & .console-sensor:enabled:not(.console-bearing){color:#ffe1a4;border:2px solid #d69e56;background:linear-gradient(#423628,#211e18)}
+  & .console-bearing{flex:0 1 155px;min-width:var(--deck-touch,44px)}
+ }
+ .deck-center:has(.flight-console[data-open=false] .console-sensor):has(>.courier-clock:not([hidden])){
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  &>.flight-console[data-open=false]:has(.console-sensor){grid-column:1;width:auto;justify-self:stretch}
+  & .console-open{width:auto}
+  /* With three actions plus the clock, the bearing remains available
+     under Ship → Target schematic. Give the live sensor command priority here. */
+  & .console-bearing:has(+.console-sensor){display:none}
+  & .console-bearing{flex:1;min-width:0}
+  &>.courier-clock{font-size:clamp(19px,calc(.22 * var(--deck-touch,90px)),31px)}
+ }
 }

@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · The cabin recorder
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Landscape cockpit on this Mac](http://127.0.0.1:8942/receiver-2394/phone.html). The four private pilots are in /private/tmp/rook-receiver78-starts.json. The first rewinds one scan flag in a temporary copy for a quick look. The screenshots come from live Chrome touch emulation. Keep that staged check separate from the campaign flights. See BROWSER-QA.md under Landscape phone flight and Through Four Winds. Game407 and the README build game408 have identical JS and interface CSS, 2394ec06611a2482. The final 234 targeted tests passed. Watch900–905 cover the staged edge cases, rotation and the private pilot store.
+
+**Flights.** Starting with Watch882/pell.json from Aster, Watch891 (Red Ledger first) and Watch892 (Gannet first) took 450 and 498 seconds respectively including both scans, docking, the bar and notebook. They ended at 637 and 635 hull with seven and eight bots and the original 77,189 credits. Watch894 replayed from Watch891/south.json with the new center command at Gannet and returned at 634 hull. The final style lights the key amber in range. With a deadline and a target command both active, the bearing is available through Ship → Target schematic. Review on hardware and with real speakers remains open.
+
+**Next.** Replay Watch892/south.json in landscape at 844 × 390. It is the second scan of that run. Inspect any wait at 216 m and the actual clearance indication while approaching Quiet Hollow. The previous wait resolved without intervention. Check the traffic and available notices before changing the controller. Continue original port characters in Local mission terminals and the existing visual review in TASKS.md. Keep the unrelated edits and untracked files separate.
+
+**Release.** The separate [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) had passed validation, audio, crossing, gallery 2 and apron 2 and 3 at last check. Check the other capture jobs and deployment separately. The new mobile work is on the development branch.
+
 ## December 14 · Silver Landing exchange
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -41,8 +41,10 @@ export default async function lastOrders(play){
   // Phones can also have an offscreen target panel. Only send a finger
   // to a control whose center really receives the contact in the cockpit.
   const point=await read(`(()=>{
-   for(const b of document.querySelectorAll('[data-action="${action}"]:enabled')){
+   const center=phoneDisplay()&&flight.view==='cockpit';
+   for(const b of document.querySelectorAll((center?'.deck-center ':'')+'[data-action="${action}"]:enabled')){
     const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    if(center&&(r.width<44||r.height<44||![-21,21].every(d=>b.contains(document.elementFromPoint(x,y+d)))))continue;
     if(r.width&&b.contains(document.elementFromPoint(x,y)))return [x,y];
    }
   })()`);
@@ -63,6 +65,38 @@ export default async function lastOrders(play){
  await play.loadSave(process.env.ORDER_PILOT||await read("Object.assign(newPilot('free'),{system:'Omicron Theta',port:'Freeport 9',thetaPatrolChart:1,visited:['New York','Omicron Theta'],hullRegistry:3})"));
  const funds=()=>read('[p.credits,p.cargo,p.contracts,p.mission?.def?.key]');
  const before=await funds();
+ // Staged fit check only. Rewind the recorder flag on a disposable copy
+ // of a real scan save, retaining the ship, its position and the wreck.
+ if(process.env.CHECK_RECEIVER){
+  const key=await read("p.lastOrders.east?'east':'south'");
+  assert.equal(await read('orderMissing().length'),1);
+  await read(`delete p.lastOrders.${key};focusId=orderHull(orderTracks.find(t=>t.key==='${key}')).id;true`);
+  for(const state of ['scan','backup','deadline','all']){
+   await read(`p.projectorIntegrity=${state==='backup'||state==='all'?0:1};true`);
+   if(state==='deadline')await read(`(()=>{
+    const issuer='Freeport 9';
+    p.mission={source:'job',step:2,n:0,system:p.system,def:{title:'Priority courier',reward:2750,
+      steps:courierSteps(1,p.system,issuer,p.system,issuer,'sailing-clock')}};
+    Object.assign(courierState(),{remaining:72,aboard:true});showHUD();
+    return true;
+   })()`);
+   await play.wait(550);await play.shot(state);
+   const boxes=await read(`[...ui.querySelectorAll('.deck-center :is(.console-open,.console-sensor,.courier-clock)')].filter(b=>b.offsetWidth).map(b=>{
+    const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    const clear=[-21,0,21].every(d=>b.contains(document.elementFromPoint(x,y+d))&&b.contains(document.elementFromPoint(x+d,y)));
+    return [b.dataset.action,Math.floor(r.width),Math.floor(r.height),clear];
+   })`);
+   play.note(state+' '+JSON.stringify(boxes));
+   assert.ok(boxes.some(b=>b[0]==='sensorcmd:KeyO')&&boxes.some(b=>b[0]==='console:Helm'));
+   if(state==='backup')assert.ok(boxes.some(b=>b[0]==='console:Target'));
+   if(state==='deadline'||state==='all')assert.ok(boxes.length>=3);
+   assert.ok(boxes.every(([,w,h,clear])=>w>=44&&h>=44&&clear));
+  }
+  await touchCommand('sensorcmd:KeyO');
+  await play.waitFor('p.lastOrders.'+key);
+  assert.ok(await read("p.mission.courier.aboard&&p.mission.courier.remaining>0"));
+  play.assertNoErrors();return;
+ }
  if(!await read('!!p.lastOrders')){
   await atDesk();await snapshot('offer');await press('glass:take');await snapshot('accepted');
  }

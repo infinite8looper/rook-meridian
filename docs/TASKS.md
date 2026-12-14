@@ -49,7 +49,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Give Oren Pell a personal request in Free Flight and after the campaign. [Last orders](POSTGAME-PORTS.md#last-orders-at-quiet-hollow) uses both wrecks, independent cabin tracks, the notebook player and a second landing.
 - [x] Return with each parent’s recording on its own, restore the pilot and plot the other leg. [Check the two amber marks](BROWSER-QA.md#last-orders) with sound off, move too far in both directions and resume playback after turning a phone.
 - [x] Reach Oren from Aster on the completed campaign save. Repeat the final jump from Veil-17, docking and the bar conversation by touch.
-- [ ] Listen to the two glasses at normal bar volume on headphones and phone speakers. Check the early and late chimes and a turn during a sustained note. Test both recorder runs with the arriving Lintel and its actual equipment, including the scan button in landscape.
+- [x] Fly both recorder routes with the arriving Lintel. Check the [center action on a landscape phone](BROWSER-QA.md#landscape-phone-flight) with a staged extra deadline and projector outage.
+- [ ] Listen to the two glasses at normal bar volume on headphones and phone speakers. Check the early and late chimes and a turn during a sustained note. Time a return with other traffic in the corridor. The longer Watch892 approach spent over 30 seconds at 216 m before the berth sequence began. Check whether the pilot can see why they are waiting.
 
 ## Silver Harbor Shipyard
 
