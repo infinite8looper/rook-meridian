@@ -28,6 +28,21 @@ The short course caps both ships at 300 m/s. The flag is back at the opening fra
 
 For a repeatable flight check, first create the Two whites saves above. Run `node scripts/play/slag-run.mjs /tmp/rook-whites/entry.json /tmp/rook-slag` with a fresh output directory. The pilot begins on the landing deck before fitting the lamps. The script advances through the launch and docking films, resumes each Go To approach from a save, steers the races at 60 Hz and requests docking after each flag. It sends the keep recommendation from the log and files both results. Check both the actual piloting and the receipts. The finish is interpolated at the plane of each flag.
 
+### The letter home
+
+In flight, find **One hook** in the pilot log. Evi’s invitation points to the Wager. A lamp recommendation changes the destination to Greyhaven. Select the route button there and use the chart to dock. Repeat after each crossing. The next leg uses a discovered shortcut if available. The public gates work even if the local jump hole has never been seen. These are optional directions while flying independently. They do not replace an active contract.
+
+To test both versions, follow the slag run check with these two commands. Each flight starts with the saved pilot at the Wager, resumes from a save on the way out, flies the actual lanes and crossings and advances through docking and launch films. Neither pilot gets a letter before landing. Both reload in Greyhaven before seeing Wynn.
+
+```sh
+node scripts/play/quay-return.mjs /tmp/rook-slag/both.json /tmp/rook-keep
+node scripts/play/quay-return.mjs /tmp/rook-slag/founders-card.json /tmp/rook-strip
+```
+
+The second pilot branches before filing the first win. Sol remembers the last car when the lamps come off and the first cage up when they stay. Look for the original letter under his reply and the same two letters on the brass check in the notebook.
+
+For the shortcut, run `node scripts/play/quay-return.mjs /tmp/rook-slag/both.json /tmp/rook-survey survey`. The script places an ordinary waypoint 380 m short of the hidden passage. It checks that the log initially selects a gate, flies the approach and waits for the scanner to register the hole. After discovery the pilot uses the same chart action and reaches home in one crossing. On the test ship this took 145 simulated seconds including the search, against 264 for the public route.
+
 ## The sixth fare
 
 [At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)

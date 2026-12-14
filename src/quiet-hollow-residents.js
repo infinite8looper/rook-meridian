@@ -379,6 +379,11 @@ function quietBarAction(action,id){
   if(action==='talkresident'){delete visit.glasses;quietTalk(resident)}
   else if(visit.selected===id)quietAccept(resident);
  }
- if(mode==='station'&&lastPortTab==='bar')stationPage('bar');
+ if(mode==='station'&&lastPortTab==='bar'){
+  stationPage('bar');
+  if(action==='talkresident'&&id==='wynn'&&p.quayPair?.lamps?.reply&&globalThis.innerHeight<=540){
+   ui.querySelector('.quiet-conversation .quay-letter[open]')?.scrollIntoView?.({block:'start',behavior:'instant'});
+  }
+ }
  return true;
 }

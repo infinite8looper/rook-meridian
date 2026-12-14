@@ -237,13 +237,13 @@ function readQuayLamps(lap,gate,from,fraction){
   log('Two whites · Three crossings recorded. Send Evi and Sol your verdict from the pilot log.');
  }
 }
-function quayLampReply(){
+function quayLampReply(atCounter=false){
  const t=p.quayPair?.lamps;
  if(!t?.reply)return '';
  const note=t.vote==='keep'?
   'You were right about the pair. We tried it in the pit. First cage up, old Bill could tell which branch his daughter was on before he could make out her number. He waved. He’s never done that before.':
   'We took them off the bend. Evi wouldn’t speak to me till dinner. Then she put both whites on the back of the last car. I can tell when she’s safely out now, even in the dust.';
- return '<details class="quay-letter"><summary>Sol’s reply · Two whites</summary><p>'+note+'</p><p>'+
+ return '<details class="quay-letter"'+(atCounter?' open':'')+'><summary>Sol’s reply · Two whites</summary><p>'+note+'</p><p>'+
   (p.quayPair.sponsor?'P.S. Wynn, the new soles are meant to squeak. They’re pit boots.':'P.S. Wynn, turn the pay slips over. We drew the wiring on the back.')+'</p></details>';
 }
 function quayLampCard(deck){
@@ -287,14 +287,15 @@ function quayLampAction(key){
  }
  ui.querySelector('.quay-lamps')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
 }
-function quayMail(){
+function quayMail(atCounter=false){
  const s=p.quayPair;
  if(!s?.letter)return '';
  const letter=s.sponsor?
   'Wynn, the first week came in full. We meant to send you the money for the breakfasts. Then we saw the split behind your heel. Try the boots indoors first. Sol says I have to keep the receipt.':
   'Wynn, you can take our names off the bread book. The trial finished Friday. They asked which of us wanted to take the money home. Sol said we’d like two envelopes. We’ve sent you the tops.';
- return '<details class="quay-letter"><summary>Letter from Evi · Cedar Crossing</summary><p>'+esc(letter)+'</p><p>We still come up together. Take care of yourself.</p><p>Evi</p>'+
-  '<p>P.S. If Rook’s going to Greenwater, tell him we’ve got a parcel on the Wager. Ask for it on the landing deck. Sol wants a second opinion.</p></details>'+quayLampReply();
+ const first='<details class="quay-letter"><summary>Letter from Evi · Cedar Crossing</summary><p>'+esc(letter)+'</p><p>We still come up together. Take care of yourself.</p><p>Evi</p>'+
+  '<p>P.S. If Rook’s going to Greenwater, tell him we’ve got a parcel on the Wager. Ask for it on the landing deck. Sol wants a second opinion.</p></details>';
+ return atCounter?quayLampReply(true)+first:first+quayLampReply();
 }
 function quayLetter(arrival){
  const s=p.quayPair;
@@ -322,19 +323,29 @@ function quayNote(){
 }
 function quayDestination(){
  const s=p.quayPair;
- if(!s||s.returned||p.port||p.mission)return;
- const home=p.system==='Leeds',name=s.filed?'Leeds':quayPit;
- const next=home?null:chartedPath(p.system,'Leeds')[1];
- return world.find(e=>(home?e.name===name&&isChartPort(e):
-  next&&e.destination===next&&['gate','hole'].includes(e.kind))&&canRouteToBerth(e));
+ if(!s||p.port||p.mission||s.lamps?.reply)return;
+ // The delivery is over when Wynn hangs the check. Her first letter sends
+ // Rook to the Wager. After the recommendation, the answer comes home.
+ const outbound=s.letter&&!s.lamps?.vote;
+ if(outbound&&s.lamps?.trace)return;
+ const system=outbound?'Dublin':'Leeds';
+ const port=outbound?'Battleship Wager':s.filed||s.returned?'Leeds':quayPit;
+ if(p.system===system)return world.find(e=>e.name===port&&isChartPort(e)&&canRouteToBerth(e));
+ const exit=next=>next&&world.find(e=>e.destination===next&&['gate','hole'].includes(e.kind)&&canRouteToBerth(e));
+ const plotted=exit(chartedPath(p.system,system)[1]);
+ if(plotted)return plotted;
+ // A pilot can know both systems without having found the local jump
+ // hole. Offer the public gate instead. Never reveal an uncharted hole.
+ return exit(systemPath(p.system,system,(a,b)=>PassageDetails[passageKey(a,b)]?.portals?.some(c=>c.kind==='gate'&&!c.restricted))[1]);
 }
 function quayLog(){
  const s=p.quayPair;if(!s)return '';
  const dest=quayDestination();
- return '<article class="section"><span class="eyebrow">Quay bakery · Greyhaven</span><h3>One hook</h3><p>'+esc(quayNote())+'</p>'+
+ const reason=dest?.destination?(s.letter&&!s.lamps?.vote?'To the Wager':'To Greyhaven'):'Show on chart';
+ const link=dest?button(reason+' · '+DisplayNames.text(dest.name),'quay:locate','act'):'';
+ return '<article class="section"><span class="eyebrow">Quay bakery · Greyhaven</span><h3>One hook</h3>'+link+'<p>'+esc(quayNote())+'</p>'+
   (s.sponsor?'<p>Work reference · '+esc(quayRoom.byId.get(s.sponsor).name)+'</p>':'')+
-  (quayStamp()?button('Inspect the brass check','quay:inspect','smallBtn'):'')+quayMail()+quayLampCard(false)+
-  (dest?button('Show '+DisplayNames.text(dest.name)+' on chart','quay:locate','smallBtn'):'')+'</article>';
+  (quayStamp()?button('Inspect the brass check','quay:inspect','smallBtn'):'')+quayMail()+quayLampCard(false)+'</article>';
 }
 function quayAside(person){
  if(!quietCanTalk(person))return '';
@@ -355,7 +366,7 @@ function quayAside(person){
   const q=quayReferee();
   if(!s.sponsor&&q)actions=button('Enclose '+q.name+'’s reference','quay:sign','act');
  }
- return '<section class="quay-pair"><h3>One hook</h3><p>'+esc(line)+'</p>'+actions+quayMail()+
+ return '<section class="quay-pair"><h3>One hook</h3><p>'+esc(line)+'</p>'+actions+quayMail(true)+
   (s&&!s.filed?'<p>'+esc(quayNote())+'</p>':'')+
   (!s?.filed?'<p class="small">'+(s?.sponsor?'Reference enclosed. Both will earn a full wage from the first shift.':
     'They can start on trial pay. Finish a personal job for someone in this bar and ask Wynn to attach a reference for full pay before you file.')+'</p>':'')+'</section>';

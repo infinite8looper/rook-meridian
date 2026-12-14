@@ -53,6 +53,13 @@
 .quay-letter summary{min-height:44px;cursor:pointer;color:var(--amber);padding:12px 0}
 .quay-letter[open]{border-left:2px solid #dca967;background:#091a22da;padding-inline:14px;padding-bottom:5px}
 .quay-letter p{line-height:1.5}
+@media(max-height:540px){
+ .quiet-conversation:has(.quay-pair){padding:6px 10px}
+ .quiet-conversation .quay-pair{padding:0 6px}
+ .quiet-conversation .quay-letter[open]{padding:0 10px 3px}
+ .quiet-conversation .quay-letter summary{font-size:16px}
+ .quiet-conversation .quay-letter p{margin:0 0 3px;line-height:1.22;font-size:15px}
+}
 .quiet-person{display:flex;flex-direction:column;text-align:left;gap:4px;background:#10222be8;border:1px solid var(--line);padding:10px 12px;color:#edf5f6;cursor:pointer}
 .quiet-person small{color:#b5cacf}
 .quiet-offer{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}

@@ -188,3 +188,41 @@ test('the stamped brass check has a through hole and keeps the selected times on
  }`);
  assert.equal(run('marks.size'),6);
 });
+
+test('the parcel and both answers provide chart directions without exposing an undiscovered hole',()=>{
+ const run=quay('free');
+ run(`p.quayPair={filed:true,returned:true,letter:true,arrival:1};
+  act('launch');finishApproach();
+  const invite=quayDestination()?.name;
+  const homeGate=world.find(e=>e.kind==='hole'&&e.destination==='Dublin');
+  const hidden=homeGate&&!chartContactVisible(homeGate);
+  if(homeGate)rememberLocation(homeGate);
+  const shortcut=quayDestination()?.kind;
+  arrive('Dublin');const berth=quayDestination()?.name;
+  p.quayPair.lamps={trace:[2,0,1],course:'Founders’ circuit'};
+  const pending=!quayDestination();
+  const exitHole=world.find(e=>e.kind==='hole'&&e.destination==='Leeds');
+  rememberLocation(exitHole);
+  act('log');tin('keep');tin('locate');
+  const mapped=page==='map'&&chart.selected===exitHole.id;
+  act('back');p.quayPair.lamps.vote='strip';
+  const shared=quayDestination()?.id===exitHole.id;
+  p.mission={source:'job'};const busy=!quayDestination();p.mission=null;
+  arrive('Leeds');const bakeryPort=quayDestination()?.name;
+  p.quayPair.lamps.reply=true;`);
+ assert.ok(run("hidden&&invite==='New London jump gate'&&shortcut==='hole'"),run('JSON.stringify([hidden,invite,shortcut])'));
+ assert.equal(run('berth'),'Battleship Wager');
+ assert.ok(run("pending&&mapped&&shared&&busy&&bakeryPort==='Leeds'&&!quayDestination()"));
+});
+
+test('a short screen opens Sol’s latest letter at the counter and leaves both letters folded in the log',()=>{
+ const run=quay('free');
+ run(`p.quayPair={returned:true,letter:true,lamps:{vote:'keep',reply:true,trace:[1,2,3]}};
+  globalThis.innerHeight=275;
+  let scrolled='';
+  const select=ui.querySelector.bind(ui);
+  ui.querySelector=k=>k.includes('quay-letter')?{scrollIntoView(opts){scrolled=opts.block}}:select(k);
+  bakery();`);
+ assert.equal(run('scrolled'),'start');
+ assert.ok(run("ui.innerHTML.includes('open><summary>Sol’s reply')&&quayMail().includes('his daughter')&&!quayMail().includes('open><summary>')"));
+});

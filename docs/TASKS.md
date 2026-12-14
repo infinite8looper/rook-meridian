@@ -28,6 +28,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Greyhaven quay
 
+- [x] Follow [both letters home](CAMPAIGN-REBUILD.md#the-letter-home) from the Wager using the same Free Flight pilot. Verify both routes through the public gates, the discovered shortcut on the chart and the two letters at Wynn’s counter after Continue.
+
 - [x] [Follow Evi and Sol to the Wager](CAMPAIGN-REBUILD.md#two-whites). Fit the turn lamps, record live crossing offsets, send a verdict and read the later reply. Cover both race formats, retries, a missed gate, a save between frames and the final flag.
 - [ ] Test the lamps on a physical phone with the lower lens behind the sill. Follow both replies back to the bakery in uninterrupted campaign play.
 - [x] [Keep both clocks and the filing decision in view](BROWSER-QA.md#cedar-crossing-on-a-short-phone) through a wrong answer, correction and landscape size change in desktop Chrome.
