@@ -22,7 +22,7 @@ p{max-width:78ch}@media(max-width:690px){#views{grid-template-columns:1fr}}
 <header>ROOK MERIDIAN / EISENMARK</header>
 <h1>Across the fitting yard</h1>
 <p>Follow the barge from the right of the apron. Look through the open steelwork, then follow the two streams of foam back to the stern. As the ship clears the cranes, watch the water where its reflection used to be.</p>
-<video src="barge.mp4" muted controls playsinline preload="metadata" poster="station.png"></video>
+<video src="{{film}}" muted controls playsinline preload="metadata" poster="{{poster}}"></video>
 <nav aria-label="Film cues"><button data-at="3">3 s · Painted position</button><button data-at="11">11 s · Wake</button><button data-at="15">15 s · Channel</button></nav>
 <section id="compare">
 <h2>Compare the wheelhouse</h2>
@@ -36,7 +36,7 @@ p{max-width:78ch}@media(max-width:690px){#views{grid-template-columns:1fr}}
 <h2>The same stretch of water</h2>
 <p>These crops show the original art and the live harbour before the apron camera zooms in. Select a crop for its full frame. Compare the hull and wheelhouse, then check the far quay after the ship passes.</p>
 <section id="views"></section>
-<p><a href="barge.mp4">Open the full recording</a> · <small id="receipt"></small></p>
+<p><a href="{{film}}">Open the full recording</a> · <small id="receipt"></small></p>
 <script>
 const clip=document.querySelector('video');
 const split=document.getElementById('split'),slider=split.querySelector('input');

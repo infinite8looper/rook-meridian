@@ -1,7 +1,8 @@
 // Start at Eisenmark with an earned tin-kettle.json. Inspect the full game
 // and the same view before the landing camera's aspect and zoom crop.
 import assert from 'node:assert/strict';
-import {copyFile,readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {dirname,join} from 'node:path';
@@ -121,10 +122,23 @@ export default async function barge(play){
    }finally{encoder.stdin.end()}
    assert.equal((await finished)[0],0);
    await writeFile(join(dir,'film.json'),JSON.stringify({version,start,fps,frames,rate},null,2)+'\n');
-   await copyFile(new URL('./eisenmark-barge.html',import.meta.url),join(dir,'index.html'));
+   await writeBargeReview(dir);
   }
  }finally{
   await read('updatePortVista=window.resumeQuay;delete window.resumeQuay');
  }
  play.assertNoErrors();
+}
+
+// The review page belongs to this private take. Only bind it to media that
+// was actually written, using the new bytes to invalidate cached playback.
+export async function writeBargeReview(dir){
+ const template=await readFile(new URL('./eisenmark-barge.html',import.meta.url),'utf8');
+ async function captured(name){
+  const bytes=await readFile(join(dir,name));
+  assert.ok(bytes.length,'Empty capture '+name);
+  return name+'?capture='+createHash('sha256').update(bytes).digest('hex').slice(0,16);
+ }
+ const html=template.replaceAll('{{film}}',await captured('barge.mp4')).replaceAll('{{poster}}',await captured('station.png'));
+ await writeFile(join(dir,'index.html'),html);
 }

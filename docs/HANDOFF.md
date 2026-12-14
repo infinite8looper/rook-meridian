@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 14 · Checking the build
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Release candidate.** The clean checkout caught an Eisenmark local review template that embedded media before the recorder produced it. The recorder now requires a nonempty movie and poster and writes links with their actual content hashes. No registered media checks were relaxed. The isolated main integration in /private/tmp/rook-choir31-release built cc8d90abfd8b307d with 536 documentation links, 444 scripts, 355 assets and 3323 voices. No private review folder or local pilot chooser in dist. The 17 publication and holosphere tests passed. The full test log is /private/tmp/rook-choir31-all.tap. Confirm the final counts, compare the isolated tree with development and check Pages before announcing a release. The launch comparison and studio research are linked below.
+
 ## December 14 · Two missing stills
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

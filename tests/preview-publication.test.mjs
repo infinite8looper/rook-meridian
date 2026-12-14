@@ -10,9 +10,28 @@ import {promisify} from 'node:util';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
 import {captureParts} from '../scripts/previews/parts.mjs';
 import {publishFullPreviewSite} from '../scripts/previews/publish-full-site.mjs';
+import {writeBargeReview} from '../scripts/play/eisenmark-barge.mjs';
 
 const scripts=fileURLToPath(new URL('../scripts/',import.meta.url));
 const hash=value=>createHash('sha256').update(value).digest('hex');
+test('Eisenmark binds the player and full film link to the completed take',async t=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'rook-barge-review-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const page=()=>readFile(path.join(dir,'index.html'),'utf8');
+ await writeFile(path.join(dir,'barge.mp4'),'crossing');
+ await assert.rejects(writeBargeReview(dir),{code:'ENOENT'});
+ await assert.rejects(page(),{code:'ENOENT'});
+ await writeFile(path.join(dir,'station.png'),'quay');
+ await writeBargeReview(dir);
+ const html=await page(),clip='barge.mp4?capture='+hash('crossing').slice(0,16);
+ assert.ok(html.includes('src="'+clip+'"')&&html.includes('href="'+clip+'"'));
+ assert.ok(html.includes('poster="station.png?capture='+hash('quay').slice(0,16)+'"'));
+ await writeFile(path.join(dir,'barge.mp4'),'');
+ await assert.rejects(writeBargeReview(dir),/Empty capture/);
+ await writeFile(path.join(dir,'barge.mp4'),'new crossing');
+ await writeBargeReview(dir);
+ assert.ok(!(await page()).includes(clip));
+});
 async function fixture(t){
  const root=await mkdtemp(path.join(tmpdir(),'rook-full-publication-'));
  t.after(()=>rm(root,{recursive:true,force:true}));
