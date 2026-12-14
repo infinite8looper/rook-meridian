@@ -4,6 +4,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Cross Four Winds](BROWSER-QA.md#through-four-winds) from Aster to Hoshin. Keep the selected gate and jump controls beside the plot. Interrupt a drag with a turn, touch a label and use the directory on short phones.
 - [x] [Compare the five control pages](http://127.0.0.1:8942/console-f196/) on 667 × 375 and 844 × 390. Hold the tabs steady, fit the navigation keys and check throttle movement by touch.
 
 - [x] [Hold the game upright and resume sideways](BROWSER-QA.md#landscape-phone-flight). Exercise both launch sequences and rotate with a finger down. Make the sailing clock reachable beside Controls. Regenerate all 16 phone recipes in landscape.
@@ -47,7 +48,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Give Oren Pell a personal request in Free Flight and after the campaign. [Last orders](POSTGAME-PORTS.md#last-orders-at-quiet-hollow) uses both wrecks, independent cabin tracks, the notebook player and a second landing.
 - [x] Return with each parent’s recording on its own, restore the pilot and plot the other leg. [Check the two amber marks](BROWSER-QA.md#last-orders) with sound off, move too far in both directions and resume playback after turning a phone.
-- [ ] Listen to the two glasses at normal bar volume on headphones and phone speakers. Check the early and late chimes and a turn during a sustained note. Try the route from the preceding system with a completed campaign pilot.
+- [x] Reach Oren from Aster on the completed campaign save. Repeat the final jump from Veil-17, docking and the bar conversation by touch.
+- [ ] Listen to the two glasses at normal bar volume on headphones and phone speakers. Check the early and late chimes and a turn during a sustained note. Test both recorder runs with the arriving Lintel and its actual equipment, including the scan button in landscape.
 
 ## Silver Harbor Shipyard
 

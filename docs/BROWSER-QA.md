@@ -299,6 +299,18 @@ For memory, run separately with ROOK_HEAP_PROFILE=1. This deliberately forces co
 
 For pixels use scripts/play/wing-surfaces.mjs with the same pilot and --canvas. It takes the live rear formation, renders the same members with fresh and recycled surfaces, then changes their orientation and materials to force multiple repaints. Watch410 compared 39,989 visible pixel samples across seven passes with zero differences. It counted 354 changes between raster and path painting on a reused surface. Watch408 had no such changes, which is why the last four passes now alternate translucent and opaque materials. Keep this test separate from the normal flight.
 
+## Through Four Winds
+
+[Try the map on this Mac](http://127.0.0.1:8942/winds-6aba/chart.html) · [Fly the freight lanes](http://127.0.0.1:8942/winds-6aba/review-starts.html?start=winds) · [Start in Veil-17](http://127.0.0.1:8942/winds-6aba/review-starts.html?start=bar)
+
+The three lines meet near Silver Landing. On the local map select Hoshin near the bottom, then **Best path + jump**. The Lintel should couple to the inbound line, fly between platforms under its own power, take the second line out and request transit. On a phone try turning upright mid-drag, then turning the other way. The map should drop the unfinished drag. Pan again, center the map and tap the name. Check that a finger near the gate can select it even when the last relay looks almost coincident. Zoom in or use Contact directory to select individual relays.
+
+Watch860 used the real completed campaign checkpoint at `dist/review/dec12-watch1155/cedar-survey.json`. The pilot bought Veil-17 and Hollow Lantern charts with 3,650 credits and flew from Aster through Four Winds, Hoshin, Heartwater, Veil-13 and Veil-17. The pilot docked at Quiet Hollow and reached Oren’s offer with 77,189 credits. The original 169.9 km Four Winds crossing took 323 seconds. Watch871 and 872 flew that leg from the same incoming save with three new lines in place. The map showed two lanes and 4.7 km off lane. Both runs took about 113 seconds from plotting to the far side of the Hoshin gate, including the transition. Watch882 repeated the last jump and station visit from Veil-17 on 667 × 375 with touch input.
+
+For the full flight use `scripts/play/amber-route.mjs`, `AMBER_RETURN=pell`, `AMBER_PILOT` set to the campaign save above and `--max-seconds 1800`. Each crossing writes a fresh checkpoint. For the short phone check set `AMBER_PILOT=dist/review/dec14-watch860/Kepler-to-Shikoku-crossed.json`, `ROOK_PHONE=1 TAP=1 AMBER_MAP_ONLY=1 TURN_MAP=1`. To fly that leg remove the last two flags and use `AMBER_UNTIL='New Tokyo'`. For the final leg start from `Sigma-13-to-Sigma-17-crossed.json` and omit AMBER_UNTIL.
+
+Watch872 exposed a clipped plot. Watch879 reproduced a 46 px horizontal and 17 px vertical drag that survived a phone turn. Watch886–889 checked the map at 568 × 320, 667 × 375 and 844 × 390, including naming, panning, resetting and tapping controls. Watch890 checked the four private starts against the final build. These are Chrome emulation checks. Real phone rotation, edge gestures and cutouts still need review.
+
 ## Last orders
 
 [Landscape comparison](http://127.0.0.1:8942/pell-ad1c/player.html) · [Both recordings aboard](http://127.0.0.1:8942/pell-ad1c/review-starts.html?start=both) · [Pilot instructions](POSTGAME-PORTS.md#last-orders-at-quiet-hollow)

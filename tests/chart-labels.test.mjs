@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('touch can select a label or a gate beside a relay without taking away precise mouse selection',()=>{
+ const {run}=game();
+ run(`const gateDot={e:{kind:'gate'},pt:[45,28],labelBox:[54,13,108,27]};
+ const laneDot={e:{kind:'lane'},pt:[45,31]};
+ const dots=[laneDot,gateDot];`);
+ assert.ok(run('pickChartNode(dots,103,20,true)===gateDot'));
+ assert.ok(run('pickChartNode(dots,45,31,true)===gateDot'));
+ assert.ok(run('pickChartNode(dots,45,31,false)===laneDot'));
+ assert.ok(run('pickChartNode(dots,45,42,true)===laneDot'));
+ assert.ok(run('pickChartNode(dots,109,27,true)===null'));
+});
+
 test('compact chart gives the selected base first choice of label space and keeps the selected marker when labels are hidden',()=>{
  const {run}=game();
  const result=run(`(()=>{

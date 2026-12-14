@@ -24,7 +24,7 @@
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
      touch(x,y)                single touch at CSS pixel coordinates
-     touchDown(x,y), touchUp() hold one finger while observing the flight
+     touchDown(x,y), touchMove(x,y), touchUp() hold or move one finger
      touchDrag(x,y,toX,toY)    move one finger across the screen and lift it
      insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
@@ -276,14 +276,17 @@ export async function runPlay(scenario,options={}){
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    record('touchUp',{});
   },
+  async touchMove(x,y){
+   const point={x,y};
+   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+   record('touchMove',point);
+  },
   async touchDrag(x,y,toX,toY,{steps=12,ms=300}={}){
    await play.touchDown(x,y);
    try{
     for(let i=1;i<=steps;i++){
      await delay(ms/steps);
-     const point={x:x+(toX-x)*i/steps,y:y+(toY-y)*i/steps};
-     await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
-     record('touchMove',point);
+     await play.touchMove(x+(toX-x)*i/steps,y+(toY-y)*i/steps);
     }
    }finally{await play.touchUp()}
   },
