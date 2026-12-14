@@ -756,6 +756,7 @@ function moveKesselShip(e,dt){
 }
 function kesselCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(s.veilFleet&&e.veilSlot>=2)notify(e.name+' · strike ship lost');
  if(role==='marta'&&(s.eisenmarkInspection||s.forgeConvoy)&&s.inspectionCheckpoint){
   (s.eisenmarkInspection||s.forgeConvoy).failed=true;transit=null;flight.auto=null;flight.throttle=0;save();mode='dead';deathPage();return true;
  }
@@ -788,11 +789,11 @@ function rememberKesselCalls(){
 }
 function kesselLog(){
  const copy=p.kesselAddress==='copy';
- const address=p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
+ const address=veilFlightCard(false)+(p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
   '<p>'+(copy?'Kade kept the other copy. Hasumi heard him change the ribbon halfway through the six.':
     'Hasumi folded it so many times I can see daylight through the street name.')+
   ' Three rings meant he was still there. This time they spoke.</p>'+
-  '<div class="address-pages">'+eisenmarkSlip(copy,false)+eisenmarkSlip(copy,true)+'</div></details>':'';
+  '<div class="address-pages">'+eisenmarkSlip(copy,false)+eisenmarkSlip(copy,true)+'</div></details>':'');
  if(!p.kesselPlans)return address;
  return address+'<section class="section"><h2>Amber Rest construction plans</h2><p>'+(
   p.kesselPlans==='Vigil'?'Hasumi received Anja’s signed copy aboard Night Ferry.':'Rook carries a signed copy of the drawings. Von Kessel has the originals.')+'</p>'+

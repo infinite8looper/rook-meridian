@@ -31,11 +31,80 @@ function buildVeilFleet(s){
  for(let group=0;group<2;group++)if(s.veilFleet.reserves[group])buildVeilReserve(group);
 }
 function veilScoutCall(aki,kaoru){return p.reliefLeadLost?kaoru:aki}
+function veilReturning(r,e){
+ return e.veilSlot!=null&&(e.veilSlot<2?r.turnHome:!!r.returning?.[e.expeditionRole]);
+}
+function refuseVeilReturn(e){
+ const r=p.mission?.expeditionState?.veilFleet;
+ if(!r||!veilReturning(r,e))return false;
+ notify(e.name+' is returning home. Stay on the Eisenmark course.');return true;
+}
+function leaveVeilFormation(r,e){
+ if(flight.auto===e.id&&!transit)manualFlight(false);
+ // The log pauses flight. saveFieldHelm cannot refresh this order until
+ // the menu closes, so a reload from here would otherwise rejoin the ship.
+ if(r.helm?.role===e.expeditionRole)delete r.helm;
+}
+// Keep the last signal separate from a confirmed passage. A ship can be
+// destroyed on the way back, even after Rook has released it from duty.
+function releaseVeilPilot(s,e,reason){
+ const r=s.veilFleet,role=e.expeditionRole;
+ if(e.dead||!(e.veilSlot>=2)||!r.engaged||r.homeward[role]||r.returning?.[role])return;
+ (r.returning??={})[role]=reason;
+ leaveVeilFormation(r,e);
+ if(reason==='damage')notify(e.name+' · breaking off with '+Math.ceil(100*e.health/e.maxHealth)+'% hull');
+}
+function veilRoll(s){
+ const r=s.veilFleet;
+ return veilStrikeNames.map((_,i)=>{
+  const role='serpent'+(i+1),e=expeditionShip(role),reason=r.returning?.[role];
+  const state=s.lost.includes(role)?'lost':r.homeward[role]?'home':!e?'silent':reason?'returning':r.engaged?'cover':'ready';
+  return {state,reason,hull:e?Math.ceil(100*e.health/e.maxHealth):null};
+ });
+}
+function currentVeilFlight(){
+ // The old expedition state survives until the receiving system spawns.
+ const s=p.mission?.expeditionState;
+ return s?.veilFleet&&expeditionLeg()==='kesselVeil'?s:null;
+}
+function callVeilPilot(key){
+ const s=currentVeilFlight();
+ if(page!=='log'||mode!=='menu'||!s?.veilFleet.engaged||transit||!/^serpent[1-5]$/.test(key))return;
+ const e=expeditionShip(key);
+ if(!e||s.veilFleet.returning?.[key])return;
+ releaseVeilPilot(s,e,'rook');save();logPage();
+}
+function veilFlightCard(live){
+ const s=currentVeilFlight();
+ if(live!==!!s||!live&&!Array.isArray(p.veilRoll))return '';
+ const rows=live?veilRoll(s):p.veilRoll;
+ const status={ready:'On station',cover:'Covering',returning:'Heading home',home:'Return crossing confirmed',lost:'Ship lost',silent:'No signal'};
+ const why={damage:'hull damage',rook:'your order',clear:'passage clear'};
+ const line=live?(s.veilFleet.engaged?(rows.some(row=>row.state==='cover')?'Send a pilot home early to spare their ship. The others will have to hold the gap. Damaged ships break off at 40% hull.':
+  'Strike flight has broken off. A return counts only when the ship crosses the passage.'):
+  'When Hasumi gives the order, you can release individual pilots here.'):
+  'I wrote down the last signal from each ship before I crossed alone. '+(rows.some(row=>row?.state==='returning')?
+   'I left the arrival times blank for the ones still on the way.':rows.some(row=>row?.state==='lost')?
+   'Where I lost a signal I wrote “ship”. I couldn’t see the cockpit.':'Five names on the back of my papers. I can still read them through the fold.');
+ const body=veilStrikeNames.map((name,i)=>{
+  const row=rows[i]||{},key='serpent'+(i+1);
+  const order=live&&!transit&&row.state==='cover'?button('Send home','veilreturn:'+key,'smallBtn','Send '+name+' home'):'';
+  const detail=[status[row.state]||status.silent,why[row.reason]].filter(Boolean).join(' · ');
+  const hull=live&&Number.isFinite(row.hull)?clamp(row.hull,0,100):null;
+  const gauge=hull==null?'':'<span class="veil-hull" style="--hull:'+hull+'%">'+hull+'% hull</span>';
+  const tone=row.state==='lost'?' lost':row.state==='returning'||hull!=null&&hull<=60?' caution':'';
+  return '<div class="equiprow veil-pilot'+tone+'"><div><strong>'+name+'</strong>'+gauge+
+   '<div class="veil-signal">'+esc(detail)+'</div></div>'+order+'</div>';
+ }).join('');
+ const title='Veil-13 · Strike flight';
+ return (live?'<section class="section veil-roll"><h2>'+title+'</h2>':'<details class="section veil-roll"><summary>'+title+'</summary>')+
+  '<p>'+line+'</p>'+body+(live?'</section>':'</details>');
+}
 function veilFightOrders(s){
  const r=s.veilFleet;
  if(s.phase==='open')return ['Jump alone to Eisenmark.','Hasumi and the scout have turned for home.'];
  if(r.recalled)return ['Leave the clearing and fly to the Eisenmark hole.','Hasumi will cover the approach.'];
- if(r.engaged)return ['Break the fleet screen.','Eliminate its eight fighters, four cruisers or either battleship.'];
+ if(r.engaged)return ['Break the fleet screen.','8 fighters, 4 cruisers or 1 battleship · Pilot log to recall wingmates.'];
  return ['Lead the strike wing through Veil-13.','Set course for the fleet clearing. You can also form on Hasumi.'];
 }
 function veilFightObjective(s){
@@ -47,12 +116,13 @@ function veilFightObjective(s){
 function veilFoeTarget(e,s){
  const r=s.veilFleet;if(!r.engaged)return null;
  if(e.veilSlot!=null){
-  if(r.recalled&&e.veilSlot<2)return null;
+  if(r.recalled&&e.veilSlot<2||r.returning?.[e.expeditionRole])return null;
   const enemy=expeditionHostiles().filter(q=>q.veilPicket!=null);
   const assigned=r.screenLosses>=veilRetaskAt[e.veilSlot]?enemy.filter(q=>q.veilFlagship):[];
   return nearest(assigned.length?assigned:enemy,e.pos);
  }
- const allies=expeditionShips().filter(q=>q.veilSlot!=null&&(!r.recalled||q.veilSlot>=2));
+ const allies=expeditionShips().filter(q=>q.veilSlot!=null&&(!r.recalled||q.veilSlot>=2)&&
+  (!r.returning?.[q.expeditionRole]||dist(q.pos,veilBattle)<3000));
  if(e.capital){
   const wing=nearest(allies,e.pos);
   return wing&&dist(wing.pos,e.pos)<dist(flight.pos,e.pos)?wing:null;
@@ -69,7 +139,7 @@ function veilFoeTarget(e,s){
 function moveVeilBattleShip(e,s,dt){
  const r=s.veilFleet,lead=expeditionShip('hasumi'),hole=kesselPortal();
  if(e.veilSlot!=null){
-  if(r.turnHome&&e.veilSlot<=1){
+  if(veilReturning(r,e)){
    const back=laneRoutePort('hole:Chugoku');holdHoleTerminal(back,e.pos);steerPatrol(e,back.pos,515,dt);
    if(dist(e.pos,back.pos)<55){effect3D('jump',back.pos,40);e.dead=true;r.homeward[e.expeditionRole]=true;delete s.ships[e.expeditionRole];save()}return true;
   }
@@ -126,6 +196,10 @@ function updateVeilFleet(s,dt){
   selectExpedition();save();
  }
  if(r.engaged){
+  for(const e of expeditionShips())if(e.veilSlot>=2){
+   if(e.health<=.4*e.maxHealth)releaseVeilPilot(s,e,'damage');
+   else if(r.turnHome||r.recalled&&dist(flight.pos,veilClearing)>=4000)releaseVeilPilot(s,e,'clear');
+  }
   const lost=s.lost;r.screenLosses=lost.filter(id=>/^picket\d+$/.test(id)).length;
   const cruisers=lost.filter(id=>/^line[2-5]$/.test(id)).length;
   const thresholds=[r.screenLosses===8||lost.includes('line0'),cruisers===4||lost.includes('line1')];
@@ -150,7 +224,9 @@ function updateVeilFleet(s,dt){
    queueFlightOrders(r,veilScoutCall('veilAkiLeave','veilKaoruLeave'),'border');save();
   }
   if(r.heard.includes('border')&&!r.turnHome){
-   r.turnHome=true;s.phase='open';selectExpedition();save();if(r.waiting){delete r.waiting;maneuver('dock',hole)}
+   r.turnHome=true;
+   for(const e of expeditionShips())if(e.veilSlot<2)leaveVeilFormation(r,e);
+   s.phase='open';selectExpedition();save();if(r.waiting){delete r.waiting;maneuver('dock',hole)}
   }
   if(r.turnHome&&!transit){
    r.windowAge+=dt;if(r.windowAge>=60)queueFlightOrders(r,'veilLastWindow');

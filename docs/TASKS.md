@@ -8,6 +8,7 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Compare WebGL and Canvas on the same approach and test the fallback texture path against the same frame. See [browser evidence](BROWSER-QA.md#silver-spire-and-the-cockpit-projector).
 - [ ] Canvas at the shaft still runs below 20 fps here. Improve it while preserving mineral detail and the aperture. Check motion near the lamp ring at close range.
 
+- [x] Give the five strike pilots real risks in Veil-13. Let Rook order individual returns and carry their [last signals to Eisenmark](BROWSER-QA.md#bringing-strike-flight-home).
 - [x] Verify both gallery choices through Sumi’s reply and both accounts on the following visit. Keep the actual missing roster across saves.
 - [x] Compare [the standing collar and shoulder](http://127.0.0.1:8942/review/#stance) separately from the front strap. Check for damage from pairing the camera recordings as well as differences from the painted scene.
 - [x] Add frame pinning, a room-camera stance check and shareable two-frame links. Test desktop and phone layouts with a real recorded take. See [the doorway comparison](http://127.0.0.1:8942/review/#stance).

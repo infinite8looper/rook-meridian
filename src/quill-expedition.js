@@ -764,6 +764,7 @@ function finishExpeditionLeg(arriving){
   p.mission.serpentShields=Object.fromEntries(expeditionShips().filter(e=>!e.dead&&!e.expeditionFoe).map(e=>[e.expeditionRole,e.shield]));
  }
  if(p.mission.expeditionState?.veilDeparture)rememberVeilWing(p.mission.expeditionState);
+ if(p.mission.expeditionState?.veilFleet)p.veilRoll=veilRoll(p.mission.expeditionState);
  if(expeditionLeg()==='archEscape'&&p.mission.expeditionState?.cedarEscort)rememberCedarCrossing();
  if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();

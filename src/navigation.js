@@ -800,6 +800,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
  if(!e||e.dead){notify('Select a contact first.');return}
  if(transit||flight.sequence)return;
+ if(refuseVeilReturn(e))return;
  if(kind==='dock'&&refuseWrongAcademyRing(e))return;
  const hold=heldDockOrder();
  const replaced=hold&&(kind!=='dock'||e!==hold.target);

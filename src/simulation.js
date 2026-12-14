@@ -998,7 +998,7 @@ function inInteractionRange(e,pos){
 }
 function fieldRange(e){if(tractorSalvage(e))return tractorReach;return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){
- if(!e)return;
+ if(!e||refuseVeilReturn(e))return;
  const hold=heldDockOrder();
  if(hold)delete hold.record[hold.key];
  navigateContact(e);
@@ -1185,7 +1185,8 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
    e.expeditionRole==='tender'&&archRun.prisonEscape.blockedAt==null||e.prisonBlockship))e.health=Math.max(e.health,e.maxHealth*.9);
  if((archRun?.vigilArray||archRun?.prisonArrival||p.vigilSurvey&&['rescueDeparture','rescueAmbush','rescueShortcut'].includes(archRun?.leg))&&['ward','kade'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.9);
  if((archRun?.vigilAmbush||archRun?.vigilFold||archRun?.vigilArray||archRun?.prisonArrival)&&e.watchSlot===0||(archRun?.vigilArray||archRun?.prisonArrival)&&e.rescueCapital&&!e.expeditionFoe)e.health=Math.max(e.health,e.maxHealth*.9);
- if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil'))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
+ if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil')&&
+    (e.veilSlot<2||!archRun.veilFleet?.engaged))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
  if(archRun?.tidalFlight&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.8);
  if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);
  if(kind!=='yard-fuse'&&archRun?.forgeSortie&&['survey','inbound'].includes(archRun.phase)&&Object.hasOwn(forgeEntryDelays,e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*(e.expeditionRole.startsWith('rebel')?.99:.5));

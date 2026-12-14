@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · Five returns from Veil
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review on this Mac.** Keep server 71276. [Painting beside the performance](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=shot#match) · [Folded collar](http://127.0.0.1:8942/review/dec13-door58/?frame=67&area=collar&pin=25#match) · [Listeners](http://127.0.0.1:8942/review/dec13-door58/?frame=121&area=face&pin=67&listeners=1#match). Keep the painted scenes pending Jeremy’s decision. Door58 is still a dated WebGL study. Hair ridges, gaze and the framing of the face differ from the painting. Compare room quality separately. See SENET-DOOR-STUDY.md and BACKGROUND-MOTION.md.
+
+**Current game.** [Fifteen starts](http://127.0.0.1:8942/review/#cedar) · [Give an order](http://127.0.0.1:8942/veil-f695/review-starts.html?start=strike) · [Yae breaks away](http://127.0.0.1:8942/veil-f695/review-starts.html?start=damage) · [Last signals](http://127.0.0.1:8942/veil-f695/review-starts.html?start=signals). Flight menu → Pilot log. Build 72c24224d984, bundle f6959deb263eff12, /private/tmp/rook-ward27-game115. Site /private/tmp/rook-dec12-tank-replot-site/veil-f695. Use /private/tmp/rook-veil76-starts.json and /private/tmp/rook-veil76-publish.py. Watch1898 loaded and captured all 15, verified 701 links. Use this build for the formation fix. The earlier veil-e3f1 can tow Rook home by mistake. No public Pages change.
+
+**Verification.** 252 tests passed across game-silver-frostline, game-arch-prison, pale-flight-policy, game-navigation and ice-navigation. BROWSER-QA.md covers the battle and order/reload tests on desktop and phone. Keep the whole ship vulnerable after release. The log records last signals and real crossings, with no invented rescue for lost ships. Assembly, Hasumi and scout protection unchanged.
+
+**Next flight.** Ink206 cleared Veil-13 with Kaoru, three damaged pilots returning and two covering. Ink207 landed on Eisenmark. From dist/review/dec13-ink207/checkpoints/eisenmark-market.json use Node 22 scripts/play/campaign-driver.mjs --from <pilot> --build /private/tmp/rook-ward27-game115 --port 8738 --chapters 10 --checkpoint-every-step --gpu metal --out dist/review/dec13-ink208 --vahls ask. Follow CAMPAIGN-REBUILD.md through Emil’s two accounts. Preserve Ink202 as Kade’s copy. Next Watch1899, Ink208, Door59. Leave src/npc-cargo.js, unrelated handoff whitespace and untracked items alone.
+
 ## December 13 · Through Veil-13 with Kaoru
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

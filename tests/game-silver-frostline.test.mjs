@@ -255,6 +255,47 @@ function freshVeilFleet(run){
  flight.pos=V.add(laneRoutePort('hole:Chugoku').pos,[0,0,130]);updateKesselFlight(.05);`);
 }
 
+test('Veil strike pilots can break away, take fire on the way out and leave different final signals',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run(`const yae=expeditionShip('serpent1'),toru=expeditionShip('serpent2'),backHole=laneRoutePort('hole:Chugoku');
+ hurt(yae,1e5);v.engaged=true;s.phase='screen';flight.pos=lead.pos.slice();
+ hurt(lead,1e5);hurt(scout,1e5);`);
+ assert.ok(run('yae.health===.9*yae.maxHealth&&lead.health===.3*lead.maxHealth&&scout.health===.5*scout.maxHealth'));
+ run(`yae.pos=V.add(backHole.pos,[0,0,1900]);toru.pos=V.add(backHole.pos,[0,0,1400]);
+ maneuver('formation',yae);save();hurt(yae,230);hurt(toru,1e5);updateKesselFlight(.05);`);
+ assert.ok(run("v.returning.serpent1==='damage'&&s.lost.includes('serpent2')&&!veilFoeTarget(yae,s)"));
+ assert.ok(run("!flight.auto&&!v.helm?.role"));
+ run(`snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const st=expeditionState(),pilot=expeditionShip('serpent1'),returnPort=laneRoutePort('hole:Chugoku');
+ const start=dist(pilot.pos,returnPort.pos);moveVeilBattleShip(pilot,st,1);`);
+ assert.ok(run("!expeditionShip('serpent2')&&dist(pilot.pos,returnPort.pos)<start&&veilRoll(st)[0].state==='returning'"));
+ run(`moveVeilBattleShip(pilot,st,5);st.veilFleet.recalled=true;st.veilFleet.turnHome=true;st.phase='open';
+ updateVeilFleet(st,.01);hurt(expeditionShip('serpent3'),1e5);finishExpeditionLeg('New Berlin');`);
+ assert.equal(run('p.veilRoll.map(row=>row.state).join()'),'home,lost,lost,returning,returning');
+ assert.match(run('kesselLog()'),/Yae Kondo[^]*Return crossing confirmed[^]*Toru Abe[^]*Ship lost[^]*Rei Ogawa[^]*Heading home/);
+ assert.doesNotMatch(run('kesselLog()'),/veilreturn/);
+});
+
+test('a Veil release is a one-way order on a live log, with no retroactive roll on older pilots',()=>{
+ const run=game(true);freshVeilFleet(run);
+ assert.equal(run("veilFlightCard(false)"),'');
+ run(`v.engaged=true;s.phase='screen';callVeilPilot('serpent4');`);
+ assert.equal(run('v.returning'),undefined);
+ run(`const makoto=expeditionShip('serpent4');maneuver('formation',makoto);AudioDeck.unlock=()=>{};openPage('log')`);
+ assert.ok(run("flight.auto===makoto.id&&v.helm.role==='serpent4'"));
+ run("doAction('veilreturn:serpent0');doAction('veilreturn:serpent4');doAction('veilreturn:serpent4')");
+ assert.ok(run("!flight.auto&&!v.helm?.role"));
+ assert.equal(run("JSON.stringify(v.returning)"),'{"serpent4":"rook"}');
+ assert.match(run('veilFlightCard(true)'),/Makoto Ishii[^]*Heading home · your order/);
+ assert.equal(run("veilFlightCard(true).split('data-action=\"veilreturn:').length"),5);
+ run("back();maneuver('formation',makoto);navigate(makoto)");
+ assert.ok(run("!flight.auto"));
+ run("maneuver('formation',lead);navigate(makoto);maneuver('goto',makoto)");
+ assert.ok(run("flight.auto===lead.id"));
+ run("v.failed='separated';mode='dead';respawn()");
+ assert.ok(run("!expeditionState().veilFleet.returning&&!p.veilRoll"));
+});
+
 test('the lead marker settles when a Veil cruiser reaches the battle line',()=>{
  const run=game();freshVeilFleet(run);
  run(`v.engaged=true;v.screenLosses=4;
