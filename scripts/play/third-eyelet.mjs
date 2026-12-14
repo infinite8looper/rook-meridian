@@ -41,6 +41,10 @@ export default async function thirdEyelet(play){
  assert.ok(await read('atCaptainTable()&&!p.eyelet'));
  const send=await read('!!p.greyfinTrace');
  const answer=send?(await read("p.weighHouse?.sent==='fare'")?'fare':'send'):'pocket';
+ const account=await read('[p.weighHouse,p.rellStatement,p.passageStatement,!!p.mission.firstShot]');
+ const [bill]=account;
+ const recalled=answer==='fare'&&bill.collected?'stub':
+  answer==='send'&&bill?.post?({supper:'spoon',return:'rubbing'}[bill.ticket]||answer):answer;
  if(!await read("lastPortTab==='captain'"))await act('captain:open');
  for(let i=0;i<6&&!await read("!!document.querySelector('[data-action=\"captain:shoes\"]')");i++){
   const clock=await read("p.mission.captainLine===1&&p.greyfinTrace&&!p.greyfinTrace.signed?p.greyfinTrace.readings.indexOf('−11:00'):-1");
@@ -56,13 +60,21 @@ export default async function thirdEyelet(play){
  await act('dock:concourse');await act('captain:open');
  assert.ok(await read("p.mission.eyeletLine==='mark'&&!!document.querySelector('.lace-leather .missed')"));
  await line('hole-R3','proof');await checkPaper('choice');
- await line(send?'send':'pocket',answer);
+ await line(send?'send':'pocket',recalled);
+ await store('memory');await play.shot('memory');
+ if(recalled!==answer){
+  await play.waitFor("!AudioDeck.isSpeaking()",15000);
+  await play.loadSave(play.output+'/memory.json');
+  assert.equal(await read('p.mission.eyeletLine'),recalled);
+  assert.ok(await read("ui.textContent.includes(eyeletLines[p.mission.eyeletLine][1])"));
+ }
  await line('next',send?'promise':'quiet');await play.shot('answer');
  await act('captain:next');
  assert.ok(await read("captainSequence()[p.mission.captainLine]==='brief'"));
  await act('captain:next');await act(send?'captain:duty':'captain:freedom');
  for(let i=0;i<4;i++)await act('captain:next');
  assert.equal(await read("p.eyelet.choice"),answer);
+ assert.deepEqual(await read('[p.weighHouse,p.rellStatement,p.passageStatement,!!p.mission.firstShot]'),account);
  assert.equal(await read("p.striderReply"),send?'duty':'freedom');
  assert.equal(await read("step().kind"),'cruiserRun');
  await store('course');await play.shot('course');

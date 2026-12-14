@@ -24,7 +24,8 @@ export default async function brassHooks(play){
  };
  const pad=key=>act('departure:'+key);
  await play.loadSave(process.env.AMBER_PILOT);
- const {eyelet,paid,copy}=await read("({eyelet:p.eyelet?.choice,paid:p.weighHouse?.sent==='fare',copy:p.paleWatch?.copy})");
+ const {eyelet,bill,copy}=await read("({eyelet:p.eyelet?.choice,bill:p.weighHouse,copy:p.paleWatch?.copy})");
+ const paid=bill?.sent==='fare',privateFare=bill?.sent==='desk'&&!!bill.ticket;
  if(!await read("lastPortTab==='departure'"))await pad('open');
  await play.shot('plan');await pad('paper');await play.shot('dents');
  await pad('shade0');
@@ -55,17 +56,23 @@ export default async function brassHooks(play){
  await act('back');
  await pad('fold');await act('dock:concourse');await act('dock:bar');
  await play.shot('counter');
- assert.equal(await read('!!document.querySelector(\'[data-action="weigh:stub"]\')'),paid);
- if(paid){
+ assert.equal(await read('!!document.querySelector(\'[data-action="weigh:stub"]\')'),paid&&!bill.collected);
+ if(paid&&!bill.collected){
   await act('weigh:stub');
   await play.waitFor("p.weighHouse.collected&&AudioDeck.recordedTime(VoiceBank.key(willowVoices.back[1],willowVoices.back[0]))>.05");
   await play.shot('stub');
  }
+ if(privateFare&&!bill.post)await act('brass:post');
  if(eyelet==='fare'||eyelet==='send'){
   await act('eyelet:open');
   await play.waitFor("!!p.eyelet.answer&&AudioDeck.recordedTime(VoiceBank.key(eyeletLines[p.eyelet.answer][1],'Elias Rook'))>.05");
-  assert.equal(await read('p.eyelet.answer'),paid?'home':'queue');
-  await play.shot('letter');
+  assert.equal(await read('p.eyelet.answer'),paid||privateFare?'home':'queue');
+  await play.shot('letter');await store('letter');
+  await act('eyelet:inspect');
+  await play.waitFor('viewingShoeDrawing()');
+  await play.shot('drawing');await act('eyelet:turn');
+  await play.waitFor('!counter.view.turn&&p.eyelet.verso===shoeEdition()');
+  await play.shot('message');await act('back');
  }else assert.ok(await read("!p.eyelet?.answer&&!document.querySelector('.lace-reply')"));
  await act('dock:concourse');await pad('open');
  await store('return');await play.shot('return');

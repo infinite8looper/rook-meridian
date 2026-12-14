@@ -69,7 +69,9 @@ Export the catalog with `node scripts/voice-catalog.cjs`. Use `scripts/record-qw
 
 ## The third eyelet
 
-[Listen to the eleven lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.
+The three later Rook takes recall the cup, the spoon and the token rubbing. Generate missing lines only with `scripts/record-qwen.py --references docs/voice-auditions/rook-natural --scene third-eyelet --missing-only`. The reference matches the original fare line. Check seeds and hashes in assets/voice-takes.json. The installed takes were heard individually. Compare the three deliveries in context before performance sign-off.
+
+[Listen to the fourteen lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.
 
 ## A cup for the crossing
 

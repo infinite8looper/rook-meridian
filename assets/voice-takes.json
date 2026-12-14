@@ -34122,5 +34122,35 @@
     "text": "We had a whole table of hunters here last night. When the tune finished, every one of them slid a glass back to me.",
     "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
     "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "6201af734bc99a71c281.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1644277619,
+    "speaker": "Elias Rook",
+    "text": "Somebody got home on that extra fare. They left the ticket wrapped around a cup at Hearth. Put the drawing up by the counter. Just the shoes. No names.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c07279345e41b6c51ba3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3228727604,
+    "speaker": "Elias Rook",
+    "text": "He sent me a spoon from the boat. Imagine that. I buy him supper and he sends back the spoon. Put the drawing up where he can see it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "5256fe1df0c86efc1636.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1381432861,
+    "speaker": "Elias Rook",
+    "text": "I got a letter. Three words and a rubbing of a brass token. He\u2019s home. Ask her to put the drawing up by the counter.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

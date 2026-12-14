@@ -29,6 +29,35 @@ test('Strider waits on the same page through a torn eyelet, a reload and a retur
  run("doAction('weigh:stub');doAction('eyelet:open');reload();stationPage('bar')");
  assert.ok(run("p.eyelet.answer==='home'&&eyeletLog().includes('mend the other shoe')&&ui.innerHTML.includes('lace-reply')"));
 });
+for(const [line,payment,detail] of [
+ ['stub',{sent:'fare',collected:true,readStub:true,disclosure:'count'},'wrapped around a cup'],
+ ['spoon',{sent:'desk',ticket:'supper',post:true},'sends back the spoon'],
+ ['rubbing',{sent:'desk',ticket:'return',post:true},'rubbing of a brass token']
+]){
+ test('Rook recalls the '+line+' across Continue and the clerk confirms the claim without publishing the colour',()=>{
+  const run=eyeletPilot(false);
+  run(`p.weighHouse=${JSON.stringify(payment)};choose('shoes');advance();advance();choose('hole-R3');choose('send');reload()`);
+  assert.equal(run('p.mission.eyeletLine'),line);
+  assert.ok(run(`ui.textContent?.includes('${detail}')||ui.innerHTML.includes('${detail}')`));
+  assert.ok(run("VoiceBank.clips[VoiceBank.key(eyeletLines[p.mission.eyeletLine][1],'Elias Rook')]"));
+  assert.ok(run("!eyeletDrawing().includes('Green cord')&&!eyeletDrawing().includes('RETURNED')"));
+  assert.equal(run('p.eyelet.choice'),payment.sent==='fare'?'fare':'send');
+  run("advance();const promised=p.mission.eyeletLine;advance();goHome();doAction('eyelet:open');reload();stationPage('bar')");
+  assert.ok(run("promised==='promise'&&p.eyelet.answer==='home'&&eyeletLog().includes('Green cord')&&eyeletLog().includes('RETURNED')&&!eyeletLog().includes('Unclaimed pair')"));
+  assert.deepEqual(JSON.parse(run('JSON.stringify(p.weighHouse)')),payment);
+ });
+}
+test('the private envelope has to be opened before the matching claim and never overwrites a stored reply',()=>{
+ const run=eyeletPilot(false);
+ run("p.weighHouse={sent:'desk',ticket:'supper'};choose('shoes');advance();advance();choose('hole-R3');choose('send')");
+ assert.equal(run('p.mission.eyeletLine'),'send');
+ run("advance();advance();goHome();doAction('eyelet:open')");
+ assert.ok(run("!p.eyelet.answer&&eyeletDesk().includes('postmark')&&!eyeletDesk().includes('eyelet:open')"));
+ run("doAction('brass:post');doAction('eyelet:open')");
+ assert.equal(run('p.eyelet.answer'),'home');
+ run("p.eyelet.answer='queue';reload();stationPage('bar');doAction('eyelet:open')");
+ assert.ok(run("p.eyelet.answer==='queue'&&eyeletDrawing().includes('blue umbrella')"));
+});
 test('the unclaimed pair and Strider’s pencil lead to different pages in his daughter’s book',()=>{
  for(const choice of ['pocket','send']){
   const run=eyeletPilot(false);
@@ -47,4 +76,37 @@ test('putting down the pencil continues the meeting and leaves the old family le
  assert.ok(run("!p.mission.missedEyelet&&!p.mission.eyeletLine&&!p.eyelet&&p.mission.captainLine===4"));
  run("goHome();p.chapter=11;p.greyfinPost='open';stationPage('concourse');doAction('greyfinPost:eyelet')");
  assert.ok(run("p.greyfinPost==='open'&&!ui.innerHTML.includes('greyfinPost:eyelet')&&!eyeletLog()"));
+});
+
+test('one notebook entry follows the carbon home and only records a side once it is legible',()=>{
+ const run=eyeletPilot(true);
+ run("const sheets=()=>Object.values(p.notebook).filter(e=>e.id===shoeDrawingId).length;choose('shoes');advance();advance();choose('hole-R3');notebookReconcile()");
+ assert.equal(run('sheets()'),0);
+ run("choose('send');advance();advance();goHome();openPage('log');doAction('eyelet:inspect')");
+ assert.ok(run("sheets()===1&&page==='notebook'&&shoeEdition()==='sent'&&!shoeDrawingNote().includes('green cord')"));
+ run("counter.view={key:shoeDrawingId+'-sent',turn:{}};counter.heading=Math.PI;counter.tilt=0;readShoeDrawing()");
+ assert.ok(run('!p.eyelet.verso'));
+ run('delete counter.view.turn;readShoeDrawing()');
+ assert.ok(run("p.eyelet.verso==='sent'&&shoeDrawingNote().includes('lunch')"));
+ run("goHome();doAction('weigh:stub');doAction('eyelet:open');doAction('eyelet:inspect');readShoeDrawing()");
+ assert.ok(run("p.eyelet.verso==='sent'&&shoeEdition()==='home'&&!shoeDrawingNote().includes('lunch')&&shoeDrawingNote().includes('writing on the back')"));
+ run("counter.view={key:shoeDrawingId+'-home'};counter.heading=Math.PI;counter.tilt=0;readShoeDrawing();p.notebook={};reload();notebookReconcile();notebookReconcile()");
+ assert.ok(run("sheets()===1&&p.eyelet.verso==='home'&&shoeDrawingNote().includes('one leg')"));
+});
+test('the returned sketch has a real opening at the marked eyelet and cord above both paper faces',()=>{
+ const run=eyeletPilot(false);
+ run(`const claimed=Landmarks.shoeDrawing('home'),copy=Landmarks.shoeDrawing('sent'),
+  center=paperPoint([shoePunch.x,shoePunch.y],0);`);
+ assert.ok(run("claimed.surfaceAtlas==='paper/shoes-home'&&copy.surfaceAtlas==='paper/shoes-sent'&&claimed.p.length>copy.p.length"));
+ assert.ok(run(`claimed.uv.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&claimed.p.every(Number.isFinite)`));
+ assert.ok(run(`(()=>{
+  let hi=-Infinity,lo=Infinity,near=Infinity;
+  for(let i=0;i<claimed.p.length;i+=3){
+   const [x,y,z]=V.sub(claimed.p.slice(i,i+3),center);
+   const radius=232*Math.hypot(x,y);
+   if(i/3*2<claimed.uv.length)near=Math.min(near,radius);
+   else if(radius<9){hi=Math.max(hi,z);lo=Math.min(lo,z)}
+  }
+  return near>=shoePunch.r-1.1&&near<=shoePunch.r+1.1&&lo<-.03&&hi>.03;
+ })()`));
 });

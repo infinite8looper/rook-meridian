@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Strider’s carbon copy
+
+Fly the return with `--kade-return duty --listen-clocks` or `--kade-return freedom --listen-clocks --challenge-patrol` and save each step. For the canteen, use [third-eyelet](../scripts/play/third-eyelet.mjs) with AMBER_PILOT set to canteen.json. Try the collected stub and both opened envelopes. Check a wrong mark, leaving the table, the right mark, the recorded reply, Continue and the answer to the commission. For touch set ROOK_TOUCH=1 and EYELET_TOUCH=1.
+
+Pass the resulting course.json to [shoe-drawing](../scripts/play/shoe-drawing.mjs). Verify the folded carbon in the notebook, the message after the turn and its transcription after reload. Use TAP=1 with ROOK_TOUCH=1. HEARTH_FIXTURE=home or queue explicitly stages a desk visit to isolate the reply. Never count that as a flight. For a real arrival, use [brass-hooks](../scripts/play/brass-hooks.mjs) from an earned Chapter Four private-plan.json. The route reads the clerk’s reply, turns the paper and returns to the departure sheet. Use RAIL_TOUCH=1 on touch.
+
+On d248c1441160209f Watch639 checked the original ticket after sharing its punched mesh. Watch640 covered the public conversation. Watch641 checked the returned sheet from a staged arrival. Watch643 and 644 used earlier flown arrivals with and without the public fare. The first showed green thread through the punched eyelet. The other had a blue umbrella. Check that the drawing conceals the colour until the claim, the cord misses the writing on the reverse, and the notebook holds only one copy. Watch633 and 634 checked the private lines on the preceding build. All phone sizes were emulated in desktop Chrome.
+
 ## The sixth fare
 
 Use the public account from [willow-scales](../scripts/play/willow-scales.mjs). In [small-change-home](../scripts/play/small-change-home.mjs), take Kade’s offer off the schedule for now. Sell the oxygen at Hearth. Pass that flight’s sold.json to [sixth-fare](../scripts/play/sixth-fare.mjs) as AMBER_PILOT. The route runs through the bar, the cup and the artifact viewer, then returns through Continue. Use the exported home.json with small-change-home to fly back. Start [sable-research](../scripts/play/sable-research.mjs) with signed.json. The filename means Rook took the contract. Milo’s statement can still be unsigned.

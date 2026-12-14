@@ -32,6 +32,9 @@ const Art={
  image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/greyfin-')){
   if(!this.images.has(path))this.images.set(path,greyfinPaper());
   return this.images.get(path);
+ }if(path.startsWith('paper/shoes-')){
+  if(!this.images.has(path))this.images.set(path,shoeDrawingPaper(path.slice('paper/shoes-'.length)));
+  return this.images.get(path);
  }if(path==='paper/sixth-fare'){
   return this.reliefPaper??=reliefStubPaper();
  }if(path.startsWith('paper/watch-card-')){

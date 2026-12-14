@@ -40552,6 +40552,63 @@
     "scene": "third-eyelet"
   },
   {
+    "key": "Elias Rook\nSomebody got home on that extra fare. They left the ticket wrapped around a cup at Hearth. Put the drawing up by the counter. Just the shoes. No names.",
+    "line": "Somebody got home on that extra fare. They left the ticket wrapped around a cup at Hearth. Put the drawing up by the counter. Just the shoes. No names.",
+    "speaker": "Elias Rook",
+    "text": "Somebody got home on that extra fare. They left the ticket wrapped around a cup at Hearth. Put the drawing up by the counter. Just the shoes. No names.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nHe sent me a spoon from the boat. Imagine that. I buy him supper and he sends back the spoon. Put the drawing up where he can see it.",
+    "line": "He sent me a spoon from the boat. Imagine that. I buy him supper and he sends back the spoon. Put the drawing up where he can see it.",
+    "speaker": "Elias Rook",
+    "text": "He sent me a spoon from the boat. Imagine that. I buy him supper and he sends back the spoon. Put the drawing up where he can see it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
+    "key": "Elias Rook\nI got a letter. Three words and a rubbing of a brass token. He’s home. Ask her to put the drawing up by the counter.",
+    "line": "I got a letter. Three words and a rubbing of a brass token. He’s home. Ask her to put the drawing up by the counter.",
+    "speaker": "Elias Rook",
+    "text": "I got a letter. Three words and a rubbing of a brass token. He’s home. Ask her to put the drawing up by the counter.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "third-eyelet"
+  },
+  {
     "key": "Elias Rook\nPut the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
     "line": "Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.",
     "speaker": "Elias Rook",

@@ -774,7 +774,11 @@ At Copper Reach, Strider remembers a pair of shoes his sister took off a passeng
 
 Give the drawing to Strider or take his pencil and keep it. The offer of a berth follows either choice. Leaving the table saves the last mark. Putting down the pencil skips the drawing and preserves the old branch. Keep the passage statement, the disclosure to Kade, relief fare and the crew offer independent.
 
-At Hearth’s arrivals bar, open the ticket stub first if Rook paid the fare and sent the sketch. Listen for the green cord. Send the drawing without paying and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
+Rook remembers what he has actually handled. If he collected the stub at Hearth, he remembers the cup. On a private passage he recalls the spoon or the rubbing only after he opens the letter. These change his line at the table without changing the notice, the signature on the statement or his answer to Strider.
+
+Use **Examine the drawing** in the pilot log or the notebook’s Artifacts tab. The pencil lines are the ones on Strider’s table. Rook keeps the drawing or takes a carbon with a message from Strider. Turn it over to transcribe the message. After the reply, the same entry holds a new sheet with a fresh message to find. The clerk threads the owner’s sample through the torn eyelet only after checking his claim.
+
+At Hearth’s arrivals bar, open the ticket stub or private envelope first if Rook arranged passage and sent the sketch. Listen for the green cord. Send the drawing without arranging passage and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
 
 ### The brass hooks
 

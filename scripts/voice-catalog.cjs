@@ -130,7 +130,9 @@ for(const [speaker,line] of eyelets){
 }
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
 for(const [speaker,line] of barrera){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sable-passage'}
-const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');
+// The lighter's escort track is computed when the module loads.
+const vectors=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\nV');
+const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)',{V:vectors});
 for(const [speaker,line] of sunward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sunward-interception'}
 const copper=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\nObject.values(copperRoadRadio)');
 for(const [speaker,line] of copper){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='copper-road'}

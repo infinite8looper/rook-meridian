@@ -10,7 +10,10 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Hold the roster open, fly the mail route both ways using ordinary lane controls, read both replies at Hearth and sign back on at Copper Reach.
 - [x] Fly both sealed rolls through [the research convoy](CAMPAIGN-REBUILD.md#reading-the-freight-before-pale-reach), scan Iona, use the roster under fire and compare the two desk replies. Check formation and berth order across Continue.
 - [x] Follow the public fare to the freight receipt and Kade’s reply. Use the reserve and mark a specific carrier’s attacker on both touch layouts.
-- [ ] Play the depot fight by hand with the same roster and loadout. Check friendly fire, cover, marking and whether a starter pilot can keep Alder alive. Verify joining Iona from a new save where Alder refuses formation. Follow all three accounts through the return flight.
+- [ ] Play the depot fight by hand with the same roster and loadout. Check friendly fire, cover, marking and whether a starter pilot can keep Alder alive. Verify joining Iona from a new save where Alder refuses formation.
+- [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
+- [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.
+- [ ] Fly the new private letter routes from the canteen to Hearth, including the intervening work for Chapter Four. Verify the passenger’s claim without staging an arrival.
 - [x] Record the two resumed takes in Chrome. Verify the saved offset, audible gap and response deadline.
 - [x] Listen to Milo in the full mix after Continue. Replace the clipped ending and check the silence, cue and clearance deadline.
 - [x] Fly the public fare to Hearth, turn the ticket over and return to Kade. Verify the old collected stub, desktop and both phone orientations in Chrome.

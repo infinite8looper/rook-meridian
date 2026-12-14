@@ -10630,6 +10630,7 @@
     greyfinProof:edition=>cache['proof-'+edition]??=havenPaperMesh({mesh,quad,grow},'paper/greyfin-'+edition,false),
     havenBrakeLog:()=>cache.havenBrakeLog??=havenPaperMesh({mesh,quad,grow},'paper/haven-log',false),
     kezTicket:()=>cache.kezTicket??=buildKezTicket({mesh,quad,grow}),
+    shoeDrawing:edition=>cache['shoes-'+edition]??=buildShoeDrawing({mesh,quad,grow,tube},edition),
     reliefStub:()=>cache.reliefStub??=buildReliefStub({mesh,quad,grow}),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),

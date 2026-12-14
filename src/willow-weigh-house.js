@@ -491,9 +491,18 @@ function willowTilt(grams){return .16*Math.tanh((willowRollMass-grams)/24)}
 // the poles of the punch. Cut through both skins and close the paper edge
 // so the desk shows through the torn fibres at every viewing angle.
 const farePunch={x:194,y:333,r:65};
-function buildReliefStub({mesh,quad,grow}){
- const m=mesh(),rand=grow(6404),{x,y,r}=farePunch;
- m.surfaceAtlas='paper/sixth-fare';
+function buildReliefStub(parts){
+ return punchedPaper(parts,'paper/sixth-fare',farePunch,[54,96],[284,344,426,474,496,508,512,519,535,555,610,682,743,788,808,818,836,870,911,946,975]);
+}
+function paperPoint([u,v],side){
+  const x=(512-u)/232,y=(256-v)/232;
+  const bend=.054*Math.abs(x)+.018*Math.exp(-32*Math.abs(x))+.01*x*y;
+  const curl=.16*Math.max(0,-x-1.27)**2+.076*Math.max(0,x-y-2.25)**2;
+  return [x,y,bend+curl+.018*Math.sin(y*4+x*2)+side*.009];
+ }
+function punchedPaper({mesh,quad,grow},atlas,{x,y,r},left,right){
+ const m=mesh(),rand=grow(6404);
+ m.surfaceAtlas=atlas;
  const rows=[];
  for(let v=9;v<y-r;v+=10)rows.push([v,0]);
  for(let i=0;i<=28;i++){
@@ -506,15 +515,10 @@ function buildReliefStub({mesh,quad,grow}){
  for(const [i,[v,half]] of rows.entries()){
   const bevel=Math.max(0,25-Math.min(v,512-v));
   const torn=1011-(i%2?9:0)-rand()*4-bevel;
-  bands[0].push([11+bevel,54,96,x-half].map(u=>[u,v]));
-  bands[1].push([x+half,284,344,426,474,496,508,512,519,535,555,610,682,743,788,808,818,836,870,911,946,975,torn].map(u=>[u,v]));
+  bands[0].push([11+bevel,...left,x-half].map(u=>[u,v]));
+  bands[1].push([x+half,...right,torn].map(u=>[u,v]));
  }
- function point([u,v],side){
-  const x=(512-u)/232,y=(256-v)/232;
-  const bend=.054*Math.abs(x)+.018*Math.exp(-32*Math.abs(x))+.01*x*y;
-  const curl=.16*Math.max(0,-x-1.27)**2+.076*Math.max(0,x-y-2.25)**2;
-  return [x,y,bend+curl+.018*Math.sin(y*4+x*2)+side*.009];
- }
+ const point=paperPoint;
  for(const side of [1,-1]){
   const start=m.p.length;
   for(const band of bands)for(let i=1;i<band.length;i++)for(let j=1;j<band[i].length;j++){
