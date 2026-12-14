@@ -74,8 +74,11 @@ const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js',
 for(const [speaker,line] of evacuation)add(line,speaker);
 const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.values(lairTalk)');
 for(const [speaker,line] of lair)add(line,speaker);
-const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','utf8')+'\nObject.values(rescueTalk)');
-for(const [speaker,line] of rescue)add(line,speaker);
+const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','utf8')+'\nrescueTalk');
+for(const [key,[speaker,line]] of Object.entries(rescue)){
+ add(line,speaker);
+ if(key.startsWith('linnet'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='linnet';
+}
 const kessel=vm.runInNewContext(fs.readFileSync('src/directorate-extraction.js','utf8')+'\n[...Object.values(kesselTalk),...Object.values(kesselFlightTalk),...Object.values(kesselDeckTalk)]');
 for(const [speaker,line] of kessel)add(line,speaker);
 const arch=vm.runInNewContext(fs.readFileSync('src/arch-sortie.js','utf8')+'\nObject.values(archTalk)');

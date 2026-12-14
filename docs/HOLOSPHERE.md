@@ -1,8 +1,8 @@
 # Cockpit holosphere
 
-[Watch both departures](http://127.0.0.1:8942/shell-638e/) · [Portrait view](http://127.0.0.1:8942/shell-mobile-638e/) · [Fly the local study](http://127.0.0.1:8942/works-638e/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
+[Watch both departures](http://127.0.0.1:8942/arc-5987/) · [Portrait view](http://127.0.0.1:8942/arc-mobile-5987/) · [Bank and pitch](http://127.0.0.1:8942/bank-5987/) · [Fly the local study](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=launch) · [Optical references and the return sweep](HOLOSPHERE-RESEARCH.md)
 
-For the December 14 comparison choose **Manual flight** and drag across the lamp over the compass. Check whether you can follow the rim from one side window to the other after ignition. The desktop baseline is the first canopy study. The portrait baseline already has the travelling scan but predates the inboard starter and curved brow. The two current films use the same game as the shipyard study.
+For the December 14 comparison choose **Manual flight** and drag across the lamp over the compass. Check whether you can follow the rim from one side window to the other after ignition. Both comparisons start from the same earlier build, before the change to the upper arc. In **Bank at half speed**, follow the line against the brass lamp, then follow the selected rock over the instruments. Judge the sense of depth at normal speed.
 
 At Sable Anchor, watch the left side of the instrument shelf as the launch starts. A bright point should spread into a ring that climbs the side posts and passes overhead. Follow one blue line from the instrument panel across the window and out past its edge. When the ship clears the bay, look back. The net should wrap around the aft glass as well.
 

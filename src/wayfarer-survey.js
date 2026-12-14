@@ -43,6 +43,7 @@ function lanternLampReading(port){
 function flashPilotSignal(){
  if(mode!=='flight'||transit||warp||simTime<(flight.signalUntil||0))return;
  flight.signalUntil=simTime+.8;
+ if(p.mission?.expeditionState?.prisonEscape)answerLinnet(p.mission.expeditionState);
  const u=p.mission?.outlaw?.ice,port=step()?.refugeRoom==='lantern'&&laneRoutePort('Mactan Base');
  if(lanternLampInRange(port)&&u.replyAt==null){
   u.replyAt=u.homeAge;p.lanternAcknowledged=6-(p.lanternMissing?.length||0);

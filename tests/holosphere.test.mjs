@@ -20,6 +20,25 @@ test('lateral head motion saturates in the harness and respects reduced motion',
  assert.equal(run('projectorSway(.4)'),0);
 });
 
+test('pitch moves the near grid independently of aim at any frame rate, even over the pole',()=>{
+ const run=game();
+ run(`renderer.lens=[16/15,.6];
+  function lift(hz){
+   const f={pitch:1.46,yaw:0,roll:0};
+   for(let i=0;i<hz;i++)steerPilot(f,0,1/hz,0,1/hz);
+   return f.seatHeave;
+  }
+  flight.direction=renderer.cam.basis=V.basis();
+  const lens=aft=>cockpitOptics(1600,900,{aft});
+  const center=lens(false),mark=[0,0,projectorRadius],rock={x:.2,y:.8,z:10};
+  flight.seatHeave=lift(30);`);
+ assert.ok(run('Math.abs(lift(144)-lift(30))<1e-10&&lift(30)>-.002&&lift(30)<-.0015'));
+ assert.ok(run('lens(false).rise===lens(true).rise&&center.field(mark)[1]-lens(false).field(mark)[1]>4'));
+ assert.ok(run('V.len([lens(false).contact(rock)[0]-320,lens(false).contact(rock)[1]-720,0])<.001'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('lens(false).rise'),0);
+});
+
 test('the narrow helm starts its charge on the inboard NAV lamp across the four cockpit families',()=>{
  const run=game();
  run(`flight.direction=V.basis(.7,.2);renderer.cam.basis=flight.direction;

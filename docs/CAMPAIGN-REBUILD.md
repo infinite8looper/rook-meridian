@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## Linnet’s last bearing
+
+Damage to Downriver before the second boat launches cuts Linnet’s receiver. Ward needs two flashes, a pause for the boat to answer and a final flash to guide her in. Take the signal lamp on the panel or use the right bracket key. The luminous reply lasts less than a second. The console remembers it for the rest of the 29-second window. A healthy departure needs no intervention.
+
+If Linnet disappears into the ice, Ward keeps her last fix. At Hearth the family listening on the other end of the telephone tells Rook whose coat Pella is wearing. After all three calls, look at the four returns from above and from the side. Each angle leaves two possibilities. Compare the views to send one bearing to the watch. A mistaken choice stays at the desk. The next landing away from Hearth carries the clinic’s report, with a small request from Pella’s nephew.
+
+A confirmed destruction or an incomplete roster gives the family a search enquiry with no bearing to plot. The flight record preserves who actually crossed the gate, even if the search crew later brings someone home.
+
 ## The night list
 
 At the Frostline gate Ward promises to find out who was on the boats. Carry that question into the next landing. Rook sees the names in flight and the order of the launches in the log. After the recovery interview the Night Ferry concourse and Hearth passenger enquiries share the same telephone board. The assignment is optional and remains open after the campaign. Read or replay Ward’s three messages and put one name on each launch. The first boat was already leaving when Pella caught the key. Lew stood on deck until Pella’s boat was away. The story of Rusk’s knot comes back in a call to Lew’s father.

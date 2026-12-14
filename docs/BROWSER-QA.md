@@ -1,5 +1,16 @@
 # Local browser verification
 
+## The missing launch
+
+December 14. [Answer Linnet](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=lamp) · [File the list](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=desk) · [Take the calls](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=replies) · [Plot the bearing](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=search) · [Fly to Cedar Reach](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=post) · [Read the search return](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=found).
+
+1. Use play-driver.mjs with [downriver-crossing.mjs](../scripts/play/downriver-crossing.mjs), LINNET=answer, RELOAD=1 and AMBER_PILOT pointing at the earned dec14-ink8 outbound-blockade.json. Watch84 continued after the first flash. Watch86 used that one-flash.json with LINNET=answer and TAP=1 at 390 × 844. Check the full order above the signal key and wait for the reply before the third flash.
+2. For the other route, fly from that same blockade with campaign-driver.mjs and --ward-outbound. Do not signal. Ink13 crossed with Dipper and Little May. Linnet went missing. Keep that pilot for --carrier-return and --recovery-report. Ink14 and Ink15 returned to Night Ferry. Watch87 used night-list.mjs to send the passenger list. Run --greyfin-letter clock with --chapters 12 on sent.json to fly to Hearth. Ink16 delivered the clock story.
+3. Watch90 used the resulting letter-clock.json in night-list.mjs on the narrow display. Watch91 used letter-open.json on desktop. The driver reads both SVG projections, tries an echo that fits only one, reloads the held report and sends the unique intersection. Check that the separate letter is still available if open. Watch88 was a layout fixture and is excluded from this story route.
+4. Run [linnet-post.mjs](../scripts/play/linnet-post.mjs) with Watch90’s dispatched.json. At this point in the campaign use **Plot best path** and request clearance with F3 on arrival. Watch93 flew the 32 km to Cedar Reach, reloaded the landing save and read the clinic report in **Pilot log → The night list**. Watch92 was the earlier fixture check.
+
+The gate pilot predates recording the velocity vector. Its bearing is recovered from the saved position and the launch’s destination. The measured velocity path, actual destruction and inconsistent old records have separate coverage in tests/linnet.test.mjs. A destroyed boat still needs a full browser flight.
+
 ## The night list
 
 December 14. [Try the telephone board](http://127.0.0.1:8942/night-edaa/review-starts.html?start=desk) · [Read the replies](http://127.0.0.1:8942/night-edaa/review-starts.html?start=replies) · [Test a missing record](http://127.0.0.1:8942/night-edaa/review-starts.html?start=trace) · [Watch the launches](http://127.0.0.1:8942/night-edaa/review-starts.html?start=boats). Local reviews use temporary storage. Recreate the starts on another machine from the checkpoints below.

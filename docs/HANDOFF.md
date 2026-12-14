@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Linnet’s last bearing
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Holosphere review.** [Launch](http://127.0.0.1:8942/arc-5987/) · [Portrait](http://127.0.0.1:8942/arc-mobile-5987/) · [Bank and pitch](http://127.0.0.1:8942/bank-5987/) · [Take the helm](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=launch). The second optical review found the arc pinned to the center lamp in pitch. The seat now gives vertically with local pitch rate. Watch94 held one contact across the sill. Watch95 and Watch96 captured full departures and relaunches in build 59871d775b7ce0c8. Watch98–100 checked playback and the lamp samples. All twenty center pixels carried the arc in manual flight and on second lock on both layouts. See HOLOSPHERE-RESEARCH.md. Get Jeremy’s visual judgement and repeat on a physical phone.
+
+**Fly the story.** [Signal from the cockpit](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=lamp) · [Trace the missing boat](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=replies) · [Read the answer](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=found). Local server on 8942 under /private/tmp/rook-dec12-tank-replot-site. Watch97 opened all eight disposable pilots from /private/tmp/rook-linnet16-starts.json and verified ordinary save slots. The local game is in /private/tmp/rook-ward27-game207. Rebuild from source for future reviews. Keep temporary pilots out of Pages.
+
+**Continue.** Read BROWSER-QA.md under The missing launch. The separate recorded pilot in Ink13–16 and Watch87, 90 and 93 lost optical contact, reached Hearth and heard from the search crew at Cedar Reach. No confirmed destruction on that flight. Replay from dec14-ink8/checkpoints/outbound-blockade.json with the latest velocity recording, and check the confirmed destruction branch separately. Ward still needs listening review. The 277 checks including both campaign walkthroughs and the subsequent 90 targeted checks overlap. Never count browser desk fixtures as flown stories. Preserve the Senet review gate, mobile, model detail, motion and postgame tasks in TASKS.md.
+
 ## December 14 · The night list
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

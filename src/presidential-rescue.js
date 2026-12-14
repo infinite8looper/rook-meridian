@@ -130,6 +130,9 @@ const rescueTalk={
  gateCrossfire:['Ward','Their ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.'],
  downriverHit:['Mira Rusk','Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.'],
  downriverHelp:['Mira Rusk','Greyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.'],
+ linnetLight:['Ward','The second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.'],
+ linnetFound:['Ward','She’s picked up your light. I’ve got the second boat back on course.'],
+ linnetGone:['Ward','I’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.'],
  downriverLast:['Mira Rusk','Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.'],
  noCarrier:['Ward','Downriver, come back. Mira, I have your third boat. Can you hear me?'],
  watchBoats:['Ward','Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?'],
@@ -297,12 +300,14 @@ function downriverReturns(){
  return downriverNames.map((name,i)=>{
   const clear=Array.isArray(boats?.escaped)&&boats.escaped.includes(i);
   const lost=Array.isArray(boats?.lost)&&boats.lost.includes(i);
-  return {name,status:clear===lost?'unknown':clear?'clear':'lost'};
+  const missing=i===1&&boats?.linnet?.outcome==='missing';
+  return {name,status:clear===lost?'unknown':clear?'clear':missing?'missing':'lost'};
  });
 }
 function downriverBoatLog(){
  const rows=downriverReturns().map(({name,status})=>{
-  return status==='unknown'?'':'<li>'+name+' · '+(status==='clear'?'through the gate':'lost')+'</li>';
+  const search=p.downriverDesk?.answer?'found by the search crew':'missing in the ice';
+  return status==='unknown'?'':'<li>'+name+' · '+(status==='clear'?'through the gate':status==='missing'?search:'lost')+'</li>';
  }).join('');
  return rows?'<p>I copied the names of Downriver’s boats into my book. I’ll want them when I get asked who came through.</p><ul>'+rows+'</ul>':'';
 }
@@ -966,6 +971,15 @@ function moveRescueShip(e,dt){
   followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
  }
  if(e.rescueBoat!==undefined){
+  if(e.rescueBoat===1&&s.prisonEscape?.linnet){
+   const light=s.prisonEscape.linnet;
+   if(!light.outcome){
+    // Give the launch a diverging course into the ice. A late signal
+    // means a longer return leg. The stored ship position survives Continue.
+    steerPatrol(e,rescueGateOffset([4900,1550,-600]),102,dt);return true;
+   }
+   e.signalFlash=false;
+  }
   if(steerPatrol(e,rescueGateOffset([(e.rescueBoat-1)*48,0,0]),165,dt)){
    if(s.prisonEscape)log('Downriver · '+e.name+' through the gate.');
    (s.evacuated??=[]).push(e.rescueBoat);e.dead=true;delete s.ships[role];effect3D('jump',e.pos,26);save();
@@ -1016,6 +1030,7 @@ function rescueCasualty(e){
  if(e.recoveryEscort!=null||e.watchSlot!=null||e.arrayEscort){s.lost.push(role);delete s.ships[role];save();return true}
  if(e.rescueBoat!==undefined){
   delete s.ships[role];
+  if(e.rescueBoat===1&&s.prisonEscape?.linnet)s.prisonEscape.linnet.outcome='lost';
   if(s.prisonEscape){s.lost.push(role);log(e.name+' lost on the gate approach.');save();return true}
   s.cover=e.rescueBoat*16;
   notify(e.name+' lost · retrying the evacuation launch');buildEvacuationBoats();save();return true;

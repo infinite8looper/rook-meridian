@@ -16,6 +16,7 @@ export default async function sableBank(play){
  const [w,h]=await read('[innerWidth,innerHeight]');
  const sample=async (name,fire=false)=>{
   const state=await read(`({id:focusId,point:renderer.project(target().pos),bank:flight.controlBank,
+   rise:cockpitOptics(innerWidth,innerHeight,{aft:false}).rise,
    label:projectorSample.glass.split(',').includes(String(focusId)),steer:mouse.steer,
    fire:mouse.fire,shots:bolts.filter(b=>b.who==='player').length})`);
   play.note(JSON.stringify({name,...state}));
@@ -49,6 +50,7 @@ export default async function sableBank(play){
  await play.waitFor('renderer.project(target().pos).y<.42',1400,16);
  const back=await sample('return');
  assert.ok(turn.bank*back.bank<0);
+ assert.ok(turn.rise*back.rise<0&&Math.max(Math.abs(turn.rise),Math.abs(back.rise))<=.002);
  await play.mouseUp('left');
  await play.waitFor('!mouse.steer&&!mouse.fire');
  play.assertNoErrors();

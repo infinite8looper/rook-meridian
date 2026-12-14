@@ -174,6 +174,39 @@ function losePrisonShip(s,role,size){
  effect3D('detonation',e.pos,size);burst(e.pos,'#ffc588',38,size*.7);soundAt('explosion',e.pos,{size});
  e.dead=true;delete s.ships[role];if(!s.lost.includes(role))s.lost.push(role);
 }
+// The after compartment feeds the second launch's radio. Until there
+// is evidence of a hit, all three boats can use their ordinary courses.
+// Once launched the boat relies on its own optics, not the tender.
+function linnetRequest(s){
+ const run=s?.prisonEscape,light=run?.linnet;
+ return light&&!light.outcome&&run.clock<light.until&&expeditionShip('boat1')?light:null;
+}
+function answerLinnet(s){
+ const light=linnetRequest(s);if(!light)return;
+ const run=s.prisonEscape;
+ if(light.replyAt!=null){
+  if(run.clock<light.replyAt)return;
+  light.outcome='guided';
+  queueFlightOrders(run,'linnetFound');
+  log('Linnet answered my lamp. She’s turning back towards the gate.');
+ }else if(++light.count===2)light.replyAt=run.clock+2.1;
+ save();
+}
+function updateLinnet(s){
+ const run=s.prisonEscape,light=run.linnet;
+ if(!light||light.outcome)return;
+ const boat=expeditionShip('boat1');
+ if(!boat)return;
+ boat.signalFlash=light.replyAt!=null&&run.clock>=light.replyAt&&run.clock<light.replyAt+.85;
+ if(run.clock<light.until)return;
+ // Out of optical range in the ice. Leave a last fix for Ward. This
+ // is a missing launch, not an explosion or a confirmed casualty.
+ light.outcome='missing';light.fix=boat.pos.slice();light.drift=boat.vel.slice();
+ boat.dead=true;delete s.ships.boat1;s.lost.push('boat1');
+ queueFlightOrders(run,'linnetGone');
+ log('Linnet disappeared into the ice. I sent Ward the last position I had.');
+ save();
+}
 function updatePrisonGateBattle(s){
  const r=s.prisonEscape,lead=expeditionShip('strider'),tender=expeditionShip('tender');
  const elapsed=r.clock-r.blockedAt;
@@ -190,8 +223,15 @@ function updatePrisonGateBattle(s){
  const away=r.heard.includes('downriverLast')||speaking==='downriverLast'?3:
   r.heard.includes('downriverHelp')?2:speaking==='downriverHelp'?1:0;
  if(away>(r.boatsAway||0)){
-  r.boatsAway=away;buildEvacuationBoats();save();
+  const launch=away>=2&&(r.boatsAway||0)<2;
+  r.boatsAway=away;buildEvacuationBoats();
+  if(launch&&r.fireAt!=null&&expeditionShip('boat1')&&!r.linnet){
+   r.linnet={count:0,until:r.clock+29};
+   queueFlightOrders(r,'linnetLight');
+  }
+  save();
  }
+ updateLinnet(s);
  if(r.heard.includes('downriverLast')&&r.lostAt==null){
   r.lostAt=r.clock;losePrisonShip(s,'tender',137);p.mission.rescueTenderLost=true;log('CNS Downriver lost at the Frostline gate.');save();
  }
@@ -199,7 +239,7 @@ function updatePrisonGateBattle(s){
   queueFlightOrders(r,s.evacuated?.includes(2)?'noCarrier':'watchBoats','emptyChannel','takeBridge','askCourse','ramCourse','askHelm','manualHelm','hearBoats','wheelTurns','promiseLetter','keepNames');
   rescuePhase('evacuate');
  }
- if(r.heard.includes('keepNames')&&!r.boatReply){
+ if(r.heard.includes('keepNames')&&!r.boatReply&&!linnetRequest(s)){
   const surviving=3-s.lost.filter(role=>/^boat[0-2]$/.test(role)).length;
   r.boatReply=['boatsNone','boatsOne','boatsTwo','boatsThree'][surviving];
   queueFlightOrders(r,r.boatReply,'turnAway','goodbye');save();
@@ -324,6 +364,7 @@ function drawPrisonHullFires(e,renderer,basis,time){
   }
  }
 }
-const prisonEscapeTimes={wardOutbound:8.08,wakeLights:7.84,wardGunboat:6.4,wardContact:4.72,blue:7.28,insideScreen:5.12,holdWakes:8.72,
+const prisonEscapeTimes={linnetLight:9.76,linnetFound:5.04,linnetGone:5.52,
+ wardOutbound:8.08,wakeLights:7.84,wardGunboat:6.4,wardContact:4.72,blue:7.28,insideScreen:5.12,holdWakes:8.72,
  watchBoats:5.04,boatsThree:6.48,boatsTwo:7.36,boatsOne:3.92,boatsNone:5.28,
  gateSilhouette:6.4,downriverBridge:8.16,guardDownriver:4.96,gateCrossfire:7.04,downriverHit:6.32,downriverHelp:7.6,downriverLast:6.32,noCarrier:4.88,emptyChannel:5.6,takeBridge:6.32,askCourse:2.96,ramCourse:7.92,askHelm:3.52,manualHelm:7.68,hearBoats:3.52,wheelTurns:5.2,promiseLetter:2.72,keepNames:4.96,turnAway:3.44,strikeFlash:1.76,gatePassage:5.36,gateRecall:4.96,goodbye:8.0,gap:8.32};

@@ -597,6 +597,26 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
    (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
  }else cm.classList.add('hidden');
  updateRadioThreat(ui.deck?.threat);
+ updateLinnetKey(p.mission?.expeditionState);
+}
+function updateLinnetKey(s){
+ const light=linnetRequest(s);
+ let key=ui.querySelector('.linnet-key');
+ if(!light){key?.remove();return}
+ const host=ui.deck?.center||ui;
+ if(!key){
+  key=document.createElement('button');key.type='button';key.className='linnet-key';
+  key.dataset.action='decklamp:signal';fitCockpitSwitch(key);
+ }
+ if(key.parentNode!==host)host.appendChild(key);
+ const now=s.prisonEscape.clock,waiting=light.replyAt!=null&&now<light.replyAt;
+ const stage=waiting?'wait':light.replyAt!=null?'reply':light.count?'second':'first';
+ const instruction={first:'Flash twice',second:'Flash again',wait:'Wait for reply',reply:'Flash once'}[stage];
+ const label='Linnet · '+instruction+' · '+Math.ceil(light.until-now)+'s';
+ if(key.textContent!==label)key.textContent=label;
+ key.title=label+' · Signal lamp (])';
+ key.dataset.phase=stage;
+ key.disabled=waiting||simTime<(flight.signalUntil||0)||!!(transit||warp||flight.sequence);
 }
 let canopyProjection=null;
 function windshieldInk(w,h){

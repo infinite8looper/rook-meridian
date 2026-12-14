@@ -1,5 +1,9 @@
 # Voice production
 
+## Linnet on the receiver
+
+[Review Ward’s three flight calls](voice-review.html?scene=linnet). Use the existing synthetic Ellis Ward reference and `--scene linnet --speaker "Ellis Ward" --limit 3`. The installed opening order uses a retake with `--seed-offset 15`. The first transcription picked up an extra syllable before Elias. The repeat check matched all three lines after punctuation and case normalization. Listen in flight for the pause before the last instruction and for interference from the gate battle. These calls still need a listening review.
+
 ## The night list
 
 [Review Ellis Ward’s seven messages](voice-review.html?scene=night-list). Ward speaks into a passenger telephone after a difficult shift. Keep the routine words clear and let the fatigue come through in the pauses. Check that Lew, Pella, Fara and Rusk sound like names and that the line about the key is easy to follow over the station music.

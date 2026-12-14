@@ -35,17 +35,21 @@ function nightListMessage(s,returns){
 function nightListNext(){
  const s=p.downriverDesk;
  if(!s?.sent)return 'Match the three names to the boats before anyone calls home. Ward left three recordings.';
- if(s.read===7)return 'All three replies are in my pilot log.';
+ if(s.read===7){
+  if(linnetPlotReady()&&!s.dispatch)return 'Take both views of Linnet’s last course to the search desk at Hearth.';
+  if(s.dispatch&&!s.answer)return 'The search crew has the course. Check the pilot log after landing at another port.';
+  return 'All three replies are in my pilot log.';
+ }
  return 'Collect the replies at Hearth passenger enquiries. '+(3-nightListCrew.filter((_,i)=>s.read&(1<<i)).length)+' waiting.';
 }
 function nightListInvitation(){
- if(!atNightList()||p.downriverDesk?.read===7)return '';
+ if(!atNightList()||p.downriverDesk?.read===7&&(!linnetPlotReady()||p.downriverDesk.dispatch))return '';
  return '<article class="leftcard section"><span class="eyebrow">Downriver · Passenger enquiries</span><h2>The night list</h2><p>'+
   nightListNext()+'</p>'+button('Open the night list','nightList:start','act')+'</article>';
 }
 function nightListReport(i,returns){
  const crew=nightListCrew[i],boat=returns[crew.boat];
- const result={clear:'Through the gate',lost:'Boat lost · Search open',unknown:'Record incomplete · Check requested'}[boat.status];
+ const result={clear:'Through the gate',missing:p.downriverDesk.answer?'Found · Silver Harbor clinic':'Last seen in the ice · Search open',lost:'Boat lost · Search open',unknown:'Record incomplete · Check requested'}[boat.status];
  const note=boat.status==='clear'?crew.reply:crew.trace;
  return '<h3>'+crew.name+' · '+boat.name+'</h3><b>'+result+'</b>'+
   (p.downriverDesk.read&(1<<i)?'<p>'+note+'</p>':'');
@@ -55,7 +59,8 @@ function nightListLog(){
  const s=p.downriverDesk,returns=downriverReturns();
  return '<details class="section" id="night-list"><summary>Downriver · The night list</summary><p>'+nightListNext()+'</p>'+
   (s?.sent?nightListCrew.map((_,i)=>nightListReport(i,returns)).join(''):
-   '<p>Passenger enquiries · Night Ferry or Hearth concourse</p>'+nightListCrew.map(({clue},i)=>s?.heard&(1<<i)?'<p>'+nightListLines[clue]+'</p>':'').join(''))+'</details>';
+   '<p>Passenger enquiries · Night Ferry or Hearth concourse</p>'+nightListCrew.map(({clue},i)=>s?.heard&(1<<i)?'<p>'+nightListLines[clue]+'</p>':'').join(''))+
+  (s?.answer?linnetReply():'')+'</details>';
 }
 function nightListDesk(){
  const s=p.downriverDesk;
@@ -70,9 +75,10 @@ function nightListDesk(){
    html+='<section id="night-read'+i+'">'+nightListReport(i,returns)+(nightListHome()&&!(s.read&(1<<i))?
     button('Read the reply for '+person.name,'nightList:read'+i,'act primary'):'')+'</section>';
   }
+  if(nightListHome()&&linnetPlotReady()&&!s.dispatch)html+=linnetBoard(s);
  }else{
   html+='<p>Open each recording. Assign one person to each boat in launch order. Check the list before it goes to Hearth.</p>'+
-   '<ol class="night-boats">'+returns.map(({name,status})=>'<li>'+name+'<small>'+({clear:'Through',lost:'Boat lost',unknown:'No record'})[status]+'</small></li>').join('')+'</ol>';
+   '<ol class="night-boats">'+returns.map(({name,status})=>'<li>'+name+'<small>'+({clear:'Through',missing:'Missing',lost:'Boat lost',unknown:'No record'})[status]+'</small></li>').join('')+'</ol>';
   for(const [i,person] of nightListCrew.entries()){
    const heard=s.heard&(1<<i);
    html+='<section id="night-hear'+i+'"><div class="night-row"><h3>'+person.name+' <small>'+person.job+'</small></h3>'+
@@ -94,12 +100,27 @@ function nightListAction(key){
   if(!s){p.downriverDesk={heard:0,seats:[null,null,null],read:0};line='open'}
  }else if(lastPortTab!=='nightList'||!s)return;
  else if(key==='play')line=nightListMessage(s,downriverReturns());
- else if(s.sent){
+ else if(s.sent&&nightListHome()&&linnetPlotReady()&&!s.dispatch&&/^(plan|profile|echo[0-3])$/.test(key)){
+  if(key==='plan'||key==='profile'){
+   s.view=key;s.views=(s.views||0)|(key==='plan'?1:2);
+  }else{
+   if(s.views!==3)return;
+   const i=Number(key[4]),echo=linnetEchoes()[i];
+   if(echo.side||echo.rise)s.redo=echo.side?'plan':'profile';
+   else{
+    s.dispatch=echo.pos;
+    log('Hearth · I sent the search crew Linnet’s course and the name on Pella’s coat.');
+   }
+  }
+ }else if(s.sent){
   if(!nightListHome()||!/^read[0-2]$/.test(key))return;
   const bit=1<<Number(key[4]);
   if(s.read&bit)return;
   s.read|=bit;
-  if(s.read===7)log('Hearth · I put all three replies in my book.');
+  if(s.read===7){
+   log('Hearth · I put all three replies in my book.');
+   if(linnetPlotReady())s.views=1;
+  }
  }else if(/^hear[0-2]$/.test(key)){
   const i=Number(key[4]);s.heard|=1<<i;line=nightListCrew[i].clue;
  }else if(/^set[0-2][0-2]$/.test(key)){
@@ -119,9 +140,64 @@ function nightListAction(key){
    const panel=ui.querySelector('.panelmain');if(panel)panel.scrollTop=scroll;
    // Each expanded recording and each handwritten reply grows below the
    // key that opened it. Bring the whole new entry inside a short panel.
-   if(!key.startsWith('set'))ui.querySelector(key==='send'?'.night-list footer':'#night-'+key)?.scrollIntoView({block:'nearest',behavior:'instant'});
+   const plot=key==='plan'||key==='profile'||key.startsWith('echo');
+   if(!key.startsWith('set'))ui.querySelector(plot?(s.dispatch?'.night-list header':'.linnet-board'):key==='send'?'.night-list footer':'#night-'+key)?.scrollIntoView({block:'nearest',behavior:'instant'});
    setFocusAction(key);
   }
  }
  if(line)AudioDeck.playConversation('Ellis Ward',[nightListLines[line]]);
+}
+
+// The gate recorded a position, not a death. Compare both orthographic
+// projections of the drift before forwarding an echo to the watch.
+function linnetPlotReady(){
+ const s=p.downriverDesk,fix=p.downriverBoats?.linnet?.fix;
+ return nightListAvailable()&&s?.sent&&s.read===7&&downriverReturns()[1].status==='missing'&&
+  Array.isArray(fix)&&fix.length===3&&fix.every(Number.isFinite);
+}
+function linnetEchoes(){
+ const {fix,drift}=p.downriverBoats.linnet;
+ // The first radios saved just the fix. Recover their outbound heading
+ // from the same point in the ice the launch was heading for.
+ const recorded=Array.isArray(drift)&&drift.length===3&&drift.every(Number.isFinite)&&V.len(drift)>.01;
+ const heading=recorded?drift:V.sub(V.add(frostlineReturnGate,[4900,1550,-600]),fix);
+ const axis=V.len(heading)>.01?V.unit(heading):[1,0,0];
+ const shift=Math.abs(Math.round(fix[2]))%4;
+ return [620,1120,1620,2120].map((range,i)=>{
+  const offset=(i+shift)%4,side=offset&1?(i%2?410:-410):0,rise=offset&2?(i%2?-420:420):0;
+  return {side,rise,pos:V.add(V.add(fix,V.mul(axis,range)),[0,rise,side])};
+ });
+}
+function linnetBoard(s){
+ const profile=s.view==='profile',fix=p.downriverBoats.linnet.fix,echoes=linnetEchoes();
+ const project=pos=>[28+(pos[0]-fix[0])*.188,profile?168-(pos[1]-fix[1])*.122:111-(pos[2]-fix[2])*.122];
+ const [x,y]=project(fix),end=project(V.sub(echoes[3].pos,[0,echoes[3].rise,echoes[3].side]));
+ const seen=s.views||0;
+ let svg='<svg viewBox="0 0 450 230" aria-label="Linnet’s last course and four returns" role="img">'+
+  '<path d="M'+x+' '+y+' L'+end[0]+' '+end[1]+'" stroke="#ffce8c" stroke-width="2.5"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffce8c"/><text x="12" y="'+(y+28)+'" fill="#ffce8c">FIX</text>';
+ let keys='';
+ for(const [i,echo] of echoes.entries()){
+  const [u,v]=project(echo.pos),letter='ABCD'[i];
+  const off=profile?echo.rise:echo.side;
+  svg+='<g transform="translate('+u+' '+v+')" fill="#a7edf2"><circle stroke="#a7edf2" fill="none" r="10"/><circle r="3"/>'+
+   '<text x="-6" y="'+(v<34?32:-16)+'">'+letter+'</text></g>';
+  keys+=button(letter,'nightList:echo'+i,'smallBtn','Echo '+letter+' · '+(off?'off course':'on course')+' in this view',seen!==3);
+ }
+ return '<section class="linnet-board"><h3>The last bearing</h3><p>Linnet lost her receiver in the ice. Four echoes came back after her last fix. Find the one still on her gold course in <b>both</b> views. Send that echo to the search crew.</p>'+
+  '<div class="actions">'+button((seen&1?'✓ ':'')+'From above','nightList:plan','smallBtn'+(!profile?' active':''))+
+  button((seen&2?'✓ ':'')+'From the side','nightList:profile','smallBtn'+(profile?' active':''))+'</div>'+
+  svg+'</svg><div class="night-echoes">'+keys+'</div><small role="status">'+
+  (s.redo?'Held at the desk. Check the view from '+(s.redo==='plan'?'above.':'the side.'):
+   seen===3?'Select the matching echo.':'Open each view to check the course.')+'</small></section>';
+}
+function receiveLinnetPost(port){
+ if(!linnetPlotReady()||!p.downriverDesk.dispatch||p.downriverDesk.answer||!port||port==='Manhattan')return;
+ p.downriverDesk.answer=port;
+ log('Linnet · The search crew called back. Their message is in The night list.');
+}
+function linnetReply(){
+ return '<h3>Search crew · '+esc(p.downriverDesk.answer)+'</h3>'+
+  '<p>They found the launch tied off in the lee of the ice. Everyone aboard was taken to the yard clinic. They had Pella down as her brother until she handed them the bakehouse key.</p>'+
+  '<p>He rang back while I was writing this. His little boy wanted to know if she could bring him the end of a loaf. The end with the bubbles in it.</p>';
 }

@@ -34,6 +34,14 @@ The [turn over the sill](http://127.0.0.1:8942/bank-50d7/) shows the sight in mo
 
 To repeat the contrast check run [check-ignition.mjs](../scripts/play/check-ignition.mjs) with CHECK_LAMP=1 and IGNITION_REVIEW pointing to the comparison. Use the Sable Kestrel at the sizes above. The check samples the actual composited PNG at the lamp, including the hot glass underneath. The threshold looks for a continuous-looking blue trace across at least twelve of the central twenty pixels within one row between 5.5 and 7.5 percent of frame height. In Watch70 and Watch71 the best row went from zero to twenty at both sizes in manual flight and again on second lock. Revisit that sample region if the art or seat position changes. Other cockpits need their own reference points.
 
+## Pitching past the lamp
+
+In the [previous bank](http://127.0.0.1:8942/bank-50d7/) the scale tilted, but the middle stayed nearly pinned to the lamp as the selected contact crossed the sill. The [new flight](http://127.0.0.1:8942/bank-5987/) uses the rate of pitch in the ship’s own frame. The virtual eye lags by up to 2 mm, settling with the same quarter-second time constant as the bank. The near grid moves on both sides of the seat. The sight and the returns still use the original camera rays. Turning on reduced motion removes the extra travel.
+
+In Watch94 the eye moved from −1.36 mm to −0.03 mm at the sill and +1.57 mm on the way back. The same rock remained selected through the turn. At each sample the projected contact was within a pixel of its bearing. The flight test also holds steering while pressing and releasing fire. Check the sense of enclosure by eye. A position test alone cannot establish it.
+
+Use the Sable pilot and record-launch.mjs with BANK_TURN=1 at 1600 × 900, then run `node scripts/review-bank.mjs CAPTURE NEW_DIRECTORY`. This checks the new take for opposite pitch and bank, the same contact, three stills and a film, then builds the local player from that flight. Keep the previous take for comparison.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

@@ -50,6 +50,47 @@ export default async function nightList(play){
    await visible('#night-read'+i);
   }
   assert.equal(await read(saved+'.downriverDesk.read'),7);
+  if(await read('linnetPlotReady()&&!p.downriverDesk.dispatch')){
+   // Solve from the two drawings a player sees. This also catches a
+   // transposed axis or a shifted contact that the state tests cannot.
+   const inspect=async name=>{
+    await read("document.querySelector('.linnet-board').scrollIntoView({block:'center',behavior:'instant'})");
+    await fit(name);
+    await visible('.linnet-board svg');
+    const hits=await read(`(()=>{
+     const svg=document.querySelector('.linnet-board svg'),path=svg.querySelector('path');
+     const a=path.getPointAtLength(0),b=path.getPointAtLength(path.getTotalLength());
+     return Array.from(svg.querySelectorAll('g'),g=>{
+      const {e:x,f:y}=g.transform.baseVal.getItem(0).matrix;
+      const d=Math.abs((x-a.x)*(b.y-a.y)-(y-a.y)*(b.x-a.x))/path.getTotalLength();
+      return [x,y,d];
+     })
+    })()`);
+    assert.equal(hits.length,4);
+    assert.ok(hits.every(([x,y,d])=>x>10&&x<440&&y>10&&y<220&&(d<1||d>12)),JSON.stringify(hits));
+    const on=hits.flatMap(([,,d],i)=>d<1?[i]:[]);
+    assert.equal(on.length,2);return on;
+   };
+   const keep=async name=>{
+    const pilot=await read(saved);
+    await writeFile(join(play.output,name+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
+    return pilot;
+   };
+   const above=await inspect('plan');
+   assert.ok(await read("document.querySelector('.night-echoes button').disabled"));
+   await line('profile');
+   const side=await inspect('profile'),both=above.filter(i=>side.includes(i));
+   assert.equal(both.length,1);
+   await line('echo'+side.find(i=>i!==both[0]));
+   await inspect('held');
+   const pilot=await keep('echoes');
+   assert.equal(pilot.downriverDesk.redo,'plan');
+   assert.ok(!pilot.downriverDesk.dispatch);
+   await play.loadSave(pilot);await line('start');
+   assert.deepEqual(await inspect('resumed'),side);
+   await line('plan');await line('echo'+both[0]);await fit('dispatch');
+   assert.equal((await keep('dispatched')).downriverDesk.dispatch.length,3);
+  }
   await press('dock:concourse');
   if(before[1]==='open')assert.ok(await read('!!document.querySelector(\'[data-action="greyfinPost:clock"]\')'));
   await fit('return');

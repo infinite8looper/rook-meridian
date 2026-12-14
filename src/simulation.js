@@ -850,6 +850,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  flight.vel=[0,0,0];p.shield=maxShield();p.shieldRecovery=0;log('Docked · '+e.name);sound('dock');
  receiveTobinPost(e.name);
  receiveWardPost(e.name);
+ receiveLinnetPost(e.name);
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.system==='New York'&&e.name==='Manhattan'&&!waitingForDeparture()){startMission('story',3);return}
  if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true);
  if(wagerIsRunning()&&e.name==='Battleship Wager'&&wagerState().phase==='won')progressStage();
@@ -1387,6 +1388,10 @@ function pilotAimError(frame,delta){
 function steerPilot(f,yaw,pitch,bank,dt){
  const previousBank=f.controlBank||0,blend=1-Math.exp(-dt*4);
  f.controlBank=previousBank+(bank-previousBank)*blend;
+ // The seat pitches under the pilot. Use local angular velocity so a
+ // loop through vertical or a change in frame rate cannot kick the eye.
+ const rest=f.seatHeave||0;
+ f.seatHeave=dt>0?rest+(-.002*Math.tanh(1.5*pitch/dt)-rest)*blend:rest;
  const [right,up,nose]=V.basis(f.yaw,f.pitch,f.roll-previousBank);
  const r=V.add(V.mul(right,Math.cos(yaw)),V.mul(nose,-Math.sin(yaw)));
  const heading=V.add(V.mul(nose,Math.cos(yaw)),V.mul(right,Math.sin(yaw)));

@@ -16119,6 +16119,60 @@
     }
   },
   {
+    "key": "Ward\nThe second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.",
+    "line": "The second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.",
+    "speaker": "Ward",
+    "text": "The second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "linnet"
+  },
+  {
+    "key": "Ward\nShe’s picked up your light. I’ve got the second boat back on course.",
+    "line": "She’s picked up your light. I’ve got the second boat back on course.",
+    "speaker": "Ward",
+    "text": "She’s picked up your light. I’ve got the second boat back on course.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "linnet"
+  },
+  {
+    "key": "Ward\nI’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.",
+    "line": "I’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.",
+    "speaker": "Ward",
+    "text": "I’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "linnet"
+  },
+  {
     "key": "Mira Rusk\nThird boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
     "line": "Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
     "speaker": "Mira Rusk",

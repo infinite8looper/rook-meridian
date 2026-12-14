@@ -1017,7 +1017,8 @@ function cockpitOptics(w,h,frame){
  const [sx,sy]=renderer.lens;
  // Head travel in metres within the seat, independent of the distance to
  // a contact. The same turn or lean moves metal and projected ink differently.
- const offset=[projectorSway(flight.controlBank||0),-(frame.aft?0:flight.consoleLean||0)*.009,.0015];
+ const heave=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:flight.seatHeave||0;
+ const offset=[projectorSway(flight.controlBank||0),heave-(frame.aft?0:flight.consoleLean||0)*.009,.0015];
  const eye=axes.map(a=>V.dot(offset,a));
  // The port coil lies outside an upright handset's field of view. The
  // narrow helm routes its starter through the inboard NAV indicator.
@@ -1041,7 +1042,7 @@ function cockpitOptics(w,h,frame){
   return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
  }
  return {
-  axes,width:w,height:h,sway:offset[0],source,
+  axes,width:w,height:h,sway:offset[0],rise:offset[1],source,
   // Angle from the physical emitter to this pixel's intersection with the shell.
   emitterAngle:(u,v)=>{
    let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
@@ -1416,7 +1417,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // Cache the fine winding in the pilot's reference frame. System heading
  // can change every frame without moving the eye relative to the windings.
  const minorPose=optics.axes.flatMap(axis=>axis.map(v=>Math.round(v*2000)));
- minorPose.push(Math.round(optics.sway*10000),Math.round((flight.consoleLean||0)*100),frame.aft,w,h,...renderer.lens);
+ minorPose.push(Math.round(optics.sway*10000),Math.round(optics.rise*10000),frame.aft,w,h,...renderer.lens);
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){
   const path=new Path2D(),spines=new Path2D();
