@@ -967,7 +967,11 @@ function projectorGraticule(minor=false){
  return arcs;
 }
 function cockpitOptics(w,h,frame){
- const axes=renderer.cam.basis.map(axis=>flight.direction.map(v=>V.dot(axis,v)));
+ // The harbour camera uses local coordinates while flight.direction
+ // already describes the orbital departure. The pilot faces straight
+ // ahead throughout the lift, including the blend through the clouds.
+ const surface=flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null;
+ const axes=surface?V.basis():renderer.cam.basis.map(axis=>flight.direction.map(v=>V.dot(axis,v)));
  const [sx,sy]=renderer.lens;
  // Head travel in metres within the seat, independent of the distance to
  // a contact. The same turn or lean moves metal and projected ink differently.
@@ -982,6 +986,7 @@ function cockpitOptics(w,h,frame){
   return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
  }
  return {
+  axes,
   // Angle from the physical emitter to this pixel's intersection with the shell.
   emitterAngle:(u,v)=>{
    let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
@@ -1275,7 +1280,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const windings=projectorGraticule();
  // Cache the fine winding in the pilot's reference frame. System heading
  // can change every frame without moving the eye relative to the windings.
- const minorPose=renderer.cam.basis.flatMap(axis=>flight.direction.map(v=>Math.round(V.dot(axis,v)*2000)));
+ const minorPose=optics.axes.flatMap(axis=>axis.map(v=>Math.round(v*2000)));
  minorPose.push(Math.round((flight.controlBank||0)*100),Math.round((flight.consoleLean||0)*100),frame.aft,w,h,...renderer.lens);
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){

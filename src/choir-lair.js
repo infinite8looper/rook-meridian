@@ -125,7 +125,7 @@ function lairLines(room){
   return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
  }
  if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore',...(p.mission.colonyWing?['leaf']:[]),'unload','shift','hand'];
- return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','answer']:['print','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
+ return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','recorder','answer']:['print','negative','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
 function lairLine(room){
  const key=p.mission?.lairLine||p.lairBookmark;
@@ -206,7 +206,9 @@ function wardOrderLog(){
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
+ if(room==='lab'&&['negative','recorder'].includes(key))return showFolioEvidence(key);
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
+ if(room==='lab'&&key==='answer')actions+=act('Replay the two notes','listen');
  if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound'){AudioDeck.prepareFolio?.();actions=act('Sound the glyphs','sound',true)}
@@ -237,6 +239,10 @@ function showLairRoom(turnOrder=false){
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
  const m=p.mission,key=lairLine(room);
+ if(room==='lab'&&['negative','recorder'].includes(key)){
+  if(!handleFolioEvidence(key,action))return;
+  action='next';
+ }
  if(room==='pad'&&key==='leaf'){
   if(action==='trace'&&!p.juniperLeaf){p.juniperLeaf='traced';showLairRoom();return}
   if(action!=='next')return;
@@ -247,7 +253,7 @@ function lairAction(action){
   if(action==='sign')startMission('story',11,{signed:true});
   if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
  }
- if(room==='lab'&&key==='lit'&&action==='listen'){playFolioIntervals();return}
+ if(room==='lab'&&['lit','answer'].includes(key)&&action==='listen'){playFolioIntervals(key==='answer');return}
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
  else if(key==='sound'){if(action!=='sound')return}
  else if(action!=='next')return;
@@ -255,6 +261,7 @@ function lairAction(action){
  if(next){
   if(m)m.lairLine=next;else p.lairBookmark=next;
   showLairRoom(key==='messDebt');
+  if(room==='lab'&&key==='recorder')playFolioIntervals(true);
   if(room==='lab'&&key==='sound')playFolioIntervals();
   return;
  }

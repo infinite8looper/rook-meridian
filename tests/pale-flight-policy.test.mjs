@@ -923,13 +923,14 @@ test('the Juniper reader takes either source, then sounds the score',async()=>{
  for(const source of ['tape','print']){
   const {ctx,actions}=controls('folio-bench');ctx.opt['folio-bench']=source;ctx.ledger={event(){}};
   const s={mode:'station',page:'station',dom:{text:'Reader',tab:'concourse'},p:{bench:{room:'lab'}},
-   buttons:['dock:lair','lair:tape','lair:print','lair:sound'].map(action=>({action,hit:true,label:action}))};
-  for(const line of ['record','choose','sound']){
-   s.p.bench.line=line;s.dom.text=line;
+   buttons:['dock:lair','lair:tape','lair:print','lair:sound','lair:cue0','lair:cue1','lair:turn','lair:file'].map(action=>({action,hit:true,label:action}))};
+  const tape=source==='tape',task=tape?'recorder':'negative';
+  for(const [line,value] of [['record'],['choose'],[task],[task,tape?0:1],[task,tape?1:2],['sound']]){
+   s.p.bench.line=line;s.p.bench[tape?'cue':'turn']=value;s.dom.text=line+value;
    await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
    s.dom.tab='lair';
   }
-  assert.deepEqual(actions,['dock:lair','lair:'+source,'lair:sound']);
+  assert.deepEqual(actions,['dock:lair','lair:'+source,...(tape?['lair:cue0','lair:cue1']:['lair:turn','lair:turn']),'lair:file','lair:sound']);
  }
 });
 

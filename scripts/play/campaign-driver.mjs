@@ -381,7 +381,8 @@ const READS = Object.freeze({
          o.p.ridge={room,register:!!p.juniperRegister,mounted:!!p.folioMounted,fix:p.folioFix,line:room?evacuationLine(room):null,deferred:!!p.evacDeferred,cm:p.cm,projector:p.projectorIntegrity??1};
        }
        const room=lairRoom();
-       o.p.bench={room,leaf:p.juniperLeaf,line:room?lairLine(room):null,reading:p.lairReading,awake:!!p.folioAwake,custody:p.cellCustody};
+       o.p.bench={room,leaf:p.juniperLeaf,line:room?lairLine(room):null,reading:p.lairReading,awake:!!p.folioAwake,custody:p.cellCustody,
+        cue:p.mission?.readerCue,turn:p.mission?.readerTurn,study:p.folioStudy};
      }
      if(p.chapter===12&&p.port==='Battleship Night Ferry'&&evacuationRoom()==='briefing')
        o.p.flightDeck={line:evacuationLine('briefing'),recordings:p.mission.evacRecalled||[]};
@@ -1441,7 +1442,8 @@ async function main() {
     }
     if(opt['folio-bench']&&s.mode==='station'){
       const b=s.p?.bench;
-      const key=b?.awake?'folio-awake':s.dom.tab==='lair'&&b?.line?'folio-'+b.line+(b.line==='leaf'&&b.leaf?'-'+b.leaf:''):b?.room==='lab'&&s.dom.tab==='concourse'?'lab-door':null;
+      const mark=b?.line==='leaf'?b.leaf:b?.line==='negative'?b.turn:b?.line==='recorder'?b.cue:null;
+      const key=b?.awake?'folio-awake':s.dom.tab==='lair'&&b?.line?'folio-'+b.line+(mark!=null?'-'+mark:''):b?.room==='lab'&&s.dom.tab==='concourse'?'lab-door':null;
       if(key&&!checkpointed.has(key)){
         say(key,b.custody,b.reading);checkpointed.add(key);await shot(key,s);await checkpoint(key);
       }

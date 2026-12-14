@@ -283,7 +283,7 @@ function folioLog(){
  const entry=p.notebook?.[ondaBookKey];
  const held=p.folioCustody==='Kade'?'Kade holds the Folio for the scientists.':'The Folio is in Rook’s custody.';
  return '<section class="section"><h2>The Meridian Folio</h2><p>Recovered from the governor’s gallery at Cedar Spire. '+held+'</p>'+
-  (p.ondaAccount?'<p>Rook’s account for the night shift · '+esc(archTalk[p.ondaAccount]?.[1]||'')+'</p>':'')+
+  (p.ondaAccount?'<p>Rook’s account for the night shift · '+esc(archTalk[p.ondaAccount]?.[1]||'')+'</p>':'')+folioStudyLog()+
   (silverRollRows(entry).length?button(entry.silverWire?'Read Yae’s lift desk reply':'Check the Silver Spire roll','silverroll','smallBtn'):'')+'</section>';
 }
 const archBoreZ=95,archBoreRadius=78,archStoneScale=190,archStoneMid=-380;

@@ -2,6 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('the lamp and windings stay in the seat frame while the harbour gives way to orbit',()=>{
+ const run=game();
+ run(`renderer.lens=[.96,.6];flight.direction=V.basis(1.9,.3);
+  renderer.cam.basis=flight.direction;
+  function canopySample(){
+   const optics=cockpitOptics(1440,900,{aft:false});
+   return [optics.emitterAngle(0,0),...projectorGraticule().map(arc=>optics.field(arc[0]))];
+  }
+  const orbit=canopySample();
+  flight.sequence={kind:'launch',surfaceAge:0};
+  renderer.cam.basis=V.basis(-.2,-.14);`);
+ assert.ok(run(`const matches=()=>canopySample().flat().every((n,i)=>Math.abs(n-orbit.flat()[i])<1e-7);
+  matches()`));
+ assert.ok(run('flight.sequence.surfaceAge=8;renderer.cam.basis=flight.direction;matches()'));
+ assert.ok(run('delete flight.sequence.surfaceAge;matches()'));
+ assert.ok(run('renderer.cam.basis=V.basis(-.2,-.14);!matches()'));
+});
+
 test('the holosphere wraps above and below the forward glass and rear lookout without folding',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.controlBank=0;flight.consoleLean=0;

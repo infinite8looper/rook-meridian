@@ -1737,3 +1737,70 @@ button.ward-row i{right:auto;left:-11px}
 .lamp-proof .lamp-rockers{grid-template-columns:repeat(5,1fr);flex:1 0 230px;margin:0}
 .lamp-proof .lamp-rockers:before{display:none}
 .lamp-proof .lamp-rockers button:disabled{min-height:32px;font-size:.8rem}
+/* The two instruments on Senet’s bench share the same lamp and brass bezel. */
+#ui.address-reading:has(.lab-evidence){gap:10px; padding:clamp(10px,3vmin,36px)}
+.lab-evidence{
+ font:600 clamp(12px,1.48vmin,16px)/1.4 var(--mono,monospace);align-self:center;flex:none;
+ color:#eedcbc;padding:.95em 1.25em;border:2px solid #785a3c;border-radius:9px;
+ background:linear-gradient(117deg,#ffffff14,transparent 28%,#0003 71%,#bf9e5a0d),
+ repeating-linear-gradient(3deg,#1d1a18 0 2px,#201d1a 2px 4px);
+ box-shadow:0 15px 30px #070404a6,inset 0 0 0 2px #251b12,inset 0 0 0 3px #a37e4b80,inset 0 6px 7px #070606cc
+}
+.lab-evidence header,.lab-evidence footer{display:flex;gap:.6em;justify-content:space-between;text-transform:uppercase;letter-spacing:.08em;font-size:.88em}
+.lab-evidence header b{color:#daac72}
+.field-negative{width:min(100%,34em,55vh)}
+.print-cradle{
+ position:relative;display:grid;place-items:center;isolation:isolate;margin:.8em 0;aspect-ratio:1.08;
+ background:radial-gradient(ellipse at 50% 105%,#b672296e,transparent 40%),repeating-radial-gradient(circle,#131211 0 2px,#181716 2px 5px);
+ box-shadow:inset 0 3px 10px #000b,inset 0 0 0 1px #715b46;border-radius:6px
+}
+.print-frame{
+ position:relative;width:80%;aspect-ratio:1;transform:rotate(var(--angle));background:#e3cea1;
+ box-shadow:0 1px 14px #000, inset 0 0 15px #98562b85
+}
+.print-frame img,.print-frame svg{position:absolute;inset:4%;width:92%;height:92%}
+.print-frame img{object-fit:cover;object-position:95% 50%;filter:sepia(.35) contrast(.89)}
+.print-frame svg{fill:none;stroke:#fbdf9f;stroke-width:2.7;filter:drop-shadow(1px 1px 1px #000)}
+.print-cradle i{position:absolute;bottom:.9%;left:46%;width:8%;height:4%;border-radius:20%;background:#fff4ac;box-shadow:0 0 4px 2px #feb345,0 -7px 21px #ffb456dd}
+.field-negative footer{justify-content:center;color:#ffdf97}
+@media(prefers-reduced-motion:no-preference){
+ .print-frame.turning{animation:folio-turn .46s cubic-bezier(.2,.74,.26,1)}
+ @keyframes folio-turn{from{transform:rotate(calc(var(--angle) - 90deg))}50%{scale:.86}}
+}
+.ward-spool{width:min(100%,38em)}
+.ward-scope{position:relative;margin:.8em 0 1em;padding:4px;color:#9ce0b5;
+ background:repeating-linear-gradient(90deg,#88e3ae24 0 1px,transparent 1px 10%),repeating-linear-gradient(#93f0a715 0 1px,transparent 1px 25%),#091c1b;
+ border:4px solid #090b09;box-shadow:0 1px #aa855db0,inset 0 0 15px #000}
+.ward-scope svg{display:block;width:100%;filter:drop-shadow(0 0 3px #5aa78a)}
+.ward-playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffd384;box-shadow:0 0 6px #ffac21}
+.ward-spool nav{display:flex;gap:.5em}
+.ward-spool button{flex:1;min-height:44px;padding:.25em;letter-spacing:.04em;
+ font:inherit;color:#ece2cd;border:1px solid #15130d;border-radius:4px;background:linear-gradient(#574e43,#272720);
+ box-shadow:0 3px #0b0908,inset 0 2px 1px #afa38a85}
+.ward-spool button[aria-pressed=true]{color:#ffce73;box-shadow:inset 0 3px 5px #020202,0 1px #dc9748;background:#2d241a}
+.ward-transcript{margin-top:1.05em;min-height:4.8em;font:500 1.1em/1.4 system-ui}
+.ward-transcript b{color:#ffcb74}
+@media(max-height:550px) and (orientation:landscape){
+ #ui.address-reading:has(.lab-evidence){display:grid;grid-template-columns:44% 1fr;grid-template-rows:auto 1fr}
+ #ui:has(.lab-evidence) .hearth-top{grid-column:1/-1}
+ .lab-evidence{justify-self:center;padding:.65em .85em}
+ .field-negative{width:min(100%,62vh)}
+ .lab-evidence header b{display:none}
+ .ward-scope{margin:.3em 0}
+ .ward-transcript{margin-top:.5em;min-height:0}
+}
+@media(max-width:620px),(max-height:600px){
+ #ui:has(.lab-evidence) .hearth-dialogue{padding:10px}
+ #ui:has(.lab-evidence) .hearth-dialogue p{margin:.4em 0;font-size:15px;line-height:1.35}
+ #ui:has(.lab-evidence) .actions{gap:5px}
+ #ui:has(.lab-evidence) .actions button{padding:.65em;font-size:13px}
+}
+@media(max-height:665px) and (orientation:portrait){
+ #ui.address-reading:has(.lab-evidence){gap:6px}
+ .field-negative{width:min(100%,39vh)}
+ .field-negative header b{display:none}
+ .ward-spool{padding:9px 12px}
+ .ward-transcript{margin-top:.6em;min-height:0}
+ .ward-scope{margin:.4em 0 .6em}
+ #ui:has(.lab-evidence) .actions button{flex:auto;padding:.55em .38em}
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // Sample actual light from the canopy and check that the cockpit did not
 // paint over it. Counting the contact IDs alone misses clipped or dim sights.
-function sightPixels(){
+export function sightPixels(){
  const totals={bearing:0,reticle:0};
  if(!canopyProjection)return totals;
  const {layer,ink}=canopyProjection,w=layer.width,h=layer.height;

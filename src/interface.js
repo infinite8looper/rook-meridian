@@ -582,6 +582,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
+ if(a==='wardTransfer'){traceWardTransfer();return}
  if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
   notebookGroup='station';notebookChoice=ondaBookKey;openPage('notebook');
   const roll=ui.querySelector('.silver-roll');

@@ -1,8 +1,18 @@
 # Cockpit holosphere
 
-[Watch both departures](http://127.0.0.1:8942/canopy-4685/) · [Fly the local study](http://127.0.0.1:8942/sphere-4685/review-starts.html?start=launch)
+[Watch both departures](http://127.0.0.1:8942/canopy-b1c1/) · [Fly the local study](http://127.0.0.1:8942/folio-b1c1/review-starts.html?start=launch)
 
 At Sable Anchor, watch the left side of the instrument shelf as the launch starts. A bright point should spread into a ring that climbs the side posts and passes overhead. Follow one blue line from the instrument panel across the window and out past its edge. When the ship clears the bay, look back. The net should wrap around the aft glass as well.
+
+## Ember Rest and Copperfield
+
+[Compare ignition and lift at Ember Rest](http://127.0.0.1:8942/review/#lift). The earlier launch lost the first flash completely. Then several lines appeared to converge on the water. The harbour camera and orbital departure use different coordinate systems. Comparing their orientations swung the projector away from the pilot.
+
+During the lift the seat faces forward. Use that local frame for the emitter, the windings and the cached path until the cloud pass ends. Use the actual view relative to the hull again in orbit. Keep the turn and aft tests. Applying the fixed frame in space would break the rear view.
+
+Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) at 1440 × 900 and 390 × 844. Compare `resort-power` and `resort-lift` against the quay at the same stages. Sample the lit area of the projection before tags appear. A clock can advance normally with a blank windshield. Watch2059 and Watch2060 measured roughly 12% of pixels above alpha 40 near the first flash and 3–4% at lift across both ports. The checks also follow the harbour transponder into the climb and verify manual control in orbit.
+
+To see a strike, set `AMBER_PILOT` to the exported Juniper `juniper-fight-0.json` and run [canopy-impact.mjs](../scripts/play/canopy-impact.mjs) through the same driver. Wait for incoming fire. Compare the shield, interruption and recovery on the same flight. Watch2064 and Watch2065 measured 134 lit sight pixels after the last hit on both layouts. Use the trace for timing. A screenshot can land later than the initial impact.
 
 ## What gives a projection depth
 

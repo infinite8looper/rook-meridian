@@ -4,8 +4,14 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] Correct the orbital heading leaking into [Ember Rest’s projection](HOLOSPHERE.md#ember-rest-and-copperfield). Check both surface launches, incoming hits and reticle recovery on desktop and phone layouts.
 - [x] [Compare Sable Anchor launches](BROWSER-QA.md#spherical-canopy-ignition) with a curved net, travelling ignition, lit rim and separate tag and wire passes. Keep the projected labels off the rear instrument cards.
 - [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone, in bright planetary daylight and under fire. Keep Senet as the only human study until visual approval.
+
+## Juniper Beacon
+
+- [x] [Turn the field print or play the medical recorder](BROWSER-QA.md#the-two-readings). Preserve the selected evidence through Continue, the pilot log and Senet’s next question.
+- [ ] Check the recording route through the final sortie and follow the medical courier from the log in open play. Compare the crew-assisted and independent accounts and the recovered roll call. Check the recorded voices by ear.
 
 ## Matching motion to the reference
 
