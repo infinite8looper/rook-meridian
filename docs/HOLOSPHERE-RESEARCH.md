@@ -2,6 +2,14 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Light on the metal
+
+[Desktop](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). Try **Loop the pulse**. Look for a pale edge moving along the fasteners and window rims. Then look straight ahead at normal speed. Does the light feel close to the seat as the ship moves through the collar?
+
+The first study left the metal at the same brightness as the field passed it. In the new take, the projector lights the raised edges on each cockpit. The same angular sweep controls the charge and the returning glint. The cockpit carries the reflective pattern as the pilot banks. This is an estimate from local highlights on the existing artwork. It cannot infer the actual normals of the metal. Keep the apertures and display lettering clear, and cut the reflection by the start of the label scan.
+
+Record the Kestrel at both sizes using the procedure in [Browser QA](BROWSER-QA.md#light-on-the-metal). Run the reflection measurement separately from the movie. It draws the same frame twice, once with a blank response and once with the real metal. Measuring two successive animation frames would include movement of the ship, the contacts and the grid.
+
 ## Closing the lower edge
 
 In the split pulse study the light disappeared on each side of the instrument shelf. The mathematical path had a bottom, but it projected below the visible cockpit and the moving traces stopped short of it. Follow one of the two lights down from the center lamp. It should bend under the switches and meet the other light near the middle. After that, one quieter inspection pulse follows the perimeter.

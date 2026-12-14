@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 14 · Light on the metal
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Sable launch](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). Choose Loop the pulse. Look along the rivets, then watch straight ahead at normal speed. The charge catches raised details in the cockpit art. This approximates reflected light. Check perceived enclosure and a physical phone with Jeremy. See HOLOSPHERE-RESEARCH.md and [the capture instructions](BROWSER-QA.md#light-on-the-metal). Build d8d449dc6177a307, Watch281–284 and Watch287–290, 31 focused tests. The earlier cc8d90abfd8b307d release candidate is separate.
+
+**Release.** The full run at /private/tmp/rook-choir31-all.tap covers the clean integration with the private barge template fix. It still includes the former three-opening test. 37fa8970 accounts for both freight cuts and verifies every ice clearance. All 14 chart and Folio tests then passed separately. Check every failure, integrate the tested fixes in /private/tmp/rook-choir31-release, verify the build and check publication independently. No private local review pages or saved pilots in Pages. Remaining flight and campaign tasks below.
+
 ## December 14 · Checking the build
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('the starter catches raised metal and leaves the view and display apertures unlit',()=>{
+ const run=game();
+ run(`
+  const w=32,h=8,data=new Uint8ClampedArray(w*h*4),out=new Uint8ClampedArray(data.length);
+  const display=new Uint8Array(w*h),at=x=>4*w+x;
+  for(let i=0;i<w*h;i++)data.set([100,100,100,255],i*4);
+  for(const x of [4,10,16,22])data.set([170,170,170,255],at(x)*4);
+  data[at(10)*4+3]=0;data[at(16)*4+3]=128;display[at(22)]=255;
+  projectorMetalResponse({width:w,height:h,data},display,out);
+  const gain=x=>out[at(x)*4+3];
+ `);
+ assert.ok(run('gain(4)>gain(27)*8&&gain(27)>0&&gain(4)<220'));
+ assert.ok(run('!gain(10)&&!gain(16)&&!gain(22)'));
+});
+
 test('the raster bows around the pilot at both resolutions and each address advances monotonically',()=>{
  const run=game();
  run(`renderer.lens=[1.07,.6];

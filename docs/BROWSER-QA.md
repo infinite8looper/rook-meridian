@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Light on the metal
+
+[Desktop comparison](http://127.0.0.1:8942/brass-d8d4/) · [Portrait comparison](http://127.0.0.1:8942/brass-mobile-d8d4/). Earlier takes 245 and 246, new takes 281 and 282. The newer build is d8d449dc6177a307. Set AMBER_PILOT to dist/review/dec12-watch463/sable.json and RELAUNCH to 1. Run scripts/play-driver.mjs with scripts/play/record-launch.mjs at 1600 × 900 and 390 × 844 in separate fresh directories. Use scripts/compare-ignition.mjs with matching pilots and viewports. Run scripts/play/check-ignition.mjs against each local IGNITION_REVIEW URL with CHECK_LAMP=1.
+
+December 14 · Both launch and relaunch passed, with 1,049 desktop and 1,066 portrait frames recorded. Longest ignition gaps were 50 and 67 ms respectively. Watch283 and Watch284 played the comparisons and checked nine phases each. These are desktop Chrome tests at two sizes.
+
+Watch287–290 ran scripts/play/sable-reflection.mjs with that same pilot on WebGL and Canvas. The three moving samples each showed a peak gain above 100 alpha levels and zero pixels above the threshold outside the filtered metal stencil. The fourth sample measured zero at 2.72 s. Watch286 initially missed the portrait roof because the crest had already passed at 0.97 s. Sample it at 0.82 s and use the animation clock. See [research and review criteria](HOLOSPHERE-RESEARCH.md#light-on-the-metal).
+
 ## Cedar Spire and the Serpent wing
 
 The [failed Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49127293475) timed out twice each at cedar-folio-launch and serpent-night-wing. Both completed locally even before the change. The gallery now submits meshes only once the pilot reaches the selected line or flight position. The crew still crosses the museum, takes the service lift, flies out of the station and meets Serpent One through the real game actions in their respective shots. The browser still draws the selected shot twice, with the second draw after image decoding. The 90 second timeout and one clean retry remain.

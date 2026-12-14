@@ -1337,6 +1337,22 @@ function projectorOccluder(plate,layout){
  sillStencil={im,frame:fit.frame,w,h,canvas};
  return canvas;
 }
+// Estimate where the starter's light catches a raised lip or a rivet from
+// the local highlights on this particular casting. Sample the metal before
+// filling the screen apertures. No blue veil over space or instrument text.
+function projectorMetalResponse(plate,displays,out){
+ const {data:p,width:w,height:h}=plate;
+ const luma=i=>(p[i]+2*p[i+1]+p[i+2])*.25;
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+  const k=y*w+x,i=k*4;
+  if(p[i+3]<240||displays?.[k])continue;
+  const light=luma(i),base=.25*(luma(i-8)+luma(i+8)+luma(i-8*w)+luma(i+8*w));
+  const lip=clamp((light-base-3)/42,0,1);
+  const bright=clamp((light-60)/120,0,1);
+  out[i]=112+lip*96;out[i+1]=209+lip*39;out[i+2]=255;
+  out[i+3]=Math.round(35*bright+162*lip);
+ }
+}
 function projectorMask(frame,layout){
  const {fit}=frame,im=projectorOccluder(frame,layout);
  if(projectorMasks.has(im))return projectorMasks.get(im);
@@ -1388,6 +1404,10 @@ function projectorMask(frame,layout){
  // Separate the narrow strip bordering a window or instrument. Optical
  // softness and slight misregistration belong only to that strip.
  const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
+ mask.metal=copy();
+ const metal=mask.metal.getContext('2d'),response=metal.createImageData(mask.width,mask.height);
+ projectorMetalResponse(plate,mask.displays,response.data);
+ metal.putImageData(response,0,0);
  mask.coverage=g.getImageData(0,0,mask.width,mask.height).data;
  mask.core=copy();const core=mask.core.getContext('2d');
  core.drawImage(mask,0,0);core.globalCompositeOperation='destination-in';
@@ -1656,6 +1676,19 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  g.restore();
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
+ // The reflection stays on the rolled cockpit while the wave travels over
+ // the shell. Use the same radiance on the return trip, behind the ink.
+ if(motion&&boot&&boot.age>0&&boot.minor<1&&(boot.front<Math.PI||boot.minor>0)){
+  fringe.clearRect(0,0,width,height);
+  fringe.save();fringe.scale(width/w,height/h);
+  fringe.translate(w/2,h/2);fringe.rotate(frame.roll);
+  fringe.drawImage(mask.metal,frame.left,frame.top,frame.width,frame.height);
+  fringe.restore();
+  fringe.save();fringe.globalCompositeOperation='destination-in';
+  fringe.drawImage(projectorIgnitionRaster.rim,0,0,width,height);
+  fringe.restore();
+  g.save();g.globalCompositeOperation='destination-over';g.drawImage(projectorFringe,0,0);g.restore();
+ }
  // The auxiliary hardware projects above the painted sill and masks the
  // transparent windshield just as the original instrument bezels do.
  if(layout&&plate.fit.frame==='fighter'){
