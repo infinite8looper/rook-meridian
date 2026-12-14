@@ -82,6 +82,7 @@ function chartBestPath(local){
  return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>'+warning;
 }
 function chartControl(local){
+ if(wardSearchMarker(local))return '<span>Last transmission</span><b>Medical launch</b><span>At the marker</span><b>Find the launch on the target display. Tractor its spool into a free cargo space.</b>';
  if(!isChartPort(local)||local.gasGiant||local.uninhabited)return '<span>System authority</span><b>'+esc(Regions.profile(sys()).faction)+'</b>';
  const owner=portOwner(local),value=factionStanding(owner);
  let access=dockingAllowed(local)?'Eligible':'Refused';

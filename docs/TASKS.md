@@ -4,15 +4,20 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] [Compare two sweeps around the seat](HOLOSPHERE-RESEARCH.md). Verify the graduated edge scales, fine grid returning to the emitter, late sight acquisition, slow replay and nine matched stills.
+
 - [x] Correct the orbital heading leaking into [Ember Rest’s projection](HOLOSPHERE.md#ember-rest-and-copperfield). Check both surface launches, incoming hits and reticle recovery on desktop and phone layouts.
 - [x] [Compare Sable Anchor launches](BROWSER-QA.md#spherical-canopy-ignition) with a curved net, travelling ignition, lit rim and separate tag and wire passes. Keep the projected labels off the rear instrument cards.
-- [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone, in bright planetary daylight and under fire. Keep Senet as the only human study until visual approval.
+- [x] Test the return sweep at Copperfield and Ember Rest. Hold a lock during a bank, fire and steer through the sill. Check the sight after an actual shield hit.
+- [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone. Keep Senet as the only human study until visual approval.
 
 ## Juniper Beacon
 
 - [x] [Turn the field print or play the medical recorder](BROWSER-QA.md#the-two-readings). Preserve the selected evidence through Continue, the pilot log and Senet’s next question.
 - [x] Check [the signed pass and engine change](BROWSER-QA.md#the-engine-the-cell-remembers), separate the two receipts and verify the latch on both ships. Play the three recorded ward cuts, Ivers’s clearance and Senet’s socket instruction. Check that the numbers and actions they describe are present.
-- [ ] Follow the recording route through the final sortie and find the medical courier from the log in open play. Compare the crew-assisted and independent accounts and the recovered roll call. Review the timing and balance of the dialogue against music in game.
+- [x] Take the independent recording through the final sortie. Find the medical launch, inspect [six names at Frostline](BROWSER-QA.md#six-names-at-frostline) and follow both letters to Cedar Harbor.
+- [x] Carry the outgoing sheet to Cedar Harbor and open the unread message from the concourse on the same flight.
+- [ ] Compare the crew-assisted and independent accounts on earned pilots. Review dialogue timing and music in game. The new transfer transcript still needs voice work.
 
 ## Matching motion to the reference
 

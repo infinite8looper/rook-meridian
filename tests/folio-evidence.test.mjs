@@ -57,4 +57,83 @@ test('after the campaign Ivers’s unfinished roll points to the launch without 
   const loose=world.find(e=>e.artifactCase===wardSpool.id);
   collectArtifact(loose);delete p.cargo[wardSpool.name];`);
  assert.ok(run("p.artifacts[wardSpool.id]&&!canTraceWardTransfer()&&folioLog().includes('roll call')&&!folioLog().includes('wardTransfer')"));
+ assert.equal(run("waypointRecords().length"),0);
+});
+
+test('the search marker survives Continue, respects sensor range and leaves a pilot’s own fix alone',()=>{
+ for(const manual of [true,false]){
+  const run=reader('tape');
+  run(`act('cue1');act('file');p.chapter=13;p.mission=null;p.system='Alaska';
+   p.visited.push('Alaska');p.port=null;spawnLocal();enterFlight();
+   flight.pos=frostlineReturnGate.slice();
+   if(${manual})createWaypoint(wardSearchFix());
+   page='log';openPage=()=>{};traceWardTransfer();save();startPilot('classic');
+   const mark=world.find(e=>e.waypointKey),wardWreck=world.find(e=>e.artifact===wardSpool.id);
+   mode='flight';focusId=mark.id;followWardSignal();`);
+  assert.equal(run("mark.name"),manual?'Waypoint 1':'Ward transmission');
+  assert.ok(run("waypointRecords().length===1&&target()===mark&&!wardSignalContact()&&sensorAction(mark,97000)[2]"));
+  run("flight.pos=mark.pos.slice();flight.sequence={};followWardSignal()");
+  assert.ok(run("target()===mark&&sensorAction(mark,0)[2]"));
+  run("flight.sequence=null;followWardSignal()");
+  assert.ok(run("target()===wardWreck&&flight.auto===wardWreck.id&&sensorAction(wardWreck,320)[2]"));
+  run("flight.pos=V.add(wardWreck.pos,[0,0,80]);p.cargo.Water=holdSize()");
+  assert.ok(run("sensorAction(wardWreck,80)[2]"));
+  run("delete p.cargo.Water;collect(true);updateSalvageTractor(2)");
+  assert.ok(run("p.cargo[wardSpool.name]===1&&!wardSearchMarker(mark)"));
+  assert.equal(run("waypointRecords().length"),Number(manual));
+ }
+});
+
+test('the mine chart and both legs of the Frostline freight cut agree on where ice can grow',()=>{
+ const run=reader('tape');
+ run("p.mission=null;p.system='Alaska';p.prisonSurvey=1;spawnLocal();enterFlight()");
+ assert.ok(run(`frostlineFreightCut.every(c=>{
+  const along=V.unit(V.sub(c.end,c.start)),side=V.unit(V.cross(along,[0,1,0]));
+  return chartMiningFields().some(f=>f.voids?.includes(c))&&
+   !prisonIceClear(V.add(c.pos,V.mul(side,c.radius+35)),100)&&
+   prisonIceClear(V.add(c.pos,V.mul(side,c.radius+120)),100);
+ })`));
+ assert.ok(run(`const anchorage=world.find(e=>e.kind==='planet');
+  const paths=[V.add(frostlineReturnGate,[85,-493,-350]),navigationPoint(anchorage)];
+  paths.every((end,i)=>Array.from({length:101},(_,j)=>V.mix(i?wardSpool.pos:wardSearchFix(),end,j/100)).every(q=>!prisonIceClear(q,0)))`));
+});
+
+test('the missing receipt follows the six names through a cargo sale, save and first subsequent landing',()=>{
+ for(const choice of ['laundry','ivers']){
+  const run=reader('tape');
+  run(`act('cue1');act('file');p.chapter=13;p.mission=null;
+   ui.querySelector=()=>null;page='log';wardRollAction('open');const locked=page==='log';
+   p.artifacts[wardSpool.id]={system:'Alaska'};delete p.cargo[wardSpool.name];
+   wardRollAction('open');const selected=notebookChoice;
+   wardRollAction('5');wardRollAction('6');wardRollAction('later');`);
+  assert.ok(run("locked&&selected===wardRollKey&&page==='notebook'&&wardTranscript().includes('Two knocks')&&!p.wardPost"));
+  run(`wardRollAction('${choice}');wardRollAction('${choice==='laundry'?'ivers':'laundry'}');
+   startPilot('classic');`);
+  assert.equal(run('p.wardPost.to'),choice);
+  assert.ok(run("!p.wardPost.reply&&wardTranscript().includes('In transit')&&p.artifacts[wardSpool.id].bed===5"));
+  run("receiveWardPost('Hearth');receiveWardPost('Wrong port');save();startPilot('classic')");
+  assert.ok(run("p.wardPost.reply==='Hearth'&&folioLog().includes('Read the reply')"));
+  assert.match(run('wardTranscript()'),choice==='laundry'?/my brother/:/six corrections/);
+  assert.match(run('wardInbox()'),/Read the reply about Lio March/);
+  run("stationPage('concourse');wardRollAction('inbox')");
+  assert.ok(run("page==='notebook'&&notebookChoice===wardRollKey&&wardBed()===5&&p.wardPost.read&&!wardInbox()"));
+  run("startPilot('classic')");
+  assert.ok(run("!wardInbox()&&folioLog().includes('Read the reply')"));
+ }
+});
+
+test('the transfer magazine is readable in Free Flight without a forged presidential correspondence',()=>{
+ const run=game();
+ run(`p=newPilot('free');p.artifacts={[wardSpool.id]:{system:'Alaska'}};
+  ui.querySelector=()=>null;page='notebook';notebookChoice=wardRollKey;wardRollAction('2');wardRollAction('ivers');
+  const draws=[],turntable={mesh(...row){draws.push(row)}},parts=Items.transferParts();
+  const reel=notebookModel({type:'artifact',id:wardSpool.id,name:wardSpool.name},turntable);
+  const item=Items.commodity({artifact:true,name:wardSpool.name});`);
+ assert.ok(run("!p.wardPost&&wardTranscript().includes('miss the tide')&&!wardTranscript().includes('Send to Ivers')"));
+ assert.ok(run("reel.mesh.p.length+parts.reels.concat(parts.lights).reduce((a,b)=>a+b.mesh.p.length,0)===item.p.length&&item.p.length>9000&&item.p.every(Number.isFinite)&&item.n.length===item.p.length"));
+ run(`function sample(){draws.length=0;reel.extra();return [draws.findIndex(r=>r[0]==='ward-lit')-2,draws[0][4],draws[1][4]]}
+  const initial=sample();wardRollAction('5');const start=sample();
+  gameClock+=.375;const mid=sample();gameClock+=1;const end=sample();`);
+ assert.deepEqual(Array.from(run('[initial[0],start[0],mid[0],end[0]]')),[2,2,4,5]);
+ assert.ok(run("JSON.stringify(initial)===JSON.stringify(start)&&JSON.stringify(mid[1])!==JSON.stringify(end[1])&&JSON.stringify(mid[2])!==JSON.stringify(end[2])"));
 });

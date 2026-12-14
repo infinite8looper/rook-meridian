@@ -2,13 +2,21 @@
 
 ## Spherical canopy ignition
 
-[Compare the two departures](http://127.0.0.1:8942/canopy-0f62/) · [Launch from Sable Anchor](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
+[Compare the two departures](http://127.0.0.1:8942/canopy-2576/) · [Launch from Sable Anchor](http://127.0.0.1:8942/prism-2576/review-starts.html?start=launch) · [Use the backup bearing](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=lamp-watch) · [Design sources and capture procedure](HOLOSPHERE.md)
 
 Select the highlighted pilot and launch. Watch the light move up the side posts. The fine lines should fill the curved field before the tags appear. Look for the reticle and wireframes. Check the physical displays during the sweep. After release hold **V** for the aft window. The rock caption should clear the armament card. Use **F3** to return to the berth and launch again.
 
-Watch2026 and Watch2136 captured two launches each with the same pilot at 1600 × 900. The new take contains 700 live frames across 41.08 seconds, including a look astern. Both grid stages emitted light before any tags appeared. The launch traces covered 479 and 487 frames. At handoff, the trace found 134 reticle pixels. Watch2141 and Watch2142 played both films and checked all eight frame pairs. Watch2036 and Watch2037 on the earlier build covered reduced motion and the backup lamp. Check on a physical phone and review visually.
+Watch2136 and Watch2157 used the same Kestrel pilot at 1600 × 900. The new take contains 1,095 live frames over 39.95 seconds. The two launch traces covered 476 and 487 frames. Both read all four phases in order. The 140 frames facing aft showed no label collisions with the instrument cards. Watch2161 and Watch2162 played both films, all three speeds and nine frame pairs at desktop and portrait widths. Look for the fine grid converging on the source in the return sweep. See [the optical checks](HOLOSPHERE-RESEARCH.md). Physical phone review remains open.
 
 [Compare the aft cards](http://127.0.0.1:8942/review/#aft-cards). Check the lower right corner when you first press V. Then watch the top right as the range changes. See [the rear view procedure](HOLOSPHERE.md#keep-captions-clear-of-the-rear-instruments) for the three separate failures behind these checks.
+
+## Six names at Frostline
+
+[From the gate](http://127.0.0.1:8942/prism-2576/review-starts.html?start=passage) · [Last 13 km](http://127.0.0.1:8942/prism-2576/review-starts.html?start=fold) · [At the signal](http://127.0.0.1:8942/prism-2576/review-starts.html?start=search) · [Open the spool](http://127.0.0.1:8942/prism-2576/review-starts.html?start=read) · [Laundry](http://127.0.0.1:8942/prism-2576/review-starts.html?start=laundry) · [Ivers](http://127.0.0.1:8942/prism-2576/review-starts.html?start=president)
+
+The pilot survived the final sortie with a broken projector. Press **Go To** on the chart. At the bend, use **Approach launch** on the backup display. In portrait the same command appears beside **Controls**. Wait for **Tractor spool**. Open the pilot log and choose **Read the six names**. Find the missing receiving stamp. Send one copy and land at Cedar Harbor. The reply opens from the concourse and stays in the notebook.
+
+For a full replay set `AMBER_PILOT` to an exported classic pilot at Hearth after the reunion with the tape reading. Run [ward-transfer.mjs](../scripts/play/ward-transfer.mjs) through the play driver with `--max-seconds 1100`. The default takes the direct gate, opens Contacts and writes to the laundry. Repeat with `WARD_LANES=1 WARD_HELM=1 WARD_POST=ivers` and `--width 390 --height 844` for lanes, the center console and Ivers. Set `WARD_LAND=1` for delivery. The exported crossing, search, aboard, sent and reply saves can start shorter checks. Keep the six patients distinct from the pilot memorial.
 
 ## The engine the cell remembers
 

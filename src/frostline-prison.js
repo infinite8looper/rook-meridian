@@ -41,6 +41,14 @@ function placePrisonSystem(){
 const frostlineStar={pos:[0,0,0],radius:2000,lightPos:[2394,0,-66731]};
 const prisonIcePockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
 const prisonIcePass={pos:[65180,0,23032],half:[500,500,3500]};
+// Freight cutters keep a path from the gate to the planetary anchorage.
+// The medical launch lost its drive at the bend. Keep the cut physical
+// for every pilot, including those who haven't read the duty sheet.
+const frostlineFreightCut=[frostlineReturnGate,[-60730,1350,-32350]].map(end=>{
+ const start=wardSpool.pos,[dx,,dz]=V.sub(end,start),radius=760;
+ return {start,end,radius,pos:V.mix(start,end,.5),angle:Math.atan2(-dz,dx),
+  half:[Math.hypot(dx,dz)/2,radius,radius]};
+});
 function placePrisonCloud(){
  hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets:prisonIcePockets}];
 }
@@ -51,6 +59,7 @@ const prisonIceSlots=[
 ];
 function prisonIceClear(pos,r){
  if(V.len(pos)>130000||prisonIcePockets.some(gap=>dist(pos,gap.pos)<gap.r+r))return false;
+ if(frostlineFreightCut.some(c=>segmentGap(c.start,c.end,pos)<c.radius+r))return false;
  return prisonIcePass.half.some((span,i)=>Math.abs(pos[i]-prisonIcePass.pos[i])>span+r);
 }
 function updatePrisonIce(){

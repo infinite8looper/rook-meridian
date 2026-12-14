@@ -240,6 +240,7 @@ function stationPage(tab,receipt){
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
+ if(tab==='concourse')body=wardInbox()+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
   '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
@@ -583,6 +584,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
  if(a==='wardTransfer'){traceWardTransfer();return}
+ if(a==='wardroll'){wardRollAction(k);return}
+ if(a==='wardfollow'){followWardSignal();return}
  if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
   notebookGroup='station';notebookChoice=ondaBookKey;openPage('notebook');
   const roll=ui.querySelector('.silver-roll');

@@ -92,18 +92,143 @@ function folioStudyLog(){
  let lead='';
  if(study.source==='tape'){
   if(p.artifacts?.[wardSpool.id]){
-   lead='<p>On the courier’s transfer spool, a nurse reads six names. Then she leaves a gap after each one, long enough for an answer. Ivers was right about the book. The page they tore out was a roll call.</p>';
+   lead='<p>On the courier’s transfer spool, a nurse reads six names. Then she leaves a gap after each one, long enough for an answer. Ivers was right about the book. The page they tore out was a roll call.</p>'+wardRollLink();
   }else{
    const here=p.system===wardSpool.system;
    const search=canTraceWardTransfer()?button(here?'Mark the last transmission':'Find Frostline on the chart','wardTransfer','smallBtn'):'';
-   lead='<p>On the back of the duty sheet I found the last position of a medical courier in Frostline. The launch never reported in. When the fleet stands down I want to follow that signal.</p>'+search;
+   const instruction=!search?'When the fleet stands down I want to follow that signal.':here?
+    'The call came from the bend in the freight cut. I can cruise there from the gate. At the marker, follow the launch on the target display, then tractor the spool. I need one free cargo space.':
+    'I’ll plot the passage to Frostline. Once I’m through, I can use this sheet to mark the last transmission.';
+   lead='<p>On the back of the duty sheet I found the last position of a medical courier in Frostline. The launch never reported in. '+instruction+'</p>'+search;
   }
  }
  return '<p>Juniper Beacon · '+note+'</p>'+lead;
 }
+
+// These are the patients on the pre-admission sheet. The pilots named in
+// the battle report were on a different watch and have their own record.
+const wardTransfers=[
+ ['Mina Sol','Laundry launch','“Here. Put my stick where I can get at it.”','A stick clatters on the floor. Somebody ties it to the rail with a sleeve.'],
+ ['Tom Arlen','Laundry launch','“Tom. That’s my sister you just called.”','The clerk crosses out his surname and writes Sol above it. Arlen was the name on his borrowed shirt.'],
+ ['Sefi Nall','Dock infirmary','“Can you tell my watch I’ll miss the tide?”','A second hand has drawn a little boat beside her name. The duty stamp puts her back in the harbour two days later.'],
+ ['Dov Sayer','Dock infirmary','“Present. Could we leave that light on?”','On the other channel a porter says he’ll sit with Dov until morning.'],
+ ['Kit Venn','Laundry launch','“I can walk. Let her have my place.”','The pilot signs Kit in beside him. Two fares on the cab sheet, both in the same hand.'],
+ ['Lio March','No receiving stamp','Two knocks. A pause. Two more.','The nurse waits. A pipe ticks as it cools. At the very end she says, “All right, Lio. I’ll tell her myself.”']
+];
+const wardRollKey=JSON.stringify(['artifact',wardSpool.id]);
+function wardBed(){
+ const bed=p.artifacts?.[wardSpool.id]?.bed;
+ return Number.isInteger(bed)&&wardTransfers[bed]?bed:0;
+}
+function wardMagazine(renderer){
+ const {body,reels,lights,lamp,off}=Items.transferParts();
+ let head=wardBed(),from=head,to=head,start=gameClock;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const view={key:wardSpool.id,mesh:body,desk:true,depthTest:true,fitOrbit:true,fov:.49};
+ view.extra=()=>{
+  const bed=wardBed();
+  if(bed!==to){from=head;to=bed;start=gameClock}
+  const progress=reduced?1:clamp((gameClock-start)/(.33+.14*Math.abs(to-from)),0,1);
+  head=from+(to-from)*smoothStep(progress);
+  // A common length of tape passes both hubs. The smaller reel turns faster.
+  for(const [i,reel] of reels.entries()){
+   renderer.mesh('ward-reel-'+i,reel.mesh,reel.pivot,1,V.basis(0,0,head*.67/reel.radius));
+  }
+  for(const [i,light] of lights.entries()){
+   const on=i===Math.round(head);
+   renderer.mesh(on?'ward-lit':'ward-dark',on?lamp:off,light.pivot,1);
+  }
+ };
+ return view;
+}
+function wardRollLink(){
+ const w=p.wardPost;
+ return button(w?.reply?'Read the reply from '+w.reply:w?'Check the outgoing copy':'Read the six names','wardroll:open','smallBtn');
+}
+function wardInbox(){
+ const w=p.wardPost;
+ if(!w?.reply||w.read||!p.artifacts?.[wardSpool.id])return '';
+ const sender=w.to==='laundry'?'Infirmary laundry':'Ada Ivers';
+ return '<article class="leftcard section"><span class="eyebrow">New post · '+sender+'</span><h2>The missing stamp</h2>'+
+  button('Read the reply about Lio March','wardroll:inbox','act primary')+'</article>';
+}
+function wardTranscript(){
+ const record=p.artifacts?.[wardSpool.id];
+ if(!record)return '';
+ const at=wardBed();
+ const [name,transfer,answer,detail]=wardTransfers[at],w=p.wardPost;
+ const campaign=p.slot==='classic'&&p.chapter>=13&&p.folioStudy?.source==='tape';
+ let post='';
+ if(w){
+  const laundry=w.to==='laundry';
+  const reply=laundry?'“I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.”':
+   '“I had a porter check the cab sheet. Lio rode on the bench under the pilot’s coat. His fare was on the same sheet as Kit’s. I’ve sent all six corrections to the families. This time I signed my own name. Ada.”';
+  post='<aside><b>Sealed copy · '+(laundry?'Infirmary laundry':'Ada Ivers')+'</b>'+
+   (w.reply?'<p>'+reply+'</p><small>Collected at '+esc(w.reply)+'</small>':'<p>In transit. Check the notebook when you next land.</p>')+'</aside>';
+ }else if(campaign){
+  post='<aside><p>'+(p.plateQuestion==='ticket'?'Strider told me how the nurse got the laundry ticket out. Her father still takes in the washing.':'Orrel gave his word to the woman who mends the steam pipes. She wanted all six names.')+
+   ' The last line has no stamp. Who should follow it up?</p>'+
+   button('Send via the laundry','wardroll:laundry','smallBtn')+button('Send to Ivers','wardroll:ivers','smallBtn')+'</aside>';
+ }
+ return '<header>Frostline · Transfer transcript <b>0'+(at+1)+' / 06</b></header><nav aria-label="Ward bed">'+
+  wardTransfers.map(([n],i)=>'<button aria-pressed="'+(i===at)+'" data-action="wardroll:'+i+'">'+(i+1)+' · '+esc(n)+'</button>').join('')+
+  '</nav><article aria-live="polite"><small>'+transfer+'</small><h3>'+name+'</h3><p>'+answer+'</p><p>'+detail+'</p></article>'+post;
+}
+function wardRollAction(key){
+ const record=p.artifacts?.[wardSpool.id];
+ if(!record)return;
+ const opening=key==='open'&&page==='log'||key==='inbox'&&mode==='station'&&!!wardInbox();
+ if(opening){
+  if(p.wardPost?.reply&&!p.wardPost.read){
+   record.bed=wardTransfers.length-1;
+   p.wardPost.read=true;
+   save();
+  }
+  notebookGroup='artifact';notebookChoice=wardRollKey;openPage('notebook');
+ }else if(page==='notebook'&&notebookChoice===wardRollKey){
+  if(/^[0-5]$/.test(key))record.bed=Number(key);
+  else if(['laundry','ivers'].includes(key)&&!p.wardPost&&p.slot==='classic'&&p.chapter>=13&&p.folioStudy?.source==='tape'){
+   p.wardPost={to:key};
+   log('Six names · I sent the transfer sheet '+(key==='laundry'?'back through the laundry.':'to President Ivers.'));
+  }else return;
+  save();
+ }else return;
+ const sheet=ui.querySelector('#ward-roll');
+ if(!sheet)return;
+ sheet.innerHTML=wardTranscript();
+ const focus=sheet.querySelector('button[aria-pressed=true]');
+ focus?.focus({preventScroll:true});
+ const reply=opening&&p.wardPost?.reply;
+ const aim=reply?sheet.querySelector('aside'):opening?ui.querySelector('.prodhead'):sheet.querySelector('article');
+ (aim||sheet).scrollIntoView({block:reply?'end':opening?'start':'nearest'});
+}
+function receiveWardPost(port){
+ if(!p.wardPost||p.wardPost.reply)return;
+ p.wardPost.reply=port;
+ log('Frostline · A reply about Lio March arrived at '+port+'. Read it on the Ward Transfer Spool.');
+}
 function canTraceWardTransfer(){
  return p.slot==='classic'&&p.chapter>=13&&!p.mission&&p.folioStudy?.source==='tape'&&
   !p.artifacts?.[wardSpool.id]&&knownSystems().has(wardSpool.system);
+}
+function wardSearchFix(){return V.add(wardSpool.pos,[0,0,320])}
+function wardSearchMarker(e){
+ // A pilot may already have plotted this position by hand or in an older
+ // save. It can receive the transmission without becoming ours to remove.
+ return !!e?.waypointKey&&p.system===wardSpool.system&&dist(e.pos,wardSearchFix())<1&&canTraceWardTransfer();
+}
+function wardSignalContact(){
+ const loose=world.find(e=>!e.dead&&e.artifactCase===wardSpool.id);
+ const signal=loose||world.find(e=>!e.dead&&e.artifact===wardSpool.id);
+ return signal&&sensorVisible(signal)?signal:null;
+}
+function followWardSignal(){
+ if(mode!=='flight'||!wardSearchMarker(target())||warp||transit||flight.sequence)return;
+ const contact=wardSignalContact();
+ if(!contact)return;
+ focusId=contact.id;
+ if(!contact.artifactCase)maneuver('goto',contact);
+ updateHUD();
 }
 function traceWardTransfer(){
  if(page!=='log'||!canTraceWardTransfer())return;
@@ -111,8 +236,7 @@ function traceWardTransfer(){
  if(local){
   // Keep the search fix a short distance from the actual wreck. Do not
   // record the artifact, identify its contents or fly the pilot into it.
-  const fix=V.add(wardSpool.pos,[0,0,320]);
-  const mark=world.find(e=>!e.dead&&e.waypointKey&&dist(e.pos,fix)<1)||createWaypoint(fix);
+  const mark=world.find(e=>!e.dead&&wardSearchMarker(e))||createWaypoint(wardSearchFix(),'ward');
   if(!mark)return;
   chart.selected=mark.id;
  }

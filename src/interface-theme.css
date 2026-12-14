@@ -1880,3 +1880,21 @@ button.ward-row i{right:auto;left:-11px}
  #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .actions{gap:4px;flex-wrap:nowrap}
  #ui .panel>.tabs:has([data-action="dock:bar"])~.panelFoot .smallBtn{padding:5px;font-size:12px}
 }
+
+/* The transcript is filed with the removable magazine. Keep the two
+   destinations separate from the six recorded bed numbers. */
+#ward-roll{margin:.8rem 0;border:1px solid #79a5a760;border-radius:4px;background:#09181fe6;overflow:hidden;container-type:inline-size}
+#ward-roll header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.65rem .8rem;font-size:.83rem;color:#b0d4d3;background:linear-gradient(110deg,#28434a,#12252c);border-bottom:1px solid #527078}
+#ward-roll header b{white-space:nowrap;color:#ffda96;font-variant-numeric:tabular-nums}
+#ward-roll nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:.55rem}
+#ward-roll nav button{min-height:44px;background:#182f38;border:1px solid #415860;color:#c8d4d3;text-align:left;padding:.35rem .55rem;line-height:1.25;font-size:.9rem}
+#ward-roll nav button[aria-pressed=true]{background:linear-gradient(110deg,#493a25,#2d2b25);color:#ffe0aa;border-color:#e8b567;box-shadow:inset 3px 0 #ffc479}
+#ward-roll article,#ward-roll aside{padding:.75rem .9rem;line-height:1.46}
+#ward-roll article{border-block:1px solid #718b9d69;background:repeating-linear-gradient(0deg,#478d9409 0 1px,transparent 1px 4px),#0c2128}
+#ward-roll article h3{font-size:1.06rem;margin:.24rem 0;color:#e5ece7}
+#ward-roll article p:first-of-type{color:#c9ebde}
+#ward-roll p{font-size:.95rem;margin:.4rem 0}
+#ward-roll small{color:#9fc6c7}
+#ward-roll aside b{color:#fac88b}
+#ward-roll aside button{min-height:44px;margin:.36rem .45rem .1rem 0}
+@container(min-width:480px){#ward-roll nav{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -36,6 +36,10 @@ function collectArtifact(piece){
  (p.artifacts??={})[a.id]={system:p.system,recoveredAt:Date.now()};
  p.cargo[a.name]=(p.cargo[a.name]||0)+1;delete p.looseArtifacts[a.id];piece.dead=true;
  const site=world.find(e=>e.artifact===a.id);if(site)site.dead=true;
+ if(a.id===wardSpool.id){
+  const signal=world.find(e=>e.wardSignal);
+  if(signal)removeWaypoint(signal.id);
+ }
  log('Artifact recovered · '+a.name);sound('tractor');say(a.lore,'Ship computer');notify('Discovery archived · '+a.name,5000);save();
 }
 function artifactArchive(){const found=U.artifacts.filter(a=>p.artifacts?.[a.id]);return '<div class="section"><h2>Discovery archive · '+found.length+' / '+U.artifacts.length+'</h2><p>Follow uncharted signals in Contacts. Approach a signal and press E or B to release its artifact. If the beam breaks, select the loose piece and press Shift+B within 1.5 km. Sell recovered cargo at a commodity exchange; its research record stays here.</p>'+found.map(a=>'<article class="card"><h3>'+esc(a.name)+'</h3><p>'+esc(a.lore)+'</p><small>Recovered in '+esc(a.system)+'</small></article>').join('')+'</div>'}

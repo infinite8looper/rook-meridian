@@ -72,7 +72,90 @@
       for(let j=0;j<3;j++){const a=(j-1)*.64;const A=[Math.sin(a-.32)*.91,.12,Math.cos(a-.32)*.91],B=[Math.sin(a+.32)*.91,.12,Math.cos(a+.32)*.91];frustum(m,A,B,.18,.18,silver,6);const c=avg([A,B]);block(m,c,[.25,.41,.34],dark,0,a);block(m,add(c,[0,.22,0]),[.18,.038,.19],ice,.70,a);}
     }
   }
+  function transferReel(m,parts){
+    const casework='#396062',brass='#cb9057',tape='#663f2b',enamel='#e9d8b0';
+    // The removable magazine carries its own guides. Follow the strip from
+    // the left reel, past the two lower rollers and across the read head.
+    block(m,[0,0,-.09],[1.81,1.17,.2],dark);
+    block(m,[0,0,.01],[1.76,1.11,.06],casework);
+    block(m,[0,0,-.2],[1.74,1.10,.036],casework);
+    block(m,[0,0,-.224],[1.53,.92,.014],black);
+    for(const side of [-1,1]){
+      block(m,[side*.895,0,-.04],[.052,1.13,.27],steel);
+      block(m,[0,side*.56,-.06],[1.81,.04,.23],silver);
+      for(const y of [-.49,.49]){
+        ztube(m,.813*side,y,.035,.065,.033,.027,brass,12);
+        block(m,[.813*side,y,.065],[.035,.007,.005],dark);
+      }
+      const x=.412*side,y=.091,r=side<0?.314:.249;
+      ztube(m,x,y,.04,.063,.387,.384,black,48);
+      ztube(m,x,y,.063,.081,.374,.369,steel,48);
+      ztube(m,x,y,.081,.194,r,r,tape,48);
+      const start=m.e.length;
+      for(let i=0;i<6;i++){
+        const a=TAU*i/6+.12*side,c=Math.cos(a),s=Math.sin(a);
+        ztube(m,x+.189*c,y+.189*s,.193,.20,.052,.05,'#43291f',20);
+        frustum(m,[x+.093*c,y+.093*s,.215],[x+.346*c,y+.346*s,.215],.045,.025,side<0?enamel:silver,8);
+      }
+      ring(m,[x,y,.215],.348,.019,side<0?enamel:silver,'z',48);
+      ztube(m,x,y,.085,.25,.114,.112,brass,28);
+      ztube(m,x,y,.25,.264,.088,.078,dark,28);
+      ztube(m,x,y,.264,.276,.049,.049,silver,6);
+      ztube(m,x,y,.276,.279,.027,.024,black,12);
+      parts?.push({start,end:m.e.length,radius:r});
+      ztube(m,side*.663,-.388,.04,.219,.071,.071,steel,24);
+      ztube(m,side*.663,-.388,.218,.23,.045,.033,brass,16);
+      // External tangent of the wound tape and guide wheel.
+      const dx=.251,dy=-.479,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)+Math.acos((r-.071)/d);
+      const u=Math.cos(a)*side,v=Math.sin(a);
+      const strip=(from,to)=>join(m,[[from[0],from[1],.09],[from[0]+u*.006,from[1]+v*.006,.09],[from[0]+u*.006,from[1]+v*.006,.182],[from[0],from[1],.182]],
+       [[to[0],to[1],.09],[to[0]+u*.006,to[1]+v*.006,.09],[to[0]+u*.006,to[1]+v*.006,.182],[to[0],to[1],.182]],tape);
+      strip([x+r*u,y+r*v],[side*.663+.071*u,-.388+.071*v]);
+      block(m,[side*.59,-.29,-.238],[.23,.04,.02],brass);
+    }
+    block(m,[0,-.462,.136],[1.326,.006,.092],tape);
+    block(m,[0,-.369,.122],[.52,.17,.164],steel);
+    block(m,[0,-.373,.208],[.475,.134,.019],black);
+    for(let i=0;i<6;i++){
+      const start=m.e.length;
+      block(m,[(i-2.5)*.068,-.373,.222],[.038,.071,.012],ice,.52);
+      parts?.push({start,end:m.e.length});
+    }
+    block(m,[0,.05,-.235],[1.3,.42,.015],enamel);
+    for(let i=0;i<6;i++){
+      block(m,[.49,.181-i*.052,-.245],[.125,.019,.006],tape);
+      block(m,[-.061,.181-i*.052,-.245],[.82,.007,.006],casework);
+      for(let j=0;j<4;j++)block(m,[-.32+j*.141,.197-i*.052,-.245],[.012,.018,.006],dark);
+    }
+    for(let i=0;i<21;i++)block(m,[(i-10)*.043,.35,-.244],[i%3?.014:.031,.09,.03],brass);
+  }
+  // Keep one casting for cargo, resale and inspection. Separate only the
+  // moving parts after normalization so the pivots share the housing scale.
+  function transferParts(){
+    const parts=[],m=fresh(),body=fresh();
+    transferReel(m,parts);normalize(m);
+    let previous=0;
+    function copy(target,start,end){
+      for(const key of ['p','n','c','e']){
+        const stride=key==='e'?1:3;
+        for(let j=start*stride;j<end*stride;j++)target[key].push(m[key][j]);
+      }
+    }
+    for(const part of parts){
+      copy(body,previous,part.start);
+      const mesh=part.mesh=fresh();copy(mesh,part.start,part.end);previous=part.end;
+      const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
+      mesh.p.forEach((v,i)=>{const j=i%3;lo[j]=Math.min(lo[j],v);hi[j]=Math.max(hi[j],v)});
+      part.pivot=avg([lo,hi]);
+      mesh.p=mesh.p.map((v,i)=>v-part.pivot[i%3]);
+    }
+    copy(body,previous,m.e.length);
+    const lamp=parts[2].mesh;
+    const off={...lamp,c:lamp.c.map(v=>v*.15),e:lamp.e.map(()=>0)};
+    return {body,reels:parts.slice(0,2),lights:parts.slice(2),lamp,off};
+  }
   function fieldArtifact(m,name){
+    if(name==='Ward Transfer Spool')return transferReel(m);
     const k=seed(name),metal=['#997958','#a5a399','#73878a'][k%3],signal=['#8cdbdd','#d5a4f1','#edbd7c'][k%3];
     if(/lens|prism|horizon|seed/i.test(name)){
       for(let i=0;i<3+(k%3);i++){const a=TAU*i/(3+k%3);crystal(m,[.37*Math.cos(a),-.25,.37*Math.sin(a)],[-.14*Math.cos(a),.74+.1*(i%2),-.14*Math.sin(a)],.13,[metal,signal,'#8a929c'],5,.17)}
@@ -455,5 +538,5 @@
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({transferParts:()=>cached('transfer','ward',transferParts),launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

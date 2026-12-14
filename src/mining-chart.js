@@ -18,7 +18,7 @@ function chartMiningFields(){
  for(const zone of hazardZones){
   if(zone.mineableGood)fields.push({...zone,field:zone.name,good:zone.mineableGood});
   if(zone.prisonCloud)fields.push({...zone,field:zone.name,good:'Water',
-   voids:[...prisonIcePockets,prisonIcePass]});
+   voids:[...prisonIcePockets,prisonIcePass,...frostlineFreightCut]});
   if(chartedBrassSpire()&&zone===hazardZones[0])fields.push({...zone,field:zone.name,good:'Copper',voids:spireClearings});
   if(zone.site===finchCloud&&zone.kind==='nebula')fields.push({...zone,field:zone.name,good:'Alien Organisms',voids:finchClearings});
   if(zone.site?.lava&&zone.kind==='asteroid field')fields.push({...zone,field:zone.name,good:'Diamonds',voids:zone.site.clear});

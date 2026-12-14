@@ -376,6 +376,11 @@ function sensorAction(e,d){
  const sleeve=winterRelay(e);
  if(sleeve)return ['sensorcmd:KeyO',winterScanned(sleeve)?'Sleeve on file':flight.winterScan?'Sampling '+Math.floor(flight.winterScan.elapsed/3*100)+'%':'Scan sleeve',!winterScanReady(e)||!!flight.winterScan];
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ if(wardSearchMarker(e)){
+  const contact=wardSignalContact();
+  return ['wardfollow',!contact?'Searching for launch':contact.artifactCase?'Target loose spool':'Approach launch',locked||!contact];
+ }
+ if(e.artifact===wardSpool.id)return ['tractortarget',!inTractorRange(e)?'Approach within '+fieldRange(e)+' m':load()>=holdSize()?'Free one cargo space':'Tractor spool',locked||!inTractorRange(e)||load()>=holdSize()];
  if(e.lanternMine&&lanternLampInRange(e)&&p.mission.outlaw.ice.replyAt==null)
   return ['sensorcmd:BracketRight','Flash back',locked||simTime<(flight.signalUntil||0)];
  if(collectorFormationRisk(e))return ['sensorcmd:manual','Break formation',locked];
