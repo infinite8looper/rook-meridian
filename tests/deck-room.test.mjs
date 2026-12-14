@@ -2,6 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('a depth-tested hull keeps the flight projection and clears its cropped image between draws',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  const calls=[],sky={canvas:{width:160,height:120},lens:[1,.75],ctx:{drawImage(_, ...args){calls.push(args)}}};
+  const r=Object.assign(Object.create(DeckRaster.prototype),{
+   width:80,height:60,frame:{data:new Uint8ClampedArray(80*60*4)},depth:new Float32Array(80*60),
+   ctx:{putImageData(){},save(){},restore(){},fillRect(){calls.push(this.globalCompositeOperation)}},
+   mesh(obj,cam,light){
+    if(this.sx!==40||this.sy!==40||!light)throw Error('changed projection or key');
+    const at=30*80+21;
+    if(this.depth[at]||this.frame.data[at*4+3])throw Error('stale hull');
+    this.depth[at]=.1;this.frame.data[at*4+3]=255;
+   }
+  });
+  for(const x of [-5,-4.5,90])r.drawSolid(sky,{},[1,0,0],'#223344',12,[x,0,10]);
+  r.drawSolid(sky,{},[1,0,0],null,Infinity,[0,0,0]);
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[
+  'source-atop',[13,23,14,14,26,46,28,28],
+  'source-atop',[15,23,14,14,30,46,28,28],
+  [0,0,80,60,0,0,160,120]
+ ]);
+});
+
 test('early actor coverage preserves slivers, shared edges and nearer samples',()=>{
  const run=game();
  const result=run(`(()=>{

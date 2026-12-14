@@ -2012,6 +2012,14 @@ class SpaceRenderer{
   const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
+  // A long, oblique wall can hide its own glazing when sorted by face
+  // centres. Keep the normal scene order and depth-test just this hull.
+  if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
+   const ratio=Math.min(1,1440/w,900/h),tw=Math.round(w*ratio),th=Math.round(h*ratio);
+   if(!this.hullRaster||this.hullRaster.width!==tw||this.hullRaster.height!==th)this.hullRaster=new DeckRaster(tw,th);
+   this.hullRaster.drawSolid(this,o,light,haze,extent,offset);
+   return false;
+  }
   let tile=null,left=0,top=0,side=0,views=null,picture=null;
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){

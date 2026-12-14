@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Along the windows
+
+[Fly from outside the lab](http://127.0.0.1:8942/glass-ba6b/review-starts.html?start=flyby) · [Compare cockpit views](http://127.0.0.1:8942/review/#glass)
+
+On December 14, Watch35 caught the same missing glass on the approach in Canvas that we had seen in the notebook. The nearer edge of a long wall displaced the more distant windows in the drawing order. Watch39 checked WebGL and Watch42 checked the new local depth buffer on Canvas in build ba6b208336d2810c. Watch38 repeated the notebook check. The flight path uses a separate buffer for each nearby opaque hull in turn, with the existing sun angle and fog. Distant silhouettes still use the smaller cached images.
+
+Run scripts/play/yard-flyby.mjs with the compiled play driver at 1440 × 900, first normally and then with --canvas. Set AMBER_PILOT to dec14-watch18/returned.json. These are three **seeded inspection flights**. The driver restores a stopped ship off the first laboratory at two angles and off the second pressure works, then uses W to approach each. Compare lab.png with lab-near.png and the same pair at broadside. Each Canvas pane must show glass at five of six sample positions to count. At least six of seven panes per section must pass. The old build in Watch41 failed with 5, 2 and 5. Watch42 passed with 7, 7 and 7 from both views. The Canvas runs varied in speed. Watch42 measured 42.8 and 51.9 fps at the lab and 36 fps off the works, dropping to 29.8 fps at the closest point.
+
 ## The test chambers
 
 [Turn the tanks and laboratory](http://127.0.0.1:8942/works-638e/review-starts.html?start=models) · [Compare views](http://127.0.0.1:8942/review/#works) · [Fly past berth 2](http://127.0.0.1:8942/works-638e/review-starts.html?start=bells)

@@ -10308,6 +10308,8 @@
     m.materialScale=works?4:5;
     m.surfaceAtlas='art/material-hull.webp';
     m.canvasTileScale=.043*m.materialScale;
+    m.closedSolids=true;
+    m.canvasDepth=true;
     function pipe(a,b,r,color=bronze,n=7){tube(m,a,b,r,r,color,n)}
     function mast(x,y,z,h,r){
       pipe([x,y,z],[x,y+h,z],r,silver);

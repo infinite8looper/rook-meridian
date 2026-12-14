@@ -222,7 +222,30 @@ class DeckRaster {
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
   for(const face of renderer.faces)if(face.jet)drawCanvasDriveJet(renderer,face.jet,this);
  }
- mesh(obj,camera){
+ // A single opaque installation in the flight scene. Keep the projection
+ // centred on the full viewport, but transfer only its conservative bounds.
+ drawSolid(renderer,obj,light,haze,extent,offset){
+  const {width:w,height:h,ctx}=this;
+  this.sx=w/(2*renderer.lens[0]);this.sy=h/(2*renderer.lens[1]);
+  const kx=renderer.canvas.width/w,ky=renderer.canvas.height/h;
+  let x=0,y=0,right=w,bottom=h;
+  if(Number.isFinite(extent)){
+   const cx=w*.5+this.sx*offset[0]/offset[2],cy=h*.5-this.sy*offset[1]/offset[2];
+   x=Math.max(0,Math.floor(cx-extent/kx)-1);right=Math.min(w,Math.ceil(cx+extent/kx)+1);
+   y=Math.max(0,Math.floor(cy-extent/ky)-1);bottom=Math.min(h,Math.ceil(cy+extent/ky)+1);
+  }
+  if(right<=x||bottom<=y)return;
+  const width=right-x,height=bottom-y;
+  this.depth.fill(0,w*y,w*bottom);this.frame.data.fill(0,4*w*y,4*w*bottom);
+  this.mesh(obj,renderer.cam,light);
+  ctx.putImageData(this.frame,0,0,x,y,width,height);
+  if(haze){
+   ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=haze;
+   ctx.fillRect(x,y,width,height);ctx.restore();
+  }
+  renderer.ctx.drawImage(this.tile,x,y,width,height,x*kx,y*ky,width*kx,height*ky);
+ }
+ mesh(obj,camera,sun=null){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
@@ -233,7 +256,7 @@ class DeckRaster {
   const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
   const matrix=camera.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
-  const key=basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
+  const key=sun||basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
   const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
@@ -302,7 +325,7 @@ class DeckRaster {
     const diffuse=Math.max(0,(nx*key[0]+ny*key[1]+nz*key[2])*norm);
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
-    q[5]=ambient+diffuse*(actor?.58:.65)+bounce*.24+Math.max(0,e[k]||0);
+    q[5]=(sun ? .38+.82*diffuse : ambient+diffuse*(actor?.58:.65)+bounce*.24)+Math.max(0,e[k]||0);
     if(mode===38){
      // The viewing lamp travels with the notebook camera.
      const u=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;
