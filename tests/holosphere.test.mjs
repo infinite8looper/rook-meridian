@@ -108,21 +108,25 @@ test('the lamp and windings stay in the seat frame while the harbour gives way t
 test('the holosphere wraps above and below the forward glass and rear lookout without folding',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.controlBank=0;flight.consoleLean=0;
-  renderer.lens=[.96,.6];
-  function inspect(aft){
+  function inspect(aft,w=1440,h=900){
+   renderer.lens=[.6*w/h,.6];
    renderer.cam.basis=V.basis(aft?Math.PI:0);
-   const {field}=cockpitOptics(1440,900,{aft});
+   const {field}=cockpitOptics(w,h,{aft});
    const middle=aft?48:0;
-   const windings=projectorGraticule();
+   const bow=clamp((h/w)**2,1,5);
+   const windings=projectorGraticule(false,bow);
    const rows=windings.slice(windings.length/2);
    // The second line above the sight and its reflection below.
    const a=rows[rows.length/2+1],b=rows[rows.length/2-2];
    const point=(path,step)=>field(path[(middle+step+96)%96]);
    for(const side of [-1,1]){
-    if(point(a,side*8)[1]-point(a,0)[1]<24)return false;
-    if(point(b,0)[1]-point(b,side*8)[1]<24)return false;
+    const step=side*(w<h?4:8);
+    const upper=point(a,step),lower=point(b,step);
+    if(upper[0]<0||upper[0]>w||lower[0]<0||lower[0]>w)return false;
+    if(upper[1]-point(a,0)[1]<24)return false;
+    if(point(b,0)[1]-lower[1]<24)return false;
    }
-   for(const minor of [false,true])for(const arc of projectorGraticule(minor)){
+   for(const minor of [false,true])for(const arc of projectorGraticule(minor,bow)){
     for(const p of arc)if(Math.abs(V.len(p)-projectorRadius)>1e-8)return false;
     const vertical=Math.abs(arc[0][0])>1e-6;
     const coord=vertical?1:0;
@@ -138,6 +142,8 @@ test('the holosphere wraps above and below the forward glass and rear lookout wi
    return true;
   }`);
  assert.ok(run('inspect(false)'));
+ assert.ok(run('inspect(false,390,844)'));
+ assert.ok(run('inspect(true,390,844)'));
  assert.ok(run('inspect(true)'));
 });
 

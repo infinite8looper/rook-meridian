@@ -12,6 +12,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] [Bend the narrow field around the seat](HOLOSPHERE-RESEARCH.md#around-the-side-windows). Check forward and rear winding order, compare both portrait launches, and verify Canvas and desktop operation.
+- [ ] Get a visual read on the side arcs after lock on a physical phone. Confirm the reticle stays clear and the rocker legends remain legible.
+
 - [x] [Light the metal from the projector](HOLOSPHERE-RESEARCH.md#light-on-the-metal). Check the same frame with and without reflections on WebGL and Canvas. Verify the grid, labels and wireframes in both automatically generated films.
 
 - [x] [Separate the arc from the overhead pipe and lamp](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp). Check the finished image at both sizes and on the second ignition. Bank while holding the selected contact behind the sill.

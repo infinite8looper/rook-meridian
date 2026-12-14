@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The narrow canopy and the Choir echo
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Narrow canopy](http://127.0.0.1:8942/arc-3c92/) · [Launch](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=launch) · [Echo](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=echo) · [Freighter](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=broadback). These are private localhost links. Build 3c922ba73412b960 is in /private/tmp/rook-ward27-game256. The comparison uses Watch282 and Watch303 from real launches. Watch304–307 checked playback, cockpit operation in both renderers and all review starts. See HOLOSPHERE-RESEARCH.md and BROWSER-QA.md. The reviewer confirmed that disabling the moving lights fails the earlier control test. The revised portrait net still needs Jeremy’s review.
+
+**Flight.** 1d12831d adds a new hazard and Kade’s recollection. N then F2 for either encounter. Hold A or D on the second countdown, then repeat and stay still. Watch299–301 and Ink67–69 checked escapes, a hit and three crossings on separate test copies. The stationary Broadback lost its shield. The original pilot and freighter both took hull damage on the full driver run. Kade’s help still gets the damaged pilot through. See /private/tmp/rook-watch66-184.tap for 164 passing checks. No new dialogue recordings. Check touch steering and listen to the cues in context.
+
+**Next.** These changes are on development. Check [the Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) for 8fbd8e2f and verify the live receipt before planning a subsequent main push. The latest check still showed npm test. Keep the local saves out of public builds. The flight through the outer wall and Canvas crossing performance still need work. Preserve the existing unrelated blank-line edits here and changes to npc-cargo.js.
+
 ## December 14 · Pages run for the new cockpit
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

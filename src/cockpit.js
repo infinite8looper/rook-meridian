@@ -881,7 +881,8 @@ function windshieldBox(w,h,frame){
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
  };
 }
-const projectorMasks=new WeakMap(),projectorArcs=[],projectorMinorArcs=[];
+const projectorMasks=new WeakMap();
+let projectorNet={bow:1,major:[],minor:[]};
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits
 // inside the canopy in every hull, including when the pilot looks aft.
 const projectorRadius=.28;
@@ -954,8 +955,12 @@ function disturbProjectorInk(ctx,source,w,h,optics,factor,{hit,strength,start,sh
  if(hit>0){ctx.fillStyle='rgba(0,0,0,'+(.30*hit)+')';ctx.fillRect(0,0,w,h)}
  ctx.restore();
 }
-function projectorGraticule(minor=false){
- const arcs=minor?projectorMinorArcs:projectorArcs;
+function projectorGraticule(minor=false,bow=1){
+ // A portrait pane only samples the flat middle of the desktop winding.
+ // Compensate for its narrower tangent span in both families together.
+ // Keep one pair in memory even through a continuous window resize.
+ if(projectorNet.bow!==bow)projectorNet={bow,major:[],minor:[]};
+ const arcs=minor?projectorNet.minor:projectorNet.major;
  if(arcs.length)return arcs;
  // Seen from inside a sphere, great circles project to straight lines.
  // Form a curved net on the shell by compressing the tangent plane
@@ -972,7 +977,7 @@ function projectorGraticule(minor=false){
    const x=vertical?offset:side,y=vertical?side:offset;
    // Bow both arms of the winding, including the side windows.
    // Keep the exponent below .5 so radius increases even at the rim.
-   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*x*x+1.32*y*y)/(z*z))**.38;
+   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*bow*x*x+1.32*y*y)/(z*z))**.38;
    const r=projectorRadius/Math.hypot(depth,side,offset);
    return [r*x,r*y,r*depth];
   }));
@@ -1512,7 +1517,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  g.restore();
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
- const windings=projectorGraticule();
+ const bow=clamp((h/w)**2,1,5),windings=projectorGraticule(false,bow);
  // Cache the fine winding in the pilot's reference frame. System heading
  // can change every frame without moving the eye relative to the windings.
  const minorPose=optics.axes.flatMap(axis=>axis.map(v=>Math.round(v*2000)));
@@ -1520,7 +1525,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){
   const path=new Path2D(),spines=new Path2D();
-  for(const arc of [...projectorGraticule(true),...windings]){
+  for(const arc of [...projectorGraticule(true,bow),...windings]){
    const stroke=windings.includes(arc)?spines:path;
    let drawing=false;
    for(const p of arc){
@@ -1559,6 +1564,15 @@ function drawCockpitProjector(w,h,frame,layout=false){
  horizon.addColorStop(0,'rgba(135,223,255,0)');horizon.addColorStop(.46,'rgba(135,223,255,.02)');
  horizon.addColorStop(.83,'rgba(135,223,255,.13)');horizon.addColorStop(1,'rgba(135,223,255,.29)');
  field.lineWidth=3.1/factor;field.strokeStyle=horizon;field.stroke(projectorField.spines);
+ // The wide cockpit's gain mask is cropped in portrait. Restore the
+ // grazing response on the curved grid alone, away from the sight.
+ const narrow=(bow-1)/4;
+ if(narrow>0){
+  const sides=field.createLinearGradient(0,0,w,0);
+  for(const [x,a] of [[0,.74],[.16,.43],[.38,0],[.62,0],[.84,.43],[1,.74]])
+   sides.addColorStop(x,'rgba(149,224,244,'+a*narrow+')');
+  field.strokeStyle=sides;field.lineWidth=1.4/factor;field.stroke(projectorField.spines);
+ }
  field.save();
  // A narrow filament inside a broader glow gives the glass a lit edge.
  // Taper before reaching the switches, never fill the area between tracks.
@@ -1573,7 +1587,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  field.strokeStyle=filament;
  field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
  field.lineWidth=5/factor;field.globalAlpha=.10+.14*striking;field.stroke(rail);
- field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking;field.stroke(rail);
+ field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking-.14*narrow*fine;field.stroke(rail);
  field.lineWidth=2/factor;field.globalAlpha=.75+.25*striking;field.stroke(taps);
  field.restore();
  const crown=motion&&projectorCrownPass(boot);
@@ -1584,10 +1598,10 @@ function drawCockpitProjector(w,h,frame,layout=false){
   const angle=Math.PI/2+2*Math.PI*(Math.max(0,Math.min(age,period)-2.4)/(period-2.4)+Math.max(0,age-period)/10);
   const pulse=optics.field(projectorScalePoint(frame.aft?-1:1,-angle*150/Math.PI,frame.aft));
   if(pulse){
-   const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);
+   const width=Math.min(w,h)*(.42+.14*narrow),crest=field.createRadialGradient(...pulse,0,...pulse,width);
    crest.addColorStop(0,'#c9f7ff');crest.addColorStop(.46,'#8eeaff75');crest.addColorStop(1,'#80dbff00');
    field.save();field.globalCompositeOperation='lighter';field.strokeStyle=crest;
-   const power=.54*smoothStep((fine-.7)/.3);
+   const power=(.54+.24*narrow)*smoothStep((fine-.7)/.3);
    field.globalAlpha=.24*power;field.lineWidth=6/factor;field.stroke(projectorField.spines);
    field.globalAlpha=power;field.lineWidth=1.6/factor;field.stroke(projectorField.spines);
    field.lineWidth=2/factor;field.stroke(rail);field.stroke(taps);

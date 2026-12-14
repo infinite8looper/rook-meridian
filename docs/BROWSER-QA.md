@@ -1,5 +1,11 @@
 # Local browser verification
 
+## Curvature on a phone
+
+[Compare the two flights](http://127.0.0.1:8942/arc-3c92/) with the same Kestrel pilot at 390 × 844. Follow the procedure in [Light on the metal](#light-on-the-metal) with Watch282 as the earlier take. Record a new take from the current build for every new comparison. Check both the power cycle and the second launch.
+
+December 14 · Watch303, build 3c922ba73412b960, recorded 1,070 frames over 37.15 seconds in WebGL. The longest measured gap during ignition was 33 ms. Watch304 checked both films, nine phase pairs and the overhead lamp. Watch305 repeated the launch, return and relaunch in portrait Canvas, Watch306 in desktop WebGL. Watch307 loaded all ten local review starts and checked isolation from ordinary player slots. See [what to look for](HOLOSPHERE-RESEARCH.md#around-the-side-windows).
+
 ## In the echo
 
 [Lintel](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=broadback). Select the highlighted pilot, press N and F2, then let the first echo pass. When the next countdown starts, hold A or D until ECHO CLEAR. Stay clear until the time runs out. Try it again without moving. Watch both the shield reading and the space where the ship used to be.

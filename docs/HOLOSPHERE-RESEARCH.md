@@ -2,6 +2,14 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Around the side windows
+
+[Review the portrait flight](http://127.0.0.1:8942/arc-3c92/) · [Launch from Sable Anchor](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=launch). Try **Minor lines** and follow the second arc above the sight from the center to either edge. Then choose **Full field**. Look for the curve over the switches after the main light fades. Check the control legends and watch whether the marked rock stays in its brackets.
+
+The independent review of Watch282 found a bright oval enclosing an almost flat grid. A narrow camera sees only the middle of the wide cockpit’s net. The new net compensates for the horizontal field of view with a capped aspect correction. Both sets of lines use the same radial projection so the intersections keep their order. The correction affects only the windings. The emitter, sights and contact rays retain their optical positions.
+
+The side posts carry a little more light from the inspection pulse. The rim dims as the fine lines come on, and the stronger peripheral response fades to zero before the central sight. Check the same pilot on a phone before accepting the balance. The portrait film was captured on desktop Chrome.
+
 ## Light on the metal
 
 [Desktop](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). Try **Loop the pulse**. Look for a pale edge moving along the fasteners and window rims. Then look straight ahead at normal speed. Does the light feel close to the seat as the ship moves through the collar?
