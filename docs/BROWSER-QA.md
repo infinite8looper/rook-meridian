@@ -1,5 +1,17 @@
 # Local browser verification
 
+## The last cable
+
+December 14. [Compare both flights](http://127.0.0.1:8942/tow-dae5/) · [Try the tractor](http://127.0.0.1:8942/may-dae5/review-starts.html?start=cable).
+
+1. Watch101 resumed Watch84’s one-flash.json with LINNET=answer, MAY=tap, RELOAD=1 and TAP=1 at 390 × 844. Touch the receiver again when Ward asks for a tractor. The driver saves cable.json before the pull and reloads latched.json during it. The three launches reached the gate.
+2. Watch102 held V while pulling with B. The first metres of the field filled the rear window with jagged bends. Watch103 repeated the same pull after smoothing the disturbance along the beam and limiting the apparent width near the eye. The test in tractor-filament.test.mjs includes the kilometre span and verifies both drawing paths.
+3. Record two new flights with play-driver.mjs, the record-launch.mjs scenario, AMBER_PILOT pointing at cable.json, TRACK_TOW=1 and the same viewport. Set MAY=key on the first, MAY=miss on the second. Use separate output directories. Run `node scripts/review-tow.mjs ASSISTED UNASSISTED NEW_DIRECTORY`. It checks the pilot, build, renderer, viewport and contrasting outcomes. Watch109 and Watch110 recorded 466 and 694 live frames at 1600 × 900. Watch111 checked switching flights, seeking and half speed.
+4. For a different outcome start from Ink8’s outbound-blockade pilot. In Ink17 neither rescue received assistance. The checkpoint recorded the velocity and position of Linnet and the confirmed loss of Little May. Dipper made the gate. Ink18 landed at Night Ferry, Ink19 delivered the report. Watch108 corrected and sent the passenger list. Ink20 used that save with --greyfin-letter clock to fly to Hearth.
+5. [Open the rope room](http://127.0.0.1:8942/may-dae5/review-starts.html?start=strip). Use night-list.mjs and Ink20’s letter-clock.json with STRIP=watch, TAP=1 and a 390 × 844 viewport. Repeat from letter-open.json with STRIP=captain at 1440 × 900. Watch112 and Watch114 verified the two recordings by their playing voice keys, restored a partial selection, sent the chosen strip and identified the same return from the two chart views. Check the clock and waveform while switching recordings. The first portrait fixture exposed a clipped send key as audio decoded. The player now reserves that height before loading.
+
+6. Run linnet-post.mjs from each dispatched.json. Watch113 and Watch115 both landed at Cedar Reach, continued from the new save, checked that the clinic had found Linnet and that the search for the crew of Little May remained open. They verified the selected answer and the recording clock after pressing Play Ward’s reply. Compare [the one-handed knot](http://127.0.0.1:8942/may-dae5/review-starts.html?start=wards-note) with [the captain’s call](http://127.0.0.1:8942/may-dae5/review-starts.html?start=rusks-note) in **Pilot log → The night list**.
+
 ## The missing launch
 
 December 14. [Answer Linnet](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=lamp) · [File the list](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=desk) · [Take the calls](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=replies) · [Plot the bearing](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=search) · [Fly to Cedar Reach](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=post) · [Read the search return](http://127.0.0.1:8942/linnet-5987/review-starts.html?start=found).
@@ -9,7 +21,7 @@ December 14. [Answer Linnet](http://127.0.0.1:8942/linnet-5987/review-starts.htm
 3. Watch90 used the resulting letter-clock.json in night-list.mjs on the narrow display. Watch91 used letter-open.json on desktop. The driver reads both SVG projections, tries an echo that fits only one, reloads the held report and sends the unique intersection. Check that the separate letter is still available if open. Watch88 was a layout fixture and is excluded from this story route.
 4. Run [linnet-post.mjs](../scripts/play/linnet-post.mjs) with Watch90’s dispatched.json. At this point in the campaign use **Plot best path** and request clearance with F3 on arrival. Watch93 flew the 32 km to Cedar Reach, reloaded the landing save and read the clinic report in **Pilot log → The night list**. Watch92 was the earlier fixture check.
 
-The gate pilot predates recording the velocity vector. Its bearing is recovered from the saved position and the launch’s destination. The measured velocity path, actual destruction and inconsistent old records have separate coverage in tests/linnet.test.mjs. A destroyed boat still needs a full browser flight.
+The earlier gate pilot predates recording the velocity vector. Its bearing is recovered from the saved position and the launch’s destination. See [The last cable](#the-last-cable) for a flight with a measured velocity and a confirmed boat destruction. Inconsistent old records have separate coverage in tests/linnet.test.mjs.
 
 ## The night list
 

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The last cable
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Play.** [Both evacuation films](http://127.0.0.1:8942/tow-dae5/) · [Take the tractor](http://127.0.0.1:8942/may-dae5/review-starts.html?start=cable) · [Choose the recording](http://127.0.0.1:8942/may-dae5/review-starts.html?start=strip) · [Play Ward’s reply](http://127.0.0.1:8942/may-dae5/review-starts.html?start=wards-note). The review server on 8942 uses /private/tmp/rook-dec12-tank-replot-site. Watch116 checked all eight rehearsal pilots and regular slot isolation. The starting points are in /private/tmp/rook-may17-starts.json. Rebuild from source to an independent directory with scripts/build.mjs and recreate the launcher with scripts/play/review-starts.mjs. No pilots in Pages. The last game bundle is dae5bfeb28cdb606 in /private/tmp/rook-ward27-game213. Keep the prior holosphere review links below.
+
+**Evidence.** See BROWSER-QA.md under The last cable. Ink17–20 came from the actual Ink8 blockade. One through, one missing with measured drift and one destroyed. Watch112–115 followed both messages through the next landing. The search for Little May’s crew stays open even when the other family hears from the clinic. No claim that anyone saw a survivor. Watch101 reloaded during a touch tow. Watch109–111 checked both films from that cable save. Watch104–106 were layout fixtures. Watch107 caught an error on a new passenger list. Watch108 repeated it cleanly and supplied the pilot to Ink20. The 248 checks including both campaign simulations and the 22 focused checks overlap.
+
+**Next.** Check the unassisted and formation routes through the Frostline corridor on a harder difficulty. Compare what a pilot actually sees at the boundary, how much warning remains to turn around, and whether the wing keeps the pilot clear after a save. Use the last cable from outside tractor range as another helm check. See TASKS.md under Chapter eleven flight checks. Listen to the new Ward takes against the live mix. The automated checks verified the recorded words and playback clocks. Phone hardware and artistic sign-off remain open.
+
 ## December 14 · Linnet’s last bearing
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

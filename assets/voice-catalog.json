@@ -16173,6 +16173,60 @@
     "scene": "linnet"
   },
   {
+    "key": "Ward\nThe last boat’s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.",
+    "line": "The last boat’s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.",
+    "speaker": "Ward",
+    "text": "The last boat’s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "little-may"
+  },
+  {
+    "key": "Ward\nThe line’s gone slack. I can see her running lights. She’s away.",
+    "line": "The line’s gone slack. I can see her running lights. She’s away.",
+    "speaker": "Ward",
+    "text": "The line’s gone slack. I can see her running lights. She’s away.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "little-may"
+  },
+  {
+    "key": "Ward\nI saw the boat break up. Keep listening for a raft. I’ll tell his father myself.",
+    "line": "I saw the boat break up. Keep listening for a raft. I’ll tell his father myself.",
+    "speaker": "Ward",
+    "text": "I saw the boat break up. Keep listening for a raft. I’ll tell his father myself.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "little-may"
+  },
+  {
     "key": "Mira Rusk\nThird boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
     "line": "Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
     "speaker": "Mira Rusk",
@@ -55950,6 +56004,60 @@
       "direction": "A man in his late fifties, light Irish accent, a soft and meticulous tenor, speaking slowly in English as he settles into his chair."
     },
     "scene": "yard-bells"
+  },
+  {
+    "key": "Ellis Ward\nI spoke to Lew’s dad. He taught them both. He wants something he can play in the rope room tomorrow. Would you send him the captain’s last call, or the bit I told you about Lew?",
+    "line": "I spoke to Lew’s dad. He taught them both. He wants something he can play in the rope room tomorrow. Would you send him the captain’s last call, or the bit I told you about Lew?",
+    "speaker": "Ellis Ward",
+    "text": "I spoke to Lew’s dad. He taught them both. He wants something he can play in the rope room tomorrow. Would you send him the captain’s last call, or the bit I told you about Lew?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "rope-room"
+  },
+  {
+    "key": "Ellis Ward\nHe played her voice twice and asked me to wind it back. When she said she could get it from her end, the whole class answered her. We’ve got this end, Captain.",
+    "line": "He played her voice twice and asked me to wind it back. When she said she could get it from her end, the whole class answered her. We’ve got this end, Captain.",
+    "speaker": "Ellis Ward",
+    "text": "He played her voice twice and asked me to wind it back. When she said she could get it from her end, the whole class answered her. We’ve got this end, Captain.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "rope-room"
+  },
+  {
+    "key": "Ellis Ward\nHe took my strip down to the beginners’ class. Made them all put one hand in a pocket. He says the boy on the end got it first try.",
+    "line": "He took my strip down to the beginners’ class. Made them all put one hand in a pocket. He says the boy on the end got it first try.",
+    "speaker": "Ellis Ward",
+    "text": "He took my strip down to the beginners’ class. Made them all put one hand in a pocket. He says the boy on the end got it first try.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "rope-room"
   },
   {
     "key": "Ellis Ward\nThat list on the wall is for boat drill. Three people changed places that night. I’ve got their families on the line at Hearth.",

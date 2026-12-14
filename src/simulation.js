@@ -851,6 +851,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  receiveTobinPost(e.name);
  receiveWardPost(e.name);
  receiveLinnetPost(e.name);
+ receiveRopePost(e.name);
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.system==='New York'&&e.name==='Manhattan'&&!waitingForDeparture()){startMission('story',3);return}
  if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true);
  if(wagerIsRunning()&&e.name==='Battleship Wager'&&wagerState().phase==='won')progressStage();
@@ -1049,6 +1050,7 @@ function areaTractorWreck(e){
 function collect(selectedOnly=false){
  if(mode!=='flight'||warp||transit){notify('Tractor unavailable during transit');return}
  (flight.tractorSwitchTime??=[])[selectedOnly?0:1]=simTime;
+ if((!selectedOnly||target()?.rescueBoat===2)&&towLittleMay(p.mission?.expeditionState))return;
  if(selectedOnly){
   const e=target();
   if(!e||!['salvage','wreck'].includes(e.kind)){notify('Select cargo or a wreck to tractor');return}

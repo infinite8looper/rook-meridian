@@ -78,6 +78,7 @@ const rescue=vm.runInNewContext(fs.readFileSync('src/presidential-rescue.js','ut
 for(const [key,[speaker,line]] of Object.entries(rescue)){
  add(line,speaker);
  if(key.startsWith('linnet'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='linnet';
+ if(key.startsWith('may'))lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='little-may';
 }
 const kessel=vm.runInNewContext(fs.readFileSync('src/directorate-extraction.js','utf8')+'\n[...Object.values(kesselTalk),...Object.values(kesselFlightTalk),...Object.values(kesselDeckTalk)]');
 for(const [speaker,line] of kessel)add(line,speaker);
@@ -354,6 +355,11 @@ for(const q of bells.yardBellRoom.people){
  }
 }
 const nightList=vm.runInNewContext(fs.readFileSync('src/downriver-desk.js','utf8')+'\nnightListLines');
+const ropeRoom=vm.runInNewContext(fs.readFileSync('src/downriver-desk.js','utf8')+'\nropeRoomLines');
+for(const line of Object.values(ropeRoom)){
+ add(line,'Ellis Ward');
+ lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='rope-room';
+}
 for(const line of Object.values(nightList)){
  add(line,'Ellis Ward');
  lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='night-list';

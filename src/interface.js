@@ -684,6 +684,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   return;
  }
  if(a==='nightList'){nightListAction(k);return}
+ if(a==='ropereply'){playRopeReply();return}
  if(a==='greyfinPost'){answerGreyfinPost(k);return}
  if(a==='returnAmberKey'){returnAmberKey();return}
  if(a==='kessel'){kesselRoomAction(k);return}
@@ -728,6 +729,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}
  if(a==='tractortarget'){collect(true);return}
+ if(a==='maytow'&&mode==='flight'&&!warp&&!transit&&!flight.sequence){
+  const s=p.mission?.expeditionState;
+  if(littleMayRequest(s)){
+   if(dist(tractorOrigin(),expeditionShip('boat2').pos)>tractorReach)towLittleMay(s,true);
+   else collect();
+  }
+  return;
+ }
  if(a==='resumecourse'||a==='dropcourse'){releasedCourseAction(a==='resumecourse');return}
  if(a==='skipapproach'){finishApproach();return}if(a.startsWith('hud')&&pilotControls.some(([id])=>id===a.slice(3))){pilotCommand(a.slice(3));return}
  if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}

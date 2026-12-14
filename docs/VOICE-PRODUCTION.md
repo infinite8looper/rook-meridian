@@ -1,5 +1,11 @@
 # Voice production
 
+## The last cable and the rope room
+
+Review Ward’s [gate calls](voice-review.html?scene=little-may) and [telephone messages](voice-review.html?scene=rope-room). Both batches use the existing synthetic Ellis Ward reference. Use `--scene little-may` or `--scene rope-room` with `--speaker "Ellis Ward" --limit 3`. Offline transcription rendered the spoken range as digits and Lew as Lou. Listen for intelligibility against the bridge traffic. The two recordings you can send are Rusk’s actual third launch order and Ward’s existing passenger clue.
+
+The telephone display decodes the selected recording in the existing audio context and keeps 192 level samples. The read head follows the playback clock. Text and controls remain available if audio is off or the browser cannot decode the strip.
+
 ## Linnet on the receiver
 
 [Review Ward’s three flight calls](voice-review.html?scene=linnet). Use the existing synthetic Ellis Ward reference and `--scene linnet --speaker "Ellis Ward" --limit 3`. The installed opening order uses a retake with `--seed-offset 15`. The first transcription picked up an extra syllable before Elias. The repeat check matched all three lines after punctuation and case normalization. Listen in flight for the pause before the last instruction and for interference from the gate battle. These calls still need a listening review.

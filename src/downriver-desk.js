@@ -10,6 +10,12 @@ const nightListLines={
  search:'I’ll take the search calls here. Write down the name of the boat, and keep the line free for the families.'
 };
 
+const ropeRoomLines={
+ request:'I spoke to Lew’s dad. He taught them both. He wants something he can play in the rope room tomorrow. Would you send him the captain’s last call, or the bit I told you about Lew?',
+ captain:'He played her voice twice and asked me to wind it back. When she said she could get it from her end, the whole class answered her. We’ve got this end, Captain.',
+ watch:'He took my strip down to the beginners’ class. Made them all put one hand in a pocket. He says the boy on the end got it first try.'
+};
+
 const nightListCrew=[
  {name:'Pella Hart',job:'Deck hand',clue:'rail',boat:1,
   reply:'Pella’s brother put his little boy on the phone. He’d been told his aunt had a key to a whole bakery. Could she bring him the end of a loaf? The end with the bubbles in it.',
@@ -32,10 +38,98 @@ function nightListMessage(s,returns){
  if(s.sent)return returns.every(r=>r.status==='clear')?'clear':'search';
  return s.missed?'again':'open';
 }
+function ropeRoomReady(){
+ const s=p.downriverDesk;
+ // Little May cannot sail before Rusk makes her cast-off call. A gap in
+ // Ward's ledger says nothing about the boat or the people aboard her.
+ return nightListAvailable()&&s?.sent&&s.read===7&&downriverReturns()[2].status==='lost';
+}
+function ropeRoomStrip(id){
+ return id==='captain'?rescueTalk.downriverLast:['Ellis Ward',nightListLines.knot];
+}
+async function readRopeStrip([speaker,line]){
+ const panel=ui.querySelector('#rope-room .strip-player');
+ if(!panel)return;
+ const key=VoiceBank.key(line,speaker);
+ const take=panel.track=Symbol();
+ const strip=await AudioDeck.voiceStrip(key);
+ if(!strip||!panel.isConnected||panel.track!==take)return;
+ const canvas=panel.querySelector('canvas'),g=canvas.getContext('2d');
+ const reel=panel.querySelector('time'),{width:w,height:h}=canvas;
+ const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ let last=-1;
+ function draw(){
+  if(!panel.isConnected||panel.track!==take)return;
+  const t=AudioDeck.recordedTime(key),at=t??(last>0?strip.seconds:0);
+  const x=Math.min(1,at/strip.seconds)*w;
+  if(last!==at){
+   last=at;
+   reel.textContent=at.toFixed(1)+' / '+strip.seconds.toFixed(1)+' s';
+   g.clearRect(0,0,w,h);g.fillStyle='#83b9bd80';
+   for(let j=0;j<w;j+=8)g.fillRect(j,0,1,j%40?4:10);
+   const step=w/strip.levels.length;
+   strip.levels.forEach((v,i)=>{
+    const height=Math.max(2,v*(h-20));
+    g.fillStyle=i*step<x?'#f5cf8b':'#8edbd7';
+    g.fillRect(i*step,(h-height)/2,step-1,height);
+   });
+   g.fillStyle='#fff3c8';g.fillRect(Math.min(w-2,x),0,2,h);
+  }
+  if(t!=null){
+   if(reduce)setTimeout(draw,250);
+   else requestAnimationFrame(draw);
+  }
+ }
+ draw();
+}
+function ropePlayer(){
+ return '<div class="strip-player" aria-hidden="true"><canvas width="768" height="80"></canvas><time>STANDBY</time></div>';
+}
+function ropeRoomPanel(s,logOnly=false){
+ if(!ropeRoomReady())return '';
+ const room=s.ropeRoom||{};
+ let html='<section id="rope-room"><h3>Little May · The rope room</h3>';
+ if(room.sent){
+  const [speaker,line]=ropeRoomStrip(room.sent);
+  html+='<p>For Lew’s father · '+speaker+'</p><p>“'+line+'”</p>';
+  if(room.reply)html+='<p>Ward called back at '+esc(room.reply)+'</p><p>“'+ropeRoomLines[room.sent]+'”</p>'+
+   ropePlayer()+button('Play Ward’s reply','ropereply','smallBtn');
+  else html+='<p>Check the pilot log after landing at another port.</p>';
+ }else if(logOnly)html+='<p>Ward left two recordings at Hearth for me to choose between.</p>';
+ else{
+  html+='<p>Ward · “'+ropeRoomLines.request+'”</p>'+button('Play Ward’s request','nightList:request','smallBtn')+
+   '<p>Check both strips. Choose one for the class to hear.</p><div class="actions">';
+  for(const [i,id] of ['captain','watch'].entries()){
+   html+=button((room.checked&(1<<i)?'✓ ':'')+ropeRoomStrip(id)[0],'nightList:'+id,'smallBtn'+(room.selected===id?' active':''));
+  }
+  html+='</div>'+ropePlayer();
+  if(room.selected){
+   const [speaker,line]=ropeRoomStrip(room.selected);
+   html+='<p aria-live="polite">'+speaker+' · “'+line+'”</p>'+
+    button('Send '+speaker+'’s strip','nightList:strip','act primary','',room.checked!==3);
+  }
+ }
+ return html+'</section>';
+}
+function receiveRopePost(port){
+ const room=p.downriverDesk?.ropeRoom;
+ if(!room?.sent||room.reply||!port||port==='Manhattan'||!ropeRoomReady())return;
+ room.reply=port;
+ log('The rope room · Ward has a reply from Lew’s father. Open The night list.');
+}
+function playRopeReply(){
+ const room=p.downriverDesk?.ropeRoom;
+ if(page==='log'&&room?.reply&&ropeRoomReady())playRopeStrip(['Ellis Ward',ropeRoomLines[room.sent]]);
+}
+function playRopeStrip(strip){
+ AudioDeck.playConversation(strip[0],[strip[1]]);
+ readRopeStrip(strip);
+}
 function nightListNext(){
  const s=p.downriverDesk;
  if(!s?.sent)return 'Match the three names to the boats before anyone calls home. Ward left three recordings.';
  if(s.read===7){
+  if(ropeRoomReady()&&!s.ropeRoom?.sent)return 'Choose a recording for Lew’s father at Hearth passenger enquiries.';
   if(linnetPlotReady()&&!s.dispatch)return 'Take both views of Linnet’s last course to the search desk at Hearth.';
   if(s.dispatch&&!s.answer)return 'The search crew has the course. Check the pilot log after landing at another port.';
   return 'All three replies are in my pilot log.';
@@ -43,7 +137,9 @@ function nightListNext(){
  return 'Collect the replies at Hearth passenger enquiries. '+(3-nightListCrew.filter((_,i)=>s.read&(1<<i)).length)+' waiting.';
 }
 function nightListInvitation(){
- if(!atNightList()||p.downriverDesk?.read===7&&(!linnetPlotReady()||p.downriverDesk.dispatch))return '';
+ if(!atNightList())return '';
+ const s=p.downriverDesk;
+ if(s?.read===7&&(!linnetPlotReady()||s.dispatch)&&(!ropeRoomReady()||s.ropeRoom?.sent))return '';
  return '<article class="leftcard section"><span class="eyebrow">Downriver · Passenger enquiries</span><h2>The night list</h2><p>'+
   nightListNext()+'</p>'+button('Open the night list','nightList:start','act')+'</article>';
 }
@@ -60,7 +156,7 @@ function nightListLog(){
  return '<details class="section" id="night-list"><summary>Downriver · The night list</summary><p>'+nightListNext()+'</p>'+
   (s?.sent?nightListCrew.map((_,i)=>nightListReport(i,returns)).join(''):
    '<p>Passenger enquiries · Night Ferry or Hearth concourse</p>'+nightListCrew.map(({clue},i)=>s?.heard&(1<<i)?'<p>'+nightListLines[clue]+'</p>':'').join(''))+
-  (s?.answer?linnetReply():'')+'</details>';
+  ropeRoomPanel(s,true)+(s?.answer?linnetReply():'')+'</details>';
 }
 function nightListDesk(){
  const s=p.downriverDesk;
@@ -75,6 +171,7 @@ function nightListDesk(){
    html+='<section id="night-read'+i+'">'+nightListReport(i,returns)+(nightListHome()&&!(s.read&(1<<i))?
     button('Read the reply for '+person.name,'nightList:read'+i,'act primary'):'')+'</section>';
   }
+  if(nightListHome()&&ropeRoomReady()&&!s.ropeRoom?.sent)html+=ropeRoomPanel(s);
   if(nightListHome()&&linnetPlotReady()&&!s.dispatch)html+=linnetBoard(s);
  }else{
   html+='<p>Open each recording. Assign one person to each boat in launch order. Check the list before it goes to Hearth.</p>'+
@@ -95,11 +192,24 @@ function nightListDesk(){
 }
 function nightListAction(key){
  if(mode!=='station'||!atNightList())return;
- let s=p.downriverDesk,line;
+ let s=p.downriverDesk,line,strip;
  if(key==='start'&&lastPortTab==='concourse'){
-  if(!s){p.downriverDesk={heard:0,seats:[null,null,null],read:0};line='open'}
+  if(!s){s=p.downriverDesk={heard:0,seats:[null,null,null],read:0};line='open'}
  }else if(lastPortTab!=='nightList'||!s)return;
  else if(key==='play')line=nightListMessage(s,downriverReturns());
+ else if(nightListHome()&&ropeRoomReady()&&!s.ropeRoom?.sent&&['request','captain','watch','strip'].includes(key)){
+  if(key==='request'){playRopeStrip(['Ellis Ward',ropeRoomLines.request]);return}
+  if(key==='strip'){
+   const room=s.ropeRoom;
+   if(room?.checked!==3||!['captain','watch'].includes(room.selected))return;
+   room.sent=room.selected;
+   log('Hearth · I sent '+ropeRoomStrip(room.sent)[0]+'’s voice to Lew’s father.');
+  }else{
+   const room=s.ropeRoom??={};
+   room.selected=key;room.checked=(room.checked||0)|(key==='captain'?1:2);
+   strip=ropeRoomStrip(key);
+  }
+ }
  else if(s.sent&&nightListHome()&&linnetPlotReady()&&!s.dispatch&&/^(plan|profile|echo[0-3])$/.test(key)){
   if(key==='plan'||key==='profile'){
    s.view=key;s.views=(s.views||0)|(key==='plan'?1:2);
@@ -141,11 +251,14 @@ function nightListAction(key){
    // Each expanded recording and each handwritten reply grows below the
    // key that opened it. Bring the whole new entry inside a short panel.
    const plot=key==='plan'||key==='profile'||key.startsWith('echo');
-   if(!key.startsWith('set'))ui.querySelector(plot?(s.dispatch?'.night-list header':'.linnet-board'):key==='send'?'.night-list footer':'#night-'+key)?.scrollIntoView({block:'nearest',behavior:'instant'});
+   const anchor=strip?'#rope-room':key==='strip'||plot&&s.dispatch?'.night-list header':plot?'.linnet-board':key==='send'?'.night-list footer':'#night-'+key;
+   if(!key.startsWith('set'))ui.querySelector(anchor)?.scrollIntoView({block:'nearest',behavior:'instant'});
    setFocusAction(key);
   }
  }
  if(line)AudioDeck.playConversation('Ellis Ward',[nightListLines[line]]);
+ if(strip)playRopeStrip(strip);
+ else if(s.ropeRoom?.selected&&!s.ropeRoom.sent)readRopeStrip(ropeRoomStrip(s.ropeRoom.selected));
 }
 
 // The gate recorded a position, not a death. Compare both orthographic

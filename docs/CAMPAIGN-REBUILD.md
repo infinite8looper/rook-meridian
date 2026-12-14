@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The last cable
+
+Mira Rusk knew Lew’s father before Lew was born. He taught them both how to cast off. Her last call to Lew, Ward’s memory of his hands and the decision at the passenger desk come from that relationship.
+
+After sustained damage to Downriver, Little May can leave the cradle with a cable still fast to the ship. The receiver waits until the previous exchange finishes before starting Ward’s 22-second call for help. Close to 1,500 m and tap the tractor key or press **B**. Stay close while the beam reaches the hull and pulls against the cable. If you break range, you can try again until time runs out. The cargo hold need not be empty. Hold **V** near the gate to see the boat behind you.
+
+If the boat breaks up, its destruction is confirmed. Lew’s fate remains unknown. At Hearth his father wants something to play for his class. Hear both recordings, then send one. The next port brings a different answer for each choice. The boat remains on the search ledger even when the separate search for Linnet succeeds.
+
 ## Linnet’s last bearing
 
 Damage to Downriver before the second boat launches cuts Linnet’s receiver. Ward needs two flashes, a pause for the boat to answer and a final flash to guide her in. Take the signal lamp on the panel or use the right bracket key. The luminous reply lasts less than a second. The console remembers it for the rest of the 29-second window. A healthy departure needs no intervention.

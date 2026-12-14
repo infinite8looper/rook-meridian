@@ -420,7 +420,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.projectorContact=null;r.canvasBody=null;
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
- if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState)}
+ if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
  if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
@@ -597,18 +597,29 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
    (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
  }else cm.classList.add('hidden');
  updateRadioThreat(ui.deck?.threat);
- updateLinnetKey(p.mission?.expeditionState);
+ updateEvacuationKey(p.mission?.expeditionState);
 }
-function updateLinnetKey(s){
- const light=linnetRequest(s);
+function updateEvacuationKey(s){
+ const light=linnetRequest(s),tow=littleMayRequest(s);
  let key=ui.querySelector('.linnet-key');
- if(!light){key?.remove();return}
+ if(!light&&!tow){key?.remove();return}
  const host=ui.deck?.center||ui;
  if(!key){
   key=document.createElement('button');key.type='button';key.className='linnet-key';
-  key.dataset.action='decklamp:signal';fitCockpitSwitch(key);
+  fitCockpitSwitch(key);
  }
  if(key.parentNode!==host)host.appendChild(key);
+ if(tow){
+  const r=s.prisonEscape,gap=dist(tractorOrigin(),expeditionShip('boat2').pos);
+  const pulling=tow.fired!=null,close=gap<=tractorReach;
+  const action=pulling?'Pulling '+Math.floor(littleMayPull(r)*100)+'%':close?'Tractor (B)':'Go to '+Math.ceil(gap)+' m';
+  const label='Little May · '+action+' · '+Math.ceil(tow.until-r.clock)+'s';
+  if(key.textContent!==label)key.textContent=label;
+  key.title=label;key.dataset.action='maytow';key.dataset.phase=pulling?'pull':close?'tow':'approach';
+  key.disabled=pulling||!!(transit||warp||flight.sequence);
+  return;
+ }
+ key.dataset.action='decklamp:signal';
  const now=s.prisonEscape.clock,waiting=light.replyAt!=null&&now<light.replyAt;
  const stage=waiting?'wait':light.replyAt!=null?'reply':light.count?'second':'first';
  const instruction={first:'Flash twice',second:'Flash again',wait:'Wait for reply',reply:'Flash once'}[stage];

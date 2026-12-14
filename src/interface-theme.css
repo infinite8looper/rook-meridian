@@ -1994,7 +1994,15 @@ button.ward-row i{right:auto;left:-11px}
  repeating-linear-gradient(90deg,#73afb014 0 1px,transparent 1px 24px),radial-gradient(ellipse,#13343a,#041017);
  font:600 20px var(--mono)
 }
-.linnet-board .active{color:#ffda98;border-color:#e1b97c}
+.linnet-board .active,#rope-room .active{color:#ffda98;border-color:#e1b97c}
+.strip-player{
+ display:flex;align-items:center;gap:10px;max-width:60ch;margin:9px 0;
+ padding:5px 9px;background:repeating-linear-gradient(#9acfe408 0 1px,transparent 1px 3px),#021113;
+ box-shadow:inset 0 2px 6px #000,0 1px #9ec4ca35;border:1px solid #53605c
+}
+.strip-player canvas{position:static;width:0;flex:1;min-width:0;height:34px}
+.strip-player time{color:#eac38d;font:13px var(--mono);white-space:nowrap}
+.strip-player canvas{background:linear-gradient(#64999b55,#64999b55) center / 100% 1px no-repeat}
 .night-echoes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .night-echoes .smallBtn{text-align:center;font-size:18px;min-height:44px}
 .linnet-board small{display:block;color:#f1d49b}

@@ -8,8 +8,9 @@ export default async function crossing(play){
  const read=play.evaluate;
  await play.loadSave(process.env.AMBER_PILOT);
  assert.equal(await read('expeditionState().phase'),'blockade');
- const names=['Dipper','Linnet','Little May'],seen=new Set(await read('expeditionState().evacuated?.map(i=>downriverNames[i])||[]'));
+ const names=['Dipper','Linnet','Little May'],seen=new Set(await read('downriverNames.filter((_,i)=>expeditionState().evacuated?.includes(i)||expeditionState().lost.includes("boat"+i))'));
  const answer=process.env.LINNET==='answer';
+ const tow=process.env.MAY;
  const key='document.querySelector(".linnet-key")';
  async function signal(phase){
   await play.waitFor(key+'?.dataset.phase==="'+phase+'"&&!'+key+'.disabled',5000,30);
@@ -37,13 +38,41 @@ export default async function crossing(play){
   await signal('reply');
   await play.waitFor('expeditionState().prisonEscape.linnet.outcome==="guided"');
  }
- let final;
- for(let i=0;i<600;i++){
+ async function pull(){
+  await play.shot('caught');
+  const saved='JSON.parse(localStorage.getItem(slotKey(p.slot)))';
+  const keep=async name=>{
+   const pilot=await read(saved);
+   await writeFile(join(play.output,name+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
+   return pilot;
+  };
+  await keep('cable');
+  if(process.env.TRACK_TOW){
+   await play.keyDown('KeyV');await play.wait(5500);
+   await play.shot('cable-astern');
+  }
+  if(tow==='miss')return;
+  if(tow==='key')await play.tap('KeyB');
+  else await signal('tow');
+  await play.waitFor(key+'?.dataset.phase==="pull"',2000);
+  const pilot=await keep('latched');
+  assert.ok(pilot.mission.expeditionState.prisonEscape.may.fired>0);
+  if(process.env.RELOAD)await play.loadSave(pilot);
+  if(process.env.LOOK_BACK&&!process.env.TRACK_TOW)await play.keyDown('KeyV');
+  await play.waitFor('littleMayPull(expeditionState().prisonEscape)>.25',3500,30);
+  await play.shot('line');
+  if(process.env.LOOK_BACK&&!process.env.TRACK_TOW)await play.keyUp('KeyV');
+  await play.waitFor('expeditionState().prisonEscape.may.outcome==="free"',4000);
+  await play.shot('parted');
+ }
+ let final,tried=false;
+ for(let i=0;i<900;i++){
   const row=await read(`(()=>{
    const s=p.mission?.expeditionState;
    if(!s?.prisonEscape||mode!=='flight')return {interrupted:mode};
    return {phase:s.phase,hull:p.hull/maxHull(),shield:p.shield,boats:expeditionShips().filter(e=>e.rescueBoat!=null).map(e=>[e.rescueBoat,e.name]),
-    orders:rescueOrders(),escaped:s.evacuated||[],lost:s.lost.filter(q=>/^boat[0-2]$/.test(q))};
+    orders:rescueOrders(),escaped:s.evacuated||[],lost:s.lost.filter(q=>/^boat[0-2]$/.test(q)),
+    tow:!!littleMayRequest(s),may:s.prisonEscape.may,light:s.prisonEscape.linnet};
   })()`);
   assert.ok(!row.interrupted,'Interrupted during crossing · '+row.interrupted);
   for(const [i,name] of row.boats){
@@ -55,6 +84,7 @@ export default async function crossing(play){
    seen.add(name);play.note(JSON.stringify(row));await play.shot('crossing-'+i);
    if(i===1&&answer)await guide();
   }
+  if(row.tow&&tow&&!tried){tried=true;await pull()}
   if(row.phase==='evacuate'&&!row.boats.length){final=row;break}
   // Flying straight under fire can destroy even the refitted Lintel.
   // Spend its actual stores with the same keys available to the player.
@@ -64,9 +94,18 @@ export default async function crossing(play){
  }
  assert.ok(final,'Greyfin did not take the channel');
  play.note(JSON.stringify(final));await play.shot('bridge');
+ if(process.env.TRACK_TOW)await play.keyUp('KeyV');
  assert.equal(seen.size,3);
  assert.equal(final.escaped.length+final.lost.length,3);
  if(answer)assert.ok(final.escaped.includes(1),'Linnet did not make the crossing');
- assert.deepEqual(final.orders,['Listen to Greyfin’s bridge channel.',final.escaped.length+' of 3 boats clear · '+final.lost.length+' lost']);
+ if(tow){
+  assert.ok(tried);
+  assert.equal(final.may?.outcome,tow==='miss'?'lost':'free');
+  assert.equal(final.escaped.includes(2),tow!=='miss');
+ }
+ const missing=final.light?.outcome==='missing',lost=final.lost.length-Number(missing);
+ if(missing)assert.ok(final.light.drift.every(Number.isFinite)&&Math.hypot(...final.light.drift)>90);
+ const tally=(missing?' · Linnet missing':'')+(lost||!missing?' · '+lost+' lost':'');
+ assert.deepEqual(final.orders,['Listen to Greyfin’s bridge channel.',final.escaped.length+' of 3 boats clear'+tally]);
  play.assertNoErrors();
 }

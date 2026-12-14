@@ -133,6 +133,9 @@ const rescueTalk={
  linnetLight:['Ward','The second boat’s lost her receiver. Elias, flash your signal lamp twice. Wait for her to flash back, then give her one more.'],
  linnetFound:['Ward','She’s picked up your light. I’ve got the second boat back on course.'],
  linnetGone:['Ward','I’ve lost the second boat in the ice. I’ll keep her last bearing for the search crews.'],
+ mayCaught:['Ward','The last boat’s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.'],
+ mayClear:['Ward','The line’s gone slack. I can see her running lights. She’s away.'],
+ mayLost:['Ward','I saw the boat break up. Keep listening for a raft. I’ll tell his father myself.'],
  downriverLast:['Mira Rusk','Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.'],
  noCarrier:['Ward','Downriver, come back. Mira, I have your third boat. Can you hear me?'],
  watchBoats:['Ward','Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?'],
@@ -776,20 +779,26 @@ function buildEvacuationBoats(){
 function downriverCrossing(){
  return downriverNames.filter((_,i)=>expeditionShip('boat'+i));
 }
+function downriverLosses(s,brief){
+ const missing=s.prisonEscape?.linnet?.outcome==='missing';
+ const lost=s.lost.filter(q=>/^boat[0-2]$/.test(q)&&!(missing&&q==='boat1')).length;
+ return (missing?' · Linnet missing':'')+(lost||!brief&&!missing?' · '+lost+' lost':'');
+}
 function downriverRadio(s){
  if(!s?.prisonEscape?.boatsAway||!['blockade','evacuate'].includes(s.phase))return '';
  const crossing=downriverCrossing();
  if(crossing.length)return crossing.join(' · ')+' crossing';
- const lost=s.lost.filter(q=>/^boat[0-2]$/.test(q)).length;
- return (s.evacuated?.length||0)+'/3 clear'+(lost?' · '+lost+' lost':'');
+ return (s.evacuated?.length||0)+'/3 clear'+downriverLosses(s,true);
 }
 function downriverTally(s){
  const crossing=downriverCrossing();
  if(crossing.length)return crossing.join(' · ')+' still crossing';
- return (s.evacuated?.length||0)+' of 3 boats clear · '+s.lost.filter(q=>/^boat[0-2]$/.test(q)).length+' lost';
+ return (s.evacuated?.length||0)+' of 3 boats clear'+downriverLosses(s,false);
 }
 function rescueOrders(){
  const s=expeditionState();
+ const tow=littleMayRequest(s);
+ if(tow)return [tow.fired==null?'Pull Little May free with the tractor (B).':'Hold within 1,500 m until the cable parts.',downriverTally(s)];
  if(s.prisonReturn)return recoveryFlightOrders(s);
  if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
  if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverTally(s)];
@@ -971,6 +980,9 @@ function moveRescueShip(e,dt){
   followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
  }
  if(e.rescueBoat!==undefined){
+  if(e.rescueBoat===2&&s.prisonEscape?.may&&!s.prisonEscape.may.outcome){
+   holdLittleMay(e,s.prisonEscape,dt);return true;
+  }
   if(e.rescueBoat===1&&s.prisonEscape?.linnet){
    const light=s.prisonEscape.linnet;
    if(!light.outcome){

@@ -33831,5 +33831,65 @@
     "text": "I\u2019ve lost the second boat in the ice. I\u2019ll keep her last bearing for the search crews.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "81b934ebedd7ac491781.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2176398571,
+    "speaker": "Ellis Ward",
+    "text": "The last boat\u2019s caught on a cable. Get within fifteen hundred metres and pull her free with your tractor. Stay close until the line parts.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f66fa0ddfcb5785fcb80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4134510813,
+    "speaker": "Ellis Ward",
+    "text": "The line\u2019s gone slack. I can see her running lights. She\u2019s away.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "69c6e2ef3f2770bdc904.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1774641903,
+    "speaker": "Ellis Ward",
+    "text": "I saw the boat break up. Keep listening for a raft. I\u2019ll tell his father myself.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "40760283eb5cfd2c8eb7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1081475715,
+    "speaker": "Ellis Ward",
+    "text": "I spoke to Lew\u2019s dad. He taught them both. He wants something he can play in the rope room tomorrow. Would you send him the captain\u2019s last call, or the bit I told you about Lew?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "939201d26eabf374126d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2475819474,
+    "speaker": "Ellis Ward",
+    "text": "He played her voice twice and asked me to wind it back. When she said she could get it from her end, the whole class answered her. We\u2019ve got this end, Captain.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "65185876859ba00ea53c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1696094326,
+    "speaker": "Ellis Ward",
+    "text": "He took my strip down to the beginners\u2019 class. Made them all put one hand in a pocket. He says the boy on the end got it first try.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

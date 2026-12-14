@@ -50,6 +50,29 @@ export default async function nightList(play){
    await visible('#night-read'+i);
   }
   assert.equal(await read(saved+'.downriverDesk.read'),7);
+  if(await read("ropeRoomReady()&&!p.downriverDesk.ropeRoom?.sent")){
+   const audio=async(id,strip)=>{
+    await line(id);
+    await play.waitFor('(()=>{const [speaker,text]='+strip+';return AudioDeck.recordedTime(VoiceBank.key(text,speaker))>.05})()',3500);
+    await play.waitFor("parseFloat(document.querySelector('#rope-room time').textContent)>0",2500);
+    assert.ok(await read("document.querySelector('#rope-room canvas').getBoundingClientRect().width>100"));
+    play.note('Playing '+id);
+   };
+   const choice=process.env.STRIP==='watch'?'watch':'captain',first=choice==='watch'?'captain':'watch';
+   await audio('request',"['Ellis Ward',ropeRoomLines.request]");
+   await audio(first,"ropeRoomStrip('"+first+"')");
+   await fit('first-strip');
+   assert.ok(await read("document.querySelector('#rope-room .primary').disabled"));
+   const pilot=await read(saved);
+   await writeFile(join(play.output,'strip.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}));
+   await play.loadSave(pilot);await line('start');
+   assert.equal(await read('p.downriverDesk.ropeRoom.selected'),first);
+   await audio(choice,"ropeRoomStrip('"+choice+"')");
+   await fit('second-strip');await visible('#rope-room .primary');
+   await line('strip');
+   assert.equal(await read(saved+'.downriverDesk.ropeRoom.sent'),choice);
+   await fit('sent-strip');
+  }
   if(await read('linnetPlotReady()&&!p.downriverDesk.dispatch')){
    // Solve from the two drawings a player sees. This also catches a
    // transposed axis or a shifted contact that the state tests cannot.

@@ -24,6 +24,18 @@ test('grazing strands clip at the eye plane and render in depth with an emitting
  assert.ok(run('lit.every((q,i)=>q.card&&q.filament&&q.from[2]>=.21-1e-8&&q.to[2]>=.21-1e-8&&dist(q.from,r.rays[i].from)<1e-8&&dist(q.to,r.rays[i].to)<1e-8)&&lit.length===r.rays.length'));
 });
 
+test('a kilometre tow leaves the socket smoothly and keeps its width bounded at the eye',()=>{
+ const {run}=game();
+ run(`const loot={name:'Little May',r:5,pos:[0,0,1001]};
+ const r=Object.create(SpaceRenderer.prototype);r.gl={};r.rays=[];
+ r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.6];
+ r.beam([0,0,1],loot.pos,tractorColor,5,{owner:flight,loot});
+ const stem=r.rays.filter(b=>!b.spark);`);
+ assert.ok(run('stem.length>190&&stem[0].width<.12&&stem[60].width>1'));
+ assert.ok(run('stem.slice(0,10).every(b=>Math.hypot(b.to[0],b.to[1])<b.to[2]*.025)'));
+ assert.ok(run('stem.every(b=>b.width<=.044*r.lens[1]*(b.from[2]+b.to[2])/2+1e-7)'));
+});
+
 test('multiple pulls retain their individual freight marks and at most eleven are drawn at once',()=>{
  const {run}=game();run(`world=[];p.cargo={};flight.pos=[13,6,-5];flight.direction=V.basis(.4,.2);
  const boxes=Array.from({length:12},(_,i)=>add('salvage','Cargo '+i,V.add(tractorOrigin(),[3*i,4,100+i*3]),{r:3,good:'Water',amount:1}));

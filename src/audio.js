@@ -167,6 +167,29 @@
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
     if(clip){voiceKey=VoiceBank.key(line,speaker);voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
+  // Read the installed performance for the passenger desk. Keep only the
+  // small level strip once decoded. Playback stays on the dialogue channel.
+  const strips=new Map();
+  async function voiceStrip(key){
+    const clip=VoiceBank.clips[key];
+    if(!ctx||!clip)return null;
+    if(strips.has(key))return strips.get(key);
+    try{
+      const response=await fetch(clip);
+      if(!response.ok)return null;
+      const audio=await ctx.decodeAudioData(await response.arrayBuffer());
+      const pcm=audio.getChannelData(0),levels=new Float32Array(192);
+      const stride=pcm.length/levels.length;
+      for(let i=0;i<levels.length;i++){
+        let energy=0;
+        for(let j=Math.floor(i*stride);j<Math.floor((i+1)*stride);j++)energy+=pcm[j]*pcm[j];
+        levels[i]=Math.sqrt(energy/stride);
+      }
+      const peak=Math.max(.001,...levels);
+      const strip={seconds:audio.duration,levels:levels.map(x=>Math.sqrt(x/peak))};
+      strips.set(key,strip);return strip;
+    }catch{return null}
+  }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';
     if(/bar|room|base|station|planet|land|city|interior/.test(name)) return 'port';
@@ -954,5 +977,5 @@
     if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

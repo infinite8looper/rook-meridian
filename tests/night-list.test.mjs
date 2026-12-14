@@ -71,3 +71,28 @@ test('a contradictory list and a missing return trigger a check, never a false a
  assert.doesNotMatch(r('downriverBoatLog()'),/Dipper|Linnet/);
  assert.match(r('downriverBoatLog()'),/Little May/);
 });
+
+test('only a confirmed loss opens the rope room, and each recording gets its own reply',()=>{
+ for(const choice of ['watch','captain']){
+  const r=desk(),first=choice==='watch'?'captain':'watch';
+  r(`visit();tap('start');hear();correct();tap('read0');tap('read1');tap('read2');
+    const desk=p.downriverDesk;
+    const openRope=()=>{tap('captain');tap('watch');tap('strip')};
+    openRope();`);
+  assert.ok(r("!desk.ropeRoom&&!ropeRoomReady()"));
+  r("p.downriverBoats.lost=[2];openRope()");
+  assert.ok(r("!desk.ropeRoom&&!ropeRoomReady()"));
+  r("p.downriverBoats.escaped=[0,1];openList();tap('"+first+"');tap('strip')");
+  assert.ok(r("!desk.ropeRoom.sent&&nightListInvitation()"));
+  r("doAction('slot:classic');openList();tap('"+choice+"');tap('strip');openRope()");
+  assert.equal(r("p.downriverDesk.ropeRoom.sent"),choice);
+  assert.ok(r("!nightListInvitation()&&p.greyfinPost==='open'"));
+  r("receiveRopePost('Manhattan')");
+  assert.ok(r('!p.downriverDesk.ropeRoom.reply'));
+  r("receiveRopePost('Battleship Night Ferry');receiveRopePost('Fort Bush')");
+  assert.equal(r('p.downriverDesk.ropeRoom.reply'),'Battleship Night Ferry');
+  assert.match(r('nightListLog()'),choice==='watch'?/one hand in a pocket/:/whole class answered/);
+  assert.match(r('nightListLog()'),/Boat lost · Search open/);
+  assert.ok(r("['captain','watch'].every(id=>{const [speaker,line]=ropeRoomStrip(id);return VoiceBank.clips[VoiceBank.key(line,speaker)]})"));
+ }
+});

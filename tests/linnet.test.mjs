@@ -63,6 +63,58 @@ test('a destroyed boat has no stray lamp, second loss or invented search positio
  assert.equal(r("s.lost.filter(x=>x==='boat1').length"),1);
 });
 
+function lastBoat(hits=56){
+ const run=outbound();
+ run(`
+  const may=()=>expeditionShip('boat2');
+  const near=()=>{flight.pos=rescueGateOffset([0,0,-140])};
+  function towTick(t){
+   simTime+=t;r.clock+=t;updatePrisonGateBattle(s);
+   if(may())moveRescueShip(may(),t);
+  }
+  r.tenderHits=${hits};r.finalAt=r.clock;
+  r.heard.push('downriverLast');r.calls=[];radio=null;
+  near();towTick(.01);
+  function openChannel(){
+   waitLight(30);radio=null;r.calls=[];
+   towTick(.02);towTick(.02);towTick(2);
+  }`);
+ return run;
+}
+test('the last boat waits for a single clear channel and then takes a real tow through Continue',()=>{
+ const r=lastBoat();
+ assert.ok(r('r.may&&linnetRequest(s)&&!littleMayRequest(s)&&expeditionShip("tender")'));
+ r('openChannel()');
+ assert.ok(r('littleMayRequest(s)&&radio.flightOrder==="mayCaught"&&dist(may().pos,r.may.stop)<.01'));
+ r("collect();const started=r.may.fired;towTick(1.3);collect();resume();near()");
+ assert.ok(r("r.may.fired===started&&littleMayPull(r)>0&&littleMayPull(r)<1&&target()?.id!==undefined"));
+ r(`const lines=[];drawLittleMay({beam(...a){lines.push(a)},glow(){}},s)`);
+ assert.ok(r("lines.length===11&&lines.at(-1)[4].owner===flight&&lines.at(-1)[4].loot===may()&&dist(lines.at(-1)[1],may().pos)<.01"));
+ r("towTick(2);towTick(1.6);towTick(8)");
+ assert.ok(r('r.may.outcome==="free"&&s.evacuated.includes(2)&&!may()&&!expeditionShip("tender")'));
+ assert.equal(r("downriverTally(s)"),'2 of 3 boats clear · Linnet missing');
+ assert.ok(r("r.calls.includes('mayClear')&&!r.calls.includes('mayLost')"));
+});
+test('breaking range drops the beam and the pilot can reacquire without a fresh countdown',()=>{
+ const r=lastBoat();
+ r("openChannel();const stop=r.may.until;doAction('maytow');towTick(1);flight.pos=rescueGateOffset([0,0,3000]);towTick(.1)");
+ assert.ok(r('r.may.fired==null&&littleMayPull(r)===0&&r.may.until===stop'));
+ r("near();doAction('maytow');towTick(3.5)");
+ assert.ok(r("r.may.outcome==='free'&&r.may.until===stop"));
+});
+test('the untowed boat is destroyed only once and remains distinct from Linnet after reload',()=>{
+ const r=lastBoat();
+ r("openChannel();towTick(19.5);collect();towTick(1);resume();towTick(1)");
+ assert.ok(r("r.may.outcome==='lost'&&!may()&&!expeditionShip('tender')&&r.calls.includes('mayLost')"));
+ assert.equal(r("downriverRadio(s)"),'1/3 clear · Linnet missing · 1 lost');
+ assert.ok(r("s.lost.filter(k=>k==='boat2').length===1&&!r.calls.includes('mayClear')"));
+});
+test('the ordinary release still works without sustained hits',()=>{
+ const r=lastBoat(3);
+ r('towTick(10)');
+ assert.ok(r("!r.may&&s.evacuated.includes(2)&&!expeditionShip('tender')"));
+});
+
 function search(){
  const {run}=game({storage:new Map()});
  run(`mountViewer=()=>{};renderPortVista=()=>{};ui.querySelector=()=>null;

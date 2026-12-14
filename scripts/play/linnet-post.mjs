@@ -33,5 +33,14 @@ export default async function linnetPost(play){
  const reply=await read("document.querySelector('#night-list p:last-child').scrollIntoView({block:'end',behavior:'instant'});document.querySelector('#night-list').innerText");
  assert.match(reply,/Silver Harbor clinic/);assert.match(reply,/bakehouse key/);assert.match(reply,/bubbles/);
  await play.shot('reply');
+ if(pilot.downriverDesk.ropeRoom?.sent){
+  const room=pilot.downriverDesk.ropeRoom;
+  assert.equal(room.reply,name);
+  assert.match(reply,room.sent==='captain'?/whole class/:/one hand in a pocket/);
+  assert.match(reply,/Boat lost · Search open/);
+  await press('ropereply');
+  await play.waitFor("AudioDeck.recordedTime(VoiceBank.key(ropeRoomLines[p.downriverDesk.ropeRoom.sent],'Ellis Ward'))>.05",3500);
+  await play.shot('rope-room');
+ }
  play.assertNoErrors();
 }

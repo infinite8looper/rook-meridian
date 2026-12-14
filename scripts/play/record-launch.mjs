@@ -7,12 +7,15 @@ import {join} from 'node:path';
 import launch from './sable-launch.mjs';
 import bank from './sable-bank.mjs';
 import mailboat from './mailboat-lock.mjs';
+import crossing from './downriver-crossing.mjs';
 
 export default async function recordLaunch(play){
  const banking=process.env.BANK_TURN==='1',tracking=process.env.TRACK_MAILBOAT==='1';
- if(banking&&tracking)throw Error('Choose either BANK_TURN or TRACK_MAILBOAT for this take.');
- const flight=tracking?mailboat:banking?bank:launch;
- const filename=tracking?'mailboat.mp4':banking?'bank.mp4':'launch.mp4';
+ const tow=process.env.TRACK_TOW==='1';
+ if([banking,tracking,tow].filter(Boolean).length>1)throw Error('Choose one flight per take.');
+ if(tow&&(process.env.RELOAD||!['key','miss'].includes(process.env.MAY)))throw Error('Record a single tow from cable.json using MAY=key or MAY=miss');
+ const flight=tow?crossing:tracking?mailboat:banking?bank:launch;
+ const filename=tow?'tow.mp4':tracking?'mailboat.mp4':banking?'bank.mp4':'launch.mp4';
  const dir=mkdtempSync(join(play.output,'take-')),times=[];
  let last=-Infinity;
  try{
