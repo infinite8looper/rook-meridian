@@ -412,7 +412,29 @@ class SpaceRenderer{
    return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==38){
+   if(mode==40){
+     // Spun brass, blue enamel and worn leather under the counter lamps.
+     // The instrument turns under the window, the fine scoring turns with it.
+     vec3 xdir=normalize(cross(vec3(0.,1.,0.),view));
+     vec3 ydir=cross(view,xdir);
+     vec3 key=normalize(.6*view+.8*ydir-.72*xdir);
+     float shell=step(.25,loc.y)*step(abs(loc.x),.91);
+     float grip=step(.95,abs(loc.x))*(1.-step(1.56,abs(loc.x)));
+     float grain=caseGrain((loc.xy+loc.zy*.57)*134.)-.5;
+     float brushed=sin(592.*loc.y+1.5*grain)*shell;
+     vec3 n=normalize(nn+vec3(.007*grain,.004*brushed,.012*grain));
+     vec3 ray=reflect(-view,n);
+     vec3 v=vec3(dot(ray,xdir),dot(ray,ydir),dot(ray,view));
+     float edge=pow(1.-clamp(dot(view,n),0.,1.),3.);
+     float lamp=pow(max(0.,dot(ray,key)),34.);
+     float skylight=exp(-26.*pow(abs(v.x+.59),2.)-6.*pow(abs(v.y-.28),2.))*smoothstep(-.45,.25,v.z);
+     float strip=exp(-90.*pow(abs(v.y-.49),2.))*smoothstep(-.35,.45,v.x);
+     float grime=.78+.22*smoothstep(.25,.32,loc.y);
+     float gloss=1.-.89*grip;
+     result=col*grime*(.52+.53*max(0.,dot(key,n))+.16*grain+.023*brushed)+
+       gloss*(vec3(.44,.69,.83)*(skylight+.42*strip)+
+       (.38*edge+1.31*lamp)*sqrt(col)*vec3(1.,.94,.8));
+   }else if(mode==38){
      // Galley enamel. The inspection lamp and tall window stay beside
      // the viewer. The flecks and the dark interior turn with the cup.
      vec3 up=vec3(0.,1.,0.);

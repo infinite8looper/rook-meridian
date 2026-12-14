@@ -295,6 +295,27 @@
 .bicycle-case p{margin:6px 0}
 .bicycle-case .actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .bicycle-case .smallBtn{margin:0;min-height:44px;white-space:normal}
+.bicycle-log summary{display:flex;align-items:center;cursor:pointer;min-height:44px;color:#a7e6e1;font-weight:600}
+.bicycle-log summary::before{content:'▸';margin-right:.6em;color:#e9bd84}
+.bicycle-log details[open] summary::before{content:'▾'}
+.bicycle-log button,.cycle-keys button{min-height:44px}
+.cycle-keys{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+.cycle-keys button{margin:0}
+.notebook-layout .product:has(.cycle-keys) .modelbox{
+ background:radial-gradient(ellipse at 48% 42%,#29424a,#08141e 74%);
+ border-color:#82aab876
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px){
+ .notebook-layout .product:has(.cycle-keys){display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:6px 10px}
+ .notebook-layout .product:has(.cycle-keys) .modelbox{grid-area:1/1/4/2;min-height:0;height:clamp(142px,51vh,224px)}
+ .notebook-layout .product:has(.cycle-keys) .prodhead{margin:0;min-width:0}
+ .notebook-layout .product:has(.cycle-keys) .prodhead h2{font-size:18px}
+ .notebook-layout .product:has(.cycle-keys) .prodhead .eyebrow{display:none}
+ .notebook-layout .product:has(.cycle-keys)>:is(h3,p){grid-column:1/-1}
+ .notebook-layout .product:has(.cycle-keys) .notebook-return{margin:0}
+ .cycle-keys{display:grid;gap:4px;margin:0;grid-template-columns:1fr}
+ .cycle-keys button{padding:5px 7px;font-size:14px;white-space:normal}
+}
 @media(max-height:540px){
  .bicycle-case{padding:4px 0}
  .bicycle-case p{font-size:15px;line-height:1.2;margin:4px 0}

@@ -221,6 +221,7 @@ function scholarLanding(){
  const s=nightClassState();
  if(p.port==='Cambridge'){
   if((s?.phase==='dawn'||s?.phase==='echo')&&!s.told)return 'There’s a note tucked under the docking slip. “Come straight to the public house. We found something. Ruth.”';
+  if(p.chapter>4&&bicycleNote()&&!p.bicycle.ending)return 'A bicycle drawn on the arrivals board. Two arrows point at the handlebars. “Come by the bar when you get a minute. Ruth.”';
   if(s?.told)return 'Fresh chalk marks run all the way up to the observatory. The last one is a little drawing of a key.';
   if(s&&!s.proof)return 'A box under your arm, the observatory stairs ahead. Ruth keeps a lamp on in the university bar.';
   if(nightClassAvailable())return 'A scrap of paper on the arrivals board reads “Lost a star. Borrow a pair of eyes? Ask Ruth at the university bar.”';

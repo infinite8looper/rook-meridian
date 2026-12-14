@@ -382,3 +382,11 @@ test('phone rotation pauses a recorded line in place until the game is both visi
  assert.equal(recorded[0].plays,2);
  assert.equal(recorded[0].currentTime,1.7);
 });
+
+test('the bicycle bells start with their two distinct hammer strikes',()=>{
+ const {run,tones}=audio(),before=tones.length;
+ run(`AudioDeck.cue('bicycle-bell',-.29,{kind:'brass',delay:.14});
+ AudioDeck.cue('bicycle-bell',.29,{kind:'teal',delay:.194})`);
+ assert.deepEqual(tones.slice(before).map(row=>Math.round(row.begin*1000)),
+  [145,145,145,145,199,199,199,199]);
+});

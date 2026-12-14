@@ -2,6 +2,8 @@
 
 ## Two bells
 
+The notebook demonstration uses Ruth’s existing 6.64 second take `9c12dcdd5590ffd14c96.mp3`. The recording clock triggers a left stroke at 4.01 seconds and both strokes at 5.86 seconds. The arm takes 140 ms to hit the rim and the second hand trails by 54 ms. If the take changes, check the ends of “hello” and “way” before retiming the demonstration in src/scholar-residents.js. Test the button during a phone turn. Each rim has a different pitch, with a split resonance and two shorter overtones.
+
 The [university bar](voice-review.html?scene=university-bar) now has 130 clips. Ten new lines for Ruth and one for each of the six guests add 107.4 seconds, bringing the game to 3,430 clips. The local Qwen3 run used the same synthetic voices and reference directories described below. Transcription returned two spelling differences, tyres/tires and licence/license. Acting and mix still need listening. Repeat with `--scene university-bar` for all seven speakers.
 
 ## The seventh paper

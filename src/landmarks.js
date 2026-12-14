@@ -4297,6 +4297,89 @@
     };
     return {print,stamp};
   }
+  // Rook's notebook study of the two bells. The clamps and wrenched flats
+  // stay on the bar. Each thumb paddle and striker turns on its own pin.
+  function bicycleBells(){
+    const frame=mesh(),hammer=mesh(),pivots=[],random=grow(4716);
+    const nickel='#bcc3bc',steel='#556373',rim='#eec782',nut='#9b723f',iron='#283039',patina='#4a7771';
+    const shaft=(x0,x1,r,c,n=32)=>tube(frame,[x0,0,0],[x1,0,0],r,r,c,n);
+    shaft(-1.57,1.57,.103,nickel,56);
+    shaft(-.158,.158,.142,iron);
+    tube(frame,[0,-.035,-.012],[0,-.43,-.173],.13,.091,steel,32);
+    tube(frame,[0,-.407,-.164],[0,-.451,-.181],.113,.108,nut,32);
+    // Facing the rider, positive model X is the left of the viewer.
+    for(const side of [1,-1]){
+      const x=side*.502,r=side>0?.379:.337;
+      const band=(a,b,w,c,n)=>shaft(side*a,side*b,w,c,n);
+      band(.119,.153,.154,nut);band(.135,.142,.156,rim);
+      band(.409,.595,.146,iron);band(.421,.583,.151,steel);
+      for(const dx of [-.075,.075]){
+        band(.502+dx-.008,.502+dx+.008,.155,nickel);
+      }
+      // Stitched leather grips. The raised helical seam, thread and
+      // scuffed collars are geometry, so the underside reads in silhouette.
+      band(.913,1.618,.146,'#4a2b25',48);
+      for(let i=0;i<7;i++){
+        const a=.927+i*.095;
+        band(a,a+.091,.154,shade('#914f32',.76+.23*random()),40);
+        band(a+.006,a+.012,.155,'#aa704c',40);
+      }
+      for(let j=0;j<26;j++){
+        const t=j/26,u=.937+.64*t,a=t*2.4+.28;
+        const stitch=(dx,b)=>[side*(u+dx),.155*Math.sin(a+b),.155*Math.cos(a+b)];
+        tube(frame,stitch(0,0),stitch(.02,.053),.004,.004,'#edc894',5);
+      }
+      for(const end of [.918,1.59]){
+        band(end-.026,end+.028,.168,nut);
+        band(end-.021,end-.013,.171,rim);band(end+.012,end+.02,.171,rim);
+      }
+      band(1.619,1.63,.143,iron);band(1.628,1.638,.097,patina);band(1.636,1.649,.048,rim,6);
+      // Spun dome with a rolled lip, two inset stripes and a slotted cap.
+      const post=(y,h,a,b,c,n=48)=>tube(frame,[x,y,0],[x,y+h,0],a,b,c,n);
+      post(.113,.079,.097,.16,nut);post(.186,.039,r*.81,r*.96,iron);
+      post(.221,.021,r*.99,r,nut);post(.239,.014,r,r*.995,rim);
+      const metal=side>0?'#cc8c40':'#328987';
+      const surface=(t,a,off=0)=>[x+(r+off)*Math.cos(t)*Math.cos(a),.25+(r*.86+off)*Math.sin(t),(r+off)*Math.cos(t)*Math.sin(a)];
+      const rows=[0,.055,.078,.128,.146,...Array.from({length:21},(_,i)=>.2+i*.062)];
+      for(let j=1;j<rows.length;j++){
+        const lo=rows[j-1],hi=rows[j];
+        for(let i=0;i<80;i++){
+          const a=TAU*i/80,b=TAU*(i+1)/80;
+          const color=j===2||j===4?rim:shade(metal,.982+.036*random());
+          const first=frame.n.length;
+          quad(frame,surface(lo,a),surface(hi,a),surface(hi,b),surface(lo,b),color,0,[x,.25,0]);
+          for(let k=first;k<frame.n.length;k+=3){
+            const normal=unit([frame.p[k]-x,(frame.p[k+1]-.25)/(.86*.86),frame.p[k+2]]);
+            for(let l=0;l<3;l++)frame.n[k+l]=normal[l];
+          }
+        }
+      }
+      for(let i=0;i<72;i++){
+        const a=random()*TAU,t=.03+random()**2*1.2,w=.012+random()*.076;
+        tri(frame,surface(t,a,.001),surface(t+.008,a+.018,.001),surface(t+.004,a+w,.001),i%4?nut:rim,0,[x,.25,0]);
+      }
+      const top=.25+.86*r;
+      post(top-.011,.015,.092,.086,nut);post(top,.009,.08,.077,rim);
+      post(top+.008,.026,.051,.044,nickel,8);
+      box(frame,[x,top+.035,0],[.077,.003,.011],iron,0,.5*side);
+      const z=r+.107;
+      pivots.push([x,.192,z]);
+      box(frame,[x,.164,z*.5],[.16,.038,z],steel);
+      for(const sign of [-1,1]){
+        box(frame,[x+sign*.066,.184,z],[.03,.09,.094],nut);
+        tube(frame,[x+sign*.08,.192,z],[x+sign*.095,.192,z],.028,.022,rim,8);
+      }
+      tube(frame,[x-.08,.192,z],[x+.08,.192,z],.023,.023,iron,14);
+    }
+    tube(hammer,[0,0,0],[0,.153,0],.022,.016,steel,16);
+    tube(hammer,[-.046,.156,0],[.046,.156,0],.044,.044,nut,24);
+    tube(hammer,[-.024,.156,0],[.024,.156,0],.046,.046,rim,24);
+    box(hammer,[0,.009,.126],[.082,.031,.252],nickel);
+    box(hammer,[0,.022,.226],[.162,.05,.126],iron);
+    for(let i=-2;i<=2;i++)box(hammer,[0,.05,.226+i*.021],[.144,.009,.011],steel);
+    return {frame,hammer,pivots};
+  }
+
   // A pair of contact prints in a brass cassette. The rotating notebook
   // model uses the same guide stars and lost star as Ruth's comparator.
   function nightPlates(windowIndex){
@@ -10644,6 +10727,7 @@
     lampHammer:()=>cache.lampHammer??=buildLampCast({mesh,box,tube,join,cap,shade,grow},'hammer'),
     havenCup:()=>cache.havenCup??=havenCup(),
     willowScales:()=>cache.willowScales??=buildWillowScales({mesh,box,tube,shade,grow}),
+    bicycleBells:()=>cache['bicycle-bells']??=bicycleBells(),
     nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),

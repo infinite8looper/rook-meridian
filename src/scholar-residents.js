@@ -169,6 +169,95 @@ function bicyclePhase(){
  if(p.quillBookmark!=null)return 'wait';
  if(p.tobinGift)return 'early';
 }
+// The flight history only holds fifty entries. Keep the family's story
+// with Ruth, including the voices Rook actually met, through the evacuation.
+function bicycleNote(){
+ const s=p.bicycle;
+ if(p.slot!=='classic'||!s?.started)return '';
+ if(s.ending==='home')return 'Ruth saw them ride up the hill. His mother had her feet stuck straight out.';
+ if(s.ending==='missed')return 'The auction crowd left the room. His mother got the bicycle for a penny.';
+ if(p.chapter>4)return (s.sent?'Ruth passed on the ticket.':'I left without seeing the bicycle claimed.')+
+  ' Ask Ruth Denby at the university bar on Scholar’s Reach what became of the boy and his mother.';
+ if(s.sent)return 'Ruth gave the collection ticket to the boy’s mother. Next time I’m at the university I’ll ask how they got on.';
+ if(p.wickDestroyed||p.system!=='Cambridge'||p.mission?.universityOffer&&!p.port)
+  return 'I left the search for the bicycle unfinished. Ask Ruth when we get the crew to safety.';
+ if(s.ticket==='found')return 'The bicycle is at the side door. Ask Ruth to give the boy’s mother the collection ticket.';
+ if(s.heard.length)return 'The bicycles went to the old ticket hall. Compare the tickets with Ruth at the university counter.';
+ return 'A bicycle with a bell on each handlebar. Ask the regulars at the university where the fire crew took it.';
+}
+function bicycleDestination(){
+ if(p.slot!=='classic'||!p.bicycle?.started||p.bicycle.ending||p.chapter<5||p.port||p.mission)return;
+ const next=chartedPath(p.system,'Cambridge')[1];
+ return world.find(e=>(p.system==='Cambridge'?e.name==='Cambridge'&&isChartPort(e):
+  next&&e.destination===next&&['gate','hole'].includes(e.kind))&&canRouteToBerth(e));
+}
+function bicycleRecords(){
+ const s=p.bicycle;
+ if(p.slot!=='classic'||!s?.started)return [];
+ const records=[];
+ for(const id of s.heard){
+  const speaker=scholarRoom.byId.get(id)?.name,line=cycleWitness[id];
+  if(speaker&&line)records.push({speaker,line});
+ }
+ if(s.sent)records.push({speaker:'Ruth Denby',line:cycleTutor.sent});
+ if(s.ending)records.push({speaker:'Ruth Denby',line:cycleTutor[s.ending]});
+ return records;
+}
+function bicycleLog(){
+ const note=bicycleNote();
+ if(!note)return '';
+ const next=bicycleDestination(),records=bicycleRecords();
+ const story=records.length?'<details><summary>At the public house</summary>'+
+  records.map(({speaker,line})=>'<p><b>'+esc(speaker)+'</b> · '+esc(line)+'</p>').join('')+
+  (prefs.voice?button('Listen','bicycle:listen','smallBtn')+button('Stop','bicycle:stop','smallBtn'):'')+'</details>':'';
+ return '<article class="section bicycle-log"><h3>Two bells</h3><p>'+esc(note)+'</p>'+
+  (p.bicycle.ending?button('Try the bells','bicycle:inspect','smallBtn'):'')+
+  (next?button('Show '+DisplayNames.text(next.name)+' on chart','bicycle:locate','smallBtn'):'')+story+'</article>';
+}
+const cycleStudy='two-bells';
+function rememberBicycle(){
+ recordObservation('artifact',cycleStudy,'The boy’s bicycle bells','Ruth Denby · Notebook study',{},'Cambridge');
+}
+function bicycleStroke(age,index){
+ if(age<0||age>=540)return 0;
+ // Stop at the tangent of each bell's differently sized dome.
+ const contact=index?.480:.473;
+ if(age<92)return .38*smoothStep(age/92);
+ if(age<140)return .38-(.38+contact)*((age-92)/48)**2;
+ const t=(age-140)/1000;
+ return -contact*Math.cos(48*t)*Math.exp(-15*t);
+}
+function ringBicycle(strikes,both){
+ const now=instrumentTime();
+ if(now-strikes[0]<310)return;
+ for(let i=0;i<(both?2:1);i++){
+  const delay=i*54;
+  strikes[i]=now+delay;
+  sound('bicycle-bell',{kind:i?'teal':'brass',pan:i?.29:-.29,delay:(140+delay)/1000});
+ }
+}
+function bicycleStudy(r){
+ const {frame,hammer,pivots}=Landmarks.bicycleBells(),strikes=[-Infinity,-Infinity];
+ const demo={key:VoiceBank.key(cycleTutor.bells,'Ruth Denby'),next:null};
+ return {key:cycleStudy,mesh:frame,mode:40,desk:true,fitOrbit:true,fov:.24,depthTest:true,strikes,demo,
+  extra:()=>{
+   // Follow the recording clock, including a delayed start or phone turn.
+   // Let the hammers land just after “hello” and “way”.
+   if(demo.next!==null){
+    const at=AudioDeck.recordedTime(demo.key);
+    if(at==null)demo.next=null;
+    else if(at>=[4.01,5.86][demo.next]){
+     ringBicycle(strikes,demo.next===1);
+     demo.next=demo.next===0?1:null;
+    }
+   }
+   const now=instrumentTime();
+   for(const [i,pivot] of pivots.entries()){
+    const angle=bicycleStroke(now-strikes[i],i),s=Math.sin(angle),c=Math.cos(angle);
+    r.mesh('cycle-striker',hammer,pivot,1,[[1,0,0],[0,c,s],[0,-s,c]],40);
+   }
+  }};
+}
 function bicycleSpeech(person){
  const phase=bicyclePhase(),s=p.bicycle;
  if(!phase||!quietCanTalk(person))return [];
@@ -205,13 +294,40 @@ function bicycleBody(person){
   (controls?'<div class="actions">'+controls+'</div>':'')+'</section>';
 }
 function bicycleAction(action){
+ if(mode==='menu'&&page==='notebook'&&counter.view?.key===cycleStudy&&p.bicycle?.ending){
+  const {demo,strikes}=counter.view;
+  if(action==='lesson'&&prefs.voice){
+   demo.next=0;AudioDeck.playConversation('Ruth Denby',[cycleTutor.bells]);
+  }else if(action==='left'||action==='both'){
+   demo.next=null;AudioDeck.stopConversation();ringBicycle(strikes,action==='both');
+  }
+  return;
+ }
+ if(mode==='menu'&&page==='log'){
+  if(action==='inspect'&&bicycleNote()&&p.bicycle.ending){
+   AudioDeck.stopConversation();
+   rememberBicycle();
+   notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',cycleStudy]);openPage('notebook');
+   $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  }
+  if(action==='locate'){
+   const next=bicycleDestination();
+   if(next){AudioDeck.stopConversation();showClassDestination(next)}
+  }
+  if(action==='stop')AudioDeck.stopConversation();
+  if(action==='listen'&&prefs.voice){
+   const lines=bicycleRecords();
+   if(lines.length)AudioDeck.playConversation('Ruth Denby',lines);
+  }
+  return;
+ }
  if(mode!=='station'||lastPortTab!=='bar'||residentRoom()!==scholarRoom)return;
  const id=residentVisit()?.selected,person=scholarRoom.byId.get(id);
  if(!person||!quietOccupants().some(e=>e.id===id)||!bicycleChoices(person).some(([key])=>key===action))return;
  const s=p.bicycle??={heard:[]},phase=bicyclePhase();
  let lines;
  if(id!=='denby'){s.heard.push(id);lines=[cycleWitness[id]]}
- else if(phase==='return'){s.ending=s.sent?'home':'missed';lines=[cycleTutor[s.ending]]}
+ else if(phase==='return'){s.ending=s.sent?'home':'missed';lines=[cycleTutor[s.ending]];rememberBicycle()}
  else if(action===phase){
   s.heardFromRuth=phase;
   if(phase!=='early')s.started=true;

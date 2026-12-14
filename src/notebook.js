@@ -276,6 +276,7 @@ function observationNote(e){
  const beam=yardBellRecord(e);
  if(beam)return 'I took the '+['low','middle','high'][beam.slot]+' note off the test wire. The clock on the beam said '+beam.time+'. You can hear the lift settling before the sound dies away.';
  if(e.id==='night-plates'&&nightClassState())return nightPlateNote();
+ if(e.id===cycleStudy&&p.bicycle?.ending)return bicycleNote()+' I drew the bars from Ruth’s description. Left hand for hello, both hands to clear the way.';
  if(e.id==='night-cylinder'&&cylinderState())return cylinderNotes(cylinderState());
  if(e.id==='winter-ring'&&winterOrder()?.use)return winterNotes(winterOrder());
  if(e.id===glassDeckId&&p.lastOrders?.ending)return 'Oren gave me the spare player from the bar. The two brass rings are exactly the size of his parents’ glasses. '+orderNotes();
@@ -593,14 +594,14 @@ function scannedFittings(e){
 // when the model in the previous entry was spinning or highly magnified.
 let notebookOrbit;
 function releaseNotebookOrbit(){
- if(counter.view?.key===glassDeckId)AudioDeck.stopConversation();
+ if(counter.view?.key===glassDeckId||counter.view?.key===cycleStudy)AudioDeck.stopConversation();
  stopWardRoll();
  if(!notebookOrbit)return;
  Object.assign(counter,notebookOrbit);notebookOrbit=null;
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',shoeDrawingId,reliefStubId,willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',shoeDrawingId,reliefStubId,willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',cycleStudy,schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
@@ -609,6 +610,7 @@ function frameNotebookEntry(e){
  if(e.id===lampProofId){Object.assign(counter,{heading:.09,tilt:p.thirdLamp?.ending==='bell'?-.24:.09,spin:false,zoom:1});return}
  if(e.id===schoolModelId){Object.assign(counter,{heading:Math.PI,tilt:.46,spin:false,zoom:1});return}
  if(e.id==='night-plates'){Object.assign(counter,{heading:.21,tilt:.20,spin:false,zoom:1});return}
+ if(e.id===cycleStudy){Object.assign(counter,{heading:.14,tilt:.35,spin:false,zoom:1});return}
  if(e.id==='night-cylinder'){Object.assign(counter,{heading:.36,tilt:.36,spin:false,zoom:1.1});return}
  if(e.id==='winter-ring'){Object.assign(counter,{heading:.69,tilt:.49,spin:false,zoom:1.08});return}
  if(e.id==='bunk-hook'){Object.assign(counter,{heading:.81,tilt:.15,spin:false,zoom:1});return}
@@ -645,6 +647,8 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
+ (e.id===cycleStudy&&p.bicycle?.ending?'<section class="cycle-keys">'+button('Hello · left','bicycle:left','act')+
+  button('Clear the way · both','bicycle:both','act')+(prefs.voice?button('Hear Ruth','bicycle:lesson','act primary'):'')+'</section>':'')+
  (e.id===schoolModelId&&schoolBench()?'<section id="school-balance">'+schoolBalancePanel()+'</section>':'')+
  (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
  (e.id===greyfinProofId?'<section id="flyleaf">'+greyfinBookPanel()+'</section>':'')+
@@ -689,6 +693,7 @@ function notebookModel(e,r){
   return {key:watchCard.id+'-'+mask,mesh:Landmarks.watchCard(mask),extra:readWatchLines,mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
  }
  if(e.id===lastCarLog.id)return {key:lastCarLog.id,mesh:Landmarks.havenBrakeLog(),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
+ if(e.id===cycleStudy&&p.bicycle?.ending)return bicycleStudy(r);
  if(e.id===kezTicket.id)return {key:kezTicket.id,mesh:Landmarks.kezTicket(),mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40,extra:readTicketStamp};
  if(e.id==='night-plates'&&nightClassState()){
   const mark=nightClassState().window;

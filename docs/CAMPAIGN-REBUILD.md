@@ -1177,6 +1177,10 @@ Kade’s remark about a woman looking for her son’s bicycle outside Quill’s 
 
 Use **Talk to the regulars** on the concourse to reach the counter while Kade waits. The main **Bar** entrance still goes to Kade on a fresh visit. Continue, the news terminal and the job board keep an existing group together. **Join Kade at the table** starts or resumes the interview. On either path through Voss’s questions the counter remains open before launch. Ruth remembers the gloves or the licence hearing. The lead uses no contract slot, credits or cargo. Free Flight keeps its own night school.
 
+**Pilot log → Two bells** keeps the accounts you heard even as newer events fill the flight history. Ruth’s address book entry keeps the outcome alongside her night school notes. The log shows a chart link during independent flight after the rescue. It selects a known crossing or the university, subject to normal clearance. The player decides whether to take the trip.
+
+Both replies unlock **The boy’s bicycle bells** under Artifacts. Rook draws the handlebar from Ruth’s account. The family keeps the bicycle. Choose **Hear Ruth** for the demonstration, **Hello** to strike the left bell or **Clear the way** to strike both. The two thumb paddles pivot independently and the larger brass bell sounds lower.
+
 #### The table at Scholar’s Reach
 
 After the posting, look under **Notebook → Installations → Greyhaven orbital sorting office** for the moving belt and Els’s answer. When Kade calls, the pilot can finish the fight and select the plotted route with N. Follow it to the university public house. Declining the unpaid job leaves Kade waiting. Revisit the bar to join the interview.

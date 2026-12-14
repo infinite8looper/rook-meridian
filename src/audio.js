@@ -803,6 +803,18 @@
         }
         break;
       }
+      case 'bicycle-bell': {
+        // The pawl clicks before the striker releases. A slightly split
+        // pair of rim modes beats under the shorter, inharmonic partials.
+        const f=detail.kind==='teal'?1492:1176,hit=detail.delay;
+        n(hit-.119,'bandpass',2300,640,.045,.042,1.3,.002);
+        n(hit,'bandpass',5900,1850,.03,.062,1.6,.001);
+        for(const [ratio,duration,gain] of [[1,1.86,.063],[1.0028,1.35,.038],[2.594,.64,.023],[4.43,.22,.009]]){
+          t(hit,'sine',f*ratio*1.001,f*ratio,duration,gain,.002);
+        }
+        n(hit+.064,'lowpass',930,325,.065,.033,.9,.002);
+        break;
+      }
       case 'yard-bell': {
         // Contact mic under steel. A hard attack, a long body resonance
         // and a short, slightly sharp overtone follow each clock strike.

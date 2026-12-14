@@ -244,3 +244,69 @@ test('the bicycle story respects witness standing, story timing and the two acco
  run("p.slot='free'");
  assert.equal(run('bicycleBody(tutor)'),'');
 });
+
+test('Two bells survives fifty other log entries and only points home when the crew is safe',()=>{
+ const run=tutorial(new Map(),false,'classic');
+ run(`Object.assign(p,{chapter:4,quillBookmark:5,rank:9,tobinGift:true,kadeCheckedIn:true,storyWork:{chapter:4,earned:true}});
+ act('dock:universityCounter');talk();act('bicycle:wait');
+ const witness=quietOccupants().slice(1).find(q=>quietCanTalk(scholarRoom.byId.get(q.id))).id;
+ act('residentleave');act('talkresident:'+witness);act('bicycle:'+witness);act('residentleave');
+ talk();act('bicycle:pair');act('bicycle:sent');
+ for(let i=0;i<55;i++)log('Flight '+i);
+ const notes=()=>pilotAddresses().people.find(e=>e.person.id==='denby')?.note;
+ const copy=JSON.stringify(p.bicycle)`);
+ assert.ok(run("!p.log.some(t=>t.includes('Two bells'))&&notes()===bicycleNote()&&bicycleLog().includes(cycleWitness[witness])"));
+ assert.ok(run("bicycleRecords().length===2&&!bicycleLog().includes(cycleTutor.home)&&!bicycleLog().includes(cycleTutor.missed)"));
+ run(`Object.assign(p,{port:null,system:'Leeds',visited:['Cambridge','Leeds'],wickDestroyed:true});spawnLocal()`);
+ assert.ok(run("!bicycleDestination()&&!bicycleLog().includes('bicycle:locate')"));
+ run("Object.assign(p,{chapter:5,senetSheltered:true,storyWork:{chapter:5,target:95000}})");
+ assert.ok(run("bicycleDestination()?.destination==='Cambridge'&&bicycleLog().includes('bicycle:locate')"));
+ run(`let voiceList=null;AudioDeck.playConversation=(speaker,lines)=>voiceList=lines;
+ mode='menu';page='log';prefs.voice=true;act('bicycle:listen')`);
+ assert.ok(run("voiceList[0].speaker===scholarRoom.byId.get(witness).name&&voiceList[1].speaker==='Ruth Denby'"));
+ run("act('bicycle:locate')");
+ assert.ok(run("page==='map'&&chart.selected===bicycleDestination().id&&JSON.stringify(p.bicycle)===copy"));
+ run("p.mission={source:'job'};page='log';act('bicycle:locate')");
+ assert.ok(run("page==='log'&&!bicycleDestination()"));
+ run("p.mission=null;p.system='Cambridge';spawnLocal()");
+ assert.ok(run("bicycleDestination()?.name==='Cambridge'"));
+ run("back();act('bicycle:return')");
+ assert.ok(run("!bicycleDestination()&&notes()===bicycleNote()&&bicycleRecords().at(-1).line===cycleTutor.home"));
+ run("ask('begin')");
+ assert.ok(run("notes().includes(bicycleNote())&&notes().includes(nightPlateNote())"));
+});
+
+test('the notebook bells keep the clappers on their pins and follow Ruth’s recording through a turn',()=>{
+ const run=tutorial(new Map(),false,'classic');
+ run(`Object.assign(p,{chapter:5,wickDestroyed:true,bicycle:{started:true,sent:true,heard:['row']}});back();act('bicycle:return');
+ let now=1000,t=0;globalThis.performance={now:()=>now};
+ const strikesHeard=[],poses=[];
+ AudioDeck.recordedTime=key=>key===VoiceBank.key(cycleTutor.bells,'Ruth Denby')?t:null;
+ AudioDeck.cue=(key,pan,detail)=>strikesHeard.push([key,pan,detail]);
+ const entry=Object.values(p.notebook).find(e=>e.id===cycleStudy);
+ const view=notebookModel(entry,{mesh:(...args)=>poses.push(args)});
+ const parts=Landmarks.bicycleBells();
+ prefs.voice=true;mode='menu';page='notebook';counter.view=view;
+ act('bicycle:lesson');view.extra();`);
+ assert.ok(run("entry.system==='Cambridge'&&view.mesh===parts.frame&&view.fitOrbit&&parts.pivots[0][0]>0"));
+ assert.ok(run("[parts.frame,parts.hammer].every(m=>m.p.length>300&&m.p.length===m.n.length&&m.p.every(Number.isFinite)&&m.n.every(Number.isFinite))"));
+ assert.equal(run("strikesHeard.length"),0);
+ run("t=4.02;view.extra();now+=92;view.extra()");
+ assert.equal(run('strikesHeard.length'),1);
+ assert.ok(run('poses.at(-2)[4][1][2]>0&&poses.at(-1)[4][1][2]===0'));
+ run("phoneHoldStart=now;turningPhone=true;now+=3800;view.extra()");
+ assert.ok(run('poses.at(-2)[4][1][2]===poses.at(-4)[4][1][2]'));
+ run("turningPhone=false;phoneHoldTotal+=3800;now+=48;view.extra()");
+ assert.ok(run("poses.at(-2)[4][1][2]<0&&poses.at(-2)[2]===parts.pivots[0]"));
+ run("now+=1800;t=5.89;view.extra();view.extra()");
+ assert.equal(run("strikesHeard.map(row=>row[2].kind).join()"),'brass,brass,teal');
+ assert.equal(run("view.strikes[1]-view.strikes[0]"),54);
+ // At impact the cylindrical mallet meets the elliptical bell profile.
+ for(let i=0;i<2;i++){
+  const r=[.379,.337][i],a=run('bicycleStroke(140,'+i+')');
+  const y=.192+.156*Math.cos(a)-.25,z=r+.107+.156*Math.sin(a);
+  let gap=Infinity;
+  for(let t=0;t<1.5;t+=.001)gap=Math.min(gap,Math.hypot(y-.86*r*Math.sin(t),z-r*Math.cos(t))-.046);
+  assert.ok(gap>=0&&gap<.0002,'strike gap '+gap);
+ }
+});

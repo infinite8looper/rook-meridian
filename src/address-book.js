@@ -68,7 +68,8 @@ function pilotAddresses(){
     room===quietResidentRoom&&person===quietResidents[0]&&p.lastOrders?orderNotes():
     room===yardBellRoom&&id==='arlen'&&p.yardBells?yardBellNote():
     room===laundryRoom&&id==='hettie'&&laundryOpen()?laundryNote():
-    room===scholarRoom&&id==='denby'&&nightClassState()?[nightPlateNote(),paperNote()].filter(Boolean).join(' '):
+    room===scholarRoom&&id==='denby'&&(nightClassState()||bicycleNote())?
+     [bicycleNote(),nightPlateNote(),paperNote()].filter(Boolean).join(' '):
     memory.missionTitle?memory.missionTitle+' · '+(memory.missionResult||'on file'):
     room===anchorRoom&&id==='paz'&&anchorRelief()?'I saw him get a hot breakfast.':
     room===anchorRoom&&id===p.anchorBell?'Took the lift bell for Paz.':person.intro;

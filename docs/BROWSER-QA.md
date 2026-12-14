@@ -2,6 +2,12 @@
 
 ## Two bells
 
+[Play the notebook on this Mac](http://127.0.0.1:8942/bells-4719/review-starts.html?start=bells) · [Desktop](http://127.0.0.1:8942/bells-4719/desktop.png) · [Landscape phone](http://127.0.0.1:8942/bells-4719/phone.png) · [Canvas](http://127.0.0.1:8942/bells-4719/canvas.png)
+
+The notebook example uses a staged auction ending. Watch937 started from an older Greyhaven save with the unfinished bicycle lead added. It took the known jump hole, used two lanes to reach the university, talked to Ruth, reloaded at the counter and played back the two interviews. Watch939 and 940 repeated the arrival with the first bell model. Watch941–943 on 471997aebc98cada checked the revised finish and framing, three buttons, left and paired strikes, and the recorded demonstration on desktop WebGL, phone WebGL and phone Canvas. Watch944 checked all four temporary starts. The phone runs use Chrome emulation.
+
+Watch945 held the phone upright during Ruth’s explanation. The recording paused, then resumed in reverse landscape and triggered the single and double strikes. To repeat, use the play driver copied below, with `AMBER_PILOT="$SHOP/checkpoints/home-safe.json" ROOK_PHONE=1 TAP=1` and `--scenario scripts/play/two-bells-return.mjs --width 844 --height 390 --max-seconds 1250`. Begin with a pilot who asked Ruth about the missing bicycle and flew the excavation. To replay only the notebook set `BELLS_ONLY=1` and start from the resulting answer.json. Keep the output directories separate.
+
 [Compare the two interviews on this Mac](http://127.0.0.1:8942/bells-e1c1/bells.html) · [Play from the concourse](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=counter) · [Check the tickets](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=claim)
 
 Start from a chapter five pilot who told Kade to wait. Watch934 and 935 used dec13-ink66/checkpoints/university-bar.json on build e1c1e6ced8babbbf. In each run Arlo heard the alarm. The player checked a wrong ticket, corrected it, gave the ticket to Ruth, joined Kade, interviewed Voss and came back to Ruth before the excavation. All three tickets passed touch checks at their upper and lower edges. Watch936 opened the four review starts in separate temporary storage. Tests in night-class.test.mjs cover reloading at a witness, jobs and funds, early and late replies, and both outcomes after Wick. The later return still needs a continuous flight check.
