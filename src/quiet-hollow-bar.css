@@ -289,3 +289,29 @@
  #willow-balance .actions button{font-size:12px}
  #willow-balance .willow-weights button{font-size:11px}
 }
+
+/* The university sends a duplicate of the ward's duty board. */
+.paper-case{border-top:1px solid #a58655;margin:12px 0;padding-top:10px}
+.paper-case.leftcard{width:min(100%,790px);max-width:none;background:linear-gradient(108deg,#142934f5,#081622f5);border:1px solid #607776;border-top:3px solid #e3be85}
+.paper-case :is(h2,h3){margin:4px 0;color:#ffd997}
+.paper-case :is(h2,h3) span,.paper-case .actions span{margin-left:10px;font:600 13px var(--mono);color:#a6e5e1}
+.paper-case p{margin:6px 0}
+.paper-case .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.paper-case .smallBtn{min-height:44px;margin:0;white-space:normal}
+.paper-case table{width:100%;table-layout:fixed;border-collapse:collapse;font:600 14px/1.25 var(--mono);background:#030e18;color:#99b3bf}
+.paper-case :is(th,td){text-align:center;padding:6px 1px;border:1px solid #38525b}
+.paper-case th{color:#ffdb9a}
+.paper-case .paper-open{background:#113636;color:#acffdb;box-shadow:inset 0 -2px #50b9a0}
+.paper-case table button{padding:2px;width:100%;min-width:0;font:inherit}
+.paper-case [role=status]{color:#ffcb92}
+@media(max-height:540px){
+ .paper-case{padding-block:5px}
+ .paper-case.leftcard{margin-block:0;padding:4px 10px}
+ .paper-case :is(h2,h3){margin:0;font-size:17px;line-height:1.15}
+ .paper-case p{font-size:15px;line-height:1.25;margin:4px 0}
+ .paper-case .actions{gap:4px;margin:4px 0 0}
+ .paper-case .actions button{padding:4px 8px}
+ .paper-case .actions:has([data-action^="talkresident:"]):has(:nth-child(4)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .paper-case :is(th,td){padding-block:2px}
+ .paper-case table{font-size:clamp(11px,2vw,14px)}
+}

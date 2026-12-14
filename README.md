@@ -1076,6 +1076,10 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 
 ### Exploring beyond the story
 
+At **Scholar’s Reach**, visit **Bar → Ruth Denby** after the evacuation or in Free Flight. For **One light less**, compare the night school’s photographs and follow your question to the archive or the mine. Bring the evidence back to Ruth. She handed out six papers and got seven back.
+
+Ask about **The seventh paper**. Compare the accounts of the people in the pub, then choose how to teach the next class. At Amber Crossing Command, book a radio lesson or stamp the route of a mail bag. After launch, **Pilot log → The seventh paper** keeps the interviews and points you to the next stop. You can keep your current contract throughout.
+
 Natural jump holes have local dust, smoke and electrical activity. You can see the cloud narrow as you pass it sideways. Rook records the observed entrance in the notebook, so you can compare it with the far side after crossing.
 
 | Approaching a green jump hole | Crossing from Texas in chase view |

@@ -1162,8 +1162,14 @@ To replay both paths use independent Free Flight exports at the university with 
 
 ```sh
 AMBER_PILOT=/path/to/first.json CLASS_FLIGHT=1 CLASS_QUESTION=before node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 1440 --height 900 --max-seconds 820 --output dist/review/class-before
-AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 390 --height 844 --max-seconds 820 --output dist/review/class-after
+AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after ROOK_PHONE=1 node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 844 --height 390 --max-seconds 820 --output dist/review/class-after
 ```
+
+#### The seventh paper
+
+Ruth once let herself into a classroom with a cleaner’s key. After **One light less**, ask her about an extra answer sheet. Each of the six regulars has a different part of the story. Follow the signal with Asta or Arlo, the mail bag with Mai or Solly, and the laundry with Lo or Neri. A regular who distrusts Rook can refuse. Check the broker or return on another shift. Rook keeps each account in the pilot log. Asking both members of one pair never supplies a missing lead.
+
+The anonymous student is a group of six hospital cleaners working in shifts. Choose whether Ruth should teach over the radio or send a lesson by post. Fly to **Amber Crossing Command** and use the duty board on the concourse. A live lesson needs a common break. A mailed lesson needs the three individual handovers in order. The pilot can leave after one stamp and finish the route later. Fly home and hear what happened from Ruth. Her contact entry preserves both the astronomy result and the new ending. This runs alongside a signed contract. [Flight checks and temporary pilots](BROWSER-QA.md#the-seventh-paper)
 
 #### The table at Scholar’s Reach
 

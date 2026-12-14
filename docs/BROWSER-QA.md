@@ -1,5 +1,20 @@
 # Local browser verification
 
+## The seventh paper
+
+[Review on this Mac](http://127.0.0.1:8942/scholar-92be/class.html) · [Ask Ruth](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=roll) · [Compare the offers](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=choice) · [Radio](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=air) · [Post](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=bag)
+
+Watch917 started with the Slate Crossing receipt from dec13-watch1546. Watch918 used the Lantern Crossing receipt from dec13-watch1547. Both flew home, followed all three leads, flew to Amber Crossing, made a wrong choice on the duty board, corrected it, flew back, spoke to Ruth and replayed the ending after reload. Watch918 also reloaded after stamping the first handover. They took 227 and 254 seconds respectively, using Chrome phone touch emulation, with 6,500 credits intact. The radio and mail flights used game413. They predate the tighter layout and persistent receipt.
+
+To repeat, run these from the repository root with a fresh build, the earlier class exports and unused output directories. The driver reads the displayed duty roster to choose a time or a route. Omitting PAPER_STOPS flies every leg.
+
+```sh
+AMBER_PILOT=dist/review/class-before/receipt.json PAPER_ROUTE=air ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/seventh-paper.mjs --width 844 --height 390 --max-seconds 1250 --output dist/review/lesson-air
+AMBER_PILOT=dist/review/class-after/receipt.json PAPER_ROUTE=bag ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/seventh-paper.mjs --width 667 --height 375 --max-seconds 1250 --output dist/review/lesson-bag
+```
+
+Watch919 and 920 exposed a stale notification after an immediate reload. Keep the posted time or handover order visible on the concourse. Watch928 checked the four temporary starts on game417, JS 92be4d33c85cf205. Watch929 and 930 revisited the saved stops at 667 × 375 and 844 × 390, checking touch targets, mistakes, delivery and reload. To check only the stops set AMBER_PILOT to the flight’s university.json and PAPER_STOPS to its output directory. Desktop Watch923 used the earlier game415. These are browser checks. Listen separately to the [new recordings](VOICE-PRODUCTION.md#the-seventh-paper).
+
 ## Landscape phone flight
 
 [Quiet Hollow clearance on this Mac](http://127.0.0.1:8942/berth-a53c/) · [Ferry first](http://127.0.0.1:8942/berth-a53c/small-queue-2.png) · [Tug next](http://127.0.0.1:8942/berth-a53c/wide-queue-1.png)

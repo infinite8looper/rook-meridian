@@ -22,7 +22,7 @@ function tutorial(storage=new Map(),resume=false,slot='free'){
 test('the public house has a fixed tutor, local contacts and preserved terminal offers',()=>{
  const run=tutorial();
  run("act('dock:bar');const room=residentRoom(),seats=quietOccupants(),copy=JSON.stringify(seats)");
- assert.equal(run('new Set(seats.map(o=>o.id)).size'),5);
+ assert.equal(run('new Set(seats.map(o=>o.id)).size'),6);
  assert.ok(run("seats[0].id==='denby'&&brokerOffers().every(f=>room.people.some(person=>person.bribes?.includes(f)))"));
  assert.ok(run("seats.some(o=>o.offer?.job?.barPatron.id===o.id)"));
  run("act('dock:dispatch');act('dock:news');act('dock:bar')");
@@ -76,4 +76,124 @@ test('each plate is backed by a finite model and each tutor line has a game reco
  const run=tutorial();
  assert.ok(run("Object.values(nightClassLines).every(line=>VoiceBank.clips[VoiceBank.key(line,'Ruth Denby')])"));
  assert.ok(run("[0,1,2].every(i=>{const m=Landmarks.nightPlates(i);return m.p.length>0&&m.p.every(Number.isFinite)&&m.n.length===m.p.length})"));
+});
+
+test('each seating has a witness for all three leads and keeps its six offers on Continue',()=>{
+ const storage=new Map(),run=tutorial(storage);
+ run(`act('dock:bar');const room=scholarRoom,names=new Set(),places=new Set();
+  for(let i=0;i<18;i++){
+   const all=quietOccupants();
+   if(all[0].id!=='denby'||all.length!==6||new Set(all.map(x=>x.id)).size!==6||
+    new Set(all.map(x=>x.seat)).size!==6||paperLeads({heard:all.slice(1).map(o=>o.id)})!==3)throw Error('Bad seating');
+   all.forEach(o=>{names.add(o.id);places.add(o.seat)});
+   act('dock:concourse');act('dock:bar');
+  }
+  talk();save()`);
+ assert.ok(run('names.size===7&&places.size===6&&places.has("piano")'));
+ assert.ok(run('room.people.filter(p=>p.misn).length===2&&room.people.filter(p=>p.bribes).length===5'));
+ assert.equal(run('room.people.reduce((n,p)=>n+(p.bribes?.length||0),0)'),23);
+ const resume=tutorial(storage,true);
+ assert.equal(resume('JSON.stringify(quietOccupants())'),run('JSON.stringify(quietOccupants())'));
+ assert.equal(resume("residentVisit().selected"),'denby');
+});
+
+test('all seven speakers have recordings for each contact, receipt, rumor and question',()=>{
+ const run=tutorial();
+ assert.ok(run(`scholarRoom.people.every(person=>{
+  const script=[person.intro,person.returning,...person.refusal||[],
+   ...person.rumors.map(([id])=>scholarRoom.lines[id]),
+   ...(person.id==='denby'?Object.values(seventhLines):[paperWitnesses[person.id][1]]),
+   ...(person.bribes||[]).flatMap(f=>[person.bribeLines[f],person.receipts[f]]),
+   ...[person.reportLines,person.reportReceipts,person.missionReplies].flatMap(o=>Object.values(o||{}))];
+  return script.every(line=>line&&VoiceBank.clips[VoiceBank.key(line,person.name)]);
+ })`));
+});
+
+test('Ruth remembers an introduction across a save and keeps teaching after payment',()=>{
+ const storage=new Map(),run=tutorial(storage);
+ run(`p.credits=175000;act('dock:bar');talk();const offer=residentVisit().counter.offer;ask('begin');save()`);
+ assert.ok(run('offer.kind==="bribe"&&offer.price>0&&nightClassState().phase==="fit"'));
+ const resume=tutorial(storage,true);
+ resume(`const offer={...residentVisit().counter.offer};act('residentaccept:denby');act('residentaccept:denby');save()`);
+ assert.ok(resume(`p.credits===175000-offer.price&&!residentVisit().counter.offer&&
+  residentVisit().reply===scholarRoom.people[0].receipts[offer.faction]&&
+  p.residentHistory.Cambridge.denby.introductions.includes(offer.faction)&&nightClassState().phase==='fit'`));
+});
+
+for(const route of ['air','bag']){
+ test('The seventh paper · '+route+' requires three accounts, a correct roster and a return to Ruth',()=>{
+  const storage=new Map(),run=tutorial(storage);
+  run(`act('dock:bar');talk();act('paper:start');ask('begin');act('paper:start')`);
+  assert.ok(run('!nightClassState().paper'));
+  run(`align();ask('mark'+nightClassState().window);ask('before');
+   land('Cambridge Research Station');ask('sample'+(nightClassState().window+1)%3);back();
+   const guests=quietOccupants().slice(1).map(s=>s.id),offers=JSON.stringify(quietOccupants());
+   act('paper:start');act('paper:air');act('paper:ask-'+guests[0]);
+   const paper=paperClass().paper;`);
+  assert.ok(run('paper.heard.length===0&&!paper.route'));
+  run(`const visit=id=>{act('talkresident:'+id);act('paper:ask-'+id)};
+   const who=guests[0],faction=scholarRoom.byId.get(who).faction;
+   p.rep[faction]=-35;visit(who);`);
+  assert.ok(run('paper.heard.length===0'));
+  run(`p.rep[faction]=0;
+   for(const id of guests){visit(id);act('paper:ask-'+id)}
+   talk();act('paper:${route}');act('paper:${route==='air'?'bag':'air'}');act('paper:finish');save()`);
+  assert.ok(run(`paper.route==='${route}'&&paper.heard.length===5&&!paper.finish&&!paper.delivered&&
+   paperDestination().name==='Battleship Broadland'&&offers===JSON.stringify(quietOccupants())`));
+  const desk=tutorial(storage,true);
+  const schedule='const paper=paperClass().paper,r=paperRoster(),order=[0,1,2].sort((a,b)=>r.handoffs[a]-r.handoffs[b]);';
+  desk(`land('Battleship Broadland');${schedule}
+   act('paper:'+('${route}'==='air'?'time'+r.handoffs[0]:'bag'+order[1]));`);
+  assert.ok(desk('paper.retry&&!paper.delivered&&paper.stamps.length===0&&new Set([...r.handoffs,r.breakAt]).size===4'));
+  if(route==='bag')desk("act('paper:bag'+order[0]);act('paper:bag'+order[0])");
+  desk('save()');
+  const finish=tutorial(storage,true);
+  finish(schedule);
+  assert.equal(finish('JSON.stringify(r)'),desk('JSON.stringify(r)'));
+  if(route==='bag'){
+   assert.equal(finish('paper.stamps.length'),1);
+   finish("act('paper:bag'+order[1]);act('paper:bag'+order[2])");
+  }else finish("act('paper:time'+r.breakAt)");
+  assert.ok(finish("paper.delivered&&!paper.finish&&paperDestination().name==='Cambridge'"));
+  finish("act('paper:finish');back();act('paper:finish');act('paper:finish');save()");
+  assert.ok(finish(`paper.finish==='${route==='air'?'live':'chain'}'&&!p.mission&&p.credits===6500&&
+   !paperDestination()&&nightClassState().phase==='dawn'&&pilotAddresses().people.some(e=>e.note.includes(paperNote()))`));
+  assert.equal(tutorial(storage,true)('paperNote()'),finish('paperNote()'));
+ });
+}
+
+test('private stories require standing and each introduction has a priced offer at the right table',()=>{
+ const run=tutorial();
+ run(`act('dock:bar');
+  const cast=scholarRoom.people;
+  const stories=cast.flatMap(p=>p.rumors.map(row=>row[0]));
+  const contacts=[];
+  for(const person of cast){
+   for(const faction of person.bribes||[]){
+    const offer=quietAvailableOffer(person,quietIntroduction(faction));
+    if(offer?.faction===faction&&offer.price===reconciliationCost(faction)&&offer.price>0)contacts.push(faction);
+   }
+  }
+  const tutor=cast[0],draw=()=>quietAssignOffer(tutor,()=>.999,'counter');
+  const surname=tutor.faction;
+  p.residentHeard=Object.fromEntries(tutor.rumors.filter(([id])=>id!=='reachExam').map(([id])=>[id,true]));
+  p.rep[surname]=39;`);
+ assert.equal(run('stories.length'),32);
+ assert.equal(run('new Set(stories).size'),31);
+ assert.equal(run('contacts.length'),23);
+ assert.equal(run('new Set(contacts).size'),7);
+ assert.ok(run("draw()?.id!=='reachExam'"));
+ run("p.rep[surname]=40;residentVisit().counter.offer=draw();talk()");
+ assert.ok(run("residentVisit().reply===scholarRoom.lines.reachExam&&p.residentHeard.reachExam&&draw()?.id!=='reachExam'"));
+ assert.ok(run("pilotAddresses().tips.some(t=>t.line===scholarRoom.lines.reachExam&&t.person===tutor&&t.clip)"));
+});
+
+test('an existing five-person visit keeps its conversations until the next change of seats',()=>{
+ const storage=new Map(),run=tutorial(storage);
+ run("act('dock:bar');residentVisit().regulars.pop();talk();save()");
+ const restored=tutorial(storage,true);
+ assert.equal(restored('JSON.stringify(quietOccupants())'),run('JSON.stringify(quietOccupants())'));
+ assert.equal(restored('residentVisit().selected'),'denby');
+ restored("act('dock:concourse');act('dock:bar')");
+ assert.equal(restored('quietOccupants().length'),6);
 });

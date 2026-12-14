@@ -121,13 +121,16 @@ function nightClassBody(){
  else if(['before','after'].includes(s.phase))panel='<p>'+esc(classSources[s.phase].request)+'</p><p class="small">After launch, open Pilot log → One light less to find the station on your chart.</p>';
  return '<section class="night-class"><h3>One light less</h3>'+say+panel+(controls?'<div class="actions">'+controls+'</div>':'')+'</section>';
 }
+function showClassDestination(dest){
+ mapChoice=p.system;
+ Object.assign(chart,{level:'local',selected:dest.id,filter:'all',query:'',offset:[0,0],placingWaypoint:false});
+ chart.zoom=chartOverviewZoom();openPage('map');
+}
 function nightClassAction(key){
  const s=nightClassState();
  if(key==='locate'&&mode==='menu'&&page==='log'){
-  const dest=nightClassDestination();if(!dest)return;
-  mapChoice=p.system;
-  Object.assign(chart,{level:'local',selected:dest.id,filter:'all',query:'',offset:[0,0],placingWaypoint:false});
-  chart.zoom=chartOverviewZoom();openPage('map');return;
+  const dest=nightClassDestination();if(dest)showClassDestination(dest);
+  return;
  }
  if(key==='inspect'&&s&&mode==='menu'&&page==='log'){
   notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact','night-plates']);openPage('notebook');

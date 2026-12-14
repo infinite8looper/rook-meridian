@@ -1,5 +1,11 @@
 # Voice production
 
+## The seventh paper
+
+The university cast has [15 night class recordings](voice-review.html?scene=night-class), [114 pub recordings](voice-review.html?scene=university-bar) and [12 follow-up recordings](voice-review.html?scene=seventh-paper). The 70 new takes cover all seven speakers and run for 354.7 seconds. Their reference performances are the existing synthetic [tutor](voice-auditions/night-class/) and [regulars](voice-auditions/university-bar/).
+
+Run `node scripts/voice-catalog.cjs`, then use `scripts/record-qwen.py --speaker "Ruth Denby" --scene seventh-paper --references docs/voice-auditions/night-class --limit 20 --output /tmp/rook-ruth-paper` in the MLX voice environment. For guests, substitute their names, the university-bar reference directory and separate output paths. Check assets/voice-takes.json for the selected seeds. The recording pass used offline Qwen3 TTS Base with the existing cast. Local transcription flagged ambiguous words. Alternate seeds and four revised lines reduced mismatches. Similar-sounding words like ferry and fairy remain a listening check. Review tone, timing and the bar mix by ear before signing off.
+
 ## Mina and Jori Olt
 
 [Listen to the eight recordings](voice-review.html?scene=borrowed-suit). The two independently designed Qwen3 voices use the prompts, model and seed in [borrowed-suit](voice-auditions/borrowed-suit/). The shared seed is 40556. The second takes of Mina’s call and Jori’s turned-back ferry line kept their endings. The other six use the first take. Keep the final “it” on the line about Jori’s foot. The catalog now contains 3,344 clips.

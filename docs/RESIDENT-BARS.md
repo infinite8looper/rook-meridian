@@ -123,9 +123,9 @@ A pilot docked by F3, reopened Tobin’s quote, paid and launched. The chart’s
 
 ## Scholar’s Reach university public house
 
-Ruth Denby keeps the counter. Four of six guests occupy the map table, observatory window, back stairs and long bench. Asta and Arlo remember jobs. Lo, Mai, Solly and Neri arrange private introductions. The public directory, round and broker remain available. Kade keeps her table when the story requires it. See [One light less](CAMPAIGN-REBUILD.md#one-light-less) for Ruth’s class.
+Ruth Denby keeps the counter. Five of six guests occupy the map table, observatory window, back stairs, long bench and piano. Asta and Arlo remember jobs. Five people can arrange 23 introductions between them. Lo now works for Federal Carriers and keeps the quarry and warrant contacts. The public directory, round and broker remain available. Kade keeps her table when the story requires it. See [One light less](CAMPAIGN-REBUILD.md#one-light-less) and [The seventh paper](CAMPAIGN-REBUILD.md#the-seventh-paper).
 
-The cast has 15 tutor recordings and 56 guest recordings. Run `node scripts/voice-catalog.cjs` after dialogue edits and check the night-class and university-bar filters on the voice review page. The voice references are in `docs/voice-auditions`. Test a fresh arrival, a refusal, a different regular, a restored conversation and a return after a job. For visual review, compare the painting with the connected room before changing the seated figures. They still belong to the background art.
+The room draws the watch with weight 60 and each of the four civilian employers with weight 10, removing exhausted pools. All seven have local stories. There are 32 standing-dependent rumor entries with 31 distinct subjects. The chalk moons are shared. The two directory sales and three extra introduction links remain original additions beyond the census. The seven speakers have [141 recordings](VOICE-PRODUCTION.md#the-seventh-paper). The people in the painting are still static. Remaining checks include named arrivals during story windows, alternate rumor timing and individual seating in a modeled room.
 
 ## Coverage and remaining work
 
@@ -177,7 +177,7 @@ The table counts people with each offer type. Density is the declared maximum. A
 | `br02_03_base` | Pending | 5 | 8 | 1 | 5 | 6 | 3 | 9 |
 | `br02_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br02_05_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
-| `br03_01_base` | Scholar’s Reach · five seats, offer audit open | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
+| `br03_01_base` | Scholar’s Reach · six seats, story windows open | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
 | `br03_02_base` | Pending | 3 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br03_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 2 | 6 |
 | `br03_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
