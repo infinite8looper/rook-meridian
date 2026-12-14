@@ -2346,6 +2346,7 @@ Object.assign(VoiceBank.clips,{
   "Wynn Bell\nThe first loaf comes out when the steam hits the lower windows of the watch office. I haven\u2019t wound that clock in years.": "assets/voices/9a5dcbb0455a1a773e11.mp3",
   "Wynn Bell\nWe write the price on the underside of the slate. If you have to ask, it\u2019s on me.": "assets/voices/92fc18ce529bd3e2d02d.mp3",
   "Wynn Bell\nThe factor and I shared a room above a flour mill for eleven years. She\u2019ll read a letter from me.": "assets/voices/d65fa6efaf07e5807a14.mp3",
+  "Wynn Bell\nI take a tray to the watch office every morning. I can put your application on top.": "assets/voices/93d74112557d15553697.mp3",
   "Wynn Bell\nI\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.": "assets/voices/a211b619c001efab2fb6.mp3",
   "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.": "assets/voices/ad64e512e47bd069c63f.mp3",
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
