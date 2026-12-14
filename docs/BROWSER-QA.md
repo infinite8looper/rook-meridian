@@ -1295,6 +1295,8 @@ The second command adds the local chooser from the manifest described below. Run
 
 ## Reviewing an earned pilot without changing regular saves
 
+The chooser generator also writes `review-landscape.html` in the private build. Give it the same `?start=` value as `review-starts.html`. Change between 667 × 275, 667 × 375 and 844 × 390 while playing. Each button resizes the same game instance, so a reset of the pilot or a missed control is a bug. The small frame shows desktop Chrome with room taken up by browser bars. Use a phone for touch, tilt, calls and rotation.
+
 Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. To link to a particular button, supply a unique lowercase ID and open `/review-starts.html?start=pool` with that ID. The page scrolls to the button and waits for the reviewer to choose.
 
 ```json

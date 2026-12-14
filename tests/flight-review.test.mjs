@@ -30,12 +30,17 @@ test('private starts identify the tested bundle and reject an older script under
  assert.ok(html.includes('interface-theme.css?v='+styleHash.toString('hex').slice(0,16)+'" integrity="sha256-'+styleHash.toString('base64')+'"'));
  const gameId='GAME '+(await builtGameFingerprint(dir)).slice(0,12);
  assert.ok(html.includes(gameId));
+ const frame=()=>fs.readFileSync(path.join(dir,'review-landscape.html'),'utf8');
+ const landscape=frame();
+ assert.ok(landscape.includes(gameId.slice(5))&&landscape.includes('review-starts.html?'));
+ assert.deepEqual([...landscape.matchAll(/data-size="(\d+),(\d+)"/g)].map(m=>m.slice(1).map(Number)),[[667,275],[667,375],[844,390]]);
  await assert.rejects(reviewStarts(dir,[{...starts[0],action:['log',42]}]),/sequence of menu actions/);
  await reviewStarts(dir,[{...starts[0],action:['log','wardroll:open']}]);
  assert.ok(fs.readFileSync(path.join(dir,'review-starts.html'),'utf8').includes('"action":["log","wardroll:open"]'));
  fs.writeFileSync(theme,'body{color:green}');
  await reviewStarts(dir,starts);
  const revised=fs.readFileSync(path.join(dir,'review-starts.html'),'utf8');
+ assert.ok(!frame().includes(gameId.slice(5)));
  assert.ok(revised.includes('BUILD '+id)&&!revised.includes(gameId)&&!revised.includes(styleHash.toString('base64')));
  fs.writeFileSync(script,'old');
  await assert.rejects(reviewStarts(dir,starts),/different builds/);

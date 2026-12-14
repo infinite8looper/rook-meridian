@@ -110,6 +110,43 @@ export async function reviewStarts(directory,examples){
  <p>Try a scene with a temporary pilot. Reload this page to start again. Your saved games stay separate.</p><nav></nav>
  <p>For feedback, name the starting point and the moment you want changed.</p></dialog>`;
  await writeFile(join(directory,'review-starts.html'),pinned.replace('</head>',()=>init+'</head>').replace('</body>',()=>menu+'</body>'));
+ // Resize a single live review so a mid-flight layout check preserves the
+ // pilot and simulation. The inner chooser owns the private save store.
+ await writeFile(join(directory,'review-landscape.html'),landscapeReview(gameHash));
+}
+
+function landscapeReview(hash){
+ const sizes=[[667,275],[667,375],[844,390]];
+ const keys=sizes.map(([w,h])=>`<button type="button" data-size="${w},${h}">${w} × ${h}</button>`).join(' ');
+ return `<!doctype html><html lang="en"><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Rook Meridian · Landscape review</title>
+ <style>
+ body{margin:4vh auto;width:min(96vw,880px);background:#07141a;color:#deeeee;font:16px/1.5 system-ui}
+ small{color:#f4c985;font:600 13px monospace;letter-spacing:.12em}
+ h1{font-size:26px;margin:.35em 0}
+ nav{display:flex;gap:8px;flex-wrap:wrap}
+ button,a{font:600 15px system-ui;padding:12px;border-radius:4px;color:#b2f2ed;background:#102939;border:1px solid #497288}
+ button[aria-pressed=true]{color:#ffd19f;border-color:#e7af73;background:#254450}
+ iframe{display:block;margin:22px 0;border:1px solid #527676}
+ </style>
+ <small>INFINITE8LOOPER STUDIOS · PRIVATE REVIEW</small>
+ <h1>Landscape review</h1>
+ <p>Choose a temporary pilot, then change the screen size during play. The shortest view leaves room for browser bars. This desktop check uses your mouse. Try touch and tilt on a phone.</p>
+ <nav aria-label="Screen size">${keys}<a>Open full size</a></nav>
+ <iframe title="Rook Meridian" allowfullscreen></iframe>
+ <p>Reload to choose another pilot. Your normal saves stay separate.</p>
+ <script>
+ const frame=document.querySelector('iframe'),buttons=document.querySelectorAll('button');
+ for(const b of buttons)b.onclick=()=>{
+  [frame.width,frame.height]=b.dataset.size.split(',');
+  for(const key of buttons)key.setAttribute('aria-pressed',String(key===b));
+ };
+ buttons[0].click();
+ const query=new URLSearchParams(location.search);
+ query.set('game','${hash.slice(0,12)}');
+ frame.src=document.querySelector('a').href='review-starts.html?'+query;
+ </script></html>`;
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
