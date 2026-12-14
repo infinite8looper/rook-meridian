@@ -2800,6 +2800,13 @@
     // outer slope can span 28 repeats. Folding its endpoints first stretches
     // a tiny strip of the plate across the entire horizon.
     m.canvasRepeat=true;
+    // A bound on every spire, in the same local frame as the plating.
+    // Used only for distant straight-flight reprojection in Canvas.
+    if(distant){
+      let peak=-Infinity;
+      for(let i=1;i<m.p.length;i+=3)peak=Math.max(peak,m.p[i]);
+      m.canvasSummit=peak;
+    }
     m.uv=[];
     for(let i=0;i<m.p.length;i+=9){
       const [nx,ny,nz]=m.n.slice(i,i+3).map(Math.abs);

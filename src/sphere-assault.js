@@ -280,6 +280,9 @@ function sphereContact(e,from,axis,limit=Infinity){
  const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
  return visitSphereHardware(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
 }
+// Local metres above the wall. The tallest possible antenna reaches
+// (100 + 880) * 1.55. The roof and pressure collar sit lower still.
+const outerSpireLimit=1600;
 function sweepSphereFlight(from){
  const travel=dist(from,flight.pos);
  if((outerSphereActive()||innerSphereActive())&&travel>1e-6){
@@ -287,6 +290,10 @@ function sweepSphereFlight(from){
   let closest=null;
   for(const e of world){
    if(!e.spherePart||e.dead||dist(from,e.pos)>e.r+travel+sweep.radius)continue;
+   // The wall's 96 km bounding sphere also encloses the entire arrival.
+   // Keep the full triangle test as soon as ANY fitting could reach it.
+   if(e.spherePart==='sphereShell'&&!e.pitch&&!e.roll&&
+      Math.min(from[1],flight.pos[1])-sweep.radius>e.pos[1]+outerSpireLimit*e.scale)continue;
    if(e.spherePart==='cityField'){sweepShipAgainst(from,flight.pos,(point,axis,limit)=>sphereContact(e,point,axis,limit));continue}
    const hit=visitSphereHardware(e,sweep.mesh);
    if(hit&&(!closest||hit.distance<closest.distance))closest=hit;

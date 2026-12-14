@@ -12,6 +12,15 @@ const sortieOfficers=[
  ['otto','Otto von Kessel',[25230,0,-20100],'Valkyrie',[35,-38,-95]]
 ];
 const sortieCallSeconds={form:8,ferryGone:6,gateBearing:8.32,gateFeint:8.4,gateWager:7.28,gateStake:9.36,gateStone:8.32,gateSilence:6.88,gateLook:4.24,gateHeavy:5.04,gateVolley:7.44,gateCross:7.28};
+// Spread the work for the receiving side over the outgoing flight.
+// The flight's idle queue cancels on pilot or craft replacement. Nothing
+// waits for decoding here and normal first use still fills any cache miss.
+function queueGateArrival(jobs,r){
+ const sky='art/sky-frontier.webp',metal='art/material-dyson.webp';
+ jobs.push(()=>Art.cache(metal));
+ if(r.gl)jobs.push(()=>Art.cache(sky),()=>r.tex(sky));
+ jobs.push(()=>r.gl?Landmarks.sphereShell():Landmarks.distantShell());
+}
 function buildGateSortie(s){
  const r=s.gateSortie,pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
  for(const [role,name,fix,type,slot] of sortieOfficers){

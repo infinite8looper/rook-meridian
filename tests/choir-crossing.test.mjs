@@ -44,6 +44,51 @@ test('wall plating retains its world texture pitch through long triangles in bot
  })`));
 });
 
+test('the crossing schedules the right wall between frames even if the next sky is still loading',()=>{
+ const run=game();
+ run(`
+ const prepare=gl=>{
+  const jobs=[],seen=[];
+  Art.cache=path=>seen.push(path);
+  const r={gl,tex:path=>{seen.push(path);return null}};
+  queueGateArrival(jobs,r);
+  if(seen.length)throw Error('work ran on the caller frame');
+  jobs.shift()();
+  if(seen.length!==1||seen[0]!=='art/material-dyson.webp')throw Error('missing material');
+  if(gl){
+   jobs.shift()();jobs.shift()();
+   if(seen.length!==3||seen[2]!=='art/sky-frontier.webp')throw Error('missing sky');
+  }
+  return jobs.shift()();
+ };
+ `);
+ assert.ok(run('prepare(false)===Landmarks.distantShell()'));
+ assert.ok(run('prepare(true)===Landmarks.sphereShell()'));
+ assert.ok(run('!meshContactTrees.has(Landmarks.sphereShell())'));
+});
+
+test('a straight approach keeps every projected spire within half a pixel and never uncovers an edge',()=>{
+ const run=game();
+ run(`
+ const mesh=Landmarks.distantShell();
+ const saved={mesh,material:{},w:1440,h:900,sx:750,sy:750,offset:[0,0,15000],nearest:5200,visibility:.72,key:'fixed'};
+ const pose=(x,y,z,extra={})=>canvasWallView(saved,{...saved,offset:[-x,-y,15000-z],...extra});
+ `);
+ assert.ok(run('mesh.p.every((v,i)=>i%3!==1||v<=mesh.canvasSummit)&&Landmarks.sphereShell().canvasSummit==null'));
+ assert.ok(run(`[[0,0,0],[0,0,5],[1,-.8,3],[-1,.8,3]].every(([dx,dy,dz])=>{
+  const [left,top,width,height]=pose(dx,dy,dz);
+  if(left>0||top>0||width+left<1440||height+top<900)return false;
+  for(const x of [-720,0,720])for(const y of [-450,0,450])for(const z of [5200,12000,96000]){
+   const exactX=720+(x*z-dx*750)/(z-dz),exactY=450+(y*z+dy*750)/(z-dz);
+   const error=Math.hypot(exactX-left-(720+x)*width/1440,exactY-top-(450+y)*height/900);
+   if(error>.45)return false;
+  }
+  return true;
+ })`));
+ assert.ok(run(`!pose(0,0,-1)&&!pose(2,0,1)&&!pose(0,1,1)&&!pose(0,0,6)&&
+  [{mesh:{}},{material:{}},{key:'turn'},{visibility:.75}].every(change=>!pose(0,0,2,change))`));
+});
+
 test('three layers of tunnel mist fade as one even while the texture loads',()=>{
  const run=game();
  run(`transitCloudDisc={};

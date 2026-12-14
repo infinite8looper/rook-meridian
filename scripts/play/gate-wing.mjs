@@ -3,13 +3,25 @@
 import assert from 'node:assert/strict';
 
 export default async function gateWing(play){
+ const capture=process.env.GATE_TIMING_ONLY==='1'?()=>{}:name=>play.shot(name);
  await play.loadSave(process.env.AMBER_PILOT);
  const read=play.evaluate;
  assert.ok(await read("expeditionState().phase==='open'&&!!expeditionState().gateSortie"));
  await read(`(()=>{
   const log=window.wingCheck={samples:0,nearest:Infinity,afterGate:Infinity,pilotGap:Infinity,maxSeatError:0,entry:0};
-  function sample(){
+  // Include screenshot frames. The tail during the crossing matters as
+  // much as the final rate after the wing reaches the moon.
+  log.intervals={approach:[],transit:[],moon:[]};log.stalls=[];
+  let previous,phase;
+  function sample(now){
+   if(previous!==undefined){
+    const ms=now-previous;
+    log.intervals[phase].push(ms);
+    if(ms>80)log.stalls.push([phase,log.intervals[phase].length,Math.round(ms)]);
+   }
+   previous=now;
    const inbound=p.system==='Omicron Major';
+   phase=inbound?'moon':transit?'transit':'approach';
    const wing=expeditionShips().filter(e=>!e.expeditionFoe&&e.escortFit);
    const ids=wing.map(e=>e.expeditionRole+'@'+e.escortFit.gateSeat).sort().join(';');
    const gate=inbound?expeditionPortal('gate','Omicron Minor'):evacGate();
@@ -51,15 +63,29 @@ export default async function gateWing(play){
  await play.keyDown('KeyV');
  try{
   await play.waitFor("!!transit",22000);
-  await play.shot('joining');
+  await capture('joining');
   await play.waitFor('wingCheck.entry>8');
-  await play.shot('ring');
+  const ready=await read(`(()=>{
+   const sky=Art.panoramas.get('art/sky-frontier.webp');
+   const layer=sky&&renderer.canvasSkies?.get(sky);
+   return {panorama:!!sky,clouds:!!layer,pixels:!!layer&&!!renderer.projectedSkies?.has(layer)};
+  })()`);
+  play.note('Receiving sky before release '+JSON.stringify(ready));
+  await capture('ring');
   await play.waitFor('!!wingCheck.inbound');
-  await play.wait(650);await play.shot('clear');
+  await play.wait(650);await capture('clear');
  }finally{await play.keyUp('KeyV')}
  await play.waitFor('!!wingCheck.moon',30000);
- await play.shot('moon');
- const result=await read('wingCheck');
+ await capture('moon');
+ const {intervals,stalls,...result}=await read('wingCheck');
+ play.note('Frames over 80 ms '+JSON.stringify(stalls));
+ for(const [leg,dt] of Object.entries(intervals)){
+  if(!dt.length)continue;
+  dt.sort((a,b)=>a-b);
+  const percentile=f=>+dt[Math.ceil(f*dt.length)-1].toFixed(1);
+  play.note(JSON.stringify({leg,frames:dt.length,fps:+(1000*dt.length/dt.reduce((a,b)=>a+b)).toFixed(1),
+   medianMs:percentile(.5),p95Ms:percentile(.95),maxMs:percentile(1),over50:dt.filter(d=>d>50.5).length}));
+ }
  play.note(JSON.stringify(result));
  assert.ok(!result.missing&&!result.inbound.includes('undefined'));
  assert.equal(result.outbound,result.inbound);

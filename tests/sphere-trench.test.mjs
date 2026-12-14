@@ -32,6 +32,20 @@ test('crossing the home gate releases the pilot clear of the ring facing the wal
  assert.ok(run('V.dot(releaseAxis,flight.vel)>59.99'));
 });
 
+test('the high crossing clears the tallest spire and a fast descent still strikes the roof mast',()=>{
+ const run=surfaceFlight();
+ run(`
+  const wall=Landmarks.sphereShell();
+  meshContactTrees.delete(wall);
+  flight.pos=[1433,2700,0];flight.vel=[0,-200,0];
+  sweepSphereFlight([1433,3200,0]);
+ `);
+ assert.ok(run('wall.p.every((v,i)=>i%3!==1||v<outerSpireLimit)'));
+ assert.ok(run('!meshContactTrees.has(wall)&&flight.pos[1]===2700'));
+ run('flight.pos=[1433,700,0];sweepSphereFlight([1433,2700,0])');
+ assert.ok(run('meshContactTrees.has(wall)&&flight.pos[1]>=836&&flight.pos[1]<865'));
+});
+
 test('looking over the rim clears gradually above the deck without changing the sensor envelope',()=>{
  const run=surfaceFlight();
  run(`const air=environmentAt(outerGateFix), hazeBefore=air.density;

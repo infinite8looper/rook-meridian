@@ -307,6 +307,7 @@ function warmFlightContacts(craft){
   }
   for(const build of builders.values())jobs.push(()=>contactTree(build()));
  }];
+ if(p?.mission?.expeditionState?.gateSortie&&renderer?.tex)queueGateArrival(jobs,renderer);
  function schedule(){
   if(typeof requestIdleCallback==='function')requestIdleCallback(next,{timeout:250});
   else setTimeout(next,24);

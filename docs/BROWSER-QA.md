@@ -1,5 +1,29 @@
 # Local browser verification
 
+## Over the wall
+
+[Fly the crossing](http://127.0.0.1:8942/wall-230f/review-starts.html?start=crossing). Press N and F3. Hold V through the gate, then release V and follow the flight down toward the ochre moon. Watch the antennas against the sky, the surface under them and the brackets around the wells. Try a turn and a retreat. The plate must stay in place when the camera moves.
+
+Use scripts/play/gate-wing.mjs with the compiled play driver and AMBER_PILOT pointing to Ink61’s sortie-open.json. Run isolated profiles at 1440 × 900 with and without --canvas. Each run measures the approach, transit and moon leg separately, including the screenshot requests. Record the longest frames as well as the mean rate. Set ROOK_CPU_PROFILE=1 on a separate run for the browser sampling profile. To compare a reused wall with a fresh render during the same frame, use scripts/play/wall-pass.mjs with --canvas and the outside-sphere.json checkpoint.
+
+Only the distant wall can reuse its last full painting. The drawing stays at the current render resolution. Each new view is checked against that original camera, including the near limit from the highest spire. Rebuild if the maximum displacement error exceeds 0.45 px, if the camera could reveal a new edge, or if the lighting or lens changes. Ships, doors, messages and the cockpit continue updating independently. The near trench uses the original geometry. The fast descent test in sphere-trench.test.mjs starts above the bound and ends below the mast tip in one step.
+
+December 14 · Chrome at 1440 × 900, Apple M2 Max. Watch309 used 3c922ba73412b960. Watch327–330 used 230f0276f3d1431c. All wing flights carried twelve escorts and retained the assignment of every seat.
+
+| Take | Approach fps | Transit fps | Moon fps | Moon 95th percentile | Longest moon frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 309 · Canvas before | 33.8 | 35.1 | 27.6 | 50 ms | 283 ms |
+| 327 · Canvas | 33.5 | 34.5 | 37.5 | 33.4 ms | 267 ms |
+| 329 · Canvas repeat | 32.9 | 36.5 | 36.9 | 33.4 ms | 333 ms |
+| 328 · WebGL | 58.7 | 60.0 | 59.7 | 16.8 ms | 83 ms |
+| 332 · Canvas without screenshots | 33.6 | 35.2 | 36.9 | 33.4 ms | 300 ms |
+
+Set GATE_TIMING_ONLY=1 to skip screenshots. Watch332 still took 300 ms on the second animation frame after release. Keep this as an open performance issue.
+
+Watch330 compared 1,061,059 visible surface pixels on one frame. The mean of the largest per-pixel channel differences was 0.71 on the 255 scale. Fewer than 0.01% exceeded 24. This measures the wall alone. Check for shimmer in motion separately.
+
+Watch312 exposed a severe stall when the wall layer was forced onto the CPU. Keep that intermediate canvas write-only. Watch322 showed a long garbage collection after staging the full geometry and the finished sky together. WebGL can prepare the destination panorama during approach. Canvas only prepares the distant mesh and the material image early, then builds the sky on arrival. Check the first two frames after release even if the average looks healthy.
+
 ## Curvature on a phone
 
 [Compare the two flights](http://127.0.0.1:8942/arc-3c92/) with the same Kestrel pilot at 390 × 844. Follow the procedure in [Light on the metal](#light-on-the-metal) with Watch282 as the earlier take. Record a new take from the current build for every new comparison. Check both the power cycle and the second launch.

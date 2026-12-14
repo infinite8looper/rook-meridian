@@ -166,6 +166,24 @@ function sortCanvasFaces(count,positive){
  }
  return order;
 }
+// At a fixed heading a point at depth z moves by (dz*x - dx*f)/(z-dz)
+// along a screen axis measured from the centre. Half the largest possible
+// inverse depth minimises the worst error over the whole visible wall.
+// Always start from the last real painting, never a resampled copy.
+function canvasWallView(old,view){
+ if(!old||old.mesh!==view.mesh||old.material!==view.material||old.key!==view.key||
+    Math.abs(old.visibility-view.visibility)>.0015)return null;
+ const {w,h,sx,sy,offset}=view;
+ const dx=old.offset[0]-offset[0],dy=old.offset[1]-offset[1],dz=old.offset[2]-offset[2];
+ const x=dz*w*.5,y=dz*h*.5,tx=sx*dx,ty=sy*dy;
+ // The new frustum must stay inside the previous one, including the
+ // nearest spires. Retreat and strafe would expose unpainted borders.
+ if(dz<0||Math.abs(tx)>x||Math.abs(ty)>y||old.nearest<=dz)return null;
+ const k=.5/(old.nearest-dz);
+ if(Math.hypot(x+Math.abs(tx),y+Math.abs(ty))*k>.45)return null;
+ return [-(x+tx)*k,(ty-y)*k,w*(1+dz*k),h*(1+dz*k)];
+}
+
 // The Canvas orbital backdrop samples the same world rays as the WebGL sky shader.
 // Interpolate short scanline spans except at the poles, where longitude is singular.
 function projectCanvasPanorama(source,sw,sh,output,w,h,basis,lens){
@@ -1984,7 +2002,9 @@ class SpaceRenderer{
    const side=2**clamp(Math.round(.5*Math.log2(pixels)),4,10);
    if(side<material.image.width){
     if(!material.levels[side]){
-     const image=orbitalTile(side,side),g=image.getContext('2d');
+     // The mip will be sampled on both the main software surface and
+     // the wall layer. Keep its immutable bitmap CPU-readable.
+     const image=orbitalTile(side,side),g=image.getContext('2d',{willReadFrequently:true});
      g.imageSmoothingQuality='high';g.drawImage(material.image,0,0,side,side);
      material.levels[side]={image,pattern:orbitalTilePattern(ctx,image)};
     }
@@ -2053,6 +2073,24 @@ class SpaceRenderer{
   const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
+  let wall;
+  if(m.canvasSummit!=null&&!body&&!lighting&&material&&o.mode===8&&
+     (o.opacity??1)===1&&o.revealZ==null&&eye[1]-m.canvasSummit>2000){
+   // Maximum possible descent per unit of camera depth, at a corner
+   // of the viewport. No visible piece can be nearer than this bound.
+   const descent=(Math.abs(matrix[0][1])*this.lens[0]+Math.abs(matrix[1][1])*this.lens[1]-matrix[2][1])/scale[1]**2;
+   if(descent>0){
+    const nearest=(eye[1]-m.canvasSummit)/descent;
+    const key=[w,h,sx,sy,...matrix.flat(),...light,...(fog||[])].join(',');
+    const view={mesh:m,material,offset,nearest,w,h,sx,sy,key,visibility};
+    const target=canvasWallView(this.wallView,view);
+    // On turns or at cruise speed, draw directly. Only allocate a
+    // separate pass when successive frames can actually share it.
+    if(canvasWallView(this.lastWallPose,view))wall=view;
+    this.lastWallPose=view;
+    if(target){ctx.drawImage(this.wallView.image,...target);return false}
+   }
+  }
   // A long, oblique wall can hide its own glazing when sorted by face
   // centres. Keep the normal scene order and depth-test just this hull.
   if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
@@ -2252,6 +2290,22 @@ class SpaceRenderer{
    const rockTile=cliff&&material&&!haze&&o.texture==='art/material-rock.webp'?
     CanvasPatches.rockTexture(material):null;
    body.parts.push({material,uv,haze,pointFog:chamber&&fog,rockTile});return false;
+  }
+  if(wall){
+   const prev=this.wallView;
+   if(prev?.w===w&&prev.h===h)wall.image=prev.image;
+   else{
+    wall.image=document.createElement('canvas');
+    wall.image.width=w;wall.image.height=h;
+   }
+   // This is a write-only pattern layer. Forcing CPU readback here
+   // stalls on each accelerated texture used by the tiled surface.
+   const layer=wall.image.getContext('2d');
+   layer.clearRect(0,0,w,h);
+   this.paintCanvasFaces(layer,total,sortCanvasFaces(total,positive),[{material,uv,haze}],null);
+   this.wallView=wall;
+   ctx.drawImage(wall.image,0,0);
+   return false;
   }
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   const order=sortCanvasFaces(total,positive);

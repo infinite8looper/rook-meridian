@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · Over the wall
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Fly the crossing](http://127.0.0.1:8942/wall-230f/review-starts.html?start=crossing). Private site and test build 230f0276f3d1431c. Press N then F3. Hold V until Alpha has cleared the ring, release it and watch the spires. This uses Ink61’s sortie-open.json. See BROWSER-QA.md, Over the wall for the measured legs and timings. Keep the original Holo review links below.
+
+**Evidence.** The old Canvas moon approach averaged 27.6 fps. The new one measured 37.5 and 36.9 in Chrome. WebGL measured 59.7. The same 12 escorts crossed on each run. Watch330 checks a live view against its own fresh painting. Watch331 verified all ten starts and isolated storage. /private/tmp/rook-watch66-187.tap has 130 passes including the high descent and trench checks. See /private/tmp/rook-wing34-N.log and dist/review/dec14-watchN for the flight records. Build 265 is /private/tmp/rook-ward27-game265, baseline 256. Don’t force CPU readback on the separate layer or introduce a second full-size sky buffer. The earlier trial stalled at 1.3 fps. Watch322 profiled a separate garbage collection stall with early sky and mesh allocation.
+
+**Next.** Canvas still occasionally hitches on release. Watch332 with GATE_TIMING_ONLY=1 still had a 300 ms second frame after the jump. Preserve the actual camera, resolution, surface texture, swept hull checks and first-person transfer. Try decoding the incoming sky in smaller steps, profile end to end and check the first moment of the outer wall battle. Follow the open questions in TASKS.md including touch controls in the Choir encounter. [Pages for main](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) still showed validation at last check. Compare the actual deployed receipt when it ends. Leave the current release in progress. Development has the newer cockpit, Choir echo and wall. Preserve unrelated blank lines here and npc-cargo.js edits.
+
 ## December 14 · The narrow canopy and the Choir echo
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
