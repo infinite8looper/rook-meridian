@@ -1,5 +1,9 @@
 # Local browser verification
 
+## Sable Anchor lamp
+
+December 14. Follow [the launch procedure](HOLOSPHERE.md#record-both-flights) with RELAUNCH=1 and LOOK_BACK=1. Watch59 and Watch58 compare builds 5be1458243d8dc07 and 9aa1dde4d88d130d at 1600 × 900. Watch61 and Watch60 repeat at 390 × 844. All four reached manual control, returned to the pad and launched again. Both new runs saw the aft hardware and station label with no overlap. Only the desktop run sampled an aft rock caption. Watch64 and Watch65 exercised both [comparison pages](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp), nine still pairs apiece and three playback speeds. The 78 holosphere, lens and orbital flight checks passed. A physical handset and visual approval are still outstanding.
+
 ## Behind the pressure works
 
 Watch45 and Watch48 profiled the second pressure works in yard-flyby.mjs. The six trusses behind the tanks accounted for 1,253,958 face fills in 49 frames. The standalone opaque path now preserves the ordering and lighting of every triangle and samples four points per pixel. The whole frame falls back to Canvas paths if even one surface needs clipping, a projected texture or blending. The area limit keeps a large sparse truss on the path renderer.

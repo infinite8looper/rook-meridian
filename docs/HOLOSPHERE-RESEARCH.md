@@ -22,6 +22,14 @@ At normal size the two side arcs still read as separate rulers once the main lig
 
 Check [desktop](http://127.0.0.1:8942/brow-d13e/) and [portrait](http://127.0.0.1:8942/brow-mobile-d13e/) in motion. In each comparison, select **Manual flight** to see the stationary rail. The gray metal and warm lamps can overpower a fine stroke. Decide whether it reads as a continuous surface at normal playing size. The geometry test covers both cameras at 390 × 844, 1440 × 900 and 2560 × 1440.
 
+## Crossing a bright lamp
+
+[Jayse Hansen describes the optical forms behind his film HUDs](https://inventinginteractive.com/2012/07/08/interview-jayse-hansen/index.html). Even a curved surface could look flat in stereo. Look at the relative positions of physical hardware and the optical image while the eye moves.
+
+On the Sable departure the first continuous arc coincided with a horizontal pipe. The brightest part disappeared across the lamp. The revised arc meets at 6.5 percent of the viewport height. A narrow dark edge under the core fades out in the upper third. It follows the same projected path and the same power interruption as the luminous line. There is no tint between lines.
+
+Compare [desktop](http://127.0.0.1:8942/arc-9aa1/) and [portrait](http://127.0.0.1:8942/arc-mobile-9aa1/). Try **Manual flight** over the lamp, then **Restart**. Watch the new film at normal speed before slowing it down. Does the line feel close to your eyes when the background turns? Check that the metal under it is still readable.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

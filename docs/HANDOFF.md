@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 14 · Across the lamp
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Desktop](http://127.0.0.1:8942/arc-9aa1/) · [Portrait](http://127.0.0.1:8942/arc-mobile-9aa1/). Select Manual flight, then Restart. The follow-up review caught the upper rail vanishing across a brass pipe. HOLOSPHERE-RESEARCH.md records the optical reference, curve and backing. BROWSER-QA.md covers Watch58–61 and Watch64–65. Preserve the review server on 8942. Assess depth while moving before further changes.
+
+**Next.** Check the actual dec14-ink flight logs, starting with Ink5 resumed from the gate-open checkpoint after a browser timeout in Ink4. The passenger desk and its seven new recordings are in progress separately. Keep the original Greyfin letter available at Hearth.
+
 ## December 14 · Behind the pressure works
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

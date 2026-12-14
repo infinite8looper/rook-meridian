@@ -977,12 +977,12 @@ function projectorGraticule(minor=false){
  return arcs;
 }
 // Bend the tips of the two side scales into one continuous brow. Compress
-// positive elevations only. The derivative 1.24 - .99*y*y stays positive
+// positive elevations only. The derivative 1.24 - 1.11*y*y stays positive
 // up to the crown, so the rail can't double back above the side panes.
 function projectorScalePoint(side,i,aft,tick=0){
  const [sx,sy]=renderer.lens,phase=i*Math.PI/150,y=Math.sin(phase);
  return V.mul(V.unit([side*(sx*.88-tick)*Math.cos(phase),
-  sy*(1.24*y-.33*Math.max(0,y)**3)-tick*y,aft?-1:1]),projectorRadius);
+  sy*(1.24*y-.37*Math.max(0,y)**3)-tick*y,aft?-1:1]),projectorRadius);
 }
 function projectorScales(optics,aft){
  const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
@@ -1460,8 +1460,13 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // A narrow filament inside a broader glow gives the glass a lit edge.
  // Taper before reaching the switches, never fill the area between tracks.
  const filament=field.createLinearGradient(0,0,0,h);
- filament.addColorStop(0,'#8cdaffab');filament.addColorStop(.34,'#a6e9ff');
+ filament.addColorStop(0,'#92e0ff');filament.addColorStop(.34,'#a6e9ff');
  filament.addColorStop(.62,'#c4f5ff');filament.addColorStop(1,'#63c1ff33');
+ // The crown passes over polished brass and a hot lamp. A thin backing
+ // on the upper arc keeps the core continuous through both highlights.
+ const backing=field.createLinearGradient(0,0,0,h*.30);
+ backing.addColorStop(0,'#032337ad');backing.addColorStop(1,'#03233700');
+ field.strokeStyle=backing;field.lineWidth=3.6/factor;field.stroke(rail);
  field.strokeStyle=filament;
  field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
  field.lineWidth=5/factor;field.globalAlpha=.10+.14*striking;field.stroke(rail);

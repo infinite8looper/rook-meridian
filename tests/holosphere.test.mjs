@@ -160,7 +160,7 @@ test('the upper winding connects both panes without leaving the viewport or fold
   return points.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-8)&&
    projected.every(([x,y],i)=>x>0&&x<w&&y>0&&y<h&&(!i||
     ((x-projected[i-1][0])*(aft?1:-1)>0&&(y-projected[i-1][1])*(i>75?1:-1)>0)))&&
-   projected[75][1]<.07*h&&Math.abs(projected[75][0]-w*.5)<1;
+   projected[75][1]>.06*h&&projected[75][1]<.07*h&&Math.abs(projected[75][0]-w*.5)<1;
  }`);
  for(const size of ['390,844','1440,900','2560,1440'])for(const aft of [true,false])
   assert.ok(run('browCheck('+size+','+aft+')'));
