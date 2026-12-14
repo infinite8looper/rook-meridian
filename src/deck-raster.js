@@ -14,7 +14,7 @@ class DeckJointSkin {
     if(!bands.has(key))bands.set(key,{weight:t*t*(3-2*t),gy:6*t*(1-t)/(shoulderEnd-shoulderStart),gz:0,indices:[]});
     bands.get(key).indices.push(i);continue;
    }
-   if(y>=jawHeight)continue;
+   if(y>=jawHeight||(mesh.faceFit&&mesh.e[i/3]===-10))continue;
    const f=clamp((z-jawBack)/(jawFront-jawBack),0,1);
    const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-collarHeight;
    const t=clamp((y-collarHeight)/span,0,1);if(t===1)continue;

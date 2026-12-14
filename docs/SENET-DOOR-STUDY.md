@@ -4,6 +4,19 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 13 · The turn under the lamp
+
+[Five moments and the painting](http://127.0.0.1:8942/review/dec13-door67/#sequence) · [Frame 67 beside the painting](http://127.0.0.1:8942/review/dec13-door67/?frame=67&area=hair#match) · [From nape to cheek](http://127.0.0.1:8942/review/dec13-door67/?frame=67&area=hair&pin=25#match) · [Earlier turn](http://127.0.0.1:8942/review/dec13-door59/?frame=67&area=hair#match)
+
+Door67 was captured from browser build `e12364cdb54dcaa6`. Keep the gameplay painting until the full performance is signed off.
+
+1. Look at the back first. At 25 and 43 the lights used to run in parallel bands over the skull. Door60 added too much thickness and height. Door61 retained the blue bands and was too dark. Use tapered strands of different widths over the swept base. Wind the outer curls over the knot. Keep the tips clear of the neck deformation in both renderers. Alternate the raised roots across the part. Break up the reflected light in the model’s own coordinates.
+2. Compare the eyes, nose, collar and shoulder at 67. Door64 and Door65 moved the whole actor a few centimetres in opposite directions. Door65 brought her cheek closer to the painted mark but moved the sleeve away from the light. Six measurements drifted beyond tolerance. Keep her original foot position. Door66 allowed the head to turn a further 0.13 radians toward Rook. Door67 balanced the two sides of the crown and held the temple curls closer to the scalp.
+3. Check the export separately. Run `python3 scripts/review-senet-door.py --angles --output <fresh-directory>`. The script decodes the five frames in the sheet from both originals and the paired film. Each frame checks eleven doorway regions and the counter. A change above 0.4 in mean adjacent brightness difference stops the export. Door57 still fails on the sleeve at 67 (0.434). The largest change in Door67 was 0.059 on the face at 43.
+4. Check the actual player. Use the browser scenario below at 1440 × 900 and 390 × 844. Compare the new `stance.json` with the preceding take using `node scripts/compare-door.mjs new/stance.json previous/stance.json`. At 67, hair brightness, contrast and adjacent variation went from 57.24, 34.15, 7.88 in Door59 to 58.07, 34.95, 8.10. The painting reads 59.17, 41.02, 8.73. The face still reads brighter and the collar softer than the painting.
+
+Look for the pointed loop on the window side, the horizontal seam at the nape, the weight of the curls, the direction of Senet’s eyes and the continuity of the shoulder strap. Check the listener view as well. The thresholds catch some losses of detail. They cannot tell whether the acting is convincing. Test the denser mesh on physical mobile hardware and in the software renderer before rollout.
+
 ### December 13 · Five moments against the painting
 
 [Open the comparison](http://127.0.0.1:8942/review/dec13-door59/#sequence) on the review Mac. Door59 is another way to inspect the original Door58 recording from build `d46e6af471ba8ee4`. The actors and cameras are unchanged. Each tile takes the same rectangle from the original camera or painting. There is no attempt to recenter Senet’s moving face. Select a frame to open the paired film at that crop. Use **Frame link** to send the exact view, plus the specific mismatch. Look at the following before deciding whether to proceed.

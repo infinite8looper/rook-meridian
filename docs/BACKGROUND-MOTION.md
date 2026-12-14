@@ -284,6 +284,14 @@ The image-animation papers demonstrate learned methods for individual shots. For
 3. Identify what each motion shares with the rest of the shot. Smoke and flags should register the same gust, with different response times. A moving vehicle and its reflection must agree on position and time. Foam can outlive the vessel that created it. Distant traffic can follow a timed route, but a vehicle crossing an occupied landing pad needs a clearance or a hold point.
 4. Pick three review instants before polishing the artwork. At the first the scene should read with no vehicle present. At the second a moving object crosses a fixed edge or another depth layer. At the third the object has passed but the environment still shows its recent motion. A locked painting can support all three. For a moving camera that reveals a previously hidden quay or room, supply the missing background and depth layers before judging its parallax. [Layered scenes and camera motion](https://openaccess.thecvf.com/content/CVPR2023/papers/Li_3D_Cinemagraphy_From_a_Single_Image_CVPR_2023_paper.pdf)
 
+### When a conversation shares the view
+
+Walk the whole painting before starting on the water. Mark every person, what they are doing, what supports their weight, what they touch and where they look. Include the listeners and workers in the distance. Plan the smallest movement that completes each action. A hand that grips a coat needs cloth tension, an anchored elbow and a response in the shoulder. The listener can breathe, glance down and shift weight without competing with the speaker.
+
+At Juniper Rest the work starts with Otto, Rook, the borrowed coat and the pump. Check the grip against the motor ribs, both pairs of boots against the wet stone, the near rail against the sea and the spill against its outlet. The drain, wind, cloth, hair and flower stems have different rhythms. Rehearse from the line about winter through the story about his nephew on the wire. Play back once without sound to check attention, then once with the recording to check delivery. The current two faces and the grip remain painted while the water moves. Leave that treatment in place until the [service door](SENET-DOOR-STUDY.md) has been reviewed.
+
+For each later scene keep the painting, the original camera recording, any listener view and the exact review export together. Match a resting pose to the painting. Check both ends and the fastest part of each movement between the two recordings. A still comparison can hide a stretched strand, a swimming shadow or a frozen listener. Check the whole shot at playing size before zooming in. Record which version lost detail, the frame, the object and the correction. Keep the painting available if the replacement is weaker.
+
 ## Where a vessel meets the water
 
 ### Watch a real hull cross the frame

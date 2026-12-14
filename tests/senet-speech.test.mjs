@@ -51,6 +51,24 @@ test('fitted actions spread and round the lips, blink the lids and release to th
  assert.ok(metrics.upperLid>.007&&metrics.drift<1e-6,JSON.stringify(metrics));
 });
 
+test('the nape curls turn with the skull instead of stretching down to the shirt',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const mesh=Landmarks.deckHead('senet'),skin=new DeckJointSkin(mesh);
+  const pose=skin.pose([0,Math.sin(.52),0,Math.cos(.52)],.65);
+  let loose=0,drift=0,neck=0;
+  for(let i=0;i<mesh.p.length;i+=3){
+   if(mesh.p[i+1]>=jawHeight)continue;
+   const distance=Math.hypot(pose.p[i]-mesh.p[i],pose.p[i+1]-mesh.p[i+1],pose.p[i+2]-mesh.p[i+2]);
+   if(mesh.e[i/3]===-10){
+    loose++;drift=Math.max(drift,distance);
+   }else if(mesh.p[i+1]<collarHeight)neck=Math.max(neck,distance);
+  }
+  return {loose,drift,neck};
+ })()`);
+ assert.ok(result.loose>0&&result.drift<1e-6&&result.neck>.01,JSON.stringify(result));
+});
+
 test('the speaking actor uses the playing take clock, restores the audio offset and finishes the silent cue',()=>{
  const {run}=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};

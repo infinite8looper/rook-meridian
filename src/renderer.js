@@ -292,7 +292,9 @@ class SpaceRenderer{
     int tone=mod(tag,2.)>.5&&roll<47.?(roll<25.?5:4):roll<13.?1:roll<25.?2:roll<35.?3:0;
     ${hullFinishTones.slice(1).map((v,i)=>'if(tone=='+(i+1)+')col*=vec3('+v.map(x=>x.toFixed(3)).join(',')+');').join(' ')}
    }
-   if(jointRotation.w>0.&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
+   // The loose ends at the nape belong to the skull, even below the jaw.
+   bool hairTip=fittedSpeech>.5&&aE== -10.;
+   if(jointRotation.w>0.&&!hairTip&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
@@ -632,19 +634,23 @@ class SpaceRenderer{
         result=result*vec3(.74,.64,.58)+nap*.8+grain*.95;
         result+=vec3(.37,.26,.16)*glint*pow(halfCos,16.);
        }
-       if(em< -9.5&&!twill&&fittedSpeech>.5){
+       bool lock=em< -9.5&&em> -10.5&&fittedSpeech>.5;
+       if(lock){
         // Warm backlight on the damp locks and a colder reflection of
         // the doorway. Break up the highlights with the strand texture.
         float edge=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
         float brass=max(0.,dot(nn,normalize(delta)));
         float sky=max(0.,dot(nn,normalize(vec3(.48,.81,-.32))));
-        float rain=.13+.87*smoothstep(.055,.155,garment.r);
-        result*=vec3(.92,.80,.73);
-        result+=vec3(.46,.17,.036)*rain*pow(brass,3.);
+        // Break up the continuous rim along each coil. The damp
+        // patches stay in the local frame through the head turn.
+        float bead=sin(dot(loc,vec3(471.,239.,-328.)))*sin(dot(loc,vec3(253.,-576.,181.)));
+        float rain=(.26+.74*smoothstep(.055,.155,garment.r))*(.41+2.66*smoothstep(.14,.73,bead));
+        result*=vec3(.94,.79,.68);
+        result+=vec3(.83,.41,.128)*rain*pow(brass,3.);
         float scatter=edge*sqrt(edge);
-        result+=vec3(.65,.28,.064)*scatter*brass*rain;
-        result+=rain*edge*(vec3(.93,.43,.13)*brass+vec3(.16,.23,.34)*sky);
-        result+=rain*vec3(.18,.22,.28)*pow(max(0.,dot(nn,normalize(view+vec3(.48,.81,-.32)))),72.);
+        result+=vec3(.76,.38,.104)*scatter*brass*rain;
+        result+=rain*edge*(vec3(1.32,.73,.30)*brass+vec3(.17,.22,.28)*sky);
+        result+=rain*vec3(.34,.36,.43)*pow(max(0.,dot(nn,normalize(view+vec3(.48,.81,-.32)))),96.);
        }
        if(cornea){
         result+=garment*.34*lidShade;
@@ -678,7 +684,7 @@ class SpaceRenderer{
          result+=relief*1.24;
         }
        }
-       float gloss=cornea?1.6:twill?.19:em< -9.5?.62:em< -8.5?.21:.19;
+       float gloss=cornea?1.6:twill?.19:lock?.30:em< -9.5?.62:em< -8.5?.21:.19;
        float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;
        result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
       }

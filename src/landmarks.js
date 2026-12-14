@@ -6370,6 +6370,16 @@
   // Sweep a closed, flattened lock along its comb direction. The narrow
   // raised surface catches the deck lamps as the actor turns her head.
   function deckHairLock(m,sections,panel,patch,sides=5){
+    // The measured scalp changes slope at the ears. Ease tight corners
+    // before building the rings so their tangents follow a continuous
+    // sweep. Preserve the two roots and the fitted surface underneath.
+    if(m.faceFit){
+      sections=sections.map((s,j)=>{
+        if(!j||j===sections.length-1)return s;
+        const mid=V.mix(sections[j-1].p,sections[j+1].p,.5);
+        return {...s,p:V.mix(s.p,mid,.52)};
+      });
+    }
     const color=rgb('#392d26'),rings=sections.map((s,j)=>{
       const tangent=unit(sub(sections[Math.min(sections.length-1,j+1)].p,sections[Math.max(0,j-1)].p));
       const across=unit(cross(s.out,tangent)),up=unit(cross(tangent,across));
@@ -6690,10 +6700,10 @@
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.22:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.25:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:fieldworker?11+3*Math.cos(phase):6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.006+.004*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.008+.007*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -6745,22 +6755,29 @@
       // behind the ears. Each coil and its finer neighbour share the
       // same two roots. Measure the lift from the fitted scalp at every
       // station so a turning head doesn't expose disconnected ringlets.
+      // Stagger the wet clumps across the part. The crown needs its own
+      // coverage: a random sample between the temple and crown leaves
+      // the broad underlying ribbons exposed as she turns to the yard.
       for(let i=0;i<153;i++){
         const side=i%2?1:-1,a=side*(.04+random()*3.06);
         const low=1.489+.124*((1+Math.cos(a))*.5)**2;
-        const root=low+(1.643-low)*random(),end=Math.min(1.666,root+.028+.035*random());
+        const crown=i%8===0||i%8===5; // alternate sides across pairs
+        const root=low+(1.648-low)*(crown?.80+.2*random():random()),end=Math.min(1.674,root+.044+.031*random());
         const phase=TAU*random(),twist=7+random()*6,reach=.14+random()*.32;
-        const lift=.011+random()*.014,loop=.004+random()*.006;
-        const radius=.00047+.0011*random();
+        const lift=.018+random()*.021,loop=.005+random()*.007;
+        const radius=.0012+.0027*random();
         for(let k=0;k<(i%3?1:2);k++){
-          const rows=Array.from({length:19},(_,j)=>{
-            const t=j/18,arch=Math.sin(Math.PI*t),theta=phase+twist*t+k*.35;
-            const az=a+side*(reach*t+arch*.11*Math.sin(theta));
+          const rows=Array.from({length:23},(_,j)=>{
+            const t=j/22,arch=Math.sin(Math.PI*t),theta=phase+twist*t+k*.35;
+            const az=a+side*(reach*t+arch*.145*Math.sin(theta));
             const y=root+(end-root)*t+arch*loop*Math.cos(theta);
             const out=unit([Math.sin(az),clamp((y-1.56)/.085,-.2,1.5),Math.cos(az)]);
-            const height=.0005+arch*(lift+.007*Math.sin(theta)+k*.004);
-            const w=(k?.00031:radius)*(.22+.78*arch);
-            return {p:add(scalp(az,y),scale(out,height)),out,w,d:w*.68,soft:.26};
+            // Keep the upper curls close to the crown. More of the
+            // volume is gathered behind her ear than above her brow.
+            const temple=smoothStep(clamp((Math.cos(a)-.32)/.52,0,1));
+            const height=.0005+arch*(lift+.008*Math.sin(theta)+k*.005)*(1-.58*smoothStep(clamp((y-1.618)/.050,0,1)))*(1-.32*temple);
+            const w=(k?.00041:radius)*(.18+.82*arch)*(.86+.14*Math.cos(theta));
+            return {p:add(scalp(az,y),scale(out,height)),out,w,d:w*.61,soft:.33};
           });
           deckHairLock(m,rows,3,[.65,.842+.089*random(),.30],k?4:5);
         }
@@ -6769,16 +6786,16 @@
       // towards the nape rather than following a combed skull.
       for(let i=0;i<68;i++){
         const side=i%2?1:-1,phase=TAU*random(),a=side*(1.49+1.35*random());
-        const length=.082+random()*.079,width=.00055+random()*.0019;
+        const length=.082+random()*.079,width=.00045+random()*.0019;
         const start=1.57+.052*random(),reach=.38+.48*random();
         const rows=Array.from({length:31},(_,j)=>{
-          const t=j/30,arch=Math.sin(Math.PI*t),turn=phase+t*12;
-          const az=a+side*(reach*t+.14*arch*Math.cos(turn));
+          const t=j/30,arch=Math.sin(Math.PI*t),turn=phase+t*(14+5*Math.cos(phase));
+          const az=a+side*(reach*t+.16*arch*Math.cos(turn));
           // Below the ear the measured scalp rings include the ear
           // shell. Walk around the nape instead of tracing that edge.
-          const y=start-t*Math.min(length,start-1.456)+arch*.009*Math.sin(turn);
+          const y=start-t*Math.min(length,start-1.456)+arch*.015*Math.sin(turn);
           const out=unit([Math.sin(az),-.30,Math.cos(az)]);
-          const lift=.0006+arch*(.036+.015*Math.cos(turn*.54));
+          const lift=.0006+arch*(.030+.014*Math.cos(turn*.54));
           const w=width*(.27+.73*arch);
           const base=scalp(az,y);
           const nape=[.077*Math.sin(az),y-1.392,.098*Math.cos(az)-.016];
@@ -6786,6 +6803,42 @@
           return {p:add(V.mix(base,nape,blend),scale(out,lift)),out,w,d:w*.84};
         });
         deckHairLock(m,rows,3,[.65,.843+.089*random(),.30],4);
+      }
+      // Loose spirals wind over the knot itself. Give each one a
+      // narrower companion to break the silhouette against the glass.
+      for(let i=0;i<42;i++){
+        const phase=TAU*random(),a=i*2.39996,turns=7+random()*9;
+        const y0=-.89+.89*random(),height=.54+.89*random();
+        const depth=.020+.016*random(),width=.0013+.0020*random();
+        for(let k=0;k<2;k++){
+          const rows=Array.from({length:25},(_,j)=>{
+            const t=j/24,arch=Math.sin(Math.PI*t),theta=phase+t*turns+k*.5;
+            const lat=y0+t*height+.16*arch*Math.sin(theta);
+            const az=a+1.7*t+.21*arch*Math.cos(theta);
+            const out=[Math.cos(az)*Math.cos(lat),Math.sin(lat),Math.sin(az)*Math.cos(lat)];
+            const r=-.005+arch*(depth+.010*Math.cos(theta)+.006*k);
+            const p=add(center,[(.071+r)*out[0],(.064+r)*out[1],(.059+r)*out[2]]);
+            const w=(k?.00038:width)*(.28+.72*arch);
+            return {p,out,w,d:w*.74,soft:.3};
+          });
+          deckHairLock(m,rows,3,[.65,.841+.09*random(),.30],4);
+        }
+      }
+      // Taper a few finer, escaped strands down the back of the neck.
+      // Sink the roots into the pinned hair above and behind each ear.
+      for(let i=0;i<36;i++){
+        const side=i%2?1:-1,a=side*(1.91+.85*random()),phase=TAU*random();
+        const length=.080+.048*random(),reach=.035+.030*random(),twist=8+random()*8;
+        const rows=Array.from({length:28},(_,j)=>{
+          const t=j/27,turn=phase+t*twist,az=a+side*t*(.28+.17*Math.sin(turn));
+          const y=1.541-length*t+.009*t*Math.cos(turn);
+          const out=[Math.sin(az),0,Math.cos(az)];
+          const base=[.073*out[0],y-1.392,.096*out[2]-.014];
+          const p=add(base,scale(out,reach*Math.sin(t*2.3)+.013*t*Math.sin(turn)));
+          const w=(i%3?.00081:.00141)*(1-.83*t);
+          return {p,out,w,d:w*.76};
+        });
+        deckHairLock(m,rows,3,[.65,.841+.09*random(),.30],4);
       }
       m.e.fill(-10,hairStart);
     }

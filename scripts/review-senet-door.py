@@ -124,12 +124,21 @@ def check_take(path,dimensions,frames):
 def verify_paired_detail(close,wide,pair):
     """Check the extra encode independently from the comparison with the artwork."""
     crops=json.loads((root/"scripts/art/door51.json").read_text())["materials"]
-    frame,={c["frame"] for c in crops.values()}
+    # Run the same inspection during the quick turn and both pauses.
+    # These are the frames shown on the comparison sheet, numbered from 1.
+    template=(root/"scripts/senet-frame-review.html.in").read_text(encoding="utf-8")
+    frames=json.loads(re.search(r'\bcues=(\[[\d, ]+\])',template)[1])
+    if sorted(set(frames))!=frames or not all(c["frame"] in frames for c in crops.values()):
+        raise ValueError("Review frames must include the original measured pose in film order")
 
     def luma(path,height):
+        select="+".join(f"eq(n\\,{frame-1})" for frame in frames)
         data=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(path),
-            "-vf",f"select=eq(n\\,{frame-1}),extractplanes=y","-frames:v","1","-f","rawvideo","pipe:1"])
-        return Image.frombytes("L",(1672,height),data)
+            "-vf",f"select={select},extractplanes=y","-fps_mode","passthrough","-f","rawvideo","pipe:1"])
+        stride=1672*height
+        if len(data)!=stride*len(frames):
+            raise ValueError(f"Missing comparison frames in {path.name}")
+        return [Image.frombytes("L",(1672,height),data[i:i+stride]) for i in range(0,len(data),stride)]
 
     def grain(patch):
         w,h=patch.size
@@ -137,22 +146,20 @@ def verify_paired_detail(close,wide,pair):
         vertical=ImageChops.difference(patch.crop((0,1,w,h)),patch.crop((0,0,w,h-1)))
         return (ImageStat.Stat(horizontal).sum[0]+ImageStat.Stat(vertical).sum[0])/(2*w*h-w-h)
 
-    source=luma(close,942)
-    room=luma(wide,942)
-    combined=luma(pair,1884)
     regions={key:c["rect"] for key,c in crops.items()}
     regions["listeners"]=[42,292,670,270]
-    changes={}
-    for key,(x,y,w,h) in regions.items():
-        bottom=key=="listeners"
-        before=(room if bottom else source).crop((x,y,x+w,y+h))
-        y+=942 if bottom else 0
-        after=combined.crop((x,y,x+w,y+h))
-        changes[key]=abs(grain(before)-grain(after))
-    worst=max(changes,key=changes.get)
-    print(f"Frame {frame} · largest change in adjacent luma after pairing {changes[worst]:.3f} ({worst})")
-    if changes[worst]>.4:
-        raise ValueError(f"Pairing changed detail in {worst}. Inspect the original camera and review export.")
+    for frame,source,room,combined in zip(frames,luma(close,942),luma(wide,942),luma(pair,1884)):
+        changes={}
+        for key,(x,y,w,h) in regions.items():
+            bottom=key=="listeners"
+            before=(room if bottom else source).crop((x,y,x+w,y+h))
+            y+=942 if bottom else 0
+            after=combined.crop((x,y,x+w,y+h))
+            changes[key]=abs(grain(before)-grain(after))
+        worst=max(changes,key=changes.get)
+        print(f"Frame {frame} · largest change in adjacent luma after pairing {changes[worst]:.3f} ({worst})")
+        if changes[worst]>.4:
+            raise ValueError(f"Pairing changed detail in {worst} at frame {frame}. Inspect the original camera and review export.")
 
 
 def paired_performance(work,frames,receipt):
