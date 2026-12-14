@@ -1,14 +1,19 @@
 // node scripts/compare-alder.mjs BEFORE CURRENT CANVAS VENT NEW_DIRECTORY
-// See scripts/play/alder-hull.mjs. All four inputs must be actual flight takes.
+// For three FREIGHT_HOME takes replace VENT with --home.
+// See scripts/play/alder-hull.mjs. All inputs must be actual flight takes.
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
 const [before,current,canvas,vent,out]=process.argv.slice(2);
-const dirs=[before,current,canvas,vent];
-assert.ok(out&&new Set(dirs.map(p=>resolve(p))).size===4,'Supply four separate takes and a new output directory');
+const home=vent==='--home',dirs=home?[before,current,canvas]:[before,current,canvas,vent];
+assert.ok(out&&new Set(dirs.map(p=>resolve(p))).size===dirs.length,'Supply separate takes and a new output directory');
 const views={drives:'Both drives',disabled:'Port drive out',quarters:'Coolant leak',bow:'Bow',deck:'Cooling deck',wheelhouse:'Bridge',starboard:'Freight deck',latches:'Door detail',upper:'Top rails',port:'Port',stern:'Stern',formation:'Cockpit'};
-const damage={signal:'Warning',release:'Release',stream:'Jet',fade:'Fade'};
+const damage=home?{}:{signal:'Warning',release:'Release',stream:'Jet',fade:'Fade'};
+if(home){
+ delete views.drives;
+ Object.assign(views,{sunward:'Sunlit bridge',glass:'Cabin detail'});
+}
 const files=[];
 const takes=dirs.map((dir,i)=>{
  const log=JSON.parse(readFileSync(join(dir,'log.json'),'utf8'));
@@ -17,7 +22,9 @@ const takes=dirs.map((dir,i)=>{
  assert.equal(log.renderer,i===2?'canvas':'webgl');
  assert.deepEqual(log.viewport,{width:1600,height:1000});
  const [{pilot,bundle},ship,...shots]=log.notes.map(row=>JSON.parse(row.text));
- if(i!==3){
+ if(home){
+  assert.ok(shots.length&&shots.every(s=>s.portOffline&&s.hull>0&&s.hull===shots[0].hull));
+ }else if(i!==3){
   assert.equal(shots.find(s=>s.name==='drives')?.portOffline,false);
   assert.equal(shots.find(s=>s.name==='disabled')?.portOffline,true);
  }
@@ -28,11 +35,12 @@ const takes=dirs.map((dir,i)=>{
   assert.ok(log.screenshots.some(s=>s.name===name&&s.mode==='flight'),name+' missing from '+dir);
   files.push([join(dir,name+'.png'),i+'-'+name+'.png']);
  }
- return {pilot,bundle,ship};
+ return {pilot,bundle,ship,hull:shots[0]?.hull};
 });
 assert.notEqual(takes[0].bundle,takes[1].bundle);
 for(const t of takes.slice(1)){
  assert.equal(t.pilot,takes[0].pilot);
+ if(home)assert.equal(t.hull,takes[0].hull);
  assert.deepEqual(t.ship,takes[0].ship);
  assert.equal(t.bundle,takes[1].bundle);
 }
@@ -54,12 +62,21 @@ main.compare{touch-action:pan-y;cursor:ew-resize;user-select:none}main img{point
 input{flex:auto;min-width:0;accent-color:#ffe09c;height:2rem}section{font-size:.9em;color:#ffe09c}
 p,footer{color:#9eb8c5;font-size:.9rem;margin:.45rem 0}footer{font-size:.8em}
 [hidden]{display:none}@media(max-width:720px){body{padding:.65rem}button{padding:.46rem}h1{font-size:1.15rem}}
+@media(orientation:landscape) and (max-height:500px){
+ body{display:grid;grid-template-columns:12.8rem minmax(0,1fr);gap:.25rem .5rem;padding:.4rem max(.4rem,env(safe-area-inset-right)) .4rem max(.4rem,env(safe-area-inset-left))}
+ header,p,footer,nav[aria-label="Pressure loss"]{grid-column:1/-1}
+ h1{font-size:1rem}button{padding:.4rem .16rem;font-size:.81rem}
+ nav[aria-label="Hull views"]{grid-row:2/4;display:grid;grid-template-columns:1fr 1fr;gap:.2rem;margin:0;align-content:start;max-height:calc(100dvh - 3.5rem);overflow:auto}
+ nav[aria-label="Hull views"] button{min-height:2.4rem;line-height:1.1;padding-block:.2rem}
+ main{grid-area:2/2;width:min(100%,calc(160dvh - 9.6rem))}
+ #divider{grid-area:3/2;align-self:start}
+}
 </style>
 <header><h1>USV Alder · Sable Passage</h1><button id="fallback" aria-pressed="false">Compare Canvas</button></header>
 <nav aria-label="Hull views">${buttons(views)}</nav>
 <main><img id="right" alt=""><img id="left" alt=""><div id="edge"></div></main>
 <section id="divider"><span id="old"></span><input type="range" aria-label="Comparison divider" value="38"><span>Current</span></section>
-<nav aria-label="Pressure loss">Venting ${buttons(damage)}</nav>
+${home?'<p>After the depot · '+Math.ceil(takes[1].hull)+' hull left · The port drive is offline in every view.</p>':'<nav aria-label="Pressure loss">Venting '+buttons(damage)+'</nav>'}
 <p id="caption" aria-live="polite"></p>
 <footer><span>Flight builds · ${takes[0].bundle} → ${takes[1].bundle}</span><a id="full" target="_blank" rel="noopener">Full resolution ↗</a></footer>
 <script>

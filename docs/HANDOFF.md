@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Alder’s bridge
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Compare the bridge](http://127.0.0.1:8942/alder-f53a/#glass) · [Procedure](BROWSER-QA.md#the-bridge-after-the-depot) · [Playable depot and desk](http://127.0.0.1:8942/depot-bf5d/review-starts.html). The flight build at /private/tmp/rook-ward27-game385 is f53a487cfebe8094. Watch835–837 compare the same real surviving ship. All 24 panes now use glass. WebGL approximates instruments behind it with parallax. Canvas keeps the frames and sill lights. Check the roof from the bow. The two comparison builds differ only in rendering. Watch842 repeated the phone rotation and control test. The 95 focused checks and the five carrier tests after improving the centre probe passed. The prior entry has the pilot files, the new crossfire and crew decisions, and their archival consequences.
+
+**Next.** Compare the pressure cases in src/ship-models.js against the worn corners and streaks in assets/art/contact-hauler.webp. Use the existing per-hull finish so the same craft stays recognizable on reload. Verify coolant outlets, warning lights and locks still work, profile Canvas, then return to open play and story items in TASKS.md. Keep the unrelated npc-cargo.js and HANDOFF.md edits and untracked materials out of commits.
+
+**Release.** The separate main [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) at 79117346 passed validation, audio and crossing capture. Gallery and apron captures were still running. Verify assembly and deployment. Keep development on its branch.
+
 ## December 14 · Both carriers arrive
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

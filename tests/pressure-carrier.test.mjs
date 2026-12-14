@@ -67,6 +67,28 @@ test('eight pressure pods keep their chassis, openings and worn skins in both re
   meshContact(m,pos,V.mul(normal,-1),.003)&&!meshContact(m,pos,normal)))`));
 });
 
+test('the twenty-four recessed bridge windows have clear centres and backed glass in both meshes',()=>{
+ const {run}=game();
+ for(const compact of [true,false]){
+  const result=JSON.parse(run(`(()=>{
+   const hull=Models.ship(33,undefined,${compact}),windows=[];
+   for(let i=0;i<hull.e.length;i+=3){
+    if(hull.e[i]!==-1.25)continue;
+    if(!hull.e.slice(i,i+6).every(flag=>flag===-1.25))throw Error('Incomplete pane');
+    const k=i*3,point=j=>hull.p.slice(k+j,k+j+3);
+    const center=V.mul([0,3,6,9,12,15].map(point).reduce(V.add),1/6),axis=hull.n.slice(k,k+3);
+    const outward=meshContact(hull,V.add(center,V.mul(axis,.0002)),axis,.035);
+    const inward=meshContact(hull,V.sub(center,V.mul(axis,.0002)),V.mul(axis,-1),.02);
+    windows.push([center,!!outward,!!inward]);
+    i+=3;
+   }
+   return JSON.stringify(windows);
+  })()`));
+  assert.equal(result.length,24);
+  for(const [center,blocked,backed] of result)assert.ok(!blocked&&backed,JSON.stringify({center,blocked,backed}));
+ }
+});
+
 test('bridge fittings seat on the roof and the painted tug clears both side panels',()=>{
  const {run}=game();
  assert.ok(run(`[true,false].every(compact=>{

@@ -333,7 +333,8 @@ class DeckRaster {
      const height=p[i+1]+2.2;
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
    }
-   const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
+   const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25);
+   const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
    const repeat=plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
@@ -349,6 +350,11 @@ class DeckRaster {
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=(sun ? .38+.82*diffuse : ambient+diffuse*(actor?.58:.65)+bounce*.24)+Math.max(0,e[k]||0);
+    if(glazing&&localEye){
+     const vx=localEye[0]-x,vy=localEye[1]-y,vz=localEye[2]-z;
+     const facing=clamp((nx*vx+ny*vy+nz*vz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1),0,1);
+     q[5]+=.20+.70*(1-facing)**3;
+    }
     if(collar){
      // Follow the same three travelling crests as the world-space glow
      // sprites and the hardware shader. Only the lamps need the wave.

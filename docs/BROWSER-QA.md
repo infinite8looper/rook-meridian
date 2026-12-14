@@ -14,6 +14,14 @@ Use a separate build and fresh output directories. Run the play driver with `ROO
 
 The 215 targeted tests passed, including two local media tests rerun with a loopback listener. Test physical iOS and Android phones in both landscape directions, with and without rotation lock. Check audio continuation, a held touch, motion centering, safe-area insets and the sight through a second launch.
 
+## The bridge after the depot
+
+[Shaded side](http://127.0.0.1:8942/alder-f53a/#wheelhouse) · [Sunward](http://127.0.0.1:8942/alder-f53a/#sunward) · [Cabin detail](http://127.0.0.1:8942/alder-f53a/#glass) · [Roof](http://127.0.0.1:8942/alder-f53a/#bow) · [Door](http://127.0.0.1:8942/alder-f53a/#latches). These captures use Watch818/clear.json, the surviving carrier at 10.65 hull. The original fight and the resumed formation gave almost the same heading. Compare opposite sides of the bridge to see a real change in illumination. The earlier renderer ran its hull material through the panes. Check the metal stops at the frames, the little red tug remains on the hull and both roof mounts sit behind the service cover.
+
+Run scripts/play/alder-hull.mjs with FREIGHT_HOME=1 and AMBER_PILOT set to that save at 1600 × 1000. Capture an earlier WebGL build, current WebGL, then current Canvas. Watch836 used bf5df1eb283411d9. Watch835 and Watch837 used f53a487cfebe8094. Run `node scripts/compare-alder.mjs BEFORE CURRENT CANVAS --home NEW_DIRECTORY`. The comparison checks build identities, pilot, paint, hull and the failed drive. Use ALDER_REVIEW set to the served directory and FREIGHT_HOME=1 with scripts/play/check-alder.mjs. The original four-flight comparison below still covers the explosion.
+
+The final meshes use 13,150 and 9,376 triangles. WebGL shows a reflected sky and a shader approximation of instruments and rails at two depths. Canvas uses the recessed windows, grazing highlights and sill lamps. Neither has a crewed interior. Watch838–841 checked the gallery on desktop and in landscape. Watch842 repeated phone-turn in the game. The 95 focused tests passed. The case rows retain distinct wear regions, but the clean paint and even edges still need more variation against assets/art/contact-hauler.webp. That artwork depicts a related hauler. Keep Alder’s two banks, fittings, pressure outlets and family painting.
+
 ## Alder’s two drives
 
 [The two drives](http://127.0.0.1:8942/alder-81ce/#drives) · [After the hit](http://127.0.0.1:8942/alder-81ce/#disabled) · [Port coolant](http://127.0.0.1:8942/alder-81ce/#quarters) · [Dorsal machinery](http://127.0.0.1:8942/alder-81ce/#deck). Repeat the procedure below with the updated driver. It takes an immediate stern picture, waits for the port drive to fail and lets the blast clear before returning to that exact camera. The old bulkhead covered both throats. The new shell stops forward of the engine. Each heated surface expands with power and goes out independently.

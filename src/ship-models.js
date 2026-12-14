@@ -1246,7 +1246,33 @@
     panel(lid,-.20,.20,-.15,.15,.0025,mix(paint,'steel',.25),true);
     for(const u of [-.18,-.09,0,.09,.18])box(m,lid(u,0,.011),[.285,.021,.024],rim);
   }
-  function pressureBridge(m,bridge,hull,stripe){
+  // All 24 ports use the hull's local coordinates, including the rake
+  // across the nose. Glass carries the reflective material flag so the
+  // hull plating and its bolt map stop at the seal.
+  function pressureWindow(m,at,inside,ordinal,compact){
+    const rect=(u,v,w,h,d,c,e=0)=>quad(m,at(u,v,d),at(w,v,d),at(w,h,d),at(u,h,d),c,e,inside);
+    const corners=(t,d)=>[[t,t],[1-t,t],[1-t,1-t],[t,1-t]].map(([u,v])=>at(u,v,d));
+    const bevel=(a,b,c,d)=>{
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4;
+        quad(m,a[i],a[j],b[j],b[i],i===0?c:d,0,inside);
+      }
+    };
+    const rim=corners(.055,.012),seal=corners(.11,.007);
+    if(!compact)bevel(corners(0,.003),rim,'steel','#80745b');
+    bevel(compact?corners(0,.009):rim,seal,'edge','black');
+    quad(m,...seal,ordinal%4===1?'#42687b':'#275065',-1.25,inside);
+    // Cab lights sit just above the sill, with the occasional warm
+    // instrument lamp visible past the cold strip along the lower edge.
+    rect(.14,.126,.86,.163,.008,'#81afa9',.35);
+    rect(.14,.824,.86,.883,.008,'#193344',-1);
+    if(ordinal%3){
+      rect(.175,.176,.46,.246,.008,'#152430');
+      rect(.205,.197,.34,.224,.0088,ordinal%3===1?'#8ac8cb':'#ffc888',.58);
+      if(!compact)rect(.375,.197,.42,.224,.0088,'#9fc49b',.47);
+    }
+  }
+  function pressureBridge(m,bridge,hull,stripe,compact){
     // The wheelhouse and observation deck wrap the two forward chines.
     // Interpolate between the same rings as the shell so the mullions
     // retain their rake on the narrowing bow.
@@ -1262,10 +1288,12 @@
         patch(.012,.11,.988,.89,.003,'seam');
         const count=i===1?6:4;
         for(let k=0;k<count;k++){
-          const a=(k+.16)/count,b=(k+.84)/count;
-          patch(a,.24,b,.78,.005,k%3===1?'#77b8bf':'#286171',k%3===1?.35:.12);
-          patch(a,.25,b,.32,.006,k%3?'#a4d4cf':'#edbf83',.6);
-          patch(b,.15,b+.10/count,.84,.006,'steel');
+          const pane=(u,v,d)=>at((k+.06+.88*u)/count,.15+.7*v,d);
+          pressureWindow(m,pane,inside,k+6*(i-1),compact);
+          if(!compact){
+            patch((k+.94)/count,.13,(k+1.02)/count,.87,.006,'gun');
+            for(const v of [.19,.78])patch((k+.95)/count,v,(k+1.01)/count,v+.032,.007,'edge');
+          }
         }
         for(const v of [.1,.9])tube(m,at(0,v,.005),at(1,v,.005),.008,.008,v>.5?'edge':'gun',6);
       }
@@ -1288,17 +1316,32 @@
     const pane=(u0,u1,v0,v1,k,c,e=0)=>quad(m,face(u0,v0,k),face(u1,v0,k),face(u1,v1,k),face(u0,v1,k),c,e,inside);
     pane(-1,1,.012,.96,.002,'seam');
     for(let i=0;i<4;i++){
-      const a=-.98+i*.5,b=a+.45;
-      pane(a,b,.14,.84,.004,'#21485b',.12);
-      pane(a,b,.44,.84,.005,i===1?'#77adb0':'#39758b',.21);
-      pane(a,b,.18,.23,.006,i===1?'#ffdda1':'#b9e4d7',.65);
-      if(!compact){
-        pane(a+.05,a+.105,.3,.77,.006,'#578da0',.22);
-        pane(b-.055,b,.14,.84,.006,'#192f3c');
-      }
+      const a=-.98+i*.5;
+      pressureWindow(m,(u,v,d)=>face(a+.46*u,.095+.78*v,d),inside,i,compact);
       tube(m,face(a-.02,.05,.006),face(a-.02,.91,.006),.008,.006,'steel',5);
     }
     for(const v of [.04,.93])tube(m,face(-1,v,.006),face(1,v,.006),.009,.01,v>.5?'edge':'gun',7);
+    // A recessed access cover between the two raised rails on the rake.
+    // Keep the aft edge ahead of the hardpoints and follow the roof slope.
+    const roof=(u,v,d)=>add(between(...bridge.slice(-2).map(([z,w,h,y])=>[u*w*.63,y+h,z]),v),[0,d,d*.395]);
+    const plate=(a,b,c,d,h,col)=>quad(m,roof(a,c,h),roof(b,c,h),roof(b,d,h),roof(a,d,h),col,0,inside);
+    plate(-.68,.68,.14,.75,.002,'seam');
+    plate(-.65,.65,.162,.72,.004,mix(hull,'edge',.26));
+    plate(-.46,.46,.28,.53,.006,'gun');
+    for(let j=0;j<5;j++){
+      const v=.30+.044*j;
+      quad(m,roof(-.435,v,.006),roof(.435,v,.006),roof(.435,v+.03,.013),roof(-.435,v+.03,.013),'steel',0,inside);
+    }
+    for(const s of [-1,1]){
+      tube(m,roof(s*.83,.09,.004),roof(s*.83,.93,.004),.009,.006,'#ba9459',compact?4:7);
+      if(compact)continue;
+      for(const v of [.21,.62]){
+        const x=s*.565;
+        plate(x-.045,x+.045,v-.022,v+.022,.006,'dark');
+        tube(m,roof(x,v,.006),roof(x,v,.012),.006,.005,'edge',6);
+      }
+      plate(s*.1,s*.38,.59,.64,.006,stripe);
+    }
     box(m,[0,.158,1.925],[.39,.058,.033],'gun');
     box(m,[0,.157,1.942],[.302,.018,.006],stripe);
     // The split deflector clears the chin and carries the approach lamps.
@@ -1421,7 +1464,7 @@
       // Reserve the unbroken side under each window for the yard artwork.
       body(m,0,bridge,hull,'steel','steel',false,pressure?2:-1);
       if(pressure){
-        pressureBridge(m,bridge,hull,stripe);
+        pressureBridge(m,bridge,hull,stripe,compact);
         pressureBow(m,bridge,hull,stripe,compact);
         pressureDrives(m,hull,stripe,compact);
         pressureSpine(m,hull,stripe,compact);

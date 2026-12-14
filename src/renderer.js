@@ -354,6 +354,7 @@ class SpaceRenderer{
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
+  uniform vec3 scale;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -1075,6 +1076,34 @@ class SpaceRenderer{
       for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;}
       linear=mix(sectorGlass,linear,systemAmbient.a);
      }else linear=sectorGlass;
+     if(mode==0&&abs(em+1.25)<.01){
+      // The pressure carrier's repeater panels and rail are behind the
+      // glazing. Project both depths in ship space, across adjacent panes.
+      vec3 ray=view*orient;
+      float depth=1./max(.25,nv);
+      vec3 back=loc-ray*(.083*depth),nearRail=loc-ray*(.033*depth);
+      float roof=.47-.059*(loc.z-1.04)-.336*max(0.,loc.z-1.55);
+      float across=abs(localN.z)>.9?back.x:back.z;
+      float bay=floor(across*7.5),station=fract(across*7.5);
+      float y=(back.y-roof)*10.+.045*mod(bay,3.);
+      float rail=1.-smoothstep(.002,.004,abs(nearRail.y-roof+.077));
+      float bar=abs(fract(nearRail.z*3.75+nearRail.x*3.75)-.5);
+      rail=max(rail,(1.-smoothstep(.008,.016,bar))*step(nearRail.y,roof-.077));
+      float bezel=max(abs(station-.5)*2.6,abs(y+1.)*5.6);
+      float panel=1.-smoothstep(.89,1.,bezel);
+      float gain=1.-smoothstep(.72,.77,bezel);
+      float cell=fract(station*11.);
+      float lamps=step(.16,cell)*step(.49,station)*(1.-smoothstep(.013,.025,abs(y+.95)));
+      float traces=step(.18,fract(y*22.))*step(.17,cell)*step(station,.45);
+      float dial=abs(length(vec2((station-.59)*1.32,y+1.04))-.048);
+      float fade=smoothstep(.13,.5,nv)*(1.-smoothstep(1.6,9.,length(fromEye)/scale.x));
+      vec3 inside=mix(vec3(.019,.035,.046),vec3(.011,.014,.021),smoothstep(.22,.8,-y));
+      inside=mix(inside,vec3(.003,.006,.008),panel);
+      vec3 console=mix(vec3(.012,.053,.066),vec3(.055,.032,.018),step(2.,mod(bay,4.)));
+      inside+=gain*(console*(.6+traces)+lamps*vec3(.7,.34,.085)+vec3(.12,.32,.32)*(1.-smoothstep(.006,.013,dial)));
+      inside=mix(inside,vec3(.004,.008,.012),rail);
+      linear+=inside*fade;
+     }
     }
     if(mode==22||mode==23){
      // Backscatter from the amber bank and the pilot's close inspection lamp.
@@ -2280,7 +2309,7 @@ class SpaceRenderer{
     redLight*=shade;greenLight*=shade;blueLight*=shade;
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
-   if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
+   if(this.apronProbe&&o.mode===0&&(m.e[i/3]===-1||m.e[i/3]===-1.25)){
     // Capture the offset only for reflective glass. Capturing the loop
     // counter in either callback creates a scope for every triangle.
     const start=i;
