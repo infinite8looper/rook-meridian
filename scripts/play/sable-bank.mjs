@@ -21,6 +21,12 @@ export default async function sableBank(play){
   play.note(JSON.stringify({name,...state}));
   assert.equal(state.id,q.id);
   assert.ok(state.label&&state.steer&&state.point.z>0);
+  const error=await read(`(()=>{
+   const point=renderer.project(target().pos),opt=cockpitOptics(innerWidth,innerHeight,{aft:false});
+   const [x,y]=opt.contact(point);
+   return Math.hypot(x-innerWidth*point.x,y-innerHeight*point.y);
+  })()`);
+  assert.ok(error<1,'projected contact moved '+error+' px off the glass bearing during '+name);
   assert.equal(state.fire,fire);
   if(fire)assert.ok(state.shots>0);
   await play.shot(name);

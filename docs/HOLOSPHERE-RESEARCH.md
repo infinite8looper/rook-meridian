@@ -8,6 +8,14 @@ Follow the light on the left of the instrument shelf. It travels up the side win
 - [Nintendo's Metroid Prime Trilogy manual](https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/Wii_Metroid_Prime_Trilogy?_a=DATC1RAAZAA0#page=21) separates visor motion from opacity. That distinction is useful here. A short afterimage follows the moving charge while the gun sight stays registered with the aim point. Reduced motion keeps the electrical sequence and uses fades in place of travelling light.
 - [This Chalmers study of film interfaces](https://publications.lib.chalmers.se/records/fulltext/231283/231283.pdf#page=160) discusses the television scan lines and flicker in the original Star Wars hologram effect. Our two passes share a physical source, an angular scan and a return path. A few warmer points briefly retain light behind the front. Existing missing rows and damage interruptions affect the projected information. The stars and instrument readouts stay steady.
 
+## Where the depth disappeared
+
+In the first banking take the eye travelled about 0.36 mm. The scales almost stuck to the side posts once ignition ended. The seat now lets the eye travel about 2.4 mm at the same bank, with a 4.5 mm limit. The bank already settles over a quarter second. Both rear and forward windings use the same offset. The sight keeps its original aim point. With reduced motion the extra travel is zero.
+
+The four interlaced fields used to clear straight rows across the entire window. Now each pass follows a latitude projected through the camera lens. The arc bows more toward the side panes. A short glint affects luminous strokes only. One slower blue sweep checks the label pass from top to bottom. An amber sweep comes back up as the wireframes resolve. The middle stays clear. On a hit the same broken scan travels from the brow to the sill across the ticks, grid and contacts in 320 ms.
+
+In [the second comparison](http://127.0.0.1:8942/canopy-fe12/), look along a side post during **Labels** and **Wireframes**. For parallax, [fly the Kestrel](http://127.0.0.1:8942/roll-fe12/review-starts.html?start=launch) and bank gently in manual flight. The station should pass across the glass while the side graduations move a little against the nearby brass. Check whether the blue and amber arcs help the transitions read at full speed before judging the stills.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

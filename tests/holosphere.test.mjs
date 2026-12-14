@@ -2,6 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('the raster bows around the pilot at both resolutions and each address advances monotonically',()=>{
+ const run=game();
+ run(`renderer.lens=[1.07,.6];
+ const lines=Array.from({length:21},(_,i)=>projectorScanRow(1920,1080,i/20));
+ const small=projectorScanRow(960,540,.25);`);
+ assert.ok(run(`lines[0].every(q=>q[1]<0)&&lines[20].every(q=>q[1]>1080)&&
+  lines.every((row,i)=>row.every(([x,y],j)=>!i||y>lines[i-1][j][1]))`));
+ assert.ok(run(`lines[5][0][1]<lines[5][24][1]-50&&lines[15][48][1]>lines[15][24][1]+50&&
+  small.every((q,j)=>q.every((n,k)=>2*n===lines[5][j][k]))`));
+});
+
+test('lateral head motion saturates in the harness and respects reduced motion',()=>{
+ const run=game();
+ assert.ok(run('projectorSway(.12)>.002&&projectorSway(.12)<.003&&projectorSway(3)<=.0045&&projectorSway(.4)===-projectorSway(-.4)'));
+ run('globalThis.matchMedia=()=>({matches:true})');
+ assert.equal(run('projectorSway(.4)'),0);
+});
+
 test('the lamp and windings stay in the seat frame while the harbour gives way to orbit',()=>{
  const run=game();
  run(`renderer.lens=[.96,.6];flight.direction=V.basis(1.9,.3);
