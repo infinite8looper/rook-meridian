@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] [Connect the two side scales over the compass](BROWSER-QA.md#around-the-brow) and follow that rail with the glint. Check the forward and rear arcs, both departures and both sizes.
+
 - [x] Move the scales against the posts during a turn. Keep a tracked hull on its glass bearing behind the sill. Run the label and wire scans in opposite directions and interrupt the field on a real hit. [Review the turn and impact](http://127.0.0.1:8942/review/#canopy).
 - [x] [Compare two sweeps around the seat](HOLOSPHERE-RESEARCH.md). Verify the graduated edge scales, fine grid returning to the emitter, late sight acquisition, slow replay and nine matched stills.
 
@@ -20,7 +22,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Carry the outgoing sheet to Cedar Harbor and open the unread message from the concourse on the same flight.
 - [x] Record the nurse and five replies, time the four knocks, update the ship computer and record the outgoing messages and both answers. Test the reel, highlighting, stop controls and replies on desktop and portrait layouts.
 - [x] Follow [the borrowed shirt](BROWSER-QA.md#the-borrowed-shirt) from the infirmary to the drying rail and back. Test both deliveries in flight, the recorded clue, retry and save continuity.
-- [ ] Compare the crew-assisted and independent accounts through the entire campaign on earned pilots. Listen for name pronunciation and check the [recordings](VOICE-PRODUCTION.md#frostline-infirmary-and-the-missing-stamp) against the music in game.
+- [x] Carry both tape readings through the end of the campaign and compare [the messages for Ivers](BROWSER-QA.md#two-questions-for-ivers) at Cedar Harbor on earned pilots.
+- [ ] Listen for name pronunciation and check the [recordings](VOICE-PRODUCTION.md#frostline-infirmary-and-the-missing-stamp) against the music in game.
 
 ## Matching motion to the reference
 
@@ -50,7 +53,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Refit Senet’s front and rear straps, bend the near arm and roll the wet sleeve. Capture the spoken turn and room angle. [Review both fits](http://127.0.0.1:8942/review/#fitting).
 - [ ] See SENET-DOOR-STUDY.md for the remaining actor and clothing gaps. Check the crouch and how the cuff and upper arm move through the reach to the cart. Keep other cast scenes unchanged until Jeremy signs off.
 - [x] Fly both orders of [The third lamp](http://127.0.0.1:8942/review/#lamp), check the five switches, both choices, the single fee and both inspectable castings.
-- [ ] The Willow Landing Station bar still uses the same painted background as the Azure Coast ferry bar. Give the station a distinct interior looking into space. Compare the seating, light direction, people and exterior to the original at native resolution before adopting the new scene. Inspect both on a physical phone.
+- [x] Give Willow Landing [its own signal room](BROWSER-QA.md#the-signal-room-at-willow-landing) with orbital traffic. Compare the native capture against the old ferry bar. Check touch, Canvas, the view control, both archive choices and the return to the hangar.
+- [ ] Review the station and the ferry bar on a physical phone. Check window framing, legibility at the five keys and traffic against the planet. The ferry bar still contains stationary painted people.
 
 - [x] Compare the moving service door study and its painting at the same pixel scale. Give reviewers a way to share the exact frame, crop, split and contour overlay.
 - [ ] Jeremy’s review of Senet remains open. Compare the collar height, neck seam, harness width, jacket folds, hair silhouette, eyes and teeth with the painting. Check both sides of the conversation and the rain, lamps, railing and reflections through the full take. Keep every other painted cast in place pending this review.

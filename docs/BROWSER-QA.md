@@ -1,5 +1,23 @@
 # Local browser verification
 
+## Two questions for Ivers
+
+[With the crew’s help](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=assisted) · [On Rook’s own](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=president)
+
+Select the highlighted pilot and choose **Play my message** on the transfer spool. When the crew helped Rook find the cut, he thanks Ivers for pointing him to it. On the independent reading he remembers recognizing her voice. Play her answer. Both accounts end in the same signed corrections.
+
+The assisted pilot fought through the lock in Ink281 and finished the city in Ink279. Ink280 kept the invitation after the bulletin at Hearth. Watch2197 took the resulting Lintel from Hearth to Frostline, retrieved the spool, sent the question and landed at Cedar Harbor. The outgoing clip was **ask**. Watch2233 replayed it at 390 × 844 in build 15bdf6a99487b4a9. Watch2234 replayed **found** on the independent Jackal’s Watch2156 pilot at 1440 × 900. The game’s playback clock advanced for each recording and the reply interrupted the outgoing clip. Stop and closing the notebook both silenced the reply. The players share a hull registry and differ in their Juniper reading, ship and flight history.
+
+## The signal room at Willow Landing
+
+[Play the window](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=willow) · [Work the five switches](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=neri) · [Compare the rooms](http://127.0.0.1:8942/review/#willow)
+
+The station previously shared the ferry bar’s skyline and conversation group. The new station has a separate watch booth. The bell, tickets and abandoned jacket connect the room to Neri’s request. Lamp light falls on the stools from above, with a cool highlight on the bench facing the planet. The booth is empty. There are no frozen diners in front of the moving ships. The original ferry bar and its static figures remain on Azure Coast.
+
+1. Compare the old and new desk frames at 1672 × 941. The new art was generated from the ferry bar reference and encoded at its native size. Check the stool supports, jacket, bell contact, glimpse of the far world and the boundary of the pressure glass.
+2. Set a rocker. Choose **Look out over Azure Coast**. Traffic is drawn from local hulls with their flight liveries, surface wear, lights and engines. Each follows a straight line in three dimensions. These are staged passes on a local clock. The planet is part of the painting. Return to the bar, check the rocker and try Escape. Visit Concourse and check that the player’s ship appears again.
+3. Run scripts/play/willow-window.mjs with the pilot returned by third-lamp.mjs and again with the school ferry checkpoint. Use WILLOW_BEFORE=1 only for the old build, TAP=1 for touch, and --canvas for the fallback. The local gallery uses Watch2218 for the original, Watch2225 for the station, Watch2228 for the planet and Watch2229 for portrait. Watch2229–31 exercised the switch, window, focus, Escape and hangar at 390 × 844, 844 × 390 and 1672 × 941. Watch2223–24 used third-lamp-office.mjs to check both fees and castings before the final lighting adjustment. Check on a physical phone before signing off.
+
 ## The borrowed shirt
 
 [Turn over the cuff](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=shirt) · [Choose how to send it](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=parcel) · [Meet Arlen](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=yard) · [Hand delivery](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=fox) · [Tender receipt](http://127.0.0.1:8942/fox-d13e/review-starts.html?start=stamp)

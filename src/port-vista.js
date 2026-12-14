@@ -35,14 +35,15 @@ function portVistaPlan(system,port,record={}){
 }
 
 function toggleApronView(){
- if(mode!=='station'||lastPortTab!=='concourse'||!dockVista)return;
+ const saloon=atWillowSaloon(lastPortTab);
+ if(mode!=='station'||(!saloon&&(lastPortTab!=='concourse'||!dockVista)))return;
  const panel=ui.querySelector('.panel');
  if(!panel)return;
  const viewing=ui.classList.toggle('apron-view');
  panel.inert=viewing;
  if(viewing){
-  const inspect=dockVista.parked?button('Inspect ship','aproninspect','smallBtn'):'';
-  ui.insertAdjacentHTML('beforeend','<div class="apron-actions">'+inspect+button('Return to concourse','apron','smallBtn apron-return')+'</div>');
+  const inspect=dockVista?.parked?button('Inspect ship','aproninspect','smallBtn'):'';
+  ui.insertAdjacentHTML('beforeend','<div class="apron-actions">'+inspect+button(saloon?'Return to bar':'Return to concourse','apron','smallBtn apron-return')+'</div>');
   ui.querySelector('.apron-return').focus({preventScroll:true});
  }else{
   ui.querySelector('.apron-actions')?.remove();
@@ -189,6 +190,15 @@ function portApronCamera(port,plan){
 }
 
 let dockVista=null,hangarRenderer=null;
+// The apron and the saloon are mutually exclusive. Move one transparent
+// surface between the two so repeated visits never allocate a WebGL context.
+function getHangarRenderer(){
+ if(!hangarRenderer){
+  const canvas=document.createElement('canvas');canvas.className='apron-craft';canvas.setAttribute('aria-hidden','true');
+  hangarRenderer=new SpaceRenderer(canvas,true);hangarRenderer.showroom=true;
+ }
+ return hangarRenderer;
+}
 function openPortVista(receivingPort=null){
  const name=receivingPort?.name||p.port||sys().base,record=[...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
  // Old saves can still name a planetary port since removed from the flight chart.
@@ -209,11 +219,7 @@ function openPortVista(receivingPort=null){
  backdrop.style.setProperty('--hangar-exposure',plan.surface?'.92':plan.structure==='asteroid'?'.73':'.81');
  const shadows=document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
  if(renderer?.canvas?.getContext){
-  if(!hangarRenderer){
-   const canvas=document.createElement('canvas');canvas.className='apron-craft';canvas.setAttribute('aria-hidden','true');
-   hangarRenderer=new SpaceRenderer(canvas,true);hangarRenderer.showroom=true;
-  }
-  backdrop.appendChild(hangarRenderer.canvas);
+  backdrop.appendChild(getHangarRenderer().canvas);
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
@@ -700,4 +706,53 @@ function updatePortVista(dt,advanceTraffic){
  }
  const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
  if(dockVista.clock+1e-9>=interval){dockVista.clock=Math.max(0,dockVista.clock-interval)%interval;renderPortVista()}
+}
+
+// The window in the Willow Landing painting spans (881,87) to (1553,405).
+// The window and the brass frame share one cover scale at every aspect ratio.
+function atWillowSaloon(tab){
+ return tab==='bar'&&p?.system==='Kyushu'&&p.port==='Tsushima Depot';
+}
+function openWillowSaloon(){
+ const room=document.createElement('div');
+ room.className='willow-saloon';room.style.backgroundImage='url("'+Art.url('art/willow-saloon.webp')+'")';
+ room.setAttribute('aria-hidden','true');
+ backdrop.appendChild(room);
+ if(!renderer?.canvas?.getContext||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const traffic=world.filter(e=>e.kind==='traffic'&&!e.dead&&!e.driveOut&&Number.isInteger(e.model)&&e.scale>0).sort((a,b)=>b.r-a.r);
+ if(!traffic.length)return;
+ const pane=document.createElement('div');pane.className='willow-pane';room.appendChild(pane);
+ const r=getHangarRenderer();
+ r.roomPlate=null;r.apronProbe=null;r.roomLight=0;
+ pane.appendChild(r.canvas);
+ portMotion={el:pane,drawRoom:drawWillowTraffic,traffic,clock:0,cam:{eye:[0,0,0],basis:V.basis(),fov:.4}};
+ drawWillowTraffic(portMotion,0);
+}
+function willowFlight(t){
+ // An outbound freighter drifts away from the window. Returning ships
+ // pass higher and farther out. Reverse direction only outside the gasket.
+ const pass=Math.floor(t/24),age=t-pass*24;
+ if(age>=14)return null;
+ const dir=pass%2?-1:1,u=age/14;
+ const velocity=[dir*340,dir*18,134];
+ const pos=[0,dir===1?-8:12,dir===1?191:239].map((v,i)=>v+(u-.5)*velocity[i]);
+ return {pass,pos,basis:V.basis(Math.atan2(velocity[0],velocity[2]),Math.asin(velocity[1]/V.len(velocity)))};
+}
+function drawWillowTraffic(c,dt){
+ const r=hangarRenderer;
+ // Keep the clock through a rumor, a round, or opening Neri’s letter.
+ const t=gameClock+3,craft=willowFlight(t);
+ if(!craft){r.canvas.style.visibility='hidden';return}
+ c.clock+=dt;
+ const interval=r.gl?1/45:1/24;
+ if(dt&&c.clock<interval)return;
+ c.clock%=interval;
+ const pilot=c.traffic[craft.pass%c.traffic.length];
+ r.canvas.style.visibility='visible';
+ // Light the upper plates from the sunlit limb. Two short clearance
+ // flashes on the actual hull fittings separate the ship from the stars.
+ const beat=t%3.2,flashing=beat<.105||beat>.28&&beat<.38;
+ r.begin(c.cam,null,'#6da1ca',prefs.quality,null,{pos:[146,80,134],directional:true});
+ drawShip(pilot.model,craft.pos,pilot.scale,craft.basis,skinFor(pilot),.42,r,false,flashing,t,null,npcHullFinish(pilot));
+ r.finish();
 }

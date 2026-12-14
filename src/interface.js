@@ -77,7 +77,7 @@ function setStoryBackdrop(art){
 function setBackdrop(cls,port=null){
  if(portMotion?.drawRoom)portMotion=null;
  storyBackdrop=null;dockVista=null;
- backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
+ backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
  overlay.style.display=cls?'none':'block';
  $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
@@ -241,11 +241,13 @@ function stationPage(tab,receipt){
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  if(tab==='concourse')body=wardInbox()+laundryDesk()+body;
+ if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
   '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
+ if(atWillowSaloon(tab))openWillowSaloon();
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
  if(tab==='dispatch'){

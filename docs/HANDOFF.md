@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 13 · The signal room
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Local review.** [Watch a freighter at Willow Landing](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=willow) · [Compare with the ferry bar](http://127.0.0.1:8942/review/#willow) · [The canopy](http://127.0.0.1:8942/brow-d13e/) · [What changed for Ivers](http://127.0.0.1:8942/review/#six-names). See BROWSER-QA.md for reproduction. The 15bdf6a99487b4a9 game has eight local starts in /private/tmp/rook-willow99-15bd-starts.json. Watch2232 opened all eight and checked the real slots stayed clear. Keep port 8942 serving /private/tmp/rook-dec12-tank-replot-site.
+
+**Completed the crew-assisted flight below.** Ink280 kept the invitation. Watch2197 flew the resulting Lintel from Hearth through the gate, retrieved the reel and landed at Cedar Harbor. The recorded question selected ask and the signed reply played. Watch2233 and Watch2234 replayed the two earned versions in the current build. The former request to monitor Ink278 and the flight is resolved. The pronunciation and balance against music still need human review.
+
+**Willow Landing.** The new station painting is assets/art/willow-saloon.webp. Source PNG exec-47e2ea0b-c78f-4ade-8d25-fd327439703c is in the local generated images folder for this thread. It uses bar.webp as a finish reference. Freighters from the local roster cross a clipped pane using the 3D hangar renderer. This is staged traffic with a painted world beyond it. No people were replaced in the human study. Both casts and payments passed. The last three checks Watch2229–31 exercised actual touch or mouse input, the five-key setting and returning to the original hangar. The phone tests used simulated sizes. Keep physical review open.
+
+**Next.** Check the outstanding low Canvas frame rate at the shaft using the same game pilot and view as the earlier measurement. Retain the mineral faces and aperture. Continue the remaining work in TASKS.md and keep the local gallery and this ledger current. The new station window is one location. Planet-side ferry patrons and other painted groups still need the agreed human workflow after review.
+
 ## December 13 · The borrowed shirt
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

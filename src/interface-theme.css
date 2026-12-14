@@ -1925,3 +1925,8 @@ button.ward-row i{right:auto;left:-11px}
 .shirt-sample summary::-webkit-details-marker{display:none}
 .shirt-sample[open] .cuff,.shirt-sample:not([open]) .slip{display:none}
 .shirt-sample summary:hover,.shirt-sample summary:focus-visible{text-decoration:underline}
+#backdrop.bar:has(.willow-saloon){background:#070b10}
+.willow-look{min-height:44px;margin-bottom:.6rem}
+.willow-saloon{position:absolute;left:74%;top:50%;transform:translate(-74%,-50%);width:max(100vw,177.6833vh);aspect-ratio:1672/941;background-size:100% 100%}
+.willow-pane{position:absolute;left:52.691%;top:9.246%;width:40.191%;height:33.794%;clip-path:polygon(0 36%,1% 26%,3% 19%,6% 15%,10% 13%,90% 0,94% 1%,97% 4%,99% 10%,100% 20%,100% 80%,99% 89%,96% 96%,92% 100%,7% 99%,3% 95%,1% 90%,0 82%);--hangar-exposure:1}
+.willow-saloon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08101bc9,#0b152567 45%,#0f1c280c 71%),linear-gradient(0deg,#06111abd,transparent 22%)}
