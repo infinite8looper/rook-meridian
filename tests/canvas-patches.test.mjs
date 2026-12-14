@@ -178,3 +178,15 @@ test('every byte of the rock atlas under every light level agrees with straight 
  assert.equal(out[4*(w*128+128)+3],0);
  assert.equal(out.at(-1),255);
 });
+
+test('packed atlas lookups respect slice offsets and preserve byte order on unaligned views',()=>{
+ const colors=[183,68,7,255,4,176,120,255,45,90,233,255,109,180,24,255];
+ const faces={first:[0,6],xy:[0,0,2,0,2,2,0,0,2,2,0,2],ink:[0,0],part:[0,0],textureAt:[0,6],lightInk:[0xffffff,0xffffff]};
+ for(const offset of [1,4]){
+  const data=new Uint8ClampedArray(32).fill(93),input=new Uint8ClampedArray(32).fill(13);
+  const pixels=input.subarray(offset,offset+16);pixels.set(colors);
+  const mesh={uv:[0,0,1,0,1,1,0,0,1,1,0,1],rockTile:{width:2,data:pixels}};
+  patch.raster(faces,[0,1],0,2,0,0,2,2,data.subarray(offset,offset+16),[mesh]);
+  assert.deepEqual([...data],[...Array(offset).fill(93),...colors,...Array(16-offset).fill(93)]);
+ }
+});

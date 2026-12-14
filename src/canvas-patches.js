@@ -4,6 +4,16 @@
 // each opaque triangle as its own path to the browser. Consume the original
 // painter's order, colours (including material samples), lighting and fog.
 class CanvasPatches{
+ static rgbaLE=new Uint8Array(Uint32Array.of(1).buffer)[0]===1;
+ static atlasWords(tile){
+  // Use a single fetch per sample. Keep R in the low byte on all hosts,
+  // including an atlas supplied as a view into a larger byte buffer.
+  const p=tile.data;
+  if(CanvasPatches.rgbaLE&&!(p.byteOffset&3))return new Uint32Array(p.buffer,p.byteOffset,p.length/4);
+  const words=new Uint32Array(p.length/4);
+  for(let i=0;i<words.length;i++)words[i]=p[i*4]|p[i*4+1]<<8|p[i*4+2]<<16;
+  return words;
+ }
  constructor(){
   this.samples=new Int32Array(256*256*4);
   this.pages=new Map();
@@ -40,7 +50,8 @@ class CanvasPatches{
   const blocks=(width+31)>>5,blockCount=blocks*((height+7)>>3);
   const sparse=materials&&width*height>60000;
   if(sparse&&(!this.touched||this.touched.length<blockCount))this.touched=new Uint8Array(blockCount);
-  const touched=this.touched;
+  const touched=this.touched,packed=CanvasPatches.rgbaLE&&!(data.byteOffset&3)?
+   new Uint32Array(data.buffer,data.byteOffset,width*height):null;
   if(sparse){touched.fill(0,0,blockCount);data.fill(0,0,width*height*4)}
   for(let k=start;k<end;k++){
    const t=order[k],p=first[t];
@@ -69,7 +80,8 @@ class CanvasPatches{
     if(Math.abs(det)>1e-8){
      let du=(bu*cy-cu*by)/det,dv=(bv*cy-cv*by)/det;
      let eu=(cu*bx-bu*cx)/det,ev=(cv*bx-bv*cx)/det;
-     const {width:w,data:pixels}=mesh.rockTile,mask=w-1;
+     const {width:w}=mesh.rockTile,mask=w-1;
+     const words=mesh.rockTile.words??=CanvasPatches.atlasWords(mesh.rockTile);
      const u0=(uv[i]+du*(left+.25-ax)+eu*(top+.25-ay))*w;
      const v0=(uv[i+1]+dv*(left+.25-ax)+ev*(top+.25-ay))*w;
      du*=w*.5;eu*=w*.5;dv*=w*.5;ev*=w*.5;
@@ -81,9 +93,9 @@ class CanvasPatches{
       const stop=Math.min(sw,Math.ceil(Math.max(a,b))),row=sw*y;
       const u=u0+eu*y,v=v0+ev*y;
       for(let x=Math.max(0,Math.ceil(Math.min(a,b)));x<stop;x++){
-       const at=4*((Math.floor(u+du*x)&mask)+w*(Math.floor(v+dv*x)&mask));
-       buf[row+x]=0x1000000|((Math.imul(pixels[at],red)+0x800000)>>>8&0xff0000)|
-        ((Math.imul(pixels[at+1],green)+0x800000)>>>16&0xff00)|((Math.imul(pixels[at+2],blue)+0x800000)>>>24);
+       const v32=words[(Math.floor(u+du*x)&mask)|Math.imul(w,Math.floor(v+dv*x)&mask)];
+       buf[row+x]=0x1000000|((Math.imul(v32&255,red)+0x800000)>>>8&0xff0000)|
+        ((Math.imul(v32>>8&255,green)+0x800000)>>>16&0xff00)|((Math.imul(v32>>16&255,blue)+0x800000)>>>24);
       }
      }
      continue;
@@ -109,7 +121,8 @@ class CanvasPatches{
      let rb=(a&0xff00ff)+(b&0xff00ff)+(c&0xff00ff)+(d&0xff00ff);
      let g=(a&0xff00)+(b&0xff00)+(c&0xff00)+(d&0xff00);
      rb+=0x10001+((rb>>2)&0x10001);g+=0x100+((g>>2)&0x100);
-     data[i]=rb>>18;data[i+1]=g>>10;data[i+2]=rb>>2&255;data[i+3]=255;
+     if(packed)packed[i>>2]=0xff000000|(rb>>18)|((g>>2)&0xff00)|((rb&1020)<<14);
+     else{data[i]=rb>>18;data[i+1]=g>>10;data[i+2]=rb>>2&255;data[i+3]=255}
      continue;
     }
     const n=(a>>24)+(b>>24)+(c>>24)+(d>>24);
