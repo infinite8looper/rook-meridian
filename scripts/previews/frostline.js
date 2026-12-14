@@ -1,4 +1,24 @@
 // Loaded only in the capture tab. Both takes fly the same Waylark through the same gate.
+function frostlineProjection(ink,winding){
+ if(!ink.length||ink.length!==winding.length)throw Error('Mismatched projector surfaces');
+ const count=ink.length/4;
+ let fieldPixels=0,returnPixels=0,alpha=0,clear=0;
+ for(let i=3;i<ink.length;i+=4){
+  // The dome is luminous even without any traffic. Only count returns
+  // that add visible ink over the field at this same screen coordinate.
+  if(winding[i]>10)fieldPixels++;
+  if(ink[i]>winding[i]+16)returnPixels++;
+  alpha+=ink[i];
+  if(ink[i]<=6)clear++;
+ }
+ const stats={fieldPixels,returnPixels,wireCoverage:returnPixels/count,meanOpacity:alpha/(255*count),clearFraction:clear/count};
+ if(fieldPixels<count*.0002||stats.wireCoverage<.0003)
+  throw Error('Opening cockpit projection missing windings or contact returns: '+JSON.stringify(stats));
+ if(stats.wireCoverage>.09||stats.meanOpacity>.09||stats.clearFraction<.5)
+  throw Error('Opening cockpit projection obscures the view: '+JSON.stringify(stats));
+ return stats;
+}
+
 async function frostlineFlight(){
  p=newPilot('free');p.system='New York';p.port=null;p.concordClearance=true;p.hearthSurvey=1;
  spawnLocal();enterFlight();
@@ -29,16 +49,7 @@ async function frostlineFlight(){
  // Catch both a missing projection and a return of the solid tinted video layer.
  const ink=projectorLayer.getContext('2d').getImageData(0,0,projectorLayer.width,projectorLayer.height).data;
  const winding=projectorField.getContext('2d').getImageData(0,0,projectorField.width,projectorField.height).data;
- let marked=0,fieldPixels=0,returnPixels=0;
- for(let i=3;i<ink.length;i+=4){
-  if(ink[i]>16)marked++;
-  if(winding[i]>10)fieldPixels++;
-  if(ink[i]>winding[i]+16)returnPixels++;
- }
- if(fieldPixels<ink.length/4*.0002||returnPixels<ink.length/4*.0002)
-  throw Error('Opening cockpit projection missing windings or contact returns: '+JSON.stringify({
-   fieldPixels,returnPixels,hearthDepth:renderer.project(hearth.pos).z,gateDepth:renderer.project(gate.pos).z
-  }));
+ const projection=frostlineProjection(ink,winding);
  for(const face of [ui.deck.port,ui.deck.center,ui.deck.starboard]){
   const box=face.getBoundingClientRect(),xScale=projectorField.width/innerWidth,yScale=projectorField.height/innerHeight;
   let crossings=0;
@@ -47,9 +58,8 @@ async function frostlineFlight(){
     if(winding[4*(y*projectorField.width+x)+3]>6)crossings++;
   if(crossings<8)throw Error('The spherical field missed an instrument face');
  }
- const wireCoverage=marked/(ink.length/4);
- if(wireCoverage<.0003||wireCoverage>.09||!renderer.projectorContacts?.has(hearth)||!renderer.projectorContacts.has(gate))
-  throw Error('Opening frame lacks the sparse planet and gate projection: '+wireCoverage);
+ if(!renderer.projectorContacts?.has(hearth)||!renderer.projectorContacts.has(gate))
+  throw Error('Opening frame lacks the planet or gate contact');
  const offset=V.sub(hearth.pos,renderer.cam.eye),distance=Math.hypot(...offset);
  const diameter=2*Math.asin(hearth.r/distance)*180/Math.PI;
  // Sample the clear windshield. Both terrain and sky must appear inside the glass.
@@ -81,7 +91,7 @@ async function frostlineFlight(){
    // Leave time for the destination recording after the receiving brake releases.
    return {still,finished:exited&&frames-arrivalFrame>=105};
   },
-  result(){return {entered,tunnel,exited,tunnelFrame,arrivalFrame,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
+  result(){return {entered,tunnel,exited,tunnelFrame,arrivalFrame,system:p.system,frames,diameter,terrain,rays,...projection}}
  };
 }
 // This function runs on the browser's audio render thread in capture tabs.
