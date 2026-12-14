@@ -835,8 +835,16 @@ function documentationPreview(scene,pointShip){
    const weapon=U.guns.findIndex(g=>g.name==='Lucero Mk II');p.gun=weapon;p.mounts=Array(ship().mounts).fill(weapon);p.arsenal=p.mounts.slice();
    spawnLocal();enterFlight();AudioDeck.setVoice(false);
    const s=expeditionState(),r=s.innerFlight;
-   for(let i=0;i<2200&&!r.bearing;i++)updateFlight(.05);
-   if(!r.bearing)throw Error('Ward did not identify the city');
+   // The receiving lock is contested throughout Ward's briefing. Spend
+   // the sortie's own supplies just as on the final pass below.
+   for(let i=0;i<2200&&!r.bearing&&mode==='flight';i++){
+    if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
+    if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+    updateFlight(.05);
+   }
+   if(!r.bearing)throw Error('Ward did not identify the city '+JSON.stringify({
+    mode,hull:p.hull,clock:r.clock,heard:r.heard,position:flight.pos
+   }));
    if(scene.subject==='Receiving airlock')look(world.find(e=>e.spherePart==='outerAirlock'),[430,280,750]);
    else if(scene.subject==='Choir mantle fragment'){
     const rock=nearest(world.filter(e=>e.mantleCell&&e.r===45));
