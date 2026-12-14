@@ -2,6 +2,8 @@
 
 ## Greyhaven quay
 
+Four greetings passed listening and transcription checks. Alongside Wynn, the installed recordings include [Kit Hobb](voice-auditions/quay-bakery/kit-hobb.mp3) at 8.96 seconds, [Sella Dunn](voice-auditions/quay-bakery/sella-dunn.mp3) at 5.12 seconds and [Bryn Marsh](voice-auditions/quay-bakery/bryn-marsh.mp3) at 5.28 seconds. The other 83 lines still need recordings. Preserve the reference MP3 and JSON pairs.
+
 The `quay-bakery` scene adds eight speaking parts and 87 lines. The catalog includes the three breakfast replies, the receipt and both later reports. The game only offers playback for installed clips. [Wynn’s opening line](voice-auditions/quay-bakery/wynn-bell.mp3) is the 5.76 second VoiceDesign take, also installed as c515c3789ed247571b51. Preserve the selected files. Use the first command in a fresh directory to recast from scratch. Check all eight references before starting the second command. It skips installed lines.
 
 ```sh

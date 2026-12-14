@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3697085469,
+  "record": {
+    "key": "Bryn Marsh\nI wore these boots to my wedding. The little copper studs let me feel the cage coming up.",
+    "line": "I wore these boots to my wedding. The little copper studs let me feel the cage coming up.",
+    "speaker": "Bryn Marsh",
+    "text": "I wore these boots to my wedding. The little copper studs let me feel the cage coming up.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Bryn Marsh",
+      "slot": 281689016,
+      "direction": "Man in his late forties, deep worn voice, West Midlands English. Unhurried, affectionate and matter of fact."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 3697085469
+  }
+}

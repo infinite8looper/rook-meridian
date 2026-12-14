@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1237769185,
+  "record": {
+    "key": "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
+    "line": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
+    "speaker": "Kit Hobb",
+    "text": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Kit Hobb",
+      "slot": 3913151185,
+      "direction": "Young man with a light Welsh accent. Warm mid tenor with a trace of embarrassment. He is telling a friend a secret."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 1237769185
+  }
+}

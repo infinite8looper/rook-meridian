@@ -35101,5 +35101,32 @@
     "speaker": "Wynn Bell",
     "direction": "Woman in her fifties with a rich, husky northern English voice. Dry good humour. A baker chatting quietly across a counter.",
     "text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "ad64e512e47bd069c63f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 1237769185,
+    "speaker": "Kit Hobb",
+    "direction": "Young man with a light Welsh accent. Warm mid tenor with a trace of embarrassment. He is telling a friend a secret.",
+    "text": "I\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece."
+  },
+  "e25dd0a88af4c25e34b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 1954787161,
+    "speaker": "Sella Dunn",
+    "direction": "Woman in her early thirties with a clear, lilting Irish accent, quick and precise. An off-duty dispatcher sharing a joke.",
+    "text": "I\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home."
+  },
+  "3ce0d34dfef50ce2e48e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 3697085469,
+    "speaker": "Bryn Marsh",
+    "direction": "Man in his late forties, deep worn voice, West Midlands English. Unhurried, affectionate and matter of fact.",
+    "text": "I wore these boots to my wedding. The little copper studs let me feel the cage coming up."
   }
 }

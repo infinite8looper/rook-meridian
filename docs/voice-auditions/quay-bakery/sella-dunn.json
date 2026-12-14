@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1954787161,
+  "record": {
+    "key": "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.",
+    "line": "I\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.",
+    "speaker": "Sella Dunn",
+    "text": "I\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Sella Dunn",
+      "slot": 2119768194,
+      "direction": "Woman in her early thirties with a clear, lilting Irish accent, quick and precise. An off-duty dispatcher sharing a joke."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 1954787161
+  }
+}
