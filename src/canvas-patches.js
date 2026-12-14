@@ -133,21 +133,22 @@ class CanvasPatches{
    }
   }
  }
- // Only the opaque rock with a repeating square power-of-two atlas can
- // use this path. Stop at a cached picture or a clipped/translucent face.
- rock(g,order,start,total,parts){
+ // Joined rock can supply a tiled atlas. An independent structure must
+ // fit entirely in the patch, with no textures or compositing barriers.
+ opaque(g,order,start,total,parts=null){
   const {xy,first,size,ink,textureAt,part,lightInk}=canvasFaces;
   let l=g.canvas.width,r=0,t=g.canvas.height,b=0,i=start;
   for(;i<total;i++){
    const f=order[i];
    if(size[f]!==3||ink[f]<0)break;
-   if(textureAt[f]>=0&&(!parts[part[f]].rockTile||lightInk[f]<0))break;
+   if(textureAt[f]>=0&&(!parts||!parts[part[f]].rockTile||lightInk[f]<0))break;
    const j=first[f];
    l=Math.min(l,xy[j],xy[j+2],xy[j+4]);r=Math.max(r,xy[j],xy[j+2],xy[j+4]);
    t=Math.min(t,xy[j+1],xy[j+3],xy[j+5]);b=Math.max(b,xy[j+1],xy[j+3],xy[j+5]);
   }
   l=Math.max(0,Math.floor(l));t=Math.max(0,Math.floor(t));
   const w=Math.min(g.canvas.width,Math.ceil(r))-l,h=Math.min(g.canvas.height,Math.ceil(b))-t;
+  if(!parts&&(i!==total||w*h>(i-start)*24))return start;
   if(i-start<1500||w<=0||h<=0||w*h>Math.min(1200000,(i-start)*85))return start;
   if(!this.cliff||this.cliff.width<w||this.cliff.height<h){
    const width=Math.ceil(w/128)*128,height=Math.ceil(h/128)*128;

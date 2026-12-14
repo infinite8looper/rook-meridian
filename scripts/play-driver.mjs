@@ -387,7 +387,14 @@ export async function runPlay(scenario,options={}){
    if(log.gl.software)warn('Software GL ('+log.gl.renderer+'): frame rate is not representative of real hardware');
    say('renderer '+log.renderer+' · GL '+log.gl.renderer+' · '+log.chrome.version);
    await evaluate(pageHelpers);
-   await scenario(play);
+   // Opt in on a separate run. The sampling overhead can bias rate checks.
+   if(process.env.ROOK_CPU_PROFILE==='1'){
+    await send('Profiler.enable');
+    await send('Profiler.start');
+    await scenario(play);
+    const {profile}=await send('Profiler.stop');
+    await writeFile(path.join(output,'browser.cpuprofile'),JSON.stringify(profile));
+   }else await scenario(play);
   })()]);
  }catch(error){failure=error;log.failure=String(error?.stack||error)}
  finally{

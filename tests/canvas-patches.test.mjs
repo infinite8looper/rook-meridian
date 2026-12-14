@@ -86,12 +86,37 @@ test('cliff spans stop at a cached picture, clipped face, blended colour or unsu
   }
   for(const [field,value] of [[size,0],[size,4],[ink,-1],[part,1],[lightInk,-1]]){
    const saved=field[1520];field[1520]=value;
-   if(patches.rock(ctx,order,0,1600,[{rockTile:{}},{}])!==1520)throw Error('skipped barrier');
+   if(patches.opaque(ctx,order,0,1600,[{rockTile:{}},{}])!==1520)throw Error('skipped barrier');
    field[1520]=saved;
   }
   return calls;
  })()`);
  assert.deepEqual(Array.from(checks,x=>Array.from(x)),Array.from({length:5},()=>[0,1520]));
+});
+
+test('a standalone truss keeps the whole draw on paths if even the last face needs a special material',()=>{
+ const result=run(`(()=>{
+  const patches=new CanvasPatches(),ctx={canvas:{width:920,height:480},drawImage(){}};
+  const calls=[];
+  patches.cliff={width:512,height:256,image:{data:[]},ctx:{putImageData(){}}};
+  patches.raster=(_,order,start,end,x,y,w,h)=>calls.push([end,x,y,h]);
+  growCanvasFaces(4300);
+  const {order,first,ink,size,textureAt,xy}=canvasFaces;
+  for(let i=0;i<4300;i++){
+   order[i]=i;first[i]=i*6;ink[i]=0;size[i]=3;textureAt[i]=-1;
+   xy.set([208,51,616,90,330,223],i*6);
+  }
+  for(const [field,fail] of [[size,4],[ink,-1],[textureAt,0]]){
+   const prev=field[4299];field[4299]=fail;
+   if(patches.opaque(ctx,order,0,4300)!==0)throw Error('partial patch');
+   field[4299]=prev;
+  }
+  if(patches.opaque(ctx,order,0,4300)!==4300)throw Error('missed open frame');
+  xy[5]=460;
+  if(patches.opaque(ctx,order,0,4300)!==0)throw Error('oversized sparse patch');
+  return calls;
+ })()`);
+ assert.deepEqual(Array.from(result,r=>Array.from(r)),[[4300,208,51,172]]);
 });
 
 test('a fitting, projected material, transparent pane or clipped polygon breaks a run before its own record',()=>{

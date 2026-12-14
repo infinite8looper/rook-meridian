@@ -14,6 +14,11 @@ Options: `--canvas` (Canvas 2D fallback), `--software` (SwiftShader instead of h
 `--width 1440 --height 900`, `--max-seconds 300` (aborts a hung run), `--output <dir>`.
 `CHROME_BIN` overrides the browser. Node 22 or later, no npm dependencies.
 
+Set `ROOK_CPU_PROFILE=1` for a separate diagnostic flight. Chrome writes
+`browser.cpuprofile` into the scenario output directory. Inspect the file
+in the Performance panel. Measure frame rates on a second run with sampling
+off. Keep the pilot, renderer, viewport and route the same.
+
 ### Check cockpit interference
 
 Run `node scripts/play-driver.mjs --scenario scripts/play/projector-bands.mjs --width 1440 --height 900 --output dist/review/check-bands`. Repeat with 390 × 844 in a separate output directory. The scenario takes the live windshield ink in both seats, adds stripes to expose any gaps, and compares all 128 scan addresses against the unculled effect at that viewport size. Use normal motion settings so interference is enabled.

@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Behind the pressure works
+
+Watch45 and Watch48 profiled the second pressure works in yard-flyby.mjs. The six trusses behind the tanks accounted for 1,253,958 face fills in 49 frames. The standalone opaque path now preserves the ordering and lighting of every triangle and samples four points per pixel. The whole frame falls back to Canvas paths if even one surface needs clipping, a projected texture or blending. The area limit keeps a large sparse truss on the path renderer.
+
+On December 14 build 5be1458243d8dc07, Watch50 and Watch51 repeated the Canvas pass at 1440 × 900. Compare the original [works](http://127.0.0.1:8942/review/dec14-watch42/works-near.png) with [the batched trusses](http://127.0.0.1:8942/review/dec14-watch50/works-near.png) above the tanks. The closest moving section measured 41 and 41.5 fps, up from 29.8 and 31. All 21 panes remained visible on both courses. Hardware and other activity affect these timings.
+
+Use ROOK_CPU_PROFILE=1 with play-driver.mjs on a separate diagnostic pass. On the Cedar approach Watch44 spent about a third of samples in the textured rock raster. Watch46 ran at 18.2 and 16.9 fps. An experimental change to normal lengths and panorama interpolation in Watch52 measured 17.4 and 17.9 fps. We dropped that experiment. The visual comparison in Watch55 retained the cliff grain, with 328 differing coverage pixels out of 452,007. Watch56 found substantial overlap within the opaque rock passes. Check the cost of hidden texture samples while retaining the four subpixel positions, aperture and lighting.
+
 ## Along the windows
 
 [Fly from outside the lab](http://127.0.0.1:8942/glass-ba6b/review-starts.html?start=flyby) · [Compare cockpit views](http://127.0.0.1:8942/review/#glass)

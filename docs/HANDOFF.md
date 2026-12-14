@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 14 · Behind the pressure works
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Moving pass.** Profile and compare the shipyard approach with scripts/play/yard-flyby.mjs. Watch50 and Watch51 measured about 41 fps on the closest pass where we had seen 29.8. The six distant cradles now take the opaque patch path. 47 focused tests passed. See BROWSER-QA.md for measured limits and the remaining Cedar cliff issue.
+
+**Chapter Eleven.** Follow the alternate question from dec13-ink226/checkpoints/short-passage.json with scripts/play/ward-refit.mjs. Watch57 purchased armor and drive at the repair berth, verified the debit and continued from the saved slot. The dec14-ink series follows this pilot using the route table in CAMPAIGN-REBUILD.md, starting with inner-fold and receiver-watch. Check the last successful checkpoint and active processes before resuming. The comparison pilot is dec13-ink225 through Ink236. Keep the interactive review pilots below and keep using temporary storage.
+
 ## December 14 · The test chambers
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

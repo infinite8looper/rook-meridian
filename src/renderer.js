@@ -2219,6 +2219,10 @@ class SpaceRenderer{
   if(patch){
    (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
    if(!body)picture.tile=tile;
+  }else if(!tile&&o.mode===17&&total>=1500&&typeof ImageData!=='undefined'&&
+    (this.patches??=new CanvasPatches()).opaque(paint,order,0,total)===total){
+   // Distant trusses can otherwise require thousands of path fills per frame.
+   return false;
   }else{
    if(tile){paint.setTransform(1,0,0,1,-left,-top);paint.clearRect(left,top,side,side)}
    this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
@@ -2241,7 +2245,7 @@ class SpaceRenderer{
   for(let k=0;k<total;k++){
    if(dense&&(!k||size[order[k-1]]===0)){
     const patches=this.patches??=new CanvasPatches();
-    const end=cliff?patches.rock(paint,order,k,total,parts):patches.batch(paint,order,k,total);
+    const end=cliff?patches.opaque(paint,order,k,total,parts):patches.batch(paint,order,k,total);
     if(end>k){k=end-1;continue}
    }
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
