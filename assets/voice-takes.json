@@ -35164,5 +35164,15 @@
     "speaker": "Hal Cors",
     "direction": "Adult male Yorkshireman with a rich low speaking voice. Soft northern English accent, restrained, dry humour, as if talking to the friend next to him in a cab. Speak each word clearly at a measured conversational speed, slightly stress the words green and dog.",
     "text": "My cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it."
+  },
+  "a211b619c001efab2fb6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2719069721,
+    "speaker": "Wynn Bell",
+    "text": "I\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }

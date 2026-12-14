@@ -2341,6 +2341,7 @@ Object.assign(VoiceBank.clips,{
   "Ruth Denby\nWe kept the shutter open for six nights. There\u2019s a ring of dust round the place. Light\u2019s still getting out to it.": "assets/voices/9b441cd31da7bef9336f.mp3",
   "Ruth Denby\nOne of the cleaners has asked for a key. I told her to bring a pencil.": "assets/voices/27f9a54d00c777db38c9.mp3",
   "Wynn Bell\nMind that stool. I put the dough there to rise and I never remember till somebody sits down.": "assets/voices/c515c3789ed247571b51.mp3",
+  "Wynn Bell\nI\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.": "assets/voices/a211b619c001efab2fb6.mp3",
   "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.": "assets/voices/ad64e512e47bd069c63f.mp3",
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
   "Bryn Marsh\nI wore these boots to my wedding. The little copper studs let me feel the cage coming up.": "assets/voices/3ce0d34dfef50ce2e48e.mp3",
