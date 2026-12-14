@@ -30,6 +30,10 @@ On the Sable departure the first continuous arc coincided with a horizontal pipe
 
 Compare [desktop](http://127.0.0.1:8942/arc-9aa1/) and [portrait](http://127.0.0.1:8942/arc-mobile-9aa1/). Try **Manual flight** over the lamp, then **Restart**. Watch the new film at normal speed before slowing it down. Does the line feel close to your eyes when the background turns? Check that the metal under it is still readable.
 
+The [turn over the sill](http://127.0.0.1:8942/bank-50d7/) shows the sight in motion. Choose **Bank at half speed**. The same target stays selected while Rook banks, fires and drags the pointer down over the hardware. The target crosses the instrument panel and reappears in the window.
+
+To repeat the contrast check run [check-ignition.mjs](../scripts/play/check-ignition.mjs) with CHECK_LAMP=1 and IGNITION_REVIEW pointing to the comparison. Use the Sable Kestrel at the sizes above. The check samples the actual composited PNG at the lamp, including the hot glass underneath. The threshold looks for a continuous-looking blue trace across at least twelve of the central twenty pixels within one row between 5.5 and 7.5 percent of frame height. In Watch70 and Watch71 the best row went from zero to twenty at both sizes in manual flight and again on second lock. Revisit that sample region if the art or seat position changes. Other cockpits need their own reference points.
+
 ## Repeat the optical check
 
 Use [the matched departure procedure](HOLOSPHERE.md#record-both-flights) and the same Sable Anchor pilot for each version. Keep the original films. Review first at normal speed, then scrub through the following points.

@@ -2,6 +2,25 @@
 // actual video controls, both recordings and every pair of stills.
 import assert from 'node:assert/strict';
 
+// Sample the composited Kestrel lamp. Looking at projectorLayer alone
+// cannot tell us whether the light survives against the brass behind it.
+function lampContrast(image){
+ const band=document.createElement('canvas'),w=band.width=20,h=band.height=Math.ceil(image.naturalHeight*.075);
+ const ctx=band.getContext('2d');
+ ctx.drawImage(image,(image.naturalWidth-w)/2,0,w,h,0,0,w,h);
+ const pixels=ctx.getImageData(0,0,w,h).data;
+ let best=0;
+ for(let y=Math.floor(image.naturalHeight*.055);y<h;y++){
+  let lit=0;
+  for(let x=0;x<w;x++){
+   const i=(y*w+x)*4;
+   if(pixels[i+2]>pixels[i]+12&&pixels[i+1]>pixels[i]+12)lit++;
+  }
+  best=Math.max(best,lit);
+ }
+ return best;
+}
+
 export default async function checkIgnition(play){
  const read=play.evaluate,url=new URL(process.env.IGNITION_REVIEW);
  assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname));
@@ -17,6 +36,11 @@ export default async function checkIgnition(play){
   await play.clickSelector('button[data-step="'+i+'"]');
   await play.waitFor("[...document.images].every(i=>i.complete&&i.naturalWidth==="+width+")");
   assert.ok(await read("document.querySelector('[data-step=\""+i+"\"]').matches('[aria-pressed=true]')"));
+  if(process.env.CHECK_LAMP==='1'&&(i===6||i===8)){
+   const pixels=await read(`['earlier','current'].map(id=>(${lampContrast})(document.getElementById(id)))`);
+   play.note(JSON.stringify({phase:i,lampPixels:pixels}));
+   assert.ok(pixels[1]>=12,'Lost the upper rail across the lamp in phase '+i);
+  }
  }
  await play.clickSelector('button[data-step="0"]');
  await read("document.querySelector('figure').scrollIntoView({block:'center'});true");

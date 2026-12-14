@@ -12,6 +12,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] [Separate the arc from the overhead pipe and lamp](HOLOSPHERE-RESEARCH.md#crossing-a-bright-lamp). Check the finished image at both sizes and on the second ignition. Bank while holding the selected contact behind the sill.
 - [x] [Connect the two side scales over the compass](BROWSER-QA.md#around-the-brow) and follow that rail with the glint. Check the forward and rear arcs, both departures and both sizes.
 
 - [x] Move the scales against the posts during a turn. Keep a tracked hull on its glass bearing behind the sill. Run the label and wire scans in opposite directions and interrupt the field on a real hit. [Review the turn and impact](http://127.0.0.1:8942/review/#canopy).
