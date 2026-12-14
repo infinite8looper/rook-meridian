@@ -1768,7 +1768,7 @@ class SpaceRenderer{
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   const bellSkips=material?.bellSkips;
-  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,signal:material?.signal});return}
   const p=this.geo;
   if(bellSkips||this.hadSkips){
    gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;

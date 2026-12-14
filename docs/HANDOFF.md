@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 14 · The projector and the three crowns
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Compare the two portrait launches](http://127.0.0.1:8942/latitude-8025/) · [Launch at Sable](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=launch) · [See both renderers](http://127.0.0.1:8942/choir-03d1/housing.html) · [Fly the crossing](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=crossing). Compare both starts at half speed. Watch the sweep at the edge of the window during the labels and wireframes. For the crossing press N then F3 and hold V. Local review files stay out of the public build.
+
+**Checks.** The hologram agent matched the moving scan to the narrow lens and respected reduced motion. See HOLOSPHERE-RESEARCH.md. The independent review caught the light escaping the gate at oblique angles and an oversized generic HUD wire opening. Fixed both. The two near renderers use the detailed casting with new bronze saddles. BROWSER-QA.md covers Watch439–451 and the final 03d12f6eeb2b82a3 build. 216 targeted tests passed. The near-plane silhouette is clipped and the cloud expands smoothly in geometry checks. Still inspect an actual off-axis grazing flight. Physical phone and visual approval remain open.
+
+**Next.** Recheck release 49261398208. Six galleries were still recording at 12:30 UTC. Follow Both starts to send the isolated main correction when they finish. Keep an eye on free disk before long captures. Investigate the 150 ms Canvas approach hitch in Watch451, try a real Rell or patrol receiver and a police demand in the aft seat, then continue original port stories.
+
 ## December 14 · Ice behind the reserve
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

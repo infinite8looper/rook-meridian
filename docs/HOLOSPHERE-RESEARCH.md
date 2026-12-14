@@ -2,6 +2,16 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## The scan on a narrow helm
+
+[Compare the portrait launches](http://127.0.0.1:8942/latitude-8025/) · [Take the helm at Sable Anchor](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=launch)
+
+Choose **Compare both starts** and follow the moving line at the side ticks as the labels appear, about three seconds after power. Then follow the next sweep over the wireframes. Both should curve around the seat. The reticle should stay on its bearing.
+
+The fixed grid already compensated for a narrow lens. The moving scan still crossed the side windows almost horizontally. With a 390 × 844 viewport and a vertical lens tangent of 0.55, the old scan bowed about 7 pixels a quarter of the way down the sphere. The revised scan bows about 31. The two resolutions of lettering, the wire return and the live sweep now use the same horizontal spacing. The winding stays on the 28 cm shell. Turning on reduced motion suppresses the continuous sweep.
+
+The two films came from independent runs in Chrome on a Mac. The physical phone test and the pilot's visual review are still open. In particular, check whether the moving light reads as a nearby surface while the gate is sliding behind the lower console.
+
 ## Around the side windows
 
 [Review the portrait flight](http://127.0.0.1:8942/arc-3c92/) · [Launch from Sable Anchor](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=launch). Try **Minor lines** and follow the second arc above the sight from the center to either edge. Then choose **Full field**. Look for the curve over the switches after the main light fades. Check the control legends and watch whether the marked rock stays in its brackets.

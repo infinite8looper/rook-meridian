@@ -47,7 +47,7 @@ function renderGateField(e,r,t){
  r.field?.(field);
  if(e.choirGate){
   const light={mode:7,signal:[field.phase,field.charge,0,1]};
-  const simple=!r.gl||dist(e.pos,r.cam.eye)>e.scale*42;
+  const simple=dist(e.pos,r.cam.eye)>e.scale*42;
   r.mesh(simple?'choir-jump-shell':'choir-jump-frame',()=>Models.choirGate(simple),e.pos,e.scale,field.basis,light,'#ffffff','art/material-choir.webp');
   const side=V.dot(V.sub(r.cam.eye,e.pos),field.basis[2])<0?-1:1;
   for(let k=0;k<24;k++){
@@ -126,13 +126,62 @@ function drawCanvasAirlockRim(r,f){
  }
  ctx.restore();
 }
+// A circle seen obliquely projects to an ellipse whose centre is *not*
+// the projected gate centre. Work along the direction of increasing depth.
+// Its two endpoints give one diameter. The conjugate radius starts where
+// perspective puts the midpoint, at local coordinate -depthSwing / depth.
+function choirAperture(r,f,depth){
+ const {width:w,height:h}=r.canvas,forward=r.cam.basis[2];
+ const dx=V.dot(forward,f.basis[0]),dy=V.dot(forward,f.basis[1]);
+ const angle=Math.atan2(dy,dx),c=Math.cos(angle),s=Math.sin(angle);
+ const point=(x,y)=>mountToWorld([x*c-y*s,x*s+y*c,0],f.pos,f.basis,f.radius);
+ const swing=f.radius*Math.hypot(dx,dy);
+ const clearance=depth-swing,transition=.25*f.radius;
+ let edge,fill;
+ if(clearance<transition){
+  // The projected diameter tends to infinity as the near rim reaches
+  // the eye. Clip the real boundary, then let the cloud fill it smoothly.
+  const ring=Array.from({length:96},(_,i)=>point(Math.cos(i*Math.PI/48),Math.sin(i*Math.PI/48)));
+  edge=r.clipFace(ring,ring.map(p=>V.dot(V.sub(p,r.cam.eye),forward)),.21).map(p=>r.project(p));
+  if(edge.length<3)return null;
+  // The second axis has constant depth. Keep its direction and the
+  // handedness of each approach as the texture opens out around the eye.
+  const tangent=V.add(V.mul(f.basis[0],-s),V.mul(f.basis[1],c));
+  const tx=V.dot(tangent,r.cam.basis[0]),ty=-V.dot(tangent,r.cam.basis[1]);
+  const radius=Math.hypot(w,h),side=V.dot(V.sub(r.cam.eye,f.pos),f.basis[2])<0?-1:1;
+  fill=[ty*radius*side,-tx*radius*side,tx*radius,ty*radius,w/2,h/2];
+  if(clearance<=.21)return {edge,angle,transform:fill};
+ }
+ const a=r.project(point(-1,0)),b=r.project(point(1,0)),u=-swing/depth;
+ const side=r.project(point(u,Math.sqrt(1-u*u)));
+ const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+ const transform=[(b.x-x)*w,(b.y-y)*h,(side.x-x)*w,(side.y-y)*h,x*w,y*h];
+ if(fill){
+  const weight=smoothStep((clearance-.21)/(transition-.21));
+  for(let i=0;i<6;i++)transform[i]=fill[i]+weight*(transform[i]-fill[i]);
+ }
+ return {edge,angle,transform};
+}
 function drawCanvasField(r,f){
  if(f.kind==='airlockRim'){drawCanvasAirlockRim(r,f);return}
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height,center=r.project(f.pos);
- if(center.z<.2)return;
- const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
- const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
- ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
+ if(f.kind==='hypergate'){
+  const aperture=choirAperture(r,f,center.z);
+  if(!aperture)return;
+  ctx.save();
+  if(aperture.edge){
+   ctx.beginPath();
+   for(const p of aperture.edge)ctx.lineTo(p.x*w,p.y*h);
+   ctx.closePath();ctx.clip();
+  }
+  ctx.setTransform(...aperture.transform);
+  if(aperture.angle)ctx.rotate(-aperture.angle);
+ }else{
+  if(center.z<.2)return;
+  const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
+  const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
+  ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
+ }
  if(f.kind==='holeEye'){
   const tint='rgb('+f.tint.map(c=>Math.round(c*255)).join(',')+')';
   const glow=ctx.createRadialGradient(0,0,0,0,0,1);
@@ -181,6 +230,22 @@ function drawCanvasField(r,f){
    ctx.globalAlpha=Art.opacity('art/transit-filaments.webp')*(.64+.30*f.charge);
    ctx.drawImage(disc,-1,-1,2,2);ctx.restore();
   }
+  // Two currents wind round the lip, gathering into a narrow hot seam
+  // when the pilot commits. Keep the centre dark enough to see escorts.
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(let k=0;k<5;k++){
+   const turn=f.phase*(k%2?-.36:.26)+k*1.73;
+   ctx.beginPath();
+   for(let j=0;j<=96;j++){
+    const a=turn+j*Math.PI/48;
+    const radius=.77+.024*k+.043*Math.sin(3*a-turn*4)+.019*Math.sin(7*a+turn*2);
+    ctx.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+   }
+   ctx.strokeStyle=k%2?'#65c6ff':'#78ffd9';
+   ctx.lineWidth=.048;ctx.globalAlpha=.045+.055*f.charge;ctx.stroke();
+   ctx.lineWidth=.006+.004*f.charge;ctx.globalAlpha=.22+.18*f.charge;ctx.stroke();
+  }
+  ctx.restore();
  }
  ctx.globalCompositeOperation='screen';
  const hue=f.kind==='hypergate'?199:f.kind==='lane'?173:209;

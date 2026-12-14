@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Portrait ignition and the Choir gate
+
+[Compare both launches](http://127.0.0.1:8942/latitude-8025/) · [Inspect the gate](http://127.0.0.1:8942/choir-03d1/housing.html) · [Fly the crossing](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=crossing)
+
+December 14 · Watch439 and Watch440 followed the [two-flight capture procedure](HOLOSPHERE.md#record-both-flights) at 390 × 844 in Chrome WebGL on the Mac. The same Kestrel left Sable, docked and launched again. Builds 953e096e3b5e8716 and 8025607f82c656d6 recorded 1,078 and 1,076 live frames with a longest ignition interval of 33 ms each. Watch441 played the films and checked nine phase pairs. The launch comparison isolates the portrait scan before the subsequent gate projection and wire changes. Check [the side marks](HOLOSPHERE-RESEARCH.md#the-scan-on-a-narrow-helm) during the label and wire sweeps. Physical phone review remains open.
+
+For the gate use the compiled driver with AMBER_PILOT set to Ink61’s sortie-open.json. Run [choir-housing](../scripts/play/choir-housing.mjs) at 1440 × 900 with and without --canvas. These are fixed inspection cameras in the flight renderer. Compare the central opening on both faces, then check the outside edges of the close light well. Only green sky should show beyond the bronze. The initial depth pass produced a black casting. Correcting the grazing angle restored the texture. The second pass exposed blue cloud beyond both edges, which led to the perspective correction. The near plane clips the field while the cloud expands to fill the visible opening.
+
+Watch434 and Watch435 are the earlier fixed views. Watch446 and Watch447 use 03d12f6eeb2b82a3. For the cockpit use [aft-ink](../scripts/play/aft-ink.mjs) from the same pilot. Watch445 WebGL and Watch448 Canvas counted zero labels on reserved controls in 590 and 365 frames. Watch449 decoded all 16 comparison frames. Watch450 checked all 13 isolated starts. Automated geometry checks sweep a fitted pilot along both normals and into each cheek. The playable flight crosses from Juniper to the moon.
+
+Watch451 ran [gate-wing](../scripts/play/gate-wing.mjs) alone with --canvas and GATE_TIMING_ONLY, CHECK_PREPARED_SKY and CHECK_GATE_METAL all set to 1. The M2 Max averaged 36.8, 40.4 and 38.1 fps on approach, in transit and at the moon. Longest frame times were 150, 50 and 100 ms. Closest separation was 45.7 m between escorts and 57.8 m from the pilot. Check the approach hitch again on the next performance pass.
+
 ## The ice planet astern
 
 [Compare the flights](http://127.0.0.1:8942/juniper-953e/astern.html) · [Fly the crossing](http://127.0.0.1:8942/juniper-953e/review-starts.html?start=crossing)

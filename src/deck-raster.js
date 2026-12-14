@@ -267,7 +267,9 @@ class DeckRaster {
   const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const glass=mode===25;
-  const localEye=mesh.closedSolids||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
+  const collar=mesh.choirCollar&&obj.signal;
+  const phase=collar?2*collar[0]:0;
+  const localEye=mesh.closedSolids||collar||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
   if(planes){
@@ -326,6 +328,18 @@ class DeckRaster {
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=(sun ? .38+.82*diffuse : ambient+diffuse*(actor?.58:.65)+bounce*.24)+Math.max(0,e[k]||0);
+    if(collar){
+     // Follow the same three travelling crests as the world-space glow
+     // sprites and the hardware shader. Only the lamps need the wave.
+     if(e[k]>0){
+      const wave=.5+.5*Math.cos(3*Math.atan2(y,x)-phase);
+      q[5]+=.24+1.55*wave**3+1.8*collar[1];
+     }else{
+      const vx=localEye[0]-x,vy=localEye[1]-y,vz=localEye[2]-z;
+      const facing=clamp((nx*vx+ny*vy+nz*vz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1),0,1);
+      q[5]+=.13+.18*bounce+.35*(1-facing)**3;
+     }
+    }
     if(mode===38){
      // The viewing lamp travels with the notebook camera.
      const u=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;

@@ -1683,7 +1683,21 @@
       if(j%2===0)quad(m,lining(u,-.61),lining(u+.006,-.61),lining(u+.006,.61),lining(u,.61),
         '#997855',0,core(mid,.2));
     }
-    if(simple){m.canvasTileScale=.73;return m}
+    if(simple){
+      m.canvasTileScale=.73;
+      // The projector can see the opening before the full casting loads.
+      // Store its contours once in model space, including both cheeks.
+      m.choirWire=[];
+      for(const side of [-1,1]){
+        for(const t of [0,1])m.choirWire.push(Array.from({length:97},(_,k)=>shell(k/32,t,side)));
+        for(let k=0;k<12;k++)m.choirWire.push([0,.24,.58,1].map(t=>shell(k/4,t,side)));
+      }
+      return m;
+    }
+    // The raised veins cross the inset lamps at grazing angles. Sorting
+    // by triangle centre drops pieces of the lip on the approach.
+    m.canvasDepth=true;
+    m.closedSolids=true;
     // Overlapping scales standing proud of the dark base. Cross sections
     // terminate under rolled edges, including along the narrow saddle.
     for(const side of [-1,1])for(let arm=0;arm<3;arm++){
@@ -1707,6 +1721,24 @@
           if(i%2===0){
             const vein=(x,w)=>add(profile(x,w),[0,0,side*.006]);
             quad(m,vein(a,-.13),vein(b,-.13),vein(b,.13),vein(a,.13),'#b79257',0,core(center,.5));
+          }
+        }
+        // Bronze saddles follow the fold of alternate plates. Their feet
+        // sink into the scale, with an inlaid running light at the ridge.
+        if(i%2===0&&span>.045&&Math.abs(i-11.5)>2){
+          const inside=core(center,.5);
+          for(const f of [.23+.075*Math.sin(2.1*i),.73+.048*Math.cos(1.4*i)]){
+            const lug=(w,d,h)=>add(profile(f+d,w),[0,0,side*h]);
+            for(const sign of [-1,1]){
+              const toe=sign*.79;
+              const edge=(x,d)=>lug(x*toe,d,.024-.028*x);
+              for(const s of [-1,1])quad(m,edge(0,s*.023),edge(1,s*.014),
+                lug(toe,s*.028,-.009),lug(0,s*.045,.001),'#463a2b',0,inside);
+              quad(m,edge(0,-.023),edge(0,.023),edge(1,.014),edge(1,-.014),
+                sign>0?'#ceaa78':'#917147',0,inside);
+            }
+            quad(m,lug(-.16,-.014,.025),lug(-.16,.014,.025),lug(.16,.014,.025),
+              lug(.16,-.014,.025),'#91efc5',.18,inside);
           }
         }
       }

@@ -146,6 +146,10 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
    };
    for(let i=0;i<12;i++)path(Array.from({length:49},(_,k)=>surface(i*Math.PI/6,(k/48-.5)*Math.PI)));
    for(let j=-2;j<=2;j++)path(Array.from({length:97},(_,k)=>surface(k*Math.PI/48,j*Math.PI/6)));
+  }else if(ring&&e.choirGate){
+   const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll);
+   for(const row of Models.choirGate(true).choirWire)
+    path(row.map(point=>mountToWorld(point,e.pos,axes,e.scale)));
   }else if(ring){
    const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll),lane=e.kind==='lane';
    // Match the timing casting and walkway where they cross a window edge.

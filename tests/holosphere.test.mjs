@@ -28,6 +28,41 @@ test('the raster bows around the pilot at both resolutions and each address adva
   small.every((q,j)=>q.every((n,k)=>2*n===lines[5][j][k]))`));
 });
 
+test('a narrow pane keeps the moving scan curved through lettering, wire return and live refresh',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.controlBank=flight.seatHeave=flight.consoleLean=0;
+  renderer.lens=[16/15,.6];
+  const wideRow=projectorRasterRow(74);
+  function inspectScan(aft){
+   const w=390,h=844;
+   renderer.lens=[.6*w/h,.6];
+   renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const optics=cockpitOptics(w,h,{aft}),middle=aft?36:0;
+   for(const address of [53,74]){
+    const row=projectorRasterRow(address);
+    if(row!==projectorRasterRow(address+128)||row===wideRow)return false;
+    if(row.some(p=>Math.abs(V.len(p)-projectorRadius)>1e-8))return false;
+    const el=(address/127-.5)*Math.PI;
+    const t=.5-el/(2*Math.atan(renderer.lens[1]*1.12));
+    const scan=projectorScanRow(w,h,t),small=projectorScanRow(w/2,h/2,t);
+    if(Math.abs(scan[0][1]-scan[24][1])<28)return false;
+    if(small.some((p,i)=>Math.abs(2*p[1]-scan[i][1])>1e-6))return false;
+    for(let i=-6;i<=6;i++){
+     const [x,y]=optics.field(row[(middle+i+72)%72]);
+     const column=48*x/w,j=Math.floor(column);
+     if(j<0||j>=48)return false;
+     const line=scan[j][1]+(scan[j+1][1]-scan[j][1])*(column-j);
+     // The live optics also include the eye offset and lens distortion.
+     if(Math.abs(y-line)>1.5)return false;
+    }
+   }
+   return true;
+  }`);
+ assert.ok(run('inspectScan(false)&&inspectScan(true)'));
+ assert.ok(run('renderer.lens=[.06,.6];projectorScanSpan()===Math.sqrt(5)'));
+ assert.ok(run('renderer.lens=[16/15,.6];projectorScanSpan()===1&&projectorRasterRow(74).every((p,i)=>V.len(V.sub(p,wideRow[i]))<1e-9)'));
+});
+
 test('lateral head motion saturates in the harness and respects reduced motion',()=>{
  const run=game();
  assert.ok(run('projectorSway(.12)>.002&&projectorSway(.12)<.003&&projectorSway(3)<=.0045&&projectorSway(.4)===-projectorSway(-.4)'));

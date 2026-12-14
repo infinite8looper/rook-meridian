@@ -896,10 +896,26 @@ function shellPoint(az,el){
  const level=projectorRadius*Math.cos(el);
  return [level*Math.sin(az),projectorRadius*Math.sin(el),level*Math.cos(az)];
 }
+// A phone sees only the middle of a latitude. Give the moving scan the
+// same horizontal span as the windings. Squeeze only the pattern on the
+// shell, never the camera lens or the bearing of a projected contact.
+function projectorScanSpan(){
+ const [sx,sy]=renderer.lens;
+ return clamp(sy/sx,1,Math.sqrt(5));
+}
 const projectorRows=[];
+let projectorRowSpan=1;
 function projectorRasterRow(address){
  const index=(address+128)%128,el=(index/127-.5)*Math.PI;
- return projectorRows[index]??=Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,el));
+ const span=projectorScanSpan();
+ // Ignore roundoff in the lens ratio while the field of view is moving.
+ if(Math.abs(projectorRowSpan-span)>1e-9){projectorRows.length=0;projectorRowSpan=span}
+ return projectorRows[index]??=Array.from({length:73},(_,i)=>{
+  const p=shellPoint(i*Math.PI/36,el);
+  if(span===1)return p;
+  p[0]/=span;
+  return V.mul(V.unit(p),projectorRadius);
+ });
 }
 function strokeProjectorArc(ctx,arc,optics){
  ctx.beginPath();let drawing=false;
@@ -1169,14 +1185,15 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  return {age:elapsed-.2,front:projectorChargeAngle(major),readback:projectorChargeAngle(1-minor),
   focus:major,minor,labels,wires};
 }
-// Project a constant latitude around the viewing axis. The same angular
-// front visits the glass and the lower-resolution returns at the same time.
+// In the scan plane x/z = tan(azimuth)/span. Undo that spacing to
+// recover the latitude at each column. Use the same angular front for
+// windshield lettering and the lower-resolution returns below the sill.
 function projectorScanRow(w,h,fraction){
- const [sx,sy]=renderer.lens;
+ const [sx,sy]=renderer.lens,scanWidth=sx*projectorScanSpan();
  const slope=Math.tan((1-2*fraction)*Math.atan(sy*1.12))/sy;
  return Array.from({length:49},(_,i)=>{
   const u=i/24-1;
-  return [w*i/48,h*.5*(1-slope*Math.hypot(1,u*sx))];
+  return [w*i/48,h*.5*(1-slope*Math.hypot(1,u*scanWidth))];
  });
 }
 // Each four-field alignment drives one slower verification pass over the
@@ -1626,12 +1643,14 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  // The transmitter steps through latitude addresses. The two falling
  // exposures immediately behind the active winding are residual phosphor.
- if(boot&&motion&&boot.labels>0)projectorReadback(field,w,h,boot,factor);
- const row=Math.floor(simTime*(64+32*integrity))%128;
- const checking=flight.projectorCheckUntil>simTime;
- for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
-  field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
-  field.lineWidth=(lag===0?1.2:1)/factor;strokeProjectorArc(field,projectorRasterRow(row-lag),optics);
+ if(motion){
+  if(boot&&boot.labels>0)projectorReadback(field,w,h,boot,factor);
+  const row=Math.floor(simTime*(64+32*integrity))%128;
+  const checking=flight.projectorCheckUntil>simTime;
+  for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
+   field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
+   field.lineWidth=(lag===0?1.2:1)/factor;strokeProjectorArc(field,projectorRasterRow(row-lag),optics);
+  }
  }
  field.restore();
  // The emitter has a fine pixel pitch. Cut gaps out of the vector ink
