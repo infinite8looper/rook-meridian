@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · The receiving gallery
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review here.** [Desktop ignition](http://127.0.0.1:8942/brow-d13e/) · [Portrait ignition](http://127.0.0.1:8942/brow-mobile-d13e/) · [Fly from Sable](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=launch) · [Compare the receiving lock](http://127.0.0.1:8942/review/#gallery-approach). The holosphere research and second review led to a continuous brow joining the two sides above the compass. See HOLOSPHERE-RESEARCH.md and BROWSER-QA.md. Check the sense of depth during the bank and both starts in motion. A physical phone and player feedback are still needed. The Cedar Spire pilot saved after combat has zero projector integrity. Use Sable for ignition.
+
+**Current build.** Keep the private site on port 8942 rooted at /private/tmp/rook-dec12-tank-replot-site. The new full game and ten starts in cedar-ee8f use bundle ee8f12d66423933f. Watch2265 loaded each and verified save isolation with /private/tmp/rook-cedar100-ee8f-starts.json. The comparison films remain pinned to their own captures. Fresh films for future changes must come from the actual game. Keep pilot data off Pages.
+
+**Cedar.** In 667f7d63 the Canvas rock pass skips untouched tiles while preserving four samples. Three live buffers matched the previous resolve. On approach the windows had no wall behind them. Use the corridor painting as the interior reference for the newly lit exterior. The gallery now has recessed windows, hanging pennants, pipes and lamp cages. Both renderers reached the desk in Watch2262–63. Automated rays check both levels of detail and the larger Bale still clears the door. Watch2261 and Watch2264 measured about 18.5 fps on Canvas at the cliff and turn. This remains open.
+
+**Next.** Profile clipping and triangle setup separately from resolve on Ink189’s cedar-shield.json using scripts/play/cedar-pass.mjs. Keep measuring the close approach with Ink193’s cedar-feed-4.json. Compare fresh frames against the same pilot in both renderers. Continue the open story and gameplay items in TASKS.md. No other human scene should replace the painting before Senet receives sign-off.
+
 ## December 13 · The signal room
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

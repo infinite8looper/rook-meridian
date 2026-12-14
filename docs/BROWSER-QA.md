@@ -1,5 +1,15 @@
 # Local browser verification
 
+## The receiving gallery
+
+[Compare the approach](http://127.0.0.1:8942/review/#gallery-approach) · [Take the controls](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=gallery) · [Launch with a working projector](http://127.0.0.1:8942/cedar-ee8f/review-starts.html?start=launch)
+
+Select Cedar Spire, press N, then F3. The saved Lintel has lost the projector in battle. Watch the windows as the ship noses up, levels off and enters the lock. The previous cyan lights had space between them and the sky showed through the building. Look for continuous framing, dark recessed panes, brass lanterns and the green pennants in cedar-receiving-corridor.webp. The painting depicts the interior. The approach is a new exterior in that style.
+
+Run [the two Cedar flights](#silver-spire-and-the-cockpit-projector) with scripts/play/cedar-pass.mjs. In ee8f12d66423933f, Watch2262 and Watch2263 reached the desk without browser errors. The shaft and final approach measured 60 and 59.9 fps on WebGL, 38.2 and 36 fps on Canvas. At the cliff and turn Watch2261 measured 18.6 and 18.1 fps, Watch2264 measured 18.7 and 18.6. The software renderer still reports low frame rates there. Use fresh pilot loads for comparisons.
+
+The test in game-silver-frostline.test.mjs probes the backing across both galleries in both detail levels. It also checks the central aperture at 16 bearings and sweeps a Bale through 80 steps of its actual docking route. Watch2265 opened all ten local starts and confirmed that normal save slots remained unchanged.
+
 ## Two questions for Ivers
 
 [With the crew’s help](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=assisted) · [On Rook’s own](http://127.0.0.1:8942/willow-15bd/review-starts.html?start=president)

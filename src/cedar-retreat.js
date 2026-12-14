@@ -18,7 +18,12 @@ function visitCedarRetreat(port,r,basis){
  r.mesh('cedar-stone-span',Landmarks.cedarSpan,roof,cedarRockScale,basis,16,'#ffffff','art/material-rock.webp');
  r.mesh('cedar-pavilions',Landmarks.cedarPavilions,roof,cedarRockScale,basis,17);
  r.mesh('cedar-strata',Landmarks.cedarFoundation,cedarLocalPoint(port,[0,archStoneMid,archBoreZ],basis),cedarRockScale,basis,16,'#ffffff','art/material-rock.webp');
- r.mesh('cedar-receiving-hall',Landmarks.cedarHall,cedarLock(port),1,basis,17);
+ // Merge only subpixel mullions on the software renderer. The notebook
+ // and collision visitor always receive the complete solid facade.
+ const lock=cedarLock(port);
+ const distant=!r.gl&&r.cam?.eye&&r.lens&&r.canvas&&
+  V.dot(V.sub(lock,r.cam.eye),r.cam.basis[2])>170+Math.max(r.canvas.width/r.lens[0],r.canvas.height/r.lens[1])*.5;
+ r.mesh(distant?'cedar-distant-hall':'cedar-receiving-hall',distant?Landmarks.cedarDistantHall:Landmarks.cedarHall,lock,1,basis,17,'#ffffff','art/material-hull.webp');
  for(let i=0;i<4;i++){
   const at=cedarFeedPoint(port,i),axes=V.basis(cedarFeedYaw[i],0,port.roll);
   r.mesh('arch-feed-plinth',Landmarks.archFeedPlinth,V.add(at,V.mul(axes[1],-4)),29,axes,9);

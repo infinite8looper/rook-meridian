@@ -36,6 +36,7 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Compare WebGL and Canvas on the same approach and test the fallback texture path against the same frame. See [browser evidence](BROWSER-QA.md#silver-spire-and-the-cockpit-projector).
 - [ ] Canvas at the shaft still runs below 20 fps here. Skipping untouched tiles brought the cliff and turn average from 16.9 to 18.5 fps. Keep the four samples, mineral detail and aperture. Check triangle setup and clipping next.
 - [x] Measure the close approach separately under the lamps. Watch2252 reached 38 fps on Canvas and Watch2257 reached 60 on WebGL at 1440 × 900.
+- [x] Replace the floating cyan windows at the receiving lock with [a solid gallery](BROWSER-QA.md#the-receiving-gallery). Check the amber glazing, brass lamps and banners against the corridor artwork, confirm collision and repeat the timing flights.
 
 - [x] Give the five strike pilots real risks in Veil-13. Let Rook order individual returns and carry their [last signals to Eisenmark](BROWSER-QA.md#bringing-strike-flight-home).
 - [x] Verify both gallery choices through Sumi’s reply and both accounts on the following visit. Keep the actual missing roster across saves.

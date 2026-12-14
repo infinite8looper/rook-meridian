@@ -84,7 +84,14 @@ test('the governor’s roof, open service bore, receiving lock and watch windows
    const angle=i*Math.PI/8,r=archBoreRadius*.7;
    return berthSurface(retreat,at([r*Math.cos(angle),-650,archBoreZ+r*Math.sin(angle)]),up,500*cedarRockScale);
  }).filter(Boolean).length`),0);
- assert.ok(run(`[Landmarks.cedarSpan(),Landmarks.cedarFoundation()].every(m=>
+ // At each band of the clerks' windows the ray should meet a pane or
+ // solid backing, even between two lights. The lock stays clear below.
+ assert.ok(run(`[Landmarks.cedarHall(),Landmarks.cedarDistantHall()].every(m=>
+   [-40,40].every(x=>[2.6,3.98,5.35,8].every(y=>Array.from({length:35},(_,i)=>x+i-17).every(px=>{
+    const hit=orientedMeshContact(m,[0,0,0],V.basis(),1,[px,y,-12],[0,0,1],7);
+    return hit&&hit.distance>2;
+   }))))`));
+ assert.ok(run(`[Landmarks.cedarSpan(),Landmarks.cedarFoundation(),Landmarks.cedarHall(),Landmarks.cedarDistantHall()].every(m=>
    m.p.length===m.n.length&&m.p.length===m.c.length&&[m.p,m.n,m.c].every(a=>a.every(Number.isFinite)))`));
  assert.ok(run('berthSurface(retreat,at([200,-650,archBoreZ]),up,600*cedarRockScale)?.distance')>25);
  run(`enterFlight();p.ship=U.ships.findIndex(h=>h.name==='Bale');flight.pos=lock.exit.slice();flight.vel=[0,0,0];flight.direction=lookAt(lock.exit,lock.inside).basis;

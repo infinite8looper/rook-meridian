@@ -1966,7 +1966,7 @@ class SpaceRenderer{
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
-  const chamber=o.mode===32,plated=o.mode===7&&!!m.canvasTileScale;
+  const chamber=o.mode===32,plated=(o.mode===7||o.mode===17)&&!!m.canvasTileScale;
   const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
   const tiled=chamber||plated||!!panels||cliff,uv=panels||(tiled?coreMaterialUV(m):m.uv);
   const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
