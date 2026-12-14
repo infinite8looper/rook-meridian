@@ -691,6 +691,7 @@ function renderPortVista(){
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;
  if(advanceTraffic&&!dockVista.plan.surface){
+  ageAsterDispatches(dt);
   worldClock+=dt;
   for(const npc of world){
    if(npc.kind!=='traffic'||npc.mission||npc.structure||npc.dead||updateNpcPort(npc,dt)||updateNpcLane(npc,dt))continue;

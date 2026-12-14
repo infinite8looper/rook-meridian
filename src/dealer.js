@@ -48,8 +48,8 @@ function asterLandingCard(){
   if(lot?.carrier)lines.push(button(g.name+' · '+lot.count+' at '+num(lot.price)+' cr','manifestlot:'+i,'smallBtn'));
  }
  if(!lines.length)return '';
- return '<div class="dockbanner"><span class="eyebrow">Receiving desk</span><h2>Just off the freighter</h2>'+
-  '<p>Choose a lot to inspect it at the market. We can hold it until you launch.</p>'+lines.join(' ')+'</div>';
+ return '<div class="dockbanner receiving-desk"><span class="eyebrow">Receiving desk</span><h2>Just off the freighter</h2>'+
+  '<p>Inspect a lot at the market. We’ll hold it until you launch.</p><div>'+lines.join(' ')+'</div></div>';
 }
 function dealerStock(type){
  const regular=standardDealerStock(type);
@@ -259,7 +259,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
  const delivery=buybackLot(o);
- if(!held&&delivery?.carrier)notes='<p class="small">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
+ if(!held&&delivery?.carrier)notes='<p class="small arrival-carrier">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
  const best=bestSurveyedBid(o);
  if(best)notes+='<p class="small">Best surveyed bid · '+esc(tradePortName(best))+' · '+num(best.price)+' cr</p>'+
   button('Compare buyers','tradebid:compare','act compare-bids');

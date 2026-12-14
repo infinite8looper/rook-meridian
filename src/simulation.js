@@ -1454,6 +1454,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ ageAsterDispatches(dt);
  if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
  else if(p.asterCrossing?.back)checkAsterClearance(p.asterCrossing.back);
  if(activeSphereFilm()){updateSphereFlight(dt);return}

@@ -167,3 +167,79 @@ test('regular stock stays unlimited and the desk does not release a destroyed sh
  assert.ok(lost(`lead().cargo={Oxygen:8};leave(lead());leave(lead());cross();complete();
   lead().dead=true;reload();!p.asterReceipt&&cargo().length===1`));
 });
+
+for(const south of [false,true])test('an independent '+(south?'Red Mesa':'Four Winds')+' crossing can catch a working ship without commandeering the helm',()=>{
+ const run=group(south);
+ assert.ok(run(`lead().cargo={'Luxury Food':9};lead().cargoAge={'Luxury Food':90};
+  lead().health-=7;const hull=lead().hullBirth,hp=lead().health;
+  scanShip(lead());manualFlight();leave(lead());leave(lead());
+  ageAsterDispatches(32);reload();
+  !cargo().length&&!flight.auto&&!p.asterCrossing&&p.asterDispatches.length===2&&p.asterDispatches[0].age===32`));
+ assert.ok(run(`cross();reload();complete();reload();
+  !flight.auto&&!transit&&!p.asterDispatches&&cargo().length===2&&lead().hullBirth===hull&&
+  lead().health===hp&&lead().scanReport.destination===portName&&
+  npcCargo(lead())['Luxury Food']===8&&lead().cargoAge['Luxury Food']===22&&!p.asterReceipt`));
+ assert.ok(run(`dist(lead().pos,flight.pos)>4000&&dist(lead().pos,cargo()[1].pos)>120&&
+   (south?lead().cruise:lead().npcLane?.age>0)`));
+ assert.ok(run(`const at=lead().pos.slice();reload();dist(lead().pos,at)===0&&cargo().length===2&&!flight.auto`));
+});
+
+test('cancelling gate clearance releases the pilot but the file is still there for a later manual crossing',()=>{
+ const run=group();
+ assert.ok(run(`leave(lead());leave(lead());manualFlight();reload();
+   !p.asterCrossing&&p.asterDispatches.length===2`));
+ assert.ok(run(`cross();complete();reload();!pilot()&&!p.asterDispatches&&cargo().length===2`));
+});
+
+test('separate departures at the same gate retain separate hulls, formation slots and service queues',()=>{
+ const run=group();
+ assert.ok(run(`manualFlight();leave(lead());leave(lead());
+  const next=createAsterTrader(2,'transport',0,17,false,true,gate().pos.slice()),id=next.hullBirth;
+  next.asterLeg='gate';maneuver('formation',next);leave(next);cross();complete();reload();
+  const all=()=>world.filter(q=>q.deliveryPort&&!q.dead);
+  all().length===3&&pilot().hullBirth===id&&pilot().asterGroup===17&&cargo().length===2&&!p.asterDispatches`));
+ assert.ok(run(`manualFlight();maneuver('formation',lead());reload();pilot()===lead()&&all().length===3`));
+ assert.ok(run(`const lone=all().find(q=>q.asterGroup===17),b=berthFrame(dock(),lone);
+  lone.backhaul=true;lone.pos=mountToWorld([250,110,340],b.exit,b.basis,1);
+  musterAsterReturn(lone,6.1);lone.formedUp&&!lead().formedUp`));
+});
+
+test('homeward freight crossing ahead of the pilot reserves its local serial and uses the Aster lane',()=>{
+ const run=group(false);
+ assert.ok(run(`leave(lead());leave(lead());cross();complete();manualFlight();
+  const returnGate=laneRoutePort('gate:Kepler'),hauler=lead(),mark=hauler.hullBirth;
+  hauler.backhaul=true;hauler.cargo={Water:41};hauler.pos=returnGate.pos.slice();departAsterFreight(hauler,returnGate);
+  ageAsterDispatches(19);reload();!p.asterCrossing.back&&p.asterDispatches.length===1`));
+ assert.ok(run(`transitStart(laneRoutePort('gate:Kepler'));complete();complete();complete();reload();
+  !p.asterCrossing&&!p.asterDispatches&&p.asterTraffic.next>16&&cargo().length===1&&!flight.auto&&
+  lead().hullBirth===mark&&lead().asterReceiptDue&&lead().asterDestination==='freeport'&&lead().cargo.Water===41`));
+});
+
+test('old, hostile and mission traffic cannot turn into a dealer shipment',()=>{
+ for(const change of ['','recordAggression(lead())','p.mission={source:"story"}']){
+  const run=group();
+  run('manualFlight();'+change+';leave(lead())');
+  if(change)assert.ok(run('!p.asterDispatches'),change);
+  else assert.ok(run('ageAsterDispatches(361);reload();cross();complete();!p.asterDispatches&&!cargo().length&&!p.asterReceipt'));
+ }
+});
+
+test('the pilot log leads from a scanned departure to the receiving counter without setting the helm',()=>{
+ const run=group();
+ assert.ok(run(`lead().cargo={Oxygen:7};scanShip(lead());manualFlight();leave(lead());leave(lead());reload();
+  openPage('log');ui.innerHTML.includes('Freight watch')&&ui.innerHTML.includes('7 × Oxygen')&&
+  ui.innerHTML.includes(DisplayNames.text(asterTraderName(0,'transport',16,0)))&&!ui.innerHTML.includes('undefined')`));
+ assert.ok(run(`doAction('freightfix:'+gate().id);page==='map'&&chartSelectedContact()===gate()&&!flight.auto`));
+ assert.ok(run(`stack.length=0;enterFlight(true);cross();complete();reload();
+  const desk=dock();asterFreightLog().includes('Inbound')&&asterFreightFixes().get(desk.id).dest===desk`));
+ assert.ok(run(`lead().pos=berthFrame(desk,lead()).exit;flyAsterTrade(lead(),.05);updateNpcPort(lead(),20);
+  asterFreightLog().includes('Just landed')&&asterFreightLog().includes('7 × Oxygen')`));
+ assert.ok(run(`mountViewer=()=>{};renderPortVista=()=>{};dockAt(desk);!asterFreightLog()&&!!asterLandingCard()`));
+});
+
+test('no freight intel leaks from an unseen shipment and simultaneous hulls arrive clear of each other',()=>{
+ const run=group(false);
+ assert.ok(run(`manualFlight();leave(lead());leave(lead());!asterFreightLog()`));
+ assert.ok(run(`ageAsterDispatches(27);cross();complete();reload();
+  !asterFreightLog()&&dist(lead().pos,cargo()[1].pos)>lead().r+cargo()[1].r+65`));
+});

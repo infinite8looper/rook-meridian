@@ -7,7 +7,8 @@ import {game} from './seed-chapter.mjs';
 
 const [direction,folder,group]=process.argv.slice(2);
 assert.ok(['north','south'].includes(direction)&&folder,'Supply north or south and a fresh directory');
-assert.ok(!group||group==='double','Optional third argument is double');
+assert.ok(!group||['double','independent'].includes(group),'Optional third argument is double or independent');
+const independent=group==='independent';
 mkdirSync(folder,{recursive:true});
 const {run}=game(),tick=s=>run(s,120000);
 tick("mountViewer=()=>{};renderPortVista=()=>{};spawnClock=1e6");
@@ -28,23 +29,31 @@ tick(`arrive('Kepler');const outbound=${direction==='south'},double=${group==='d
  const carrier=()=>freight().find(e=>e.hullBirth===birth);
  const state=()=>JSON.stringify([mode,p.system,flight.auto!=null?flight.autoMode:null,transit?.passagePhase,!!transit?.formation,
   freight().map(e=>[e.asterSlot,e.hullBirth,e.health,e.pos,e.npcLane?.age,e.npcPort?.phase])]);
- const delivered=()=>p.log.filter(line=>line.includes('Cargo delivered')).length;
+ const names=freight().filter(e=>e.asterTrade==='transport').map(e=>e.name);
+ const delivered=()=>p.log.filter(line=>names.some(name=>line.startsWith(name+' · Cargo delivered'))).length;
+ const solo=${independent};
  const phase=()=>transit?.passagePhase||(transit?.formation?'lane':
-  p.system==='Kepler'?(flight.autoMode==='dock'?'clearance':'approach'):
-  delivered()===(double?2:1)?'unloaded':delivered()?'second':carrier()?.npcPort?'berth':flight.cruise?'cruise':'arrival');
+  p.system==='Kepler'?(flight.autoMode==='dock'?'clearance':solo&&!freight().length?'departed':'approach'):
+  delivered()===(double?2:1)?'unloaded':delivered()?'second':carrier()?.npcPort?'berth':flight.cruise?'cruise':solo&&carrier()?.npcLane?'lane':solo&&carrier()?.cruise?'cruise':'arrival');
  const fly=()=>{for(let i=0;i<10&&mode==='flight';i++){gameClock+=.05;updateFlight(.05)}};
- maneuver('formation',freighter)`);
+ if(solo){flight.vel=[0,0,0];flight.speed=flight.throttle=0}else maneuver('formation',freighter)`);
 
 const seen=new Set();
 for(let half=0;half<720;half++){
  const stage=tick('phase()');
+ if(tick("mode!=='flight'"))console.log(half/2,tick("JSON.stringify([p.hull,p.log.slice(0,4),flight.pos,world.filter(q=>isHostile(q)&&dist(q.pos,flight.pos)<2000).map(q=>q.name)])"));
  assert.equal(tick('mode'),'flight',stage);
  if(!seen.has(stage)){
   seen.add(stage);
   console.log(half/2,stage,tick("DisplayNames.text(p.system+' · '+(p.asterCrossing?.port||gate.name))"));
-  if(stage==='arrival'){
+  if(stage==='departed')assert.ok(tick("!flight.auto&&!p.asterCrossing&&p.asterDispatches.length===2"));
+  if(stage==='in'&&independent){
+   assert.ok(tick("!flight.auto&&!p.asterDispatches&&!p.asterReceipt&&freight().length===2&&carrier().scanReport.destination===p.asterCrossing.port&&JSON.stringify(npcCargo(carrier()))===goods"));
+  }
+  if(stage==='arrival'&&!independent){
    assert.ok(tick("freight().length===(double?3:2)&&getE(flight.auto)===carrier()&&carrier().scanReport.destination===p.asterCrossing.port&&JSON.stringify(npcCargo(carrier()))===goods"));
   }
+  if(stage==='in'&&independent)tick("transit.arrivalOrder={target:chartHelmContact(laneRoutePort(p.asterCrossing.port)),kind:'localcourse'}");
   const before=tick('state()');
   tick('save()');
   const pilot=JSON.parse(tick("localStorage.getItem(slotKey(p.slot))"));
@@ -53,7 +62,8 @@ for(let half=0;half<720;half++){
   assert.deepEqual(JSON.parse(tick('state()')),JSON.parse(before),stage);
   if(stage==='unloaded')break;
  }
+ if(stage==='departed'&&tick("p.asterDispatches[0].age>=8"))tick("maneuver('dock',laneRoutePort('gate:'+gate.destination))");
  tick('fly()');
 }
-for(const stage of ['clearance','launch','out','in','arrival',direction==='north'?'lane':'cruise','berth','unloaded'])assert.ok(seen.has(stage),stage);
-assert.ok(tick("p.log.some(line=>line.includes('Cargo delivered'))&&flight.auto==null"));
+for(const stage of ['clearance','launch','out','in',independent?'departed':'arrival',direction==='north'?'lane':'cruise','berth','unloaded'])assert.ok(seen.has(stage),stage);
+assert.ok(tick("delivered()===(double?2:1)&&(solo?flight.autoMode!=='formation':flight.auto==null)"));

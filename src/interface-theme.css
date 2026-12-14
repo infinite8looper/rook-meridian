@@ -2524,12 +2524,23 @@ button.ward-row i{right:auto;left:-11px}
 .trade-bids b.loss{color:#ffac91}
 .trade-bids button,.trade-lead button,.compare-bids{min-height:44px;white-space:normal}
 .trade-lead{border-left:2px solid var(--amber);margin-block:8px;font-variant-numeric:tabular-nums}
+.freight-watch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(105deg,#123349eb,#091823db)}
+.freight-watch:first-child{margin-top:0}
+.freight-watch h3{margin:4px 0;font-size:19px}
+.freight-watch small{display:block;color:#bed2dc;font-size:14px;line-height:1.25}
+@media(max-width:520px){
+ .freight-watch{grid-template-columns:1fr}
+}
 @media(max-width:800px){
  .trade-bids header{grid-template-columns:1fr;gap:4px}
  .trade-bids li{gap:8px;padding:6px}
  .trade-bids .actions button{flex:1}
 }
 @media(min-width:560px) and (max-height:460px){
+ #ui .freight-watch{gap:6px;padding:6px 9px}
+ #ui .freight-watch h3{font-size:17px;margin:2px 0}
+ #ui .freight-watch p{font-size:14px;margin:2px 0;line-height:1.25}
+ #ui .freight-watch button{padding-inline:10px}
  .trade-bids header{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:4px 6px}
  .trade-bids header p{margin:2px 0 0;line-height:1.25}
  .trade-bids .actions{margin:0;flex-wrap:nowrap}
@@ -2575,4 +2586,32 @@ button.ward-row i{right:auto;left:-11px}
  #ui .bay-work button{min-height:44px;padding:6px}
  #ui .bay-work h2{font-size:15px;margin:3px 0 0}
  #ui .bay-damage .equiprow{padding-block:4px}
+}
+
+/* Keep the selected consignment and its controls together above the model.
+   The catalog and the inspection area can scroll independently. */
+@media(orientation:landscape) and (min-width:550px) and (max-height:520px){
+ #ui .receiving-desk{display:grid;grid-template-columns:1fr minmax(165px,42%);gap:3px 10px;align-items:center;padding:8px 10px;background:#071522d9;border-left:2px solid var(--amber);margin:0 0 8px}
+ #ui .receiving-desk h2{margin:0;font-size:21px}
+ #ui .receiving-desk p{font-size:14px;line-height:1.25;margin:0}
+ #ui .receiving-desk>div{grid-area:1/2/4/3;display:grid;gap:5px}
+ #ui .receiving-desk button{white-space:normal;min-height:44px;line-height:1.3}
+ #ui .retail:has(.trade-lot){grid-template-columns:minmax(148px,29%) minmax(0,1fr);align-items:start;gap:6px}
+ #ui .retail:has(.trade-lot) .catalog{padding:3px;position:sticky;top:0;min-width:0}
+ #ui .retail:has(.trade-lot) .catalog>.eyebrow,#ui .product:has(.trade-lot) .prodhead .eyebrow{display:none}
+ #ui .retail:has(.trade-lot) .catalogList{max-height:max(64px,calc(100dvh - 208px))}
+ #ui .retail:has(.trade-lot) .countertabs{display:grid;grid-template-columns:1fr 1fr;margin:0 0 3px}
+ #ui .retail:has(.trade-lot) .tab{min-height:44px;font-size:13px;padding:3px 4px;white-space:normal}
+ #ui .retail:has(.trade-lot) .catalogItem{padding:6px;font-size:14px;min-height:44px}
+ #ui .product:has(.trade-lot){min-width:0;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+ #ui .product:has(.trade-lot)>*{grid-column:1/-1;min-width:0}
+ #ui .product:has(.trade-lot)>.prodhead{grid-area:1/1;justify-content:center}
+ #ui .product:has(.trade-lot) h2{font-size:17px;line-height:1.1;margin:0}
+ #ui .product>.tradequote{grid-area:1/2;font-size:13px;margin:0;gap:5px;white-space:nowrap}
+ #ui .product>.arrival-carrier{grid-row:2;margin:0;line-height:1.25;font-size:13px;color:#f6cf9c}
+ #ui .product>.trade-lot{grid-row:3;display:grid;grid-template-columns:minmax(172px,1fr) auto;gap:5px}
+ #ui .trade-lot .lot{margin:0;gap:3px;flex-wrap:nowrap}
+ #ui .trade-lot input{min-width:24px;width:0;flex:1;min-height:44px}
+ #ui .trade-lot button{padding:3px 6px;min-width:44px;min-height:44px;margin:0;font-size:14px}
+ #ui .trade-lot label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }

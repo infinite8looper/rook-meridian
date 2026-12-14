@@ -6,6 +6,8 @@ Free Flight and a completed Hollow Choir pilot each instantiate all **166 named 
 
 In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.
 
+You can also scan a departing carrier and let it go ahead. Open [Freight watch](BROWSER-QA.md#freight-watch) in the pilot log to find its gate. Follow within six minutes of active traffic. A head start puts the carrier farther along its route. Cargo can spoil on the way, and the log keeps the last scan until the receiving desk reports what landed. Selecting a destination on the chart leaves your current order intact.
+
 The returning transport takes a fresh load from the station’s own inventory where its carrier permits it. Scan again on departure. Follow the same hull back to Aster to see the consignment reach the freeport. [Try both branches](BROWSER-QA.md#the-return-load).
 
 ## The green sheet
