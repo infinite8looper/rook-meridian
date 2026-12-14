@@ -12179,16 +12179,6 @@
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
-  "6467f91aec5d1f005f5d.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1684535578,
-    "speaker": "Ship computer",
-    "text": "A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.",
-    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
-    "reference_text": "Incoming missile. Deploy countermeasures."
-  },
   "6d7185fd9e7144b9c3b0.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -32896,5 +32886,300 @@
     "text": "Our shuttle book lists every service on Slate Crossing. Take a look?",
     "reference_sha256": "54d346e5f8d8b88c88bfe57ec74112100ca3388b4c23aad63eb909169cf4d5da",
     "reference_text": "We bring the patients out here on clear nights. They like to see how many moons they can count."
+  },
+  "fc71dc7adfa1c43adfc7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed one. Mina Sol? Here. Put my stick where I can get at it.",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed one. Mina Sol?",
+        "seed": 2734873138,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+        "speaker": "Mina Sol",
+        "text": "Here. Put my stick where I can get at it.",
+        "seed": 1498484113,
+        "direction": "An older woman in her late sixties with a textured warm Irish alto. Slightly breathless but insistent, speaking directly to the orderly standing beside her.",
+        "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 7.15,
+    "response": 2.58,
+    "knocks": [],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "770e2840d7a3f551a350.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed two. Tom Arlen? Tom. That\u2019s my sister you just called.",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed two. Tom Arlen?",
+        "seed": 2848850034,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+        "speaker": "Tom Arlen",
+        "text": "Tom. That\u2019s my sister you just called.",
+        "seed": 3796056771,
+        "direction": "A man in his late fifties speaking English with a gentle Irish accent, low worn baritone, quietly correcting someone in a hospital room.",
+        "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 6.351,
+    "response": 3.251,
+    "knocks": [],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "c34e69e08033025400c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed three. Sefi Nall? Can you tell my watch I\u2019ll miss the tide?",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed three. Sefi Nall?",
+        "seed": 1535927744,
+        "spoken_text": "Bed three. Seffy Nall?",
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+        "speaker": "Sefi Nall",
+        "text": "Can you tell my watch I\u2019ll miss the tide?",
+        "seed": 1944206148,
+        "direction": "A young woman in her twenties speaking English with a light Australian accent, clear mid to high voice, worried about missing work, a quick soft request.",
+        "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 5.437,
+    "response": 2.772,
+    "knocks": [],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "2d4a5622960ddcddb263.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed four. Dov Sayer? Present. Could we leave that light on?",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed four. Dov Sayer?",
+        "seed": 1882090644,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+        "speaker": "Dov Sayer",
+        "text": "Present. Could we leave that light on?",
+        "seed": 1286252863,
+        "direction": "A quiet middle-aged man with a soft Midwestern American accent. Light tenor, tired, answering a roll call. He hesitates, a little embarrassed to ask for a favour.",
+        "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 7.261,
+    "response": 2.721,
+    "knocks": [],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "a29ea6c7165cf1335a43.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed six. Lio March? [Two knocks. A pause. Two more.] All right, Lio. I\u2019ll tell her myself.",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed six. Lio March?",
+        "seed": 2326100602,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "All right, Lio. I\u2019ll tell her myself.",
+        "seed": 3248462040,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 8.127,
+    "response": 5.667,
+    "knocks": [
+      2.827,
+      3.097,
+      4.057,
+      4.377
+    ],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "534efa05dbb0579bc55a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1397684741,
+    "speaker": "Ship computer",
+    "text": "The medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "6dc26d64baf25011cc93.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "speaker": "Frostline infirmary",
+    "text": "Bed five. Kit Linn? I can walk. Let her have my place.",
+    "cast": [
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+        "speaker": "Infirmary nurse",
+        "text": "Bed five. Kit Linn?",
+        "seed": 1453518364,
+        "reference_sha256": "90125df728cb18f26d315fc7c5bf932f91627975b2d8f7a00467ad0cf51d04b5",
+        "reference_text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+        "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c"
+      },
+      {
+        "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+        "speaker": "Kit Linn",
+        "text": "I can walk. Let her have my place.",
+        "seed": 2925383880,
+        "direction": "A man around thirty with a low Canadian English voice. Soft-spoken, firm and reassuring, offering his seat to another passenger.",
+        "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+      }
+    ],
+    "nurse": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+      "speaker": "Infirmary nurse",
+      "text": "Bed seven. Will you take my arm? The step down is a little higher than it looks. There you are.",
+      "seed": 2015252758,
+      "direction": "A woman in her late forties with a soft low English alto, light northern English accent. A tired hospital nurse gently taking a roll call at night, clearly articulated, patient and reassuring.",
+      "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687"
+    },
+    "seconds": 7.533,
+    "response": 2.38,
+    "knocks": [],
+    "mix": "scripts/record-ward-roll.py"
+  },
+  "487dae40ec8bbbc11ca7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1216196177,
+    "speaker": "Hettie March",
+    "text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "reference_sha256": "c59fae9b4eb9e21f94d3101bc1530f87f9a9d1840c345dfb574c82dd1e90f48b",
+    "reference_text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message."
+  },
+  "b58e9c8ce5c7d6d08741.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3046022284,
+    "speaker": "President Ivers",
+    "text": "I had a porter check the cab sheet. Lio rode on the bench under the pilot\u2019s coat. His fare was on the same sheet as Kit\u2019s. I\u2019ve sent all six corrections to the families. This time I signed my own name. Ada.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "33ab7780c821894da4c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 866875281,
+    "speaker": "Elias Rook",
+    "text": "Madam President, you found the right cut for me at Juniper. I\u2019ve got the other end of the recording now. Can you find out who took Lio March off the launch?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8076d95df3b2e69039ce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2155272558,
+    "speaker": "Elias Rook",
+    "text": "I knew your voice as soon as I heard it on the tape. There\u2019s one man here I can\u2019t hear at all. Bed six, Lio March. Could you check his fare against the pilot\u2019s copy?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "35ea52eb9aa2748c6bc8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 904549116,
+    "speaker": "Elias Rook",
+    "text": "Orrel promised you six names. I\u2019ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

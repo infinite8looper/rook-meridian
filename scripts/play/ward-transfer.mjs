@@ -154,9 +154,27 @@ export default async function wardTransfer(play){
  if(await read("!!p.wardPost.reply")){
   assert.ok(await read("p.wardPost.reply===p.port&&wardBed()===5"));
   await click('wardroll:5');
-  await play.clickSelector('#ward-roll aside');
+  await read("document.querySelector('#ward-roll aside').scrollIntoView({block:'end'});true");
   assert.ok(await read("document.querySelector('#ward-roll aside').innerText.includes(p.wardPost.to==='laundry'?'my brother':'six corrections')"));
   await play.shot('letter');
+  const sender=await read("p.wardPost.to==='laundry'?'Hettie March':'President Ivers'");
+  const version=await read("p.wardPost.to==='laundry'?'steam':p.folioStudy.guided?'ask':'found'");
+  assert.ok(await read("wardLetter('outgoing')===wardLetters."+version));
+  assert.equal(await read("wardLetter('reply')[0]"),sender);
+  const playing=side=>"AudioDeck.recordedTime(VoiceBank.key(...wardLetter('"+side+"').slice().reverse()))";
+  await click('wardroll:outgoing');
+  await play.waitFor(playing('outgoing')+">.25");
+  await click('wardroll:reply');
+  await play.waitFor(playing('reply')+">.25");
+  assert.ok(await read(playing('outgoing')+"==null"));
+  await play.shot('listening');
+  await click('wardroll:reply');
+  await play.waitFor("!wardPlaying&&!AudioDeck.isSpeaking()");
+  await click('wardroll:reply');
+  await play.waitFor(playing('reply')+">.25");
+  await play.tap('Escape');
+  await play.waitFor("!wardPlaying&&!AudioDeck.isSpeaking()");
+  play.note('Recorded correspondence '+version+' / '+sender);
  }
  play.assertNoErrors();
 }

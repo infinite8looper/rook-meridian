@@ -111,6 +111,7 @@ const { values: opt } = parseArgs({ options: {
   'ridge-stores': { type:'string' },
   'trace-glider': { type:'boolean' },
   'folio-bench': { type:'string' },
+  'crew-reading': { type:'boolean' },
   'juniper-recovery': { type:'boolean' },
   'cell-escape': { type:'boolean' },
   'cell-chamber': { type:'boolean' },
@@ -1177,6 +1178,7 @@ async function main() {
   if((opt['pump-keeper']||opt['amber-rest'])&&!saveJson)throw Error('Use --from for the pump keeper or Amber Rest');
   if((opt['ridge-stores']||opt['ridge-defense']||opt['last-lighter']||opt['lighter-escort']||opt['four-flights']||opt['home-gate']||opt['outer-wall']||opt['choir-city']||opt['after-watch'])&&!saveJson)throw Error('Use --from for the Juniper requisition');
   if(opt['trace-glider']&&!opt['folio-bench'])throw Error('Use --trace-glider with --folio-bench');
+  if(opt['crew-reading']&&!opt['folio-bench'])throw Error('Use --crew-reading with --folio-bench');
   if(opt['print-room']&&!saveJson)throw Error('Use --from with --print-room');
   if(opt['night-ferry']&&!saveJson)throw Error('Use --from with --night-ferry');
   if((opt['inner-fold']||opt['receiver-watch']||opt['frostline-convoy']||opt['gate-watch']||opt['prison-inbound']||opt['visitors-ward']||opt['ward-outbound']||opt['carrier-return']||opt['recovery-report']||opt['greyfin-letter']||opt['watch-mess']||opt['plasma-survey']||opt['shell-feeds']||opt['cell-chamber']||opt['cell-escape']||opt['juniper-recovery']||opt['folio-bench'])&&!saveJson)throw Error('Use --from for the lower Badlands');
@@ -1454,6 +1456,7 @@ async function main() {
       }
       if(b?.awake){
         if(b.reading!==opt['folio-bench']||b.custody!=='Senet'||opt['trace-glider']&&b.leaf!=='traced')throw Error('Check the cell and the reading after the laboratory');
+        if(b.study?.source!==b.reading||b.study.guided!==!!opt['crew-reading'])throw Error('The laboratory lost who read the evidence');
         stopReason='Juniper Beacon · the Folio is awake';break;
       }
     }

@@ -4,6 +4,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Canopy depth
 
+- [x] Move the scales against the posts during a turn. Keep a tracked hull on its glass bearing behind the sill. Run the label and wire scans in opposite directions and interrupt the field on a real hit. [Review the turn and impact](http://127.0.0.1:8942/review/#canopy).
 - [x] [Compare two sweeps around the seat](HOLOSPHERE-RESEARCH.md). Verify the graduated edge scales, fine grid returning to the emitter, late sight acquisition, slow replay and nine matched stills.
 
 - [x] Correct the orbital heading leaking into [Ember Rest’s projection](HOLOSPHERE.md#ember-rest-and-copperfield). Check both surface launches, incoming hits and reticle recovery on desktop and phone layouts.
@@ -17,7 +18,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Check [the signed pass and engine change](BROWSER-QA.md#the-engine-the-cell-remembers), separate the two receipts and verify the latch on both ships. Play the three recorded ward cuts, Ivers’s clearance and Senet’s socket instruction. Check that the numbers and actions they describe are present.
 - [x] Take the independent recording through the final sortie. Find the medical launch, inspect [six names at Frostline](BROWSER-QA.md#six-names-at-frostline) and follow both letters to Cedar Harbor.
 - [x] Carry the outgoing sheet to Cedar Harbor and open the unread message from the concourse on the same flight.
-- [ ] Compare the crew-assisted and independent accounts on earned pilots. Review dialogue timing and music in game. The new transfer transcript still needs voice work.
+- [x] Record the nurse and five replies, time the four knocks, update the ship computer and record the outgoing messages and both answers. Test the reel, highlighting, stop controls and replies on desktop and portrait layouts.
+- [ ] Compare the crew-assisted and independent accounts through the entire campaign on earned pilots. Listen for name pronunciation and check the [recordings](VOICE-PRODUCTION.md#frostline-infirmary-and-the-missing-stamp) against the music in game.
 
 ## Matching motion to the reference
 

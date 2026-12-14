@@ -319,5 +319,17 @@ for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess 
   lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-sort';
  }
 }
+const {wardLines,letters}=vm.runInNewContext(fs.readFileSync('src/folio-evidence.js','utf8')+
+ '\n({wardLines:wardTransfers.map(([name],i)=>({name,...wardTrack(i)})),letters:Object.values(wardLetters)})',{wardSpool});
+for(const [i,{name,line,call,response}] of wardLines.entries()){
+ add(line,'Frostline infirmary');
+ const record=lines.at(-1);
+ record.scene='ward-transfer';
+ record.parts=[['Infirmary nurse',call],[i===5?'Infirmary nurse':name,response]];
+}
+for(const [speaker,line] of letters){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='ward-post';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

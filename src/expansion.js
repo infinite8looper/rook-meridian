@@ -144,7 +144,7 @@ Universe.guns.push({name:'Afterimage',registry:'Afterimage',yards:['Juneau Shipy
  damage:55,shieldDamage:32,energy:17,rate:2.3,range:1080,projectileSpeed:100000,color:'#b9a3ff',beam:true,beamWidth:.44,beamLife:.23,expansion:true,
  description:'A violet Choir beam fed through a human-built capacitor. The bright trace hangs in the eye after the emitter cuts off. It draws enough current to make sustained fire difficult.'});
 const wardSpool={id:'frostline-ward-spool',name:'Ward Transfer Spool',system:'Alaska',pos:[-10250,-390,-27600],model:1,base:7200,
- lore:'A courier left this recording in a launch with a burned-out drive. The six patients who shared the ward with Ivers are listed by bed number. A nurse read each name aloud, then waited for a second voice to repeat it.'};
+ lore:'The medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.'};
 Universe.artifacts.push(wardSpool);
 Universe.goods.push({name:wardSpool.name,base:wardSpool.base,supply:[],demand:['Liberty','Kusari'],artifact:true,description:wardSpool.lore});
 

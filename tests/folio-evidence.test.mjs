@@ -1,6 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {basename} from 'node:path';
 import {game} from './helpers/legacy-game.mjs';
+
+test('the nurse calls the displayed names and the tape counter follows the installed edit',()=>{
+ const run=game(),takes=JSON.parse(readFileSync('assets/voice-takes.json','utf8'));
+ const rows=JSON.parse(readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='ward-transfer');
+ assert.equal(rows.length,6);
+ const patients=new Set(),nurses=new Set();
+ for(const [i,row] of rows.entries()){
+  const track=run('wardTrack('+i+')'),name=run('DisplayNames.text(wardTransfers['+i+'][0])');
+  const key=run('VoiceBank.key(wardTrack('+i+').line,wardRecorder)');
+  const clip=run('VoiceBank.clips['+JSON.stringify(key)+']');
+  const mix=takes[basename(clip)];
+  assert.equal(row.key,key);
+  assert.equal(row.text,track.line);
+  assert.ok(mix.cast[0].text.endsWith(name+'?'));
+  assert.equal(mix.cast[1].text,track.response);
+  assert.equal(mix.text,row.text);
+  assert.equal(mix.cast[0].speaker,'Infirmary nurse');
+  assert.equal(mix.cast[1].speaker,i===5?'Infirmary nurse':name);
+  nurses.add(mix.cast[0].reference_sha256);
+  if(i===5)nurses.add(mix.cast[1].reference_sha256);
+  else patients.add(mix.cast[1].seed);
+  assert.deepEqual(Array.from(run('wardTimes['+i+']')),[mix.seconds,mix.response]);
+  assert.deepEqual(mix.knocks,i===5?Array.from(run('wardKnocks')):[]);
+  assert.ok(readFileSync(clip).length>30000);
+ }
+ assert.equal(nurses.size,1);
+ assert.equal(patients.size,5);
+ const intro=run("VoiceBank.clips[VoiceBank.key(wardSpool.lore,'Ship computer')]");
+ assert.equal(takes[basename(intro)].text,run('wardSpool.lore'));
+ run("p.artifacts[wardSpool.id]={};prefs.voice=false");
+ assert.ok(run("wardTranscript().includes('Mina Sol')&&!wardTranscript().includes('wardroll:play')"));
+});
+
+test('the posting route and who identified the voice select five distinct installed messages',()=>{
+ const run=game(),takes=JSON.parse(readFileSync('assets/voice-takes.json','utf8'));
+ const files=new Set();
+ for(const [route,guided,letter] of [['laundry',false,'steam'],['ivers',true,'ask'],['ivers',false,'found']]){
+  run(`p.folioStudy={source:'tape',guided:${guided}};p.wardPost={to:'${route}'};`);
+  assert.ok(run(`wardLetter('outgoing')===wardLetters.${letter}&&!wardLetter('reply')`));
+  run("receiveWardPost('Cedar Harbor')");
+  assert.ok(run(`wardLetter('reply')===wardLetters.${route}`));
+  for(const side of ['outgoing','reply']){
+   const [speaker,line]=run(`wardLetter('${side}')`);
+   const clip=run(`VoiceBank.clips[VoiceBank.key(${JSON.stringify(line)},${JSON.stringify(speaker)})]`);
+   assert.equal(takes[basename(clip)].text,line);
+   assert.ok(readFileSync(clip).length>30000);
+   files.add(clip);
+  }
+ }
+ assert.equal(files.size,5);
+});
 
 function reader(source){
  const run=game(true);

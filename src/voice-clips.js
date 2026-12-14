@@ -201,7 +201,7 @@ Object.assign(VoiceBank.clips,{
   "Ship computer\nAn ore pilot scribed two arcs into this brass plate. The first gives a true bearing. The second corrects for an ore load hanging off the port rail. A surveyor later pencilled in the drift of the jump hole.": "assets/voices/63e27542857b774b9be5.mp3",
   "Ship computer\nFour worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day\u2019s pay for clocking in late.": "assets/voices/1a951b3144b14d8e1da5.mp3",
   "Ship computer\nAn insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.": "assets/voices/f4bc96e3681a677b3ffa.mp3",
-  "Ship computer\nA courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.": "assets/voices/6467f91aec5d1f005f5d.mp3",
+  "Ship computer\nThe medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.": "assets/voices/534efa05dbb0579bc55a.mp3",
   "Lane control\nYou are clear to jump. Line up on the blue lights.": "assets/voices/e80e88421cf035893916.mp3",
   "Ship computer\nGravitational shear stable. Hold this heading.": "assets/voices/80094d473b415db7db8d.mp3",
   "Ship computer\nShield failure.": "assets/voices/524a0648d6af7b7087db.mp3",
@@ -3227,5 +3227,16 @@ Object.assign(VoiceBank.clips,{
   "Haro Lask\nI can manage behind the bar. Couldn\u2019t do the stairs to the roof any more. I never told him why I stopped coming.": "assets/voices/50010ea0dcdb2c28b60a.mp3",
   "Haro Lask\nLet me draw him the view from here. Can you get me a postmark from orbit? All I can see out of this window is the back of a truck full of coal.": "assets/voices/c9802faf8749d1a56e90.mp3",
   "Haro Lask\nThere\u2019s room at the top for a row of ships. Take a reading above Foundry and the card will print them in blue.": "assets/voices/20d4f67b4bab56d878e5.mp3",
-  "Haro Lask\nI\u2019ve had three drawings since you were here. All of them have a little black truck in the corner.": "assets/voices/ffd09cbc2ce0106edaba.mp3"
+  "Haro Lask\nI\u2019ve had three drawings since you were here. All of them have a little black truck in the corner.": "assets/voices/ffd09cbc2ce0106edaba.mp3",
+  "Frostline infirmary\nBed one. Mina Sol? Here. Put my stick where I can get at it.": "assets/voices/fc71dc7adfa1c43adfc7.mp3",
+  "Frostline infirmary\nBed two. Tom Arlen? Tom. That\u2019s my sister you just called.": "assets/voices/770e2840d7a3f551a350.mp3",
+  "Frostline infirmary\nBed three. Sefi Nall? Can you tell my watch I\u2019ll miss the tide?": "assets/voices/c34e69e08033025400c4.mp3",
+  "Frostline infirmary\nBed four. Dov Sayer? Present. Could we leave that light on?": "assets/voices/2d4a5622960ddcddb263.mp3",
+  "Frostline infirmary\nBed five. Kit Linn? I can walk. Let her have my place.": "assets/voices/6dc26d64baf25011cc93.mp3",
+  "Frostline infirmary\nBed six. Lio March? [Two knocks. A pause. Two more.] All right, Lio. I\u2019ll tell her myself.": "assets/voices/a29ea6c7165cf1335a43.mp3",
+  "Hettie March\nI mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.": "assets/voices/487dae40ec8bbbc11ca7.mp3",
+  "President Ivers\nI had a porter check the cab sheet. Lio rode on the bench under the pilot\u2019s coat. His fare was on the same sheet as Kit\u2019s. I\u2019ve sent all six corrections to the families. This time I signed my own name. Ada.": "assets/voices/b58e9c8ce5c7d6d08741.mp3",
+  "Rook\nMadam President, you found the right cut for me at Juniper. I\u2019ve got the other end of the recording now. Can you find out who took Lio March off the launch?": "assets/voices/33ab7780c821894da4c7.mp3",
+  "Rook\nI knew your voice as soon as I heard it on the tape. There\u2019s one man here I can\u2019t hear at all. Bed six, Lio March. Could you check his fare against the pilot\u2019s copy?": "assets/voices/8076d95df3b2e69039ce.mp3",
+  "Rook\nOrrel promised you six names. I\u2019ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?": "assets/voices/35ea52eb9aa2748c6bc8.mp3"
 });

@@ -931,6 +931,10 @@ test('the Juniper reader takes either source, then sounds the score',async()=>{
    s.dom.tab='lair';
   }
   assert.deepEqual(actions,['dock:lair','lair:'+source,...(tape?['lair:cue0','lair:cue1']:['lair:turn','lair:turn']),'lair:file','lair:sound']);
+  ctx.opt['crew-reading']=true;s.p.bench={room:'lab',line:task};s.dom.text='Ask the crew';
+  s.buttons.push({action:'lair:next',hit:true,label:'Ask for help'});
+  await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+  assert.equal(actions.at(-1),'lair:next');
  }
 });
 

@@ -1,5 +1,14 @@
 # Voice production
 
+## Frostline infirmary and the missing stamp
+
+[Listen to the six beds](voice-review.html?scene=ward-transfer) and [the five messages](voice-review.html?scene=ward-post). One synthetic nurse calls six people. Five answer in different voices. For Lio March listen for two pairs of knocks, a cooling pipe and the nurse's promise. Check that the stick, pipe and individual voices sound like they belong in the same room. Listen closely to Sefi Nall, Kit Linn and Lio. Automatic transcription was inconsistent on names. Performance and pronunciation still need a human listen.
+
+1. Export with `node scripts/voice-catalog.cjs`. Check the speaker and the name on each bed before generating sound. The two parts of each cut are stored with its transcript.
+2. In the local MLX voice environment run `python scripts/record-ward-roll.py OUTPUT`. This uses Qwen3 VoiceDesign for the five replies and the nurse's synthetic reference, then Base for the same nurse throughout. Keep raw audio outside the release tree. Use `--mix-only` to repeat the room edit from those takes. Check the installed durations, answer onsets and knock times against `wardTimes` and `wardKnocks` in `src/folio-evidence.js`. These are seconds on the playing clip's clock.
+3. For `ward-post` use `scripts/record-qwen.py` with the supporting cast references for Hettie March and President Ivers, and the natural Rook reference for Elias. Use seed offset 17 for Hettie and Rook, zero for Ivers. Rook mentions the President's help only if she found the right cut for him at Juniper. One other message goes to the laundry. The corrected ship computer description has its own take.
+4. Review the files and install each directory with `scripts/install-voice-takes.py OUTPUT --install`. Check `tests/folio-evidence.test.mjs` and run the [browser checks](BROWSER-QA.md#six-names-at-frostline). The game only needs finished MP3s.
+
 ## The night launch
 
 [Review the twelve takes](voice-review.html?scene=night-launch). Ada uses the Resolute bridge officer’s [synthetic reference](voice-auditions/supporting-cast/resolute-bridge.json). Rook uses the natural reference in `voice-auditions/rook-natural`. Listen for continuity with the bridge alarm, the cook’s sensitivity to cutlery and the pause before Ada mentions her age. Two lines about the cook used a second take with seed offset 11. Their replacement transcripts matched. A machine check does not establish acting quality.

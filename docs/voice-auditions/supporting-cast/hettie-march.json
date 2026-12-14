@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1188976081,
+  "record": {
+    "key": "Hettie March\nI mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "line": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "speaker": "Hettie March",
+    "text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Hettie March",
+      "slot": 2108773756,
+      "direction": "A woman in her early fifties. Light Yorkshire accent, warm weathered alto with a quiet smile. Speaking English into the telephone after a long shift, relieved and a little surprised."
+    },
+    "scene": "ward-post",
+    "audition_seed": 1188976081
+  }
+}

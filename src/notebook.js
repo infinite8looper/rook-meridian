@@ -582,6 +582,7 @@ function scannedFittings(e){
 // when the model in the previous entry was spinning or highly magnified.
 let notebookOrbit;
 function releaseNotebookOrbit(){
+ stopWardRoll();
  if(!notebookOrbit)return;
  Object.assign(counter,notebookOrbit);notebookOrbit=null;
 }

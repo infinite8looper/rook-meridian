@@ -3517,10 +3517,10 @@
     }
   },
   {
-    "key": "Ship computer\nA courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.",
-    "line": "A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.",
+    "key": "Ship computer\nThe medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.",
+    "line": "The medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.",
     "speaker": "Ship computer",
-    "text": "A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.",
+    "text": "The medical launch lost its drive in the ice. A nurse recorded the names of the six patients who shared the infirmary with President Ivers.",
     "profile": {
       "names": [
         "Karen",
@@ -54708,5 +54708,258 @@
       "direction": "An older man in his seventies with a soft northern English accent. Warm bass with an airy edge. He speaks gently and deliberately to a customer at the bar."
     },
     "scene": "night-sort"
+  },
+  {
+    "key": "Frostline infirmary\nBed one. Mina Sol? Here. Put my stick where I can get at it.",
+    "line": "Bed one. Mina Sol? Here. Put my stick where I can get at it.",
+    "speaker": "Frostline infirmary",
+    "text": "Bed one. Mina Sol? Here. Put my stick where I can get at it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed one. Mina Sol?"
+      ],
+      [
+        "Mina Sol",
+        "Here. Put my stick where I can get at it."
+      ]
+    ]
+  },
+  {
+    "key": "Frostline infirmary\nBed two. Tom Arlen? Tom. That’s my sister you just called.",
+    "line": "Bed two. Tom Arlen? Tom. That’s my sister you just called.",
+    "speaker": "Frostline infirmary",
+    "text": "Bed two. Tom Arlen? Tom. That’s my sister you just called.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed two. Tom Arlen?"
+      ],
+      [
+        "Tom Arlen",
+        "Tom. That’s my sister you just called."
+      ]
+    ]
+  },
+  {
+    "key": "Frostline infirmary\nBed three. Sefi Nall? Can you tell my watch I’ll miss the tide?",
+    "line": "Bed three. Sefi Nall? Can you tell my watch I’ll miss the tide?",
+    "speaker": "Frostline infirmary",
+    "text": "Bed three. Sefi Nall? Can you tell my watch I’ll miss the tide?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed three. Sefi Nall?"
+      ],
+      [
+        "Sefi Nall",
+        "Can you tell my watch I’ll miss the tide?"
+      ]
+    ]
+  },
+  {
+    "key": "Frostline infirmary\nBed four. Dov Sayer? Present. Could we leave that light on?",
+    "line": "Bed four. Dov Sayer? Present. Could we leave that light on?",
+    "speaker": "Frostline infirmary",
+    "text": "Bed four. Dov Sayer? Present. Could we leave that light on?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed four. Dov Sayer?"
+      ],
+      [
+        "Dov Sayer",
+        "Present. Could we leave that light on?"
+      ]
+    ]
+  },
+  {
+    "key": "Frostline infirmary\nBed five. Kit Linn? I can walk. Let her have my place.",
+    "line": "Bed five. Kit Linn? I can walk. Let her have my place.",
+    "speaker": "Frostline infirmary",
+    "text": "Bed five. Kit Linn? I can walk. Let her have my place.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed five. Kit Linn?"
+      ],
+      [
+        "Kit Linn",
+        "I can walk. Let her have my place."
+      ]
+    ]
+  },
+  {
+    "key": "Frostline infirmary\nBed six. Lio March? [Two knocks. A pause. Two more.] All right, Lio. I’ll tell her myself.",
+    "line": "Bed six. Lio March? [Two knocks. A pause. Two more.] All right, Lio. I’ll tell her myself.",
+    "speaker": "Frostline infirmary",
+    "text": "Bed six. Lio March? [Two knocks. A pause. Two more.] All right, Lio. I’ll tell her myself.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Frostline infirmary",
+      "slot": 3194533149,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "ward-transfer",
+    "parts": [
+      [
+        "Infirmary nurse",
+        "Bed six. Lio March?"
+      ],
+      [
+        "Infirmary nurse",
+        "All right, Lio. I’ll tell her myself."
+      ]
+    ]
+  },
+  {
+    "key": "Hettie March\nI mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "line": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "speaker": "Hettie March",
+    "text": "I mend the steam pipes. When my brother lost his voice he used to knock twice for me. He came to the laundry door this morning with the other three. I told him who sent the message.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Hettie March",
+      "slot": 2108773756,
+      "direction": "A woman in her early fifties. Light Yorkshire accent, warm weathered alto with a quiet smile. Speaking English into the telephone after a long shift, relieved and a little surprised."
+    },
+    "scene": "ward-post"
+  },
+  {
+    "key": "President Ivers\nI had a porter check the cab sheet. Lio rode on the bench under the pilot’s coat. His fare was on the same sheet as Kit’s. I’ve sent all six corrections to the families. This time I signed my own name. Ada.",
+    "line": "I had a porter check the cab sheet. Lio rode on the bench under the pilot’s coat. His fare was on the same sheet as Kit’s. I’ve sent all six corrections to the families. This time I signed my own name. Ada.",
+    "speaker": "President Ivers",
+    "text": "I had a porter check the cab sheet. Lio rode on the bench under the pilot’s coat. His fare was on the same sheet as Kit’s. I’ve sent all six corrections to the families. This time I signed my own name. Ada.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    },
+    "scene": "ward-post"
+  },
+  {
+    "key": "Rook\nMadam President, you found the right cut for me at Juniper. I’ve got the other end of the recording now. Can you find out who took Lio March off the launch?",
+    "line": "Madam President, you found the right cut for me at Juniper. I’ve got the other end of the recording now. Can you find out who took Lio March off the launch?",
+    "speaker": "Rook",
+    "text": "Madam President, you found the right cut for me at Juniper. I’ve got the other end of the recording now. Can you find out who took Lio March off the launch?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ward-post"
+  },
+  {
+    "key": "Rook\nI knew your voice as soon as I heard it on the tape. There’s one man here I can’t hear at all. Bed six, Lio March. Could you check his fare against the pilot’s copy?",
+    "line": "I knew your voice as soon as I heard it on the tape. There’s one man here I can’t hear at all. Bed six, Lio March. Could you check his fare against the pilot’s copy?",
+    "speaker": "Rook",
+    "text": "I knew your voice as soon as I heard it on the tape. There’s one man here I can’t hear at all. Bed six, Lio March. Could you check his fare against the pilot’s copy?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ward-post"
+  },
+  {
+    "key": "Rook\nOrrel promised you six names. I’ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?",
+    "line": "Orrel promised you six names. I’ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?",
+    "speaker": "Rook",
+    "text": "Orrel promised you six names. I’ve got all six. The last man knocks on something, twice, then twice again. Does that mean anything to you?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ward-post"
   }
 ]
