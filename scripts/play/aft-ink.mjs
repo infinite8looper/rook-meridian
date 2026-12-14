@@ -2,8 +2,7 @@
 // reserve joins the gate. Measurements are separate from timed flights.
 import assert from 'node:assert/strict';
 
-export default async function aftInk(play){
- await play.loadSave(process.env.AMBER_PILOT);
+export async function measureAftInk(play){
  const read=play.evaluate;
  await read(`(()=>{
   const log=window.aftInk={frames:0,glass:0,shell:0,blocked:0,examples:{},names:{}};
@@ -49,6 +48,7 @@ export default async function aftInk(play){
    log.frames++;
    if(!log.ice&&transit?.age>.25)log.ice=ice();
    const nodes=document.querySelectorAll('#ui>.hudtop button,#ui>.hudtop .hudlocation,#ui>.external-instruments>*,#ui>.maneuvers,#ui>.gear,#ui>.tele,#ui>.comms:not(.hidden),#ui>.obj,#ui>#rell-link:not([hidden]),#ui>.police-demand:not([hidden]),#ui>.aft-return,#ui>.aft-warning-lamp:not([hidden]),#toast');
+   if(document.querySelector('#ui>#rell-link:not([hidden]),#ui>.police-demand:not([hidden])'))log.calls=(log.calls||0)+1;
    const obstacles=[];
    for(const el of nodes){
     if(!el.checkVisibility({visibilityProperty:true}))continue;
@@ -70,6 +70,11 @@ export default async function aftInk(play){
   };
   return true;
  })()`);
+}
+export default async function aftInk(play){
+ await play.loadSave(process.env.AMBER_PILOT);
+ const read=play.evaluate;
+ await measureAftInk(play);
  await play.tap('KeyN');await play.tap('F3');await play.keyDown('KeyV');
  try{
   await play.waitFor('!!transit',25000);

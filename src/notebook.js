@@ -282,6 +282,7 @@ function observationNote(e){
  if(e.id===lampProofId&&p.thirdLamp?.ending)return lampNotes()+' '+lampReply(p.thirdLamp.ending);
  if(e.id===salChart.id&&salDrawing())return salChartNote();
  if(e.id===watchCard.id&&hasWatchCard())return watchCardNote();
+ if(e.id===greyfinProofId)return greyfinBookNote();
  if(e.id===lastCarLog.id)return 'I watched Kez hold his bad hand against his coat. Now I know how he burned it.';
  if(e.id===kezTicket.id)return kezTicketNote();
  if(e.id===schoolModelId&&schoolBench())return schoolBenchNote();
@@ -596,10 +597,11 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup','bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
+ if(e.id===greyfinProofId){Object.assign(counter,{heading:p.greyfinBook?.first==='home'?Math.PI+.06:.06,tilt:.06,spin:false,zoom:1});return}
  if(e.id===glassDeckId){Object.assign(counter,glassDeckAngle);return}
  if(e.id===lampProofId){Object.assign(counter,{heading:.09,tilt:p.thirdLamp?.ending==='bell'?-.24:.09,spin:false,zoom:1});return}
  if(e.id===schoolModelId){Object.assign(counter,{heading:Math.PI,tilt:.46,spin:false,zoom:1});return}
@@ -641,23 +643,32 @@ function notebookPage(){
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
  (e.id===schoolModelId&&schoolBench()?'<section id="school-balance">'+schoolBalancePanel()+'</section>':'')+
  (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
+ (e.id===greyfinProofId?'<section id="flyleaf">'+greyfinBookPanel()+'</section>':'')+
  (e.id===glassDeckId&&p.lastOrders?.ending?orderMixer(p.lastOrders):'')+
  (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
  (e.type==='artifact'&&e.id===wardSpool.id?'<section id="ward-roll">'+wardTranscript()+'</section>':'')+
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
- '<h3>Rook’s notes</h3><p'+(e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ '<h3>Rook’s notes</h3><p'+(e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
  (e.id==='veil-badge'&&coatState()?coatStrip(coatState()):'')+
  pumpArchive(e)+(e.sortingOffice?birthdayOffice():'')+patrolMailArchive(e)+(e.ondaChart?easternChart(e.ondaChart):'')+silverRollCard(e)+notebookMarketReport(e)+scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?bellLandingCard()+bellMailArchive()+mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);frameNotebookEntry(e);mountViewer(e);
+ // Direct links from mail and evidence can select an artifact several
+ // screens down. Move just the list, leaving the viewer at its own scroll.
+ if(e.type==='artifact'){
+  const list=$('.notebook-layout .catalogList'),row=list?.querySelector?.('.catalogItem.active');
+  if(row&&list.scrollHeight>list.clientHeight)
+   list.scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom);
+ }
 }
 function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id===greyfinProofId&&greyfinPages())return {key:greyfinProofId+greyfinEdition(),mesh:Landmarks.greyfinProof(greyfinEdition()),extra:readGreyfinProof,mode:33,desk:true,depthTest:true,fitOrbit:true,fov:.40};
  if(e.id===glassDeckId)return glassDeckModel(r);
  if(e.id===schoolModelId&&schoolBench())return schoolBalanceModel(r);
  if(e.type==='artifact'&&e.id===wardSpool.id)return wardMagazine(r);

@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Strider’s daughter
+
+- [x] Follow the chapter eleven letter through [the printer’s proof and the first reading](CAMPAIGN-REBUILD.md#the-flyleaf). Check the four memories, both page orders and arrival in a different port after saving.
+- [ ] Review the two sides side by side with the original letter. Try the manual turn on a phone and check that the reply is easy to find after a long absence.
+
 ## Quiet Hollow
 
 - [x] Give Oren Pell a personal request in Free Flight and after the campaign. [Last orders](POSTGAME-PORTS.md#last-orders-at-quiet-hollow) uses both wrecks, independent cabin tracks, the notebook player and a second landing.
@@ -16,6 +21,9 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Review the recorded lines against the room mix, the legibility of the slips on a physical phone and the 3D booths under the recording lights. Compare the dome reflections, metal wear, plumbing and contact shadows with the concept painting.
 
 ## Canopy depth
+
+- [x] [Check incoming calls in the rear glass](BROWSER-QA.md#calls-in-the-rear-glass) with the patrol clocks and an inspection. Move the transcript clear of the calls and measure projected text against the live controls.
+- [ ] Profile the first escort meshes and hull wire sections on a cold glance astern. Check the whole crossing alone before drawing conclusions about Canvas performance.
 
 - [x] [Bend the narrow field around the seat](HOLOSPHERE-RESEARCH.md#around-the-side-windows). Check forward and rear winding order, compare both portrait launches, and verify Canvas and desktop operation.
 - [ ] Get a visual read on the side arcs after lock on a physical phone. Confirm the reticle stays clear and the rocker legends remain legible.

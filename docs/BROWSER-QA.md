@@ -1,5 +1,25 @@
 # Local browser verification
 
+## The flyleaf
+
+[Turn the proof](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=proof) · [Try the clock](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=clock) · [Read her note](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=reading)
+
+Run [greyfin-book](../scripts/play/greyfin-book.mjs) with `AMBER_PILOT` set to a chapter eleven save after writing at Hearth. For the other opening use the open letter and `LETTER=clock OPEN_WITH=ship`. Watch464 tapped through the latter in 390 × 844 Canvas with `ROOK_TOUCH=1 TAP=1`. Watch465 used `TURN_BY_HAND=1` at 1440 × 900 WebGL. These two checks stage the landings, turn the sheet, save the choice and reload. The note must have dark ink and be visible at the top and bottom.
+
+For normal travel add `FLY_MAIL=1` and `--max-seconds 900`. Use a pilot with clearance at both stations. Watch463 used Pale837’s letter-cap.json, plotted Cedar Reach on the local chart, launched and used F3. The envelope arrived on the concourse after 91 seconds. The pilot chose her page first and reloaded. The run hit its default 300-second deadline en route to the next port. Watch474 resumed from choice.json at Cedar Reach with a longer limit. It crossed the remaining 146 km and opened the daughter's note at Lantern Reach after 317 seconds. The proof and reading starts use the two actual arrival saves. The clock start uses the shorter staged delivery. Watch493 verified all 16 starts in the private build and checked that the ordinary pilot slots were unchanged.
+
+## Calls in the rear glass
+
+Run [aft-calls](../scripts/play/aft-calls.mjs) in the compiled play driver. The default is a police demand. Set `PATROL=1` for the patrol receiver. The scenario stages the mission and starts the call, holds V, checks the panel against the other instruments, and answers by clicking or tapping. [The lettering check](../scripts/play/aft-ink.mjs) measures the projected glyphs against visible controls throughout the call.
+
+December 14 · In Watch467–470 the labels passed while the panels themselves overlapped. The first phone correction left the same problem across the short dimension in Watch476–477. Watch473 and 480 passed on desktop WebGL at 1440 × 900. Watch481–488 passed in Canvas at 844 × 390, 667 × 375, 390 × 844 and 375 × 667 with `ROOK_TOUCH=1 TAP=1`. Both replies took effect at every size. These are Chrome tests on a Mac. A physical phone and the other receiver layouts still need a look.
+
+For first-frame work run [rear-glass](../scripts/play/rear-glass.mjs) with `--canvas` at 1440 × 900 and `AMBER_PILOT` pointing to Ink61’s sortie-open.json. Watch454 on 6019f86d took 19.6 ms and 13.4 ms to build the two masks during the first glance. Watch455 showed 0 and 0.1 ms after moving those reads to separate idle callbacks. The overall frame was 124.0 and 91.6 ms respectively. Watch475 still took 133.7 ms with both masks ready. On f37cf7ec3b59a23d Watch489 skipped invisible close terrain tiles and took 97.3 ms. These are individual observations with other activity on the machine. A hitch remains.
+
+Watch490 and Watch491 flew the same save through the gate using aft-ink. Canvas and WebGL retained ice contrast of 91.5 and 82.25 at a projected radius of 32.5 pixels. All 7,490 label placements cleared the panels. The instrumented runs overlapped with other flights. Canvas warned at 27.7 fps and WebGL reached 59.8. Time an independent flight without measuring text before comparing rates.
+
+Watch494 repeated [gate-wing](../scripts/play/gate-wing.mjs) alone in Canvas with the three timing switches under Portrait ignition. The approach, transit and moon legs averaged 37.1, 41.5 and 38.4 fps. The slowest frames took 133.4, 50.1 and 100 ms. Check approach frames 10 and 23 and the first frame over the moon before doing more work on the renderer.
+
 ## Portrait ignition and the Choir gate
 
 [Compare both launches](http://127.0.0.1:8942/latitude-8025/) · [Inspect the gate](http://127.0.0.1:8942/choir-03d1/housing.html) · [Fly the crossing](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=crossing)

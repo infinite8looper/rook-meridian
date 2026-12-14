@@ -229,7 +229,7 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
-  if(tab==='concourse'&&!watch)body=nightListInvitation()+body;
+  if(tab==='concourse'&&!watch)body=nightListInvitation()+greyfinMail()+body;
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
@@ -627,6 +627,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ticket'){ticketAction(k);return}
  if(a==='watchcard'){watchCardAction(k);return}
  if(a==='lastcar'){lastCarAction(k);return}
+ if(a==='flyleaf'){greyfinBookAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}

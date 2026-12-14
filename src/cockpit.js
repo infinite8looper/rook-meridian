@@ -846,9 +846,8 @@ function pilotPlateFrame(w,h){
 // Summed opacity on the painted plate lets labels find clear glass without
 // reading the flight canvas or testing every character on every frame.
 const windshieldMasks=new WeakMap();
-function windshieldBox(w,h,frame){
- if(!frame)return null;
- const {im,width,height,left,top,roll}=frame,cols=160,rows=90,stride=cols+1;
+function windshieldMask(im){
+ const cols=160,rows=90,stride=cols+1;
  let mask=windshieldMasks.get(im);
  if(!mask){
   const canvas=document.createElement('canvas');canvas.width=cols;canvas.height=rows;
@@ -863,6 +862,12 @@ function windshieldBox(w,h,frame){
   }
   windshieldMasks.set(im,mask);
  }
+ return mask;
+}
+function windshieldBox(w,h,frame){
+ if(!frame)return null;
+ const {im,width,height,left,top,roll}=frame,cols=160,rows=90,stride=cols+1;
+ const mask=windshieldMask(im);if(!mask)return null;
  const cos=Math.cos(roll),sin=Math.sin(roll);
  // The four portrait brackets are painted after the canopy texture. Test
  // their castings in the same coordinates as the rotated glass mask.
@@ -882,6 +887,30 @@ function windshieldBox(w,h,frame){
  };
 }
 const projectorMasks=new WeakMap();
+// The first glance astern can reveal a planet and a whole convoy at once.
+// Decode the rear plate ahead of time, then read its two fixed stencils
+// between frames. An immediate glance still makes either stencil on demand.
+const rearGlassPending=new WeakSet();
+async function prepareRearGlass(im,fit){
+ if(!im?.decode||rearGlassPending.has(im)||windshieldMasks.has(im)&&projectorMasks.has(im))return;
+ rearGlassPending.add(im);
+ const idle=()=>new Promise(resolve=>{
+  if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:200});
+  else setTimeout(resolve,32);
+ });
+ try{
+  try{await im.decode()}catch{return}
+  const current=()=>p&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
+  if(!windshieldMasks.has(im)){
+   await idle();if(!current())return;
+   windshieldMask(im);
+  }
+  if(!projectorMasks.has(im)){
+   await idle();if(!current())return;
+   projectorMask({im,fit,aft:true});
+  }
+ }finally{rearGlassPending.delete(im)}
+}
 let projectorNet={bow:1,major:[],minor:[]};
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits
 // inside the canopy in every hull, including when the pilot looks aft.

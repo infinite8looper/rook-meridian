@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · The flyleaf
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Review.** [Compare the portrait launches](http://127.0.0.1:8942/latitude-8025/) · [Compare desktop launches](http://127.0.0.1:8942/light-2215/) · [Launch at Sable](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=launch) · [Turn the proof](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=proof) · [Read her note](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=reading). These are local to this Mac. HOLOSPHERE-RESEARCH.md records the optics work. Watch the perimeter join under the switches and the moving scan during the later passes. Physical phone testing and Jeremy’s visual review are open.
+
+**Story.** Chapter eleven's letter comes back as a two-sided printer’s proof with four editions. Turn by hand or with the button and choose whose page opens the book. A different landing brings the daughter’s account of the reading. The signed copy stays in the log. The artifact persists in the notebook after the story. Watch463 flew Hearth to Cedar Reach, reloaded the answer and hit the run deadline on the next leg. Watch474 flew from the saved answer to Lantern Reach and read the mail. See CAMPAIGN-REBUILD.md and BROWSER-QA.md. Never include these pilot saves in the public build.
+
+**Checks.** Build f37cf7ec3b59a23d. 223 targeted tests and ten orbital tests passed. Both incoming rear calls worked in desktop WebGL and four Canvas phone sizes. The idle stencil reads and distant surface changes reduce first-glance work. Canvas still hitches on the escort reveal. Watch493 exercised all 16 private starts with the actual arrival saves for the cap story and preserved the normal pilot slots.
+
+**Next.** Six galleries in [release 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208) were still recording at 12:57 UTC. Follow Both starts to push the isolated Frostline correction when those jobs finish. Recheck disk before capturing. Profile the cold escort meshes and hull wire sections on the Canvas crossing. Exercise the other receivers in the rear view and continue original port stories. Keep the unrelated HANDOFF and npc-cargo changes and local working files separate.
+
 ## December 14 · The projector and the three crowns
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

@@ -1112,6 +1112,44 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight[data-aft]:has(>.comms:not(.hidden))~#toast{visibility:hidden}
 }
 
+/* Keep incoming calls beside the mission order and out of the radio transcript.
+   A call mounted on the forward instrument panel already has its own recess. */
+@media(min-width:961px){
+ #ui.flight[data-aft]>#rell-link:not([hidden]){left:50%;transform:translateX(-50%);top:max(85px,11dvh)}
+}
+@media(max-width:960px){
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){
+  left:50%;transform:translateX(-50%);padding:6px 10px;gap:4px;background:#081a24
+ }
+ #ui.flight[data-aft]>#rell-link:not([hidden]) small{font-size:12px}
+ #ui.flight[data-aft]>.police-demand button{margin:3px 3px 0 0;padding-inline:8px}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  overflow-y:auto;pointer-events:auto;touch-action:pan-y
+ }
+}
+@media(max-width:960px) and (orientation:portrait){
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])){--call-top:calc(50dvh - 145px)}
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){
+  top:var(--call-top);max-width:94vw
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  top:max(67px,env(safe-area-inset-top));left:8px;right:auto;width:54vw;
+  max-height:calc(var(--call-top) - 74px)
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.external-instruments{top:67px;right:8px}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])) .external-instruments>.targetpanel{
+  max-width:40vw;max-height:calc(var(--call-top) - 127px);padding:6px
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])) .targetpanel b{font-size:13px}
+}
+@media(max-width:960px) and (orientation:landscape) and (max-height:520px){
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){top:62px;max-width:46vw}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  top:62px;left:8px;transform:none;width:24vw;padding:6px;font-size:11px;max-height:calc(50dvh - 66px)
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.tele{max-height:calc(50dvh - 12px)}
+}
+
 .commodity-rating::before{content:"";display:inline-block;width:.55em;height:.55em;border:1px solid currentColor;background:currentColor;margin-right:.4em;vertical-align:.08em}
 .commodity-rating.selling::before{border-radius:50%}
 .commodity-rating.good{color:#90d69b}
@@ -1497,8 +1535,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  transform:rotate(-.4deg)
 }
 .hearth-letter.carbon{color:#203c52;background-color:#c4d4d5;transform:rotate(.5deg)}
-.section .hearth-letter p{color:inherit;line-height:1.45;margin:0 0 .8em}
-.section .hearth-letter p:last-child{margin:0}
+.section .hearth-letter p,#flyleaf .hearth-letter p{color:inherit;line-height:1.45;margin:0 0 .8em}
+.section .hearth-letter p:last-child,#flyleaf .hearth-letter p:last-child{margin:0}
+#flyleaf .hearth-letter{padding:16px;font:17px/1.45 Georgia,serif}
+#flyleaf .actions{margin-bottom:12px}
+@media(min-width:1160px){
+ .notebook-layout .product:has(>#flyleaf){display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;align-items:start}
+ .notebook-layout .product:has(>#flyleaf)>.prodhead{grid-column:1/-1}
+ .notebook-layout .product>#flyleaf{grid-area:2/2/6/3;min-width:0}
+}
+@media(max-width:650px){
+ .notebook-layout .product:has(>#flyleaf) .modelbox{height:clamp(170px,57vw,290px);min-height:0}
+}
 .hearth-letter.carbon p:last-child{font-style:italic}
 @media(prefers-reduced-motion:no-preference){
  .hearth-letter{animation:hearth-page-in .35s ease-out}

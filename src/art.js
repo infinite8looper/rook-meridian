@@ -29,7 +29,10 @@ const Art={
   }
   this.ventTextures[key]=canvas;return canvas;
  },
- image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/watch-card-')){
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/greyfin-')){
+  if(!this.images.has(path))this.images.set(path,greyfinPaper());
+  return this.images.get(path);
+ }if(path.startsWith('paper/watch-card-')){
   if(!this.images.has(path))this.images.set(path,watchCardPaper(Number(path.slice(-1))));
   return this.images.get(path);
  }if(path.startsWith('paper/sal-chart-')){
@@ -86,7 +89,9 @@ const Art={
 function preloadFlightDeck(hull){
  const fit=cockpitFit(hull);
  Art.cache(fit.path);
- Art.cache('art/cockpit-aft-'+fit.frame+'.webp');
+ const rear='art/cockpit-aft-'+fit.frame+'.webp';
+ Art.cache(rear);
+ prepareRearGlass(Art.images.get(rear),fit);
 }
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');

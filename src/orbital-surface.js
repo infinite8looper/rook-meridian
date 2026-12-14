@@ -422,10 +422,12 @@ function drawCanvasPlanetSurface(renderer,o){
  const base=fullAlpha>0?orbitalPaint(renderer,o.texture,false):null;
  const first=mapped&&fullAlpha<1?orbitalPaint(renderer,o.texture+firstOrbitalSuffix,false):null;
  if(!base&&!first)return;
- const terrain=orbitalPaint(renderer,mat[0],true);
- const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
- const repeats=Math.max(10,radius/1050);
+ // At long range the named surface and clouds still move. Only the close
+ // detail uses mirrored tiles, which are expensive to build on first sight.
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
+ const terrain=detail>0?orbitalPaint(renderer,mat[0],true):null;
+ const weather=terrain&&(mat[1]===0||mat[1]===5)?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
+ const repeats=Math.max(10,radius/1050);
  const cloudAlpha=mat[2]?Art.opacity(mat[2]):0;
  const atmosphere=cloudAlpha>0?orbitalPaint(renderer,mat[2],false):null;
  const firstCloud=mat[2]&&cloudAlpha<1?orbitalPaint(renderer,mat[2]+firstOrbitalSuffix,false):null;
@@ -435,7 +437,7 @@ function drawCanvasPlanetSurface(renderer,o){
  const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio);
  const lamp=renderer.stellar&&(renderer.stellar.lightPos||renderer.stellar.pos);
  const sun=lamp&&renderer.stellar.directional?V.unit(V.sub(lamp,camera.eye)):V.unit([-.52,.68,-.49]);
- const rocky=terrain&&detail>0&&[1,2,3,6].includes(mat[1]);
+ const rocky=terrain&&[1,2,3,6].includes(mat[1]);
  const ridges=rocky?orbitalRidgePaint(renderer,mat[0],terrain):null;
  const localSun=o.basis.map(axis=>V.dot(sun,axis));
  const localRays=o.lights?.rays.map(ray=>({axis:o.basis.map(a=>V.dot(a,ray.axis)),power:V.dot(ray.rgb,[.2126,.7152,.0722])}));
@@ -456,40 +458,42 @@ function drawCanvasPlanetSurface(renderer,o){
   const uv=p.map(v=>[v.u-Math.round(v.u-a.u),v.v]);
   if(first)orbitalTriangle(c,first,p,uv,1);
   if(base)orbitalTriangle(c,base,p,uv,mapped?fullAlpha:opacity);
-  const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
-  let tangent;
-  if(ridges){
-   let light=localSun;
-   if(localRays){
-    light=[0,0,0];
-    for(const ray of localRays)light=V.add(light,V.mul(ray.axis,ray.power*Math.max(0,V.dot(n,ray.axis))));
-    light=V.unit(light);
-   }else if(lamp&&!renderer.stellar.directional){
-    const world=mountToWorld(V.mul(n,radius),o.pos,o.basis,1),direction=V.unit(V.sub(lamp,world));
-    light=o.basis.map(axis=>V.dot(axis,direction));
-   }
-   tangent=V.sub(light,V.mul(n,V.dot(n,light)));
-  }
-  for(let j=0;j<3&&detail>0&&terrain;j++){
-   const weight=weights[j]/(sum||1);if(weight<.03)continue;
-   const [u,v]=layers[j],drift=worldClock*.008;
-   const coords=(freq,advect,fine=false)=>p.map(s=>[u,v].map(axis=>{
-    let x=s.l[axis]*freq*(mat[1]===4&&axis===1?3.4:1)+(advect?flow[axis]*drift:0);
-    return fine?3.17*x+offset[axis]:x;
-   }));
+  if(terrain){
+   const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
+   let tangent;
    if(ridges){
-    const field=coords(repeats,false),sunward=field.map(([a,b])=>[a+.022*tangent[u],b+.022*tangent[v]]);
-    c.globalCompositeOperation='overlay';
-    orbitalTriangle(c,ridges[0],p,field,opacity*detail*weight*.75);
-    orbitalTriangle(c,ridges[1],p,sunward,opacity*detail*weight*.75);
-    c.globalCompositeOperation='source-over';continue;
+    let light=localSun;
+    if(localRays){
+     light=[0,0,0];
+     for(const ray of localRays)light=V.add(light,V.mul(ray.axis,ray.power*Math.max(0,V.dot(n,ray.axis))));
+     light=V.unit(light);
+    }else if(lamp&&!renderer.stellar.directional){
+     const world=mountToWorld(V.mul(n,radius),o.pos,o.basis,1),direction=V.unit(V.sub(lamp,world));
+     light=o.basis.map(axis=>V.dot(axis,direction));
+    }
+    tangent=V.sub(light,V.mul(n,V.dot(n,light)));
    }
-   c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
-   orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
-   c.globalCompositeOperation='soft-light';
-   orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4,true),opacity*detail*weight*.36);
-   if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*detail*weight*.22);
-   c.globalCompositeOperation='source-over';
+   for(let j=0;j<3;j++){
+    const weight=weights[j]/(sum||1);if(weight<.03)continue;
+    const [u,v]=layers[j],drift=worldClock*.008;
+    const coords=(freq,advect,fine=false)=>p.map(s=>[u,v].map(axis=>{
+     let x=s.l[axis]*freq*(mat[1]===4&&axis===1?3.4:1)+(advect?flow[axis]*drift:0);
+     return fine?3.17*x+offset[axis]:x;
+    }));
+    if(ridges){
+     const field=coords(repeats,false),sunward=field.map(([a,b])=>[a+.022*tangent[u],b+.022*tangent[v]]);
+     c.globalCompositeOperation='overlay';
+     orbitalTriangle(c,ridges[0],p,field,opacity*detail*weight*.75);
+     orbitalTriangle(c,ridges[1],p,sunward,opacity*detail*weight*.75);
+     c.globalCompositeOperation='source-over';continue;
+    }
+    c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
+    orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
+    c.globalCompositeOperation='soft-light';
+    orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4,true),opacity*detail*weight*.36);
+    if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*detail*weight*.22);
+    c.globalCompositeOperation='source-over';
+   }
   }
   if(base?.sea&&detail>0)orbitalTriangle(c,base.sea,p,uv,fullAlpha*detail*.91);
   if(atmosphere||firstCloud){

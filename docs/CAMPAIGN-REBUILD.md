@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The flyleaf
+
+At Hearth in chapter eleven, Rook can write to Strider’s daughter. His answer is still on the blue carbon in the log. At the next port away from Hearth, the printer sends a proof to the concourse. Rook can leave it there, take it aboard to read later or open it at the counter. This also works for a pilot returning to a completed campaign with the letter already sent.
+
+The other side of the sheet belongs to the daughter. The picture inside the cap, the slow kitchen clock and the two memories from the third eyelet each give her something different to tell Rook. On a ship a luggage label has a weight on it. At home a child can draw a dog on the same label. Only the two pages together explain how much her dog weighed.
+
+Turn the proof by hand or use **Turn the proof over**. At any port, send the binder one suggestion about whose page to read first. Land somewhere else to get her account of the reading. Each order changes what happens in the room and which page faces out under **Notebook → Artifacts**. The book, original letter and note all stay with the pilot. No deadline, payment or chapter advance is attached to the correspondence.
+
 ## The last cup
 
 The passenger list reaches the mess before Rook signs for the recovery flight. When all three boats make it, the families pay for a round. Pella’s nephew leaves two extra holes in the coffee ticket. If the Silver Harbor clinic confirmed Pella’s rescue, she scratches the names into it with her key. In the other documented cases the night desk sends the coffee. Missing or inconsistent boat records keep the earlier conversation.
