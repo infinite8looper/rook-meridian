@@ -441,6 +441,8 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedGikka())drawGikkaField(r,camera,t);
  if(chartedIronmereCarbon())drawIronmereIceSky(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
+ const sortie=p.mission?.expeditionState?.gateSortie;
+ if(sortie?.echo)drawGateEcho(r,sortie);
  drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
@@ -917,6 +919,20 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const lock=target(),mission=obj(),guide=localCourseGuides()[0];
  if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
+ const echo=gateEchoReading();
+ if(echo){
+  const size=clamp(Math.round(w/92),12,16),half=Math.ceil(echo.text.length*size*.32)+6;
+  const slot=flightCaptionSlot(visible,occupiedLabels,cx,h*.29,half,1);
+  if(slot){
+   // Local contrast where the bright crest crosses the text. Fade at
+   // both ends so the rest of the window stays transparent.
+   const {x,y}=slot,shade=g.createLinearGradient(x-half,y,x+half,y);
+   shade.addColorStop(0,'#04122200');shade.addColorStop(.1,'#041222ca');
+   shade.addColorStop(.9,'#041222ca');shade.addColorStop(1,'#04122200');
+   g.save();g.fillStyle=shade;g.fillRect(x-half,y-size,2*half,size+4);g.restore();
+   label(echo.text,x,y,echo.clear?'#92ffe4':echo.left<1.5?'#ffaf88':'#ffe299',size);
+  }
+ }
  // Keep the escort order readable while a radio or missile warning
  // occupies the console. Reserve the caption before placing ship tags.
  const escort=juniperCoverReading(),strip=fennStatus();

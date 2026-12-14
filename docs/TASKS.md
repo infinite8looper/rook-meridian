@@ -336,6 +336,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly both school connections through to the matching Hearth log entry. Leave a [working glider](BROWSER-QA.md#boiler-court) at arrivals with a repair and balance specific to each call.
 - [ ] Listen to all eight school recordings, especially Mina and Otto. Check the knocks, reply lamps and both sockets on a physical phone. Try the clamp and weight with one thumb.
 - [x] Compare [the home gate escort](BROWSER-QA.md#through-the-ring) on a slower ship and with a pilot below half hull. Check Kade comes to help, Ward covers the reserve and both bombers follow Rook.
+- [x] [Fly out of the Choir echo](BROWSER-QA.md#in-the-echo) and check that the saved mark, both outcomes and Kade’s memory agree.
+- [ ] Listen for the first and returning notes over the wing radio. Try clearing the second mark using only touch controls on a phone.
 - [ ] Improve the Canvas crossing frame rate. Include the moon approach and compare frame times with the same ships in WebGL.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.

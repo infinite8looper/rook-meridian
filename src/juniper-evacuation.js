@@ -143,6 +143,10 @@ function fileFerryWatch(s){
  if(!leg)return;
  const losses=s.lost.filter(role=>/^sortie[0-3]-[01]$/.test(role));
  (p.ferryWatch??={})[leg]=[...new Set(losses)];
+ if(s.gateSortie){
+  if(s.gateSortie.echoCaught)p.ferryWatch.echo='caught';
+  else if(s.gateSortie.echoCleared)p.ferryWatch.echo='clear';
+ }
 }
 function ferryWatchNotes(){
  if(!p.ferryWatch)return [];
@@ -158,6 +162,8 @@ function ferryWatchNotes(){
  }
  if(notes.length)notes.unshift('I copied the call signs we lost from my scope onto the back of the launch order. A ship going dark tells me nothing about who got out.');
  if(p.wardRollRead)notes.unshift('Ward filled four of the six blanks on Slate’s inbound sheet. I left the last two lamps burning.');
+ if(p.ferryWatch.echo==='caught')notes.push('At Hearth, Kade tapped twice on the rim of my glass. Same interval as the echo that caught me at the gate. I moved the glass. She laughed for the first time since the Ferry.');
+ if(p.ferryWatch.echo==='clear')notes.push('Kade slid my glass along the bar and tapped the wet ring it left behind. “That was you at the gate,” she said. “The Choir kept finding the ring.”');
  return notes;
 }
 // M13 files history 31325 on entering the bar. The pardon and completed
@@ -603,7 +609,8 @@ function evacuationOrders(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(s.gateSortie){
   const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:'Destroy the Choir battleship guarding the gate.',open:'Lead the four flights through the alien gate.'};
-  return [orders[phase],sortieObjective(s)?.name||''];
+  const echo=gateEchoReading(s.gateSortie);
+  return [orders[phase],echo?.text||sortieObjective(s)?.name||''];
  }
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);

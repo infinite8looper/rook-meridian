@@ -145,6 +145,72 @@ function moveSortieShip(e,s,dt){
  if(!e.expeditionFoe)followWingSlot(e,dt,e===leader?[-100,30,-140]:e.sortieSlot);
  return true;
 }
+// The Choir repeats a ship's signature at the place where it heard it.
+// Fly through the first return. Holding still on the next one is risky.
+// All times are on the saved sortie clock, including the quiet interval.
+const choirEchoRadius=165,choirEchoDelay=4.6;
+function gateEchoReading(r=p?.mission?.expeditionState?.gateSortie){
+ const echo=r?.echo;
+ if(!echo||echo.settled)return null;
+ const distance=dist(flight.pos,echo.origin),left=Math.max(0,echo.due-r.clock);
+ const clear=distance>=choirEchoRadius,move=Math.ceil(choirEchoRadius-distance);
+ const text=(clear?'ECHO CLEAR':'ECHO · MOVE '+move+' M')+' · '+Math.max(.1,left).toFixed(1)+' S';
+ return {clear,left,text};
+}
+function updateGateEcho(r){
+ const ship=expeditionShip('gateCapital');
+ if(!ship||ship.dead){delete r.echo;return}
+ const echo=r.echo;
+ if(echo&&!echo.settled){
+  if(r.clock>=echo.due){
+   const caught=!gateEchoReading(r).clear;
+   echo.settled=true;
+   if(caught)r.echoCaught=true;
+   else r.echoCleared=true;
+   sound('choir-return',{distance:dist(flight.pos,echo.origin)});
+   if(caught)takeHit(185,'echo',575);
+  }else if(!echo.warning&&echo.due-r.clock<1.5){
+   echo.warning=true;
+   if(!gateEchoReading(r).clear)sound('alert');
+  }
+  return;
+ }
+ if(!r.marked||!r.guardHull||echo&&r.clock<echo.due+3||dist(flight.pos,ship.pos)>900)return;
+ r.echo={origin:flight.pos.slice(),axis:V.unit(V.sub(ship.pos,flight.pos)),due:r.clock+choirEchoDelay};
+ sound('choir-imprint');
+ if(!echo)notify('Choir echo · Fly 165 m from this spot before it returns.',3400);
+}
+// Interference fringes close around the bearing to the source. The poles
+// and the centre stay in world space, even when Rook turns or flies out.
+function drawGateEcho(renderer,r){
+ const echo=r.echo,age=r.clock-echo.due;
+ if(age>.52||age< -choirEchoDelay||dist(renderer.cam.eye,echo.origin)>3000)return;
+ const [x,y,z]=echo.axis,b=V.basis(Math.atan2(x,z),Math.asin(clamp(y,-1,1)));
+ const fade=clamp(1-age/.52,0,1),progress=clamp(1+age/choirEchoDelay,0,1);
+ const surge=smoothStep(progress),radius=choirEchoRadius*(1+Math.max(0,age)*.76);
+ const tint=rgb(age>=0?'#82a9d8':age> -1.5?'#ef6730':'#8f6bd6');
+ const veil=rgb(age>=0?'#142337':age> -1.5?'#381207':'#1c0c36');
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const point=(u,v)=>mountToWorld([Math.cos(u)*Math.sin(v),Math.sin(u)*Math.sin(v),Math.cos(v)],echo.origin,b,radius);
+ // Six lobes per ring with a narrow crest, a broad dim halo and a
+ // second, uneven train of sparks. Keep the pilot's sightline open.
+ const n=renderer.gl?288:144;
+ for(let i=0;i<n;i++){
+  const u=i*2*Math.PI/n+(reduced?0:progress*.62);
+  const a=Math.sin(6*u-5*surge),wave=Math.cos(12*u+progress*9);
+  const v=.43-.21*surge+.026*a+.012*wave+(reduced?0:Math.max(0,age)*1.6);
+  const crest=point(u,v),crestSize=(2.75+1.15*a+.55*wave)*fade;
+  renderer.glow(crest,veil,crestSize*4);
+  renderer.glow(crest,tint,crestSize);
+  if(i%4===0)renderer.glow(point(u,v+.038+.026*Math.cos(4*u)),tint,crestSize*.79);
+  if(i%2)continue;
+  for(let j=1;j<=3;j++){
+   const angle=v+(Math.PI-v*2)*j/4+.08*Math.sin(j*3+6*u+progress*6);
+   renderer.glow(point(u,angle),i%12?veil:tint,(i%12?7:3)*fade);
+  }
+  renderer.glow(point(u,Math.PI-v),i%3?veil:tint,crestSize*1.3);
+ }
+}
 function updateGateSortie(s,dt){
  const r=s.gateSortie,gate=evacGate(),leader=expeditionShip('orrel');
  r.clock+=dt;
@@ -169,8 +235,10 @@ function updateGateSortie(s,dt){
  }
  if(s.phase==='guard'&&r.clock-r.ambushAt>=2&&!r.marked){r.marked=true;selectExpedition();save()}
  if(s.phase==='guard'&&s.lost.includes('gateCapital')){
+  delete r.echo;
   repairEvacuationWing();
   queueFlightOrders(r,'gateCross');expeditionPhase('open');
  }
+ if(s.phase==='guard'&&mode==='flight'&&!transit&&!warp)updateGateEcho(r);
  if(mode==='flight')playFlightOrders(r,evacuationTalk,sortieCallSeconds);
 }

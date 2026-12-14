@@ -22,6 +22,10 @@ The [two flown variants](BROWSER-QA.md#the-school-line) are original conversatio
 
 ## The crossing and Boiler Court
 
+The Choir learns where Rook was. Once the marked ship comes within 900 m it sends a note back to that spot. The first return usually misses on the approach. A pilot who parks there for the fight has 4.6 seconds to move 165 m in any direction. Crossing the boundary and coming back too soon still counts as being caught. The mark and its clock survive a reload. Losing the source ends the effect.
+
+At Hearth, Kade uses a glass and the wet ring it leaves to show Rook what she saw. Getting caught once takes precedence over earlier escapes. This is a detail in Rook’s log. An older pilot who never heard the echo keeps the original entry.
+
 On the run to the gate, Ward needs time to finish giving the order. The radio starts at 10.5 km. Keep the sighting at 6.5 km, contact at 2.5 km and the two seconds before the mark appears. The screening pairs break up the patrol. Ward then rejoins the reserve bombers while Rook clears the marked ship. Kade helps if Rook falls below half hull. Check both a quick arrival and a damaged arrival before tuning this again.
 
 At Hearth, the reason for the call comes back as something Rook can hold. Mina has made the glider on her father's page. In the private call she was reading a library book. Its stamp now covers a tear under the right wing. In the class call the children all signed a strip from the register. Look for it under the left wing. The two repairs pull the tips down on opposite sides, so knowing the answer for one pilot won't solve the other.

@@ -1,5 +1,13 @@
 # Local browser verification
 
+## In the echo
+
+[Lintel](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=broadback). Select the highlighted pilot, press N and F2, then let the first echo pass. When the next countdown starts, hold A or D until ECHO CLEAR. Stay clear until the time runs out. Try it again without moving. Watch both the shield reading and the space where the ship used to be.
+
+December 14 · Run scripts/play/gate-echo.mjs through play-driver with AMBER_PILOT set to a sortie-marked.json checkpoint from the Chapter 13 home gate run. ECHO_HOLD=1 leaves the ship at the second mark. Build 5c9da6415c2b588d, Watch299–301 used Ink61 in WebGL, Ink64 at 390 × 844 in WebGL and Ink65 in Canvas. Both strafing runs cleared the second mark without hull loss. The stationary Broadback lost its shield. Check the amber countdown against the hot edge of the ring. The original portrait take lost contrast there.
+
+Ink68 and Ink69 flew from the earlier sighting to Omicron Major in 81 and 77 seconds. Both recorded caught. Ink67 carried the damaged Lintel through in 58 seconds on build 3023ff3b42548799, before the caption adjustment. Its record reads clear. Check the corresponding Kade entry at Hearth. The two log variants were tested in simulation. Listen to the two new cues in the full mix and try escaping on a real phone.
+
 ## Light on the metal
 
 [Desktop comparison](http://127.0.0.1:8942/brass-d8d4/) · [Portrait comparison](http://127.0.0.1:8942/brass-mobile-d8d4/). Earlier takes 245 and 246, new takes 281 and 282. The newer build is d8d449dc6177a307. Set AMBER_PILOT to dist/review/dec12-watch463/sable.json and RELAUNCH to 1. Run scripts/play-driver.mjs with scripts/play/record-launch.mjs at 1600 × 900 and 390 × 844 in separate fresh directories. Use scripts/compare-ignition.mjs with matching pilots and viewports. Run scripts/play/check-ignition.mjs against each local IGNITION_REVIEW URL with CHECK_LAMP=1.
