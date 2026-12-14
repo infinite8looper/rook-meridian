@@ -809,7 +809,9 @@ function pilotPlateFrame(w,h){
   const ratio=(im.naturalWidth||1672)/(im.naturalHeight||941);
   const height=Math.max(h,w/ratio)*1.015,width=height*ratio;
   const seatShift=clamp(width*fit.seat,-(width-w)*.45,(width-w)*.45);
-  return {fit,im,aft,width,height,left:-width*.5+seatShift,top:h*.5-height*.992,roll:-roll};
+  const frame={fit,im,aft,width,height,left:-width*.5+seatShift,top:h*.5-height*.992,roll:-roll};
+  prepareAftSeat(w,h,frame);
+  return frame;
  }
  // Lean toward the instrument while keeping its painted bezel and hit targets
  // in the same projection. Leave the upper windshield visible in combat.
@@ -1249,7 +1251,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
  const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
  const tracked=boot||flight.sequence?.surfaceAge!=null?null:projectorTrackedHull(frame.glassLabels);
- if(!projectorSample||projectorSample.tracked!==tracked||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
+ if(!projectorSample||projectorSample.panels!==frame.panelBounds||projectorSample.tracked!==tracked||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
@@ -1265,7 +1267,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();
-  projectorSample={tick,glass,flight,aft:frame.aft,focus:focusId,startup:!!boot,tracked};
+  projectorSample={tick,glass,flight,aft:frame.aft,panels:frame.panelBounds,focus:focusId,startup:!!boot,tracked};
  }
  g.drawImage(projectorReturns,0,0,w,h);
  if(tracked){
@@ -1507,6 +1509,9 @@ function aftWarningObstacles(w,h){
   }
  }
  if(cache.mutations&&!cache.dirty&&cache.w===w&&cache.h===h)return cache.boxes;
+ // A long station name can widen the target card after the range updates.
+ // Resolve queued aliases before measuring its edge for this scan.
+ DisplayNames.flush();
  const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj'));
  const boxes=[];
  for(const e of nodes){
@@ -1557,14 +1562,22 @@ function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
  }
  g.restore();
 }
-function paintAftSeat(w,h,frame){
+// Restore the instrument cards and set the mobile sill before either
+// layer of the projector measures them, even on the first frame after V.
+function prepareAftSeat(w,h,frame){
  leaveDeck();
- const {fit,im,width,height,left,top,roll}=frame,g=pen;
- g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- const warning=aftSeatWarning(),{contact,threat:risk}=warning;
+ const {fit,width,height,left,top,roll}=frame;
  const y=aftSeatLayouts[fit.frame].sill;
  const x=w/2+(left+width*.5)*Math.cos(roll)-(top+height*y)*Math.sin(roll);
  const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
+ const sill=Math.round(h-py+26);
+ if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
+ frame.sill={x,py};
+}
+function paintAftSeat(w,h,frame){
+ const {fit,im,width,height,left,top,roll,sill:{x,py}}=frame,g=pen;
+ g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
+ const warning=aftSeatWarning(),{contact,threat:risk}=warning;
  // A handset's frame is short. Keep the sill legend large enough to read.
  const scale=clamp(height/720,1.1,1.45);
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
@@ -1613,9 +1626,6 @@ function paintAftSeat(w,h,frame){
   aftControlStyle(ack,'left',(x-forwardWidth/2*Math.cos(roll))+'px');aftControlStyle(ack,'top',(py-forwardWidth/2*Math.sin(roll))+'px');
   aftControlStyle(ack,'width',(sillWidth-forwardWidth)+'px');aftControlStyle(ack,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
  }else if(ack&&!ack.hidden)ack.hidden=true;
- // Small screens set their mode strip and status panels above the sill switch.
- const sill=Math.round(h-py+26);
- if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
  aftControlStyle(button,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
  // The sill turns with the seat. Its screen box follows directly from the
  // transform above, so measuring it never forces a layout in a banked turn.

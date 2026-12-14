@@ -1,6 +1,6 @@
 # Cockpit holosphere
 
-[Watch both departures](http://127.0.0.1:8942/canopy-b1c1/) · [Fly the local study](http://127.0.0.1:8942/folio-b1c1/review-starts.html?start=launch)
+[Watch both departures](http://127.0.0.1:8942/canopy-0f62/) · [Fly the local study](http://127.0.0.1:8942/aft-0f62/review-starts.html?start=launch)
 
 At Sable Anchor, watch the left side of the instrument shelf as the launch starts. A bright point should spread into a ring that climbs the side posts and passes overhead. Follow one blue line from the instrument panel across the window and out past its edge. When the ship clears the bay, look back. The net should wrap around the aft glass as well.
 
@@ -10,7 +10,7 @@ At Sable Anchor, watch the left side of the instrument shelf as the launch start
 
 During the lift the seat faces forward. Use that local frame for the emitter, the windings and the cached path until the cloud pass ends. Use the actual view relative to the hull again in orbit. Keep the turn and aft tests. Applying the fixed frame in space would break the rear view.
 
-Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) at 1440 × 900 and 390 × 844. Compare `resort-power` and `resort-lift` against the quay at the same stages. Sample the lit area of the projection before tags appear. A clock can advance normally with a blank windshield. Watch2059 and Watch2060 measured roughly 12% of pixels above alpha 40 near the first flash and 3–4% at lift across both ports. The checks also follow the harbour transponder into the climb and verify manual control in orbit.
+Run [surface-launch.mjs](../scripts/play/surface-launch.mjs) at 1440 × 900 and 390 × 844. Compare `resort-power` and `resort-lift` against the quay at the same stages. Sample the lit area of the projection before tags appear. A clock can advance normally with a blank windshield. Watch2103 and Watch2104 measured roughly 12% of pixels above alpha 40 near the first flash and 3–4% at lift across both ports. The checks also follow the harbour transponder into the climb and verify manual control in orbit.
 
 To see a strike, set `AMBER_PILOT` to the exported Juniper `juniper-fight-0.json` and run [canopy-impact.mjs](../scripts/play/canopy-impact.mjs) through the same driver. Wait for incoming fire. Compare the shield, interruption and recovery on the same flight. Watch2064 and Watch2065 measured 134 lit sight pixels after the last hit on both layouts. Use the trace for timing. A screenshot can land later than the initial impact.
 
@@ -38,6 +38,16 @@ Use the same earned Sable Anchor pilot, ship, resolution and graphics mode befor
 - Fly another turn with reduced motion, take a shield hit and damage the projector. Verify that panel text stays legible, aiming still agrees with the selected contact and the dead projector leaves the physical displays available.
 
 The [field tests](../tests/holosphere.test.mjs) cover curvature, pole continuity, radius and progression. The [existing flight tests](../tests/game-orbits-flight.test.mjs) check sight registration, raster timing, damage and recovery. Human review still decides whether the moving field feels enclosed and whether its brightness distracts from flying.
+
+### Keep captions clear of the rear instruments
+
+[Compare the panels](http://127.0.0.1:8942/review/#aft-cards). Run the Sable launch scenario directly with the same pilot at 1440 × 900, 1920 × 1200 and 390 × 844. For a film, add `LOOK_BACK=1` to the current capture command below. Keep the earlier launch as a control. With the rear check enabled, a build with the original bug will stop at the first collision.
+
+* On the first frame after V, return the panels from their slanted forward mounts and set the mobile sill before measuring. Watch2121 caught “Rock 110 m” over the lower right card on the previous game. Watch2120 still reproduced it at the larger size on the first revision.
+* A radio call can arrive between scans. Watch2123 caught “Rock 134 m” over the incoming message. Update the rear cards before projecting that frame. A change to the measured boxes invalidates the retained scan even within the same tick.
+* The station’s display name replaces its shorter internal name. Watch2131 measured a target card that grew from 155 to 170 pixels after the range updated. Apply pending names before measuring. A fixed margin would need to anticipate every system and language.
+
+The browser check follows actual glyphs and their outlines through both canvas transforms, retains the slower layer across frames and tests the visible DOM cards. Inspect the `aft` row in the log. A zero rock count on a narrow phone can be correct. Require a separate desktop run with a positive count before signing off on this case. Watch2133 sampled a rock in 51 of 196 frames and Watch2134 in 81 of 139. Watch2136 sampled 82 of 157 in the recorded take. Watch2139 checked 134 frames on the narrow phone with only the glass captions. No collisions in those passes. The test covers lettering. Inspect wires, leader lines and composition by eye.
 
 ### Record both flights
 

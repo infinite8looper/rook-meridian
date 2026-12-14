@@ -657,8 +657,11 @@ function overlayFlight(){
   // Rear instruments float over the glass. Share the lamp measurements
   // and map their screen-space bounds onto the projector's smaller raster.
   if(frame?.aft){
-   const scale=layout?.scale??1;
-   (layout?.frame??frame).panels=aftWarningObstacles(w,h).map(b=>({
+   const scale=layout?.scale??1,ink=layout?.frame??frame;
+   // The obstacle cache keeps the same array until a panel changes.
+   // A moved card must invalidate a retained caption between scan ticks.
+   ink.panelBounds=aftWarningObstacles(w,h);
+   ink.panels=ink.panelBounds.map(b=>({
     left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
     top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
    }));

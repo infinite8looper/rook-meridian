@@ -66,6 +66,55 @@ export async function checkTrace(play){
  assert.deepEqual(trace.stages.map(s=>s.phase),[0,1,2,3],'missing, reversed or repeated ignition stage');
 }
 
+// A contact can move between the glass and the slower metal scan. Check
+// the actual glyph bounds on both surfaces against the visible instruments,
+// independently of the placement algorithm and its cached exclusion boxes.
+function watchAftLabels(){
+ const seen={frames:0,glass:0,metal:0,gear:0,tele:0,station:0,rock:0,overlap:null};
+ const layers={glass:[],metal:[]},restore=[];
+ for(const [layer,g] of [['glass',canopyProjection.ink],['metal',projectorReturns.getContext('2d')]]){
+  const paint=g.fillText,clear=g.clearRect,lines=layers[layer];
+  restore.push(()=>{delete g.fillText;delete g.clearRect});
+  g.clearRect=function(...args){lines.length=0;return clear.apply(this,args)};
+  g.fillText=function(text,x,y,...args){
+   paint.call(this,text,x,y,...args);
+   if(!lookingBack())return;
+   const m=g.measureText(text),t=g.getTransform(),corners=[];
+   const edge=layer==='metal'?2.1:1.35; // half the stroke applied by projectedText
+   for(const dx of [-m.actualBoundingBoxLeft-edge,m.actualBoundingBoxRight+edge])
+    for(const dy of [-m.actualBoundingBoxAscent-edge,m.actualBoundingBoxDescent+edge])
+     corners.push(t.transformPoint({x:x+dx,y:y+dy}));
+   const xs=corners.map(p=>p.x*overlay.clientWidth/g.canvas.width);
+   const ys=corners.map(p=>p.y*overlay.clientHeight/g.canvas.height);
+   lines.push({text,layer,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)});
+  };
+ }
+ // The metal scan may still be visible when the next frame of glass is drawn.
+ // Read the DOM once per frame, including the two independent bottom cards.
+ function sample(){
+  id=requestAnimationFrame(sample);
+  if(!lookingBack()||!layers.glass.length||seen.overlap)return;
+  const lines=layers.glass.concat(layers.metal);
+  seen.frames++;seen.glass+=layers.glass.length;seen.metal+=layers.metal.length;
+  if(lines.some(l=>l.text.includes('Sable Anchor')))seen.station++;
+  if(layers.metal.some(l=>l.text.startsWith('Rock ')))seen.rock++;
+  const panels=ui.querySelectorAll(':scope > .external-instruments > *, :scope > .gear, :scope > .tele, :scope > .obj, :scope > .maneuvers, :scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden])');
+  for(const el of panels){
+   const r=el.getBoundingClientRect();
+   if(!r.width||!r.height||!el.checkVisibility({visibilityProperty:true}))continue;
+   if(el.matches('.gear'))seen.gear++;
+   if(el.matches('.tele'))seen.tele++;
+   const hit=lines.find(l=>l.left<r.right&&l.right>r.left&&l.top<r.bottom&&l.bottom>r.top);
+   if(hit){seen.overlap={...hit,card:el.className};return}
+  }
+ }
+ let id=requestAnimationFrame(sample);
+ window.__endAftCheck=()=>{
+  cancelAnimationFrame(id);for(const reset of restore)reset();
+  delete window.__endAftCheck;return seen;
+ };
+}
+
 export default async function sableLaunch(play,{lookBack=true}={}){
  const read=play.evaluate;
  await play.loadSave(process.env.AMBER_PILOT);
@@ -152,8 +201,14 @@ export default async function sableLaunch(play,{lookBack=true}={}){
   'Controls cover the radiation reading');
  assert.deepEqual(panel.targets,[true,true,true,true],'An instrument or Controls key is unreachable');
  if(lookBack){
+  await read('('+watchAftLabels+')()');
   await play.keyDown('KeyV');await play.wait(600);await play.shot('astern');
+  await play.wait(1600);
+  const aft=await read('window.__endAftCheck()');
+  play.note(JSON.stringify({aft}));
+  assert.equal(aft.overlap,null,'aft caption on a card '+JSON.stringify(aft.overlap));
   assert.ok(await read("lookingBack()&&renderer.project(target().pos).z>0"));
+  assert.ok(aft.station>0&&aft.frames>=3&&aft.gear===aft.frames&&aft.tele===aft.frames,'missing aft contact or instrument card');
   await play.keyUp('KeyV');
  }else await play.wait(1000);
  await play.wait(550);await play.shot('forward');
