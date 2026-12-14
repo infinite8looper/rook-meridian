@@ -285,11 +285,11 @@ test('the convoy receiver keeps flight order and live hull readings through loss
  assert.equal(run("contactClass(bellShip('pike2'))"),'Escort · Three');
  assert.match(run('reliefTelemetry()'),/44% · 2\/3 escorts/);
  run("q.driveOut=true");
- assert.match(run('longMeasureReading(q)'),/Drive out · 44%/);
+ assert.match(run('convoyReading(q)'),/Drive out · 44%/);
  assert.match(run('sensorReadout()'),/Transport · drive out/);
  run("q.docked=true");
  assert.equal(run('roster()'),'pike0,pike2');
- assert.equal(run('longMeasureFormation(q)'),false);
+ assert.equal(run('convoyFormation(q)'),false);
  run('p.mission=null');
  assert.ok(run("!receiverBands().includes('Convoy')&&!roster()"));
 });
@@ -517,7 +517,7 @@ test('an early Dock waits through Quill’s reply, survives reload and starts th
   flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
   transitStart(bellHole());`);
  assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
- assert.ok(run("!longMeasureFormation(bellShip('quill'))"));
+ assert.ok(run("!convoyFormation(bellShip('quill'))"));
  run("startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));
  assert.equal(run("currentManeuver()"),'dock');

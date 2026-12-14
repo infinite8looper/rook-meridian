@@ -1,5 +1,26 @@
 # Local browser verification
 
+## Research convoy
+
+Run [sable-research](../scripts/play/sable-research.mjs) against a separate build with Node 22 and the Chrome play driver. Supply a signed.json from [small-change-home](../scripts/play/small-change-home.mjs) as AMBER_PILOT. Use a new output folder for each flight and keep the pilot exports private. See [the local starts and controls](CAMPAIGN-REBUILD.md#reading-the-freight-before-pale-reach).
+
+~~~sh
+build=$(mktemp -d)
+node scripts/build.mjs --output "$build"
+mkdir -p "$build/scripts/previews"
+cp scripts/play-driver.mjs "$build/scripts/"
+cp scripts/previews/static-server.mjs "$build/scripts/previews/"
+AMBER_PILOT=dist/review/mail/signed.json RELOAD=1 COVER=1 RELAUNCH=1 \
+  node "$build/scripts/play-driver.mjs" --scenario scripts/play/sable-research.mjs \
+  --width 1440 --height 900 --max-seconds 650 --output dist/review/escort
+~~~
+
+Use BRIEF_ONLY=1 to check the route without launching. For the touch run use TAP=1 ROOK_TOUCH=1 with --canvas and a phone viewport. It stops at the depot after checking the roster. RELOAD=1 checks Continue after scanning. COVER=1 redirects the escorts to Alder. On desktop the pilot uses the live threat marker and ordinary controls. The fight can fail. Repeat from fight-4--3.json to compare tactics. For a separate landing test use hold-6-true-3.json with RELOAD_BERTH=1 to reload at the collar. Start with arrival.json and RELAUNCH=1 to check the conversation, save, launch and verify Kade’s reply before she gives the route.
+
+Watch575 and 577 reached the depot with the boy’s letter. Watch577 reloaded with the cargo scan filed and Alder still leading. Watch582 used the cover switch in portrait. Watch583–585 checked the route at 667 × 375, 1440 × 900 and 390 × 844. Watch589 verified the final spacing at 667 × 375. Watch579 cleared the ambush with 33 hull remaining on Alder and hit the old 300 second driver limit while waiting to dock. Watch586 resumed at the last buoy, landed and countersigned the scan. Watch580 cleared the ambush after a retry with only 2 hull left. Its stray shot closed formation. Watch587 resumed from that flight’s next buoy, landed with both carriers and took the crew’s account. Watch588 lost Alder repeatedly and exceeded the fight budget. The two successful deliveries used intermediate saves across builds. Neither establishes a reliable first attempt with a starter ship.
+
+Watch587 showed the station issuing a pilot ticket after the patrols returned. Watch591 caught an early reservation holding the ship 520 m from the station. On f385105074eecefd Watch593 started from the same saved hold and flew from 527 m to 169 m before reloading at the collar. The queue still had just Alder, Iona and Kade ahead. After landing Rook took the statement, saved and launched again. Kade acknowledged the recording before giving the route. Watch592 used the supper letter and verified her reply to the signed scan instead. These checks confirm which lines played and their order. They do not measure the balance of voices and music.
+
 ## Small change
 
 **Flying to the arrivals bar.** Use [small-change-home](../scripts/play/small-change-home.mjs) with AMBER_PILOT pointing to the account.json export from willow-scales. Run the scenario with the play driver in the built game. Use VIA_HELM=1 for the Nav shortcut or VIA_LOG=1 for the log. The default uses the chart directory. On a touch viewport set TAP=1 and ROOK_TOUCH=1 with --canvas. Run again with the resulting home.json to fly back, review the offer and sign on. A copper.json from the actual landing also works for checking just the last conversation.

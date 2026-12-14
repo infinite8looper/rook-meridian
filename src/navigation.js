@@ -368,9 +368,9 @@ function sensorReadout(){
   return '<span class="minilabel">Departure</span><b>'+esc(climb.port.name)+'</b><small>'+fix+'</small>';
  }
  const e=target();if(!sensorVisible(e))return '';
- const hostile=isHostile(e),convoy=longMeasureSlot(e)>=0,d=dist(pilotSightFix(e),flight.pos);
+ const hostile=isHostile(e),convoy=convoySlot(e)>=0,d=dist(pilotSightFix(e),flight.pos);
  const s=hostile||convoy?Math.ceil(e.shield||0):null;
- const h=convoy?longMeasureHull(e):(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
+ const h=convoy?convoyHull(e):(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
  return '<span class="minilabel">'+esc(maskedByPlate(e)?'Behind plating':hostile?reachTargetReport(e)||'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small><span data-sight-range>'+esc(displayDistance(d))+'</span>'+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+(e.scanReport.weapons.length===1?' EMPLACEMENT · ':' EMPLACEMENTS · ')+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+laneReadout(e)+collectorReadout(e)+(e.lanternMine?lanternLampReading(e):'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const sleeve=winterRelay(e);
@@ -429,7 +429,7 @@ function sensorAction(e,d){
  if(lampScanKey(e))return ['sensorcmd:KeyO',e.name==='Kite String'?'Copy lamp plate':'Read watch bell',locked||d>lampRange(e)];
  if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
- if(longMeasureSlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!longMeasureFormation(e)];
+ if(convoySlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!convoyFormation(e)];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
   return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||!inTractorRange(e)||!!e.tractor||!!e.salvaged||clamped];
@@ -653,7 +653,8 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(kind==='launch')AudioDeck.stopConversation?.();
  if(port.planetRing&&!selectedBay&&kind==='dock'&&flight.auto!==port.id)nominatePlanetRing(port,flight);
  if(!selectedBay&&isFragmentDock(port)&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
- if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
+ if(kind==='dock'&&flight.portRequest?.port===port.id&&flight.portRequest.kind==='inbound')flight.portRequest.kind='dock';
+ else if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
  if(portCorridorBusy(port)){
   if(kind==='dock'){
    if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');

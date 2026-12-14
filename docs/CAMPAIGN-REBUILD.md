@@ -477,11 +477,17 @@ node scripts/play/campaign-driver.mjs --from dist/review/roster-signed/checkpoin
 
 ### Reading the freight before Pale Reach
 
+[Departure](http://127.0.0.1:8942/escort-f385/review-starts.html?start=brief) · [Meet Alder](http://127.0.0.1:8942/escort-f385/review-starts.html?start=alder) · [Depot](http://127.0.0.1:8942/escort-f385/review-starts.html?start=cover) · [Last buoy](http://127.0.0.1:8942/escort-f385/review-starts.html?start=pale) · [Freight desk](http://127.0.0.1:8942/escort-f385/review-starts.html?start=desk)
+
+These local pilots come from the two sealed rolls. At Copper Reach, choose **Launch** to read the route. Dock with ring 42 and ride through ring 51. When the transponders appear, open **Controls → Nav → Convoy roster**. Pick Alder and **Form up**. The lead ship waits if you fall behind. You can also fly on Iona’s wing. The bridge readings show hull remaining and distance. Within 700 m of Iona, the middle switch on the roster lets you file her scan without breaking formation.
+
+At the depot, **Call cover** sends Kade and the lead relief pilot to the carrier you select. One relief pilot stays with the other carrier when both are alive. **Split cover** returns Kade to Iona and the two relief pilots to Alder. The relief flight needs time to arrive. Watch the closing raider with **Nav → Objective** or use **Combat → Nearest hostile** if you need to clear your own tail. Try each assignment from the same save. Both transports can take permanent damage. Losing Alder returns you to a checkpoint. Losing Iona changes the conversation at the desk.
+
 The Sable Passage pilots protect more than a destination. Iona wants a record of what was actually on her first command. Find **Orders** on the left display. Close to her ship and choose **Scan Iona’s cargo** between the rendezvous and the ambush, or on the way out if she survives. This reads the actual manifest and keeps Alder selected for formation. A scan of Alder alone cannot serve as Iona’s receipt.
 
 In the ambush, watch the hull readings and the carrier reporting the threat. **N** selects the reported raider. The marker can move while Rook finishes a pass. It leaves his selected contact alone. The first replay chasing a distant contact lost Alder four times. Staying with the carriers let both through. Shots crossing a friendly hull still count as damage. The flight computer distinguishes shots aimed at the raiders from an attack on an escort.
 
-Request a berth when Kade identifies the convoy. The station clears traffic in order. The time on Orders is for the ship currently moving through the corridor. Rook’s request stays in the queue. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
+Request a berth when Kade identifies the convoy. Use **Nav → Objective → Dock** or **N** and **F3**. That reserves a place after the carriers and Kade, ahead of returning patrols. The time on Orders is for the ship currently moving through the corridor. Continue preserves your place. Free flight gives it up. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
 
 Append `--scan-iona --freight-desk read` to a fresh `--sable-escort` flight. For the other answer, reload its `checkpoints/berth.json` using `--sable-escort --freight-desk listen` and a different output directory. Check the receipt in the log. Verify Kade’s corresponding acknowledgement on relaunch separately.
 

@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Under escort
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Holosphere.** [Desktop](http://127.0.0.1:8942/sill-f378/) · [Portrait](http://127.0.0.1:8942/sill-mobile-f378/) · [Launch in the current game](http://127.0.0.1:8942/escort-f385/review-starts.html?start=launch). The requested research and independent review are in HOLOSPHERE-RESEARCH.md. Compare the lower arc and side scales at full speed. Films compare the specific builds named on that page. Physical phone and Jeremy’s visual approval remain open.
+
+**Fly the convoy.** [Flight plan](http://127.0.0.1:8942/escort-f385/review-starts.html?start=brief) · [Join Alder](http://127.0.0.1:8942/escort-f385/review-starts.html?start=alder) · [Cover](http://127.0.0.1:8942/escort-f385/review-starts.html?start=cover) · [Approach](http://127.0.0.1:8942/escort-f385/review-starts.html?start=pale) · [Receipt](http://127.0.0.1:8942/escort-f385/review-starts.html?start=desk). Local on this Mac. Choose Controls → Nav → Convoy roster → Alder → Form up. Use Scan Iona within 700 m. At the depot direct cover to a carrier while keeping the raiders off Alder. Request Dock when Kade identifies the convoy. Rook gets a place behind Alder, Iona and Kade before the patrol returns. See CAMPAIGN-REBUILD.md and BROWSER-QA.md.
+
+**Evidence.** 368 targeted tests passed. Watch594 opened all 31 starts and checked ordinary slots on f385105074eecefd. Both private letters reached Pale Reach in stages. Watch586 and 587 saved the two receipts. Watch592 and 593 verified both replies on relaunch. Watch593 also checked a saved berth at the collar. Watch588 lost Alder on repeated attempts. No difficulty sign-off. The browser scenario is scripts/play/sable-research.mjs. Keep private JSON out of Git.
+
+**Next.** Fly the public relief stub from the Willow Reach survivor visit. Compare the earlier public disclosure with both private rolls through the escort and return flight. Play the depot by hand and check formation and cover on touch before changing the balance. Check the full mix of Milo’s resumed plea and first Canvas frame hitch. Continue original port stories. See Small change below for [release 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208). Galleries 1, 3, 4 and 5 were still recording at 14:25 UTC. Inspect any further failures before the isolated main push. Keep unrelated HANDOFF, npc-cargo and untracked work out of commits.
+
 ## December 14 · The held roster and the lower arc
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

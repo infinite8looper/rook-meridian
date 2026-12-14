@@ -376,7 +376,9 @@ function buildStage(announce=true,freshWorld=false){
  if(step()?.bondedManifest)snapshotCustoms();
  if(step()?.kind==='custody')snapshotCustody();
  if(step()?.kind==='witness')saveWitness();
- if(step()?.barrera)savePassage();
+ // A fresh world has no carriers yet. Snapshotting here would erase
+ // the pilot’s saved formation before the roster can be rebuilt.
+ if(step()?.barrera&&!freshWorld)savePassage();
  if(flightOfStrider())rememberReturnShips();
  if(step()?.stationDefense||p.mission?.passage?.stationOrders)saveDefense();
  if(step()?.escapeFlight)snapshotEscape();

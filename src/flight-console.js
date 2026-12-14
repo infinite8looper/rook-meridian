@@ -135,7 +135,11 @@ function consoleMarkup(page,command=''){
   const filters=receiverBands().map(name=>button(name,'liveband:'+name)).join('');
   const inspection=inspectionReceiver(),watch=inspection?'<output class="watch-readout"></output>':'';
   let tools;
-  if(flight.sensorBand==='Convoy')tools=button('Form up','flightcmd:convoywing');
+  if(flight.sensorBand==='Convoy'){
+   tools=button('Form up','flightcmd:convoywing');
+   if(passageWatch())tools+=p.mission.passage.phase==='fight'&&p.mission.passage.convoyOrders?
+    button('Call cover','flightcmd:cover'):button('Scan Iona','carrierscan');
+  }
   else if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
   else tools=(inspection?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation');
   controls='<section class="console-returns"><nav aria-label="Sensor filters">'+filters+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+
@@ -167,7 +171,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&p.mission?.trial)controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Nav'&&lifeboatReceiver())controls+=button('Locate lifeboat','flightcmd:lifeboat','receiver-open');
- if((page==='Nav'||page==='Ship')&&longMeasureWatch())controls=button('Convoy roster','flightcmd:convoy','receiver-open')+controls;
+ if((page==='Nav'||page==='Ship')&&convoyWatch())controls=button('Convoy roster','flightcmd:convoy','receiver-open')+controls;
  const relay=page==='Ship'&&departureRelay();
  if(relay)controls=button(relay+' camera','flightcmd:launchFeed','receiver-open')+controls;
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
@@ -186,12 +190,13 @@ function consoleBerth(){
 }
 function consoleCommand(code){
  if(mode!=='flight')return;
+ if(code==='cover'){requestPassageCover();return}
  if(code==='convoy'){
-  if(longMeasureWatch()){flight.sensorBand='Convoy';setConsolePage('Returns')}
+  if(convoyWatch()){flight.sensorBand='Convoy';setConsolePage('Returns')}
   return;
  }
  if(code==='convoywing'){
-  if(flight.consolePage==='Returns'&&flight.sensorBand==='Convoy'&&longMeasureFormation(target())){
+  if(flight.consolePage==='Returns'&&flight.sensorBand==='Convoy'&&convoyFormation(target())){
    setConsolePage('close');pilotCommand('wing');
   }
   return;
@@ -255,9 +260,10 @@ function updateFlightConsole(){
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
- if(flight.sensorBand==='Convoy'&&!longMeasureWatch())flight.sensorBand='Important';
+ if(flight.sensorBand==='Convoy'&&!convoyWatch())flight.sensorBand='Important';
  let signature=page||(flight.pickingContact?'pickcontact':'');
- if(page==='Nav'||page==='Ship'||page==='Returns')signature+='/'+longMeasureWatch();
+ if(page==='Nav'||page==='Ship'||page==='Returns')signature+='/'+convoyWatch();
+ if(page==='Returns'&&passageWatch())signature+='/'+p.mission.passage.phase;
  const command=!page&&host.parentElement?.classList.contains('deck-center')?centerSensorCommand():'';
  if(command)signature+='/'+command;
  if(page==='Ship')signature+='/'+foldedFlightPanels()+'/'+departureRelay();

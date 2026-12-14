@@ -109,9 +109,13 @@ function reliefTelemetry(){
   const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
   return 'Bellwether '+hull+'% · '+status;
  }
+ if(passageWatch()){
+  const lead=passageShip('lead'),wing=passageShip('wing');
+  if(lead)return 'Alder '+convoyHull(lead)+'% · Iona '+(wing?convoyHull(wing)+'%':'lost');
+ }
  if(longMeasureWatch()){
   const transport=bellShip('quill');if(!transport||transport.docked)return '';
-  const hull=longMeasureHull(transport);
+  const hull=convoyHull(transport);
   const escorts=3-(m.lostWatch?.length||0);
   const status=flight.gateQueued?'Jump queued':transport.driveOut?'Drive offline':escorts+'/3 escorts';
   return 'Long Measure '+hull+'% · '+status;
@@ -768,7 +772,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const text=visible?notice.text:radio?.time?'':downriverRadio(p.mission?.expeditionState);
  if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
- const convoy=!!wing&&longMeasureWatch();
+ const convoy=!!wing&&convoyWatch();
  if(wing!==deck.lastWing||deck.convoy.hidden===convoy){
   deck.convoy.hidden=!convoy;
   if(convoy)deck.convoy.textContent=wing+' ›';

@@ -61,8 +61,8 @@ export default async function review(play){
 
 export function paperControl(play){
  const read=play.evaluate;
- return async function press(action){
-  const css='[data-action="'+action+'"]';
+ return async function press(action,scope=''){
+  const css=(scope?scope+' ':'')+'[data-action="'+action+'"]';
   const el='document.querySelector('+JSON.stringify(css)+')';
   await play.waitFor('!!'+el+'?.offsetWidth',4000);
   await read(el+'.scrollIntoView({block:"nearest",behavior:"instant"});true');

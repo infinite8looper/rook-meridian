@@ -25,17 +25,26 @@ function longMeasureSlot(e){
  const i=bellEscortRoster.findIndex((_,slot)=>e.bellRole==='pike'+slot);
  return i<0||p.mission.lostWatch?.includes(i)?-1:i+1;
 }
-function longMeasureHull(e){return Math.ceil(100*clamp(e.health/e.maxHealth,0,1))}
-function longMeasureReading(e){
- const hull=longMeasureHull(e);
- return (e.driveOut?'Drive out · ':e.npcLane?'In lane · ':'')+hull+'% · '+displayDistance(dist(e.pos,flight.pos));
+// The radio switch and the Returns page share the same roster. Patrols
+// answering a distress call have their own channel and never take a slot.
+function convoyWatch(){return longMeasureWatch()||passageWatch()}
+function convoySlot(e){
+ if(!e?.passageRole)return longMeasureSlot(e);
+ if(!passageWatch()||e.dead||e.docked||e.passageFoe)return -1;
+ return ['lead','wing','kade'].indexOf(e.passageRole);
+}
+function convoyHull(e){return Math.ceil(100*clamp(e.health/e.maxHealth,0,1))}
+function convoyReading(e){
+ const hull=convoyHull(e);
+ const covered=e.passageRole&&p.mission?.passage?.cover===e.passageRole;
+ return (covered?'Cover · ':e.driveOut?'Drive out · ':e.npcLane?'In lane · ':'')+hull+'% · '+displayDistance(dist(e.pos,flight.pos));
 }
 function longMeasureClass(e){
  const slot=longMeasureSlot(e);
  return slot<0?'':slot===0?(e.driveOut?'Transport · drive out':'Convoy transport'):'Escort · '+bellEscortRoster[slot-1].call;
 }
-function longMeasureFormation(e){
- return longMeasureSlot(e)>=0&&sensorVisible(e)&&!heldDockOrder()&&!transit&&!e.npcLane&&!e.npcPort&&
+function convoyFormation(e){
+ return convoySlot(e)>=0&&sensorVisible(e)&&!heldDockOrder()&&!transit&&!e.npcLane&&!e.npcPort&&
   pilotControlState('wing',e,currentManeuver()).available;
 }
 function bellLandingCard(){

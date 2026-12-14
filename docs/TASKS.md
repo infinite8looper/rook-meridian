@@ -8,6 +8,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Carry each outcome to the weigh house and on to Kade. Check the civilian broadcast, receiver and range above the landscape phone switches.
 - [x] Give the private tally its own [unmarked passage](CAMPAIGN-REBUILD.md#small-change). Check both letters, the working 3D balance and Kade’s report.
 - [x] Hold the roster open, fly the mail route both ways using ordinary lane controls, read both replies at Hearth and sign back on at Copper Reach.
+- [x] Fly both sealed rolls through [the research convoy](CAMPAIGN-REBUILD.md#reading-the-freight-before-pale-reach), scan Iona, use the roster under fire and compare the two desk replies. Check formation and berth order across Continue.
+- [ ] Play the depot fight by hand from the same roster and loadout. Check whether the player can identify the incoming threat, call cover and keep Alder alive on touch. Repeat with the public relief stub and follow the consequences into the return flight.
 - [x] Record the two resumed takes in Chrome. Verify the saved offset, audible gap and response deadline.
 - [ ] Listen to a save halfway through the plea. Check the gap before the patrol answers and the taps on a physical phone.
 

@@ -219,7 +219,11 @@ function stationPage(tab,receipt){
  if(tab==='concourse')body=nightClassDesk()+body;
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
- if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
+ if(tab==='borderBrief'&&borderBriefingAvailable()){
+  clearTimeout(notify.timer);$('#toast').classList.remove('show');
+  shell(p.system+' / '+sys().house,p.port,borderBriefingBody(),'','','landing');
+  mountViewer();return;
+ }
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=pumpReceiptBody()+dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
