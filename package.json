@@ -12,6 +12,7 @@
     "check": "node scripts/check.mjs",
     "audit:meshes": "node scripts/audit-mesh-culling.mjs",
     "build": "node scripts/build.mjs",
+    "build:verify": "node scripts/build.mjs --verify",
     "previews": "node scripts/generate-previews.mjs",
     "preview": "node scripts/previews/static-server.mjs"
   },

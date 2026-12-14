@@ -18,6 +18,8 @@ npm test
 npm run build
 ```
 
+For repeated local checks, use `npm run build:verify`. It builds the complete game, leaves `dist/` alone and removes its own temporary directory on success or failure. When you need a playable copy, run `node scripts/build.mjs --output "$site"` directly in an empty review directory. Keep any pilots, logs or recordings you want to retain outside temporary builds.
+
 The full test command uses two Node workers, the same allowance as the Pages validator. For a focused check, run a topic file directly, for example `node --test --test-name-pattern='every charted planet' tests/game-orbits-flight.test.mjs`. The two complete campaign walkthroughs live in `tests/game-campaign-walkthrough.test.mjs`, which also supplies the chapter seed tool. New simulation tests can go in the corresponding topic file or a separate focused suite.
 
 ## Starting points for a contribution

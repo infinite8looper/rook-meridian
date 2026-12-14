@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {publishFullPreviewSite} from './previews/publish-full-site.mjs';
-const {values}=parseArgs({options:{output:{type:'string'}}});
+const {values}=parseArgs({options:{output:{type:'string'},verify:{type:'boolean'}}});
+if(values.verify&&values.output!==undefined)throw Error('Choose either --verify or --output');
 const output=values.output||'dist';
 
 execFileSync(process.execPath,['scripts/check.mjs'],{stdio:'inherit'});
@@ -24,7 +25,11 @@ function writeGame(directory){
  fs.mkdirSync(directory,{recursive:true});
  // Keep the development files available to browsers with a cached older entry page.
  const media=[path.join('assets','previews'),path.join('assets','audio','previews')];
- for(const file of ['src','assets','LICENSE'])fs.cpSync(file,path.join(directory,file),{recursive:true,filter:source=>!media.includes(source)});
+ // A private capture needs independent files, but immutable art and voice
+ // recordings can share disk blocks on copy-on-write filesystems.
+ for(const file of ['src','assets','LICENSE'])fs.cpSync(file,path.join(directory,file),{
+  recursive:true,mode:fs.constants.COPYFILE_FICLONE,filter:source=>!media.includes(source)
+ });
  const html=entry.replace(scriptTag,
   (tag,file)=>file===scripts[0][1]?'<script src="'+bundle+'?v='+digest+'" defer></script>':'');
  fs.writeFileSync(path.join(directory,bundle),code);
@@ -39,7 +44,7 @@ if(values.output){
  const staging=fs.mkdtempSync(path.join(tmpdir(),'rook-game-build-'));
  try{
   writeGame(staging);
-  await publishFullPreviewSite(staging,output,{includePreviews:false});
+  if(!values.verify)await publishFullPreviewSite(staging,output,{includePreviews:false});
  }finally{fs.rmSync(staging,{recursive:true,force:true})}
 }
-console.log('Static build ready in '+output+'. '+scripts.length+' gameplay scripts share '+bundle+'.');
+console.log((values.verify?'Temporary build verified and removed.':'Static build ready in '+output+'.')+' '+scripts.length+' gameplay scripts share '+bundle+'.');
