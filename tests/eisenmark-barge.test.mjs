@@ -32,7 +32,7 @@ test('the two pontoons cross open water outside the near tug lane',()=>{
 });
 test('the lighter turns through the survey, rides the waves and returns only outside the frame',()=>{
  const {run}=game();
- run(`const barge=eisenmarkBargeMesh(),w={survey:portWaterSurveys.industrial,phase:.5};
+ run(`const barge=eisenmarkBargeMesh(),w={survey:eisenmarkFairway(portAtmospheres.industrial).waterSurvey,phase:.5};
  const pose=t=>harborLoadedPose(eisenmarkBargeTrack(t),t,w,1,24,2.6);
  const view=t=>warehouseProjection(barge,pose(t),1);`);
  assert.ok(run("new Set(barge.faces.map(f=>JSON.stringify(f.ids.map(i=>barge.points[i])))).size===barge.faces.length"));
@@ -41,6 +41,25 @@ test('the lighter turns through the survey, rides the waves and returns only out
  assert.ok(run("view(83.99).every(([x])=>x<0)&&view(84).every(([x])=>x>1040)"));
  const limits=run("(()=>{const p=view(28);return [Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[1]))]})()");
  for(const [i,v] of [778,865,156,186].entries())assert.ok(Math.abs(limits[i]-v)<5,JSON.stringify(limits));
+});
+test('the cabin lamps travel with the near side and break up in moving water',()=>{
+ const {run}=game();
+ run(`const lighter=eisenmarkBargeMesh(),surface={survey:eisenmarkFairway(portAtmospheres.industrial).waterSurvey,phase:.5,sx:2,sy:2,x:0,y:0};
+ // Skip the Canvas raster only. Project the real pose and let the frame
+ // choose the visible lamps before checking their broken reflections.
+ warehouseLaunchFrame=({mesh},pose)=>({points:warehouseProjection(mesh,pose,warehousePhotoScale)});
+ function reflection(at,clock){
+  const frame=eisenmarkBargeFrame({mesh:lighter},surface,at),hits=[];
+  if(frame.lights.length!==2)throw Error('Expected two visible lamps');
+  const ink={save(){},restore(){},fillRect(x,y,w,h){hits.push([x+w/2,y,this.globalAlpha])}};
+  eisenmarkLampReflections(ink,frame,surface,clock);
+  return hits;
+ }`);
+ const first=run('reflection(28,28)'),later=run('reflection(36,36)');
+ assert.ok(first.length>0&&first.every(([x,y,a])=>x>800&&x<830&&y>182&&y<215&&a>=0&&a<=1));
+ assert.ok(Math.max(...later.map(v=>v[0]))<Math.min(...first.map(v=>v[0])));
+ assert.notDeepEqual(first,run('reflection(28,28.5)'));
+ assert.deepEqual(first,run('reflection(28,28)'));
 });
 test('a repeatable wake reaches astern, fades and never draws a stripe across the pass boundary',()=>{
  const {run}=game();

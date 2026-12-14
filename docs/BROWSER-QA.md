@@ -1,8 +1,18 @@
 # Local browser verification
 
+## The return gate and Ward’s boat list
+
+These [temporary pilots](http://127.0.0.1:8942/review/#cedar) contain Chapter Eleven spoilers.
+
+1. [Leave the ward](http://127.0.0.1:8942/home-e718/review-starts.html?start=outbound) or start with [Greyfin’s last transmission](http://127.0.0.1:8942/home-e718/review-starts.html?start=lastwatch). Listen to Ward count the lamps. Take the gate after clearance.
+2. At [Night Ferry](http://127.0.0.1:8942/home-e718/review-starts.html?start=boats) compare the names with the transmission. Go back, then choose **Meet the president**. Reading the list must leave the interview at its saved line.
+3. [Finish the interview](http://127.0.0.1:8942/home-e718/review-starts.html?start=envelope). In **Pilot log** compare the repair berth, the ward and **The open envelope**. The address appears after the interview. The letter stays sealed until the pilot visits [passenger enquiries](http://127.0.0.1:8942/home-e718/review-starts.html?start=post). Write a page and check the blue copy.
+
+Run `scripts/play/downriver-log.mjs` with the play driver and `AMBER_PILOT` set to an earned `recovery-deck.json` and then `recovery-complete.json`. Repeat at 1440 × 900 and 390 × 844. Check widths, returns, the remembered question, unearned pages and the interview position. The ticket pilot flew the entire route. The alternate log check used a temporary copy with the question from the other earned berth conversation. Its full return flight remains open.
+
 ## Flying the cleared passage
 
-[Free Flight](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=lane) · [Greyfin’s turn](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=cruisers) · [First contact](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=clearance) · [Prison arrival](http://127.0.0.1:8942/lane-1c56/review-starts.html?start=infirmary)
+[Free Flight](http://127.0.0.1:8942/home-e718/review-starts.html?start=lane) · [Greyfin’s turn](http://127.0.0.1:8942/home-e718/review-starts.html?start=cruisers) · [First contact](http://127.0.0.1:8942/home-e718/review-starts.html?start=clearance) · [Prison arrival](http://127.0.0.1:8942/home-e718/review-starts.html?start=infirmary)
 
 Select the highlighted pilot. In Free Flight fly between the projected corners. **Mine lane** reports the closest wall, ceiling or floor of the charted opening. The centreline has 625 m of vertical clearance. Pitch gently upward under power. The reading turns amber near an edge and warns of drift if the present velocity would take you into the belt in the next two seconds. Level off while still in the opening. F5 switches to the chase view. Hold V to look aft. The forward guide should disappear.
 
@@ -16,10 +26,10 @@ Before the change the same direct course spent 362 physics steps of 40 ms in the
 
 These are independent starts on this Mac. Select the highlighted pilot. To see a different rescue reflected in the paperwork, continue the same flight through the crossing and the carrier landing.
 
-1. [Read the order](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=shift). The five harbour interceptors have already fought. Send the tug and read **Pilot log → Amber Rest · Change of watch**. Compare those numbers with the incoming crew.
-2. [Follow the lamps](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=lamps). Watch the staggered clearances. There are eleven lights each way.
-3. [Recover the crew](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=pods). The clock is paused in the log. Choose **Tractor** beside Jens Palm to return to flight and start his tow. **Target** selects a more distant pod. F2 engages Go To, and B attempts all pods within 1.5 km. Each bottle gives 90 seconds including tow time. Stay near Otto.
-4. [Check the receiving desk](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=arrival). This flight recovered Voigt, Palm and Mohn. The other two signals expired. After handing over the plans, mail the key, then tell Orrel you need a refit. Look for **Thursday at last** in News.
+1. [Read the order](http://127.0.0.1:8942/home-e718/review-starts.html?start=shift). The five harbour interceptors have already fought. Send the tug and read **Pilot log → Amber Rest · Change of watch**. Compare those numbers with the incoming crew.
+2. [Follow the lamps](http://127.0.0.1:8942/home-e718/review-starts.html?start=lamps). Watch the staggered clearances. There are eleven lights each way.
+3. [Recover the crew](http://127.0.0.1:8942/home-e718/review-starts.html?start=pods). The clock is paused in the log. Choose **Tractor** beside Jens Palm to return to flight and start his tow. **Target** selects a more distant pod. F2 engages Go To, and B attempts all pods within 1.5 km. Each bottle gives 90 seconds including tow time. Stay near Otto.
+4. [Check the receiving desk](http://127.0.0.1:8942/home-e718/review-starts.html?start=arrival). This flight recovered Voigt, Palm and Mohn. The other two signals expired. After handing over the plans, mail the key, then tell Orrel you need a refit. Look for **Thursday at last** in News.
 
 Use the built play driver with `--scenario scripts/play/press-watch.mjs` and `AMBER_PILOT` pointing to the earned `shop-manifest.json`, `deck-copies.json` or `ticket-refit.json`. For `scripts/play/press-rescue.mjs` use Ink217’s `pod-Palm.json` with the adjacent checkpoints. The script looks for an actual saved pull, verifies recovery, selects another contact, saves via the flight menu and resumes the course. Its button check uses a copy with Palm’s beam released. In a new run distances and tow opportunities vary. A save with Palm in range and a more distant signal is required for this particular pair of actions.
 
@@ -27,13 +37,13 @@ Watch1940–1941 used 1440 × 900 and 390 × 844 Chrome viewports. They resumed 
 
 ## A moving harbour at Eisenmark
 
-[At the scales](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=scale) listen to Greta or take your hand back. [At the landing](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=harbour) choose the highlighted pilot and open the apron. Watch the right side of the channel as the lighter enters. Follow the bow around the turn and behind the quay post. [At inspection](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=manifest) compare the tug’s account with the pilots who made it home.
+[At the scales](http://127.0.0.1:8942/home-e718/review-starts.html?start=scale) listen to Greta or take your hand back. [At the landing](http://127.0.0.1:8942/home-e718/review-starts.html?start=harbour) choose the highlighted pilot and open the apron. Watch the right side of the channel as the lighter enters. Follow the bow around the turn and behind the quay post. [At inspection](http://127.0.0.1:8942/home-e718/review-starts.html?start=manifest) compare the tug’s account with the pilots who made it home.
 
-The [16-second film](http://127.0.0.1:8942/review/dec13-watch1938/) comes from bundle `5f1c4e889430c5bc`. [Capture instructions and reference checks](BACKGROUND-MOTION.md#eisenmark-channel-study). The sampled quay post matched the stationary background in Watch1922, 1923 and 1924. Removing its foreground mask changed the sampled colours by an average of 43.5 levels. The harbour ran at 23.8 updates per second in Watch1924, 24.3 in the narrow viewport and 17.9 using the Canvas fallback. Watch1938 reached 13.9 during concurrent campaign and gallery capture. A short sample in Chrome at phone dimensions does not establish performance on a phone.
+The [16-second film](http://127.0.0.1:8942/review/dec13-watch1987/#compare) comes from bundle `e71824ed44cc2cd5`. [Capture instructions and reference checks](BACKGROUND-MOTION.md#eisenmark-channel-study). The painted post stayed intact as the lighter went behind it. Removing its foreground mask changed the sampled colours by 51.3 levels on average. The harbour updated 23.8 times per game second at 1600 × 900, 23.5 at 390 × 844 and 20.3 using Canvas at 1600 × 900. Check actual phone performance separately.
 
 ## Bringing strike flight home
 
-[At the clearing](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=strike) open **Flight menu → Pilot log**. Select **Send home** next to one pilot. Resume and check that the pilot turns away without towing Rook along. In [Yae’s breakaway](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=damage) watch her head for the return passage under fire. In [Eisenmark](http://127.0.0.1:8942/press-5f1c/review-starts.html?start=signals) open **Pilot log → Veil-13 · Strike flight** to read Rook’s last signals.
+[At the clearing](http://127.0.0.1:8942/home-e718/review-starts.html?start=strike) open **Flight menu → Pilot log**. Select **Send home** next to one pilot. Resume and check that the pilot turns away without towing Rook along. In [Yae’s breakaway](http://127.0.0.1:8942/home-e718/review-starts.html?start=damage) watch her head for the return passage under fire. In [Eisenmark](http://127.0.0.1:8942/home-e718/review-starts.html?start=signals) open **Pilot log → Veil-13 · Strike flight** to read Rook’s last signals.
 
 Use the same earned pilot from `veil-through.json` with the campaign driver’s `--veil-fleet`. Ink205 took 250 seconds with the old protective floor. Ink206 took 242 seconds after the damage change. Neither needed a retry. Yae broke away at 165 of 430 hull. Toru and Chiyo followed under fire. Makoto and Rei covered the passage. All five return crossings were recorded by the graveyard. Ink207 reached the market in a further 51 seconds.
 

@@ -5,6 +5,7 @@ For the original player requests, concrete implementation approaches and visual 
 ## Matching motion to the reference
 
 - [x] Give the Eisenmark freight lighter a curved course, moving shadow, reflection and two wakes. Check the quay post and rail against the original.
+- [x] Check [seven areas of the moving lighter against the painting](BACKGROUND-MOTION.md#matching-the-open-steelwork-and-reflected-lights). Refit the cabin and hull, move the lamps with the windows and check the wide shot for stripes on the water.
 - [ ] [Review the crossing at 3 s and 11 s](BACKGROUND-MOTION.md#eisenmark-channel-study) before extending this treatment. Compare the mast, lights, cargo, wave contact and wake against the painting. Check cadence on mobile hardware and follow the entire 92-second route.
 - [ ] After Senet approval, revisit [the pump keeper](BROWSER-QA.md#juniper-rest-pump-terrace). Both faces and the grip on the coat stay frozen through moving reflections. Match the painting, hands, weight on wet stone, cloth contact, eye lines and speech together. Check the reaction during the story about the wire and Rook’s reply.
 
@@ -169,6 +170,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Chapter eleven flight checks
 
 - [x] Follow Greyfin from the receiver, take the gate after Kade’s clearance, land after her, meet Ivers and close the shutter. Keep the ticket and missing-crew branches for comparison at the debriefing.
+- [x] Follow [the ticket pilot to Hearth](BROWSER-QA.md#the-return-gate-and-wards-boat-list). Record the three returns by name, read Ivers’s answer and leave Strider’s daughter the umbrella story.
+- [ ] Fly the missing-crew pilot from the repair berth through the full return and the family letter. Check the envelope and the cost of losing a boat. The ticket pilot took shield damage and finished with full hull. Compare a second loadout before changing pursuit strength.
 - [x] [Fly the cleared mine lane](BROWSER-QA.md#flying-the-cleared-passage) in Free Flight, turn back toward the shipyard, check the projected lane markers and verify trigger clearance at the ceiling and basin.
 - [ ] Compare the unaided crossing with F4 at a higher difficulty and on a physical phone. Record how early a new player can read the bounds, react to the drift warning and recover. Verify the two-second warning under sustained turns and after leaving formation.
 

@@ -482,7 +482,10 @@ function paintHarborVessel(scene,time,g){
  const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
  if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
  const w=scene.water,barge=w?.barge&&eisenmarkBargeFrame(w.barge,w,time);
- if(barge)paintHarborMeshWater(ink,barge,w,time,1);
+ if(barge){
+  paintHarborMeshWater(ink,barge,w,time,1);
+  eisenmarkLampReflections(ink,barge,w,time);
+ }
  if(w?.barge){eisenmarkBargeWash(w,time,ink);paintEisenmarkFoam(ink,time)}
  if(p&&scene.water){
   const vertices=b.outline.map(([x,y])=>{

@@ -4,10 +4,10 @@
 // The stern crosses the painting's station at 28 seconds in each passage.
 function eisenmarkBargeTrack(time){
  const pass=Math.floor((time+8)/92),t=time-pass*92-28;
- const x=82.8-3.4*t;
+ const x=78.2-3.4*t;
  // Round both changes of course so the bow doesn't swing at a waypoint.
  const near=(x+32.6)/10,far=(x-111)/10;
- const z=58+6.07*(Math.log1p(Math.exp(near))-Math.log1p(Math.exp(far)));
+ const z=53.25+6.07*(Math.log1p(Math.exp(near))-Math.log1p(Math.exp(far)));
  const slope=.607*(1/(1+Math.exp(-near))-1/(1+Math.exp(-far)));
  const forward=V.unit([-1,0,-slope]),right=[forward[2],0,-forward[0]];
  return {stern:[x,0,z],forward,right,pass};
@@ -40,11 +40,11 @@ function eisenmarkBargeMesh(){
  // plates and a rising foredeck. Leave the gap between the stems open.
  for(const side of [-1,1]){
   const sections=[[0,1.05,1.67],[.45,1.34,1.63],[2,1.4,1.57],[17,1.4,1.57],
-   [22,1.37,1.61],[24,1.26,1.73],[25.7,1.01,1.87],[26,.89,1.89]];
+   [22,1.37,1.61],[24,1.26,1.73],[25.35,1.1,1.82],[25.8,1.06,1.84]];
   loft(sections.map(([z,r,h])=>[[-r,h],[-r-.06,h-.16],[-r,h-.26],[-r*.91,.3],[-r*.82,-.28],
    [r*.82,-.28],[r*.91,.3],[r,h-.26],[r+.06,h-.16],[r,h]].map(([x,y])=>point(x+side*1.65,y,z))),
    [edge,shadow,rust,iron,shadow,iron,rust,shadow,edge,house]);
-  paintWeight=.29;
+  paintWeight=.54;
   for(const a of [1,3,6,9,12,15,18,21,23])beam(side*3,.46,a,.2,1.22,.18,iron);
   for(const a of [.6,24.4]){
    beam(side*2.21,1.62,a,.28,.55,.31);
@@ -64,14 +64,20 @@ function eisenmarkBargeMesh(){
     face([b[j],b[k],c[k],c[j]],i===1&&j<3?edge:shadow);
    }
   }
+  // Leave the bridge windows clear. The forward frames step down
+  // toward the bow, with a handrail across the last open bay.
   for(let i=0;i<7;i++){
-   const z=4.6+i*2.93;
-   beam(side*2.7,1.55,z,.24,2.21,.25,shadow);
-   if(side===1)beam(0,3.56,z,5.64,.19,.22,shadow);
-   if(i<6)beam(side*2.7,i%2?3.55:1.64,z,.13,.14,2.93,iron,i%2?-1.91:1.91);
+   const z=5.55+i*2.65,h=3.79-i*.045;
+   paintWeight=i===0?.25:.54;
+   beam(side*2.7,1.55,z,.21,h-1.55,.22,shadow);
+   if(side===1)beam(0,h-.17,z,5.61,.17,.22,shadow);
+   if(i<4)beam(side*2.7,i%2?h-.18:1.64,z,.11,.12,2.65,iron,i%2?1.82-h:h-1.87);
   }
-  beam(side*2.7,3.54,4.6,.26,.26,17.83,shadow);
-  beam(side*2.74,2.51,4.6,.11,.1,17.83);
+  paintWeight=.45;
+  beam(side*2.7,3.62,5.55,.24,.2,16.12,shadow,-.27);
+  beam(side*2.74,2.5,5.55,.1,.09,9.64);
+  beam(side*2.74,2.37,21.3,.1,.09,.37);
+  beam(side*2.68,1.81,2,.07,.09,21.84,edge);
   for(const a of [4,8,12]){
    paintWeight=.71;
    beam(side*1.17,1.62,a,2.14,1.41,3.83,rust);
@@ -82,27 +88,52 @@ function eisenmarkBargeMesh(){
  }
  beam(0,1.22,.24,5.6,.4,24.12,iron);
  // Wheelhouse, inset warm windows, roof overhang, mast and spreader.
- beam(-.35,1.61,16.2,3.99,1.88,5.7,house);
- paintWeight=.24;
+ beam(-.34,1.61,15.24,4.31,1.61,6.8,house);
+ const lights=[];
+ paintWeight=.57;
  for(const side of [-1,1])for(let j=0;j<5;j++){
-  beam(-.35+side*2,2.46,16.52+j*1.08,.09,.73,.76,j===1?shadow:[221,159,88]);
+  const x=-.34+side*2.17,z=16.05+j*1.25;
+  // Deep reveals, two stronger lamps and a shaded pane next to the door.
+  beam(x,1.99,z,.12,1.14,1.08,iron);
+  const lit=j===1||j===4;
+  beam(x+side*.08,2.12,z+.12,.08,.87,.84,j===2?house:lit?[255,195,111]:[178,106,50]);
+  beam(x+side*.085,2.6,z+.12,.08,.37,.84,lit?[255,234,152]:[210,147,71]);
+  beam(x+side*.13,2.82,z+.12,.04,.04,.84,rail);
+  if(lit)lights.push({side,index:point(x+side*.13,2.62,z+.54)});
  }
- for(let j=0;j<4;j++)beam(-1.96+j*.92,2.46,21.88,.63,.73,.09,[238,182,101]);
- beam(-.35,3.49,16,4.44,.23,6.12,iron);
+ for(let j=0;j<4;j++)beam(-1.96+j*1.03,2.23,22.03,.66,.69,.09,[150,104,60]);
+ beam(-.34,3.22,15.02,4.76,.2,7.19,iron);
+ beam(-.34,3.42,14.97,4.83,.07,7.3,edge);
  paintWeight=.22;
- beam(0,3.6,17.15,.18,2.75,.18);beam(0,5.54,17.16,1.44,.12,.16);
- beam(0,6.35,17.15,.30,.20,.22,[245,185,96]);
- beam(.72,3.63,16.42,.41,1.39,.44);
- return {points,faces};
+ beam(0,3.48,15.65,.16,2.41,.18);
+ beam(0,4.96,15.65,1.55,.09,.16);
+ beam(0,5.89,15.65,.24,.16,.22,[208,154,93]);
+ beam(-.68,3.48,15.25,.2,.99,.23);
+ beam(-.68,4.47,15.25,.28,.11,.29,shadow);
+ return {points,faces,lights};
 }
 function eisenmarkFairway(profile){
  // Only this port clears the outline of the stationary hull from the shore.
  const survey=profile.waterSurvey;
- return {...profile,waterSurvey:{...survey,shore:survey.shore.filter(([x])=>x<775||x>867)}};
+ return {...profile,waterSurvey:{...survey,shortChop:true,shore:survey.shore.filter(([x])=>x<775||x>867)}};
+}
+function restoreBargeContrast(model){
+ // A projected texel is filtered twice (surface atlas and final blit).
+ // Restore local contrast once in model space, so the detail follows
+ // the plating around the bend without sharpening the moving water.
+ const {rgba,ref}=model,source=rgba.slice(),row=4*ref.width;
+ for(let i=row+4;i<rgba.length-row-4;i+=4){
+  if(!Number.isFinite(ref.depth[i/4]))continue;
+  for(let k=i;k<i+3;k++){
+   const average=(source[k-row]+source[k+row]+source[k-4]+source[k+4])*.25;
+   rgba[k]+=clamp((source[k]-average)*1.3,-28,28);
+  }
+ }
 }
 function prepareEisenmarkBarge(image,base,patch,sx,sy){
  const {stern,forward,right}=eisenmarkBargeTrack(28);
  const model=prepareHarborMesh(image,eisenmarkBargeMesh(),{stern,axes:[right,[0,1,0],forward]});
+ restoreBargeContrast(model);
  // Restore the strip of open channel behind the painted lighter. The
  // neighbouring wave field supplies unscaled water, including the old
  // reflection and the bright streak running astern toward the sunset.
@@ -129,7 +160,31 @@ function eisenmarkBargeFrame(model,w,time){
  const x=520+515*track.stern[0]/track.stern[2];
  if(x< -60||x>1180)return null;
  const pose=harborLoadedPose(track,time,w,1,24,2.6);
- return warehouseLaunchFrame(model,pose);
+ const frame=warehouseLaunchFrame(model,pose);
+ frame.lights=model.mesh.lights.filter(({side})=>side*V.dot(pose.axes[0],pose.stern)<0)
+  .map(({index})=>frame.points[index]);
+ return frame;
+}
+// Project each lamp below the water plane. The coloured streak breaks
+// up at the same small crests and propeller swirls as the reflected hull.
+function eisenmarkLampReflections(g,frame,w,time){
+ const field=[];
+ g.save();g.globalCompositeOperation='screen';g.fillStyle='#ff9c44';
+ for(const [px,py,z,,,h] of frame.lights){
+  const col=px/warehousePhotoScale,unit=515/z;
+  const mirror=py/warehousePhotoScale+1.76*h*unit;
+  for(let j=-12;j<=12;j++){
+   const v=mirror+j*unit*.154;
+   portWaterWave(col,v,time,w.survey,520,w.phase,field,true);
+   sampleHarborWake(w,col*w.sx-w.x,v*w.sy-w.y,field);
+   const x=col+.85*field[0],crest=clamp(.4+field[2]*.46+field[3],.08,1);
+   const r=unit*(.21+.35*crest);
+   g.globalAlpha=.46*crest*(1-Math.abs(j)/13);
+   g.fillRect(x-r,v,r*2,.16*unit);
+   g.fillRect(x-r*.42,v,r*.84,.11*unit);
+  }
+ }
+ g.restore();
 }
 function bargeWaterPoint(track,side,along){
  const x=track.stern[0]+side*track.right[0]+along*track.forward[0];
@@ -146,14 +201,14 @@ function eisenmarkBargeWash(w,time,g=null){
   const age=i*.25,track=eisenmarkBargeTrack(time-age);
   if(previous.pass!==track.pass)break;
   for(const side of [-1,1])for(const bow of [true,false]){
-   const z=bow?25:0,r=bow?2.62:1.6,drift=bow?.74:.27;
+   const z=bow?25.55:0,r=bow?2.74:1.6,drift=bow?.74:.27;
    const a=bargeWaterPoint(previous,side*(r+drift*(age-.25)),z);
    const b=bargeWaterPoint(track,side*(r+drift*age),z);
    const strength=Math.exp(-age/(bow?3.8:5.1))*clamp(12-age,0,1);
    if(!g)addHarborWashSegment(wake,a,b,age,strength*(bow?.76:-.55),left,top,dx,dy);
    else{
     const fizz=.8+.17*Math.sin((time-age)*9+side);
-    g.lineWidth=(bow?.61:1.49)*110/track.stern[2];
+    g.lineWidth=(bow?.76:1.49)*110/track.stern[2];
     g.strokeStyle='rgba(229,222,207,'+strength*fizz*(bow?.55:.62)+')';
     g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
    }
@@ -172,10 +227,10 @@ function paintEisenmarkFoam(g,time){
   if(track.pass!==current.pass)break;
   for(const side of [-1,1])for(const bow of [true,false]){
    const wave=birth*31.735+side*4+(bow?0:3);
-   const spread=(bow?2.6+.72*age:1.45+.32*age)+(.16+.22*age)*Math.sin(wave);
-   const [x,y]=bargeWaterPoint(track,spread*side,bow?25.4:0);
+   const spread=(bow?2.78+.72*age:1.45+.32*age)+(.16+.22*age)*Math.sin(wave);
+   const [x,y]=bargeWaterPoint(track,spread*side,bow?25.55:0);
    const scale=105/track.stern[2],fade=1-age/8;
-   g.globalAlpha=fade*fade*(.48+.23*Math.cos(wave*5.2));
+   g.globalAlpha=(bow?.68:1)*fade*fade*(.48+.23*Math.cos(wave*5.2));
    g.beginPath();g.ellipse(x,y+.28*Math.sin(wave*2),scale*(1.1+.4*Math.cos(wave*7)),scale*.39,-.08,0,2*Math.PI);g.fill();
   }
  }

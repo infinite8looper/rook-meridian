@@ -191,7 +191,11 @@ function stationPage(tab,receipt){
  }
  if(tab==='concourse'&&carrierBroker(p.port)&&lairRoom())body+=brokerBody();
  if(tab==='concourse'&&lairRoom()){const d=lairRooms[lairRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:lair','act primary')+'</article>'+body}
- if(tab==='concourse'&&presidentialRoom()){const d=presidentialRooms[presidentialRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:president','act primary')+'</article>'+body}
+ if(tab==='concourse'&&presidentialRoom()){
+  const room=presidentialRoom(),d=presidentialRooms[room];
+  const boats=room==='report'&&downriverBoatLog()?button('Ward’s boat list','downriverCopy','act'):'';
+  body='<article class="leftcard section"><h2>'+d.title+'</h2><div class="actions">'+button(d.button,'dock:president','act primary')+boats+'</div></article>'+body;
+ }
  if(tab==='concourse'&&kesselRoom()){const d=kesselRooms[kesselRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:kessel','act primary')+'</article>'+body}
  if(tab==='concourse'&&archRoom()){const d=archRooms[archRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body}
  if(tab==='concourse'&&yardRoom()){const d=yardRooms[yardRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:yard','act primary')+'</article>'+body}
@@ -652,9 +656,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='evac'){evacuationAction(k);return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
- if(a==='greyfinCopy'&&mode==='station'&&greyfinMemory()){
+ if(mode==='station'&&(a==='greyfinCopy'&&greyfinMemory()||
+   a==='downriverCopy'&&lastPortTab==='concourse'&&presidentialRoom()==='report'&&downriverBoatLog())){
   openPage('log');
-  const copy=$('#greyfin-letter');
+  const copy=$(a==='downriverCopy'?'#vigil-evacuation':'#greyfin-letter');
   if(copy){copy.open=true;copy.querySelector?.('summary')?.focus?.({preventScroll:true});copy.scrollIntoView?.({block:'start'})}
   return;
  }

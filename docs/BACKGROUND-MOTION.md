@@ -2,7 +2,7 @@
 
 ## Eisenmark channel study
 
-[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch1938/). [Drag the divider](http://127.0.0.1:8942/review/dec13-watch1938/#compare) to line up the roof and cabin lamps. The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
+[Watch the crossing and compare the frames](http://127.0.0.1:8942/review/dec13-watch1987/). [Drag the divider](http://127.0.0.1:8942/review/dec13-watch1987/#compare) to line up the roof and cabin lamps. The **3 s** button freezes the lighter at its painted position. Open each crop to see the full frame. Compare the gap under the cross braces, rust on the pontoons, the mast against the far shore, the lit windows and the reflection at the waterline. The lamp spacing, mast and reflections still differ. Judge those changes at playing size as well as close up.
 
 1. Survey the original waterline and the old wake. Split the silhouettes of the rails and bollards from the water. Restore a narrow strip of open water behind the hull using neighbouring ripples at source resolution, matching the gradient toward the sun. Keep the original artwork untouched.
 2. Build the two floats, wheelhouse, steelwork, cargo and fenders in metres. Project the source painting onto the surfaces from the surveyed position. Give narrow struts their own iron colour so they cannot pick up the sky. Check the ship from the side as it turns. The harbour still uses a fixed viewpoint.
@@ -15,6 +15,24 @@
    ```
 
 Serve the output over HTTP. Each frame comes from the game at a fixed time between seconds 485 and 501. The 24 fps movie shows the intended timing. Check the live rate separately in `film.json` and in the playable game. The script also captures the turn, the empty reach and the water before compositing. Repeat without `EISENMARK_FILM` for phone and Canvas checks. This is a single ship study. Moored craft, buildings and the distant shoreline still rely on the painting.
+
+### Matching the open steelwork and reflected lights
+
+In the capture above, compare the painting with the actual harbour texture at second 488. That instant is three seconds into the clip. The camera crop alone can hide the high mast and a gap under a pontoon. Check the full texture, then watch the apron at normal speed. The foreground tug has its own timetable.
+
+The capture script writes `lighter.json` alongside each new take. It samples a 224 × 96 patch starting at (1600, 320) in the 2172 × 724 art. Re-register those landmarks if the painting changes. **Error** is mean absolute RGB difference on a 0–255 scale. **Bias** retains the sign. **Detail** compares the sum of horizontal and vertical neighbour differences. **Warm** compares excess red over blue beyond 32 levels. A ratio of one can still hide a misplaced light.
+
+| Area | Earlier error | Revised error | Revised detail relative to art |
+|---|---:|---:|---:|
+| Mast | 23.90 | 19.95 | 0.96 |
+| Upper truss | 28.59 | 20.57 | 0.64 |
+| Windows | 16.66 | 16.01 | 0.84 |
+| Bow | 18.68 | 9.35 | 0.86 |
+| Rubbing rail | 9.53 | 6.17 | 0.85 |
+| Bow wash | 37.81 | 26.59 | 1.18 |
+| Reflected lamps | 22.38 | 19.67 | 1.03 |
+
+The baseline was Watch1970. Watch1974 brought the mast down but moved the lamps aft. Watch1977 put too much dark iron over the wheelhouse. In Watch1982 the straight lines in the water were obvious on the wide shot. Watch1987 uses two shorter crossing wave trains and smaller vertical displacement. Compare frames 0, 72, 168, 240, 300 and 383 of the decoded film. Check that the lights stay under the panes, the wakes stay behind and the empty channel retains brushwork. Watch the upper truss and the bright wash closely. Those still need visual review. Keep the painted people in the game until the separate service door performance passes review.
 
 ## Checking a conversation against moving water
 

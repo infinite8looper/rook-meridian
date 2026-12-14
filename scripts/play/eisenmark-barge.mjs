@@ -6,6 +6,33 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {dirname,join} from 'node:path';
 
+// Registered 224 × 96 crop within the original 2172 × 724 painting.
+// Edge energy catches softened brushwork even when the colours agree.
+function compareLighter(original,live,width=224){
+ const report={};
+ for(const [name,x,y,w,h] of [
+  ['mast',96,7,25,21],['truss',45,26,138,13],['windows',82,38,47,14],
+  ['bow',23,49,59,21],['rail',82,50,124,10],['wash',38,62,96,15],
+  ['lamps',88,74,39,18]
+ ]){
+  let sum=0,error=0,edge=0,refEdge=0,warm=0,refWarm=0;
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+   const k=4*(j*width+i);
+   for(let c=k;c<k+3;c++){
+    sum+=live[c]-original[c];
+    error+=Math.abs(live[c]-original[c]);
+    edge+=Math.abs(live[c]-live[c-4])+Math.abs(live[c]-live[c-width*4]);
+    refEdge+=Math.abs(original[c]-original[c-4])+Math.abs(original[c]-original[c-width*4]);
+   }
+   warm+=Math.max(0,live[k]-live[k+2]-32);
+   refWarm+=Math.max(0,original[k]-original[k+2]-32);
+  }
+  const round=x=>Math.round(100*x)/100;
+  report[name]={error:round(error/(3*w*h)),bias:round(sum/(3*w*h)),detail:round(edge/Math.max(1,refEdge)),warm:round(warm/Math.max(1,refWarm))};
+ }
+ return report;
+}
+
 export default async function barge(play){
  const read=play.evaluate;
  await play.loadSave(process.env.AMBER_PILOT);
@@ -50,6 +77,27 @@ export default async function barge(play){
    await read('dockVista.elapsed='+t+';renderPortVista();true');
    dir=dirname(await play.shot(name));
    const camera='dockVista.camera.atmosphere';
+   if(name==='station'){
+    const match=await read(`(()=>{
+     const art=Art.image(dockVista.plan.horizon),live=dockVista.camera.atmosphere.canvas;
+     if(art.width!==2172||art.height!==724||art.width!==live.width||art.height!==live.height)return null;
+     const ctx=motionCanvas(224,96).getContext('2d',{willReadFrequently:true});
+     function crop(image){
+      ctx.drawImage(image,-1600,-320);
+      return ctx.getImageData(0,0,224,96).data;
+     }
+     return (${compareLighter})(crop(art),crop(live));
+    })()`);
+    assert.ok(match,'Register the lighter against the new painting dimensions');
+    await writeFile(join(dir,'lighter.json'),JSON.stringify({version,time:t,match},null,2)+'\n');
+    // Guard against a shifted vessel, flat windows or disappearing lamps.
+    // Still review the film for crawling edges and displaced reflections.
+    for(const [part,limit] of Object.entries({mast:25,truss:26,windows:19,bow:15,rail:9,wash:35,lamps:25})){
+     assert.ok(match[part].error<limit,part+' differs from the painting · '+JSON.stringify(match[part]));
+    }
+    assert.ok(match.rail.detail>.72&&match.windows.detail>.72&&match.windows.warm>.7&&match.lamps.warm>.35,
+     'Check wheelhouse, rubbing rail and reflected light · '+JSON.stringify(match));
+   }
    for(const key of ['canvas',...(name==='station'?['base','original']:[])]){
     const src=key==='original'?'Art.image(dockVista.plan.horizon)':camera+'.'+key;
     const data=await read(`(()=>{const a=${src},c=motionCanvas(a.width,a.height);c.getContext('2d').drawImage(a,0,0);return c.toDataURL().split(',')[1]})()`);
