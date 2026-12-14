@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const [before,current,canvas,vent,out]=process.argv.slice(2);
 const dirs=[before,current,canvas,vent];
 assert.ok(out&&new Set(dirs.map(p=>resolve(p))).size===4,'Supply four separate takes and a new output directory');
-const views={wheelhouse:'Bridge',starboard:'Freight deck',latches:'Door detail',upper:'Top rails',port:'Port',stern:'Engines',formation:'Cockpit'};
+const views={drives:'Both drives',disabled:'Port drive out',quarters:'Coolant leak',bow:'Bow',deck:'Cooling deck',wheelhouse:'Bridge',starboard:'Freight deck',latches:'Door detail',upper:'Top rails',port:'Port',stern:'Stern',formation:'Cockpit'};
 const damage={signal:'Warning',release:'Release',stream:'Jet',fade:'Fade'};
 const files=[];
 const takes=dirs.map((dir,i)=>{
@@ -16,7 +16,11 @@ const takes=dirs.map((dir,i)=>{
  assert.equal(log.errors.length,0);
  assert.equal(log.renderer,i===2?'canvas':'webgl');
  assert.deepEqual(log.viewport,{width:1600,height:1000});
- const [{pilot,bundle},ship]=log.notes.map(row=>JSON.parse(row.text));
+ const [{pilot,bundle},ship,...shots]=log.notes.map(row=>JSON.parse(row.text));
+ if(i!==3){
+  assert.equal(shots.find(s=>s.name==='drives')?.portOffline,false);
+  assert.equal(shots.find(s=>s.name==='disabled')?.portOffline,true);
+ }
  assert.match(pilot,/^[a-f0-9]{64}$/);
  assert.match(bundle,/^[a-f0-9]{16}$/);
  assert.equal(ship.model,33);
@@ -82,6 +86,7 @@ function display(){
  get('#caption').textContent=event?
  'At 30% hull the freight deck vents. After the cockpit view, a tracking camera follows the same pod at 0.8, 2 and 6 seconds.':
  view==='formation'?'From the pilot’s seat, flying beside Alder. These are separate flights from the same save.':
+ view==='disabled'||view==='quarters'?'The blast has disabled the port drive. Look for the coolant plume on the left, above the dark nozzle.':
  'A tracking camera holds the same angle in separate flights. Drag the divider to inspect the hull. Lighting and nearby traffic can change.';
 }
 function select(){

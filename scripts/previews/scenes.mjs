@@ -4,10 +4,11 @@ import {meshProbes} from './mesh-probes.mjs';
 const room=(chapter,field,location,cue)=>({kind:'room',chapter,field,location,cue});
 const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
-const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
+// Retain published image URLs. All new phone captures use a landscape device.
+const smallPhone={...landscape,width:667,height:375};
 export const scenes={
  ...documentationScenes,
- 'cedar-service-tag-portrait':{kind:'cedarAudience',cue:'cedarMark',viewport:portrait},
+ 'cedar-service-tag-portrait':{kind:'cedarAudience',cue:'cedarMark',viewport:smallPhone},
  'cedar-service-tag-landscape':{kind:'cedarAudience',cue:'cedarMark',viewport:landscape},
  'aft-courier':{kind:'twinWorld',port:'Gammu',rear:'courier'},
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
@@ -48,7 +49,7 @@ export const scenes={
  'pale-guard-lower-deck':{kind:'paleGuardDeck',deck:'lower',nativePixels:true,viewport:{width:1440,height:900}},
  'pale-reach-bomber-flight':{kind:'paleReliefBombers',nativePixels:true,viewport:{width:1440,height:900}},
  'strider-offer':{kind:'captainOffer'},
- 'strider-offer-portrait':{kind:'captainOffer',viewport:portrait},
+ 'strider-offer-portrait':{kind:'captainOffer',viewport:landscape},
  'hearth-flight-plan':{kind:'hearthApron',room:'offer'},
  'kez-marr':{kind:'hearthApron',room:'witness',line:4},
  'hearth-blockade':{kind:'hearthCordon',ship:'flag'},
@@ -75,7 +76,7 @@ export const scenes={
  'lantern-repair':{kind:'lanternWorkshop'},
  'lantern-traffic-desk':{kind:'lanternWorkshop',desk:true},
  'lantern-press-gauge':{kind:'lanternWorkshop',gauge:true},
- 'golden-anchor-decloak-portrait':{kind:'digWing',viewport:portrait},
+ 'golden-anchor-decloak-portrait':{kind:'digWing',viewport:landscape},
  'golden-anchor-decloak':{kind:'digWing'},
  'glass-anchor-hold':{kind:'glassHold'},
  'scholars-border-ice':{kind:'scholarsPatrol',gate:true},
@@ -86,10 +87,10 @@ export const scenes={
  'tobin-tool-tin':{kind:'workshopFilm',visit:'tobin',motion:{frames:540,hz:18},viewport:{width:1080,height:676}},
  'tobin-apprentice-wages':{kind:'tobinWorkshop',inspect:true},
  'lantern-ice-berth':{kind:'lanternMine'},
- 'lantern-signal-portrait':{kind:'lanternMine',signal:true,viewport:portrait},
+ 'lantern-signal-portrait':{kind:'lanternMine',signal:true,viewport:landscape},
  'beckford-broadside':{kind:'beckfordSiege',shot:'final'},
  'beckford-approach':{kind:'beckfordApproach'},
- 'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:portrait},
+ 'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:landscape},
  'strider-haven':{kind:'captainOffer',cue:'haven'},
  'copper-rendezvous-chart':{kind:'captainOffer',cue:'chart'},
  'sable-passage-convoy':{kind:'sableConvoy'},
@@ -107,14 +108,14 @@ export const scenes={
  'ashby-receipt':{kind:'custody',shot:'receipt'},
  'mobile-flight-helm':{kind:'cockpit',panel:'tilt',viewport:landscape},
  'mobile-combat-console':{kind:'cockpit',panel:'combat',viewport:landscape},
- 'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:portrait},
+ 'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:landscape},
  'waylark-loot-contacts':{kind:'cockpit',ship:'Waylark',panel:'loot-returns',viewport:{width:1440,height:900,deviceScaleFactor:1}},
  'breakwater-target-dials':{kind:'cockpit',ship:'Breakwater',panel:'fighter-rotors',viewport:{width:1440,height:900,deviceScaleFactor:1}},
- 'breakwater-mobile-target-dials':{kind:'cockpit',ship:'Breakwater',panel:'fighter-rotors',viewport:portrait},
+ 'breakwater-mobile-target-dials':{kind:'cockpit',ship:'Breakwater',panel:'fighter-rotors',viewport:landscape},
  'surveyor-tractor-switches':{kind:'cockpit',ship:'Waylark Surveyor',panel:'scout-tractor',clip:'.scout-tractor',viewport:{width:1440,height:900,deviceScaleFactor:2}},
- 'surveyor-mobile-recovery':{kind:'cockpit',ship:'Waylark Surveyor',panel:'scout-tractor',viewport:portrait},
+ 'surveyor-mobile-recovery':{kind:'cockpit',ship:'Waylark Surveyor',panel:'scout-tractor',viewport:landscape},
  'waylark-maneuver-switches':{kind:'cockpit',panel:'courier-dock',clip:'.courier-maneuvers',viewport:{width:1440,height:900,deviceScaleFactor:2}},
- 'waylark-mobile-maneuvers':{kind:'cockpit',panel:'courier-dock',viewport:portrait},
+ 'waylark-mobile-maneuvers':{kind:'cockpit',panel:'courier-dock',viewport:landscape},
  'waylark-center-glass':{kind:'cockpit',panel:'center',clip:'.deck-center',viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'cockpit-approach':{kind:'cockpit',ship:'Waylark'},
  'cockpit-capstan':{kind:'cockpit',ship:'Capstan'},
@@ -180,13 +181,13 @@ export const scenes={
  'golden-anchor-descent':{kind:'goldenGround',room:'canyon',cue:'beacon'},
  'golden-anchor-briefing':{kind:'goldenGround',room:'pad',cue:'rackRelease',briefing:true},
  'golden-anchor-collar':{kind:'goldenEscape'},
- 'golden-anchor-collar-portrait':{kind:'goldenEscape',viewport:portrait},
+ 'golden-anchor-collar-portrait':{kind:'goldenEscape',viewport:landscape},
  'golden-anchor-workbench':{kind:'goldenGround',room:'canyon',cue:'fieldFootsteps',travel:895},
  'golden-anchor-landing-shelf':{kind:'goldenGround',room:'canyon',cue:'fieldLatch',travel:895},
  'golden-anchor-canyon':{kind:'goldenGround',room:'canyon',cue:'descent',travel:340},
  'golden-anchor-panels':{kind:'goldenGround',room:'trench',cue:'panelCut'},
  'golden-anchor-loading':{kind:'goldenGround',room:'pad',cue:'rackCall'},
- 'golden-anchor-panels-portrait':{kind:'goldenGround',room:'trench',cue:'panelCut',viewport:portrait},
+ 'golden-anchor-panels-portrait':{kind:'goldenGround',room:'trench',cue:'panelCut',viewport:landscape},
  'golden-anchor-dig':{kind:'goldenGround',room:'trench',cue:'letters'},
  'juniper-relay':room(6,'krell','relay','wire'),
  'kessel-market':room(9,'kessel','scales','read'),
@@ -205,14 +206,14 @@ export const scenes={
  'tobin-back-door':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
  'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
- 'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{...portrait,deviceScaleFactor:3}},
+ 'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{...landscape,deviceScaleFactor:3}},
  'margravine-breakup':{kind:'margravineBreakup'},
  'amber-crossing-hail':{kind:'vollHail'},
  'wick-breakup':{kind:'wickBreakup'},
  'wick-launch-deck':{kind:'wickGallery',cue:'deck'},
  'needlework-mobile-rock':{kind:'documentation',system:'Omega-3',miningField:'Needlework'},
  'wick-observation':{kind:'wickGallery',cue:'reason'},
- 'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}
+ 'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:landscape}
 };
 
 // Mesh probes are captured only when named with --only. They are not part of the gallery.

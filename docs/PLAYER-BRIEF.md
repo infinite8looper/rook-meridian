@@ -88,6 +88,12 @@ Track a known contact as it crosses the windshield edge, a metal pillar and an i
 
 HUD target marks should read as projections on the glass, with subtle texture and optical distortion at the edge. Verify that labels remain readable in sunlight and over the instrument panel. Use one documented steering boundary. Jeremy accepted either the full window or the full screen. Preserve steering when a held drag crosses the instrument deck, and track the fire button independently of the steering button. A deliberate instrument tap still operates its switch. Test down, drag, press fire, release one button, cross a screen, and release the other in both orders. For mobile, his suggested interaction was tilt to steer and tap to fire. Provide calibration and a touch path when motion input is unavailable. On an actual phone, use HUD controls alone to fly, change modes, fire, tractor, navigate, dock, trade and restore the pilot. Browser-emulated touch and physical tilt are separate checks. [Touch flight](../src/touch-flight.js) · [Mobile QA](BROWSER-QA.md#mobile-controls)
 
+> “holosphere revamp looks good”
+>
+> “for phone: mobile view should be in *landscape* mode, not portrait”
+
+Use the [December 14 launch](HOLOSPHERE.md) as the lighting baseline. On phones, turn sideways to play. Turning upright should hold flight, mission clocks and radio playback and clear held controls. Check a turn with a finger down, both launch sequences, the courier clock and the two-handed combat controls. Use real landscape phone captures when updating the gallery. Check the full interaction on physical phones, including permission prompts and display cutouts.
+
 ## Flight, navigation, effects and sound
 
 > “docking should auto-align ship with the docking port/ring prior to "dock"”

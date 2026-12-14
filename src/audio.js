@@ -10,7 +10,7 @@
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
   let voiceAudio=null,voiceKey=null,voiceBusy=false,voicePlayAttempt=0,conversationToken=null;
-  let filmMix=false,filmOutput;
+  let filmMix=false,filmOutput,turnHeld=false;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
 
@@ -88,15 +88,16 @@
     return true;
   }
   function unlock() {
+    if(turnHeld)return;
     try { if (!ctx && !makeGraph()) return; unlocked=true;
       if(ctx.state!=='running') { const resume=ctx.resume(); if(resume?.catch) resume.catch(()=>{}); }
-      if(playing?.el.paused && musicOn && !document.hidden) attemptPlay(playing);
+      if(playing?.el.paused && musicOn && !document.hidden&&!turnHeld) attemptPlay(playing);
     } catch { /* Audio remains optional on devices without an available audio output. */ }
   }
   function updateVolumes() {
     if(!ctx) return;
-    smooth(mix.gain,filmMix||document.hidden?0:masterLevel,.045);
-    smooth(filmOutput.gain,document.hidden?0:masterLevel,.045);
+    smooth(mix.gain,filmMix||document.hidden||turnHeld?0:masterLevel,.045);
+    smooth(filmOutput.gain,(document.hidden||turnHeld)?0:masterLevel,.045);
     smooth(music.gain,musicOn ? (duck ? .38 : .92)*targetQuiet:0,.45);
     smooth(synth.gain,playing?.ready ? 0:.66,.7);
     if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn&&!filmMix ? (duck ? .13 : .32):0),0,1);
@@ -106,7 +107,7 @@
   function setMusic(on) {
     musicOn=!!on;
     if(!musicOn && playing) playing.el.pause();
-    if(musicOn && playing && unlocked && !document.hidden) attemptPlay(playing);
+    if(musicOn && playing && unlocked && !document.hidden&&!turnHeld) attemptPlay(playing);
     updateVolumes();
   }
   let glassBus=null;
@@ -127,7 +128,7 @@
   function syncRecordedVoice() {
     const audio = voiceAudio;
     const attempt = ++voicePlayAttempt;
-    if (document.hidden) {
+    if (document.hidden||turnHeld) {
       audio.pause();
       return;
     }
@@ -166,7 +167,7 @@
     let fellBack=false;
     const fallback=()=>{
       if(token!==speechToken||fellBack)return;fellBack=true;voiceAudio=null;
-      if(afterRecording||!voiceFallback||document.hidden||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
+      if(afterRecording||!voiceFallback||document.hidden||turnHeld||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
       try{const profile=VoiceBank.profile(speaker),u=new global.SpeechSynthesisUtterance(display(line));
         u.voice=VoiceBank.selectVoice(speaker,global.speechSynthesis.getVoices());
         u.lang=u.voice?.lang||'en-US';u.rate=profile.rate;u.pitch=profile.pitch;u.volume=masterLevel;
@@ -220,6 +221,7 @@
     rejected.clear(); lastTrack=''; mediaGroup=''; wantedGroup=''; retryAt=0; tracksAccepted=library.length>0;
   }
   function attemptPlay(record) {
+    if(turnHeld)return;
     try { const p=record.el.play(); if(p?.catch) p.catch(err=>{
       if(playing!==record) return;
       if(err?.name==='NotAllowedError') {retryAt=ctx.currentTime+2;return;}
@@ -732,7 +734,7 @@
     return ctx&&unlocked&&ctx.state==='running'?{context:ctx,output:filmOutput}:null;
   }
   function tick(dt,state={}) {
-    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
+    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden || turnHeld) return;
     const now=ctx.currentTime, mode=String(state.mode||'').toLowerCase(), active=/flight|space|fly|combat|cruise|autopilot|travel|cutscene|cinematic/.test(mode);
     syncPassageVoice(mode==='flight'&&state.holePassage);
     samples?.ringDoors?.(effects,state.planetRingSounds);
@@ -767,7 +769,7 @@
     });
   }
   function cue(name,position,detail={}) {
-    if(!unlocked || !ctx || ctx.state!=='running' || document.hidden) return;
+    if(!unlocked || !ctx || ctx.state!=='running' || document.hidden || turnHeld) return;
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
     cueTimes[lane]=at; const positionDefault=Math.sin(++panIndex*2.4)*.25;
     const p=Number.isFinite(position)?clamp(position,-1,1):positionDefault;
@@ -1036,10 +1038,24 @@
     }
   }
   if(global.document) document.addEventListener('visibilitychange',()=>{
-    if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
+    if(voiceAudio)syncRecordedVoice();else if(document.hidden||turnHeld)stopVoice();
     updateVolumes();
-    if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
+    if(document.hidden||turnHeld) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  function holdForTurn(hold){
+    if(hold===turnHeld)return;
+    turnHeld=hold;
+    if(voiceAudio)syncRecordedVoice();
+    if(hold){
+      playing?.el.pause();
+      if(voiceBusy&&!voiceAudio)global.speechSynthesis?.pause?.();
+      if(ctx?.state==='running')ctx.suspend?.()?.catch?.(()=>{});
+    }else{
+      if(voiceBusy&&!voiceAudio)global.speechSynthesis?.resume?.();
+      if(unlocked&&!document.hidden)unlock();
+    }
+    updateVolumes();
+  }
+  global.AudioDeck={holdForTurn,unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

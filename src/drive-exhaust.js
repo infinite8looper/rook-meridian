@@ -118,6 +118,30 @@ function drawCanvasDriveJet(r,jet,deck=null){
  ctx.restore();
 }
 
+// A luminous face just inside a pressure carrier's throat. The permanent
+// metal underneath stays cold when either engine is isolated.
+function pressureDriveLight(canvas=false){
+ const m={p:[],n:[],c:[],e:[],materialScale:.006};
+ // Cool from a white centre through the copper lining. The small radial
+ // notches belong to the liner and therefore rotate with the ship.
+ const bands=[[0,1,.97,.91,1.55],[.33,1,.83,.63,1.28],[.57,1,.48,.21,.96],
+  [.79,.79,.29,.10,.54],[1,.29,.13,.08,.04]];
+ const point=(i,j)=>{
+  const a=Math.PI*i/16,[r,red,g,b,em]=bands[j];
+  const shade=j>1&&i%2?.75:1;
+  m.p.push(r*Math.cos(a),r*Math.sin(a),-.12*(1-r*r));
+  m.n.push(0,0,-1);
+  // The software rasterizer interpolates illumination but holds the
+  // pigment constant per triangle. Interpolate only heat on that path.
+  if(canvas){m.c.push(.88,.45,.22);m.e.push(1.6*em*em*shade)}
+  else {m.c.push(red,g,b);m.e.push(em*shade)}
+ };
+ for(let j=1;j<bands.length;j++)for(let i=0;i<32;i++){
+  point(i,j);point(i,j-1);point(i+1,j);
+  if(j>1){point(i+1,j-1);point(i+1,j);point(i,j-1)}
+ }
+ return m;
+}
 function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false){
  for(const socket of mesh.exhaust||[]){
   if(!socket.cuff)continue;
@@ -125,5 +149,9 @@ function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false){
   const radius=scale*socket.cuff,width=radius*(.94+.085*opening);
   const at=mountToWorld([socket.x,socket.y,socket.z+socket.cuff*(.12-.24*opening)],pos,basis,scale);
   r.mesh('engine-petal-cuff',Models.nozzleCuff,at,[width,width,radius],basis);
+  if(opening>0&&socket.throat!=null){
+   const center=mountToWorld([socket.x,socket.y,socket.throat],pos,basis,scale);
+   r.mesh('pressure-drive-light',()=>pressureDriveLight(!r.gl),center,radius*(.48+.17*Math.sqrt(opening)),basis);
+  }
  }
 }

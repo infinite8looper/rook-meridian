@@ -369,3 +369,16 @@ test('Oren’s glasses play two synchronized chimes and a three-mode rim at the 
  assert.ok(bus.out&&burst.every(t=>t.out.out.out===bus));
  run("AudioDeck.stopConversation()");
 });
+
+test('phone rotation pauses a recorded line in place until the game is both visible and landscape',()=>{
+ const {run,recorded}=audio();
+ run(`VoiceBank.clips[VoiceBank.key("The key","Onda")]="key.mp3";
+ AudioDeck.speak("The key","Onda");AudioDeck.holdForTurn(true)`);
+ recorded[0].currentTime=1.7;
+ run('document.hidden=true;document.visibilitychange();document.hidden=false;document.visibilitychange()');
+ assert.equal(recorded[0].paused,true);
+ assert.equal(recorded[0].plays,1);
+ run('AudioDeck.holdForTurn(false);AudioDeck.holdForTurn(false)');
+ assert.equal(recorded[0].plays,2);
+ assert.equal(recorded[0].currentTime,1.7);
+});

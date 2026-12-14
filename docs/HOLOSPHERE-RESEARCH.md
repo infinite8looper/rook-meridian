@@ -2,6 +2,10 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Current phone layout
+
+Jeremy approved the enclosure effect on December 14 and requested landscape for phones. Use the [landscape launch recording](http://127.0.0.1:8942/phone-81ce/) for the current layout. The portrait studies below are historical. Retain their evidence about curvature at narrow fields of view.
+
 ## Watch at flight speed
 
 [Desktop](http://127.0.0.1:8942/canopy-729e/) · [Portrait](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Try the current cockpit](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch)

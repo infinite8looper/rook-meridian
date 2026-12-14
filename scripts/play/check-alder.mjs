@@ -8,10 +8,10 @@ export default async function checkAlder(play){
  await play.wait(650);
  await play.waitFor("!!document.querySelector('#divider')");
  const shots=await read("Array.from(document.querySelectorAll('[data-view]'),b=>b.dataset.view)");
- assert.equal(shots.length,11);
- for(const [i,key] of shots.entries()){
+ assert.equal(shots.length,16);
+ for(const key of shots){
   await play.clickSelector('[data-view="'+key+'"]');
-  const event=i>=7;
+  const event=['signal','release','stream','fade'].includes(key);
   await play.waitFor('document.querySelector("#right").src.endsWith("'+(event?3:1)+'-'+key+'.png")');
   await play.waitFor("Array.from(document.images).every(img=>img.hidden||img.complete&&img.naturalWidth===1600&&img.naturalHeight===1000)");
   assert.equal(await read("document.querySelector('#divider').hidden"),event);

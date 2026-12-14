@@ -464,12 +464,28 @@ class DeckRaster {
   const red=255*colors[at]*(tone?.[0]??1),green=255*colors[at+1]*(tone?.[1]??1),blue=255*colors[at+2]*(tone?.[2]??1);
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
   const last=Math.min(h,Math.ceil(cy-.5));
+  // Most pixels on a nearby ship are opaque painted metal. Keep its
+  // perspective-correct repeat and depth test in a short inner loop.
+  // The other path also handles glass, faces, floor shadows and deck lamps.
+  const plainMetal=map&&grain&&!work&&!floor&&!gloss&&opacity===1;
   for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){
    const row=y+.5-ay,edge=ax+row*slope,other=y+.5<by?ax+row*upper:bx+(y+.5-by)*lower;
    const left=Math.max(0,Math.ceil(Math.min(edge,other)-.5)),right=Math.min(w,Math.ceil(Math.max(edge,other)-.5));
    const col=left+.5-ax;
    let z=za+row*dzY+col*dzX,lum=la+row*dlY+col*dlX;
    let u=ua+row*duY+col*duX,v=va+row*dvY+col*dvX;
+   if(plainMetal){
+    const tex=map.pixels,tw=map.w,th=map.h;
+    for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
+     if(z<=depth[idx])continue;
+     depth[idx]=z;
+     const invZ=1/z,tu=u*invZ,tv=v*invZ;
+     const tx=Math.floor((tu-Math.floor(tu))*tw),ty=Math.floor((tv-Math.floor(tv))*th);
+     const value=lum*invZ*(.52+tex[(ty*tw+tx)*4]/255*1.12),at=idx*4;
+     pixels[at]=red*value;pixels[at+1]=green*value;pixels[at+2]=blue*value;pixels[at+3]=255;
+    }
+    continue;
+   }
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;

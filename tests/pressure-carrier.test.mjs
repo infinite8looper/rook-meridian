@@ -2,6 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the throat is open across its lit face and a disabled port drive leaves one hot core',()=>{
+ const {run}=game();
+ run(`const pos=[20,-76,205],basis=V.basis(.41,.33,-.2),lights=[],collars=[];
+ function draw(software,power,offline){
+  const r={gl:software?null:{},cache:new Map(),cam:{eye:[0,0,0]},glow(){},
+   mesh(key,build,at,size){
+    const m=build();this.cache.set(key,{m});
+    if(key==='pressure-drive-light')lights.push({m,at,size});
+    if(key==='engine-petal-cuff')collars.push({at,size});
+   }};
+  lights.length=collars.length=0;
+  drawShip(33,pos,19,basis,null,power,r,offline);
+ }`);
+ for(const compact of [false,true]){
+  assert.ok(run(`(()=>{
+   const hull=Models.ship(33,undefined,${compact});
+   for(const socket of hull.exhaust)for(let i=0;i<16;i++){
+    const a=Math.PI*i/8,r=socket.cuff*.64;
+    const from=[socket.x+Math.cos(a)*r,socket.y+Math.sin(a)*r,socket.throat];
+    if(meshContact(hull,from,[0,0,-1])||!meshContact(hull,from,[0,0,1],.01))return false;
+   }
+   draw(${compact},.12,false);
+   if(lights.length!==2||collars.length!==2)return false;
+   const idle=lights[0].size,width=collars[0].size[0];
+   draw(${compact},3.5,true);
+   const socket=hull.exhaust[1],light=lights[0],m=light.m;
+   if(lights.length!==1||light.size<=idle||collars[0].size[0]>=width||collars[1].size[0]<=width||
+    dist(light.at,mountToWorld([socket.x,socket.y,socket.throat],pos,basis,19))>1e-6||
+    !m.e.every(Number.isFinite)||m.p.length!==m.e.length*3||m.p.length!==m.c.length)return false;
+   draw(${compact},0,false);
+   return !lights.length&&collars.length===2;
+  })()`));
+ }
+});
+
 test('eight pressure pods keep their chassis, openings and worn skins in both renderers',()=>{
  const {run}=game();
  run("const full=Models.ship(33),small=Models.ship(33,undefined,true)");

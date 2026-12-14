@@ -1,5 +1,23 @@
 # Local browser verification
 
+## Landscape phone flight
+
+[Phone review on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Silent launch and relaunch](http://127.0.0.1:8942/phone-81ce/launch.mp4) · [Courier clock](http://127.0.0.1:8942/phone-81ce/courier.png). The current phone layout is landscape. Earlier portrait records are historical. The two desktop and narrow-screen studies remain the approved lighting references.
+
+On 81ce313a9ddfee85, Watch784 opened the home screen upright in Chrome phone emulation, turned to 844 × 390 and launched from Sable Anchor. Turning upright held launch time. After release, a rotation with a finger down cleared the pending tap, keyboard input and steering. Position, velocity and both simulation clocks held until the 667 × 375 view appeared. A fresh touch on the 108 × 47 sailing clock opened the matching medical waybill. Watch785 recorded 1,077 frames over 37.23 seconds at 844 × 390. The ignition gap peaked at 33 ms. The launch trace covered 482 and 487 presented frames with the sight and bearings gated until the label pass.
+
+Use a separate build and fresh output directories. Run the play driver with `ROOK_PHONE=1` and `AMBER_PILOT=dist/review/dec12-watch463/sable.json`. Use `--scenario scripts/play/phone-turn.mjs --width 390 --height 844` for rotation. Use `RELAUNCH=1` and `--scenario scripts/play/record-launch.mjs --width 844 --height 390` for the film. The gallery run at dist/review/dec14-phones783 includes all 16 mobile recipes from scripts/previews/scenes.mjs. Old URL slugs are preserved so existing links resolve. The first run exposed a side-screen clock in landscape. Moving it into the touch row on the center instrument cleared the clock check.
+
+The 215 targeted tests passed, including two local media tests rerun with a loopback listener. Test physical iOS and Android phones in both landscape directions, with and without rotation lock. Check audio continuation, a held touch, motion centering, safe-area insets and the sight through a second launch.
+
+## Alder’s two drives
+
+[The two drives](http://127.0.0.1:8942/alder-81ce/#drives) · [After the hit](http://127.0.0.1:8942/alder-81ce/#disabled) · [Port coolant](http://127.0.0.1:8942/alder-81ce/#quarters) · [Dorsal machinery](http://127.0.0.1:8942/alder-81ce/#deck). Repeat the procedure below with the updated driver. It takes an immediate stern picture, waits for the port drive to fail and lets the blast clear before returning to that exact camera. The old bulkhead covered both throats. The new shell stops forward of the engine. Each heated surface expands with power and goes out independently.
+
+Watch787 is the previous build. Watch786, 789 and 788 used 81ce313a9ddfee85. The review check exercised all 16 views at 1440 × 900 and 844 × 390 in Watch791 and 792. The new WebGL hull uses 12,422 triangles and 95 wear regions. Canvas uses 9,088 and 79. The M2 Max stern-quarter sample was 60.3 fps in WebGL. Canvas improved from 21.5 to 24.2 fps at 1600 × 1000 but still warned. The optimized loop preserves sampled pixel colors and depth in the deck regression. Watch779’s CPU profile points first to the triangle routine and then to local traffic route planning. Keep the resolution and occlusion tests intact when profiling further.
+
+The 345 focused flight, story, model and software rendering tests passed. The QA flyby uses an earned Watch605 fight-4--3.json with scripts/play/alder-flyby.mjs at 1440 × 900. It breaks formation, turns toward Alder and strafes to port using keyboard input when pressure drops. Watch772 showed the release in the windshield at 93 m. [Watch790](http://127.0.0.1:8942/alder-81ce/pass.png) confirmed it on 81ce313a9ddfee85 with the Waylark travelling at 65 m/s. No camera override is used for this pass.
+
 ## Alder under pressure
 
 [Bridge comparison](http://127.0.0.1:8942/alder-0830d/) · [Door detail](http://127.0.0.1:8942/alder-0830d/#latches) · [Venting](http://127.0.0.1:8942/alder-0830d/#stream) on the review Mac. Drag across the picture. Look for the little red tug the captain mentions. Compare Canvas switches the left side to the current fallback renderer. Use Full resolution for the original PNG on the right. The warning and three vent views are successive stills from a single live encounter.

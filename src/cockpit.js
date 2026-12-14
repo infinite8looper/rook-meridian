@@ -699,7 +699,7 @@ function installDeck(){
  const clock=stage.querySelector('.courier-clock');
  if(clock){
   deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
-  deck.clockPortrait=false;
+  deck.clockInboard=false;
  }
  // The radio can cover the entire center instrument during a long exchange.
  // Keep a separate fault lamp on the port glass, beside both tab controls.
@@ -714,7 +714,7 @@ function leaveDeck(){
  clearHaulerHolds(deck);
  if(deck.stage.isConnected){
   if(deck.linkTab)ui.appendChild(deck.receiver);
-  if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
+  if(deck.clockInboard)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
   for(const [node,mark] of deck.moves)mark.replaceWith(node);
   deck.stage.remove();
  }
@@ -768,9 +768,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
   lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
  }
  updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null,portrait);
- if(deck.clock&&deck.clockPortrait!==(w<h)){
-  deck.clockPortrait=w<h;
-  if(deck.clockPortrait)deck.center.appendChild(deck.clock);
+ const clockInboard=portrait||h<=540&&!!globalThis.matchMedia?.('(pointer:coarse)').matches;
+ if(deck.clock&&deck.clockInboard!==clockInboard){
+  deck.clockInboard=clockInboard;
+  if(deck.clockInboard)deck.center.appendChild(deck.clock);
   else deck.clockHome.insertBefore(deck.clock,deck.clockNext);
  }
  if(deck.fit!==fit){

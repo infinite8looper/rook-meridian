@@ -1,10 +1,53 @@
 'use strict';
+// Classify by the physical screen in CSS pixels. Resizing a desktop
+// window, opening the keyboard or splitting a tablet must not stop flight.
+let turningPhone=false;
+function phoneDisplay(){
+ const screen=globalThis.screen;
+ return !!(globalThis.navigator?.maxTouchPoints>0&&screen?.width&&screen.height&&
+   Math.min(screen.width,screen.height)<=540);
+}
+function syncPhoneTurn(){
+ const hold=phoneDisplay()&&innerWidth<innerHeight;
+ if(hold===turningPhone)return;
+ const prompt=document.getElementById('phone-turn');
+ if(!prompt)return;
+ turningPhone=hold;
+ releaseInputs();
+ lastRender=0;
+ AudioDeck.holdForTurn?.(hold);
+ if(hold){
+  document.getElementById('turn-state').textContent=mode==='home'?
+   'Play in landscape to see the full flight deck.':'Game paused. Turn either way to resume.';
+  if(prompt.showModal)prompt.showModal();
+  else {prompt.setAttribute('open','');ui.inert=true}
+ }else{
+  if(prompt.close)prompt.close();
+  else {prompt.removeAttribute('open');ui.inert=false}
+  if(mode==='flight'){hudClock=1;ui.aftLayout?.invalidate()}
+ }
+}
+function installPhoneLayout(){
+ const prompt=document.getElementById('phone-turn');
+ if(!prompt)return;
+ prompt.addEventListener('cancel',e=>e.preventDefault());
+ addEventListener('resize',syncPhoneTurn);
+ globalThis.screen?.orientation?.addEventListener?.('change',syncPhoneTurn);
+ document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement||!phoneDisplay())return;
+  // Fullscreen is pilot-initiated. Keep the turn cue on browsers which
+  // lack orientation locking or decline a lock.
+  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
+ });
+ syncPhoneTurn();
+}
 const motionHelm={mode:'off',neutral:null,last:0,angle:null,yaw:0,pitch:0};
 let touchPress=null,secondTouch=null,touchShot=null,wasTouchAim=false;
 function centerMotionHelm(){
  motionHelm.neutral=null;motionHelm.last=0;motionHelm.yaw=motionHelm.pitch=0;
 }
 function readHelmMotion(event){
+ if(turningPhone)return;
  const g=event.accelerationIncludingGravity;
  if(!g||![g.x,g.y,g.z].every(Number.isFinite))return;
  const length=Math.hypot(g.x,g.y,g.z);

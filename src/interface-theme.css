@@ -2286,3 +2286,35 @@ button.ward-row i{right:auto;left:-11px}
 .deck-bridges [data-condition="damaged"]{color:#ffda96;background:#3b2915;border-color:#bb9056}
 .deck-bridges [data-condition="critical"]{color:#ffe4df;background:#622922;border-color:#ff8878;box-shadow:inset 4px 0 #ff8878}
 .deck-bridges button:is(:hover,:focus-visible){border-color:white}
+
+/* The phone can rotate either way. Keep the cue outside the flight UI so
+   a radio update or station page change cannot replace it. */
+#phone-turn:not([open]){display:none}
+#phone-turn[open]{
+ position:fixed;inset:0;margin:0;border:0;padding:0;max-width:none;max-height:none;
+ width:100%;height:100%;overflow:auto;background:#06101a;color:#edf7f6;text-align:center;
+ background-image:linear-gradient(180deg,#0312216b,#041320e6 47%,#050f19 82%),url("../assets/art/title.webp");
+ background-size:cover;background-position:center top;overscroll-behavior:contain
+}
+#phone-turn::backdrop{background:#06101a}
+.rotate-deck{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:clamp(10px,2.4vh,24px);padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom))}
+#phone-turn .rotate-id{font-size:13px;letter-spacing:.27em;font-weight:700;color:#ffcd91}
+#phone-turn svg{color:#90ebe5;filter:drop-shadow(0 0 12px #56d5ef65)}
+#phone-turn h1{font-size:clamp(23px,6.4vw,32px);line-height:1.15;max-width:14em;margin:0;color:inherit}
+#phone-turn p{max-width:18em;line-height:1.5;margin:0;font-size:17px}
+#phone-turn .turn-help{color:#a2bcc9;font-size:14px}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ /* Split the lower row between the active deadline and Controls. Keep
+    both touch targets on the glass even while Dispatch is speaking. */
+ .deck-center:has(>.courier-clock:not([hidden])):has(.flight-console[data-open=false]){
+  grid-template-columns:1fr 1fr;
+  &>.flight-console[data-open=false]:not(:has(.console-sensor)){grid-column:1;right:auto;justify-self:stretch}
+  & .console-open{width:100%}
+  &>.courier-clock{position:static;grid-area:2/2;min-height:var(--deck-touch,44px);margin:3px 5px;
+   align-self:stretch;font-size:24px;min-width:0;white-space:normal;padding:3px}
+  &>.deck-notice:not(:empty){grid-area:1/1/2/-1;inset:0 0 auto}
+  &:has(.comms:not(.hidden))>.deck-notice{display:none}
+ }
+ .deck-center:has(.flight-console[data-open=true])>.courier-clock{display:none}
+}

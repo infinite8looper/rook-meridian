@@ -1,8 +1,10 @@
 # Cockpit holosphere
 
-[Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Portrait comparison](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Launch from Sable Anchor](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
+**December 14 visual baseline.** Jeremy approved the revamp with “holosphere revamp looks good”. Preserve the light travelling from the shelf, the return arc below the switches, the curved scan in portrait and the order of the grid, labels and wireframes. Watch739 and Watch743 on build 729e79501af9ca2c are the reference captures. Recheck both launches against them when changing the cockpit. Physical-phone legibility and performance still need a device check.
 
-On this Mac, choose **Compare both starts**. Watch the corners at flight speed. Does the light feel close to the seat? Follow it from the instrument shelf, around the window posts and back under the switches. Try **Half speed for both** to see where it loses depth. You can change speed while paused without moving either picture.
+[Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Landscape phone](http://127.0.0.1:8942/phone-81ce/) · [Launch from Sable Anchor](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
+
+On this Mac, the phone recording shows two consecutive landscape launches at 844 × 390. The rotation prompt and 667 × 375 cockpit are below the film. Earlier portrait recordings document the development process. For the desktop comparison, choose **Compare both starts**. Watch the corners at flight speed. Does the light feel close to the seat? Follow it from the instrument shelf, around the window posts and back under the switches. Try **Half speed for both** to see where it loses depth. You can change speed while paused without moving either picture.
 
 Drag **From first light** to the moment you want to discuss. The arrow keys move both films by 0.05 seconds. Share **Link to this moment** and say which part of the field looks flat, slips against the cockpit or gets in the way. **Inspect the lower arc** magnifies the two places where the sparks meet.
 

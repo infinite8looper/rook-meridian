@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Landscape phone flight
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Flight.** Current game bundle 81ce313a9ddfee85 at /private/tmp/rook-ward27-game370. [Alder’s drives](http://127.0.0.1:8942/alder-81ce/#disabled) · [Cockpit pass](http://127.0.0.1:8942/alder-81ce/pass.png). Reproduction and limits are in BROWSER-QA.md. The 345 transport and flight checks and the separate overlapping 215 mobile and rendering checks passed. The latter included two server tests rerun with loopback access. Use a new build path or the repo play driver. Keep the pre-existing edits to npc-cargo.js and HANDOFF.md and the untracked materials separate.
+
+**Next.** Profile Canvas near the disabled engine. Watch789 measured 24.2 fps, WebGL 60.3 in Watch786. Look at redundant npcLanePlan work when no beneficial route exists. Preserve the ability to change a route as lanes go offline. Return to the original campaign and postgame work in TASKS.md and CAMPAIGN-REBUILD.md. Keep Senet as the only human study pending separate review.
+
+**Release.** [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) for the isolated main branch at 79117346 was in validation at last check. This development work is separate. Verify capture, assembly, deployment and fresh media after validation. Update published phone images from gameplay when the development branch is released.
+
 ## December 14 · The pressure cases
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

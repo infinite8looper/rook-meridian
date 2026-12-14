@@ -23,7 +23,7 @@ function keyFlight(code,e){
  if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
-document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+document.addEventListener('keydown',e=>{if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
  // Tab moves between broadcast controls. A focused button handles Enter or
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
@@ -242,6 +242,7 @@ function timedHearthPerformance(){
   (lastPortTab==='bar'||lastPortTab==='outfit')&&!!p?.recruitment||lastPortTab==='beckford'&&atBeckford()||lastPortTab==='refuge'&&!!outlawRoom()||lastPortTab==='expedition'&&!!p.mission?.shopVisit);
 }
 function gameLoop(now){
+ if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
  const film=mode==='flight'&&activeSphereFilm();
  const opening=timedHearthPerformance();
@@ -275,4 +276,4 @@ function gameLoop(now){
  }
  requestAnimationFrame(gameLoop)
 }
-try{renderer=new SpaceRenderer($('#space'));cfg();showHome();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}
+try{renderer=new SpaceRenderer($('#space'));cfg();showHome();installPhoneLayout();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

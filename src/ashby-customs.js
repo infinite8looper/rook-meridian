@@ -498,6 +498,22 @@ function customsOrders(){
   }[s.phase];
 }
 function drawCoolantVent(r,e,basis,t,portDrive=false){
+  if(portDrive&&e.model===33&&r.card){
+    // An expanding fan from the cracked housing above the port nozzle.
+    // Follow the outboard lip before drifting aft, clear of the live jet.
+    const nozzle=mountToWorld([-.3822-.63*.237,.305,-1.774],e.pos,basis,e.scale);
+    const count=r.gl?16:9,last=Math.floor(t*count);
+    for(let i=last;i>last-2*count;i--){
+      const u=(t-i/count)/2,phase=i*2.4;
+      const spread=u*(.03+.26*u);
+      const offset=[-.46*u+spread*Math.cos(phase),.22*u+spread*Math.sin(phase),-u*(.66+.47*u)];
+      const point=mountToWorld(offset,nozzle,basis,e.scale);
+      const k=Math.min(1,24*u)*(1-u)**2*(16/count);
+      r.card('vent-smoke/'+((i%3+3)%3),point,e.scale*(.054+.67*u),phase+.8*u,i%2?1:-1,k*.31);
+      if(u<.28)r.glow(point,[.048*k,.085*k,.098*k],e.scale*(.043+.26*u));
+    }
+    return;
+  }
   const nozzle=mountToWorld(portDrive?[-.382,.065,-1.98]:[.51,0,-1.65],e.pos,basis,e.scale);
   for(let i=0;i<38;i++){
     const age=(t*.51+i/38)%1,spread=age*age;

@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Landscape phone flight
+
+- [x] [Hold the game upright and resume sideways](BROWSER-QA.md#landscape-phone-flight). Exercise both launch sequences and rotate with a finger down. Make the sailing clock reachable beside Controls. Regenerate all 16 phone recipes in landscape.
+- [ ] Repeat on physical iPhone and Android devices, including an interrupted call, both landscape directions, cutouts, permission refusal, continuous steering plus firing and a station visit. Check any short-screen controls below a 44 px touch target.
+
 ## Milo’s crossing
 
 - [x] [Fly the clearance link](BROWSER-QA.md#flying-alongside-milo) through the patrol turn. Test an early join, both replies, a timed save and the aft receiver.
@@ -14,7 +19,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Join Iona after a direct hit closes Alder’s slot. Repeat with both slots closed. Carry both refusals through a save, the convoy queue, the damage slip and the archive test.
 - [x] [Fly the depot to a decision without pauses](BROWSER-QA.md#the-last-minute-at-the-depot) in a starter Waylark. Compare the warning time, both carrier hulls, distance and supplies used on two losses. Check the live recorder, both bridge switches, saved retry and the restored formation.
 - [x] [Inspect Alder](BROWSER-QA.md#alder-under-pressure) from the pilot’s seat and across the pressure deck. Seat the red tug below the windows, give all eight pods independent wear and show the pressure loss when the distress call becomes eligible. Verify WebGL and Canvas.
-- [ ] Compare the new bridge glazing and pressure cases against the hauler painting under bright and dim light. Check whether the release is readable during a flyby without a tracking camera. Look for remaining flat surfaces on the bow, exposed spine and exhaust housings before applying the process to more transports.
+- [x] [Rebuild the bow, spine and drive housings](BROWSER-QA.md#alders-two-drives). Check both drives from the same angle before and after the blast. Confirm the release during a manual cockpit pass without a tracking camera.
+- [ ] Compare the bridge and cases in more lighting conditions against the hauler painting. Inspect hardware wear and roof glazing. Profile the 24 fps Canvas close-up before applying the treatment to other transports.
 - [ ] Get a first-time pilot’s read on the new warning window and the time required to mark a run on a phone. Compare an uninterrupted manual win with the two losses before changing difficulty. Check equipment and cover after repeating a successful flight.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
 - [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.
@@ -64,7 +70,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Correct the orbital heading leaking into [Ember Rest’s projection](HOLOSPHERE.md#ember-rest-and-copperfield). Check both surface launches, incoming hits and reticle recovery on desktop and phone layouts.
 - [x] [Compare Sable Anchor launches](BROWSER-QA.md#spherical-canopy-ignition) with a curved net, travelling ignition, lit rim and separate tag and wire passes. Keep the projected labels off the rear instrument cards.
 - [x] Test the return sweep at Copperfield and Ember Rest. Hold a lock during a bank, fire and steer through the sill. Check the sight after an actual shield hit.
-- [ ] Review the sense of enclosure, sight alignment and instrument clarity on the first and second launch. Check the pulse in motion on a physical phone. Keep Senet as the only human study until visual approval.
+- [x] Jeremy approved the [holosphere revamp](HOLOSPHERE.md) on December 14. Preserve the enclosed look and staged light sequence in both launches.
+- [ ] On a physical phone check the pulse in motion, sight alignment and instrument clarity through launch and relaunch. Keep Senet as the only human study pending separate visual approval.
 
 ## Juniper Beacon
 

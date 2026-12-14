@@ -41,6 +41,7 @@
      sample(label)             telemetry row (see pageHelpers below)
      startSampling(hz) stopSampling()
      measureRate(ms)           rAF per wall second and simTime per wall second
+     phoneScreen(width,height) rotate an emulated touch phone
      note(text) errors() assertNoErrors()
      log                       the object written to <output>/log.json        */
 import {spawn} from 'node:child_process';
@@ -173,6 +174,13 @@ export async function runPlay(scenario,options={}){
  const safeName=name=>String(name).replace(/[^\w.-]+/g,'-');
 
  const play={
+  async phoneScreen(width,height){
+   if(![width,height].every(n=>Number.isInteger(n)&&n>0))throw Error('Invalid screen size');
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+   await send('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,
+    mobile:true,deviceScaleFactor:1,screenOrientation:width>height?
+     {type:'landscapePrimary',angle:90}:{type:'portraitPrimary',angle:0}});
+  },
   log,output,width,height,canvas,evaluate,
   // Separate diagnostic flights only. Collection deliberately stalls the page.
   async heapCheckpoint(label){
@@ -387,7 +395,8 @@ export async function runPlay(scenario,options={}){
     const main=await connect(endpoint,onEvent);ws=main.socket;send=main.send;
     await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
     await send('Emulation.setFocusEmulationEnabled',{enabled:true});
-    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    if(process.env.ROOK_PHONE==='1')await play.phoneScreen(width,height);
+    else await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     if(process.env.ROOK_TOUCH==='1')await send('Emulation.setTouchEmulationEnabled',{enabled:true});
     // Fresh pilot without touching a real save; frame counter beside the game loop; GL probe before any fallback is forced.
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(window,'localStorage',{get:()=>sessionStorage});

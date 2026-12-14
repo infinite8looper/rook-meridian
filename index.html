@@ -5,6 +5,20 @@
 <canvas id="space" aria-label="Three-dimensional spaceflight view"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
 <div id="backdrop"></div><div id="ui"></div><div id="gate-cinema"><span id="gate-location"></span><button id="gate-free-flight" type="button" aria-label="Cancel docking and return to free flight">Free flight</button></div><div id="toast" role="status" aria-live="polite"></div>
 
+<dialog id="phone-turn" aria-labelledby="turn-title" aria-describedby="turn-state">
+<div class="rotate-deck">
+<div class="rotate-id">ROOK MERIDIAN</div>
+<svg width="168" height="144" viewBox="0 0 168 144" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<rect x="63" y="12" width="47" height="96" rx="8" stroke-dasharray="4 5" opacity=".48"/>
+<path d="M46 27A51 51 0 0 0 22 73m-9-10 9 11 10-10M122 117a51 51 0 0 0 24-46m9 10-9-11-10 10" stroke="#ffc88a" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="36" y="81" width="96" height="48" rx="9" fill="#071722"/>
+<path d="M43 100v10m30-5h22m-11-5v10m-19-12-4 7 4 7m38-14 4 7-4 7" stroke-linecap="round"/>
+</svg>
+<h1 id="turn-title">Turn your phone sideways</h1>
+<p id="turn-state">Play in landscape to see the full flight deck.</p>
+<p class="turn-help">If the screen stays upright, turn off rotation lock.</p>
+</div>
+</dialog>
 <noscript>Enable JavaScript to play Rook Meridian.</noscript>
 </main>
 <script src="src/port-air-traffic.js" defer></script>

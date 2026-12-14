@@ -38,23 +38,35 @@ export default async function alderHull(play){
   }
   play.assertNoErrors();return;
  }
+ const astern=[[.19,.46,-3.43],[0,.07,-1.81],.64];
  const frames=[
+  ['drives',...astern],
   ['port',[-4,.44,.18],[0,.02,-.02],.68],
   ['starboard',[3.94,-.52,-.35],[0,.02,-.02],.70],
   ['upper',[-1.9,.49,-.31],[-.86,.04,-.12],.59],
   ['latches',[1.62,-.09,.27],[.86,.025,.17],.65],
   ['wheelhouse',[-1.18,.20,1.64],[-.34,.225,1.36],.57],
-  ['stern',[1.87,.83,-2.47],[.55,.08,-.68],.68]
+  ['stern',[1.87,.83,-2.47],[.55,.08,-.68],.68],
+  ['bow',[.52,.59,3.16],[0,.11,1.47],.64],
+  ['deck',[-.76,1.73,-1.12],[0,.25,-.64],.72],
+  ['disabled',...astern],
+  ['quarters',[-1.60,.54,-2.83],[-.35,.08,-1.51],.52]
  ];
  for(const [name,eye,at,fov] of frames){
   await play.stage((eye,at,fov)=>{window.bayCamera=[eye,at,fov]},eye,at,fov);
+  if(name==='disabled'){
+   await play.waitFor('p.mission.passage.mineGone===true');
+   await play.wait(2600);
+  }
   await play.wait(540);
   const state=await play.evaluate(`(()=>{
    const e=passageShip('lead'),key='h33'+(skinFor(e)||''),mesh=(renderer.cache.get(key+'-compact')||renderer.cache.get(key))?.m;
-   return {model:e.model,triangles:mesh?.p.length/9,wear:mesh?.wearPanelCount,age:p.mission.passage.age};
+   return {model:e.model,triangles:mesh?.p.length/9,wear:mesh?.wearPanelCount,age:p.mission.passage.age,
+     portOffline:!!p.mission.passage.mineGone};
   })()`);
   play.note(JSON.stringify({name,...state}));
   assert.ok(state.triangles>0&&state.model===33);
+  if(name==='drives'||name==='disabled')assert.equal(state.portOffline,name==='disabled');
   await play.shot(name);
  }
  play.assertNoErrors();
