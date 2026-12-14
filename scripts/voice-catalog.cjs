@@ -116,6 +116,7 @@ for(const line of nightClass){
 }
 const scholars=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
  scholarRoom.people.map(q=>[q.name,...(q.id==='denby'?[]:[q.intro,q.returning,...q.refusal]),
+  ...(q.id==='denby'?Object.values(cycleTutor):[cycleWitness[q.id]]),
   ...q.rumors.map(([key])=>scholarRoom.lines[key]),
   ...[q.missionReplies,q.bribeLines,q.receipts,q.reportReceipts,q.reportLines].flatMap(rows=>Object.values(rows||{}))])
 `,{nightClassLines:{},anchorBarBody:null});

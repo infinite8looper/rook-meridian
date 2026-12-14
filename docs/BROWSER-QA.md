@@ -1,5 +1,21 @@
 # Local browser verification
 
+## Two bells
+
+[Compare the two interviews on this Mac](http://127.0.0.1:8942/bells-e1c1/bells.html) · [Play from the concourse](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=counter) · [Check the tickets](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=claim)
+
+Start from a chapter five pilot who told Kade to wait. Watch934 and 935 used dec13-ink66/checkpoints/university-bar.json on build e1c1e6ced8babbbf. In each run Arlo heard the alarm. The player checked a wrong ticket, corrected it, gave the ticket to Ruth, joined Kade, interviewed Voss and came back to Ruth before the excavation. All three tickets passed touch checks at their upper and lower edges. Watch936 opened the four review starts in separate temporary storage. Tests in night-class.test.mjs cover reloading at a witness, jobs and funds, early and late replies, and both outcomes after Wick. The later return still needs a continuous flight check.
+
+```sh
+mkdir -p "$SITE/scripts/previews"
+cp scripts/play-driver.mjs "$SITE/scripts/"
+cp scripts/previews/static-server.mjs "$SITE/scripts/previews/"
+AMBER_PILOT="$REVIEW/checkpoints/university-bar.json" ROOK_PHONE=1 TAP=1 VOSS_PATH=pilot \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/two-bells.mjs --width 667 --height 375 --output "$OUT/pilot"
+AMBER_PILOT="$REVIEW/checkpoints/university-bar.json" ROOK_PHONE=1 TAP=1 VOSS_PATH=paper \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/two-bells.mjs --width 844 --height 390 --output "$OUT/paper"
+```
+
 ## The seventh paper
 
 [Review on this Mac](http://127.0.0.1:8942/scholar-92be/class.html) · [Ask Ruth](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=roll) · [Compare the offers](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=choice) · [Radio](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=air) · [Post](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=bag)

@@ -606,7 +606,9 @@ At rank 9, Kade radios you in space. When she signs off, your chart plots a cour
 
 ![Kade offering Rook the unpaid search for Quill at the university table](https://infinite8looper.github.io/rook-meridian/previews/university-offer.webp?capture=a6e1ce02189f0888)
 
-When Voss arrives, he believes you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Kade remembers which question you asked on the flight to Golden Anchor.
+Kade remembers a woman looking for her son’s bicycle outside the burned laboratory. To follow up, choose **Come back later**, then **Talk to the regulars → Ruth Denby** on the concourse. Compare her description with a witness’s directions. You can also help after the interview, before you leave for Golden Anchor.
+
+When Voss arrives, he believes you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Ask Ruth about him before you launch. Kade remembers which question you asked on the flight to Golden Anchor.
 
 ![Voss turning over his docket while Kade waits for Rook’s question](https://infinite8looper.github.io/rook-meridian/previews/voss-interview.webp?capture=d269d2d099edb2b0)
 

@@ -1,5 +1,9 @@
 # Voice production
 
+## Two bells
+
+The [university bar](voice-review.html?scene=university-bar) now has 130 clips. Ten new lines for Ruth and one for each of the six guests add 107.4 seconds, bringing the game to 3,430 clips. The local Qwen3 run used the same synthetic voices and reference directories described below. Transcription returned two spelling differences, tyres/tires and licence/license. Acting and mix still need listening. Repeat with `--scene university-bar` for all seven speakers.
+
 ## The seventh paper
 
 The university cast has [15 night class recordings](voice-review.html?scene=night-class), [114 pub recordings](voice-review.html?scene=university-bar) and [12 follow-up recordings](voice-review.html?scene=seventh-paper). The 70 new takes cover all seven speakers and run for 354.7 seconds. Their reference performances are the existing synthetic [tutor](voice-auditions/night-class/) and [regulars](voice-auditions/university-bar/).

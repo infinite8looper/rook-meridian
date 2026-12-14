@@ -1,6 +1,6 @@
 'use strict';
 
-// The public house stays open once Kade's table has cleared. The former
+// The public house stays open while Kade waits at her table. The former
 // observatory cleaner keeps the counter and lends out the teaching plates.
 const scholarRoom=(()=>{
  const watch='Bretonia Police',ore='Independent Miners Guild',freight='Gateway Shipping',
@@ -97,8 +97,8 @@ const scholarRoom=(()=>{
  ];
  return {port:'Cambridge',key:'regionalBar',people,byId:new Map(people.map(person=>[person.id,person])),
   publicBroker:true,publicRound:true,density:6,liveBar:anchorBarBody,
-  aside:person=>(person.id==='denby'&&!paperClass()?.paper?nightClassBody():'')+seventhPaperBody(person),
-  speech:person=>person.id==='denby'?(paperClass()?.paper?[paperLine(person.id)]:nightClassSpeech()):[],
+  aside:person=>bicycleBody(person)+(person.id==='denby'&&!paperClass()?.paper?nightClassBody():'')+seventhPaperBody(person),
+  speech:person=>[...bicycleSpeech(person),...(person.id==='denby'?(paperClass()?.paper?[paperLine(person.id)]:nightClassSpeech()):[])],
   weights:[[watch,60],[carrier,10],[exchange,10],[freight,10],[clinic,10]],
   seats:{counter:[1,3,1,0],map:[3,4,0,1],window:[8,5,-1,0],stairs:[7,1,0,1],bench:[4,1,0,1],piano:[6,5,0,-1]},
   seatNames:{counter:'University public house',map:'Map table',window:'Observatory window',stairs:'Back stairs',bench:'Long bench',piano:'By the piano'},
@@ -137,6 +137,92 @@ const scholarRoom=(()=>{
    lamps:'The eye ward keeps a room on Slate Crossing. The windows there are dark enough to see the dust between stars.'
   }};
 })();
+
+// The bicycle Kade saw a woman looking for outside Quill's laboratory.
+// The mother knows its distinguishing mark. The regulars saw different
+// parts of the evacuation. Keep both independent of the jobs on their seats.
+const cycleTutor={
+ early:'A woman came in with a bicycle pump. She stood it by the door and asked if anybody had seen the rest of it.',
+ wait:'Your friend brought the boy’s mother in for tea. The bicycle has two bells. One for each hand, she says.',
+ paper:'The pilot came back for his gloves. He wanted to know if the boy at the fire door got out. I wish I knew.',
+ pilot:'I taught that pilot to read ice charts. He still sends me a card every winter, the day they gave him his licence back.',
+ bells:'His mother showed me how he rings the two bells. Left hand for hello. Both hands for get out of my way.',
+ wrong:'They checked. That one belongs to the post office. We can try the other tickets.',
+ found:'They’ve rolled it round to the side door. Would you mind telling her? I promised myself I wouldn’t cry in front of the customers.',
+ sent:'I put the ticket in her hand. She sat there turning it over until the tea went cold.',
+ home:'They came up the hill together this morning. He was riding. She was on the back with her feet stuck straight out.',
+ missed:'That bicycle went to the auction. The whole front row got up and walked out so his mother could buy it for a penny.'
+};
+const cycleWitness={
+ sey:'I heard a little bell under the fire alarm. The tram crew were wheeling the bicycles into the old ticket hall.',
+ greve:'We cleared the railings for the ambulances. I had the bicycles taken to the old ticket hall. Even the ones with flat tyres.',
+ finn:'From the top of my ladder I could see into the old ticket hall. Bicycles all the way up the stairs.',
+ adar:'They asked me to price a room full of bicycles for the auction. I told them to put a lost property sign on the old ticket hall.',
+ toll:'I get through the old ticket hall with a mail cart most days. Had to carry the bags over a pile of bicycles today.',
+ row:'We went in through the old ticket hall with the stretchers. The orderlies had to stack the bicycles against the wall.'
+};
+function bicyclePhase(){
+ if(p.slot!=='classic')return;
+ if(p.wickDestroyed||p.chapter>4)return p.bicycle?.started?'return':null;
+ if(p.chapter!==4)return;
+ if(p.vossQuestion&&p.mission?.universityOffer)return p.vossQuestion;
+ if(p.quillBookmark!=null)return 'wait';
+ if(p.tobinGift)return 'early';
+}
+function bicycleSpeech(person){
+ const phase=bicyclePhase(),s=p.bicycle;
+ if(!phase||!quietCanTalk(person))return [];
+ if(person.id!=='denby')return phase!=='return'&&s?.heard?.includes(person.id)?[cycleWitness[person.id]]:[];
+ if(phase==='return')return s.ending?[cycleTutor[s.ending]]:[];
+ if(s?.sent)return s.heardFromRuth===phase&&phase!=='wait'?[cycleTutor[phase]]:[cycleTutor.sent];
+ return [s?.heardFromRuth===phase&&cycleTutor[phase],s?.started&&phase!=='early'&&phase!=='wait'&&cycleTutor.bells,
+  s?.ticket&&cycleTutor[s.ticket]].filter(Boolean);
+}
+function bicycleChoices(person){
+ const phase=bicyclePhase(),s=p.bicycle,id=person.id;
+ if(!phase||!quietCanTalk(person))return [];
+ if(id!=='denby'){
+  if(!s?.started||phase==='early'||phase==='return'||s.sent||s.ticket==='found'||s.heard.includes(id))return [];
+  return [[id,'Where did the bicycles go?']];
+ }
+ if(phase==='return')return s.ending?[]:[['return','Did they find each other?']];
+ if(s?.heardFromRuth!==phase)return [[phase,phase==='early'?'Ask about the pump by the door':
+  phase==='wait'?'Ask about the missing bicycle':'Did the pilot come back?']];
+ if(s.sent||phase==='early'||!s.heard.length)return [];
+ if(s.ticket==='found')return [['sent','Ask Ruth to give her the ticket']];
+ return [['rail','Railway shed · two bells'],['pair','Ticket hall · two bells'],['single','Ticket hall · one bell']];
+}
+function bicycleBody(person){
+ const s=p.bicycle,choices=bicycleChoices(person),lines=bicycleSpeech(person);
+ if(!choices.length&&!lines.length)return '';
+ let note='';
+ if(choices.some(([key])=>key==='pair'))note='Find the matching ticket. '+scholarRoom.byId.get(s.heard[0]).name+' saw the bicycles in the old ticket hall.';
+ else if(person.id!=='denby'&&lines.length&&!s.sent&&s.ticket!=='found')note='Take this lead back to Ruth Denby at the counter.';
+ else if(person.id==='denby'&&s?.started&&!s.heard.length&&bicyclePhase()!=='return')note='Ask a regular where the fire crew took the bicycles, then come back to Ruth.';
+ const quotes=lines.map(line=>'<p>“'+esc(line)+'”</p>').join('');
+ const controls=choices.map(([key,label])=>button(label,'bicycle:'+key,'smallBtn')).join('');
+ return '<section class="bicycle-case"><h3>The missing bicycle</h3>'+quotes+(note?'<p>'+esc(note)+'</p>':'')+
+  (controls?'<div class="actions">'+controls+'</div>':'')+'</section>';
+}
+function bicycleAction(action){
+ if(mode!=='station'||lastPortTab!=='bar'||residentRoom()!==scholarRoom)return;
+ const id=residentVisit()?.selected,person=scholarRoom.byId.get(id);
+ if(!person||!quietOccupants().some(e=>e.id===id)||!bicycleChoices(person).some(([key])=>key===action))return;
+ const s=p.bicycle??={heard:[]},phase=bicyclePhase();
+ let lines;
+ if(id!=='denby'){s.heard.push(id);lines=[cycleWitness[id]]}
+ else if(phase==='return'){s.ending=s.sent?'home':'missed';lines=[cycleTutor[s.ending]]}
+ else if(action===phase){
+  s.heardFromRuth=phase;
+  if(phase!=='early')s.started=true;
+  lines=bicycleSpeech(person);
+ }else if(action==='sent'){s.sent=true;lines=[cycleTutor.sent]}
+ else {s.ticket=action==='pair'?'found':'wrong';lines=[cycleTutor[s.ticket]]}
+ if(action!=='rail'&&action!=='single')log('Two bells · '+person.name+' · '+lines.join(' '));
+ save();stationPage('bar');
+ ui.querySelector('.bicycle-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
+ AudioDeck.playConversation(person.name,lines);
+}
 
 // Any five regulars include at least one witness from each pair.
 const paperWitnesses={

@@ -290,6 +290,16 @@
  #willow-balance .willow-weights button{font-size:11px}
 }
 
+.bicycle-case{border-block:1px solid #997d56;margin:12px 0;padding:9px 0}
+.bicycle-case h3{margin:0;color:#ffd997}
+.bicycle-case p{margin:6px 0}
+.bicycle-case .actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bicycle-case .smallBtn{margin:0;min-height:44px;white-space:normal}
+@media(max-height:540px){
+ .bicycle-case{padding:4px 0}
+ .bicycle-case p{font-size:15px;line-height:1.2;margin:4px 0}
+ .bicycle-case .smallBtn{padding:4px 7px;flex:1 1 110px}
+}
 /* The university sends a duplicate of the ward's duty board. */
 .paper-case{border-top:1px solid #a58655;margin:12px 0;padding-top:10px}
 .paper-case.leftcard{width:min(100%,790px);max-width:none;background:linear-gradient(108deg,#142934f5,#081622f5);border:1px solid #607776;border-top:3px solid #e3be85}

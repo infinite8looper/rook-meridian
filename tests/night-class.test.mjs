@@ -197,3 +197,50 @@ test('an existing five-person visit keeps its conversations until the next chang
  restored("act('dock:concourse');act('dock:bar')");
  assert.equal(restored('quietOccupants().length'),6);
 });
+
+test('the public house keeps Kade waiting through a witness, news and Continue',()=>{
+ const storage=new Map(),run=tutorial(storage,false,'classic');
+ run(`Object.assign(p,{chapter:4,tobinGift:true,rank:9,kadeCheckedIn:true,quillBookmark:5,storyWork:{chapter:4,earned:true}});
+ act('dock:universityCounter');talk();act('bicycle:wait');act('bicycle:pair');
+ const friend=quietOccupants().slice(1).find(q=>quietCanTalk(scholarRoom.byId.get(q.id))).id;
+ act('residentleave');act('talkresident:'+friend);act('bicycle:'+friend);save()`);
+ assert.ok(run('p.bicycle.started&&!p.bicycle.ticket&&p.bicycle.heard.length===1&&canMeetVoss()'));
+ const seats=run('JSON.stringify(quietOccupants())'),funds=run('p.credits');
+ const next=tutorial(storage,true,'classic');
+ assert.ok(next("lastPortTab==='bar'&&ui.innerHTML.includes('old ticket hall')&&!p.mission"));
+ next(`act('residentleave');act('dock:news');act('dock:bar');talk();
+ act('bicycle:single');act('bicycle:sent')`);
+ assert.ok(next("p.bicycle.ticket==='wrong'&&!p.bicycle.sent"));
+ next("act('bicycle:pair');act('bicycle:sent');act('bicycle:rail');save()");
+ assert.equal(next('JSON.stringify(quietOccupants())'),seats);
+ assert.ok(next("p.bicycle.ticket==='found'&&p.bicycle.sent&&canMeetVoss()"));
+ const receipt=tutorial(storage,true,'classic');
+ receipt("act('residentleave');act('dock:expedition')");
+ assert.ok(receipt("p.mission.quillReoffer&&expeditionLines('pub')[0]==='backAtTable'"));
+ assert.equal(receipt('p.credits'),funds);
+});
+
+test('the bicycle story respects witness standing, story timing and the two accounts of Voss',()=>{
+ const run=tutorial(new Map(),false,'classic');
+ run(`const tutor=scholarRoom.people[0];
+ const promptFor=()=>bicycleChoices(tutor).map(row=>row[0]).join();
+ Object.assign(p,{chapter:4,tobinGift:true});
+ act('dock:universityCounter');talk();act('bicycle:early')`);
+ assert.ok(run("!p.bicycle.started&&!ui.innerHTML.includes('two bells')"));
+ for(const key of ['paper','pilot']){
+  run(`p.vossQuestion='${key}';p.mission={universityOffer:true};p.bicycle={heard:[]}`);
+  assert.equal(run('promptFor()'),key);
+  assert.ok(run(`p.bicycle.heardFromRuth='${key}';bicycleSpeech(tutor).includes(cycleTutor['${key}'])`));
+ }
+ run(`p.mission=null;p.bicycle={started:true,heard:[]};p.quillBookmark=5;
+ const visitor=scholarRoom.people[1];p.rep[visitor.faction]=-90`);
+ assert.equal(run('bicycleBody(visitor)'),'');
+ run("p.chapter=5;p.wickDestroyed=true;act('bicycle:return')");
+ assert.equal(run('p.bicycle.ending'),'missed');
+ run("p.bicycle={started:true,heard:['toll'],sent:true};act('bicycle:return')");
+ assert.equal(run('p.bicycle.ending'),'home');
+ assert.ok(run(`scholarRoom.people.every(person=>(person===tutor?Object.values(cycleTutor):[cycleWitness[person.id]])
+  .every(line=>VoiceBank.clips[VoiceBank.key(line,person.name)]))`));
+ run("p.slot='free'");
+ assert.equal(run('bicycleBody(tutor)'),'');
+});

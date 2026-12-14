@@ -34932,5 +34932,165 @@
     "text": "The call comes from the hospital deck at Amber Crossing. Always at the change of watch.",
     "reference_sha256": "7db75e067567abdffb6478591efbc6fbc71673ae4ad0ba004b3960f5437f046c",
     "reference_text": "I used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup."
+  },
+  "a26f3bf2126262d01129.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2725198834,
+    "speaker": "Mai Adar",
+    "text": "They asked me to price a room full of bicycles for the auction. I told them to put a lost property sign on the old ticket hall.",
+    "reference_sha256": "0dd2427448a769cbcc0962922de762d9c7e61aa7244ed5e3239e4a1f828f5267",
+    "reference_text": "I\u2019m bidding for the old telescope. I have a buyer for everything except the stairs."
+  },
+  "e079b0a4ca2c6f0753c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3766071460,
+    "speaker": "Asta Greve",
+    "text": "We cleared the railings for the ambulances. I had the bicycles taken to the old ticket hall. Even the ones with flat tyres.",
+    "reference_sha256": "7db75e067567abdffb6478591efbc6fbc71673ae4ad0ba004b3960f5437f046c",
+    "reference_text": "I used to mark these charts on the kitchen table. My son thought there was a patrol route through his soup."
+  },
+  "7a952663e03a2d69c80b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2056595043,
+    "speaker": "Arlo Sey",
+    "text": "I heard a little bell under the fire alarm. The tram crew were wheeling the bicycles into the old ticket hall.",
+    "reference_sha256": "638470fca1e4b6aed48f72c3037df83a2db699434caec4408a626547d03c1cc3",
+    "reference_text": "Can you whistle? I need somebody to test this new hearing aid before I take it up."
+  },
+  "a6e28828c212fe4424d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2799863848,
+    "speaker": "Ruth Denby",
+    "text": "A woman came in with a bicycle pump. She stood it by the door and asked if anybody had seen the rest of it.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "18c5d37af37cdf798bc9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 415617914,
+    "speaker": "Ruth Denby",
+    "text": "Your friend brought the boy\u2019s mother in for tea. The bicycle has two bells. One for each hand, she says.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "415180a82ff4c2b96a02.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1095860392,
+    "speaker": "Ruth Denby",
+    "text": "The pilot came back for his gloves. He wanted to know if the boy at the fire door got out. I wish I knew.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "c72dca8a9158d742d09a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3341666954,
+    "speaker": "Ruth Denby",
+    "text": "I taught that pilot to read ice charts. He still sends me a card every winter, the day they gave him his licence back.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "9c12dcdd5590ffd14c96.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2618481885,
+    "speaker": "Ruth Denby",
+    "text": "His mother showed me how he rings the two bells. Left hand for hello. Both hands for get out of my way.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "067613d1edf4ffb82724.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 108401617,
+    "speaker": "Ruth Denby",
+    "text": "They checked. That one belongs to the post office. We can try the other tickets.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "e3988fcf6040e10ae866.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3818426319,
+    "speaker": "Ruth Denby",
+    "text": "They\u2019ve rolled it round to the side door. Would you mind telling her? I promised myself I wouldn\u2019t cry in front of the customers.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "8b9f5c020ed1a0ca1bc4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2342476802,
+    "speaker": "Ruth Denby",
+    "text": "I put the ticket in her hand. She sat there turning it over until the tea went cold.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "de5d8ed5a6de2fe62ab0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3730673365,
+    "speaker": "Ruth Denby",
+    "text": "They came up the hill together this morning. He was riding. She was on the back with her feet stuck straight out.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "9005697f0dd80b4ad1b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2416273791,
+    "speaker": "Ruth Denby",
+    "text": "That bicycle went to the auction. The whole front row got up and walked out so his mother could buy it for a penny.",
+    "reference_sha256": "f2fe32c3b44b6e35cb5078cc1f53625ee9aa3946a417e5a2d0ce2d873c9fcb9b",
+    "reference_text": "Mind that box under your stool. The university put a price on the glass. I had to sit down when I saw it."
+  },
+  "87a249bb69c9a13e4f31.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2275559867,
+    "speaker": "Neri Row",
+    "text": "We went in through the old ticket hall with the stretchers. The orderlies had to stack the bicycles against the wall.",
+    "reference_sha256": "54d346e5f8d8b88c88bfe57ec74112100ca3388b4c23aad63eb909169cf4d5da",
+    "reference_text": "We bring the patients out here on clear nights. They like to see how many moons they can count."
+  },
+  "fbb4897b83ba449da817.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4222912891,
+    "speaker": "Lo Finn",
+    "text": "From the top of my ladder I could see into the old ticket hall. Bicycles all the way up the stairs.",
+    "reference_sha256": "65c13dd045c29650a6a3e57c149c9dc9dcfc0bff53de7021a4680df53a918cba",
+    "reference_text": "Hold your hand out. That grey stuff in the creases is what we grind a mirror with."
+  },
+  "bc284dd19a1bda2ac152.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3156757969,
+    "speaker": "Solly Toll",
+    "text": "I get through the old ticket hall with a mail cart most days. Had to carry the bags over a pile of bicycles today.",
+    "reference_sha256": "dc5a55ec5f22c498a8fe471c13b038e9db2f795e8b8d0ed96b42bbac17c8c9c5",
+    "reference_text": "I\u2019ve got a sack of dissertations in the hold. The candidates keep asking to go down and change one word."
   }
 }

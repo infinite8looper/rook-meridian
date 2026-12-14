@@ -139,6 +139,10 @@ function stationTabs(){
 }
 function stationPage(tab,receipt){
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
+ // A direct visit still starts the interview. Give the counter, its
+ // terminals and Continue a way back into the same room without signing on.
+ const atCounter=tab==='universityCounter'||tab==='bar'&&residentVisit()?.regulars;
+ if(tab==='universityCounter')tab='bar';
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
@@ -168,7 +172,7 @@ function stationPage(tab,receipt){
  if(bellRoom()&&['bell','bar','outfit'].includes(tab)){showBellRoom();return}
  if(canMeetHollis()&&['bar','wager'].includes(tab)){startMission('story',5);return}
  if(wagerRoom()&&['bar','wager'].includes(tab)){showWagerRoom();return}
- if(canMeetVoss()&&['bar','expedition'].includes(tab)){startMission('story',4);return}
+ if(canMeetVoss()&&(tab==='expedition'||tab==='bar'&&!atCounter)){startMission('story',4);return}
  if(expeditionRoom()&&(tab==='expedition'||tab==='bar'&&expeditionRoom()==='pub'||tab==='outfit'&&expeditionRoom()==='shop')){showExpeditionRoom();return}
  if(outlawRoom()&&(tab==='refuge'||tab==='outfit'&&outlawRoom()==='tobin')){showOutlawRoom();return}
  if(atBeckford()){showBeckford();return}
@@ -216,7 +220,12 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
  if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
- if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}
+ if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){
+  const room=quillRooms[expeditionRoom()||'pub'];
+  body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2><div class="actions">'+
+   button(canMeetVoss()?'Join Kade at the table':'Visit '+room.title,'dock:expedition','act primary')+
+   (canMeetVoss()?button('Talk to the regulars','dock:universityCounter','act'):'')+'</div></article>'+body;
+ }
  if(tab==='concourse')body=paperDesk()+nightClassDesk()+body;
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
@@ -245,6 +254,7 @@ function stationPage(tab,receipt){
  if(tab==='bar')body=lampBody()+eyeletDesk()+body;
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
  if(tab==='bar'&&residentRoom()===anchorRoom&&!residentVisit()?.selected)body=anchorWatchDesk()+body;
+ if(tab==='bar'&&canMeetVoss()&&!residentVisit()?.selected)body='<div class="actions">'+button('Join Kade at the table','dock:expedition','act primary')+'</div>'+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
  if(atDeparturePad()&&['concourse','dispatch'].includes(tab))body='<article class="leftcard section"><h2>Kade is waiting on the apron</h2>'+button('Return to the ship','departure:open','act primary')+'</article>'+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.port==='Manhattan'&&tab==='concourse'&&!waitingForDeparture())body=departureDispatch()+body;
@@ -278,6 +288,8 @@ function stationPage(tab,receipt){
   const paper=paperClass()?.paper;
   if(paper&&!paper.finish&&(!paper.route||paperReady(paper)))
    ui.querySelector('.paper-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
+  else if(p.bicycle?.started&&!p.bicycle.sent&&!p.bicycle.ending&&bicyclePhase()!=='return')
+   ui.querySelector('.bicycle-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
  }
 }
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){
@@ -609,6 +621,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='winter'){winterAction(k);return}
  if(a==='glider'){schoolBenchAction(k);return}
  if(a==='classplate'){nightClassAction(k);return}
+ if(a==='bicycle'){bicycleAction(k);return}
  if(a==='paper'){seventhAction(k);return}
  if(a==='cylinder'){cylinderAction(k);return}
  if(a==='sorn'){knockAction(k);return}

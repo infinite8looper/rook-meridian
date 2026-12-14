@@ -1171,6 +1171,12 @@ Ruth once let herself into a classroom with a cleaner’s key. After **One light
 
 The anonymous student is a group of six hospital cleaners working in shifts. Choose whether Ruth should teach over the radio or send a lesson by post. Fly to **Amber Crossing Command** and use the duty board on the concourse. A live lesson needs a common break. A mailed lesson needs the three individual handovers in order. The pilot can leave after one stamp and finish the route later. Fly home and hear what happened from Ruth. Her contact entry preserves both the astronomy result and the new ending. This runs alongside a signed contract. [Flight checks and temporary pilots](BROWSER-QA.md#the-seventh-paper)
 
+#### Two bells
+
+Kade’s remark about a woman looking for her son’s bicycle outside Quill’s laboratory now leads back to the university counter. During the rank interval Ruth has seen the pump. If Rook asks Kade to wait, Ruth knows the mother’s description. The six guests saw the evacuation from different places. Ask someone willing to talk, compare the account with Ruth’s and pick a collection ticket. A wrong guess gets a reply from lost property. Asking Ruth to pass on the correct ticket changes what she tells Rook on a visit after the evacuation at Wick Sound. If Rook began the search and left it unfinished, Ruth remembers an auction instead.
+
+Use **Talk to the regulars** on the concourse to reach the counter while Kade waits. The main **Bar** entrance still goes to Kade on a fresh visit. Continue, the news terminal and the job board keep an existing group together. **Join Kade at the table** starts or resumes the interview. On either path through Voss’s questions the counter remains open before launch. Ruth remembers the gloves or the licence hearing. The lead uses no contract slot, credits or cargo. Free Flight keeps its own night school.
+
 #### The table at Scholar’s Reach
 
 After the posting, look under **Notebook → Installations → Greyhaven orbital sorting office** for the moving belt and Els’s answer. When Kade calls, the pilot can finish the fight and select the plotted route with N. Follow it to the university public house. Declining the unpaid job leaves Kade waiting. Revisit the bar to join the interview.
