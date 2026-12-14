@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightPolicy,dockedPolicy} from '../scripts/play/driver-policy.mjs';
+import {flightPolicy,dockedPolicy,retryChoice} from '../scripts/play/driver-policy.mjs';
+
+test('a second loss at the same sphere milestone offers a fresh flight without editing the saved pilot',()=>{
+ const state={},restart={hit:true,action:'respawn'},resume={hit:true,cls:'act primary',action:'retrysphere'};
+ const s={p:{wall:{feeds:2}},buttons:[restart,resume]};
+ assert.equal(retryChoice(state,s),resume);
+ s.p.wall.feeds=3;
+ assert.equal(retryChoice(state,s),resume);
+ assert.equal(retryChoice(state,s),restart);
+ assert.equal(retryChoice(state,s),resume);
+ s.p={city:{supplies:3}};
+ assert.equal(retryChoice(state,s),resume);
+ s.buttons=[restart];
+ assert.equal(retryChoice(state,s),restart);
+});
 
 function controls(option){
  const actions=[];

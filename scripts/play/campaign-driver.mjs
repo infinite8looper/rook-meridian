@@ -33,7 +33,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { flightPolicy, dockedPolicy } from './driver-policy.mjs';
+import { flightPolicy, dockedPolicy, retryChoice } from './driver-policy.mjs';
 import { Ledger } from './driver-ledger.mjs';
 import { writeFlightReview } from './flight-review.mjs';
 
@@ -2823,9 +2823,15 @@ async function main() {
           const q = s.f && s.f.sequence; if (q) { const part = q.t / q.duration, label = part < .34 ? 'far' : part < .75 ? 'near' : 'inside', key = q.kind + ':' + q.port + ':' + label; if (ctx.state.approachKey !== key) { ctx.state.approachKey = key; shot(q.kind + '-approach-' + label, s); } }
         } else if (s.mode === 'dead') {
           if (ctx.state.deadSince == null) { ctx.state.deadSince = Date.now(); ledger.death(s); await shot('DEATH', s); say('PILOT LOST', s.dom && s.dom.h1); }
-          else if (Date.now() - ctx.state.deadSince > 2500) { const b = s.buttons.find(b => b.hit && /primary/.test(b.cls)) || s.buttons.find(b => b.hit && b.action === 'respawn'); if (await input.click(b, 'retry after death')) { ctx.state.deadSince = null; await sleep(600); } }
+          else if (Date.now() - ctx.state.deadSince > 2500) {
+            const b=ctx.state.retryButton??=retryChoice(ctx.state,s);
+            if (await input.click(b, 'retry after death')) {
+              say('Recorder',b.action,b.text);
+              ctx.state.deadSince = null; await sleep(600);
+            }
+          }
         } else await dockedPolicy(ctx, s, prev);
-        if (s.mode !== 'dead') ctx.state.deadSince = null;
+        if (s.mode !== 'dead') {ctx.state.deadSince = null;delete ctx.state.retryButton}
       }
       ctx.state.policyErrors=0;
     } catch (error) {

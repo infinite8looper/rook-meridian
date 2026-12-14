@@ -10,6 +10,18 @@ const PORT = ['station', 'planet'], PASSAGE = ['gate', 'hole', 'lane'], SHIP = [
 const MANEUVER_KEY = { goto: 'F2', dock: 'F3', wing: 'F4' };
 
 /* ---------- flight ---------- */
+// Repeating a depleted recorder save can strand the test pilot indefinitely.
+// Count actual losses at the same milestone. Never change the stored ship.
+export function retryChoice(state,s){
+ const primary=s.buttons.find(b=>b.hit&&/primary/.test(b.cls));
+ const start=s.buttons.find(b=>b.hit&&b.action==='respawn');
+ if(primary?.action!=='retrysphere'||!start){delete state.sphereFailure;return primary||start}
+ const mark=s.p?.wall?'wall'+s.p.wall.feeds:'city'+s.p?.city?.supplies;
+ if(state.sphereFailure===mark){delete state.sphereFailure;return start}
+ state.sphereFailure=mark;
+ return primary;
+}
+
 async function replenishEscort({input,state:st},s){
   if(s.p.shield<s.maxShield*.3&&s.p.bats&&every(st,'lastBat',5000))await input.tap('KeyF','shield battery');
   if(s.p.hull<s.maxHull*.55&&s.p.bots&&every(st,'lastBot',5000))await input.tap('KeyG','nanobots');
@@ -1096,7 +1108,8 @@ async function fight(ctx, s, hostiles) {
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
   // In the Spire's crossing patrols, start a corkscrew on contact.
   // Stagger the two axes so the ship never stops for both reversals.
-  if (!blocked && (ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900) {
+  if (!blocked && ((ctx.opt['spire-contract']||ctx.opt['silver-contract']) && hostiles.length>1 && focus.d<900 ||
+       ctx.opt['outer-wall']&&s.p.wall?.marked&&focus.d<1100)) {
     const beat=Math.floor((Date.now()-st.combat.since)/720)%4;
     keys.push(beat<2?'KeyA':'KeyD',beat===1||beat===2?'KeyI':'KeyK');
   } else if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
