@@ -160,6 +160,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] First Water explains the swimmer’s goal, the six signals, the lamp count and how to recover from a missed pull. Ship Repairs shows the fitted pilot hull. The hangar faces the exit and omits its own exterior shell.
 - [x] Start the powered departure looking down the berth in the cockpit. Check the major grid, fine grid, labels and wire sweep in sequence, the selected station astern and the uninterrupted handoff to manual flight. Run `scripts/play/sable-launch.mjs` and `scripts/play/sable-repairs.mjs` through the compiled play driver with `AMBER_PILOT` set to the docked night-class save. Repeat at 390 × 844.
+- [x] [Compare both starts](HOLOSPHERE.md) at half speed with synchronized pause. Check the moving glints around the pilot, the light under the switches and the curved grid at phone width.
+- [ ] Review enclosure at normal speed and check the projection against a physical phone’s display. Keep aim fixed if the grid needs more curvature.
 - [x] Inspect the station astern and on approach, including the mooring socket, scale cues and silhouette against the Veil. Fly back into the same collar on both screen sizes.
 - [x] Keep the distant bank visible through the shelter edge. Line the bare fighter excavations, check clearance at both Lens stations and fly out of both Sable doors.
 - [x] Keep the pilot seat and HUD through freight latching. Resample the exposure reading on return, switch the socket lamps with the latch and record the full approach from the browser compositor.

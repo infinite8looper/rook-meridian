@@ -1,5 +1,13 @@
 # Cockpit holosphere
 
+[Desktop comparison](http://127.0.0.1:8942/light-2215/) · [Portrait comparison](http://127.0.0.1:8942/light-mobile-2215/) · [Launch from Sable Anchor](http://127.0.0.1:8942/sky-2215/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
+
+On this Mac, choose **Compare both starts**. The earlier launch is on the left. Follow the two points of light from the overhead lamp, past the window posts and down under the switches. Pause both when they meet. Check the shape of the fine grid over the controls. Then choose **Replay from launch** for the current cockpit at normal speed. Does the light feel close to the seat? Which part of the arc, if any, feels flat or slips against the instruments?
+
+Both films start from the same pilot save. The player estimates first light from the recorded simulation clock and loops the ignition at half speed. It preserves the motion between captured frames. There can still be small differences in timing. The divider below compares nine stills by phase. See [the capture checks](BROWSER-QA.md#two-departures).
+
+## Earlier lighting comparisons
+
 [Light on the metal](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/) · [How the comparison works](HOLOSPHERE-RESEARCH.md#light-on-the-metal)
 
 Select **Loop the pulse**. Follow the light across the window fasteners and then down to the switches. Use **Replay from launch** to judge whether the sphere feels close to the seat at full speed.
@@ -91,4 +99,4 @@ capture_ignition "$CURRENT" after
 node scripts/compare-ignition.mjs "$REVIEW/before" "$REVIEW/after" "$REVIEW/compare"
 ```
 
-Open the resulting `compare/index.html`. The driver records a digest of the pilot file and the game bundle identifier. The comparison rejects different pilots, identical builds, mismatched viewport or renderer, unfinished starts and missing frames. Each film retains the compositor’s timing. The eight stills pair corresponding phases, so small differences in ship position are possible. Inspect both films as well as the divider. Capture both runs again when reviewing another change.
+Open the resulting `compare/index.html`. The driver records a digest of the pilot file and the game bundle identifier. The comparison rejects different pilots, identical builds, mismatched viewport or renderer, unfinished starts and missing frames. Each film retains the compositor’s timing. The nine stills pair corresponding phases, so small differences in ship position are possible. Inspect both films as well as the divider. Capture both runs again when reviewing another change.

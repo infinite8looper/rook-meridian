@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Two departures
+
+[1600 × 900](http://127.0.0.1:8942/light-2215/) · [390 × 844](http://127.0.0.1:8942/light-mobile-2215/) · [Capture procedure](HOLOSPHERE.md#record-both-flights)
+
+Watch353 and Watch359 are the desktop pair. Watch355 and Watch356 are the portrait pair. Each follows the same Kestrel from Sable Anchor, back through the collar and out again. All four are fresh Chrome WebGL captures on the Mac. Earlier build 46c4bb64ddd44347 precedes the moving light around the seat. Only that capture used PRE_CROWN=1. Current build 221527a593007b15 checks the moving lights at both sides and below the switches. Both launches in each viewport registered all four phases in order. The longest gaps in the current films were 67 ms on desktop and 50 ms in portrait. Discarded Watch354 had a 150 ms gap.
+
+In the first portrait comparison, using the first bookmarked frame alone put the lights roughly 0.12 seconds apart. The comparison now uses the median difference between film and simulation time over six launch bookmarks, then adds the recorded first phase time. It starts each film at its own offset and corrects drift above 65 ms. Watch360 and Watch361 exercised the paired loop, pause, resume, return to single playback, three speeds, pulse loop, lamp contrast and all nine still pairs. Check the feeling of enclosure with the pilot and repeat on actual phone hardware.
+
 ## The receiving sky
 
 [Take the helm](http://127.0.0.1:8942/sky-2215/review-starts.html?start=crossing) in development build 221527a593007b15. Press N and F3. Hold V from the approach until the last escort is through. Release V and watch the spires as Ward speaks. Check the cloud texture on both sides of the turn.
@@ -16,6 +24,8 @@ Canvas now prepares the seam and cloud texture in a worker. The camera, fog and 
 Use CHECK_PREPARED_SKY=1 on the Canvas runs of gate-wing.mjs to require the prepared pixels before release and their use on the far side. Add GATE_TIMING_ONLY=1 to skip screenshots. Twelve escorts made the crossing in each run. Chrome was also recording Frostline in a separate software renderer during Watches344–346. Treat these as observations. Watch348 with ROOK_CPU_PROFILE=1 shows garbage collection during a remaining 217 ms pause on frame 13. Further profiling should include the first battle at the wall.
 
 For Frostline, scripts/previews/frostline.js checks that the field reaches all three instruments, compares the composed layer with the field alone at the same pixels, and checks the planet and gate in the contact list. The old check counted the windings themselves as contact returns. It rejected the current cockpit at 11.18% coverage. Run tests/frostline-projection.test.mjs for missing returns, missing windings, excess contact ink and whole-screen tint. The actual film still requires both the complete flight and matching recorded audio.
+
+The fresh release capture on d8d449dc6177a307 measured 178,917 field pixels and 6,791 visible return pixels. Returns covered 0.52% of the frame. Mean opacity was 2.29% and 81.78% of the frame had alpha no higher than 6 out of 255. Hearth spanned 37.57 degrees. The tunnel started at frame 106 and the flight arrived at frame 467 of 572. The pilot in this recording flies the Waylark. Use the Kestrel comparisons above for the ignition.
 
 ## Over the wall
 

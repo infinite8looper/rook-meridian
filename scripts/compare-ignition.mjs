@@ -42,6 +42,18 @@ const starter=width<height&&latest.screenshots.some(s=>s.name==='starter');
 const exposure=name=>latest.screenshots.find(s=>s.name===name)?.filmSeconds;
 const pulseStart=Math.max(0,(exposure('launch-1')??1.8)-.35);
 const pulseEnd=(exposure('launch-3')??4.15)-.25;
+const earlier=JSON.parse(readFileSync(join(before,'log.json'),'utf8'));
+// Each fresh Sable pilot starts its simulation clock at launch. Estimate the
+// film offset from several compositor bookmarks so a slow first readback
+// cannot put one ignition a tenth of a second ahead of the other.
+const starts=[earlier,latest].map((log,i)=>{
+ const offsets=log.screenshots.filter(s=>/^launch-[0-5]$/.test(s.name)&&s.simTime>=0&&s.simTime<7)
+  .map(s=>s.filmSeconds-s.simTime).filter(Number.isFinite).sort((a,b)=>a-b);
+ if(offsets.length<4)return;
+ return Math.max(0,offsets[Math.floor(offsets.length/2)]+Number(takes[i].stages[0]));
+});
+const end=exposure('launch-5');
+const paired=starts.every(Number.isFinite)&&Number.isFinite(end)&&end>starts[1];
 assert.ok(pulseEnd>pulseStart);
 mkdirSync(out);
 if(starter)copyFileSync(join(after,'starter.png'),join(out,'starter.png'));
@@ -64,13 +76,20 @@ ${width<height?'figure,footer,video{max-width:min(100%,'+(76*width/height)+'vh);
 figure:after{content:'';position:absolute;inset:0 auto 0 var(--x);width:1px;background:#f4bd77;pointer-events:none}
 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:2px solid #efc68b}
 footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{margin-top:.8em}details{margin:1em 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.pair details{order:-1;margin:0}.pair summary{display:none}.pair video{margin:0}
+.pair div:before,.pair details:before{display:block;color:#edbc74;font:600 .88rem monospace;padding:.6em 0}
+.pair div:before{content:'Current'}.pair details:before{content:'Earlier'}
+${width>=height?'@media(max-width:760px){.pair{grid-template-columns:100%}.pair video{max-height:35vh}}':''}
 </style>
 <header><div><span>ROOK MERIDIAN &nbsp; / &nbsp; SABLE ANCHOR</span><h1>Canopy ignition</h1></div><a href="1-launch.mp4">Open new film ↗</a></header>
 <p>${starter?'Watch the <a href="starter.png">NAV lamp under the windshield</a>. The charge should spread from its center and the fine lines should return to it.':'Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal.'} The second launch follows the return to the same berth.</p>
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
 ${rails.every(samples=>samples?.length)?`<p><button id="follow" aria-pressed="false">Loop the pulse</button> Follow the light from the center lamp down both side windows at half speed.${closed?' Watch the two sparks meet below the switches just before the labels appear.':''}</p>`:''}
-<video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video>
+${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> Follow both fields from first light to lock at half speed.</p>':''}
+<section id="films"><div><video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video></div>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
+</section>
 <h2>Compare a phase</h2>
 <p>Drag across the cockpit or use the arrow keys on the divider. Both runs use the same pilot and viewport. The stills show corresponding stages. Their capture times can differ slightly.</p>
 <nav>${labels.map((s,i)=>'<button data-step="'+i+'">'+s+'</button>').join('')}</nav>
@@ -87,11 +106,51 @@ function select(i){
 }
 for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>select(+button.dataset.step);
 const follow=pick('#follow'),film=pick('video'),pulseStart=${pulseStart},pulseEnd=${pulseEnd};
+const pair=pick('#pair'),hold=pick('#hold'),previous=pick('details video'),both=[previous,film];
+const starts=${JSON.stringify(starts)},end=${end??0};
+function playPair(){
+ hold.textContent='Pause both';
+ for(const v of both)v.play();
+}
+function resetPair(){
+ both.forEach((v,i)=>{v.currentTime=starts[i];v.playbackRate=.5});
+}
+function stopPair(){
+ if(!pair||pair.getAttribute('aria-pressed')!=='true')return;
+ pair.setAttribute('aria-pressed','false');hold.hidden=true;
+ pick('#films').classList.remove('pair');pick('details').open=false;
+ film.ontimeupdate=null;
+ for(const v of both){v.pause();v.controls=true;v.playbackRate=1}
+}
+if(pair){
+ pair.onclick=()=>{
+  if(pair.getAttribute('aria-pressed')==='true'){stopPair();return}
+  loop(false);
+  pair.setAttribute('aria-pressed','true');hold.hidden=false;
+  pick('#films').classList.add('pair');pick('details').open=true;
+  for(const v of both)v.controls=false;
+  // Start both films at their own first ignition phase. Keep real timing
+  // between exposures, even when a compositor dropped a frame.
+  resetPair();playPair();
+  film.ontimeupdate=()=>{
+   if(film.seeking||previous.seeking||film.paused)return;
+   if(film.currentTime>end){resetPair();return}
+   const target=starts[0]+film.currentTime-starts[1];
+   if(Math.abs(previous.currentTime-target)>.065)previous.currentTime=Math.max(0,target);
+  };
+ };
+ hold.onclick=()=>{
+  if(film.paused){playPair();return}
+  for(const v of both)v.pause();
+  hold.textContent='Resume both';
+ };
+}
 function loop(on){
  if(follow)follow.setAttribute('aria-pressed',String(on));
  film.ontimeupdate=on?()=>{if(!film.seeking&&film.currentTime>pulseEnd)film.currentTime=pulseStart}:null;
 }
 if(follow)follow.onclick=()=>{
+ stopPair();
  const on=follow.getAttribute('aria-pressed')!=='true';
  loop(on);
  pick('details video').pause();
@@ -100,6 +159,7 @@ if(follow)follow.onclick=()=>{
  film.play();
 };
 for(const button of document.querySelectorAll('[data-rate]'))button.onclick=()=>{
+ stopPair();
  loop(false);
  pick('details video').pause();
  film.currentTime=0;
