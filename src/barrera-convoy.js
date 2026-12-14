@@ -594,7 +594,10 @@ function updatePassageConvoy(s,lead){
   for(const [key,vessel,fraction] of [['critical',lead,.30],['damage',lead,.80],['wingCritical',wing,.30]]){
    if(vessel&&vessel.health<=vessel.maxHealth*fraction&&!s[key]){
     s[key]=true;
-    if(key==='critical')s.calls=s.calls.filter(call=>call!=='damage');
+    if(key==='critical'){
+     s.ventAt=s.age;
+     s.calls=s.calls.filter(call=>call!=='damage');
+    }
     if(key!=='damage'||!s.critical)passageCall(key);
    }
   }

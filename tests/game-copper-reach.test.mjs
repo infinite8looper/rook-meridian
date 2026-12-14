@@ -1211,6 +1211,8 @@ test('damage reports keep the distress call in order, then use the first quiet g
  updatePassageConvoy(s,lead);
  `);
  assert.equal(run("s.calls.join()"),'attack,critical,wingCritical');
+ assert.ok(run("Number.isFinite(s.ventAt)&&s.ventAt===s.age"));
+ assert.ok(run("const onset=s.ventAt;s.age+=.5;updatePassageConvoy(s,lead);s.ventAt===onset"));
  run("updatePassageRadio(s,0)");
  assert.ok(run("s.requestSent&&radio.line===barreraRadio.attack[1]"));
  run(`s.calls.unshift('relief');

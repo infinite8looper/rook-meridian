@@ -7639,12 +7639,35 @@
     return m;
   }
   function tugEmblem(){
-    const m=mesh(),red='#e64f3b';
+    // Alder's daughter painted a harbour tug under each side window.
+    // Follow the narrowing bridge from its first to second frame. Each
+    // irregular brush stroke sits just outside the preceding coat.
+    const m=mesh(),red='#e64f3b',cream='#ffdfa0',coal='#272f39';
     for(const side of [-1,1]){
-      const x=side*.356;
-      box(m,[x,.175,1.29],[.018,.056,.23],red,.15);
-      box(m,[x,.222,1.28],[.018,.06,.10],red,.15);
-      box(m,[x,.27,1.25],[.018,.052,.035],red,.15);
+      const mid=[0,.2,1.32],point=(u,v,layer)=>{
+        const z=1.324+.00275*u;
+        return [side*(.35-.01*(z-1.04)/.51+.0016+.00055*layer),.195+.00275*v,z];
+      };
+      const paint=(layer,col,...points)=>cap(m,points.map(([u,v])=>point(u,v,layer)),col,.18,mid);
+      const dab=(u,v,r,layer,col)=>paint(layer,col,...Array.from({length:10},(_,i)=>{
+        const angle=TAU*i/10;
+        return [u+Math.cos(angle)*r,v+Math.sin(angle)*r*.96];
+      }));
+      paint(0,red,[-51,-3],[53,2],[40,-20],[24,-24],[-36,-23],[-49,-15]);
+      paint(1,'#ae332a',[-45,-16],[43,-15],[35,-20],[23,-23],[-35,-22]);
+      paint(2,cream,[-50,-5],[52,0],[50,-4],[-49,-8]);
+      paint(1,red,[-24,-3],[-19,14],[16,17],[28,0]);
+      paint(2,cream,[-14,0],[-13,11],[14,13],[21,1]);
+      for(const x of [-10,0,10])paint(3,coal,[x,2],[x-1,9],[x+5,10],[x+6,3]);
+      paint(3,red,[-22,12],[19,15],[16,18],[-21,16]);
+      paint(0,red,[-36,-4],[-41,20],[-29,19],[-25,-3]);
+      paint(1,cream,[-40,17],[-30,16],[-29,12],[-39,13]);
+      dab(-41,24,3,1,cream);dab(-50,28,4,1,cream);
+      for(const u of [-32,25]){
+        dab(u,-11,7,3,coal);dab(u,-11,3.3,4,'#dc4830');
+      }
+      paint(1,cream,[-45,-27],[21,-26],[49,-23],[28,-28],[-30,-29]);
+      paint(1,cream,[-61,-23],[-39,-24],[-51,-26]);
     }
     return m;
   }

@@ -224,7 +224,7 @@ class DeckRaster {
  }
  // A single opaque installation in the flight scene. Keep the projection
  // centred on the full viewport, but transfer only its conservative bounds.
- drawSolid(renderer,obj,light,haze,extent,offset){
+ drawSolid(renderer,obj,light,haze,extent,offset,assembly=null,sun=null){
   const {width:w,height:h,ctx}=this;
   this.sx=w/(2*renderer.lens[0]);this.sy=h/(2*renderer.lens[1]);
   const kx=renderer.canvas.width/w,ky=renderer.canvas.height/h;
@@ -238,6 +238,8 @@ class DeckRaster {
   const width=right-x,height=bottom-y;
   this.depth.fill(0,w*y,w*bottom);this.frame.data.fill(0,4*w*y,4*w*bottom);
   this.mesh(obj,renderer.cam,light);
+  if(assembly)for(const part of assembly)if(part!==obj)
+   this.mesh(part,renderer.cam,part.basis.map((axis,i)=>V.dot(axis,sun)/part.scale[i]));
   ctx.putImageData(this.frame,0,0,x,y,width,height);
   if(haze){
    ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=haze;
@@ -406,7 +408,9 @@ class DeckRaster {
     const facing=clamp(toward[0]*n[i]+toward[1]*n[i+1]+toward[2]*n[i+2],0,1);
     opacity=.16+.57*(1-facing)**3;
    }
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss);continue}
+   const tag=obj.finish&&mesh.wearFaces?.[i/9];
+   const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -417,10 +421,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -457,7 +461,7 @@ class DeckRaster {
    dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
   }
   const shineR=wetWalk?.95:.38,shineG=wetWalk?.61:.23,shineB=wetWalk?.29:.09;
-  const red=255*colors[at],green=255*colors[at+1],blue=255*colors[at+2];
+  const red=255*colors[at]*(tone?.[0]??1),green=255*colors[at+1]*(tone?.[1]??1),blue=255*colors[at+2]*(tone?.[2]??1);
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
   const last=Math.min(h,Math.ceil(cy-.5));
   for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){

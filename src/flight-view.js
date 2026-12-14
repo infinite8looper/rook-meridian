@@ -20,7 +20,7 @@ function hullSignalSockets(mesh){
  return signalSockets.get(mesh);
 }
 function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
- const compact=index===7&&r.gl===null&&!importedMesh;
+ const compact=(index===7||index===33)&&r.gl===null&&!importedMesh;
  if(compact)k+='-compact';
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
@@ -122,6 +122,43 @@ function drawPilotHull(r,jumpDrive=0){
   }
 }
 function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+// The pressure relief valves on the second pair of pods share a manifold.
+// Let the plume outlive the pressure drop, then leave just the warning light.
+function drawFreightLeak(r,e,basis,camera,s){
+ if(!s?.critical||s.phase!=='fight'||s.ventAt==null)return;
+ const elapsed=s.age-s.ventAt;
+ if(elapsed<0)return;
+ const hull=Models.ship(e.model,skinFor(e),r.gl===null);
+ for(const outlet of hull.pressureOutlets||[]){
+  const anchor=mountToWorld(outlet.pos,e.pos,basis,e.scale);
+  const axis=worldWeaponAxis(outlet.normal,basis);
+  if(V.dot(V.sub(camera.eye,anchor),axis)<=0)continue;
+  const phase=elapsed%1.2;
+  if(phase<.14||phase>.26&&phase<.42)
+   r.glow(mountToWorld(outlet.lamp,e.pos,basis,e.scale),'#ff5124',e.scale*.09);
+  if(elapsed>12.5)continue;
+  const cross=V.cross(axis,basis[2]);
+  // Condensation separates from the narrow jet. Use emission times so
+  // successive turns, frame rates and Continue agree on each wisp.
+  for(let n=Math.floor(Math.min(elapsed,10)*12);n>=0;n--){
+   const born=n/12,u=(elapsed-born)/2.5;
+   if(u>=1)break;
+   const spread=.025*u+.21*u*u,angle=n*2.4;
+   const offset=V.add(V.mul(axis,1.63*u),V.add(V.mul(cross,spread*Math.sin(angle)),V.mul(basis[2],spread*Math.cos(angle)-.48*u)));
+   const opacity=.49*Math.min(1,15*u)*(1-u)**1.35*(1-born/10);
+   if(opacity>.003)r.card('vent-smoke/'+n%3,V.add(anchor,V.mul(offset,e.scale)),
+    e.scale*(.11+.66*u),angle+.72*u,n%2?1:-1,opacity);
+  }
+  for(let i=0;i<64;i++){
+   const cycle=elapsed*.85+i/64,age=cycle%1,born=elapsed-age/.85;
+   if(born<0||born>10)continue;
+   const spread=age*(.045+age*.16),angle=i*2.4+Math.floor(cycle);
+   const v=V.add(V.mul(axis,age*.86),V.add(V.mul(cross,Math.sin(angle)*spread),V.mul(basis[2],Math.cos(angle)*spread-age*.28)));
+   const k=.066*(1-age)**1.3*Math.min(1,age*15)*(1-born/10);
+   r.glow(V.add(anchor,V.mul(v,e.scale)),[k*.65,k*.88,k],e.scale*(.075+.33*age));
+  }
+ }
+}
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
@@ -351,6 +388,7 @@ function drawContact(e,r,camera,t){
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
  const portDriveOut=e.portDriveOut||e.passageRole==='lead'&&p.mission?.passage?.convoyOrders&&p.mission.passage.mineGone;
+ if(!genuine&&e.passageRole==='lead'&&e.model===33&&range<850)drawFreightLeak(r,e,rot,camera,p.mission?.passage);
  if(e.searchFor&&range<1700){
   const watch=p.foundryWrecks[e.searchFor].watch;
   const pulse=t%1.8;

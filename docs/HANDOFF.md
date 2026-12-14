@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · The pressure cases
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Holosphere on this Mac.** [Desktop](http://127.0.0.1:8942/canopy-729e/) · [Portrait](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Launch](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch). Select Compare both starts. Follow the light around the seat until the lettering appears. Drag From first light, then copy Link to this moment. HOLOSPHERE-RESEARCH.md records both agent reviews and the design sources. Physical phone and visual sign-off remain open. Keep the local review server on 8942 running.
+
+**Alder.** [Bridge](http://127.0.0.1:8942/alder-0830d/) · [Venting](http://127.0.0.1:8942/alder-0830d/#stream) · [Reproduction and limits](BROWSER-QA.md#alder-under-pressure). Pilot from Watch605, flight build 0830d2c25403a2c2. Watch760 repeated the 63 m depot distress view, recorder and retry. The tracking camera in Watch762 caught the pressure loss. Watch763–765 compare the old and current transports in WebGL and the current one in Canvas. 311 targeted tests passed. The isolated checkout must also receive the current tests/helpers/legacy-game.mjs.
+
+**Next.** Check the plume from a moving cockpit. The blast obscured part of Watch760. Compare the stern, spine and bow against assets/art/contact-hauler.webp in different light. Keep the bridge drawing visible and preserve the container and fitting depth test. Return to the campaign and postgame queues in TASKS.md. The automated depot win in Watch738 still needs a first-time pilot’s assessment. Keep changes to the regular gameplay branch separate from preview release fixes.
+
+**Release.** The isolated main checkout is at 79117346. [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) was running npm test at the last check. Verify hosted capture, assembly, deployment and fresh media before calling it shipped. The local three-part Hearth capture passed. See the previous handoff for the release background.
+
 ## December 14 · Flight speed
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

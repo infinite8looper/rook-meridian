@@ -2071,7 +2071,7 @@ class SpaceRenderer{
   }else if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
   if(haze){ctx.fillStyle=haze;ctx.fill()}
  }
- drawCanvasMesh(o,body=null){
+ drawCanvasMesh(o,body=null,assembly=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const chamber=o.mode===32,plated=(o.mode===7||o.mode===17)&&!!m.canvasTileScale;
   const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
@@ -2117,7 +2117,9 @@ class SpaceRenderer{
   // A distant hull can project thousands of triangles onto a handful of
   // pixels. Rasterize the same faces into a small tile and reuse it while
   // the camera-space hull, its lighting and its fog stay subpixel-stable.
-  const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
+  let bound=obj.radius*Math.max(...scale);
+  if(assembly)for(const part of assembly)bound=Math.max(bound,dist(part.pos,pos)+part.obj.radius*Math.max(...part.scale));
+  const depth=offset[2],focal=Math.max(sx,sy);
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
   let wall;
@@ -2143,9 +2145,10 @@ class SpaceRenderer{
   if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
    const ratio=Math.min(1,1440/w,900/h),tw=Math.round(w*ratio),th=Math.round(h*ratio);
    if(!this.hullRaster||this.hullRaster.width!==tw||this.hullRaster.height!==th)this.hullRaster=new DeckRaster(tw,th);
-   this.hullRaster.drawSolid(this,o,light,haze,extent,offset);
-   return false;
+   this.hullRaster.drawSolid(this,o,light,haze,extent,offset,assembly,lamp);
+   return !!assembly;
   }
+  if(assembly)return false;
   let tile=null,left=0,top=0,side=0,views=null,picture=null;
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
@@ -2430,6 +2433,11 @@ class SpaceRenderer{
  // far-to-near list. A fitting small enough for a cached picture joins the
  // list as a single item at its own depth.
  drawCanvasBody(members){
+  // A transport's fittings must share the door skins' depth test. Drawing
+  // the emblem or equipment separately would show the far side through it.
+  const hull=members.find(o=>o.obj?.m.canvasAssembly);
+  if(hull&&members.every(o=>o.obj&&!o.lights&&o.revealZ==null&&(o.opacity??1)===1)
+     &&this.drawCanvasMesh(hull,null,members))return;
   const body={phase:1,total:0,at:0,positive:true,pictures:[],parts:[],stale:[]},direct=[];let count=0;
   for(const o of members){
    if(o.card)body.pictures.push(o);

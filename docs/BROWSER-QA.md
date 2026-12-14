@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Alder under pressure
+
+[Bridge comparison](http://127.0.0.1:8942/alder-0830d/) · [Door detail](http://127.0.0.1:8942/alder-0830d/#latches) · [Venting](http://127.0.0.1:8942/alder-0830d/#stream) on the review Mac. Drag across the picture. Look for the little red tug the captain mentions. Compare Canvas switches the left side to the current fallback renderer. Use Full resolution for the original PNG on the right. The warning and three vent views are successive stills from a single live encounter.
+
+1. Keep the earned Waylark save from Watch605, fight-4--3.json. Start in formation off Alder at mark four. Use a separate output for every run. Pass that file as AMBER_PILOT to the play driver with `--scenario scripts/play/alder-hull.mjs --width 1600 --height 1000`.
+2. Capture the previous and current builds in WebGL. Run the current one again with `--canvas`, then once more in WebGL with `FREIGHT_VENT=1`. The first shot uses the cockpit. Exterior shots attach a camera to the moving ship. Damage, nearby traffic, lighting and the course of the battle are independent in each take. A destroyed ship can cut the sequence short.
+3. Run `node scripts/compare-alder.mjs BEFORE CURRENT CANVAS VENT NEW_DIRECTORY` with the four output paths. The generator checks the pilot digest, build IDs, hull finish, viewport, renderers, errors and required frames. It refuses to reuse a directory. Serve the result locally. Set ALDER_REVIEW to that URL and run scripts/play/check-alder.mjs at 1440 × 900 and 390 × 844.
+
+Watch763 used 729e79501af9ca2c. Watch764, 765 and 762 used 0830d2c25403a2c2. Alder went from 6,360 triangles and nine wear regions to 10,722 and 79. Canvas used 8,516 triangles and the same wear regions. The first fallback attempt painted through the latches. Sharing a depth buffer between the hull and fittings fixed the visible overlap. The final one-second samples were 60.4 fps and 31.7 fps respectively on the M2 Max. These samples cover the stern view only. Watch768 and 769 cleared the review controls and all eleven views.
+
+Watch760 repeated the cockpit run from Watch729 at 1440 × 900 without the tracking camera. Alder was 63 m away in both distress frames. The new run crossed the hull threshold at 58.03 s, with the call at 59.78 s. An explosion lit the windshield. Follow the release in Watch762 to separate the fading plume from the blast. The depot recorder, retry, Iona selection, bridge and attacker checks passed. The isolated regression run passed 311 tests after refreshing the checkout's stale audio stub from tests/helpers/legacy-game.mjs.
+
 ## The east apron in three takes
 
 [The cancelled Pages job](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208/job/151577797555) last reported frame 1,681 of 2,142. On the isolated release checkout in /private/tmp/rook-choir31-site, follow CONTRIBUTING.md and pages.yml. Use a new output root and leave the source fixed. The Mac uses Metal for these takes. The hosted runners use SwiftShader.
