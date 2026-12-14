@@ -2,6 +2,12 @@
 // Classify by the physical screen in CSS pixels. Resizing a desktop
 // window, opening the keyboard or splitting a tablet must not stop flight.
 let turningPhone=false;
+// At a station simulation time stands still, but a playing instrument
+// must advance with its sound, including through a phone turn.
+let phoneHoldStart=0,phoneHoldTotal=0;
+function instrumentTime(){
+ return (turningPhone?phoneHoldStart:performance.now())-phoneHoldTotal;
+}
 function phoneDisplay(){
  const screen=globalThis.screen;
  return !!(globalThis.navigator?.maxTouchPoints>0&&screen?.width&&screen.height&&
@@ -12,6 +18,8 @@ function syncPhoneTurn(){
  if(hold===turningPhone)return;
  const prompt=document.getElementById('phone-turn');
  if(!prompt)return;
+ if(hold)phoneHoldStart=performance.now();
+ else phoneHoldTotal+=performance.now()-phoneHoldStart;
  turningPhone=hold;
  releaseInputs();
  lastRender=0;
@@ -25,6 +33,9 @@ function syncPhoneTurn(){
   if(prompt.close)prompt.close();
   else {prompt.removeAttribute('open');ui.inert=false}
   if(mode==='flight'){hudClock=1;ui.aftLayout?.invalidate()}
+  // The short station layout scrolls the whole panel. A taller portrait
+  // viewport can reset that offset while the turn prompt is covering it.
+  if(mode==='station')document.querySelector('.glass-player.playing')?.scrollIntoView({block:'nearest',behavior:'instant'});
  }
 }
 function installPhoneLayout(){

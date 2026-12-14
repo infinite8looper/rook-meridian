@@ -39,12 +39,18 @@ for(const [slot,first,time,after] of [['free',0,'dawn','harvest'],['classic',1,'
   assert.ok(run("!bearing(first)&&bearing(last)&&orderRoute().join()===orderTracks[last].key+',bar'&&orderScore(p.lastOrders).length===9"));
   run("home();act('set');act('close')");
   assert.ok(run("!p.lastOrders.mixed&&!p.lastOrders.ending&&orderNav().includes('Repairs')"));
+  assert.ok(run(`orderNotes().includes(orderTracks[first].name+' track for Oren')&&
+   orderMixer(p.lastOrders).includes('data-track="'+orderTracks[first].key+'"')&&!orderMixer(p.lastOrders).includes('glass:set')`));
   run("takeoff()");
   run("scan(last,480);act('set')");
   assert.ok(run("!p.lastOrders.mixed&&orderRoute().join()==='bar'&&salvage()===before"));
   run("home();act('set');act('dawn');act('early');act('early');resume();desk()");
   assert.ok(run("p.lastOrders.trim===-2&&!p.lastOrders.mixed&&!p.lastOrders.ending"));
-  run("act('early');act('set');act('late')");
+  run("act('early');act('early');act('set')");
+  assert.ok(run("orderMixer(p.lastOrders).includes('Try Later.')&&!p.lastOrders.mixed"));
+  run("act('late')");
+  assert.ok(run("orderMixer(p.lastOrders).includes('One chime.')"));
+  run("act('set');act('late')");
   assert.ok(run("orderStage()==='ready'&&p.lastOrders.trim===-3&&orderScore(p.lastOrders).length===16"));
   run(`act('${time}');act('dawn');act('close');resume();desk()`);
   assert.ok(run(`orderStage()==='${time}'&&!p.lastOrders.encore&&!orderNav()&&p.credits===funds&&!p.mission`));

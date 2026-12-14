@@ -9,6 +9,7 @@ test('a phone holds the game and clears its controls until the viewport is lands
  AudioDeck.holdForTurn=on=>held.push(on);
  turn.showModal=()=>turn.open=true;turn.close=()=>turn.open=false;
  globalThis.screen={width:390,height:844};
+ let tick=2000;globalThis.performance={now:()=>tick};
  innerWidth=390;innerHeight=844;
  navigator.maxTouchPoints=0;syncPhoneTurn()`);
  assert.equal(run('turningPhone'),false);
@@ -17,7 +18,9 @@ test('a phone holds the game and clears its controls until the viewport is lands
  run(`screen.width=390;screen.height=844;keys.add("ArrowUp");mouse.fire=true;touchShot={};motionHelm.yaw=.5;
  syncPhoneTurn();syncPhoneTurn()`);
  assert.ok(run('turn.open&&turningPhone&&!keys.size&&!mouse.fire&&!touchShot&&motionHelm.yaw===0'));
+ assert.equal(run('tick+=5000;syncPhoneTurn();instrumentTime()'),2000);
  run('innerWidth=844;innerHeight=390;syncPhoneTurn()');
+ assert.equal(run('tick+=300;instrumentTime()'),2300);
  assert.ok(run('!turn.open&&!turningPhone&&lastRender===0'));
  assert.equal(run('held.join()'),'true,false');
 });

@@ -5,8 +5,40 @@ import {writeFile} from 'node:fs/promises';
 import {paperControl} from './kez-ticket.mjs';
 export default async function lastOrders(play){
  const read=play.evaluate,press=paperControl(play);
+ async function rotatePlayer(){
+  const clocks=()=>read(`[counter.view.rig.phase,
+   document.querySelector('.glass-player').getAnimations({subtree:true}).find(a=>a.animationName==='glass-head').currentTime]`);
+  const before=await clocks();
+  await play.phoneScreen(play.height,play.width);
+  await play.waitFor('turningPhone');await play.wait(180);
+  const held=await clocks();
+  await play.shot('held');await play.wait(900);
+  assert.deepEqual(await clocks(),held);
+  await play.phoneScreen(play.width,play.height,true);
+  await play.waitFor("!turningPhone&&screen.orientation.angle===270");
+  await play.wait(420);
+  const after=await clocks();
+  play.note('Disc and playback head '+JSON.stringify({before,held,after}));
+  const angularMs=(after[0]-before[0])*1000/(Math.PI*.95);
+  assert.ok(after[1]>held[1]&&angularMs>200&&Math.abs(angularMs-(after[1]-before[1]))<150);
+  await play.shot('resumed');
+ }
+ const checkPlayer=async()=>{
+  if(!process.env.ROOK_PHONE)return;
+  // A successful tap alone is insufficient. Scrolling one control into
+  // view used to push the other recording behind the station tabs.
+  const hidden=await read(`(()=>{
+   const box=document.querySelector('.glass-desk .glass-player');
+   return [...box.querySelectorAll('span,.glass-roll,button')].filter(e=>{
+    const r=e.getBoundingClientRect();
+    if(e.matches('button')&&(r.width<44||r.height<44))return true;
+    return [r.left+3,r.right-3].some(x=>[r.top+3,r.bottom-3].some(y=>!e.contains(document.elementFromPoint(x,y))));
+   }).map(e=>e.dataset.action||e.textContent||e.className);
+  })()`);
+  assert.deepEqual(hidden,[],'Clipped mixer labels, tracks or touch controls '+hidden.join(', '));
+ };
  async function touchCommand(action){
-  // Portrait also has the full offscreen target panel. Only send a finger
+  // Phones can also have an offscreen target panel. Only send a finger
   // to a control whose center really receives the contact in the cockpit.
   const point=await read(`(()=>{
    for(const b of document.querySelectorAll('[data-action="${action}"]:enabled')){
@@ -61,6 +93,33 @@ export default async function lastOrders(play){
   }
   assert.fail('No arrival at '+key);
  };
+ if(process.env.ONE_GLASS){
+  assert.equal(await read('orderMissing().length'),1);
+  const track=await read("p.lastOrders.east?'east':'south'");
+  const check=async()=>{
+   await atDesk();
+   assert.equal(await read('orderStage()'),track==='east'?'first':'second');
+   assert.equal(await read('ui.querySelectorAll(".glass-roll").length'),1);
+   assert.ok(await read('!ui.querySelector(\'[data-action="glass:set"]\')'));
+   assert.deepEqual(await funds(),before);
+  };
+  if(!await read('p.port'))await leg('bar');
+  await check();
+  await snapshot('one-glass');
+  await press('glass:play');
+  await play.wait(1350);
+  assert.ok(await read('counter.view.rig.phase>0'));
+  await play.shot('solo');await checkPlayer();await press('glass:stop');
+  await play.loadSave(play.output+'/one-glass.json');
+  await check();
+  await play.shot('returned');
+  await press('glass:back');await press('launch');
+  await play.waitFor("mode==='flight'&&!flight.sequence",45000);
+  await press('console:Helm');await press('console:Nav');
+  assert.deepEqual(await read("orderRoute()"),[track==='south'?'east':'south','bar']);
+  await play.shot('remaining');
+  play.assertNoErrors();return;
+ }
  if(await read('orderMissing().length>0||!p.port')){
   if(await read("mode==='station'"))await press('launch');
   for(const key of process.env.SOUTH_FIRST?['south','east']:['east','south']){
@@ -74,8 +133,13 @@ export default async function lastOrders(play){
  await play.waitFor('AudioDeck.recordedTime('+voice+')>.08');
  if(!await read('p.lastOrders.mixed')){
   await press('glass:set');assert.ok(await read('p.lastOrders.miss'));
-  await press('glass:play');await play.wait(2150);await play.shot('unmatched');await press('glass:stop');
-  for(let i=0;i<3;i++)await press('glass:early');
+  await press('glass:play');await play.wait(2150);await play.shot('unmatched');await checkPlayer();
+  if(process.env.TURN_PLAYER){await rotatePlayer();await checkPlayer()}
+  await press('glass:stop');
+  for(let i=0;i<4;i++)await press('glass:early');
+  await press('glass:set');await play.shot('early');await checkPlayer();
+  assert.ok(await read("document.querySelector('.glass-player [role=status]').textContent.includes('Later')"));
+  await press('glass:late');await checkPlayer();
   await snapshot('matched');await press('glass:set');
  }
  assert.ok(await read('p.lastOrders.mixed'));
@@ -84,6 +148,7 @@ export default async function lastOrders(play){
  assert.equal(await read('p.lastOrders.ending'),time);
  await snapshot(time);
  await press('glass:play');await play.wait(1550);await play.shot('duet');
+ await checkPlayer();
  assert.ok(await read('counter.view.rig.phase>0'));
  await press('glass:back');assert.deepEqual(await funds(),before);
  await press('log');await press('notebook');await press('bookgroup:artifact');

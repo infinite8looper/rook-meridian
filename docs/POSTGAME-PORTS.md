@@ -10,11 +10,11 @@ In The Second Copy, choose **27 · Bridge tally** at Pale Reach. A signed damage
 
 ## Last orders at Quiet Hollow
 
-[Fly the errand](http://127.0.0.1:8942/pell-538e/review-starts.html?start=pell) · [Try the returned pilot’s player](http://127.0.0.1:8942/pell-538e/review-starts.html?start=glasses) · [Flight checks](BROWSER-QA.md#last-orders)
+[Fly the errand](http://127.0.0.1:8942/pell-ad1c/review-starts.html?start=offer) · [Play the recordings](http://127.0.0.1:8942/pell-ad1c/player.html) · [Flight checks](BROWSER-QA.md#last-orders)
 
 In Hollow Lantern, speak to Oren Pell at the Quiet Hollow bar. Ask about the two rings in the brass. The bartender remembers the sound of his parents playing a tune on their glasses. They kept it up by radio after they took work on separate ships. Each cabin recorder has one part.
 
-Stock nanobots before launch. Accept both bearings and use **Controls → Nav** to plot either wreck. In the dust, keep an eye on hull integrity even with full shields. Use **G** or **Controls → Combat → Nanobots** for repairs. Within 650 m, press **O** or tap **Copy cabin track** on the portrait console. Check Nav for the next bearing or a return course to the bar. You can dock after one recording and hear what Oren remembers about that parent. The work has no timer. Both wrecks retain their salvage and a paid job stays in your contract slot.
+Stock nanobots before launch. Accept both bearings and use **Controls → Nav** to plot either wreck. In the dust, keep an eye on hull integrity even with full shields. Use **G** or **Controls → Combat → Nanobots** for repairs. Within 650 m, press **O** or tap **Copy cabin track**. On a phone, hold the screen sideways. Check Nav for the next bearing or **Quiet Hollow · Repairs**. You can dock after one recording and hear what Oren remembers about that parent. The work has no timer. Both wrecks retain their salvage and a paid job stays in your contract slot.
 
 Bring both tracks to Oren. Listen for the hour chimes. Shift the lower strip until they coincide, then set the timing. The amber marks and signal numbers give the same information with the sound off. Choose who hears the duet. On the next landing, ask Oren how it went and look in News. Rook keeps a spare player under **Pilot log → Notebook → Artifacts**.
 

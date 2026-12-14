@@ -40,7 +40,7 @@ function orderNav(){
  const route=orderRoute();
  const back=route.length===1?'Quiet Hollow · Oren':'Quiet Hollow · Repairs';
  return route.map(key=>button(key==='bar'?back:orderTracks.find(t=>t.key===key).name+' · Recorder',
-  'glass:'+key,'receiver-open')).join('');
+  'glass:'+key,'receiver-open',key==='bar'&&route.length>1?'Quiet Hollow · Repairs and playback with Oren':'')).join('');
 }
 function orderScanTrack(e){
  if(!p.lastOrders||p.lastOrders.ending||!orderPilot()||!e?.outerWreck)return;
@@ -68,8 +68,8 @@ function orderNotes(){
  if(s.ending)return 'Oren plays his parents’ duet at '+(s.ending==='dawn'?'first light.':'closing time.')+' He let me keep a spare player. It’s in my notebook under Artifacts. I’ll ask how it went next time I land at Quiet Hollow.';
  const missing=orderMissing();
  if(!missing.length)return 'I have both halves of Oren’s birthday song. '+(s.mixed?'We need to pick a time to play it.':'We can line up the hour signals.')+' Find Oren Pell at the Quiet Hollow bar.';
- return (missing.length===1?'One glass still missing. ':'Oren Pell wants the song his parents played on two glasses. ')+
-  'In Hollow Lantern open Controls → Nav and plot '+missing.map(t=>t.name+' in '+t.field).join(' and ')+'. Scan within 650 m. Both clouds eat through the hull. Pack nanobots and use them before the return leg. You can dock for repairs between scans.';
+ const intro=missing.length===1?'I can play the '+(s.east?'Gannet Survey':'Red Ledger')+' track for Oren at the Quiet Hollow bar and repair the ship before I go back for the other glass.':'Oren Pell wants the song his parents played on two glasses. I can dock for repairs between scans.';
+ return intro+' In Hollow Lantern open Controls → Nav and plot '+missing.map(t=>t.name+' in '+t.field).join(' and ')+'. Scan within 650 m. Both clouds eat through the hull. Pack nanobots and use them before the return leg.';
 }
 function orderLog(){
  return p.lastOrders?'<section class="section"><h2>Last orders</h2><p>'+esc(orderNotes())+'</p></section>':'';
@@ -106,15 +106,15 @@ function orderMixer(s){
  const tracks=orderTracks.filter(t=>s[t.key]).map(t=>{
   const signal=orderSignal(t,s);
   const notes=t.score.map(([i,n])=>'<i style="--x:'+(signal+i)+';--y:'+(n-55)+'"></i>').join('');
-  return '<span>'+t.name+' · signal '+(signal+1)+'</span><div class="glass-roll" aria-hidden="true">'+
+  return '<span data-track="'+t.key+'">'+t.name+' · signal '+(signal+1)+'</span><div class="glass-roll" aria-hidden="true">'+
    '<b style="--x:'+signal+'"></b>'+notes+'</div>';
  }).join('');
  const lead=orderLead(s);
  return '<section class="glass-player" style="--slots:'+orderColumns+';--start:'+lead+';--travel:'+((orderColumns-lead)*orderStep)+'s">'+tracks+
-  (adjusting?'<p>Align the amber marks. Move Red Ledger until you hear one chime.</p>'+
-   '<div class="actions">'+orderButton('Earlier','early',s.trim<=-4)+orderButton('Later','late',s.trim>=4)+orderButton('Set timing','set')+'</div>'+
-   '<p role="status">'+(s.miss?'Two chimes. Try '+(orderSignal(orderTracks[1],s)<orderTracks[0].signal?'Later.':'Earlier.'):'')+'</p>':'')+
-  '<div class="actions">'+orderButton(s.mixed?'Play duet':s.east&&s.south?'Listen together':'Play track','play')+orderButton('Stop','stop')+'</div></section>';
+  '<div class="glass-controls">'+(adjusting?'<p role="status">'+(s.miss?'Two chimes. Try '+(orderSignal(orderTracks[1],s)<orderTracks[0].signal?'Later.':'Earlier.'):
+   orderAligned(s)?'One chime. Set timing to keep it.':'Move Red Ledger to line up the amber marks.')+'</p>'+
+   '<div class="actions">'+orderButton('Earlier','early',s.trim<=-4)+orderButton('Later','late',s.trim>=4)+orderButton('Set timing','set')+'</div>':'')+
+  '<div class="actions">'+orderButton(s.mixed?'Play duet':s.east&&s.south?'Listen together':'Play track','play')+orderButton('Stop','stop')+'</div></div></section>';
 }
 function orderPanel(){
  const s=p.lastOrders;
@@ -135,7 +135,7 @@ function orderTransport(key){
  const events=orderScore(p.lastOrders);
  sound('glass-song',{events});
  if(rig&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-  rig.from=rig.phase;rig.events=events;rig.duration=(orderColumns-orderLead(p.lastOrders))*orderStep;rig.started=performance.now();
+  rig.from=rig.phase;rig.events=events;rig.duration=(orderColumns-orderLead(p.lastOrders))*orderStep;rig.started=instrumentTime();
  }
  if(player?.classList){
   player.scrollIntoView?.({block:'nearest'});
@@ -179,7 +179,11 @@ function orderAction(k){
   }
   save();
   if(!s.mixed){
-   const player=$('.glass-player');if(player)player.outerHTML=orderMixer(s);
+   const player=$('.glass-player');
+   if(player){
+    player.outerHTML=orderMixer(s);
+    $('.glass-player')?.scrollIntoView?.({block:'nearest'});
+   }
    setFocusAction('glass:'+k);return;
   }
  }else return;
@@ -270,7 +274,7 @@ function glassDeckModel(r){
  return {key:glassDeckId,mesh:Landmarks.glassDeck(0),mode:35,desk:true,depthTest:true,fitOrbit:true,fov:.42,rig,
   inspectionParts:place,extra(){
    if(rig.started!=null){
-    const elapsed=Math.min(rig.duration,(performance.now()-rig.started)*.001);
+    const elapsed=Math.min(rig.duration,(instrumentTime()-rig.started)*.001);
     rig.phase=rig.from+elapsed*Math.PI*.95;
     for(const side of [-1,1]){
      let level=0;

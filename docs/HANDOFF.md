@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · One glass
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**Review.** [Listen at Quiet Hollow](http://127.0.0.1:8942/pell-ad1c/player.html) on this Mac. The four temporary pilots in /private/tmp/rook-pell76-starts.json use the original flight saves from Watch383, 853 and 855. Watch867–870 and 91 targeted tests passed on game394 ad1c9cd4327ac603. Last orders keeps both tracks, signal numbers and all transport keys in view on short phones. Upright holds both the physical player clock and the playback line. A return in the other direction restores the active player. See BROWSER-QA.md under Last orders for how the regression was reproduced. Physical phones and speaker listening are still needed.
+
+**Next.** Continue the post-campaign approach to Oren. Watch860 follows the completed campaign pilot from dec12-watch1155/cedar-survey.json. The two broker charts cost 3,650 cr in total. The 170 km crossing of Four Winds lacks a useful lane. Review the whole route before choosing how to improve the long uneventful stretches. Preserve prior progress, unrelated edits and review saves.
+
+**Release.** The separate [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) on main passed validation, audio, crossing and apron 2 and 3 captures at last check. Check remaining captures, assembly and deployment separately.
+
 ## December 14 · Cases and berth identity
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
