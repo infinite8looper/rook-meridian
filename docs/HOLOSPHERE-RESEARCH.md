@@ -2,6 +2,16 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Carrying the light into the first letters
+
+[Desktop comparison](http://127.0.0.1:8942/sill-f378/) · [Portrait comparison](http://127.0.0.1:8942/sill-mobile-f378/) · [Fly from Sable Anchor](http://127.0.0.1:8942/ember-f378/review-starts.html?start=launch)
+
+Use **Inspect the lower arc**. Each film stops 55 ms into its own label scan. The enlarged strip under each cockpit comes from that paused frame. Choose **Resume both** to see the rest of the scan. Then replay at normal speed. Watch whether the light seems to travel around the seat, especially after the side sparks disappear. The straight line of switches should remain legible through the curve.
+
+An independent review of the previous two films found a dip between the sparks meeting below the switches and the lettering appearing on the windshield. The [Halo Infinite interface team](https://www.halowaypoint.com/news/inside-infinite-october-2021) discusses the fatigue of repeatedly looking into the corners. Keep this cue short and close to the existing action. The moving sparks reach the same point on the lower winding. A single warm core lingers along that curve and fades over 330 ms as the lettering comes on. The switches acquire no extra graduations. Reduced motion skips the cue. Steering, sight rays, the wire scan and the brightness in normal flight are unchanged.
+
+To repeat, record two launches per build with the same Sable pilot, renderer and viewport using RELAUNCH=1 and [record-launch](../scripts/play/record-launch.mjs). Run [compare-ignition](../scripts/compare-ignition.mjs) with the two capture directories and a fresh destination. Run [check-ignition](../scripts/play/check-ignition.mjs) with IGNITION_REVIEW set to the served comparison URL and CHECK_LAMP=1. Review the actual recordings at full size. The brightness check covers the upper rail. The lower join and the impression of depth still require a human review.
+
 ## The scan on a narrow helm
 
 [Compare the portrait launches](http://127.0.0.1:8942/latitude-8025/) · [Take the helm at Sable Anchor](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=launch)

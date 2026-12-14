@@ -66,3 +66,74 @@ test('pan posts follow the beam pivots and the damped needle settles with the lo
  r("globalThis.matchMedia=()=>({matches:true});const reduced=willowScaleModel({mesh(){}});brass('mass-1');reduced.extra()");
  assert.ok(r("reduced.rig.steps[1]===1&&reduced.rig.angle===willowTilt(185)"));
 });
+
+for(const publicCount of [false,true])test('a '+(publicCount?'relief':'private')+' ticket points out each passage without committing the helm',()=>{
+ const r=market();
+ r(`Object.assign(p,{chapter:2,copperSurvey:1,rank:5,willardInvited:true,
+  willardBookmark:{phase:'reoffer',step:2,line:0,revision:6},visited:['California','New York'],
+  weighHouse:${publicCount?"{sent:'fare'}":"{sent:'desk',ticket:'supper'}"}});
+  delete p.storyWork;
+  visit('California','California Minor');launch();finishApproach();
+  const mail=()=>{openPage('log');doAction('weigh:mail')};
+  const gate=()=>laneRoutePort('gate:New York'),before=[objectiveId,flight.auto,routeEnd];
+  mail();`);
+ assert.ok(r("page==='map'&&chartSelectedContact()===gate()&&canRouteToBerth(gate())&&ui.innerHTML.includes('Best path + jump')"));
+ assert.ok(r("JSON.stringify(before)===JSON.stringify([objectiveId,flight.auto,routeEnd])"));
+ r("doAction('lanedock:'+gate().id);save();startPilot('classic')");
+ assert.ok(r("flight.localCourse?.requestDock&&flight.localCourse.destination===gate().id&&getE(flight.auto)?.kind==='lane'"));
+ r("manualFlight();p.mission={source:'job'}");
+ assert.ok(r("!willowMailLeg()&&!canRouteToBerth(gate())"));
+ r("p.mission=null;p.system='New York';p.port=null;spawnLocal();enterFlight();mail()");
+ assert.ok(r("chartSelectedContact()===laneRoutePort('Manhattan')&&ui.innerHTML.includes('Best path + dock')"));
+ assert.ok(r("!!laneRoutePort('gate:Magellan')&&!canRouteToBerth(laneRoutePort('gate:Magellan'))"));
+ r("visit('New York','Manhattan')");
+ assert.ok(r("!willowMailLeg()"));
+ r(`doAction('${publicCount?'weigh:stub':'brass:post'}');resume();`);
+ assert.ok(r("willowMailLeg()?.e===laneRoutePort('gate:California')&&willowMailLeg().label.includes('Kade')"));
+ r("visit('California','Los Angeles')");
+ assert.ok(r("willowMailLeg()?.e===laneRoutePort('California Minor')"));
+ r("visit('California','California Minor');doAction('acceptstory')");
+ assert.ok(r("!p.willardBookmark&&p.mission?.canteenPhase==='reoffer'&&!willowMailLeg()"));
+});
+
+test('the scales shortcut on Nav keeps the Copper Reach meeting and rejects stale addresses',()=>{
+ const r=market();
+ r(`Object.assign(p,{chapter:2,copperSurvey:1,willardInvited:true,rank:5,port:null,
+    visited:['California','New York'],mission:{source:'story',index:2,step:2,system:p.system,n:0,willardRevision:6}});
+  spawnLocal();enterFlight();buildStage(false);
+  const meeting=obj().id,scales=laneRoutePort('Los Angeles'),use=e=>doAction('weigh:helm-'+e.id);
+  flight.consolePage='Ship';use(scales);`);
+ assert.ok(r("mode==='flight'&&obj().id===meeting&&!willowMailLeg()"));
+ r("flight.consolePage='Nav';use(laneRoutePort('California Minor'))");
+ assert.ok(r("mode==='flight'&&consoleMarkup('Nav').includes('Scales · Chart')"));
+ r("use(scales)");
+ assert.ok(r("page==='map'&&chartSelectedContact()===scales&&obj().id===meeting&&!flight.auto"));
+});
+
+test('Nav recomputes the letter destination and hides it on contract',()=>{
+ const r=market();
+ r(`Object.assign(p,{chapter:2,port:null,willardBookmark:{phase:'reoffer'},visited:['California','New York'],
+    weighHouse:{sent:'desk',ticket:'return'}});
+  spawnLocal();enterFlight();flight.consolePage='Nav';
+  const out=willowHelmAddress(),use=e=>doAction('weigh:helm-'+e.id);`);
+ assert.ok(r("out.e===laneRoutePort('gate:New York')&&consoleMarkup('Nav').includes('Mail · Chart')"));
+ r("state().post=true;use(out.e)");
+ assert.ok(r("mode==='flight'&&consoleMarkup('Nav').includes('Kade · Chart')"));
+ r("const home=willowHelmAddress();p.mission={source:'job'};use(home.e)");
+ assert.ok(r("!willowNav()&&mode==='flight'&&!flight.auto"));
+ r("p.mission=null;use(home.e)");
+ assert.ok(r("page==='map'&&chartSelectedContact()===laneRoutePort('California Minor')&&!flight.auto"));
+});
+
+test('a gate route cannot outlive the flight permit or begin a forbidden transit',()=>{
+ const {run:r}=game();
+ r(`p=newPilot('classic');Object.assign(p,{chapter:1,system:'New York',port:null,concordClearance:true,
+   storyWork:{chapter:1,target:17000},visited:['New York']});
+  spawnLocal();enterFlight();const gate=laneRoutePort('gate:California');
+  const eligible=canRouteToBerth(gate);
+  delete p.concordClearance;
+  const denied=!canRouteToBerth(gate)&&!plotLocalCourse(gate,true);
+  flight.pos=V.add(navigationPoint(gate),[0,0,300]);
+  flight.localCourse={destination:gate.id,used:[],requestDock:true};advanceLocalCourse();`);
+ assert.ok(r("eligible&&denied&&!flight.localCourse&&!flight.auto&&!transit"));
+});

@@ -59,8 +59,41 @@ function weighHouseAddress(){
  const port=laneRoutePort('Los Angeles');
  return port&&chartContactVisible(port)?port:null;
 }
+// Resolve each leg again after a jump or Continue. A letter is an address,
+// never permission to discover a hole or replace the active assignment.
+function willowMailLeg(){
+ const s=p.weighHouse;
+ if(p.slot!=='classic'||!p.sunwardWitness||!s||p.mission)return;
+ const waiting=s.sent==='fare'&&!s.collected||s.sent==='desk'&&s.ticket&&!s.post;
+ if(!waiting&&!(p.chapter===2&&p.willardBookmark&&(s.collected||s.post)))return;
+ const system=waiting?'New York':'California',port=waiting?'Manhattan':'California Minor';
+ const stop=waiting?'Hearth arrivals bar':'Kade’s table at Copper Reach';
+ if(p.system===system){
+  const e=laneRoutePort(port);
+  if(p.port!==port&&chartContactVisible(e))return {e,waiting,label:'Find '+stop};
+  return;
+ }
+ const next=chartedPath(p.system,system)[1];
+ if(!next)return;
+ const e=['gate:','hole:'].map(prefix=>laneRoutePort(prefix+next)).find(q=>
+  q&&chartContactVisible(q)&&!concordGateRestriction(q));
+ if(e)return {e,waiting,label:'Next passage to '+stop+' · '+DisplayNames.text(next)};
+}
+function willowHelmAddress(){
+ if(p.port||flight.sequence||transit||warp)return;
+ const leg=willowMailLeg();
+ if(leg)return {e:leg.e,caption:leg.waiting?'Mail · Chart':'Kade · Chart',label:leg.label};
+ const e=weighHouseAddress();
+ if(e)return {e,caption:'Scales · Chart',label:'Find the weigh house at Willow Reach'};
+}
+function willowNav(){
+ const address=willowHelmAddress();
+ return address?button(address.caption,'weigh:helm-'+address.e.id,'receiver-open',address.label):'';
+}
 function weighHouseLink(){
- return weighHouseAddress()?button('Find the weigh house on Willow Reach','weigh:chart','act'):'';
+ if(weighHouseAddress())return button('Find the weigh house on Willow Reach','weigh:chart','act');
+ const leg=willowMailLeg();
+ return leg?button(leg.label,'weigh:mail','act'):'';
 }
 function willowPlay(...keys){
  if(!prefs.voice)return;
@@ -138,8 +171,11 @@ function weighHouseBody(tab){
  return '<article class="leftcard section weigh-house"><span class="eyebrow">Willow Reach · The weigh house</span><h2>A cup for the crossing</h2>'+body+(s?button('Inspect the cup','weigh:inspect','act'):'')+willowListen()+'</article>';
 }
 function weighHouseAction(key){
- if(key==='chart'&&mode==='menu'&&page==='log'){
-  const port=weighHouseAddress();if(!port)return;
+ const helm=key.startsWith('helm-');
+ if(helm||key==='chart'||key==='mail'){
+  if(helm?(mode!=='flight'||flight.consolePage!=='Nav'):(mode!=='menu'||page!=='log'))return;
+  const port=helm?willowHelmAddress()?.e:key==='mail'?willowMailLeg()?.e:weighHouseAddress();
+  if(!port||helm&&key!=='helm-'+port.id)return;
   mapChoice=p.system;Object.assign(chart,{level:'local',selected:port.id,offset:[0,0],query:'',filter:'all',placingWaypoint:false,listOpen:false});
   chart.zoom=chartOverviewZoom();openPage('map');return;
  }

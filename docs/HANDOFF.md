@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · The held roster and the lower arc
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Visual review.** [Desktop](http://127.0.0.1:8942/sill-f378/) · [Portrait](http://127.0.0.1:8942/sill-mobile-f378/) · [Fly from Sable Anchor](http://127.0.0.1:8942/ember-f378/review-starts.html?start=launch). Try Inspect the lower arc, then Resume both. A short afterglow now connects the two moving lights to the first tags. HOLOSPHERE-RESEARCH.md describes the independent review and repeatable comparison. Judge enclosure at full speed. Still awaiting Jeremy’s visual review and a physical phone test.
+
+**Campaign.** [Ship oxygen home](http://127.0.0.1:8942/ember-f378/review-starts.html?start=mailrun) · [Supper](http://127.0.0.1:8942/ember-f378/review-starts.html?start=spoon) · [The boy](http://127.0.0.1:8942/ember-f378/review-starts.html?start=penny) · [Return to Kade](http://127.0.0.1:8942/ember-f378/review-starts.html?start=return). Local on this Mac. The letter starts now come from the actual flights. When the contract is on hold use Controls → Nav → Mail · Chart or Kade · Chart. Check the destination and choose Best path + jump, then after transit repeat for Best path + dock. At Copper Reach open the contract review before signing. See BROWSER-QA.md and CAMPAIGN-REBUILD.md for both private letters.
+
+**Evidence.** 197 navigation and story tests and 86 cockpit and launch tests passed. Watch546–556 flew the two saved accounts using the directory, the log and the cockpit Nav controls. Watch561 checked all 26 private starts on f378c7581d65c481. Portrait Watch557/559 and desktop Watch558/563 are the comparison sources. Watch560 had a quarter-second gap in the recorder under concurrent load, so use 563 instead. The current films each had a longest compositor gap of 117 ms at ignition. Watch567 caught the cold seek. Watch568 and 569 opened the close-up first and again after watching both films, with no page errors or warnings.
+
+**Next.** Continue both accounts through the convoy, listen to Milo’s resumed call in the full mix, investigate the first Canvas frame hitch and continue original port stories. See Small change below for [release 49261398208](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208). Galleries 1, 3, 4 and 5 were still recording at 13:55 UTC. Leave those running. Check any new failures before the isolated main release push. Keep unrelated HANDOFF, npc-cargo and untracked work out of commits.
+
 ## December 14 · Small change
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

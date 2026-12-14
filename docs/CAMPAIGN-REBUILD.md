@@ -4,13 +4,15 @@ Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after
 
 ## Small change
 
-[Look under the weights](http://127.0.0.1:8942/brass-097b/review-starts.html?start=change) · [Resume a weighing](http://127.0.0.1:8942/brass-097b/review-starts.html?start=rolls)
+[Look under the weights](http://127.0.0.1:8942/ember-f378/review-starts.html?start=change) · [Resume a weighing](http://127.0.0.1:8942/ember-f378/review-starts.html?start=rolls)
 
 When Rook leaves the count with Ista, the ward can get the sixth passenger home without giving the relief office a list. Return to the bar at Willow Reach. Someone has tucked a note under one of the weights. Recall the promise from the crossing. It works whether Milo made it home or Ista kept his packet.
 
 The ward pooled its ferry tokens. The cashier refuses a broken seal. Use Ista’s balance to weigh the roll, account for the paper and decide what to do with the change. Check the Hearth arrivals bar for a letter. The result stays in the notebook beside the balance and in the pilot log under The night lighter.
 
-The two letters are available on local review pilots. [The passenger’s envelope](http://127.0.0.1:8942/brass-097b/review-starts.html?start=spoon) · [The boy’s reply](http://127.0.0.1:8942/brass-097b/review-starts.html?start=penny). The review starts stage the Hearth arrival. The campaign pilot takes the ordinary route back, and can return after the campaign. The relief office route still leads through the stub and Strider’s drawing.
+Kade will hold a place on the escort roster. Decline the contract at Copper Reach and [take a shipment home](http://127.0.0.1:8942/ember-f378/review-starts.html?start=mailrun). Launch and use **Controls → Nav → Mail · Chart**. Choose **Best path + jump**. After transit, use the same shortcut and **Best path + dock**. The pilot log also leads to the chart. Opening an address leaves the helm alone. The existing clearance rules still apply.
+
+Read [the passenger’s envelope](http://127.0.0.1:8942/ember-f378/review-starts.html?start=spoon) or [the boy’s reply](http://127.0.0.1:8942/ember-f378/review-starts.html?start=penny) in the Hearth arrivals bar. Both pilots flew here from Copper Reach and sold oxygen. [Launch from Hearth](http://127.0.0.1:8942/ember-f378/review-starts.html?start=return) and use **Kade · Chart** to get back. In the bar ask for the contract again and choose **Review the escort contract**. The relief office route still leads through the stub and Strider’s drawing.
 
 ## The flyleaf
 

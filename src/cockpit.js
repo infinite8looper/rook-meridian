@@ -1069,8 +1069,28 @@ function projectorCrownPass(boot){
  if(!boot)return null;
  const t=boot.age-.72;
  if(t<=0||t>=1.46)return null;
- // Meet below the switches, then discharge together before lettering starts.
+ // Meet below the switches. The moving cores die before lettering starts.
  return {index:75-150*Math.min(1,t/1.36),power:smoothStep(Math.min(1,t/.14,(1.46-t)/.15))};
+}
+// The two fronts meet 2.08 s after first light. Leave one fading charge
+// on the shared rail through the first interlaced pass of the lettering.
+function projectorJoinLight(boot){
+ if(!boot)return 0;
+ const t=boot.age-2.08;
+ return smoothStep(clamp(t/.085,0,1))*(1-smoothStep(clamp((t-.085)/.33,0,1)));
+}
+function lightProjectorJoin(field,optics,aft,factor,rail,power){
+ const join=optics.field(projectorScalePoint(1,-75,aft));
+ if(!join)return;
+ const width=Math.min(optics.width,optics.height)*.24;
+ const glow=field.createRadialGradient(...join,0,...join,width);
+ glow.addColorStop(0,'#ffeac2');glow.addColorStop(.18,'#b7f6ff');
+ glow.addColorStop(.62,'#60ccff80');glow.addColorStop(1,'#60ccff00');
+ // Follow the projected line itself. No wash over the bank of switches.
+ field.save();field.globalCompositeOperation='lighter';field.strokeStyle=glow;
+ field.globalAlpha=.21*power;field.lineWidth=11/factor;field.stroke(rail);
+ field.globalAlpha=.85*power;field.lineWidth=2.4/factor;field.stroke(rail);
+ field.restore();
 }
 function lightProjectorRails(field,optics,aft,factor,pass,radius){
  const {index,power}=pass;
@@ -1648,6 +1668,8 @@ function drawCockpitProjector(w,h,frame,layout=false){
  field.restore();
  const crown=motion&&projectorCrownPass(boot);
  if(crown)lightProjectorRails(field,optics,frame.aft,factor,crown,Math.min(w,h)*.14);
+ const residual=motion&&projectorJoinLight(boot);
+ if(residual)lightProjectorJoin(field,optics,frame.aft,factor,rail,residual);
  // Hand off to the slower perimeter check as the two side pulses fade.
  if(motion&&fine>.7&&!crown){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;

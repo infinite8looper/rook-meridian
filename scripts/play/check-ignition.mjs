@@ -29,6 +29,11 @@ export default async function checkIgnition(play){
  await play.waitFor("!!document.querySelector('button[data-step]')");
  assert.ok(await read("document.documentElement.scrollWidth<=innerWidth"));
  await play.shot('page');
+ if(await read("!!document.querySelector('#join')")){
+  await play.clickSelector('#join');
+  await play.waitFor("document.querySelectorAll('#films canvas').length===2",6000);
+  await play.clickSelector('#pair');
+ }
  const width=await read("fetch('takes.json').then(r=>r.json()).then(t=>t[1].viewport.width)");
  const count=await read("document.querySelectorAll('button[data-step]').length");
  assert.equal(count,9);
@@ -60,6 +65,18 @@ export default async function checkIgnition(play){
   await play.waitFor("both.every((v,i)=>v.currentTime>=starts[i]-.05&&v.currentTime<starts[i]+.5)");
   await play.clickSelector('#pair');
   assert.ok(await read("both.every(v=>v.paused&&v.controls)&&!document.querySelector('details').open"));
+  if(await read("!!document.querySelector('#join')")){
+   await play.clickSelector('#join');
+   await play.waitFor("both.every((v,i)=>v.paused&&!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-starts[i]-2.26)<.1)");
+   await play.waitFor("document.querySelectorAll('#films canvas').length===2");
+   assert.ok(await read("Array.from(document.querySelectorAll('#films canvas')).every(c=>c.width>100&&c.offsetWidth>0&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255)"));
+   await read("document.querySelector('#films').scrollIntoView({block:'center'});true");
+   await play.shot('join');
+   await play.clickSelector('#hold');
+   await play.waitFor('both.every(v=>!v.paused)');
+   assert.ok(await read("!document.querySelector('#films canvas')"));
+   await play.clickSelector('#pair');
+  }
   await play.clickSelector('#pair');
  }
  if(await read("!!document.querySelector('#follow')")){

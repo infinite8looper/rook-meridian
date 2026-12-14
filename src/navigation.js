@@ -1087,13 +1087,15 @@ function updateFormationLane(dt){
 
 
 function canRouteToLocalPort(){
- return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null;
+ // Kade can hold a place at the table while Rook trades. Older pilots
+ // can have the bookmark without a rank target for this chapter.
+ return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null||
+  p.slot==='classic'&&p.chapter===2&&!!p.willardBookmark;
 }
 function canRouteToBerth(e){
- // Independent earning periods can end at another local port. A passage
- // across a sector boundary still belongs to the campaign's travel rules.
- const localWork=(e?.kind==='planet'||e?.kind==='station')&&!e.destination&&canRouteToLocalPort();
- return !p.port&&!p.mission&&(p.slot==='free'||p.chapter>=13||localWork)&&e&&!e.dead&&!e.mission&&
+ // A lane route may finish at the same gate as a manual approach.
+ // Recheck the campaign permit both here and on the final leg.
+ return !p.port&&!p.mission&&canRouteToLocalPort()&&e&&!e.dead&&!e.mission&&
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }

@@ -78,6 +78,7 @@ input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resiz
 footer{margin:.6em 0 1.8em}summary{cursor:pointer;color:#edbc74}summary+video{margin-top:.8em}details{margin:1em 0}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .pair details{order:-1;margin:0}.pair summary{display:none}.pair video{margin:0}
+.pair canvas{display:block;width:100%;height:auto;margin:.55em auto 0;border:1px solid #466574}
 .pair div:before,.pair details:before{display:block;color:#edbc74;font:600 .88rem monospace;padding:.6em 0}
 .pair div:before{content:'Current'}.pair details:before{content:'Earlier'}
 ${width>=height?'@media(max-width:760px){.pair{grid-template-columns:100%}.pair video{max-height:35vh}}':''}
@@ -86,7 +87,7 @@ ${width>=height?'@media(max-width:760px){.pair{grid-template-columns:100%}.pair 
 <p>${starter?'Watch the <a href="starter.png">NAV lamp under the windshield</a>. The charge should spread from its center and the fine lines should return to it.':'Watch the field grow around the windshield. Check the side panes, the distance marks and the line where glass meets metal.'} The second launch follows the return to the same berth.</p>
 <nav aria-label="Replay current departure"><button data-rate="1">Replay from launch</button><button data-rate=".5">Half speed</button><button data-rate=".25">Quarter speed</button></nav>
 ${rails.every(samples=>samples?.length)?`<p><button id="follow" aria-pressed="false">Loop the pulse</button> Follow the light from the center lamp down both side windows at half speed.${closed?' Watch the two sparks meet below the switches just before the labels appear.':''}</p>`:''}
-${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> Follow both fields from first light to lock at half speed.</p>':''}
+${paired?'<p><button id="pair" aria-pressed="false">Compare both starts</button> <button id="hold" hidden>Pause both</button> '+(closed?'<button id="join">Inspect the lower arc</button> ':'')+'Follow both fields from first light to lock at half speed.</p>':''}
 <section id="films"><div><video poster="${starter?'starter':'1-launch-0'}.png" controls muted playsinline preload="metadata" src="1-launch.mp4"></video></div>
 <details><summary>Watch the previous departure</summary><video poster="0-launch-0.png" controls muted playsinline preload="none" src="0-launch.mp4"></video></details>
 </section>
@@ -108,7 +109,14 @@ for(const button of document.querySelectorAll('[data-step]'))button.onclick=()=>
 const follow=pick('#follow'),film=pick('video'),pulseStart=${pulseStart},pulseEnd=${pulseEnd};
 const pair=pick('#pair'),hold=pick('#hold'),previous=pick('details video'),both=[previous,film];
 const starts=${JSON.stringify(starts)},end=${end??0};
+function clearLenses(){
+ for(const v of both){
+  v.onloadedmetadata=v.onseeked=null;
+  v.parentNode.querySelector('canvas')?.remove();
+ }
+}
 function playPair(){
+ clearLenses();
  hold.textContent='Pause both';
  for(const v of both)v.play();
 }
@@ -117,31 +125,65 @@ function resetPair(){
 }
 function stopPair(){
  if(!pair||pair.getAttribute('aria-pressed')!=='true')return;
+ clearLenses();
  pair.setAttribute('aria-pressed','false');hold.hidden=true;
  pick('#films').classList.remove('pair');pick('details').open=false;
  film.ontimeupdate=null;
  for(const v of both){v.pause();v.controls=true;v.playbackRate=1}
 }
 if(pair){
- pair.onclick=()=>{
-  if(pair.getAttribute('aria-pressed')==='true'){stopPair();return}
+ function showPair(){
   loop(false);
   pair.setAttribute('aria-pressed','true');hold.hidden=false;
   pick('#films').classList.add('pair');pick('details').open=true;
   for(const v of both)v.controls=false;
   // Start both films at their own first ignition phase. Keep real timing
   // between exposures, even when a compositor dropped a frame.
-  resetPair();playPair();
+  resetPair();
   film.ontimeupdate=()=>{
    if(film.seeking||previous.seeking||film.paused)return;
    if(film.currentTime>end){resetPair();return}
    const target=starts[0]+film.currentTime-starts[1];
    if(Math.abs(previous.currentTime-target)>.065)previous.currentTime=Math.max(0,target);
   };
+ }
+ pair.onclick=()=>{
+  if(pair.getAttribute('aria-pressed')==='true'){stopPair();return}
+  showPair();playPair();
  };
  hold.onclick=()=>{
   if(film.paused){playPair();return}
   for(const v of both)v.pause();
+  hold.textContent='Resume both';
+ };
+ const join=pick('#join');
+ if(join)join.onclick=()=>{
+  if(pair.getAttribute('aria-pressed')!=='true')showPair();
+  clearLenses();
+  // Hold both recordings just inside the label pass. Use the phase
+  // observed in each flight since startup frame times can differ.
+  const phases=${JSON.stringify(takes.map(t=>Number(t.stages[2])-Number(t.stages[0])))};
+  both.forEach((v,i)=>{
+   v.pause();
+   const target=starts[i]+phases[i]+.055;
+   v.onseeked=()=>{
+    if(v.seeking||Math.abs(v.currentTime-target)>.05)return;
+    v.onseeked=null;
+    const lens=document.createElement('canvas');
+    lens.setAttribute('aria-label',(i?'Current':'Earlier')+' lower rail at first lettering');
+    const w=lens.width=Math.round(Math.min(v.videoWidth*.48,v.videoHeight*.56));
+    const h=lens.height=Math.round(v.videoHeight*.09);
+    lens.getContext('2d').drawImage(v,(v.videoWidth-w)/2,v.videoHeight-h,w,h,0,0,w,h);
+    v.after(lens);
+   };
+   // The previous film has preload="none". Inspect can be the very first
+   // click, before the browser has a video timeline to seek on.
+   if(v.readyState)v.currentTime=target;
+   else{
+    v.onloadedmetadata=()=>{v.onloadedmetadata=null;v.currentTime=target};
+    v.preload='auto';v.load();
+   }
+  });
   hold.textContent='Resume both';
  };
 }

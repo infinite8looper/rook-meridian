@@ -243,6 +243,14 @@ test('the charge splits at the brow, rounds both sides and clears before tags',(
   assert.ok(run('checkCrest('+size+','+aft+')'));
 });
 
+test('one residual charge bridges the lower join to the first label field and clears before wires',()=>{
+ const run=game();
+ run(`function joinAt(t){simTime=t;return projectorJoinLight(projectorIgnition(0))}`);
+ assert.ok(run('joinAt(2.275)===0&&joinAt(2.32)>0&&joinAt(2.37)>.99'));
+ assert.ok(run('joinAt(2.4)>.95&&joinAt(2.5)>.5&&joinAt(2.7)===0&&joinAt(5.5)===0'));
+ assert.ok(run('Array.from({length:32},(_,i)=>2.37+i*.01).every(t=>joinAt(t)>=joinAt(t+.01))'));
+});
+
 test('peripheral graduations bow inward on the shell in either seat at phone and capped raster sizes',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.consoleLean=0;flight.controlBank=0;
