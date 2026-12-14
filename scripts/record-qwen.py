@@ -12,7 +12,9 @@ MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--speaker', default='Elias Rook')
+    cast = parser.add_mutually_exclusive_group()
+    cast.add_argument('--speaker', default='Elias Rook')
+    cast.add_argument('--scene-cast', action='store_true', help='Record all speakers in one named scene with a single model load')
     parser.add_argument('--limit', type=int, default=3)
     parser.add_argument('--line', help='Re-record one exact catalog line for this speaker')
     parser.add_argument('--seed-offset', type=int, default=0, help='Choose another repeatable performance of the same line')
@@ -26,9 +28,14 @@ def main():
     args = parser.parse_args()
     if args.spoken_text and not args.line:
         parser.error('--spoken-text requires one exact --line')
+    if args.scene_cast and (not args.scene or args.line):
+        parser.error('--scene-cast requires --scene and cannot be used with --line')
     records = json.loads(args.catalog.read_text())
-    identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
-    records = [r for r in records if r['profile']['id']==identity and (not args.scene or r.get('scene')==args.scene)]
+    if not args.scene_cast:
+        identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
+        records = [r for r in records if r['profile']['id']==identity]
+    if args.scene:
+        records = [r for r in records if r.get('scene')==args.scene]
     if args.line:
         records = [r for r in records if r['line'] == args.line]
     if args.missing_only:
@@ -38,6 +45,8 @@ def main():
     references = {}
     for r in records:
         identity = r['profile']['id'];slug = identity.lower().replace(' ','-')
+        if identity in references:
+            continue
         meta = json.loads((args.references/(slug+'.json')).read_text())
         audio = args.references/(slug+'.mp3')
         if meta['record']['profile']['id']!=identity: raise ValueError('Reference identity mismatch')

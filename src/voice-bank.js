@@ -28,6 +28,14 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Wynn Bell':'Woman in her fifties with a rich, husky northern English voice. Dry good humour. A baker chatting quietly across a counter.',
+'Kit Hobb':'Young man with a light Welsh accent. Warm mid tenor with a trace of embarrassment. He is telling a friend a secret.',
+'Sella Dunn':'Woman in her early thirties with a clear, lilting Irish accent, quick and precise. An off-duty dispatcher sharing a joke.',
+'Bryn Marsh':'Man in his late forties, deep worn voice, West Midlands English. Unhurried, affectionate and matter of fact.',
+'Jory Ness':'Woman in her sixties with a soft low Scottish voice. Reflective, with distinct consonants and long vowels.',
+'Lio Greaves':'Older man speaking in a clipped southern English accent. Dry, slightly nasal tenor. A supply officer pretending to be stern.',
+'Alys Fen':'Woman in her forties with a resonant contralto and a light West Country English accent. Direct, practical and wry.',
+'Hal Cors':'Man in his thirties with a bright Yorkshire accent. Fast, easy delivery, an amused edge to his voice.',
 'Arlo Sey':'A search pilot in his fifties with a soft Scots burr. A little gravel in a low relaxed voice. Friendly, calm, intimate speech.',
 'Asta Greve':'Woman in her late forties, clear warm low voice with a light Australian accent. A dispatcher telling an amusing story over coffee.',
 'Lo Finn':'A man in his late twenties from Dublin. Clear quick tenor with a playful lift. Quiet conversation, no background noise.',

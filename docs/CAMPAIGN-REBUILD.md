@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## One hook
+
+[Wynn at the bread oven](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=counter) · [Cedar Crossing pit office](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=office) · [The brass check](http://127.0.0.1:8942/quay-2e0b/review-starts.html?start=receipt)
+
+Greyhaven, after Tobin’s shop. Settle **Eight breakfasts** and ask the baker what became of the people who ate them. Wynn remembers who paid and asks Rook to get Evi and Sol onto the same mine cage. Pick up both applications. A personal job for one of the quay regulars can get them a signed reference and full wages from their first shift. Without a reference, the workers can still take a week on trial pay. In free flight or after the campaign, a successful personal job opens a version about two apprentices.
+
+Fly to Cedar Crossing Station. The wiring and glass lists use station time, including midnight. Evi needs ten minutes on the circuit before Sol signs on. The pit clerk checks the shaft and interval separately. Selections survive Continue. Until filing, the pilot can still return for a reference. Bring the brass check back to Wynn and visit again after leaving port for the letter. Tobin’s post, the address book and the pilot’s paid work stay independent. The log offers a chart shortcut in independent flight.
+
 ## The sixth fare
 
 [At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)

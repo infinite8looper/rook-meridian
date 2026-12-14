@@ -127,6 +127,12 @@ Ruth Denby keeps the counter. Five of six guests occupy the map table, observato
 
 The room draws the watch with weight 60 and each of the four civilian employers with weight 10, removing exhausted pools. All seven have local stories. There are 32 standing-dependent rumor entries with 31 distinct subjects. The chalk moons are shared. The two directory sales and three extra introduction links remain original additions beyond the census. [Two bells](CAMPAIGN-REBUILD.md#two-bells) adds a question independent of those offers while Kade waits and after the interview. The seven speakers have [157 recordings](VOICE-PRODUCTION.md#two-bells). The people in the painting are still static. Remaining checks include named arrivals during story windows, alternate rumor timing and individual seating in a modeled room.
 
+## Greyhaven quay bakery
+
+Wynn Bell keeps the oven. Five of seven guests sit by the rail, hatch, stove, bench and clock. The police, pit, exchange, fleet and carrier have draw weights of 6, 5, 3, 2 and 3. Seventeen rumors and five reports sit alongside introductions, personal jobs and the town’s existing public services. Hobb, Dunn, Marsh, Greaves and Fen can each sign for the workers in [One hook](CAMPAIGN-REBUILD.md#one-hook). A completed personal job earns a reference that a later failed contract cannot erase.
+
+The 48-shift test checks occupancy and separation from the public board. Other checks cover the opening bill, all 18 duty lists, the two pay outcomes, saved selections and a letter on the next arrival. The historical census remains separate.
+
 ## Coverage and remaining work
 
 Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. The table records the earlier survey of nine individually checked rooms. Subsequent original rooms include Sable, Cedar and Silver Anchor and Scholar’s Reach. Census rows remain open until their seating, standing and offer coverage have been checked. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)

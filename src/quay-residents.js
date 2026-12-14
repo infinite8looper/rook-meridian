@@ -1,0 +1,277 @@
+'use strict';
+
+// Greyhaven's quay. The bakery takes over the public house kitchen at
+// midnight. The people who hire pilots eat here on their way off watch.
+const quayRoom=(()=>{
+ const watch='Bretonia Police',fleet='Bretonia Armed Forces',pit='Bretonia Mining and Manufacturing';
+ const exchange='Border World Exports',carrier='Gateway Shipping';
+ const people=[
+  {id:'wynn',name:'Wynn Bell',role:'Quay baker',faction:exchange,
+   intro:'Mind that stool. I put the dough there to rise and I never remember till somebody sits down.',
+   returning:'Did you come for your tin? I put a little piece of pie in it to stop the lid rattling.',
+   rumors:[['quayFlour',0],['quaySteam',0],['quaySlate',1]],
+   bribes:[exchange,watch,carrier],
+   bribeLines:{
+    [exchange]:'The factor and I shared a room above a flour mill for eleven years. She’ll read a letter from me.',
+    [watch]:'I take a tray to the watch office every morning. I can put your application on top.',
+    [carrier]:'See that man queuing for the burnt bits? He decides who gets a freight licence.'},
+   receipts:{[exchange]:'She sent me the old key. I suppose that means I’m forgiven too.',
+    [watch]:'The sergeant’s signed it. Let the butter dry before you fold it.',
+    [carrier]:'He says to come in by the scales. He’ll weigh you on your way out.'}},
+  {id:'hobb',name:'Kit Hobb',role:'River patrol',faction:watch,misn:[.351002,.657737],
+   intro:'I’ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.',
+   returning:'My sister wants to know how fast her boat goes. I told her I’ve no idea.',
+   refusal:['I saw the order come in. Best we eat at different tables.','They’ve still got you on the board.'],
+   rumors:[['quayFlood',0],['quayCurrent',1]],bribes:[watch],
+   bribeLines:{[watch]:'I’ll give you my watch number. Ask for a hearing before they change shifts.'},
+   knowledge:[['quayBorder',440,0]],reportLines:{quayBorder:'I can sell you the Juniper Crossing directory. It lists the shops inside the checkpoint too.'},
+   missionReplies:{
+    active:'The blue boat’s tied up till you come back. She’s our spare rescue launch.',
+    success:'All the ferry lights came back on at once. For a second I thought the city had tipped into the river.',
+    failed:'We’re taking people across in twos. My sister’s given us her boat.',
+    abandoned:'I hung your headset on its nail. Someone else will need it tonight.'}},
+  {id:'dunn',name:'Sella Dunn',role:'Watch dispatcher',faction:watch,misn:[.480486,.900376],
+   intro:'I’ll give you a tip about our frequency. If you hear a canary, you’re speaking to me at home.',
+   returning:'He can do the first three notes of the recall. Scares the life out of the new intake.',
+   rumors:[['quayBird',0],['quayVane',1]],bribes:[fleet],
+   bribeLines:{[fleet]:'The command ship borrows my relief crews. The flight office owes me a name on its list.'},
+   missionReplies:{
+    active:'We’re keeping your channel clear. Use the call sign on the sheet.',
+    success:'I got to say “stand down” before anybody had to tell their children they’d be late.',
+    failed:'There’s a chair here if you need one. I’ve had some bad nights on that line.',
+    abandoned:'Next time, let me read the whole thing out before you put your hand up.'}},
+  {id:'marsh',name:'Bryn Marsh',role:'Lift electrician',faction:pit,misn:[.351002,.657737],
+   intro:'I wore these boots to my wedding. The little copper studs let me feel the cage coming up.',
+   returning:'Here, put a boot on the rail. That’s the last cage before breakfast.',
+   rumors:[['quayLift',0],['quayCage',1]],bribes:[pit],
+   bribeLines:{[pit]:'My foreman needs another pilot. Let me tell him how long you waited with me for the lift.'},
+   knowledge:[['quayCedar',530,0]],reportLines:{quayCedar:'I have a Cedar Crossing directory with the repair yard on it. Want a copy?'},
+   missionReplies:{
+    active:'Call me when you’re through. The cage is holding at the top.',
+    success:'My wife came off shift on time. We ate together for the first time in a fortnight.',
+    failed:'We slept in the cage. Toasted our bread on the brake drum.',
+    abandoned:'I sent the apprentices home. It’s a long walk down.'}},
+  {id:'ness',name:'Jory Ness',role:'Lamp inspector',faction:pit,
+   intro:'When I close my eyes I can see the whole run to the pit. Even the one that’s out.',
+   returning:'I replaced it. I still see a gap when I shut my eyes.',
+   rumors:[['quayGlass',0],['quayHollow',1]],
+   knowledge:[['quayCobalt',390,0],['quayCedar',410,1]],
+   reportLines:{quayCobalt:'I can get you the Cobalt Crossing trade book from the pump crew.',quayCedar:'My copy of the Cedar book came down on the lamp run. I’ll part with it.'}},
+  {id:'greaves',name:'Lio Greaves',role:'Stores lieutenant',faction:fleet,misn:[.657737,1.23],
+   intro:'I can account for every cup aboard my ship except the one you’re drinking out of.',
+   returning:'You can keep the cup. Turns out I’ve been counting the captain’s twice.',
+   rumors:[['quayChina',0],['quayGalley',1]],bribes:[fleet,exchange],
+   bribeLines:{[fleet]:'I have a dispatch pouch going up to Brass Crossing. Let me put in a word for you.',
+    [exchange]:'The export office has a desk on our ship. I know when the clerk takes his tea.'},
+   knowledge:[['quayBrass',640,0]],reportLines:{quayBrass:'The command ship’s civilian directory is for sale. I wrote the entry for the stores office.'},
+   missionReplies:{
+    active:'The captain wants a progress report. I told her you were busy.',
+    success:'I’ve put you down as a supplier in good standing. You’ll get a card at midsummer.',
+    failed:'We can replace the stock. I’d rather have you back here complaining about the tea.',
+    abandoned:'I walked the whole length of the ship to tell the captain. She knew already.'}},
+  {id:'fen',name:'Alys Fen',role:'Customs weigher',faction:exchange,misn:[.480486,.900376],
+   intro:'I was eleven when I got this brass weight. Dad made me carry it in my pocket till I could tell a kilo by hand.',
+   returning:'Pass me that loaf. A little light, I think. Don’t tell Wynn.',
+   rumors:[['quayWeight',0],['quayIce',1]],bribes:[carrier],
+   bribeLines:{[carrier]:'I’ll stand surety for your next shipment. They trust my scales.'},
+   knowledge:[['quaySilver',560,0]],reportLines:{quaySilver:'I keep a spare Silver Crossing market sheet. It comes with the port directory.'},
+   missionReplies:{
+    active:'I’ve cleared a space by the scales. Your docket’s on the hook.',
+    success:'The last wagon left on the dot. I let the driver ring the bell.',
+    failed:'We got the bonded shed open. Some of the drivers are staying the night.',
+    abandoned:'I had to tell the queue myself. They can see the colour of my apron from the back.'}},
+  {id:'cors',name:'Hal Cors',role:'Night haulier',faction:carrier,
+   intro:'My cab’s the green one under the clock. If it starts moving, shout. I’ve left the dog in it.',
+   returning:'She’s asleep under the seat. I took the keys out this time.',
+   rumors:[['quayDog',0],['quayFerry',1]],bribes:[exchange],
+   bribeLines:{[exchange]:'I’m on the panel that hears appeals on freight rates. I’ll ask for a second look at your record.'}}
+ ];
+ return {port:'Leeds',key:'regionalBar',people,byId:new Map(people.map(q=>[q.id,q])),
+  publicBroker:true,publicRound:true,publicRumor:true,liveBar:anchorBarBody,aside:quayAside,speech:quaySpeech,
+  density:6,weights:[[watch,6],[pit,5],[exchange,3],[fleet,2],[carrier,3]],
+  seats:{counter:[0,0,1,0],rail:[2,0,1,0],hatch:[3,2,1,0],stove:[1,4,0,-1],bench:[4,4,0,-1],clock:[6,2,-1,0]},
+  seatNames:{counter:'Bread oven',rail:'Quay rail',hatch:'Serving hatch',stove:'By the stove',bench:'Boot bench',clock:'Under the clock'},
+  reports:{quayBorder:['Leeds','Durham Border Station'],quayCedar:['Leeds','LD-14'],quayCobalt:['Leeds','Stokes Mining Station'],
+   quayBrass:['Leeds','Battleship Ridings'],quaySilver:['Leeds','Glasgow Outpost']},
+  lines:{
+   quayFlour:'There was a flour strike when Elias was small. Tobin paid me in drill bits. I made the holes in these tins with them.',
+   quaySteam:'The first loaf comes out when the steam hits the lower windows of the watch office. I haven’t wound that clock in years.',
+   quaySlate:'We write the price on the underside of the slate. If you have to ask, it’s on me.',
+   quayFlood:'At high water the watch launch draws less than the trams. That’s the only time we get a queue.',
+   quayCurrent:'The current under the coal bridge runs both ways. Two of us spent a whole watch going round the same pile.',
+   quayBird:'My canary came off a relief ship. He still sings at the hours they keep on Brass Crossing.',
+   quayVane:'The arrow on the roof points at the wind. The little one underneath points at the man who’s meant to be on duty.',
+   quayLift:'The cages carry letters on the outside. A rubber band round the rail means somebody down below has had a baby.',
+   quayCage:'We found a row of names scratched in the roof of the old lift. It took us a minute to work out they’d been standing on coal.',
+   quayGlass:'If the lamps come back with blue glass we know somebody’s patched one with the bottom of a bottle.',
+   quayHollow:'One night all the lamps on the far side came on early. A cleaner had hung her coat on the light meter.',
+   quayChina:'We stamp the ship’s name on the bottom of every cup. That way I can tell where my crew have been on leave.',
+   quayGalley:'We bake on the way into port. If you’re coupling to the aft lock you can tell what’s for tea.',
+   quayWeight:'We weigh the drivers with their wagons. The allowance goes up by a kilo the week Wynn starts making fruit pies.',
+   quayIce:'Leave frozen freight by the tide clock. The inspectors over there carry their own towels.',
+   quayDog:'A dock dog can smell a homebound crew. Mine’s at the gate before they light the landing ring.',
+   quayFerry:'You can still take the old car ferry across on foot. Pay the fare at the far end if you enjoyed it.'
+  }};
+})();
+
+// One hook. The names travel in the pilot's papers. Never put another
+// consignment in the hold or replace an existing signed assignment.
+const quayPit='LD-14';
+const quayTinReplies={
+ baker:'You’re the one who paid the bill. Tobin came down and paid it again. I’ve put his money towards two pairs of boots.',
+ hold:'That crate of yours is still up there. I offered to bake the contents in a pie. Tobin went quite pale.',
+ tobin:'Tobin settled up with me. Asked for eight separate receipts so they could each prove where they’d slept.'
+};
+const quayLines={
+ bill:'Did you see my bill? Under the wiper, out on the concourse. Eight pies for the people above the shop.',
+ lamps:'Remember the last two off the lamps at Golden Anchor? Evi does the wiring. Sol cuts the glass. They’re looking for work together.',
+ apprentices:'My apprentices have given notice. Evi wired the oven light and Sol cut the glass. They’ve got their lamp tickets. I’d like to see them work together.',
+ carry:'The pit at Cedar Crossing hires by the cage. Could you take their papers up?',
+ take:'Evi goes down first. Sol follows ten minutes later in the same cage. They’ve done it that way for years.',
+ sign:'Here’s the reference. Now the pit has to pay them from the first shift. I’ll tell them tonight.',
+ check:'One hook on the board, two names. I know what that means. My dad used to leave his check on the nail till both men came up.',
+ receipt:'I’ll hang it here by the till. Come and see me next time you’re in port. I should have a letter by then.',
+ wages:'Come round behind the counter. Look at my feet! Evi bought me these with her first pay. Sol made me sign for them.',
+ trial:'They got through the trial. See those slips above the oven? They’ve never had their own names on a pay packet before.'
+};
+function quaySpeech(person){
+ if(person.id!=='wynn')return [];
+ const s=p.quayPair;
+ if(s?.returned)return [s.letter?(s.sponsor?quayLines.wages:quayLines.trial):quayLines.receipt];
+ if(s?.filed)return [quayLines.check];
+ if(s)return [s.sponsor?quayLines.sign:quayLines.take];
+ const kind=quayApplicants();
+ if(kind==='lamps')return [quayTinReplies[p.quayBreakfast.choice],quayLines.lamps,quayLines.carry];
+ if(kind)return [quayLines.apprentices,quayLines.carry];
+ return atTobinPantry()?[quayLines.bill]:[];
+}
+function quayReferee(){
+ return quayRoom.people.find(q=>q.misn&&p.residentHistory?.Leeds?.[q.id]?.quayReference);
+}
+function quayApplicants(){
+ if(p.slot==='classic'&&p.senetSheltered&&p.quayBreakfast?.choice)return 'lamps';
+ if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&quayReferee())return 'apprentices';
+}
+function quayClock(minutes){
+ const t=(minutes+1440)%1440;
+ return [Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function quayRoster(s){
+ // Both work lists use station time. A single real cage crosses midnight.
+ const time=23*60+45+5*(s.run%3),shaft=s.run%2?'East':'West',other=shaft==='East'?'West':'East';
+ const rows=(offset,places)=>places.map(([name,delta])=>({shaft:name,time:time+offset+delta}));
+ const wire=rows(0,[[shaft,0],[other,0],[shaft,20]]);
+ const lens=rows(10,[[other,20],[shaft,0],[shaft,-5]]);
+ const rotate=(a,k)=>a.slice(k).concat(a.slice(0,k));
+ return {wire:rotate(wire,s.run%3),lens:rotate(lens,Math.floor(s.run/3)%3)};
+}
+function quayMatch(s){
+ const list=quayRoster(s),a=list.wire[s.wire],b=list.lens[s.lens];
+ if(!a||!b)return '';
+ if(a.shaft!==b.shaft)return 'split';
+ if(b.time-a.time!==10)return 'late';
+ return 'together';
+}
+function quayLetter(arrival){
+ const s=p.quayPair;
+ if(!s?.returned||s.letter||arrival<=s.arrival)return;
+ s.letter=true;
+ log('One hook · A letter from Cedar Crossing is waiting at Wynn’s counter.');
+}
+function quayNote(){
+ const s=p.quayPair;if(!s)return '';
+ if(s.returned&&!s.letter)return 'Wynn hung the brass check by the till. '+(s.sponsor?
+  'The pair start on full wages.':'They start on trial pay.')+' Ask her for news next time you dock at Greyhaven.';
+ if(s.returned)return s.sponsor?
+  'The first pay came in. Evi bought Wynn a pair of boots. Sol made her sign for them.':
+  'The two of them finished their trial. Wynn has their first wage slips on the wall beside the oven.';
+ if(s.filed)return 'Evi and Sol have the same cage. Take the brass check back to Wynn at the Greyhaven bar.';
+ return 'Carry Wynn’s two applications to Cedar Crossing Station in the Greyhaven system. At the concourse, put Evi and Sol on the same cage. Evi reports ten minutes before Sol.';
+}
+function quayDestination(){
+ const s=p.quayPair;
+ if(!s||s.returned||p.port||p.mission)return;
+ const home=p.system==='Leeds',name=s.filed?'Leeds':quayPit;
+ const next=home?null:chartedPath(p.system,'Leeds')[1];
+ return world.find(e=>(home?e.name===name&&isChartPort(e):
+  next&&e.destination===next&&['gate','hole'].includes(e.kind))&&canRouteToBerth(e));
+}
+function quayLog(){
+ const s=p.quayPair;if(!s)return '';
+ const dest=quayDestination();
+ return '<article class="section"><span class="eyebrow">Quay bakery · Greyhaven</span><h3>One hook</h3><p>'+esc(quayNote())+'</p>'+
+  (s.sponsor?'<p>Work reference · '+esc(quayRoom.byId.get(s.sponsor).name)+'</p>':'')+
+  (dest?button('Show '+DisplayNames.text(dest.name)+' on chart','quay:locate','smallBtn'):'')+'</article>';
+}
+function quayAside(person){
+ if(!quietCanTalk(person))return '';
+ const s=p.quayPair;
+ if(person.id!=='wynn'){
+  if(s?.sponsor===person.id)return '<p>“Have they kept my name on the back of that card? I said I’d stand by it.”</p>';
+  return !s?.returned&&quayReferee()===person?'<p>“Tell Wynn I’ll sign for the pair. I’ve seen your work.”</p>':'';
+ }
+ const line=quaySpeech(person).join(' ');
+ if(!line)return '';
+ if(!s&&!quayApplicants())return '<p>'+esc(line)+'</p>';
+ let actions='';
+ if(!s){
+  actions=button('Carry both applications','quay:take','act primary');
+ }else if(s.filed&&!s.returned){
+  actions=button('Give Wynn the brass check','quay:hand','act primary');
+ }else if(!s.filed){
+  const q=quayReferee();
+  if(!s.sponsor&&q)actions=button('Enclose '+q.name+'’s reference','quay:sign','act');
+ }
+ return '<section class="quay-pair"><h3>One hook</h3><p>'+esc(line)+'</p>'+actions+
+  (s&&!s.filed?'<p>'+esc(quayNote())+'</p>':'')+
+  (!s?.filed?'<p class="small">'+(s?.sponsor?'Reference enclosed. Both will earn a full wage from the first shift.':
+    'They can start on trial pay. Finish a personal job for someone in this bar and ask Wynn to attach a reference for full pay before you file.')+'</p>':'')+'</section>';
+}
+function quayOffice(){
+ const s=p.quayPair;
+ if(!s||s.returned||p.system!=='Leeds'||p.port!==quayPit)return '';
+ const board=quayRoster(s),match=quayMatch(s);
+ const row=(key,title)=>'<fieldset><legend>'+title+'</legend><div>'+board[key].map(({shaft,time},i)=>
+  '<button type="button" data-action="quay:'+key+i+'" aria-pressed="'+(s[key]===i)+'">'+shaft+'<br>'+quayClock(time)+'</button>').join('')+'</div></fieldset>';
+ const hint={split:'Those cages go down different shafts. Match East with East or West with West.',
+  late:'The fitter needs exactly ten minutes to isolate the circuit. Check both clocks, including midnight.',
+  together:'Same cage, ten minutes apart. The clerk can file this pair.'};
+ return '<article class="section leftcard quay-pair"><span class="eyebrow">Cedar Crossing · Pit office</span><h2>One hook</h2>'+
+  (s.filed?'<p>'+esc(quayNote())+'</p>':
+   '<p>Choose a time for each worker on the same shaft. Evi must sign in exactly ten minutes before Sol. The shift runs through midnight.</p>'+
+   '<div class="quay-roster">'+row('wire','Evi · Wiring')+row('lens','Sol · Glass')+'</div>'+
+   '<p role="status">'+(hint[match]||'Choose one time on each list.')+'</p>'+
+   (s.sponsor?'<p>Full wages from the first shift. Reference from '+esc(quayRoom.byId.get(s.sponsor).name)+'.</p>':
+    '<p>Trial pay for the first week. Before filing, you can return to Wynn with a reference from a completed bar job at Greyhaven.</p>')+
+   button(s.sponsor?'File at full pay':'File at trial pay','quay:file','act primary','',match!=='together'))+'</article>';
+}
+function quayAction(key){
+ const s=p.quayPair;
+ if(key==='locate'&&mode==='menu'&&page==='log'){
+  const dest=quayDestination();if(dest)showClassDestination(dest);return;
+ }
+ if(mode!=='station'||p.system!=='Leeds'||s?.returned)return;
+ if(lastPortTab==='bar'&&p.port==='Leeds'&&residentVisit()?.selected==='wynn'){
+  if(key==='take'&&!s&&quayApplicants()){
+   p.quayPair={kind:quayApplicants(),run:Math.floor(seeded(residentVisit().key+'/pit')()*18)};
+   const e=laneRoutePort(quayPit);if(e)rememberLocation(e,'Wynn’s applications');
+  }else if(key==='sign'&&s&&!s.filed&&!s.sponsor&&quayReferee())s.sponsor=quayReferee().id;
+  else if(key==='hand'&&s?.filed){
+   s.returned=true;
+   s.arrival=p.regionalBarArrivals.Leeds;
+  }
+  else return;
+ }else if(s&&!s.filed&&p.port===quayPit&&lastPortTab==='concourse'){
+  if(/^(wire|lens)[012]$/.test(key))s[key.slice(0,-1)]=Number(key.at(-1));
+  else if(key==='file'&&quayMatch(s)==='together'){
+   s.filed=true;
+   const home=laneRoutePort('Leeds');if(home)rememberLocation(home,'Wynn’s bakery');
+  }else return;
+ }else return;
+ if(key==='sign')log('One hook · '+quayRoom.byId.get(s.sponsor).name+' signed for Evi and Sol.');
+ else if(['take','file','hand'].includes(key))log('One hook · '+quayNote());
+ save();stationPage(lastPortTab);
+ if(lastPortTab==='bar')AudioDeck.playConversation('Wynn Bell',quaySpeech(quayRoom.people[0]));
+ ui.querySelector('.quay-pair')?.scrollIntoView?.({block:'nearest',behavior:'instant'});
+ setFocusAction('quay:'+key);
+}

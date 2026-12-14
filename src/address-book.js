@@ -68,6 +68,7 @@ function pilotAddresses(){
     room===quietResidentRoom&&person===quietResidents[0]&&p.lastOrders?orderNotes():
     room===yardBellRoom&&id==='arlen'&&p.yardBells?yardBellNote():
     room===laundryRoom&&id==='hettie'&&laundryOpen()?laundryNote():
+    room===quayRoom&&id==='wynn'&&quayNote()?quayNote():
     room===scholarRoom&&id==='denby'&&(nightClassState()||bicycleNote())?
      [bicycleNote(),nightPlateNote(),paperNote()].filter(Boolean).join(' '):
     memory.missionTitle?memory.missionTitle+' · '+(memory.missionResult||'on file'):

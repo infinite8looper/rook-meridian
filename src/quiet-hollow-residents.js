@@ -76,6 +76,7 @@ function residentRoomAt(system,port){
  if(system==='Alaska'&&port===yardBellRoom.port&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13))return yardBellRoom;
  if(system==='Alaska'&&port===laundryRoom.port)return laundryRoom;
  if(system==='Cambridge'&&port==='Cambridge')return scholarRoom;
+ if(system==='Leeds'&&port==='Leeds')return quayRoom;
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
@@ -96,6 +97,7 @@ function quietResidentJobZones(){
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ if(issuer.base===quayRoom.port&&outcome==='success'&&quayRoom.byId.get(issuer.id)?.misn)entry.quayReference=true;
  // An earned invitation survives the next posting, including on old saves
  // whose only record of a paid shift is the previous outcome.
  if(issuer.base==='Curacao'&&['dev','nel'].includes(issuer.id)&&
@@ -159,6 +161,7 @@ function quietEnterRoom(tab){
   if(room===yardBellRoom&&p.yardBells?.ending==='wire')sound('yard-bell',{notes:p.yardBells.pins.map(i=>yardBellKeys[i])});
   if(room===verdantRoom)advanceSupper(arrival);
   if(room===scholarRoom)nightClassReturn(arrival);
+  if(room===quayRoom)quayLetter(arrival);
   if(room===quietResidentRoom&&p.lastOrders?.ending&&!p.lastOrders.encore&&arrival>p.lastOrders.arrival){
    p.lastOrders.encore=true;log('Last orders · '+orderNotes());
   }

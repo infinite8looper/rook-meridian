@@ -114,6 +114,15 @@ for(const line of nightClass){
  add(line,'Ruth Denby');
  lines.find(r=>r.key===VoiceBank.key(line,'Ruth Denby')).scene='night-class';
 }
+const quay=vm.runInNewContext(fs.readFileSync('src/quay-residents.js','utf8')+`
+ quayRoom.people.map(q=>[q.name,q.intro,q.returning,...(q.refusal||[]),
+  ...q.rumors.map(([key])=>quayRoom.lines[key]),
+  ...[q.missionReplies,q.bribeLines,q.receipts,q.reportLines].flatMap(rows=>Object.values(rows||{})),
+  ...(q.id==='wynn'?[...Object.values(quayTinReplies),...Object.values(quayLines)]:[])])
+`,{anchorBarBody:null});
+for(const [speaker,...dialogue] of quay)for(const line of dialogue){
+ add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='quay-bakery';
+}
 const scholars=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
  scholarRoom.people.map(q=>[q.name,...(q.id==='denby'?[]:[q.intro,q.returning,...q.refusal]),
   ...(q.id==='denby'?Object.values(cycleTutor):[cycleWitness[q.id]]),

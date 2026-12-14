@@ -1,5 +1,14 @@
 # Voice production
 
+## Greyhaven quay
+
+The `quay-bakery` scene adds eight speaking parts and 87 lines. The catalog includes the three breakfast replies, the receipt and both later letters. The game only offers playback for installed clips. Generate candidates with the production environment and check the eight references before starting the second command.
+
+```sh
+python scripts/audition-voices.py --speaker 'Wynn Bell' --speaker 'Kit Hobb' --speaker 'Sella Dunn' --speaker 'Bryn Marsh' --speaker 'Jory Ness' --speaker 'Lio Greaves' --speaker 'Alys Fen' --speaker 'Hal Cors' --limit 8 --output docs/voice-auditions/quay-bakery
+python scripts/record-qwen.py --missing-only --scene-cast --scene quay-bakery --references docs/voice-auditions/quay-bakery --limit 87 --output voice-production/quay-bakery
+```
+
 ## Two bells
 
 The notebook demonstration uses Ruth’s existing 6.64 second take `9c12dcdd5590ffd14c96.mp3`. The recording clock triggers a left stroke at 4.01 seconds and both strokes at 5.86 seconds. The arm takes 140 ms to hit the rim and the second hand trails by 54 ms. If the take changes, check the ends of “hello” and “way” before retiming the demonstration in src/scholar-residents.js. Test the button during a phone turn. Each rim has a different pitch, with a split resonance and two shorter overtones.

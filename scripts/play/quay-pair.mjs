@@ -1,0 +1,56 @@
+// AMBER_PILOT points to the chapter five home-safe.json after Tobin.
+// Use the displayed clocks and shaft names, independently of the game's matcher.
+import assert from 'node:assert/strict';
+import {paperControl} from './kez-ticket.mjs';
+
+export default async function review(play){
+ const read=play.evaluate,press=paperControl(play);
+ const resume=async()=>{
+  for(const action of ['pause','home','campaigns','slot:classic'])await press(action);
+  await play.waitFor("mode==='station'");
+ };
+ const travel=async port=>{
+  await press('launch');
+  await play.waitFor("mode==='flight'",30000);
+  if(!await read('!!flight.consolePage'))await press('console:Helm');
+  await press('console:Ship');await press('flightcmd:log');
+  await press('quay:locate');await play.waitFor("page==='map'");
+  assert.equal(await read('getE(chart.selected)?.name'),port);
+  await play.shot('route-'+port);
+  await press('lanedock:'+await read('chart.selected'));
+  await play.waitFor("mode==='station'||mode==='dead'",420000);
+  assert.equal(await read('p.port'),port);
+ };
+ await play.loadSave(process.env.AMBER_PILOT);
+ await play.waitFor("mode==='station'&&atTobinPantry()");
+ await press('pantry:hold');await press('dock:bar');await press('talkresident:wynn');
+ await press('quay:take');
+ assert.equal(await read('p.quayPair.kind'),'lamps');
+ await play.shot('applications');
+ await travel('LD-14');
+ const rows=await read(`[...ui.querySelectorAll('.quay-roster fieldset')].map(group=>
+  [...group.querySelectorAll('button')].map(b=>[b.dataset.action,b.innerText,b.getBoundingClientRect().height]))`);
+ const [wire,lens]=rows.map(group=>group.map(([action,caption,height])=>{
+  const [,shaft,h,m]=/^(East|West)\s+(\d\d):(\d\d)$/.exec(caption.trim());
+  assert.ok(height>=44,action);
+  return {action,shaft,time:Number(h)*60+Number(m)};
+ }));
+ const pairs=wire.flatMap(a=>lens.filter(b=>a.shaft===b.shaft&&(b.time-a.time+1440)%1440===10).map(b=>[a,b]));
+ assert.equal(pairs.length,1);
+ const [[a,b]]=pairs,wrong=lens.find(x=>x.shaft!==a.shaft);
+ await press(a.action);await press(wrong.action);
+ assert.ok(await read(`ui.querySelector('[data-action="quay:file"]').disabled`));
+ await play.shot('split');
+ await resume();
+ assert.deepEqual(await read(`[...ui.querySelectorAll('.quay-roster [aria-pressed=true]')].map(b=>b.dataset.action)`),
+  [a.action,wrong.action]);
+ await press(b.action);
+ await play.shot('matched');await press('quay:file');
+ assert.ok(await read('p.quayPair.filed&&!!p.quayBreakfast.reply'));
+ await travel('Leeds');
+ await press('dock:bar');await press('talkresident:wynn');await press('quay:hand');
+ await resume();
+ assert.ok(await read("p.quayPair.returned&&!p.quayPair.letter&&ui.textContent.includes(quayLines.receipt)"));
+ await play.shot('receipt');
+ play.assertNoErrors();
+}

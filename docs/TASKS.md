@@ -17,6 +17,12 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] [Hold the game upright and resume sideways](BROWSER-QA.md#landscape-phone-flight). Exercise both launch sequences and rotate with a finger down. Make the sailing clock reachable beside Controls. Regenerate all 16 phone recipes in landscape.
 - [ ] Repeat on physical iPhone and Android devices, including an interrupted call, both landscape directions, cutouts, permission refusal, continuous steering plus firing and a station visit. Check any short-screen controls below a 44 px touch target.
 
+## Greyhaven quay
+
+- [x] Follow [Eight breakfasts into One hook](CAMPAIGN-REBUILD.md#one-hook), carry a pair of applications, file across midnight, hand over the check and read the later outcome. Verify both pay routes and a saved wrong shift.
+- [ ] Run `scripts/play/quay-pair.mjs` in a working browser with the home-safe pilot on desktop and on a 667 × 375 landscape phone. Check both lists, wrong-shaft feedback, hit areas, reload and the return to Wynn.
+- [ ] Record, transcribe and listen to the new [bakery dialogue](VOICE-PRODUCTION.md#greyhaven-quay). Check timing, speaker consistency and the receipt on real hardware.
+
 ## Milo’s crossing
 
 - [x] [Fly the clearance link](BROWSER-QA.md#flying-alongside-milo) through the patrol turn. Test an early join, both replies, a timed save and the aft receiver.
