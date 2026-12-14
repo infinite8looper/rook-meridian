@@ -790,8 +790,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  }
  deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
  // Allow two screen pixels for perspective at the far edge of a 44 px touch target.
- // The open console can rise over at most three fifths of the viewport.
- const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit),room=Math.round(.6*h/unit);
+ // A landscape phone needs a tab strip and four full rows of switches.
+ // Reserve a view ahead even when browser toolbars reduce the usable height.
+ const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit);
+ const room=Math.round((phoneDisplay()&&w>h?.8:.6)*h/unit);
  if(deck.touch!==touch||deck.room!==room){deck.touch=touch;deck.room=room;deck.stage.style.setProperty('--deck-touch',touch+'px');deck.stage.style.setProperty('--deck-room',room+'px')}
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);

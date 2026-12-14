@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · Landscape controls and traffic
+
+**Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.
+
+**Latest direction.** Jeremy approved the holosphere look on December 14. Preserve the emitted field, return arc and staged ignition from 729e79501af9ca2c. Phones play in landscape. Earlier portrait phone captures are historical. Keep tablet and desktop layouts responsive. [Landscape recording, rotation and gallery on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Phone QA](BROWSER-QA.md#landscape-phone-flight). Leave the review server on 8942 intact. Watch784 and 785 used Chrome phone emulation. Test the physical devices listed in TASKS.md. All 16 mobile previews rendered at dist/review/dec14-phones783. They keep the published filenames, even when an old URL contains portrait. Leave the approved field alone unless further review identifies a problem.
+
+**New review.** [Landscape controls on this Mac](http://127.0.0.1:8942/console-f196/) at 667 × 375 and 844 × 390. Watch801 checked all five control pages, throttle movement, rotation and courier timer in Chrome touch emulation. See BROWSER-QA.md. The latest runtime is f1964582bcbb01b8 at /private/tmp/rook-ward27-game373. The 325 focused tests passed after syncing the entire tests directory to the isolated build. Keep npc-cargo.js, the pre-existing handoff whitespace edits and the untracked files separate.
+
+**Performance.** Watch793 through 796 took Alder’s 1600 × 1000 Canvas inspection from 24.7 to 33.4 fps. The direct flight check leaves the full planner in charge of marginal or newly available routes. The 256-shade table is only for large metal triangles under uniform illumination. See [Canvas flight near Alder](BROWSER-QA.md#canvas-flight-near-alder) for repro and limits.
+
+**Next.** Try the flyleaf from Strider’s daughter with a real touch drag in landscape. Compare the two editions and check how a returning pilot can find the reply. Continue the campaign and postgame work in TASKS.md, including a manual depot win. Physical iOS and Android checks remain open.
+
+**Release.** [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/49339881085) for the isolated main branch at 79117346 passed validation and is recording media. Development remains separate. Verify assembly, deployment and fresh media after capture. Refresh published phone images from gameplay when this branch is released.
+
 ## December 14 · Landscape phone flight
 
 **Start here.** Continue across compactions on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. Build original Rook Meridian stories around the reference games’ flow, cohesion, detail and feel. Galaxy on Fire analogues follow later in issue #1. Keep Senet at the service door the sole human study pending review. Leave unrelated edits alone. Build to a separate output and keep dist/review intact. The wider game and art reviews remain open.

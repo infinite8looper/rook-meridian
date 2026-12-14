@@ -2,6 +2,10 @@
 
 ## Landscape phone flight
 
+[Compare the two widths](http://127.0.0.1:8942/console-f196/) · [Helm](http://127.0.0.1:8942/console-f196/wide-Helm.png) · [Nav](http://127.0.0.1:8942/console-f196/small-Nav.png). On f1964582bcbb01b8, Watch801 opened all five pages of Controls and moved the throttle by touch at 667 × 375 and 844 × 390. Previously the bottom row of Nav extended below the glass and the tabs moved as pages changed. The open panel now reserves space for four rows below the selector. With extra job or equipment controls the list still scrolls. The closed instruments keep their original dimensions.
+
+Repeat the phone-turn scenario below with the Sable Anchor save. It checks the top, center and bottom of the projected touch area, a minimum size of 44 × 44 CSS pixels, and the tab strip position on each page. The result covers that pilot’s equipment and orders in Chrome emulation. On hardware also check scrolling with the browser toolbar expanded, the bottom home gesture and both cutout orientations.
+
 [Phone review on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Silent launch and relaunch](http://127.0.0.1:8942/phone-81ce/launch.mp4) · [Courier clock](http://127.0.0.1:8942/phone-81ce/courier.png). The current phone layout is landscape. Earlier portrait records are historical. The two desktop and narrow-screen studies remain the approved lighting references.
 
 On 81ce313a9ddfee85, Watch784 opened the home screen upright in Chrome phone emulation, turned to 844 × 390 and launched from Sable Anchor. Turning upright held launch time. After release, a rotation with a finger down cleared the pending tap, keyboard input and steering. Position, velocity and both simulation clocks held until the 667 × 375 view appeared. A fresh touch on the 108 × 47 sailing clock opened the matching medical waybill. Watch785 recorded 1,077 frames over 37.23 seconds at 844 × 390. The ignition gap peaked at 33 ms. The launch trace covered 482 and 487 presented frames with the sight and bearings gated until the label pass.
@@ -17,6 +21,12 @@ The 215 targeted tests passed, including two local media tests rerun with a loop
 Watch787 is the previous build. Watch786, 789 and 788 used 81ce313a9ddfee85. The review check exercised all 16 views at 1440 × 900 and 844 × 390 in Watch791 and 792. The new WebGL hull uses 12,422 triangles and 95 wear regions. Canvas uses 9,088 and 79. The M2 Max stern-quarter sample was 60.3 fps in WebGL. Canvas improved from 21.5 to 24.2 fps at 1600 × 1000 but still warned. The optimized loop preserves sampled pixel colors and depth in the deck regression. Watch779’s CPU profile points first to the triangle routine and then to local traffic route planning. Keep the resolution and occlusion tests intact when profiling further.
 
 The 345 focused flight, story, model and software rendering tests passed. The QA flyby uses an earned Watch605 fight-4--3.json with scripts/play/alder-flyby.mjs at 1440 × 900. It breaks formation, turns toward Alder and strafes to port using keyboard input when pressure drops. Watch772 showed the release in the windshield at 93 m. [Watch790](http://127.0.0.1:8942/alder-81ce/pass.png) confirmed it on 81ce313a9ddfee85 with the Waylark travelling at 65 m/s. No camera override is used for this pass.
+
+### Canvas flight near Alder
+
+At 1600 × 1000 in Chrome on the M2 Max, the close stern view improved from 24.7 fps (Watch793) to 26.4 after the direct route change (Watch794) and 33.3 with flat plate shading (Watch795). Watch796 repeated it without the profiler at 33.4 fps. The last two runs used 2db07befa83b8306. Each kept 9,088 triangles and 79 wear regions. The measurement covers one inspection angle. Use the Watch605 fight-4--3.json pilot with scripts/play/alder-hull.mjs, --canvas and ROOK_CPU_PROFILE=1. Omit the environment variable for the last check.
+
+Pilots flying direct can skip another search while even the largest possible saving from moving the endpoints would fall short. Moving or reconnecting a lane invalidates the estimate. A 10,000-decision comparison against the full planner checks the chosen route and every subsequent entry. Large evenly lit metal triangles now compute 256 grain colors once per triangle. The deck regression compares overlapping triangles against the general rasterizer byte by byte, including a fresh color buffer and the depth test.
 
 ## Alder under pressure
 

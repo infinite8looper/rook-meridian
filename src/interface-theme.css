@@ -2305,6 +2305,12 @@ button.ward-row i{right:auto;left:-11px}
 #phone-turn p{max-width:18em;line-height:1.5;margin:0;font-size:17px}
 #phone-turn .turn-help{color:#a2bcc9;font-size:14px}
 @media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ /* Keep the selector in the same place as the pilot changes pages.
+    Long lists scroll below it. The throttle takes a full row like a key. */
+ .deck-center .flight-console[data-open=true]{height:calc(5 * var(--deck-touch,46px) + 34px)}
+ .deck-center .flight-console>.console-grid{flex:1 1 auto}
+ .deck-center .flight-console>.console-grid:not(:has(section)){align-content:stretch}
+ .deck-center .console-power input{height:var(--deck-touch,46px);margin-block:0;touch-action:none}
  /* Split the lower row between the active deadline and Controls. Keep
     both touch targets on the glass even while Dispatch is speaking. */
  .deck-center:has(>.courier-clock:not([hidden])):has(.flight-console[data-open=false]){

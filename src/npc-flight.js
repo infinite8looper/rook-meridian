@@ -196,7 +196,10 @@ function npcDriveSnapshot(e){
  }
  return drive;
 }
-function npcLanePlan(e,destination,bothWays=false){
+// The planner measures time in equivalent metres of cruising. A lane
+// must save this much before a pilot accepts the coupling.
+const laneSaving=300,directFlights=new WeakMap();
+function npcLanePlan(e,destination,bothWays=false,rememberDirect=false){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);
  const nodes=[{pos:start},{pos:end},...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
@@ -222,10 +225,41 @@ function npcLanePlan(e,destination,bothWays=false){
   if(edge.lane){entries.unshift(nodes[edge.from].id);if(bothWays)exits.unshift(nodes[at].id)}
   at=edge.from;
  }
- if(bothWays)return cost[1]<dist(start,end)-300?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:dist(start,end)};
- return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
+ const direct=dist(start,end),couple=cost[1]<direct-laneSaving;
+ if(bothWays)return couple?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:direct};
+ if(rememberDirect&&!couple){
+  const rings=new Map();
+  for(const ring of lanes)rings.set(ring.id,{pos:ring.pos.slice(),mate:ring.mate});
+  directFlights.set(e,{start:start.slice(),end:end.slice(),best:cost[1],rings});
+ }
+ return couple?{entries,cost:cost[1]}:{entries:[],cost:direct};
 }
-function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
+function directFlightStillBest(e,start,end,direct,last){
+ // Any new path was possible on the old graph if no entry opened or
+ // moved. Its cost can drop by at most the two endpoint displacements.
+ // Use the unrounded optimum, including lanes that only just lost, and
+ // leave borderline decisions to the full planner.
+ if(last.best-dist(last.start,start)-dist(last.end,end)<=direct-laneSaving+1e-6)return false;
+ for(const ring of world){
+  if(ring.kind!=='lane'||ring.dead||e.routeLaneUsed?.includes(ring.id))continue;
+  const before=last.rings.get(ring.id);
+  if(before){
+   const a=before.pos,b=ring.pos;
+   if(before.mate!==ring.mate||a[0]!==b[0]||a[1]!==b[1]||a[2]!==b[2])return false;
+  }else if(getE(ring.mate)&&!laneOffline(ring))return false;
+ }
+ return true;
+}
+function npcRouteLane(e,destination){
+ const start=contactFix(e),end=contactFix(destination),direct=dist(start,end),last=directFlights.get(e);
+ if(direct<=laneSaving||last&&directFlightStillBest(e,start,end,direct,last)){
+  if(!e.routeItinerary||e.routeItinerary.length)e.routeItinerary=[];
+  return null;
+ }
+ const plan=npcLanePlan(e,destination,false,true);
+ e.routeItinerary=plan.entries;
+ return plan.entries.length?getE(plan.entries[0]):null;
+}
 function startNpcLane(e,entry,assignedExit=null){
  const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
  e.npcLane=npcLaneFromEntry(e,entry,exit);

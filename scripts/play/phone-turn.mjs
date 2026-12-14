@@ -45,6 +45,46 @@ export default async function phoneTurn(play){
  await play.touchDown(333,99);await play.touchUp();
  await play.wait(180);
  await play.shot('resumed');
+ // Test the projected controls at their actual touch locations. Bounds
+ // alone miss keys clipped by a neighbouring panel or a scroll container.
+ const tapKey=async action=>{
+  const key=await read(`(()=>{
+   const b=ui.querySelector('.flight-console [data-action="console:${action}"]'),r=b.getBoundingClientRect();
+   const x=r.x+r.width/2,y=r.y+r.height/2;
+   return {x,y,w:r.width,h:r.height,clear:b.contains(document.elementFromPoint(x,y))};
+  })()`);
+  play.note(action+' '+JSON.stringify(key));
+  assert.ok(key.clear&&key.w>=44&&key.h>=44,action);
+  await play.touch(key.x,key.y);
+  await play.waitFor(action==='close'?'!flight.consolePage':"flight.consolePage==='"+action+"'");
+  await play.wait(450);
+ };
+ async function checkControls(prefix){
+  let row;
+  for(const name of ['Helm','Combat','Nav','Ship','Mounts','close']){
+   await tapKey(name);
+   if(name==='close')break;
+   await play.shot(prefix+'-'+name);
+   const controls=await read(`[...ui.querySelectorAll('.flight-console :is(button,input)')].map(b=>{
+    const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    const hit=dy=>b.contains(document.elementFromPoint(x,y+dy));
+    return {label:b.dataset.action||b.type,x,y,w:r.width,h:r.height,clear:hit(0)&&hit(-21)&&hit(21)};
+   })`);
+   row??=controls[0].y;
+   assert.ok(Math.abs(row-controls[0].y)<3,name+' moved the page tabs');
+   for(const b of controls)assert.ok(b.w>=44&&b.h>=44&&b.clear,name+' '+JSON.stringify(b));
+   if(name==='Helm'){
+    const slider=controls.find(b=>b.label==='range');
+    const high=await read('flight.throttle<.5');
+    await play.touch(slider.x+slider.w*(high ? .22 : -.22),slider.y);
+    await play.waitFor(high?'flight.throttle>.65&&flight.throttle<.8':'flight.throttle>.2&&flight.throttle<.35');
+   }
+  }
+ }
+ await checkControls('small');
+ await turn(844,390);
+ await checkControls('wide');
+ await turn(667,375);
  // Use the same real job setup as the phone gallery, then tap its live
  // timer. A mounted but covered clock should fail this check.
  const source=readFileSync(new URL('../previews/cockpit.js',import.meta.url),'utf8');

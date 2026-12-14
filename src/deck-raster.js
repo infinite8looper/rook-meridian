@@ -153,6 +153,25 @@ function deckSpanVisible(r,a,b,c){
  return false;
 }
 class DeckRaster {
+ // A flat-lit plate has just 256 possible shades of grain. Use the same
+ // clamped byte conversion as ImageData, then copy all four bytes together.
+ // The two views share native byte order even on big-endian machines.
+ plateColors(pixels,light,red,green,blue){
+  if(!this.shades){
+   this.shades=new Uint8ClampedArray(256*4);
+   this.plate=new Uint32Array(this.shades.buffer);
+  }
+  if(this.plateTarget!==pixels){
+   this.plateTarget=pixels;
+   this.rgba=new Uint32Array(pixels.buffer,pixels.byteOffset,pixels.length/4);
+  }
+  const shades=this.shades;
+  for(let i=0;i<256;i++){
+   const value=light*(.52+i/255*1.12),at=i*4;
+   shades[at]=red*value;shades[at+1]=green*value;shades[at+2]=blue*value;shades[at+3]=255;
+  }
+  return this.plate;
+ }
  constructor(width,height){
   this.width=width;this.height=height;
   this.tile=orbitalTile(width,height);this.ctx=this.tile.getContext('2d');
@@ -468,6 +487,8 @@ class DeckRaster {
   // perspective-correct repeat and depth test in a short inner loop.
   // The other path also handles glass, faces, floor shadows and deck lamps.
   const plainMetal=map&&grain&&!work&&!floor&&!gloss&&opacity===1;
+  const palette=plainMetal&&Math.abs(area)>4096&&a[5]===b[5]&&a[5]===c[5]
+   ?this.plateColors(pixels,a[5],red,green,blue):null;
   for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){
    const row=y+.5-ay,edge=ax+row*slope,other=y+.5<by?ax+row*upper:bx+(y+.5-by)*lower;
    const left=Math.max(0,Math.ceil(Math.min(edge,other)-.5)),right=Math.min(w,Math.ceil(Math.max(edge,other)-.5));
@@ -476,6 +497,17 @@ class DeckRaster {
    let u=ua+row*duY+col*duX,v=va+row*dvY+col*dvX;
    if(plainMetal){
     const tex=map.pixels,tw=map.w,th=map.h;
+    if(palette){
+     const rgba=this.rgba;
+     for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,u+=duX,v+=dvX){
+      if(z<=depth[idx])continue;
+      depth[idx]=z;
+      const invZ=1/z,tu=u*invZ,tv=v*invZ;
+      const tx=Math.floor((tu-Math.floor(tu))*tw),ty=Math.floor((tv-Math.floor(tv))*th);
+      rgba[idx]=palette[tex[(ty*tw+tx)*4]];
+     }
+     continue;
+    }
     for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
      if(z<=depth[idx])continue;
      depth[idx]=z;

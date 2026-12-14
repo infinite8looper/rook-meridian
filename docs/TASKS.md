@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Compare the five control pages](http://127.0.0.1:8942/console-f196/) on 667 × 375 and 844 × 390. Hold the tabs steady, fit the navigation keys and check throttle movement by touch.
+
 - [x] [Hold the game upright and resume sideways](BROWSER-QA.md#landscape-phone-flight). Exercise both launch sequences and rotate with a finger down. Make the sailing clock reachable beside Controls. Regenerate all 16 phone recipes in landscape.
 - [ ] Repeat on physical iPhone and Android devices, including an interrupted call, both landscape directions, cutouts, permission refusal, continuous steering plus firing and a station visit. Check any short-screen controls below a 44 px touch target.
 
@@ -20,7 +22,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] [Fly the depot to a decision without pauses](BROWSER-QA.md#the-last-minute-at-the-depot) in a starter Waylark. Compare the warning time, both carrier hulls, distance and supplies used on two losses. Check the live recorder, both bridge switches, saved retry and the restored formation.
 - [x] [Inspect Alder](BROWSER-QA.md#alder-under-pressure) from the pilot’s seat and across the pressure deck. Seat the red tug below the windows, give all eight pods independent wear and show the pressure loss when the distress call becomes eligible. Verify WebGL and Canvas.
 - [x] [Rebuild the bow, spine and drive housings](BROWSER-QA.md#alders-two-drives). Check both drives from the same angle before and after the blast. Confirm the release during a manual cockpit pass without a tracking camera.
-- [ ] Compare the bridge and cases in more lighting conditions against the hauler painting. Inspect hardware wear and roof glazing. Profile the 24 fps Canvas close-up before applying the treatment to other transports.
+- [x] [Profile Canvas flight near Alder](BROWSER-QA.md#canvas-flight-near-alder). Keep model detail and compare traffic decisions against a full search through lane outages.
+- [ ] Compare the bridge and cases in more lighting conditions against the hauler painting. Inspect hardware wear and roof glazing before applying the treatment to other transports.
 - [ ] Get a first-time pilot’s read on the new warning window and the time required to mark a run on a phone. Compare an uninterrupted manual win with the two losses before changing difficulty. Check equipment and cover after repeating a successful flight.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
 - [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.

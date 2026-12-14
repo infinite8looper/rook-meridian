@@ -19,6 +19,27 @@ test('the opaque metal loop matches the general lamp pass with zero lamp intensi
  })()`));
 });
 
+test('broad hull plates match the general pass across moving overlaps, tinted metal and changing light',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  const levels=[{w:23,h:19,pixels:Uint8ClampedArray.from({length:23*19*4},(_,i)=>(i>>2)%256)}];
+  const make=workLights=>Object.assign(Object.create(DeckRaster.prototype),{
+   width:173,height:102,sx:81,sy:76,workLights,
+   frame:{data:new Uint8ClampedArray(173*102*4)},depth:new Float32Array(173*102)});
+  const full=make(true),fast=make(false);
+  for(let i=0;i<8;i++){
+   const light=.31+i*.17,shift=i*.19;
+   const a=[-.8+shift,.5,.5,-2.91,.7,light,0,0,0],b=[1.3,.3,1,.32,-.8,light,0,0,0],c=[.3,-1.2,1.3,4.17,1.25,light,0,0,0];
+   for(const r of [fast,full]){
+    if(i===4){r.frame.data=r.frame.data.slice();r.depth.fill(0)}
+    r.triangle(a,b,c,[.36,.78,.81],0,levels,true,null,false,1,false,0,[.92,.81,.75]);
+   }
+   if(!fast.plate||!fast.depth.every((v,j)=>full.depth[j]===v)||!fast.frame.data.every((v,j)=>full.frame.data[j]===v))return false;
+  }
+  return true;
+ })()`));
+});
+
 test('a depth-tested hull keeps the flight projection and clears its cropped image between draws',()=>{
  const run=game();
  const result=run(`(()=>{
