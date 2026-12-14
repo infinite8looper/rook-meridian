@@ -398,20 +398,34 @@ function updateFlightConsole(){
 }
 // Mobile range controls can finish a tap at the existing detent without an
 // input or click. The released lever still commands idle or powered flight.
+// Native sliders may deliver a final input and release after a half turn,
+// long after the cockpit has dropped the rest of that grip.
+const throttlePressTurn=new WeakMap();
 for(const type of ['input','pointerup','click'])ui.addEventListener(type,e=>{
  if(!e.target.matches?.('[data-helm-throttle]'))return;
+ const started=throttlePressTurn.get(e.target);
+ if(turningPhone||started!==undefined&&started!==phoneTurnCount){
+  if(flight)e.target.value=Math.round(flight.throttle*100);
+  return;
+ }
+ if(type==='pointerup')throttlePressTurn.delete(e.target);
  // Mouse clicks must begin on this control. Touch and pen use implicit pointer capture.
  if(type==='pointerup'&&(e.button!==0||e.pointerType==='mouse'))return;
  if(type==='click'&&e.pointerType&&e.pointerType!=='mouse')return;
  setCockpitThrottle(e.target.valueAsNumber);
 });
 ui.addEventListener('pointerdown',e=>{
+ if(e.target.matches?.('[data-helm-throttle]')){
+  if(e.button===0)throttlePressTurn.set(e.target,phoneTurnCount);
+  return;
+ }
  const key=e.target.closest('[data-action^="flighthold:"]');
  if(!key||e.button!==0||mode!=='flight')return;
  e.preventDefault();e.stopImmediatePropagation();AudioDeck.unlock();key.setPointerCapture(e.pointerId);
  beginConsoleHold(e.pointerId,key.dataset.action.slice(11),key);updateFlightConsole();
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])ui.addEventListener(type,e=>{
+ if(type==='pointercancel')throttlePressTurn.delete(e.target);
  ui.deck?.drive?.held.delete(e.pointerId);
  const code=consoleHolds.get(e.pointerId);
  if(consoleHolds.delete(e.pointerId)){
@@ -421,6 +435,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])ui.addEvent
 });
 
 ui.addEventListener('keydown',e=>{
+ if(e.target.matches?.('[data-helm-throttle]')){throttlePressTurn.delete(e.target);return}
  const control=e.target.closest('[data-action^="flighthold:"]');
  if(!control||!['Enter','Space'].includes(e.code))return;
  e.preventDefault();e.stopPropagation();

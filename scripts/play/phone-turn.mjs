@@ -102,6 +102,15 @@ export default async function phoneTurn(play){
    for(const b of controls)assert.ok(b.w>=44&&b.h>=44&&b.clear,name+' '+JSON.stringify(b));
    if(name==='Helm'){
     const slider=controls.find(b=>b.label==='range');
+    if(prefix==='wide'){
+     await play.touchDown(slider.x,slider.y);
+     try{
+      await play.waitFor('flight.throttle>.45&&flight.throttle<.55');
+      await turn(844,390,390,true);
+     }finally{await play.touchUp()}
+     assert.ok(await read("flight.throttle>.45&&flight.throttle<.55&&!turningPhone"));
+     await turn(844,390);
+    }
     const high=await read('flight.throttle<.5');
     await play.touch(slider.x+slider.w*(high ? .22 : -.22),slider.y);
     await play.waitFor(high?'flight.throttle>.65&&flight.throttle<.8':'flight.throttle>.2&&flight.throttle<.35');

@@ -2,7 +2,7 @@
 // Classify by the physical screen in CSS pixels. Resizing a desktop
 // window, opening the keyboard or splitting a tablet must not stop flight.
 let turningPhone=false;
-let landscapeAngle=null;
+let landscapeAngle=null,phoneTurnCount=0;
 // At a station simulation time stands still, but a playing instrument
 // must advance with its sound, including through a phone turn.
 let phoneHoldStart=0,phoneHoldTotal=0;
@@ -36,6 +36,7 @@ function syncPhoneTurn(){
  // from interrupting a drag or resetting the pilot's tilt calibration.
  const angle=phone&&!hold?(screen.orientation?.angle??globalThis.orientation??screen.orientation?.type??null):null;
  if(landscapeAngle!==null&&angle!==null&&angle!==landscapeAngle){
+  phoneTurnCount++;
   releaseInputs();
   if(page==='map')drawChart(); // Drop any pan started on the previous side.
   if(mode==='flight'){hudClock=1;ui.aftLayout?.invalidate()}
@@ -47,6 +48,7 @@ function syncPhoneTurn(){
  if(hold)phoneHoldStart=performance.now();
  else phoneHoldTotal+=performance.now()-phoneHoldStart;
  turningPhone=hold;
+ phoneTurnCount++;
  releaseInputs();
  lastRender=0;
  AudioDeck.holdForTurn?.(hold);

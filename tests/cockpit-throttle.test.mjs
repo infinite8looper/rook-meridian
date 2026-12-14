@@ -16,6 +16,31 @@ function controls(){
  return run;
 }
 
+test('a slider release from the other landscape grip cannot cancel cruise or move the lever',()=>{
+ const run=controls();
+ run(`globalThis.screen={width:844,height:390,orientation:{angle:90,type:'landscapePrimary'}};
+ navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390;syncPhoneTurn();
+ const lever={matches:q=>q==='[data-helm-throttle]',closest:()=>null};
+ const touchLever=(type,value)=>{
+  lever.valueAsNumber=value;
+  for(const fn of listeners[type])fn({target:lever,pointerId:3,button:0,pointerType:'touch'});
+ };
+ flight.cruise=true;flight.throttle=1;touchLever('pointerdown',100);
+ screen.orientation.angle=270;syncPhoneTurn();
+ touchLever('input',20);touchLever('pointerup',100);`);
+ assert.ok(run('flight.cruise&&flight.throttle===1&&lever.value===100'));
+ run("touchLever('pointerdown',100);innerHeight=309;syncPhoneTurn();touchLever('input',55);touchLever('pointerup',55)");
+ assert.ok(run('!flight.cruise&&flight.throttle===.55'));
+ run(`touchLever('pointerdown',55);globalThis.performance={now:()=>2000};
+ const prompt=document.getElementById('phone-turn');
+ prompt.showModal=()=>prompt.open=true;prompt.close=()=>prompt.open=false;
+ innerWidth=390;innerHeight=844;syncPhoneTurn();touchLever('input',0);
+ innerWidth=844;innerHeight=390;syncPhoneTurn();touchLever('pointerup',0);`);
+ assert.equal(run('flight.throttle'),.55);
+ run("touchLever('keydown',55);touchLever('input',56)");
+ assert.equal(run('flight.throttle'),.56);
+});
+
 test('a completed tap at idle re-engages the engines and brakes a drifting pilot',()=>{
  const run=controls();
  run(`flight.throttle=0;flight.vel=V.mul(flight.direction[2],80);flight.speed=80;

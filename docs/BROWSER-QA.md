@@ -60,6 +60,8 @@ Watch919 and 920 exposed a stale notification after an immediate reload. Keep th
 
 ## Landscape phone flight
 
+With a thumb on the midpoint of the Helm slider, turn directly to the opposite landscape side. Lift the old thumb. The lever should stay at half power. Turn back and tap a different power setting. Separately hold the upper detent in cruise and check that a release from the old orientation cannot disengage cruise. `tests/cockpit-throttle.test.mjs` delivers the delayed events even when a browser would cancel the original contact automatically.
+
 In `scripts/play/phone-turn.mjs`, hold a finger over the windshield and turn directly from one landscape side to the other at the same resolution. The grip should release without firing or opening a dialog. The same flip should cancel a live chart pan. Hide the tab, turn upright and return. The rotation prompt should precede the next flight frame. These additional cases have automated input coverage in `tests/phone-layout.test.mjs`. Repeat on both physical phone platforms.
 
 [Turn prompt and flight on this Mac](http://127.0.0.1:8942/phone-deea/) · [Try the build](http://127.0.0.1:8942/flight-deea/)
