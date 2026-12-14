@@ -143,6 +143,8 @@ function weakestFitting(){
  const launcher=p.launcherOwned.indexOf(p.secondary);
  if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:Math.ceil(100*(1-launcherWear(launcher)))});
  const engine=fittedPilotThruster();
+ const generator=fittedShieldCase();
+ if(generator?.wear)parts.push({name:shieldModel(generator.id).name,socket:'Shield generator',integrity:shieldCaseIntegrity(generator)});
  if(engine)parts.push({name:thrusterModel(engine.id).name,socket:'Thruster',integrity:Math.floor(100*(1-engine.wear))});
  return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
 }
@@ -327,7 +329,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
    // Use the first physical seat, not a moving barrel or loaded round.
    if(worn&&socket===worn.socket&&!view.pin){
     const tag=document.createElement('div');
-    tag.className='service-pin';tag.textContent=worn.name+' · '+worn.integrity+'%';
+    tag.className='service-pin';tag.textContent=worn.name.split(' · ')[0]+' · '+worn.integrity+'%';
     el.appendChild(tag);view.pin={tag,pos,socket};
    }
    const vertices=(typeof build==='function'?build():build).p;

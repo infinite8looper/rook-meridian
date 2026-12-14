@@ -21,7 +21,7 @@ function hash(s){let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charC
 function seeded(s){let n=hash(s);return ()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296)}
 const normAngle=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>V.len(V.sub(a,b)),allStory=()=>p?.slot==='classic'?ClassicStory:Story;
 const systemByName=n=>systems.find(s=>s.name===n),sys=()=>systemByName(p?.system)||systems[0],ship=()=>U.ships[p?.ship||0],gun=()=>U.guns[p?.gun||0];
-const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>shieldStrength(hardwareSpec('shield')),holdSize=()=>ship().cargo+6*p.up.hold,load=()=>Object.values(p.cargo).reduce((a,b)=>a+b,0)+(p.mission?.border?.aboard?1:0)+(p.mission?.fieldSurvey?.recorder?1:0)+recoveryLoad()+courierLoad()+(p.mission?.strike?.book?1:0)+(p.mission?.warrant?.aboard?1:0);
+const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>{const spec=hardwareSpec('shield');return shieldCaseOffline(spec)?0:shieldStrength(spec)},holdSize=()=>ship().cargo+6*p.up.hold,load=()=>Object.values(p.cargo).reduce((a,b)=>a+b,0)+(p.mission?.border?.aboard?1:0)+(p.mission?.fieldSurvey?.recorder?1:0)+recoveryLoad()+courierLoad()+(p.mission?.strike?.book?1:0)+(p.mission?.warrant?.aboard?1:0);
 const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focusId),obj=()=>getE(objectiveId),nearest=(arr,from=flight.pos)=>arr.slice().sort((a,b)=>dist(a.pos,from)-dist(b.pos,from))[0];
 function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){
@@ -828,6 +828,7 @@ function startPilot(slot){
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
  if(p.secondary===undefined)p.secondary=0;
  p.launcherOwned??=p.secondary===null?[]:[p.secondary];
+ if(p.shieldCases)restoreShieldCases();
  routeEnd=p.route;spawnLocal(!!stored);if(stored&&p.port)terminalPrisonerDock(true);
  if(p.mission?.terminalClosing?.recording)playTerminalClosing(p.mission,p.mission.terminalClosing.recording);if(slot==='classic'&&p.hearthArrival){beginHearthArrival();return}if(slot==='classic'&&(!stored||p.havenOpening)){beginHavenOpening();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){

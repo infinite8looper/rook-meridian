@@ -111,7 +111,8 @@ function rememberSelectedShield(){
 }
 function exchangeShieldPackage(){
  rememberSelectedShield();
- if(p.hardware&&(p.hardware.shield===emptyShield.id||p.hardware.shield===hullShieldKit().id&&!paidShieldCopies(p.hardware.shield)))delete p.hardware.shield;
+ if(p.hardware&&(p.hardware.shield===emptyShield.id||p.hardware.shield===hullShieldKit().id&&!p.shieldCases?.selected))delete p.hardware.shield;
+ if(p.shieldCases)delete p.shieldCases.kit;
  delete p.shieldCharge;
 }
 function unmountShield(id){
@@ -119,41 +120,60 @@ function unmountShield(id){
  if(mode!=='station'||current===emptyShield||current.id!==id)return false;
  rememberSelectedShield();
  (p.hardware??={}).shield=emptyShield.id;
- p.shield=0;p.shieldRecovery=0;delete p.shieldCharge;
+ if(p.shieldCases)delete p.shieldCases.selected;
+ resetShieldField();
  log('Unmounted · '+current.name);save();return true;
 }
-function shieldInstallRestriction(spec,buy){
+function shieldInstallRestriction(spec,buy,replaceFailed=false){
  if(spec.frame&&spec.frame!==ShieldMarkets.casing(ship()))return 'Requires '+ShieldMarkets.caseNames[spec.frame]+' mount';
  if(spec!==shieldFallback&&!hardwareFits(spec))return 'Hull class '+spec.tier+' required';
- if(hardwareSpec('shield')!==emptyShield)return 'Unmount current shield first';
+ if(hardwareSpec('shield')!==emptyShield&&!(replaceFailed&&!buy&&shieldCaseOffline()))return 'Unmount current shield first';
  if(!buy)return looseShieldCopies(spec.id)>0?'':'No spare available';
  if(spec===shieldFallback||!localHardwareOffer('shield',spec))return 'Unavailable at this dealer';
  return marketRestriction('shield',spec)||(p.credits<spec.price?'Insufficient credits':'');
 }
-function installShield(id,buy){
+function installShield(id,buy,copy,replaceFailed=false){
  const spec=id===shieldFallback.id&&hullShieldKit()===shieldFallback?shieldFallback:Hardware.shield.find(o=>o.id===id);
  if(mode!=='station'||!spec)return false;
- const restriction=shieldInstallRestriction(spec,buy);
+ const restriction=shieldInstallRestriction(spec,buy,replaceFailed);
  if(restriction){notify(restriction);return false}
+ const locker=shieldLocker();
  if(buy){
   const owned=(p.hardwareOwned??={}).shield??=[];
   if(owned.includes(id)){const spares=p.hardwareSpares??={};spares[id]=(spares[id]||0)+1}
   else owned.push(id);
   payServiceDesk(spec.price,spec.name);
+  copy={id,key:locker.next++,wear:0};locker.paid.push(copy);
+ }else{
+  const units=shieldCaseList().filter(c=>c.id===id);
+  copy??=units.sort((a,b)=>a.wear-b.wear)[0];
+  if(!units.includes(copy)||copy.wear>=1){notify('Repair this generator before mounting');return false}
  }
- (p.hardware??={}).shield=id;p.shield=0;p.shieldRecovery=0;delete p.shieldCharge;
+ locker.selected=copy.key;
+ (p.hardware??={}).shield=id;resetShieldField();
+ if(replaceFailed)p.shield=maxShield();
  log((buy?'Bought and installed · ':'Installed · ')+spec.name);save();return true;
 }
-function sellLooseShield(id){
+function sellLooseShield(id,copy){
  const spec=Hardware.shield.find(o=>o.id===id);
  if(mode!=='station'||!spec||!paidShieldCopies(id)||looseShieldCopies(id)<1)return false;
- rememberSelectedShield();
+ const locker=shieldLocker(),fitted=fittedShieldCase();
+ // Older counters allowed the sale of an identical, pristine paid unit
+ // while the included unit was loose. Keep the free case on the ship.
+ if(!copy&&fitted?.id===id&&fitted.key&&locker.kit.id===id&&!fitted.wear&&!locker.kit.wear&&paidShieldCopies(id)===1){
+  locker.selected=0;copy=fitted;
+ }else{
+  copy??=locker.paid.find(c=>c.id===id&&c!==fitted);
+  if(!copy||copy===fitted||copy.id!==id||!locker.paid.includes(copy))return false;
+ }
+ locker.paid.splice(locker.paid.indexOf(copy),1);
+ if(locker.selected===copy.key)delete locker.selected;
  if(p.hardwareSpares?.[id]>0)p.hardwareSpares[id]--;
  else{
   p.hardwareOwned.shield=p.hardwareOwned.shield.filter(o=>o!==id);
   if(p.hardware?.shield===id&&hardwareSpec('shield').id!==id)delete p.hardware.shield;
  }
- p.credits+=Math.floor(spec.price*.6);log('Sold spare · '+spec.name);save();return true;
+ p.credits+=shieldResale(copy);log('Sold spare · '+spec.name);save();return true;
 }
 function fitHardware(type,id,fromLocker=false){
  if(mode!=='station')return false;
@@ -180,6 +200,8 @@ let hardwareSection='shield',hardwareInventory='dealer';
 let inspectedHardware=null;
 function shieldDetails(o){
  const locker=hardwareInventory==='locker',denied=shieldInstallRestriction(o,!locker);
+ const units=locker?shieldCaseList().filter(c=>c.id===o.id):[];
+ const separate=units.length>1||units.some(c=>c.wear>0);
  const caption=denied||(locker?'Mount from locker':'Buy & mount · '+num(o.price)+' cr');
  const action=button(caption,'hardware:shield/'+o.id,'smallBtn','',!!denied);
  const loose=looseShieldCopies(o.id),equipped=hardwareSpec('shield').id===o.id;
@@ -191,7 +213,8 @@ function shieldDetails(o){
  if(o.rebuild)details[0]+=' Field drops at 15% · rebuild '+o.rebuild+' s.';
  if(o.id===hullShieldKit().id)details[2]+=' · One included with this hull and returned at exchange';
  if(!locker)details.push(num(o.price)+' cr · '+marketRequirementText('shield',o));
- return '<div class="equiprow"><div>'+details.map(line=>'<div class="small">'+esc(line)+'</div>').join('')+'</div>'+action+sell+'</div>';
+ return '<div class="equiprow"><div>'+details.map(line=>'<div class="small">'+esc(line)+'</div>').join('')+'</div>'+(separate?'':action+sell)+'</div>'+
+  (separate?shieldCaseRows(o):'');
 }
 function hardwareDetails(type,o,ammoOnly){
  if(type==='shield')return shieldDetails(o);
@@ -218,7 +241,9 @@ function shieldSocketRow(){
  const current=hardwareSpec('shield'),empty=current===emptyShield;
  const action=empty?(hullShieldKit()===shieldFallback?button('Mount factory shield','refitfactoryshield','smallBtn'):''):
   button('Unmount','unmountshield:'+current.id,'smallBtn');
- return '<div class="equiprow"><div><b>Shield socket</b><div class="small">'+esc(empty?'Empty · no shield protection':current.name)+'</div></div>'+action+'</div>';
+ const c=empty?null:fittedShieldCase(current);
+ const state=c?(c.wear>=1?' · Offline · open Repairs':' · '+shieldCaseIntegrity(c)+'% integrity'):'';
+ return '<div class="equiprow"><div><b>Shield socket</b><div class="small">'+esc(empty?'Empty · no shield protection':current.name+state)+'</div></div>'+action+'</div>';
 }
 function hardwareBody(){
  if(hardwareSection==='thruster')pilotThrusterLocker();
@@ -282,6 +307,7 @@ function reactorRechargePercent(hull){
 }
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
+ if(!max){resetShieldField();return}
  if(p.shield>0){p.shieldRecovery=0;delete p.shieldCharge}
  const wait=Math.min(dt,Math.max(0,p.shieldRecovery||0));
  p.shieldRecovery=Math.max(0,(p.shieldRecovery||0)-dt);

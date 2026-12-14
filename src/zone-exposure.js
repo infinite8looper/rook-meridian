@@ -39,6 +39,7 @@ function applyPilotZoneDose(dt,rate){
  hullExposure(ratio>1?p.hull:ship().hull*ratio*gain);
  if(mode!=='flight')return;
  wearPilotThruster(ratio*gain/5);
+ wearPilotShield(ratio*gain/5);
  for(const m of fit.guns)damagePilotGun(m,pilotGunStrength(m.index)*ratio*gain/5,null);
  if(fit.launcher)damagePilotLauncher({index:p.secondary},pilotHullUnits(fit.launcher.hitPoints)*ratio*gain/5,null);
 }

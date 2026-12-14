@@ -108,9 +108,9 @@ function updateFlightPanelControls(){
   if(tools&&tools._tools!==html){tools._tools=html;tools.innerHTML=html}
  }
  if(mask&2){
-  const tools=ui.querySelector('.compact-status-tools'),stock=p.bots+'/'+p.bats;
+  const tools=ui.querySelector('.compact-status-tools'),unavailable=!maxShield(),stock=p.bots+'/'+p.bats+'/'+unavailable;
   if(tools&&tools._stock!==stock){
-   tools._stock=stock;tools.innerHTML=button('Bots '+p.bots,'flightcmd:KeyG','smallBtn','Use nanobots · '+p.bots+' remaining',!p.bots)+button('Bat '+p.bats,'flightcmd:KeyF','smallBtn','Use shield battery · '+p.bats+' remaining',!p.bats);
+   tools._stock=stock;tools.innerHTML=button('Bots '+p.bots,'flightcmd:KeyG','smallBtn','Use nanobots · '+p.bots+' remaining',!p.bots)+button('Bat '+p.bats,'flightcmd:KeyF','smallBtn',unavailable?'No working shield generator':'Use shield battery · '+p.bats+' remaining',unavailable||!p.bats);
   }
  }
 }
@@ -391,7 +391,8 @@ function updateFlightConsole(){
    const hull=key==='KeyG',{count,needed}=repairDischarge(hull);
    control.dataset.discharge=String(count);
    control.disabled=count===0;
-   control.title=count?'Deploy '+count+' of '+stocks[key]+' aboard':needed?'No reserves remaining':(hull?'Hull':'Shield')+' at full capacity';
+   control.title=!hull&&!maxShield()?(shieldCaseOffline()?'Generator offline · dock for repairs':'No shield generator fitted'):
+    count?'Deploy '+count+' of '+stocks[key]+' aboard':needed?'No reserves remaining':(hull?'Hull':'Shield')+' at full capacity';
    control.setAttribute('aria-label',control.textContent+'. '+control.title);
   }
  }

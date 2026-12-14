@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] [Return to Crimson Gate with a failed shield generator](BROWSER-QA.md#the-return-from-donryu). Track mounted and spare case condition across Continue, trade and refit. Show the actual ship and its damaged fitting at 667 × 275. Check paid repair and free replacement separately.
+- [ ] On a physical phone, drag the repair model, scroll its adjacent list, turn to the other landscape side and fit a spare. Check a long ship name, a cutout and a larger text setting.
+
 - [x] [Compare buyers](BROWSER-QA.md#a-buyer-in-heartwater) at 667 × 275, pin the second visible bid and retain it at 844 × 390. Preserve queued gate and jump-hole orders across Continue and phone rotation. Recheck landing rights at release.
 - [ ] Fly the two-system trade scenario with touch. Repeat the saved receiving-side turn with a physical phone and check Cancel course before the tunnel ends.
 

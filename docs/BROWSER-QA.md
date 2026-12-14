@@ -1,5 +1,19 @@
 # Local browser verification
 
+## The return from Donryu
+
+[Landscape repair bay on this Mac](http://127.0.0.1:8942/coils-439/landscape.html) · [Return flight](http://127.0.0.1:8942/coils-439/review-starts.html?start=restart) · [Repairs](http://127.0.0.1:8942/coils-439/review-starts.html?start=repair) · [Equipment locker](http://127.0.0.1:8942/coils-439/review-starts.html?start=locker)
+
+Select the highlighted temporary pilot. The return starts just after a generator failure. Check the warning, open Cargo and examine both units. The equipped Lookout II has failed. Its Lookout I spare should read 100%. The ship has an active course to Crimson Gate.
+
+To reproduce, run `node scripts/play/donryu-return.mjs dist/review/donryu-local` in the repo with a fresh output directory. The script stages a Free Flight pilot with a bought generator at 0.2% integrity inside the cloud. It flies 120 simulation steps per second, saves after the first pulse, reloads the pilot, follows the helm to the liner and skips the final berth animation. It writes four importable saves. Use `dock.json` to compare both service choices.
+
+1. At 667 × 275 the first version opened on station menus and hid the hull. The revised bay shows the Waylark, orbit controls, marker, hull and projector readings and the generator charge of 516 credits. **Station menu** and **Back to repairs** should keep the same pilot.
+2. The paid repair should leave 9,764 credits. Hull stays at 79%, the marker moves to the 95% thruster and the generator returns to service.
+3. Load the docked pilot again. Scroll the list down to **Fit spare · free**. The wallet should still show 10,280 credits and the old generator should read **Locker · Offline**. The flight field is now rated at 90 points.
+
+Checked both payment paths in desktop Chrome with a 667 × 275 game viewport. Repeat with touch on the physical phones. The flight test stages severe prior wear to make the fault reproducible. An ordinary new generator survives this crossing.
+
 ## A buyer in Heartwater
 
 [Try the three landscape sizes on this Mac](http://127.0.0.1:8942/bids-435/landscape.html) · [Compare buyers](http://127.0.0.1:8942/bids-435/review-starts.html?start=market) · [Resume on the receiving side](http://127.0.0.1:8942/bids-435/review-starts.html?start=flight) · [Read the receipt](http://127.0.0.1:8942/bids-435/review-starts.html?start=paid)

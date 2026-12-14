@@ -92,7 +92,10 @@ function inputStatusLabel(){if(padActive)return 'CONTROLLER CONNECTED';return gl
 function fullscreenAvailable(){const el=document.documentElement;return !!(el.requestFullscreen||el.webkitRequestFullscreen)}
 function fullscreen(){const el=document.documentElement;try{let v;if(document.fullscreenElement||document.webkitFullscreenElement){v=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen()}else if(el.requestFullscreen)v=el.requestFullscreen();else if(el.webkitRequestFullscreen)v=el.webkitRequestFullscreen();else notify('Use the green fullscreen button on your Mac window.');if(v?.catch)v.catch(()=>notify('Use the green fullscreen button on your Mac window.'))}catch{notify('Use the green fullscreen button on your Mac window.')}}
 function showHome(){mode='home';page='home';stack.length=0;flight&&(flight.auto=null);resetFlightPointer();setBackdrop('home');ui.className='';ui.innerHTML='<div class="shell"><div class="topline"><div class="mark"><i></i>SIRIUS SECTOR</div><div class="util">'+button(prefs.music?'♪  Music on':'♪  Music off','musichome','iconbtn','Toggle music')+button(prefs.voice?'Voices on':'Voices off','voicehome','iconbtn','Toggle dialogue voices')+(fullscreenAvailable()?button('⛶  Fullscreen','full','iconbtn','Toggle fullscreen'):'')+'</div></div><div class="homebody"><div class="overline">Spaceflight simulator</div><h1 class="wordmark">Rook Meridian</h1><div class="menustack">'+[['Campaign','campaigns','▸',true],['Free flight','slot:free','✧'],['Saved pilots','saves','≡'],['Flight manual','manual','≡'],['Options','options','⚙']].map(([s,a,g,pri])=>'<button class="menubtn '+(pri?'primary':'')+'" data-action="'+a+'"><span class="glyph">'+g+'</span>'+s+'</button>').join('')+'</div></div><footer class="footline"><div><i class="led"></i> <a class="studio-credit" href="https://infinite8looper.github.io/" target="_blank" rel="noopener">infinite8looper studios</a></div><div><span id="inputstatus">'+inputStatusLabel()+'</span> &nbsp; '+button('About','about','smallBtn')+'</div></footer></div>';ensurePadFocus()}
-function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
+function serviceNavigation(){
+ return '<button type="button" class="smallBtn bay-menu" data-action="baymenu" aria-expanded="false">Station menu</button>';
+}
+function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+(mode==='station'&&body?.includes?.('data-service-inspection')?serviceNavigation():'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
 function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='menu'?page:mode}
 function openPage(key,push=true){
  if(page==='notebook')releaseNotebookOrbit();
@@ -133,9 +136,9 @@ function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','P
 function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
- const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
+ const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.shieldCases&&shieldCaseList().some(c=>c.wear>0)||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
  const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · cockpit projector offline'):
-  repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull, projector or weapons'):'';
+  repairs?button('🔧︎ Repairs','service','tab','Open repair service for hull, projector and equipment'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab,receipt){
@@ -429,7 +432,7 @@ function serviceBody(){
    button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
  }).join('');
  const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
- const worn=weakestFitting(),parts=gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
+ const worn=weakestFitting(),parts=shieldCaseRows()+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
  const needsService=offers.repair[1]>0||!!parts;
  return '<div class="bay-panels"><section class="bay-work bay-inspection" data-service-inspection>'+
   '<div class="bay-vessel">'+modelViewerControls(hull.name)+'</div>'+
@@ -762,6 +765,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='buybaseinfo'){if(buyBaseInformation(k))stationPage(lastPortTab);return}
  if(a==='buyfix'){if(buyPassageTip(k))stationPage('bar');return}
  if(a==='thruster'){const [command,key]=k.split('/');if(servicePilotThruster(command,key))refreshStation();return}
+ if(a==='baymenu'&&mode==='station'){
+  const toggle=ui.querySelector('.bay-menu');
+  if(!toggle)return;
+  const open=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Back to repairs':'Station menu';
+  return;
+ }
+ if(a==='shieldcase'){const [command,key]=k.split('/');if(shieldCaseOrder(command,key))refreshStation();return}
  if(a==='unmountshield'){unmountShield(k);refreshStation();return}
  if(a==='refitfactoryshield'){installShield(shieldFallback.id,false);refreshStation();return}
  if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage(lastPortTab==='concourse'&&carrierBroker(p.port)?'concourse':'bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){

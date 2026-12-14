@@ -322,9 +322,9 @@ function fittedShieldFrame(craft,modelId,craftScale,generator,mount){
  return {mesh,scale,basis,center:V.add(foot,V.mul(basis[1],-contactTree(mesh).lo[1]*scale-.02))};
 }
 function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount){
- if(!generator.frame)return;
+ if(generator===emptyShield)return;
  const frame=fittedShieldFrame(craft,modelId,craftScale,generator,mount);
- r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>frame.mesh,frame.center,frame.scale,frame.basis);
+ r.fitting?.(label);r.mesh('mounted-shield-'+generator.id+(generator.caseStage?'-wear'+generator.caseStage:''),()=>frame.mesh,frame.center,frame.scale,frame.basis);
 }
 function npcShieldMount(e){
  if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)))return null;
@@ -381,7 +381,8 @@ function visitPlayerEquipment(craft,r){
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
- visitFittedShield(r,craft,ship().model,pilotHullScale,hardwareSpec('shield'),'Shield generator');
+ const generator=hardwareSpec('shield'),caseStage=p.shieldCases?Math.floor((fittedShieldCase(generator)?.wear||0)*4):0;
+ visitFittedShield(r,craft,ship().model,pilotHullScale,caseStage?{...generator,caseStage}:generator,'Shield generator');
  for(const type of ['mine','countermeasure']){
   if(!hardwareSpec(type).cartridge)continue;
   const rack=ordnanceRack(type,craft);

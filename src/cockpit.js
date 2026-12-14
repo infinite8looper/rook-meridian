@@ -166,7 +166,7 @@ function cockpitConsole(g,hull,fit,wing,dose,bridges){
  g.drawImage(hullPlot(hull),mx-30,28,60,60);
  deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
  deckInstrument(g,hull,fit,ink,muted);
- const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
+ const warn=shieldCaseOffline()?'GENERATOR FAULT':p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
  if(bridges&&!dose.loss&&!chartedFurnace()){
   bridges.forEach(({label,condition,covered},i)=>{

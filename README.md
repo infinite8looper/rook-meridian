@@ -99,6 +99,12 @@ Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo 
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp?capture=96af66ea093ffa96)
 
+## Repairing the shield generator
+
+In a radiation cloud the field can still read full while the generator underneath it wears down. Open **Cargo → Shield generators** to check the mounted unit and spares. If the cockpit reports **GENERATOR FAULT**, save your batteries. They restore field charge and cannot fix a failed unit.
+
+At a port, open **Repairs** to see the ship and the fitting in worst condition. Turn the hull to follow the marker. Pay for the generator repair or choose **Fit spare · free** if a compatible spare is aboard. The failed unit stays in the locker. On a short landscape screen, scroll the repair list beside the ship and use **Station menu** for the other counters.
+
 ## Finding a buyer
 
 At a commodity counter, choose a quantity and tap **Compare buyers**. You can also compare goods already in **Cargo**. Sort by bid or distance. A local offer shows the approximate distance along the plotted route and the number of trade lanes. Distant offers show the number of known jumps. A purchased market report reveals only the port it covers.

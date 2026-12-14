@@ -453,7 +453,7 @@ function movePassageShip(e,dt){
 // Keep a minute of bridge telemetry. A save in mid-fight carries the tape
 // but the clean checkpoint predates it. Never retain transient entity IDs.
 const depotEquipment=['projectorIntegrity','gunStock','gunOwned','gunWear','mounts','turretMounts','gun',
- 'weaponStandby','launcherOwned','launcherWear','secondary','ammo','thrusterLocker'];
+ 'weaponStandby','launcherOwned','launcherWear','secondary','ammo','thrusterLocker','shieldCases'];
 function recordDepotEquipment(){
  return JSON.parse(JSON.stringify(Object.fromEntries(depotEquipment.map(key=>[key,p[key]]))));
 }
