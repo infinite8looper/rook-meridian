@@ -80,10 +80,36 @@ test('the lane display predicts vertical drift, respects the open basin and leav
   assert.equal(run('sample(5000,'+sign*500+','+-sign*75+').warning'),false);
   assert.match(run('sample(5000,'+sign*800+',0).label'),/OFF COURSE/);
   assert.match(run('sample(800,'+sign*700+',0).label'),/OFF COURSE/);
-  assert.match(run('sample(830,'+sign*500+','+sign*110+').label'),/DRIFT/);
+  assert.match(run('sample(830,'+sign*500+','+sign*110+').label'),/TO EDGE/);
  }
  assert.equal(run('sample(800,0,0)'),null);
  assert.equal(run('sample(-6000,0,0)'),null);
  assert.equal(run('sample(20000,0,0)'),null);
  assert.equal(run("p.system='Alaska';sample(5000,0,0)"),null);
+});
+
+test('the helm counts down to the first edge and turns with the pilot, including inverted flight',()=>{
+ const run=survey();
+ run(`const drift=(height,dy)=>{
+  flight.pos=frostlineLanePoint(5000,height);flight.vel=[0,dy,0];return frostlineLaneReading()
+ };`);
+ for(const sign of [-1,1]){
+  const seconds=run('drift('+sign*500+','+sign*75+').seconds');
+  assert.ok(Math.abs(seconds-125/75)<.005);
+  assert.equal(run('Math.sign(frostlineHelmAngle(frostlineLaneReading().correction,V.basis(0,0,0)))'),sign);
+  assert.equal(run('Math.sign(frostlineHelmAngle(frostlineLaneReading().correction,V.basis(0,0,Math.PI)))'),-sign);
+  assert.equal(run('drift('+sign*500+','+-sign*75+').correction'),null);
+  assert.equal(run('drift('+sign*800+',0).seconds'),null);
+ }
+ assert.equal(run('frostlineHelmAngle([0,0,10],V.basis(0,0,0))'),null);
+});
+
+test('a diagonal approach predicts the nearer side wall even if the roof would also be crossed',()=>{
+ const run=survey();
+ run(`const axis=frostlineLanePoint(5000),side=V.unit(V.sub(slateSurveyPoint(71890+Math.cos(frostlineLaneAngle),0,15440-Math.sin(frostlineLaneAngle)),frostlineLanePoint(0)));
+ flight.pos=V.add(V.add(axis,V.mul(side,1150)),[0,490,0]);
+ flight.vel=V.add(V.mul(side,100),[0,95,0]);
+ const wall=frostlineLaneReading();`);
+ assert.ok(Math.abs(run('wall.seconds')-1)<.005);
+ assert.ok(run('V.dot(wall.correction,side)<-1249&&wall.correction[1]<-584'));
 });

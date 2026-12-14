@@ -27,7 +27,7 @@ export default async function frostlinePassage(play){
  await play.shot('chase');
  await play.tap('F5');await play.waitFor("flight.view==='cockpit'");
  await placePlayer(play,{pos:scene.high,yaw:scene.yaw,pitch:.58,speed:170,throttle:1});
- await play.waitFor("frostlineLaneReading()?.label.includes('DRIFT')",1200,25);
+ await play.waitFor("frostlineLaneReading()?.label.includes('TO EDGE')",1200,25);
  await play.shot('drift');
  await placePlayer(play,{pos:scene.outside,yaw:scene.yaw,pitch:0,speed:0,throttle:0});
  await play.stage(id=>{focusId=id},scene.gate);

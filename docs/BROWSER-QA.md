@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Steering through Frostline
+
+December 14 · [Start level](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=lane) · [Approach the ceiling](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=roof) · [Approach the floor](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=floor) · [Join Greyfin](http://127.0.0.1:8942/helm-bf7d/review-starts.html?start=wing).
+
+Use scripts/play/frostline-helm.mjs in the play driver. It selects Ace in a temporary profile. For a gentle introduction choose the level start above, hold Arrow Up for about half a second, then release. The orange arrow points toward the lane center in the current view. Follow it with Arrow Down until the altitude settles. The arc gives time left on the current velocity. A turn can clear the warning before the ship levels out.
+
+- RESTORE=1 at 1440 × 900 and FLOOR=1 RESTORE=1 at 390 × 844. Each run places the Waylark once on the axis. Watch129 climbed at 51 m/s. Watch128 descended at 51 m/s. The first warnings came at 1.99 and 1.98 seconds, then 1.59 and 1.56 on reopening the pilot. Both kept the gate selected and recovered with about 55 m left. Watch121 had silently selected Waystation Nine instead. Keep the selected bearing separate from autopilot orders.
+- TURN=1 starts a right turn just before the ceiling warning. An earlier turn in Watch127 took the pilot out of the climb before the cue would appear. In Watch131 the warning appeared during the turn. The climb slowed from 50 to 13 m/s in 0.7 seconds and the timer yielded to the clearance reading. Check drift.png and bank.png alongside course.json.
+- MODE=wing with AMBER_PILOT set to dec14-ink3/checkpoints/convoy-fence.json. Watch130 used Contacts to select Greyfin, toggled F4 twice near the bend, then restored crossing.json underway. The pilot reached the next encounter with at least 521 m vertical clearance at the sampled positions inside the passage. No staged relocation on this route.
+
+Watch128–131 used bf7d27f02a45835b. The portrait test uses keyboard events in Chrome. Watch a new pilot on a physical phone before judging the touch response or the time available to read the cue.
+
 ## The last cable
 
 December 14. [Compare both flights](http://127.0.0.1:8942/tow-dae5/) · [Try the tractor](http://127.0.0.1:8942/may-dae5/review-starts.html?start=cable).

@@ -107,10 +107,43 @@ function frostlineLaneReading(){
  // The basin opens at different depths above and below the lane axis.
  // Retain the warning until the whole projected track is clear.
  if((along<900||along>9000&&z>along)&&!outside&&!drift)return null;
- const label=outside?'MINE BELT · OFF COURSE':drift?'MINE LANE · DRIFT':
+ // Find the first unsafe part of the whole course. Just checking its
+ // endpoint misses a brief crossing before re-entering the gate basin.
+ let seconds=null,correction=null;
+ if(drift||outside||margin<0){
+  let lo=0,hi=1;
+  if(drift&&!outside){
+   for(let i=0;i<9;i++){
+    const t=(lo+hi)/2;
+    if(frostlineClear(here,V.mix(here,future,t),0))lo=t;else hi=t;
+   }
+   seconds=2*lo;
+  }
+  const intercept=V.add(flight.pos,V.mul(flight.vel,seconds??0));
+  correction=V.sub(frostlineLanePoint(clamp(along+(z-along)*lo,-9000,9000)),intercept);
+ }
+ const label=outside?'MINE BELT · OFF COURSE':drift?'STEER · '+(seconds<.1?'<0.1':seconds.toFixed(1))+' s TO EDGE':
   along>9000?'MINE LANE  '+displayDistance(dist(flight.pos,frostlineLanePoint(9000))):
   margin<0?'ALIGN WITH MINE LANE':'MINE LANE · '+Math.floor(margin)+' m CLEAR';
- return {along,label,warning:drift||margin<0,near:Math.min(margin,1250-Math.abs(x),625-Math.abs(y))<180};
+ return {along,label,seconds,correction,warning:!!correction,near:Math.min(margin,1250-Math.abs(x),625-Math.abs(y))<180};
+}
+function frostlineHelmAngle(correction,[right,up]){
+ const x=V.dot(correction,right),y=-V.dot(correction,up);
+ return Math.hypot(x,y)<.001?null:Math.atan2(y,x);
+}
+function drawFrostlineHelm(g,x,y,size,angle,seconds,color){
+ // The inner chevron points back to the cleared axis even when the
+ // brackets disappear below the sill. The outer arc drains in two seconds.
+ const r=size*.84;
+ g.save();g.translate(x,y);
+ g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+ g.fillStyle='#06131fe6';g.fill();g.strokeStyle='#c6dfdf70';g.lineWidth=1;g.stroke();
+ g.strokeStyle=color;g.lineWidth=2;
+ if(seconds!=null){
+  g.beginPath();g.arc(0,0,r,-Math.PI/2,Math.PI*(seconds-.5));g.stroke();
+ }
+ g.rotate(angle);g.beginPath();g.moveTo(-r*.4,-r*.5);g.lineTo(r*.33,0);g.lineTo(-r*.4,r*.5);
+ g.stroke();g.restore();
 }
 function drawFrostlinePassage(g,w,h,visible,occupied,label){
  const reading=frostlineLaneReading();if(!reading)return;
@@ -134,11 +167,21 @@ function drawFrostlinePassage(g,w,h,visible,occupied,label){
   g.strokeStyle=color;g.lineWidth=1.35;g.stroke();g.restore();
  }
  g.restore();
- const size=clamp(Math.round(w/110),11,15),half=Math.ceil(reading.label.length*size*.32)+5;
- for(const x of [w*.29,w*.71,w*.5]){
-  if(x-half<6||x+half>w-6)continue;
-  const slot=flightCaptionSlot(visible,occupied,x,h*.31,half,1,false);
-  if(slot){label(reading.label,slot.x,slot.y,color,size);break}
+ const angle=warning?frostlineHelmAngle(reading.correction,renderer.cam.basis):null;
+ const size=clamp(Math.round(w/110),11,15),offset=angle==null?0:size*1.2;
+ const half=Math.ceil(reading.label.length*size*.32+offset)+5;
+ for(const [x,y] of [[.29,.31],[.71,.31],[.5,.31],[.5,.23],[.5,.39]]){
+  const cx=w*x;
+  if(cx-half<6||cx+half>w-6)continue;
+  const slot=flightCaptionSlot(visible,occupied,cx,h*y,half,1,false);
+  if(!slot)continue;
+  if(warning){
+   slot.clearance=size*1.8;
+   g.save();g.fillStyle='#06131fa6';
+   g.fillRect(slot.x-half+offset*2,slot.y-size-1,2*(half-offset),size+5);g.restore();
+   if(offset)drawFrostlineHelm(g,slot.x-half+offset,slot.y-size*.32,size,angle,reading.seconds,color);
+  }
+  label(reading.label,slot.x+offset,slot.y,color,size);break;
  }
 }
 function frostlineFenceMark(section){
