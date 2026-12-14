@@ -245,7 +245,7 @@ function recordMarketReport(id,port){
 }
 function notebookReconcile(){
  recordPilotInventory();
- fileCoatBadge();fileHavenCup();
+ fileCoatBadge();fileHavenCup();fileReliefStub();
  // Previous editions filed every purchased directory under Stations. Keep
  // the pilot's own surface survey, including its texture and landing record.
  for(const [key,e] of Object.entries(p.notebook)){
@@ -288,6 +288,7 @@ function observationNote(e){
  if(e.id===schoolModelId&&schoolBench())return schoolBenchNote();
  if(e.id==='bunk-hook')return bunkHookNote();
  if(e.id==='haven-cup')return havenCupNote();
+ if(e.id===reliefStubId)return reliefStubNote();
  if(e.id===willowScaleId)return willowChangeNote(p.weighHouse);
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
  if(e.id==='heron-slip'){
@@ -598,7 +599,7 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',reliefStubId,willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
@@ -616,7 +617,7 @@ function frameNotebookEntry(e){
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
  if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
- const paper=e.id===salChart.id||e.id===watchCard.id||e.id==='voss-docket'||e.id===kezTicket.id||e.id===lastCarLog.id;
+ const paper=e.id===reliefStubId||e.id===salChart.id||e.id===watchCard.id||e.id==='voss-docket'||e.id===kezTicket.id||e.id===lastCarLog.id;
  Object.assign(counter,{heading:paper?(e.id==='voss-docket'&&p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
 }
 function readHookStamp(){
@@ -647,12 +648,13 @@ function notebookPage(){
  (yardBellRecord(e)?button('Hear this beam','yardbell:beam','act'):'')+
  (e.id===greyfinProofId?'<section id="flyleaf">'+greyfinBookPanel()+'</section>':'')+
  (e.id===willowScaleId?'<section id="willow-balance">'+willowScalePanel()+'</section>':'')+
+ (e.id===reliefStubId?button('Turn the stub over','weigh:turn','act primary'):'')+
  (e.id===glassDeckId&&p.lastOrders?.ending?orderMixer(p.lastOrders):'')+
  (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
  (e.type==='artifact'&&e.id===wardSpool.id?'<section id="ward-roll">'+wardTranscript()+'</section>':'')+
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
- '<h3>Rook’s notes</h3><p'+(e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ '<h3>Rook’s notes</h3><p'+(e.id===reliefStubId?' id="fare-note" aria-live="polite"':e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
@@ -692,6 +694,7 @@ function notebookModel(e,r){
  }
  if(e.id==='bunk-hook')return {key:'bunk-hook',mesh:Landmarks.bunkHook(),mode:35,desk:true,depthTest:true,fitOrbit:true,extra:readHookStamp};
  if(e.id==='haven-cup')return {key:'haven-cup',mesh:Landmarks.havenCup(),mode:38,depthTest:true,desk:true,fitOrbit:true};
+ if(e.id===reliefStubId&&carriesReliefStub())return {key:reliefStubId,mesh:Landmarks.reliefStub(),mode:33,depthTest:true,desk:true,fitOrbit:true,fov:.24,extra:readReliefStub};
  if(e.id===willowScaleId)return willowScaleModel(r);
  if(e.id==='night-cylinder'&&cylinderState()){
   const call=knockState().call,seam=winterOrder().use==='school';

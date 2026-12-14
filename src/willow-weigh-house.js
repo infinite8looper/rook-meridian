@@ -50,6 +50,37 @@ function weighHouseNote(){
 function atFareDesk(){
  return p.slot==='classic'&&p.weighHouse?.sent==='fare'&&p.system==='New York'&&p.port==='Manhattan';
 }
+const reliefStubId='sixth-fare';
+function carriesReliefStub(){
+ return p.slot==='classic'&&p.weighHouse?.sent==='fare'&&p.weighHouse.collected;
+}
+function fileReliefStub(){
+ if(carriesReliefStub())recordObservation('artifact',reliefStubId,'The sixth fare','Hearth · Arrivals bar',{},'New York');
+}
+function reliefStubNote(){
+ const s=p.weighHouse;
+ if(!carriesReliefStub())return '';
+ const office=s.disclosure==='count'?'Kade got the count. She kept the roll off her report.':
+  s.disclosure==='private'?'I left the line on Kade’s form blank.':'The relief office issued one more fare.';
+ const pencil=s.readStub?' On the back, in pencil. “'+willowVoices.back[1]+'”':' There’s pencil on the other side.';
+ return office+' The punch went through the name. Whoever it was wound the stub round the handle of a cup.'+pencil;
+}
+function viewingReliefStub(){
+ return mode==='menu'&&page==='notebook'&&carriesReliefStub()&&notebookChoice===JSON.stringify(['artifact',reliefStubId])&&counter.view?.key===reliefStubId;
+}
+function turnReliefStub(){
+ if(!viewingReliefStub())return;
+ const back=counter.view.turn?!counter.view.turn.back:Math.cos(counter.heading)*Math.cos(counter.tilt)>=0;
+ turnFieldObject(back,'Hearth · Early boat','weigh:turn','Turn the stub over');
+ counter.view.turn.back=back;
+}
+function readReliefStub(){
+ if(!viewingReliefStub()||p.weighHouse.readStub||counter.view.turn||Math.cos(counter.heading)*Math.cos(counter.tilt)>-.82)return;
+ p.weighHouse.readStub=true;
+ const note=ui.querySelector('#fare-note');
+ if(note)note.textContent=reliefStubNote();
+ save();
+}
 // Keep the appointment on the helm. Opening a second address in the pilot
 // log should neither start an autopilot nor take over the escort contract.
 function weighHouseAddress(){
@@ -138,7 +169,8 @@ function weighHouseBody(tab){
  if(tab==='bar'&&residentVisit()?.selected)return '';
  if(atWillowPost())return willowPost(tab);
  if(tab==='bar'&&atFareDesk()&&p.weighHouse.collected)return '<details class="section sixth-fare"><summary>Hearth · The sixth fare</summary>'+
-  '<p>On the back of the stub, in pencil. “'+esc(willowVoices.back[1])+'”</p>'+willowListen()+'</details>';
+  '<p>On the back of the stub, in pencil. “'+esc(willowVoices.back[1])+'”</p>'+
+  button('Examine the ticket','weigh:ticket','act')+willowListen()+'</details>';
  if(tab==='bar'&&atFareDesk())return '<article class="leftcard section"><span class="eyebrow">Hearth · Relief office</span><h2>One way</h2>'+
   '<p>The bartender slides a cup across the counter. A ticket stub is wound around the handle. The punch went right through the passenger’s name.</p>'+
   button('Unroll the stub','weigh:stub','act')+'</article>';
@@ -171,6 +203,7 @@ function weighHouseBody(tab){
  return '<article class="leftcard section weigh-house"><span class="eyebrow">Willow Reach · The weigh house</span><h2>A cup for the crossing</h2>'+body+(s?button('Inspect the cup','weigh:inspect','act'):'')+willowListen()+'</article>';
 }
 function weighHouseAction(key){
+ if(key==='turn'){turnReliefStub();return}
  const helm=key.startsWith('helm-');
  if(helm||key==='chart'||key==='mail'){
   if(helm?(mode!=='flight'||flight.consolePage!=='Nav'):(mode!=='menu'||page!=='log'))return;
@@ -181,9 +214,16 @@ function weighHouseAction(key){
  }
  if(mode!=='station'||lastPortTab!=='bar'||residentVisit()?.selected)return;
  if(atFareDesk()){
-  if(p.weighHouse.collected){if(key==='listen')willowPlay('back');return}
+  if(p.weighHouse.collected){
+   if(key==='listen')willowPlay('back');
+   if(key==='ticket'){
+    notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',reliefStubId]);openPage('notebook');
+    $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+   }
+   return;
+  }
   if(key!=='stub')return;
-  p.weighHouse.collected=true;
+  p.weighHouse.collected=true;fileReliefStub();
   log('Hearth · '+weighHouseNote());
   save();refreshStation();const stub=ui.querySelector('.sixth-fare');if(stub)stub.open=true;
   willowPlay('back');return;
@@ -446,3 +486,123 @@ function willowScaleModel(r){
  }};
 }
 function willowTilt(grams){return .16*Math.tanh((willowRollMass-grams)/24)}
+
+// One sheet, in printer's coordinates. The left and right strips meet at
+// the poles of the punch. Cut through both skins and close the paper edge
+// so the desk shows through the torn fibres at every viewing angle.
+const farePunch={x:194,y:333,r:65};
+function buildReliefStub({mesh,quad,grow}){
+ const m=mesh(),rand=grow(6404),{x,y,r}=farePunch;
+ m.surfaceAtlas='paper/sixth-fare';
+ const rows=[];
+ for(let v=9;v<y-r;v+=10)rows.push([v,0]);
+ for(let i=0;i<=28;i++){
+  const angle=Math.PI*i/28;
+  rows.push([y-r*Math.cos(angle),i===28?0:(r+rand()*2-1)*Math.sin(angle)]);
+ }
+ for(let v=y+r+9;v<503;v+=10)rows.push([v,0]);
+ rows.push([503,0]);
+ const bands=[[],[]];
+ for(const [i,[v,half]] of rows.entries()){
+  const bevel=Math.max(0,25-Math.min(v,512-v));
+  const torn=1011-(i%2?9:0)-rand()*4-bevel;
+  bands[0].push([11+bevel,54,96,x-half].map(u=>[u,v]));
+  bands[1].push([x+half,284,344,426,474,496,508,512,519,535,555,610,682,743,788,808,818,836,870,911,946,975,torn].map(u=>[u,v]));
+ }
+ function point([u,v],side){
+  const x=(512-u)/232,y=(256-v)/232;
+  const bend=.054*Math.abs(x)+.018*Math.exp(-32*Math.abs(x))+.01*x*y;
+  const curl=.16*Math.max(0,-x-1.27)**2+.076*Math.max(0,x-y-2.25)**2;
+  return [x,y,bend+curl+.018*Math.sin(y*4+x*2)+side*.009];
+ }
+ for(const side of [1,-1]){
+  const start=m.p.length;
+  for(const band of bands)for(let i=1;i<band.length;i++)for(let j=1;j<band[i].length;j++){
+   const p=(a,b)=>point(band[a][b],side);
+   quad(m,p(i-1,j-1),p(i-1,j),p(i,j),p(i,j-1),'#ecd4a3',0,[0,0,-side*5]);
+  }
+  mapSurfaceTriangles(m,start,m.p.length,(x,y)=>[.5-side*232*x/1024,(side===1?.25:.75)-232*y/1024]);
+ }
+ const edge=(a,b)=>quad(m,point(a,1),point(b,1),point(b,-1),point(a,-1),'#ac885c');
+ for(const [index,band] of bands.entries()){
+  for(const line of [band[0],band.at(-1)])for(let j=1;j<line.length;j++)edge(line[j-1],line[j]);
+  for(let i=1;i<band.length;i++){
+   const a=band[i-1],b=band[i],outside=index?-1:0,inside=index?0:-1;
+   edge(a.at(outside),b.at(outside));
+   if(rows[i][1]||rows[i-1][1])edge(a.at(inside),b.at(inside));
+  }
+ }
+ return m;
+}
+
+function reliefStubPaper(){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
+ const g=canvas.getContext('2d'),rand=seeded('Hearth · early boat');
+ const ink='#133d40',oxide='#913e2c',graphite='#253545';
+ const block=(x,y,w,h,c=ink)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const type=(text,x,y,size,font='monospace',colour=ink,width=925)=>{
+  g.fillStyle=colour;g.font=size+'px '+font;g.fillText(text,x,y,width);
+ };
+ for(const reverse of [false,true]){
+  g.save();g.translate(0,reverse?1024:0);g.scale(2,2);
+  const paper=g.createRadialGradient(450,235,32,520,277,590);
+  for(const [t,c] of [[0,'#f6e6c0'],[.76,'#dfc69a'],[.93,'#d0ac76'],[1,'#987443']])paper.addColorStop(t,c);
+  block(0,0,1024,512,paper);
+  // Wavy engraved lines remain visible through the ink of the used stamp.
+  g.lineWidth=1.25;g.strokeStyle='rgba(61,111,96,.17)';
+  for(let j=-3;j<55;j++){
+   g.beginPath();
+   for(let i=0;i<=1024;i+=3)g.lineTo(i,j*10+10*Math.sin(i*.046+j*.27)+9*Math.sin(i*.062-j*.23));
+   g.stroke();
+  }
+  const {x,y,r}=farePunch,cx=reverse?1024-x:x;
+  if(!reverse){
+   block(41,36,925,96);block(41,138,925,3);
+   type('RELIEF   •   EARLY BOAT',72,101,'bold 53','Georgia,serif','#ffedc6',702);
+   type('Nº  06',804,99,'bold 38','monospace','#ffedc6',142);
+   type('Willow Reach',61,219,'bold 66','Georgia,serif',ink,430);
+   type('→',524,216,'bold 56','sans-serif',oxide);
+   type('Hearth',618,219,'bold 66','Georgia,serif',ink,305);
+   block(45,245,919,2);block(45,416,919,2);
+   type('NAME',52,286,'bold 24','monospace',ink);
+   block(52,359,414,2,'#7f6947');
+   // Only ends of the strokes survived the punch.
+   g.lineWidth=5;g.strokeStyle=graphite;g.beginPath();g.moveTo(116,356);
+   g.quadraticCurveTo(152,283,177,350);g.moveTo(240,356);g.quadraticCurveTo(275,310,260,342);
+   g.lineTo(287,337);g.stroke();
+   g.save();g.translate(715,331);g.rotate(-.055);
+   g.strokeStyle=oxide;g.lineWidth=7;g.strokeRect(-199,-58,398,116);
+   g.lineWidth=2;g.strokeRect(-189,-48,378,96);
+   type('ADMITTED',-168,25,'bold 71','monospace',oxide,332);g.restore();
+   type('ONE WAY   /   HAVEN   •   AFT BENCH',57,474,'bold 35','monospace',ink,875);
+  }else{
+   type('H E A R T H    /    A R R I V A L S',78,81,'bold 28','monospace',ink,858);
+   block(73,100,875,2);
+   for(const v of [193,272,351,430])block(84,v,839,2,'#b6a27a');
+   g.save();g.translate(86,186);g.rotate(-.025);
+   const hand='"Bradley Hand","Segoe Print","Comic Sans MS",cursive';
+   const lines=['I took the early boat.','The clerk let me through','without asking where I’d been.','I’m home.'];
+   lines.forEach((s,i)=>type(s,i===3?64:0,79*i,'bold 57',hand,graphite,i===0?835:650));
+   g.beginPath();g.moveTo(75,253);g.quadraticCurveTo(174,241,306,251);
+   g.lineWidth=3;g.strokeStyle=graphite;g.stroke();g.restore();
+  }
+  for(const flip of [0,1]){
+   g.fillStyle=flip?'#fff4d4':'#573314';
+   for(let i=0;i<10000;i++){
+    g.globalAlpha=.04+rand()*.17;
+    g.fillRect(rand()*1024,rand()*512,.6+rand()*4,.4+rand()*1.6);
+   }
+  }
+  for(let i=0;i<1250;i++){
+   const a=rand()*2*Math.PI,d=r+rand()*5;
+   g.globalAlpha=.07+rand()*.52;
+   block(cx+d*Math.cos(a),y+d*Math.sin(a),2,2,i%4?'#fff2cb':'#845128');
+  }
+  for(let i=0;i<950;i++){
+   g.globalAlpha=rand()*.52;
+   block(510+rand()*5,rand()*512,1,2+rand()*10,i%5?'#fff9de':'#775435');
+  }
+  g.restore();
+ }
+ return canvas;
+}

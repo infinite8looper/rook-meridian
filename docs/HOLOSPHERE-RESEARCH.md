@@ -2,6 +2,14 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Compare the full change
+
+[Desktop](http://127.0.0.1:8942/sphere-5afc/) · [Portrait](http://127.0.0.1:8942/sphere-mobile-5afc/) · [Launch in the current build](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=launch)
+
+On the recording Mac, choose **Compare both starts**. At first light look from the instrument shelf to the overhead lamp. Follow the two lights out along the sides and see where they meet. Choose **Inspect the lower arc** to compare the field over the row of switches, then **Resume both**. In the current game, bank as soon as you have the helm. Watch whether the grid moves against the brass while the sight stays on its bearing. Feedback on the sense of enclosure, readability and first moment the surface feels flat is especially useful.
+
+Both builds were flown again with the same Sable Anchor pilot. The older build 83d4366eadd7a9bf needs the launch observer from 3683ac84 because it predates the winding and seat movement. Use the current record-launch wrapper for both so compositor timestamps are present. Watch627 and 628 recorded the earlier desktop and portrait launches. Watch626 and 625 recorded the current ones on 5afc864c540f60df. Watch624 had a gap of 267 ms under load and was excluded. Longest ignition gaps in the selected pairs were 67 and 50 ms on desktop, 50 and 83 ms in portrait. Watch630 and 631 exercised the comparison, pause, magnifier, resume, stills and lamp test. Both phone recordings used desktop Chrome at 390 × 844. These local comparisons still need visual approval.
+
 ## Carrying the light into the first letters
 
 [Desktop comparison](http://127.0.0.1:8942/sill-f378/) · [Portrait comparison](http://127.0.0.1:8942/sill-mobile-f378/) · [Fly from Sable Anchor](http://127.0.0.1:8942/ember-f378/review-starts.html?start=launch)

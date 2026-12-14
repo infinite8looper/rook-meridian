@@ -9,9 +9,12 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Give the private tally its own [unmarked passage](CAMPAIGN-REBUILD.md#small-change). Check both letters, the working 3D balance and Kade’s report.
 - [x] Hold the roster open, fly the mail route both ways using ordinary lane controls, read both replies at Hearth and sign back on at Copper Reach.
 - [x] Fly both sealed rolls through [the research convoy](CAMPAIGN-REBUILD.md#reading-the-freight-before-pale-reach), scan Iona, use the roster under fire and compare the two desk replies. Check formation and berth order across Continue.
-- [ ] Play the depot fight by hand from the same roster and loadout. Check whether the player can identify the incoming threat, call cover and keep Alder alive on touch. Repeat with the public relief stub and follow the consequences into the return flight.
+- [x] Follow the public fare to the freight receipt and Kade’s reply. Use the reserve and mark a specific carrier’s attacker on both touch layouts.
+- [ ] Play the depot fight by hand with the same roster and loadout. Check friendly fire, cover, marking and whether a starter pilot can keep Alder alive. Verify joining Iona from a new save where Alder refuses formation. Follow all three accounts through the return flight.
 - [x] Record the two resumed takes in Chrome. Verify the saved offset, audible gap and response deadline.
-- [ ] Listen to a save halfway through the plea. Check the gap before the patrol answers and the taps on a physical phone.
+- [x] Listen to Milo in the full mix after Continue. Replace the clipped ending and check the silence, cue and clearance deadline.
+- [x] Fly the public fare to Hearth, turn the ticket over and return to Kade. Verify the old collected stub, desktop and both phone orientations in Chrome.
+- [ ] Check the radio gap, notebook and roster on a physical phone.
 
 ## Strider’s daughter
 

@@ -14,10 +14,17 @@ const witnessRadio={
   saved:['Milo Rell','Their formation has broken. I can make the port from here. Keep the name from that ledger to yourself.']
 };
 // Measured lengths of the shipped voice takes, in seconds.
-const witnessSeconds={hail:8.8,lists:7.36,meet:8,sighted:5.2,arrest:7.84,plea:7.12,order:2.72,mayday:4.16,silence:5.6,saved:7.04};
+const witnessSeconds={hail:8.8,lists:7.36,meet:8,sighted:5.2,arrest:7.84,plea:7.04,order:2.72,mayday:4.16,silence:5.6,saved:7.04};
+// The replacement plea ends 80 ms earlier. Keep the original radio slot
+// for both the clearance deadline and the seek point in existing saves.
+function witnessSlotSeconds(key){return key==='plea'?7.27:witnessSeconds[key]+.15}
 function witnessCall(s,key){
-  const [speaker,line]=witnessRadio[key];say(line,speaker,2);
-  s.lastCall=key;s.voiceUntil=s.age+witnessSeconds[key]+.15;
+  const [speaker,line]=witnessRadio[key];
+  // Shear One's take opens with 309 ms below -60 dB. Leave a short
+  // lead-in and keep this cue in the save for a mid-order Continue.
+  s.cue=key==='order'?.22:0;
+  say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time:s.cue});
+  s.lastCall=key;s.voiceUntil=s.age+witnessSlotSeconds(key);
 }
 function witnessAssignment(){
   if(p.system!=='California')return null;
@@ -91,7 +98,7 @@ function resumeWitnessFollow(){
   // Resume the recorded take without changing the saved mission clock.
   if(s.lastCall&&s.age<s.voiceUntil){
     const [speaker,line]=witnessRadio[s.lastCall];
-    const time=witnessSeconds[s.lastCall]+.15-(s.voiceUntil-s.age);
+    const time=(s.cue||0)+witnessSlotSeconds(s.lastCall)-(s.voiceUntil-s.age);
     if(time<witnessSeconds[s.lastCall])say(line,speaker,2,{voice:VoiceBank.key(line,speaker),time});
   }
 }

@@ -64,16 +64,25 @@ test('the clearance clock survives restoring the lighter during Milo’s plea an
  const run=crossing();
  run(`waitFor(6);near(120);
  const end=witnessCallEnd(witnessState());
+ const fullWindow=end-witnessState().age;
  const take=witnessRadio.plea,spoken=[];
  AudioDeck.speak=(line,name,time)=>spoken.push([line,name,time]);
  const left=()=>witnessCallEnd(witnessState())-witnessState().age;
  updateWitness(3.5);const remaining=left();reload();`);
  assert.ok(run('end===witnessCallEnd(witnessState())&&remaining===left()'));
+ assert.ok(run('Math.abs(fullWindow-9.27)<.02&&witnessSeconds.plea===7.04'));
  assert.ok(run('spoken.some(([line,name,time])=>line===take[1]&&name===take[0]&&Math.abs(time-3.5)<.001)'));
+ run('updateWitness(left()-2.12);spoken.length=0;reload()');
+ assert.ok(run('Math.abs(left()-2.12)<.001&&!spoken.some(([line])=>line===take[1])'));
  run('updateWitness(left()-1);spoken.length=0;reload()');
  assert.ok(run('Math.abs(left()-1)<.001&&!spoken.some(([line])=>line===take[1])'));
  run('updateWitness(1.01);near(120);tend("file")');
  assert.ok(run('!link().filed&&witnessState().heard===7'));
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&time===.22)'));
+ run('updateWitness(.6);spoken.length=0;reload()');
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&Math.abs(time-.82)<.001)'));
+ run('delete witnessState().cue;spoken.length=0;reload()');
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&Math.abs(time-.6)<.001)'));
 });
 
 test('the receiver keeps progress separate from markup, and a sealed out-of-range copy can stay private',()=>{

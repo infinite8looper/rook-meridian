@@ -47,7 +47,7 @@ export default async function rellVoice(play){
  const start=events.find(e=>e.name==='plea'&&e.type==='playing');
  const end=events.find(e=>e.name==='plea'&&e.type==='ended');
  const next=events.find(e=>e.name==='order'&&e.type==='playing');
- const offset=await read('witnessSeconds.plea')+.15-(call.voiceUntil-call.age);
+ const offset=await read("witnessSlotSeconds('plea')")-(call.voiceUntil-call.age);
  assert.ok(offset>.5&&Math.abs(start.at-offset)<.12&&end.at>7);
  assert.ok(Math.abs(next.age-(call.voiceUntil+2))<.15,'Patrol missed the saved deadline');
  // The MP3s include silence at both ends. Measure the actual space between

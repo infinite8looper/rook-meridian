@@ -7,9 +7,16 @@ import {paperControl} from './kez-ticket.mjs';
 export default async function changeHome(play){
  const read=play.evaluate,press=paperControl(play);
  const {pilot}=JSON.parse(await readFile(process.env.AMBER_PILOT,'utf8'));
- const ticket=pilot.weighHouse.ticket,back=!!pilot.weighHouse.post;
+ const {sent,ticket,disclosure}=pilot.weighHouse,fare=sent==='fare';
+ const back=!!(fare?pilot.weighHouse.collected:pilot.weighHouse.post);
  const system=back?'California':'New York',berth=back?'California Minor':'Manhattan';
- assert.ok(ticket);
+ assert.ok(fare||ticket);
+ const checkRecord=async()=>{
+  const s=await read('p.weighHouse');
+  assert.equal(s.sent,sent);assert.equal(s.ticket,ticket);assert.equal(s.disclosure,disclosure);
+  assert.equal(!!s.collected,fare);assert.equal(!!s.post,!fare);
+  assert.deepEqual(await read('p.rellStatement'),pilot.rellStatement);
+ };
  const save=async name=>{
   await play.shot(name);
   const pilot=await read("JSON.parse(localStorage.getItem(slotKey('classic')))");
@@ -78,11 +85,13 @@ export default async function changeHome(play){
   await press('dock:bar');await press('acceptstory');
   if(!await read("lastPortTab==='warning'"))await press('warning:open');
   await save('reoffer');
-  assert.ok(await read("p.mission.canteenPhase==='reoffer'&&!p.willardBookmark&&p.weighHouse.post"));
+  assert.ok(await read("p.mission.canteenPhase==='reoffer'&&!p.willardBookmark"));
+  await checkRecord();
   await press('warning:next');
   assert.equal(await read('p.mission.canteenPhase'),'offer');
   await press('warning:accept');await save('signed');
   assert.equal(await read('p.mission.canteenPhase'),'accepted');
+  await checkRecord();
   play.assertNoErrors();return;
  }
  if(!pilot.willardBookmark){
@@ -113,7 +122,8 @@ export default async function changeHome(play){
   await save('sold');
  }
  await press('dock:bar');await save('letter');
- await press('brass:post');await save('home');
- assert.ok(await read("p.weighHouse.post&&!p.weighHouse.disclosure&&!p.weighHouse.collected&&p.willardBookmark.phase==='reoffer'"));
+ await press(fare?'weigh:stub':'brass:post');await save('home');
+ assert.equal(await read('p.willardBookmark.phase'),'reoffer');
+ await checkRecord();
  play.assertNoErrors();
 }

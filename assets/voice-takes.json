@@ -3873,7 +3873,7 @@
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 407086773,
+    "seed": 407086774,
     "speaker": "Milo Rell",
     "text": "I\u2019ve sent it twice. Rook, I can see their launch doors open. I\u2019m sitting here with my engines cold.",
     "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",

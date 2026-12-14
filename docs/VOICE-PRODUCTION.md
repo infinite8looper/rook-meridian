@@ -1,5 +1,18 @@
 # Voice production
 
+## Milo Rell at idle
+
+The first reading of “engines cold” cut off the final consonant. The replacement in [Sunward interception](voice-review.html?scene=sunward-interception) uses Milo’s existing synthetic reference. From the repository root, use the Qwen environment and an empty output directory.
+
+~~~sh
+python scripts/record-qwen.py --references docs/voice-auditions/supporting-cast \
+  --scene sunward-interception --speaker 'Milo Rell' --seed-offset 1 \
+  --line 'I’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.' \
+  --output voice-production/rell-audition
+~~~
+
+The installed take is 1843a6b5bf1650399b4a.mp3, seed 407086774. See assets/voice-takes.json for the reference hash and model revision. It measures 7.04 s. Keep the original slot of 7.27 s followed by two seconds to answer. Shear One’s recording has 309 ms below −60 dB at the start. The player hears it from 220 ms in, with 89 ms of quiet left. A mid-order save remembers the cue. Older saves seek from zero plus elapsed time. [Listen in the game mix](BROWSER-QA.md#the-sixth-fare).
+
 ## Last orders
 
 [Oren Pell’s ten lines](voice-review.html?scene=last-orders) use his existing synthetic reference under docs/voice-auditions/supporting-cast. Export the voice catalog and run scripts/record-qwen.py with `--speaker 'Oren Pell' --scene last-orders --limit 10 --references docs/voice-auditions/supporting-cast`. Choose a fresh output directory. The first two readings of the ship name transcribed as “granite”. Oren now says “the survey ship”. The recorded cards, hashes and seeds match the revised script.

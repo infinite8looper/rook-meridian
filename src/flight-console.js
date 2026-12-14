@@ -138,7 +138,7 @@ function consoleMarkup(page,command=''){
   if(flight.sensorBand==='Convoy'){
    tools=button('Form up','flightcmd:convoywing');
    if(passageWatch())tools+=p.mission.passage.phase==='fight'&&p.mission.passage.convoyOrders?
-    button('Call cover','flightcmd:cover'):button('Scan Iona','carrierscan');
+    button('Call cover','flightcmd:cover')+button('Mark threat','flightcmd:report'):button('Scan Iona','carrierscan');
   }
   else if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
   else tools=(inspection?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation');
@@ -191,6 +191,14 @@ function consoleBerth(){
 function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='cover'){requestPassageCover();return}
+ if(code==='report'){
+  if(flight.consolePage!=='Returns'||flight.sensorBand!=='Convoy')return;
+  const contact=reportedAttacker(target());
+  if(contact){
+   focusId=contact.id;setConsolePage('close');updateTargetPanel();
+  }
+  return;
+ }
  if(code==='convoy'){
   if(convoyWatch()){flight.sensorBand='Convoy';setConsolePage('Returns')}
   return;

@@ -146,16 +146,18 @@ function passageWatch(){
 function passageMark(i){return world.find(e=>e.passageMark===i)}
 // Each carrier reports the nearest contact running in on it. Keep a lock
 // through a close pass unless another attacker is appreciably closer.
-function passageThreat(lead){
+function passageThreat(lead,local=false){
  let best=null,score=Infinity;
  for(const e of world){
   if(!e.passageFoe||e.dead)continue;
   const victim=passageOpponent(e);
+  if(local&&(victim!==lead||!sensorVisible(e)||!isHostile(e)))continue;
   const gap=dist(e.pos,(victim||lead).pos);
-  const rank=gap+(victim?0:5000)-(e.id===objectiveId?180:0);
+  const rank=gap+(victim?0:5000)-(e.id===(local?lead.reportId:objectiveId)?180:0);
   if(rank<score){best=e;score=rank}
  }
- return best||lead;
+ if(local)lead.reportId=best?.id;
+ return best||(local?null:lead);
 }
 function passageTarget(){
  const s=passageState(),lead=passageShip('lead');
@@ -289,7 +291,10 @@ function savePassage(){
  if(surveyedBorder()&&kade){const lane=kade.npcLane;
   if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
  }
- for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+ for(const e of world)if(e.passageRole&&!e.dead){
+  const {yaw,pitch,health,shield,aggressed,retaliating}=e;
+  s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw,pitch,health,shield,aggressed,retaliating};
+ }
 }
 function restorePaleTraffic(s){
  if(flight.paleTrafficLoaded||p.port||!s.berthShips)return;
@@ -317,6 +322,9 @@ function passageCoverAvailable(e){
  return s?.convoyOrders&&s.phase==='fight'&&['lead','wing'].includes(e?.passageRole)&&
   convoySlot(e)>=0&&sensorVisible(e)&&!transit&&!warp&&!flight.sequence;
 }
+function reportedAttacker(bridge){
+ return passageCoverAvailable(bridge)?passageThreat(bridge,true):null;
+}
 function requestPassageCover(){
  const e=target();
  if(mode!=='flight'||flight.consolePage!=='Returns'||flight.sensorBand!=='Convoy'||!passageCoverAvailable(e))return;
@@ -329,17 +337,23 @@ function requestPassageCover(){
  save();
 }
 // Kade takes the second bridge. Linden's lead and second cover Alder,
-// while Three screens Rook. A pilot call redirects two escorts and leaves
-// one watching the other carrier. Follow the attack run through its turn.
+// while Three screens Rook. On a call Three joins the requested bridge,
+// leaving one escort with the other carrier. Follow a run through its turn.
 function passageScreen(e,s){
- const duty={kade:s.cover||'wing',linden0:s.cover||'lead',linden1:s.cover==='lead'?'wing':'lead'};
+ const duty={kade:s.cover||'wing',linden0:s.cover||'lead',linden1:s.cover==='lead'?'wing':'lead',linden2:s.cover};
  const wing=passageShip('wing');
  const role=duty[e.passageRole],bridge=role==='wing'&&!wing?'lead':role;
+ const reserve=e.passageRole==='linden2'&&s.cover;
+ const first=reserve&&passageShip('kade')?.screenTarget,second=reserve&&passageShip('linden0')?.screenTarget;
  let best=null,rank=Infinity;
  for(const q of world){
   if(!q.passageFoe||q.dead)continue;
   const range=dist(e.pos,q.pos);
-  const score=range+(bridge&&passageVictimRole(q,wing)!==bridge?1100:0)-(q.id===e.screenTarget?270:0);
+  // The reserve watches the carrier's blind side. Prefer an uncovered
+  // run to a third pursuit of the same raider on its way out.
+  const taken=q.id===first||q.id===second;
+  const offDuty=bridge&&passageVictimRole(q,wing)!==bridge;
+  const score=range+(offDuty?1100:0)+(taken?420:0)-(!offDuty&&q.id===e.screenTarget?270:0);
   if(score<rank){best=q;rank=score}
  }
  e.screenTarget=best?.id;

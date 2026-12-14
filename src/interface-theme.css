@@ -770,6 +770,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-layout .modelbox.paper-desk{overflow:visible;margin-bottom:61px}
 .notebook-layout .paper-desk .viewCmd{inset:calc(100% + 7px) 0 auto;justify-content:center}
 .notebook-layout .paper-desk .viewCmd button{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.notebook-layout .product:has(#fare-note) .modelbox{height:clamp(195px,min(39vh,59vw),460px)}
+@media(orientation:landscape) and (max-height:510px) and (min-width:560px){
+ .notebook-layout .product:has(#fare-note){display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:6px 12px}
+ .notebook-layout .product:has(#fare-note) .modelbox{grid-area:1/1/5/2;min-height:0;height:clamp(130px,42vh,205px)}
+ .notebook-layout .product:has(#fare-note) .prodhead{margin:0;min-width:0}
+ .notebook-layout .product:has(#fare-note) .prodhead h2{font-size:20px}
+ .notebook-layout .product:has(#fare-note)>:is(h3,p){grid-column:1/-1}
+ .notebook-layout .product:has(#fare-note) button{margin:0;min-height:44px}
+}
 .notebook-layout .product:has(#school-balance) .modelbox{
  height:clamp(178px,min(35vh,56vw),465px);
  background:repeating-linear-gradient(0deg,#88bace0d 0 1px,transparent 1px 21px),

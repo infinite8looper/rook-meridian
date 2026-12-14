@@ -2,6 +2,14 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The sixth fare
+
+[At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)
+
+After counting the cups at Willow Reach, send the corrected count for a relief fare. Kade still has to ask what Rook is willing to pass on. Keep the escort offer open and visit the arrivals bar at Hearth. Someone has wound the ticket round the handle of a cup. Look at the name line and turn the paper over.
+
+Reading the back adds the passenger’s words to Rook’s notebook. Keep the ticket under **Pilot log → Notebook → Artifacts**. What Rook told Kade, whether he signed his statement and what he knows about the passenger stay separate. A pilot who collected the stub before this change can open it in the notebook without returning to Hearth.
+
 ## Small change
 
 [Look under the weights](http://127.0.0.1:8942/ember-f378/review-starts.html?start=change) · [Resume a weighing](http://127.0.0.1:8942/ember-f378/review-starts.html?start=rolls)
@@ -481,7 +489,7 @@ node scripts/play/campaign-driver.mjs --from dist/review/roster-signed/checkpoin
 
 These local pilots come from the two sealed rolls. At Copper Reach, choose **Launch** to read the route. Dock with ring 42 and ride through ring 51. When the transponders appear, open **Controls → Nav → Convoy roster**. Pick Alder and **Form up**. The lead ship waits if you fall behind. You can also fly on Iona’s wing. The bridge readings show hull remaining and distance. Within 700 m of Iona, the middle switch on the roster lets you file her scan without breaking formation.
 
-At the depot, **Call cover** sends Kade and the lead relief pilot to the carrier you select. One relief pilot stays with the other carrier when both are alive. **Split cover** returns Kade to Iona and the two relief pilots to Alder. The relief flight needs time to arrive. Watch the closing raider with **Nav → Objective** or use **Combat → Nearest hostile** if you need to clear your own tail. Try each assignment from the same save. Both transports can take permanent damage. Losing Alder returns you to a checkpoint. Losing Iona changes the conversation at the desk.
+At the [depot](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=publicfight), pick a transport on the roster. **Call cover** sends Kade to its aid. When the relief flight arrives, Linden Lead and Three defend that bridge while Two watches the other carrier. Three looks for an attacker its partners missed. **Split cover** returns Kade to Iona, Lead and Two to Alder and Three to Rook. The numbered **Mark** switch selects the raider the chosen bridge reports and closes the console. You keep control of the helm. **Nav → Objective** follows reports from both bridges. A transport hit by the player may refuse formation. Try the other bridge. Losing Alder returns you to a checkpoint. Losing Iona changes the conversation at the desk.
 
 The Sable Passage pilots protect more than a destination. Iona wants a record of what was actually on her first command. Find **Orders** on the left display. Close to her ship and choose **Scan Iona’s cargo** between the rendezvous and the ambush, or on the way out if she survives. This reads the actual manifest and keeps Alder selected for formation. A scan of Alder alone cannot serve as Iona’s receipt.
 

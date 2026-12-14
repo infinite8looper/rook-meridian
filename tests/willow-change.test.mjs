@@ -137,3 +137,45 @@ test('a gate route cannot outlive the flight permit or begin a forbidden transit
   flight.localCourse={destination:gate.id,used:[],requestDock:true};advanceLocalCourse();`);
  assert.ok(r("eligible&&denied&&!flight.localCourse&&!flight.auto&&!transit"));
 });
+
+test('only a used public fare files the punched stub and its note follows the paper home',()=>{
+ const r=market();
+ r(`const stub=k=>doAction('weigh:'+k),entries=()=>Object.values(p.notebook).filter(q=>q.id===reliefStubId);
+  stub('fare');state().disclosure='private';stub('stub');notebookReconcile()`);
+ assert.equal(r("entries().length"),0);
+ r("visit('New York','Manhattan');stub('ticket');stub('turn')");
+ assert.ok(r("mode==='station'&&!state().readStub&&!entries().length"));
+ r("stub('stub');stub('stub');resume();stub('ticket')");
+ assert.ok(r("viewingReliefStub()&&entries().length===1&&reliefStubNote().includes('blank')"));
+ r("stub('turn');counter.heading=Math.PI;readReliefStub()");
+ assert.ok(r("counter.view.turn&&!state().readStub"));
+ r("delete counter.view.turn;readReliefStub();resume()");
+ assert.ok(r("state().readStub&&reliefStubNote().includes(willowVoices.back[1])&&state().disclosure==='private'&&!state().post&&stock===p.credits"));
+ r(`delete p.notebook[JSON.stringify(['artifact',reliefStubId])];visit('California','California Minor');
+    notebookReconcile();notebookReconcile();stub('ticket')`);
+ assert.ok(r("mode==='station'&&entries().length===1&&entries()[0].system==='New York'"));
+ r("p.weighHouse={sent:'desk',ticket:'return',post:true};p.notebook={};notebookReconcile()");
+ assert.equal(r("entries().length"),0);
+});
+
+test('the punch is open through both faces and the two printed sides share the cut edge',()=>{
+ const r=market();
+ r(`const stub=Landmarks.reliefStub(),hole=farePunch,faces=[0,0],rim=new Set();
+ let covered=0,correct=true;
+ for(let j=0;j<stub.p.length;j+=9){
+  const i=j/3*2;
+  if(stub.uv[i]===undefined)continue;
+  const back=stub.uv[i+1]>.5;
+  faces[+back]++;
+  const points=[0,1,2].map(k=>{
+   const u=stub.uv[i+2*k],v=stub.uv[i+2*k+1],x=512-232*stub.p[j+3*k],y=256-232*stub.p[j+3*k+1];
+   correct&&=Math.abs(x-(back?1-u:u)*1024)<.001&&Math.abs(y-(v-(back?.5:0))*1024)<.001;
+   const dx=x-hole.x,dy=y-hole.y;
+   if(Math.abs(Math.hypot(dx,dy)-hole.r)<1.1)rim.add(Math.round(Math.atan2(dy,dx)*100));
+   return [dx,dy];
+  });
+  const cross=points.map(([x,y],k)=>{const [a,b]=points[(k+1)%3];return x*b-y*a});
+  if(cross.every(c=>c>=0)||cross.every(c=>c<=0))covered++;
+ }`);
+ assert.ok(r("correct&&faces[0]===faces[1]&&faces[0]>0&&rim.size>=54&&covered===0"));
+});

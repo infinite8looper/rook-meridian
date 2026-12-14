@@ -29,7 +29,10 @@ export default async function research(play){
    await read("['lead','wing','kade'].filter(role=>sensorVisible(passageShip(role)))"));
  };
  const form=async()=>{
-  const id=await read("passageShip('lead').id");
+  // Follow the same alternate join order shown in the cockpit when a
+  // bridge refuses formation after a direct hit.
+  const id=await read("['lead','wing'].map(passageShip).find(e=>e&&!isHostile(e))?.id");
+  assert.ok(id,'Both bridges refused formation. Follow Alder manually.');
   if(await read("flight.autoMode==='formation'&&flight.auto==="+id))return;
   await roster();await press('livereturn:'+id);await play.shot('roster');
   await press('flightcmd:convoywing');
@@ -111,7 +114,9 @@ export default async function research(play){
      await press('flightcmd:cover');
      await play.waitFor("p.mission.passage.cover==='lead'");
      await play.wait(460);await save('cover');
-     await press('console:close');await go('KeyN');
+     await press('flightcmd:report');
+     assert.ok(await read("!flight.consolePage&&target()?.passageFoe&&passageOpponent(target())===passageShip('lead')"));
+     await play.shot('reported');
     }
     if(process.env.TAP){
      assert.ok(await read("p.passageScanned&&bandContacts('Convoy').length===3"));

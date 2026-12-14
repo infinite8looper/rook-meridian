@@ -282,6 +282,14 @@ function updateLiveReturns(host){
    if(cover.textContent!==label)cover.textContent=label;
    cover.disabled=!available;cover.setAttribute('aria-pressed',String(covering));
   }
+  const report=host.querySelector('[data-action="flightcmd:report"]');
+  if(report){
+   const threat=reportedAttacker(contact);
+   const label=threat?'Mark #'+(threat.passSlot+1):'Mark threat';
+   if(report.textContent!==label)report.textContent=label;
+   report.disabled=!threat;
+   report.setAttribute('aria-label',threat?'Mark '+threat.name+' attacking '+contact.name:'No attacker reported');
+  }
   const scan=host.querySelector('[data-action="carrierscan"]');
   if(scan){
    const iona=passageScanCandidate();
