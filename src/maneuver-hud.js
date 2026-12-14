@@ -86,6 +86,15 @@ function selectedManeuverTarget(id,selection,hold){
  if(id==='dock'&&hold)return selection===hold.target;
  return selection.id===flight.auto||id==='dock'&&outerLockTarget(selection);
 }
+// Tracking belongs to a pilot's explicit order. A plotted route, a change
+// of target or a mission marker must never start another pursuit.
+function canTrackShip(e){
+ return !!(e&&e.vel&&isFlightVessel(e)&&!e.foundryWreck&&!(e.cloak>=.99)&&sensorVisible(e)&&isHostile(e));
+}
+function approachLabel(selection){
+ if(flight.autoMode==='track'&&flight.auto!=null&&(!selection||selection.id===flight.auto))return 'Release';
+ return canTrackShip(selection)?'Track':'Go To';
+}
 function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
  const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
@@ -123,6 +132,12 @@ function updateManeuverStrip(){
  for(let i=0;i<buttons.length;i++){
   const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);
   button.disabled=!state.available;button.setAttribute('aria-pressed',String(state.selected));
+  if(id==='goto'){
+   const label=approachLabel(selection),span=button.querySelector('span');
+   if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
+   const hint=label==='Track'?'Follow this ship through a close pass':label==='Release'?'Release tracking and fly manually':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
   if(id==='wing'){
    const hint=state.selected&&selection?.passageFoe?'Break formation and keep the target':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
@@ -141,7 +156,7 @@ function pilotCommand(id){
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
- else maneuver(id==='wing'?'formation':id,selection);
+ else maneuver(id==='wing'?'formation':id==='goto'&&canTrackShip(selection)?'track':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){

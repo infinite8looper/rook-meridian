@@ -443,6 +443,54 @@ test('connecting and disconnecting a gamepad updates only the home input label',
  assert.equal(run("$('#inputstatus').textContent"),'MOUSE + KEYBOARD');
 });
 
+const crossingShip=`
+ world=[];hazardZones=[];flight.pos=[0,0,0];flight.vel=[0,0,0];flight.throttle=0;
+ flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=flight.controlBank=0;
+ const bogey=makeEnemy([0,0,160]);focusId=bogey.id;flight.consolePage='Combat';
+ updateLocalWorld=()=>{};updateEnvironment(0);
+ const advance=n=>{for(let i=0;i<n;i++){simTime+=1/120;updateFlight(1/120)}};
+`;
+test('Track follows one moving contact through a close pass and releases on command',()=>{
+ const run=game();run(crossingShip);
+ assert.equal(run("approachLabel(target())"),'Track');
+ run("consoleCommand('track');advance(4);bogey.pos=[0,0,-180];advance(300)");
+ assert.ok(run("flight.auto===bogey.id&&flight.autoMode==='track'&&flight.direction[2][2]<-.9"));
+ assert.ok(run("!flight.cruise&&!flight.charge&&bolts.length===0&&approachLabel(target())==='Release'"));
+ run("pilotCommand('goto')");
+ assert.equal(run('currentManeuver()'),'manual');
+ run("maneuver('goto',bogey);advance(1)");
+ assert.equal(run('flight.autoMode'),'goto');
+});
+test('manual cruise takes over from Track without losing the new charge',()=>{
+ const run=game();run(crossingShip+"pilotCommand('goto');advance(2);toggleCruise();advance(2)");
+ assert.ok(run("flight.auto==null&&flight.autoMode==null&&flight.charge>0"));
+});
+test('only a held trigger can use the inner silhouette on a crossing pass',()=>{
+ const run=game();
+ run('const settled=(d,e)=>consoleBearingReady([0,0,1],V.unit([.02,0,1]),d,e)');
+ assert.ok(run("settled(150,{r:8})&&!settled(250,{r:8})&&!settled(150,{r:8,trackedGun:0})"));
+ assert.ok(run("!settled(150,null)&&!consoleBearingReady([0,0,1],V.unit([.05,0,1]),30,{r:8})"));
+ assert.ok(run("touchShot={};!settled(150,{r:8})"));
+});
+test('a new mark, lost return or destroyed fighter cannot redirect Track',()=>{
+ for(const lost of ["focusId=makeEnemy([10,0,200]).id","bogey.cloak=1","bogey.dead=true"]){
+  const run=game();run(crossingShip+"pilotCommand('goto');advance(1)");
+  assert.equal(run('flight.autoMode'),'track');
+  run(lost+";advance(2)");
+  assert.ok(run("flight.auto==null&&!flight.cruise&&!flight.charge&&currentManeuver()==='manual'"),lost);
+ }
+});
+test('a held console trigger waits for a selected hostile to return from behind instead of firing dead ahead',()=>{
+ const run=game();run(crossingShip+`
+  bogey.pos=[0,0,-180];beginConsoleHold(42,'KeyJ');advance(100);
+ `);
+ assert.ok(run("consoleHeld('KeyJ')&&!flight.mountFired?.[0]&&bolts.length===0"));
+ run("bogey.pos=[0,0,170];advance(120)");
+ assert.ok(run("flight.mountFired?.[0]>0"));
+ run("const last=flight.mountFired[0];focusId=null;advance(90)");
+ assert.ok(run("consoleHeld('KeyJ')&&flight.mountFired[0]===last"));
+});
+
 test('a windshield tap waits for the fitted gun to slew and fires once at the tapped bearing',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.throttle=0;
   mouse.x=-.4;mouse.y=0;touchShot={x:.25,y:-.12,expires:simTime+.55};

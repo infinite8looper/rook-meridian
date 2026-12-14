@@ -594,6 +594,9 @@ function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=
 function aimAt(frame,spec,origin){
  const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
+ if(!touchShot&&flight.consoleSight&&focus&&isHostile(focus)&&!(look?.z>0)){
+  return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
+ }
  if(!touchShot&&(flight.consoleSight||center&&flight.consoleLean>.001&&flight.view==='cockpit'&&!lookingBack())){
   const sight=flight.consoleSight&&look?.z>0?look:frame.project(forwardPoint(spec.range||800));
   if(sight.z>0){x=sight.x*2-1;y=sight.y*2-1}
@@ -823,6 +826,11 @@ function maneuver(kind,e=target(),keepCourse=false){
  }
 }
 function engageFlightManeuver(kind,e,keepCourse){
+ const track=kind==='track';
+ if(track){
+  if(!canTrackShip(e))return false;
+  kind='goto'; // use the normal flight clearance and route cancellation
+ }
  const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
  // Voll marks the passage before the escort has cleared it. Approach the
  // rendezvous on either command, but never queue a jump past the convoy.
@@ -850,7 +858,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
- flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth
   // must not broadcast the system faction's refusal over a private call.
@@ -866,7 +874,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  }
  const via=kind!=='formation'&&p.system==='New York'&&chartedFrostline()&&frostlineCourse(flight.pos,e.pos);
  const route=via?' · avoiding mine belt':'';
- notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
+ notify((track?'Tracking':kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
  return true;
 }
 function manualFlight(announce=true){

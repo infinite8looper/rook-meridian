@@ -1085,12 +1085,24 @@ function launchBolt(pos,vel,opt){
  bolts.push(Object.assign({pos:pos.slice(),vel:vel.slice(),age:0,ttl:2,damageOwner,missileModel:!!opt.track,missileKind:opt.disrupt?'disruptor':'missile',damage:12,col:'#8be9ff',radius:1.5,who:'player',track:0},opt))}
 function burst(pos,color,n=16,force=53){for(let i=0;i<n;i++){let v=V.unit([Math.random()-.5,Math.random()-.5,Math.random()-.5]);debris.push({pos:pos.slice(),vel:V.mul(v,force*(.2+Math.random())),age:0,ttl:.26+Math.random()*.58,col:color,size:2+Math.random()*5})}}
 function weaponArcAllows(axis,turret,slot,basis=flight.direction){return turret?V.dot(axis,basis[1])*(slot%2?-1:1)>=-.06:V.dot(axis,basis[2])>=.5}
-function firePrimary(singleMount=null,settled=false){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
+function consoleBearingReady(axis,desired,range,heldContact){
+ const alignment=V.dot(desired,axis);
+ if(alignment>=.99996)return true;
+ // A held bank can keep firing across the inner half of a nearby
+ // silhouette. Point taps and individual component selections stay precise.
+ // This only gates the input. The visible barrel still determines the path.
+ if(!heldContact||heldContact.trackedGun!=null||alignment<.999||touchShot)return false;
+ return (1-alignment*alignment)*range*range<=(heldContact.r*.5)**2;
+}
+function firePrimary(singleMount=null,settled=false,heldContact=null){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame(),hull=ship();const firedSounds=new Set();
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
  for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>hull.weaponClass||i>=(turret?hull.turrets:hull.mounts)||(singleMount===null?!weaponEnabled(key):String(key)!==singleMount)||(timers[key]||0)>simTime)continue;
  const draw=gunPowerPercent(g,hull);if(flight.energy<draw)continue;
  const mountPose=playerMountPose(i,turret,g),origin=mountPose.muzzle;
- const solution=aimAt(frame,g,origin),desired=V.unit(V.sub(solution.hit,origin)),axis=mountPose.axis;if(settled&&V.dot(desired,axis)<.99996)continue;if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
+ const solution=aimAt(frame,g,origin);if(settled&&solution.blind)continue;
+ const delta=V.sub(solution.hit,origin),desired=V.unit(delta),axis=mountPose.axis;
+ if(settled&&!consoleBearingReady(axis,desired,V.len(delta),heldContact))continue;
+ if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
  if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
  markMountFired(flight,key);flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtPatrolEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
@@ -1464,6 +1476,15 @@ function updateFlight(dt){
  if(f.engineKill&&(Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;
  const fullDrive=model.speed*(1+p.up.drive*.13),reverse=pilotHeld('KeyX');
  let auto=getE(f.auto),desiredSpeed=f.throttle*fullDrive;
+ // Cruise and manual helm input already released the order. Preserve the
+ // pilot's new throttle or charge instead of treating it as sensor loss.
+ if(f.autoMode==='track'&&f.auto==null)f.autoMode=null;
+ if(f.autoMode==='track'&&(!canTrackShip(auto)||auto.id!==focusId)){
+  // Never follow a replacement selection or a lost sensor return.
+  f.auto=f.autoMode=f.trafficHold=auto=null;
+  f.charge=f.throttle=desiredSpeed=0;f.cruise=false;
+  notify('Tracking ended · manual flight');
+ }
  if(reverse&&!auto){f.charge=0;f.cruise=false}
  if(f.auto&&!auto)f.auto=null;
  const awaitingBerth=auto&&f.autoMode==='dock'&&f.portRequest?.kind==='dock'&&f.portRequest.port===auto.id;
@@ -1471,7 +1492,7 @@ function updateFlight(dt){
   stationTransition('dock',auto,()=>dockAt(auto));if(mode!=='flight')return;
  }
  let berthUp;
- if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=guildMoor(auto)||auto.kind==='station'||auto.kind==='planet';
+ if(auto){const tracking=f.autoMode==='track',stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=guildMoor(auto)||auto.kind==='station'||auto.kind==='planet';
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
  const relayDock=(dock||f.autoMode==='use')&&twinLaneRelay(auto);
  if(!relayDock)delete f.relayApproach;
@@ -1516,12 +1537,19 @@ function updateFlight(dt){
   if(stationary&&auto.rescueBoat===2&&littleMayRequest(p.mission?.expeditionState))stop=tractorReach*.65;
   const holeDock=(dock||f.autoMode==='use')&&surveyedHolePassage(auto);
   if(relayDock||holeDock||builtDock||f.autoMode==='formation')stop=0;
+  if(tracking)stop=auto.r+220;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   // MoveIdea stops at 60% of the sphere and only thrusts within 20°.
   // The granted terminal independently admits the ship's HpMount at 150 m.
   if(holeDock&&!avoid&&(d<holeDockArrivalRange||V.dot(frame[2],to)<=aimD*holeDockThrustCos))desiredSpeed=0;
   if(builtDock&&!avoid&&V.dot(frame[2],to)<aimD*builtGateDockHeading)desiredSpeed=0;
-  if(!port&&(auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
+  if(!tracking&&!port&&(auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
+  // Brake before closing on a crossing ship. The nose can keep turning
+  // inside the stand-off distance, but never chase through the blind side.
+  if(tracking&&!avoid){
+   const closing=V.dot(auto.vel,V.unit(to));
+   desiredSpeed=V.dot(frame[2],to)>aimD*.65?clamp((d-stop)*1.1+closing,0,d>1600?570:model.speed*1.55):0;
+  }
   if(relaySlot&&!avoid&&d<170){
    // Let the lighter pass before accelerating. Match its velocity with
    // the main drive and trim sideways on the jets, keeping it in sight.

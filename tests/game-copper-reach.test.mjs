@@ -276,7 +276,7 @@ test('surveyed convoy triggers at physical buoys, takes one mine hit and retains
  `);
  for(const key of ['entranceHeld','checkpoint','firstHeld','secondHeld','quiet','deployed','responded','oneHit','limit','retry','clear','escorts'])assert.ok(run(key),key);
 });
-test('a direct hit closes a formation slot through the Pale Reach approach and Continue',()=>{
+test('crossfire is recorded, but only a direct hit closes a formation slot through the Pale Reach approach and Continue',()=>{
  for(const alternate of ['available','lost','refused']){
   const run=game(true);
   run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:null});
@@ -293,7 +293,8 @@ test('a direct hit closes a formation slot through the Pale Reach approach and C
    hurt(lead(),4,4,'laser',true,true);
    updatePassage(.1);`);
   assert.ok(run("flight.auto===lead().id&&!isHostile(lead())&&!passageRefusal(lead())"));
-  assert.equal(run("savePassage();passageDamageCrew()"),null);
+  assert.equal(run("savePassage();passageDamageCrew()"),'lead');
+  assert.ok(run("!passageState().poses.lead.aggressed&&passageState().formationRole==='lead'"));
   run("hurt(lead(),4,4,'laser',true,false);updatePassage(.1)");
   assert.equal(run("savePassage();passageDamageCrew()"),'lead');
   assert.ok(run("!flight.auto&&!flight.autoMode&&!passageState().formationRole"));
@@ -406,7 +407,27 @@ test('freight receipt requires a scan for physical evidence and remembers the su
  assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
 });
 
-test('the damage slip needs a statement and a surviving crew that refused formation, and seals only once',()=>{
+test('standby needs two survivors and the venting call, independently of who hit Alder',()=>{
+ for(const key of ['leave','pay']){
+  const run=game();
+  run(`Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both',passageStatement:'read'});
+   mode='station';stationPage=()=>{};const balance=p.credits;
+   const lead={health:10,damageContributors:[[17,220],['player',0]]};
+   p.mission={passage:{poses:{lead}}};passageDeskAction('pay')`);
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()&&!passageDamageCrew()"));
+  run("p.mission.passage.critical=true;p.passageArrival='leader';passageDeskAction('leave')");
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()"));
+  run("p.passageArrival='both';delete p.passageStatement;passageDeskAction('pay')");
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()"));
+  assert.match(run("p.passageStatement='read';passageDeskBody()"),/One slip below/);
+  assert.match(run("lead.damageContributors[1][1]=73.35;passageDeskBody()"),/Two slips below/);
+  run(`passageDeskAction('${key}');p=JSON.parse(JSON.stringify(p));passageDeskAction('pay');passageDeskAction('leave');passageDeskAction('crew')`);
+  assert.equal(run('p.passageStandby'),key);
+  assert.ok(run("balance===p.credits&&p.passageDamage.crew==='lead'&&p.passageDamage.copy==='crew'"));
+  assert.doesNotMatch(run('passageDeskBody()'),/slips? below|freightdesk:pay|freightdesk:leave/);
+ }
+});
+test('the damage slip needs a statement and a surviving crew that reports a hit, and seals only once',()=>{
  const run=game();
  run(`Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both',mission:null});
  mode='station';stationPage=()=>{};const balance=p.credits;

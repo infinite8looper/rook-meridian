@@ -174,6 +174,8 @@ function consoleMarkup(page,command=''){
  if((page==='Nav'||page==='Ship')&&convoyWatch())controls=button('Convoy roster','flightcmd:convoy','receiver-open')+controls;
  const relay=page==='Ship'&&departureRelay();
  if(relay)controls=button(relay+' camera','flightcmd:launchFeed','receiver-open')+controls;
+ if(page==='Combat')controls+=consoleControl('Track','track')+consoleControl('Objective','KeyN')+
+  '<div class="track-scope"><span></span><strong></strong></div>';
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav>'+
   (page==='Helm'?lateralHelm():'')+'<div class="console-grid">'+controls+'</div>';
@@ -190,6 +192,11 @@ function consoleBerth(){
 }
 function consoleCommand(code){
  if(mode!=='flight')return;
+ if(code==='track'){
+  if(flight.autoMode==='track'&&flight.auto!=null)manualFlight();
+  else if(canTrackShip(target()))pilotCommand('goto');
+  return;
+ }
  if(code==='bridge/lead'||code==='bridge/wing'){
   const bridge=passageShip(code.slice(7));
   if(!passageWatch()||!passageCoverAvailable(bridge))return;
@@ -251,19 +258,41 @@ function beginConsoleHold(id,code,control){
  if(drive)drive.held.add(id);
  consoleHolds.set(id,code);
  if(code==='KeyJ'||code.startsWith('mount/')){
-  flight.consoleSight=true;consoleShots.set(code,simTime+.55);
+  const contact=target();
+  flight.consoleSight=true;consoleShots.set(code,{until:simTime+.55,aimed:!!contact&&isHostile(contact)});
  }
 }
 function fireConsoleTriggers(){
- for(const [code,until] of consoleShots){
+ for(const [code,press] of consoleShots){
   const held=consoleHeld(code);
-  if(!held&&until<simTime){consoleShots.delete(code);continue}
-  const fired=firePrimary(code==='KeyJ'?null:code.slice(6),true);
+  if(!held&&press.until<simTime){consoleShots.delete(code);continue}
+  // The selected contact may have crossed behind the seat, disappeared
+  // or handed the marker back to the convoy. Don't substitute free aim.
+  const contact=target();
+  if(press.aimed&&(!contact||!isHostile(contact)||!sensorVisible(contact)||contact.cloak>=.99||!flight.consoleSight))continue;
+  const fired=firePrimary(code==='KeyJ'?null:code.slice(6),true,held&&press.aimed?contact:null);
   if(fired){
-   if(held)consoleShots.set(code,-Infinity);
+   flight.bankPulse=simTime;
+   if(held)press.until=-Infinity;
    else consoleShots.delete(code);
   }
  }
+}
+function updateTrackingReadout(host,e){
+ const scope=host.querySelector('.track-scope');
+ if(!scope)return;
+ const held=consoleHeld('KeyJ'),tracking=flight.autoMode==='track'&&flight.auto===e?.id;
+ const visible=!!e&&!(e.cloak>=.99)&&sensorVisible(e)&&isHostile(e);
+ const range=visible?dist(flight.pos,e.pos):0;
+ const heading=visible?V.dot(flight.direction[2],V.sub(e.pos,flight.pos)):0;
+ const status=!visible?'Select a hostile':flight.cruise||flight.charge>0?'Cruise':
+  heading<=0?'Aft':heading<range*.5?'Turning':tracking?'Tracking':'Selected';
+ const label=visible?DisplayNames.text(e.name):'',value=visible?status+' · '+displayDistance(range):status;
+ const left=scope.querySelector('span'),right=scope.querySelector('strong');
+ if(left.textContent!==label)left.textContent=label;
+ if(right.textContent!==value)right.textContent=value;
+ const state=!held?'idle':simTime-flight.bankPulse<.085?'pulse':'held';
+ if(scope.dataset.state!==state)scope.dataset.state=state;
 }
 function updateFlightConsole(){
  const host=ui.querySelector('.flight-console');if(!host||!host.isConnected)return;
@@ -328,6 +357,7 @@ function updateFlightConsole(){
  const selected={Backslash:flight.projectorCheckUntil>simTime,BracketRight:simTime<(flight.signalUntil||0),KeyZ:flight.engineKill,KeyU:flight.view==='turret',rear:lookingBack()};
  const maneuvers={manual:'manual',F2:'goto',F3:'dock',F4:'wing',KeyC:'cruise',Space:'mouse'};
  const selection=target(),active=currentManeuver();
+ if(page==='Combat')updateTrackingReadout(host,selection);
  for(const control of host.querySelectorAll(':is(.console-grid,.console-lateral) button[data-action^="flight"]')){
   const [action,key]=control.dataset.action.split(':');
   if(action==='flighthold')control.setAttribute('aria-pressed',String(consoleHeld(key)));
@@ -338,10 +368,19 @@ function updateFlightConsole(){
    control.setAttribute('aria-pressed',String(engaged));
    control.textContent=engaged?'Cancel course':contractCourseLabel();
    control.disabled=!!(warp||flight.sequence||transit&&(!engaged||!transit.lane));
+  }else if(key==='track'){
+   const tracking=flight.autoMode==='track'&&flight.auto!=null;
+   control.disabled=!tracking&&(!canTrackShip(selection)||!pilotControlState('goto',selection,active).available);
+   control.setAttribute('aria-pressed',String(tracking));
+   const label=tracking?'Release':'Track';
+   if(control.textContent!==label)control.textContent=label;
   }else if(Object.hasOwn(maneuvers,key)){
    const state=pilotControlState(maneuvers[key],selection,active);
    control.disabled=!state.available;control.setAttribute('aria-pressed',String(state.selected));
-   if(key==='F4'){
+   if(key==='F2'){
+    const label=approachLabel(selection);
+    if(control.textContent!==label)control.textContent=label;
+   }else if(key==='F4'){
     const label=state.selected&&selection?.passageFoe?'Break away':'Formation';
     if(control.textContent!==label)control.textContent=label;
    }

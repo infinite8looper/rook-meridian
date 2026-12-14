@@ -31,7 +31,7 @@ In a WebGL-capable browser, choose **Options → Render resolution → Native** 
 | Afterburner / cruise | Tab / C or Shift+W |
 | Engine kill / reverse | Z / X |
 | Select / closest hostile | Left click or T / R |
-| Go To / Dock / Formation | F2 / F3 / F4 |
+| Go To or Track / Dock / Formation | F2 / F3 / F4 |
 | Cancel maneuver or leave a lane | Esc or Free flight |
 | Interact / salvage / missile | E / B / Q |
 | Nanobots / shield battery | G / F |
@@ -74,6 +74,8 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
 
 Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.
+
+On an escort run, tap **Combat → Objective** to pick up the current call for help. When the mark is a hostile ship, tap **Track** to turn with it through a close pass. On a keyboard use **N** then **F2**. You still choose when to fire. The amber light shows a held trigger and flashes when the bank fires. If the contact passes behind you, the bank waits for it to come back into view. Tap **Release** or press **F2** again to take the helm. Changing targets ends pursuit.
 
 When the center glass shows instruments, tap the radar for **Contacts**, the hull diagram for **Ship**, or the middle readout for that hull’s specialty. On the Waylark it opens **Helm**. On an armed fighter it opens **Mounts**. A survey ship opens its field receiver during a survey assignment.
 

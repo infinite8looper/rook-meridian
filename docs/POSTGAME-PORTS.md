@@ -4,6 +4,8 @@ Free Flight and a completed Hollow Choir pilot each instantiate all **166 named 
 
 ## The green sheet
 
+On a crossing where both ships came home after Alder’s distress call, check Iona’s time card too. A signed card leaves a pay stub with one surname written out three times. If the captains took the next watch, two ferry tickets patch the tear in the tally. Carry the tally to Foundry to keep that account in the pilot log. The card is optional and independent of the damage slip.
+
 In The Second Copy, choose **27 · Bridge tally** at Pale Reach. A signed damage report from the crossing leaves a double underline under “escort.” A private letter brings back Alder’s missing button or Iona’s empty envelope. Compare with a pilot who never received a slip. The file still opens normally and carries no added inscription. The saved decision survives the end of the convoy mission. See tests/second-copy.test.mjs for the office copy, private replies and older save path.
 
 ## Last orders at Quiet Hollow

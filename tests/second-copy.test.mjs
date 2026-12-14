@@ -192,6 +192,14 @@ test('replotting the permit crossing retires other mail without losing the new s
  assert.ok(run("routeEnd==='California'&&p.secondCopy.course==='desk'&&p.launchTarget===p.secondCopy.departureTarget"));
 });
 
+test('a time card or two ferry tickets turn up with the tally after the campaign',()=>{
+ const run=pilot(true,'both','read');
+ run("p.secondCopy={step:'crew'};const sheet=()=>secondCopyPage().text.join(' ')");
+ assert.doesNotMatch(run('sheet()'),/pay stub|ferry tickets/);
+ assert.match(run("p.passageStandby='pay';sheet()"),/pay stub/);
+ assert.match(run("p.passageStandby='leave';sheet()"),/two ferry tickets/);
+ assert.doesNotMatch(run("p.passageArrival='leader';sheet()"),/pay stub|ferry tickets/);
+});
 test('the green sheet remembers the report or private letter after the flight record is gone',()=>{
  const run=pilot(true,'both','listen');
  run("p.secondCopy={step:'crew'};const sheet=()=>secondCopyPage().text.join(' ')");

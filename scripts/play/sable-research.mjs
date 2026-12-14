@@ -1,7 +1,7 @@
 // Continue a signed.json from small-change-home. Flight checkpoints are
 // game saves, so each route can be resumed without staging the convoy.
 import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {paperControl} from './kez-ticket.mjs';
 import {fly} from './pilot.mjs';
 
@@ -53,6 +53,23 @@ export default async function research(play){
   }
  };
  await play.loadSave(process.env.AMBER_PILOT);
+ const input=JSON.parse(await readFile(process.env.AMBER_PILOT,'utf8'));
+ const original=input.pilot||input,crossing=original.mission?.passage;
+ if(crossing?.phase==='travel'&&crossing.mark===5&&crossing.formationRole){
+  const role=crossing.formationRole;
+  assert.ok(await read(`flight.autoMode==='formation'&&flight.auto===passageShip(${JSON.stringify(role)}).id`));
+  assert.ok(await read('!p.mission.passage.cover&&!p.mission.passage.depotLoss&&!p.mission.passage.depotTape'));
+  const gear=await read('recordDepotEquipment()');
+  for(const key of new Set([...await read('depotEquipment'),'hull','credits','missiles','bots','bats','cm','mines'])){
+   const value=Object.hasOwn(gear,key)?gear[key]:await read('p.'+key+'??null');
+   assert.deepEqual(value,original[key]??null,'Restored '+key);
+  }
+  for(const name of ['lead','wing','kade']){
+   const health=await read(`passageShip('${name}')?.health??null`);
+   assert.equal(health,crossing.lost.includes(name)?null:crossing.poses[name].health,name);
+  }
+  play.note('Matched the surviving bridges, formation, stores and fittings to the saved flight.');
+ }
  if(process.env.RETRY_DEPOT){
   const side=process.env.RETRY_DEPOT;
   assert.ok(['split','lead','wing'].includes(side));

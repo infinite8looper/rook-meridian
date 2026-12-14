@@ -503,7 +503,9 @@ A shot crossing a friendly hull can cause damage. A direct hit also closes that 
 
 Request a berth when Kade identifies the convoy. Use **Nav → Objective → Dock** or **N** and **F3**. That reserves a place after the carriers and Kade, ahead of returning patrols. The time on Orders is for the ship currently moving through the corridor. Continue preserves your place. Free flight gives it up. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
 
-After the statement, check the freight desk in the bar. If a surviving captain refused Rook over a direct hit, put his signature on a station report or pull out the carbon and write privately to the crew. The decision stays on the [green sheet](POSTGAME-PORTS.md#the-green-sheet) after the campaign.
+After the statement, check the freight desk in the bar. A surviving captain can accept Rook back into formation even when his fire crossed the ship. The damage slip takes account of the saved hits as well as a direct refusal. Sign the station report or pull out the carbon and write privately to the crew.
+
+If Alder called out a venting freight deck and both ships made it, Iona has a separate time card. Her two winch hands missed the ferry waiting to take a tow. Witness the time they worked or ask the captains to cover their next watch. The crew gets the benefit either way. Rook’s pay and the cargo record stay the same. Both decisions leave traces on the [green sheet](POSTGAME-PORTS.md#the-green-sheet) after the campaign.
 
 Append `--scan-iona --freight-desk read` to a fresh `--sable-escort` flight. For the other answer, reload its `checkpoints/berth.json` using `--sable-escort --freight-desk listen` and a different output directory. Check the receipt in the log. Verify Kade’s corresponding acknowledgement on relaunch separately.
 

@@ -810,11 +810,12 @@ function passageDeskKey(){
  if(!p.passageStatement)return p.passageArrival;
  return p.passageStatement==='read'?(both?'proof':'proofLoss'):(both?'account':'accountLoss');
 }
-// A crossed shot can damage freight without the bridge closing its slot.
-// Use the crew's account of a direct hit, never the final hull percentage.
+// Older saves have only the bridge's refusal. Crossfire also leaves a
+// damage record even when the captain still accepts Rook in formation.
 function passageDamageCrew(){
  const poses=p.mission?.passage?.poses;
- const alder=poses?.lead?.aggressed,iona=p.passageArrival==='both'&&poses?.wing?.aggressed;
+ const hit=ship=>ship?.aggressed||ship?.damageContributors?.some(([id,amount])=>id==='player'&&amount>0);
+ const alder=hit(poses?.lead),iona=p.passageArrival==='both'&&hit(poses?.wing);
  return alder&&iona?'both':alder?'lead':iona?'wing':null;
 }
 function passageDamageSlip(){
@@ -827,28 +828,52 @@ function passageDamageSlip(){
   crew==='both'?'Alder folds his letter into quarters. Iona reads hers twice and asks me for a second envelope.':
   crew==='wing'?'Iona reads my letter. She borrows my pen and writes “Received” across the flap.':
   'Alder puts my letter in his top pocket. The flap sticks out. He buttons the pocket over it.';
- return '<aside class="timing-strip"><b>Damage slip · '+name+'</b><p>'+
-  (record?reply:'The clerk slips carbon paper under my sheet. I write, “The shots came from my ship.” I can put my name on the station record or pull the carbon out and write to '+name+' in private.')+'</p>'+
+ return '<aside id="freight-damage" class="timing-strip"><b>Damage slip · '+name+'</b><p>'+
+  (record?reply:'The clerk slips carbon paper under my sheet. I write, “Some of my fire struck '+name+'.” I can sign the station record or pull out the carbon and write to the crew in private.')+'</p>'+
   (record?'':button('File a signed report','freightdesk:office','smallBtn')+button('Write to '+name,'freightdesk:crew','smallBtn'))+'</aside>';
+}
+function passageStandbyAvailable(){
+ return p.passageArrival==='both'&&p.passageStatement&&p.mission?.passage?.critical;
+}
+function passageStandbySlip(){
+ const choice=p.passageStandby;
+ if(!choice&&!passageStandbyAvailable())return '';
+ const line=choice==='pay'?
+  'I sign under Iona. The clerk asks for the names of both hands. One of them spells his surname twice, watching the pen all the way.':
+  choice==='leave'?
+  'Alder takes the first shift at the winch. Iona takes the second. By the time I find the two hands to tell them, they’re already on the ferry.':
+  '“When Alder started venting I put two hands on the winch. They missed the last ferry. No tow, no pay, says the clerk.” Iona hands me a time card. “Sign with me and they’ll get paid. Or ask Alder to split their next watch with me.”';
+ return '<aside id="freight-standby" class="timing-strip"><b>Iona · The missed ferry</b><p>'+line+'</p>'+
+  (choice?'':button('Witness the standby pay','freightdesk:pay','smallBtn')+button('Ask Alder for shore leave','freightdesk:leave','smallBtn'))+'</aside>';
 }
 function passageDeskBody(){
  const [speaker,line]=passageDeskLines[passageDeskKey()];
  const actions=p.passageReply?button('Hear the captain’s answer','freightdesk:continue','act primary'):
   p.passageStatement?'':button('Take the crew’s statement','freightdesk:listen','act')+
   (p.passageScanned?button('Countersign the cargo scan','freightdesk:read','act'):'');
- return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
+ const damage=passageDamageSlip(),standby=passageStandbySlip();
+ const waiting=Number(!!damage&&!p.passageDamage)+Number(!!standby&&!p.passageStandby);
+ const hint=waiting?' · '+(waiting===2?'Two slips below':'One slip below'):'';
+ return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+hint+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
   (foundryLarchLoss()?'<p>Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
-  actions+button('Listen','freightdesk:replay','smallBtn')+passageDamageSlip()+'</article>';
+  actions+button('Listen','freightdesk:replay','smallBtn')+damage+standby+'</article>';
 }
 function passageDeskAction(key){
  if(mode!=='station'||!passageDeskAvailable())return;
+ if(key==='pay'||key==='leave'){
+  if(!passageStandbyAvailable()||p.passageStandby)return;
+  p.passageStandby=key;
+  log(key==='pay'?'Pale Reach · I signed the time card for the two hands Iona sent to the winch when Alder vented.':
+   'Pale Reach · Alder and Iona took the next watch so the winch crew could get home.');
+  stationPage('bar');save();$('#freight-standby')?.scrollIntoView?.({block:'start'});return;
+ }
  if(key==='office'||key==='crew'){
   const crew=passageDamageCrew();
   if(!crew||!p.passageStatement||p.passageDamage)return;
   p.passageDamage={crew,copy:key};
   log(key==='office'?'Pale Reach · I signed for my own fire on the convoy. The yellow copy is mine.':
    'Pale Reach · I pulled out the carbon and wrote to '+(crew==='both'?'both captains':crew==='lead'?'Alder':'Iona')+' about my fire on the crossing.');
-  stationPage('bar');save();return;
+  stationPage('bar');save();$('#freight-damage')?.scrollIntoView?.({block:'start'});return;
  }
  if(key==='continue'&&p.passageReply){
   p.passageStatement=p.passageReply;delete p.passageReply;

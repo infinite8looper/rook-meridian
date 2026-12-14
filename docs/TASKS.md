@@ -24,7 +24,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] [Rebuild the bow, spine and drive housings](BROWSER-QA.md#alders-two-drives). Check both drives from the same angle before and after the blast. Confirm the release during a manual cockpit pass without a tracking camera.
 - [x] [Profile Canvas flight near Alder](BROWSER-QA.md#canvas-flight-near-alder). Keep model detail and compare traffic decisions against a full search through lane outages.
 - [ ] Compare the bridge and cases in more lighting conditions against the hauler painting. Inspect hardware wear and roof glazing before applying the treatment to other transports.
-- [ ] Get a first-time pilot’s read on the new warning window and the time required to mark a run on a phone. Compare an uninterrupted manual win with the two losses before changing difficulty. Check equipment and cover after repeating a successful flight.
+- [x] [Bring both carriers home](BROWSER-QA.md#the-missed-ferry) in one uninterrupted fight and compare with the two losses. Reload equipment and formation, check the berth queue, then follow both freight decisions to the archive.
+- [ ] Watch a first-time pilot mark an inbound run on a physical phone. Compare warning time, missed taps, crossfire and remaining stores with Watch818 before changing difficulty. Repeat the win with cover on Iona.
 - [x] Fly the public and both private accounts back to Copper Reach. Carry the three voiced recollections into the canteen and keep the drawing as a two-sided artifact.
 - [x] Verify both relief routes from the same diversion and both replies on earlier Hearth arrivals. Check the clerk’s thread and the umbrella in the notebook.
 - [x] Fly [both private letter routes](BROWSER-QA.md#a-borrowed-suit) from the canteen to Hearth through the intervening work. Check the recovered shoes, both ferry messages and the tuned receiver on the same saves.

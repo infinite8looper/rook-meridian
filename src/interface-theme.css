@@ -556,6 +556,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight-console .console-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:auto;touch-action:pan-y;align-content:start;max-height:52vh}
 .deck-center .console-grid{flex:1;min-height:0;max-height:none}
 .console-grid>button,.console-mount button{min-height:36px}
+.track-scope{grid-column:span 2;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px .5em;min-width:0;padding:2px 6px;background:#06181b;color:#bddad3;font-size:14px}
+.track-scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-scope strong{grid-column:2;white-space:nowrap;color:#f4d29b;font-variant-numeric:tabular-nums}
+.track-scope::before{content:"";flex:none;width:.57em;height:.57em;border-radius:50%;background:#3e5553}
+.track-scope[data-state=held]::before{background:#a07548}
+.track-scope[data-state=pulse]::before{background:#ffe7ab;box-shadow:0 0 6px 2px #fdad53}
 .console-grid button[data-stock]::after{content:' ×' attr(data-stock);color:#e9c887}
 .console-grid button[data-discharge]::after{content:' ' attr(data-discharge) ' of ' attr(data-stock);white-space:nowrap}
 .flight-console [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
