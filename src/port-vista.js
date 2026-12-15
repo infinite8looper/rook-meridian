@@ -189,7 +189,9 @@ function portApronCamera(port,plan){
   if(clearance>best){eye=origin;direction=ray;best=clearance}
   if(clearance>=.7)break;
  }
- return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port};
+ // The long transport is removed only once it is fully behind the
+ // jamb. Keep that edge outside the frustum even on 32:9 monitors.
+ return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port,maxHorizontalLens:1.22};
 }
 
 let dockVista=null,hangarRenderer=null;

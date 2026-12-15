@@ -1566,7 +1566,10 @@ class SpaceRenderer{
   }else density=Math.min(dpr,1.8)*q;
   const w=Math.max(1,Math.round(c.clientWidth*density)),h=Math.max(1,Math.round(c.clientHeight*density));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)];
+  const vertical=Math.tan(this.cam.fov/2),horizontal=vertical*w/h;
+  // Crop both axes by the same factor when a window limits the view.
+  this.lens=horizontal>this.cam.maxHorizontalLens?
+   [this.cam.maxHorizontalLens,this.cam.maxHorizontalLens*h/w]:[horizontal,vertical];
  }
  // Prepare only the full-resolution texels. The pilot can still turn,
  // look aft or resize the window while crossing the gate.

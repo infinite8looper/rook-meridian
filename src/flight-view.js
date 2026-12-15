@@ -46,7 +46,8 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   if(r.jets){
    // The passage stretches the running drive, even while the helm reads zero thrust.
    const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
-   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive);
+   const light=strength<.12&&!jumpDrive?V.mul(trail,smoothStep(strength/.12)):trail;
+   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,light,phase,1+.52*jumpDrive);
   }
   if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
@@ -158,6 +159,27 @@ function drawFreightLeak(r,e,basis,camera,s){
    r.glow(V.add(anchor,V.mul(v,e.scale)),[k*.65,k*.88,k],e.scale*(.075+.33*age));
   }
  }
+}
+function npcDrivePower(e){
+ if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
+ const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
+ const normal=clamp(.23+speed/210,.23,2.45);
+ if(visit){
+  // The lock holds the main engines cold. Spool up on release, then
+  // ease off as the launch rail hands the ship over to free flight.
+  if(visit.phase==='launch'){
+   const age=visit.age-(visit.launchDelay||0),left=visit.duration-visit.age;
+   const spool=smoothStep(clamp(age/.52,0,1)),boost=smoothStep(clamp(left/1.65,0,1));
+   return spool*(normal+.65*boost)*smoothStep(clamp(speed/6,0,1));
+  }
+  // Cut the plume before the stern disappears behind the sill.
+  if(visit.phase==='approach')return normal*smoothStep(clamp((visit.duration-visit.age-.35)/1.5,0,1));
+  if(visit.phase==='launchqueue'||visit.phase==='docked')return 0;
+ }
+ if(e.backhaul&&!e.formedUp)return normal*smoothStep(clamp(speed/24,0,1));
+ if(e.cruise)return 3.5;
+ if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);
+ return e.thrust??normal;
 }
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
@@ -402,7 +424,7 @@ function drawContact(e,r,camera,t){
  if(e.plasmaEscort)drawReturnWingLights(e,r,rot,range);
  if(vollWingSlot(e)===0&&e.model===15&&!genuine)
   r.mesh('voll-scorch',Models.vollTailDamage,e.pos,e.scale,rot);
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase)?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),npcDrivePower(e),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.walkerGas){if(e.rechargeAt>(p.walkerGasTime||0)||range>1300)break;const bloom=.87+.13*Math.sin(t*.69+e.id);r.glow(e.pos,'#ab6843',8*bloom);if(range<350)r.glow(V.add(e.pos,[2,-1,3]),'#dd967a',2.2);break}if(e.frostlineCell){drawFrostlineMine(e,r,camera,range,rot,t);break}if(e.oxygenKey){drawVeilOxygen(e,r,t,range);break}if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':
  if(e.watchAddress)break; // physical devices are mounted on the landing hall

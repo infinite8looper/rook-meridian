@@ -73,6 +73,30 @@ test('a long transport enters the window from the side and clears the door at di
  assert.ok(run('accel')<3);
 });
 
+test('resizing the viewing bay never exposes a parked transport, even stern first on ultrawide',()=>{
+ const run=departures();
+ run(`
+ const mesh=vesselHullMesh(lead),surface={cam,canvas:{}};
+ function exposed(w,h,sign){
+  Object.assign(surface.canvas,{clientWidth:w,clientHeight:h});
+  SpaceRenderer.prototype.resize.call(surface);
+  const [lx,ly]=surface.lens;
+  if(Math.abs(lx/ly-w/h)>1e-8)throw Error('Stretched gallery');
+  for(let i=0;i<mesh.p.length;i+=3){
+   const pt=[mesh.p[i]*sign,mesh.p[i+1],mesh.p[i+2]*sign];
+   const delta=V.sub(mountToWorld(pt,b.inside,b.basis,lead.scale),cam.eye),z=V.dot(delta,cam.basis[2]);
+   if(z>0&&Math.abs(V.dot(delta,cam.basis[0]))<z*lx&&Math.abs(V.dot(delta,cam.basis[1]))<z*ly)return true;
+  }
+  return false;
+ }
+ const ratios=[[1920,1080],[844,390],[667,275],[5120,1440]];
+ const clear=ratios.every(([w,h])=>!exposed(w,h,1)&&!exposed(w,h,-1));
+ surface.cam={fov:cam.fov};SpaceRenderer.prototype.resize.call(surface);
+ `,20000);
+ assert.ok(run('clear'));
+ assert.ok(run('surface.lens[0]>1.9'));
+});
+
 test('an incoming ship turns continuously as the braking leg gives way to the arc',()=>{
  const run=departures();
  run(`
@@ -111,4 +135,22 @@ test('departures keep moving through the pilot queue and cockpit handoff',()=>{
  run('for(let i=0;i<240;i++){flyAsterTrade(lead,frameDt);flyAsterTrade(other,frameDt)}');
  assert.ok(run('lead.musterTime>0&&other.musterTime>0'));
  assert.ok(run('dist(lead.pos,other.pos)')>200);
+});
+
+test('freight drives spool up on release, taper before assembly and cut out inside the lock',()=>{
+ const run=departures();
+ run(`
+ const drive=()=>npcDrivePower(lead),cold=drive();
+ let previous=cold,peak=0,jump=0;
+ for(let i=0;i<900&&!lead.musterTime;i++){
+  watch();
+  const power=drive();
+  jump=Math.max(jump,Math.abs(power-previous));peak=Math.max(peak,power);previous=power;
+ }
+ const inlet={phase:'approach',duration:6};
+ const braking=[3,4.5,5,5.5,5.9,6].map(age=>npcDrivePower({vel:[0,0,22],npcPort:{...inlet,age}}));
+ `,30000);
+ assert.ok(run('cold===0&&lead.musterTime>0&&drive()===0'));
+ assert.ok(run('peak>1&&jump<.08'));
+ assert.ok(run('braking[0]>.3&&braking.at(-2)===0&&braking.every((n,i)=>!i||n<=braking[i-1])'));
 });
