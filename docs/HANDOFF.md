@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Last span
+
+Continue on expansion/beams-and-discoveries. Keep the controls and review guidance below. Read PLAYER-BRIEF.md for the requested feel, TASKS.md for open work. Senet at the service door remains the single acted scene pending sign-off. Full visual and campaign review is outstanding. Preserve unrelated Aster cargo and older handoff edits, cast files, notes and .claude.
+
+**e5bbbaa1 · [Last span](BROWSER-QA.md#greyhaven-escort-approaches).** Serve /private/tmp/rook-dec12-tank-replot-site at 127.0.0.1:8942. Carrier-570 build 2e6bb18a099a5d91 passed HTTP and all 267 local pilot checks in the VM. The manifest is /private/tmp/rook-slag107-starts.json. New pilots under dist/review/dec15-{direct160,outage160,middle160,last160}. The preceding builds do not offer the new routes. The static build and 330 focused tests passed.
+
+**Route checks.** The late dropout previously put the next objective 47.9 km behind Quill when only 4.6 km remained. Now use Go To on the exit and stay with the actual freighter. At earlier failures the HUD marks the next relay ahead and counts down until Dock can couple. The 20 Hz driver flew both returns four ways with full hull and no recorded impacts. Quill took 78.50, 107.60, 108.45 and 83.70 seconds. Senet took 149.70, 178.95, 181.30 and 161.60 seconds. All Quill runs tested the one-time payment, the survivor names at the shop and the crew record. The late run starts with Pike lost. The others start with Carrow lost.
+
+**Next.** The shift-clock driver directly supplied a hit before firing. Test real cockpit sight projection, steering, aiming at moving ore, hardpoint travel and preservation of the locked contact through Continue. Review new cards against real browser flight and both landscape orientations as access allows. Maintain the publication and storage notes below.
+
 ## December 15 · Signed cases and escort returns
 
 Continue on expansion/beams-and-discoveries. See PLAYER-BRIEF.md and TASKS.md. Keep the older Aster edit, handoff spacing, .claude, notes and cast-shape files separate. Preserve approved holosphere and phone landscape controls. Keep Senet at Tobin’s door as the only acted study pending sign-off. The browser access host was unavailable. Check real-time flight motion and the engine and bay reviews on desktop and a physical phone when possible.
