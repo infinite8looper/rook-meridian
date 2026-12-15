@@ -68,6 +68,17 @@ for(let i=0;i<500&&!tick('book().receipt');i++){
 }
 assert.ok(gate&&tick("book().receipt?.port===spindleRoom.port&&book().receipt.carrier===shipName"),tick('state()'));
 record('delivered');
+// Keep the framing the pilot actually gets on leaving formation. Check
+// both ends of the track and the passing hull at the current berth.
+tick(`const clampFrame=asterDockFrame(laneRoutePort('Ames Research Station'),lead().asterVisit.slot,lead());
+ const view=[clampFrame.inside,clampFrame.exit].map(pos=>flight.direction.map(a=>V.dot(a,V.unit(V.sub(pos,flight.pos)))));
+ const gap=()=>dist(flight.pos,lead().pos)-lead().r;
+ let least=gap()`);
+console.log(tick('JSON.stringify([lead().asterVisit.slot,view])'));
+assert.ok(tick("lead().asterVisit.phase==='service'&&view.every(([x,y,z])=>z>.89&&Math.abs(y)<.23)"));
+tick("for(let i=0;i<22*60;i++){gameClock+=1/60;elapsed+=1/60;updateFlight(1/60);least=Math.min(least,gap())}");
+console.log('Minimum clearance',tick('least.toFixed(1)'),'m');
+assert.ok(tick("least>45&&lead().asterVisit?.phase!=='release'"));
 dock('Ames Research Station');
 record('exam');
 tick("act('dock:bar');act('talkresident:uli');act('lift:sheet-0')");

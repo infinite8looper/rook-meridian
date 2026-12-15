@@ -29,7 +29,9 @@ test('a Dromedary docks in a pressure berth, exchanges its cargo once and depart
 });
 test('two external medium sockets receive a pair of four-pod carriers and a queued third resumes after reload',()=>{
  const run=harbor();
- run(`arrival(['transport','transport'],false);
+ run(`// Hold the observing pilot inside scanner range through the alignment turn.
+  flight.throttle=0;flight.speed=0;flight.vel=[0,0,0];
+  arrival(['transport','transport'],false);
   const visitor=createAsterTrader(0,'transport',0,state.next++,false,true,V.add(port.pos,[0,820,0]));
   visitor.asterLeg='port-inbound';const originals=guests().map(e=>e.name);
   for(const e of guests()){e.cargo={Diamonds:83};e.fittingHealth={t0:0}}
@@ -43,9 +45,71 @@ test('two external medium sockets receive a pair of four-pod carriers and a queu
  assert.ok(run("until(()=>guests().some(e=>visit(e,'service')))"));
  assert.ok(run(`const m=guests().find(e=>visit(e,'service')),b=asterDockFrame(port,m.asterVisit.slot,m),s=freightSocket(m);
   const coupling=mountToWorld([s.seat[0],s.seat[1],s.reach],m.pos,V.basis(m.yaw,m.pitch,m.roll),1);
-  scanShip(m);!m.docked&&m.cargo.Diamonds===83&&dist(coupling,b.mouth)<.001&&m.scanReport?.destination===port.name&&m.scanReport.activity.includes(m.asterVisit.slot)`));
+  canScanShip(m)&&scanShip(m)&&!m.docked&&m.cargo.Diamonds===83&&dist(coupling,b.mouth)<.001&&m.scanReport?.destination===port.name&&m.scanReport.activity.includes(m.asterVisit.slot)`));
  assert.ok(run("until(()=>guests().some(e=>e.name===first&&visit(e,'service')))"));
  assert.ok(run("until(()=>guests().every(e=>e.asterLeg!=='port-inbound'))&&guests().every(e=>e.fittingHealth.t0===0&&!e.cargo.Diamonds)"));
+});
+
+test('the formation pilot can watch either exposed berth clear without sitting on its rail',()=>{
+ const run=harbor();
+ assert.ok(run(`['E','F'].every((slot,i)=>{
+  const e=createAsterTrader(0,'transport',0,i,false,false,port.pos);
+  e.asterVisit={phase:'outer',slot};
+  const b=asterDockFrame(port,slot,e);
+  flight.pos=mountToWorld([i?85:-85,0,0],b.exit,b.basis,1);
+  const {point,sight}=asterViewingPosition(e);
+  flight.pos=mountToWorld([i?-85:85,0,0],b.exit,b.basis,1);
+  e.asterVisit=JSON.parse(JSON.stringify(e.asterVisit));
+  const repeated=asterViewingPosition(e);
+  const sightline=V.unit(V.sub(sight,point));
+  return dist(point,repeated.point)<1e-6&&[b.inside,b.exit].every(pos=>
+   V.dot(sightline,V.unit(V.sub(pos,point)))>.9)&&
+   Array.from({length:21},(_,k)=>dist(point,V.mix(b.inside,b.exit,k/20))).every(d=>d>e.r+160);
+ })`));
+});
+
+test('Cedar closes its jaws on the stationary bow, then opens them before the transport moves',()=>{
+ const run=harbor();
+ assert.ok(run(`const grip=t=>asterJawClosure({phase:'service',time:t});
+  grip(6)===0&&grip(3)===1&&grip(0)===0&&Math.abs(grip(freightLatchTime/2)-.5)<1e-8&&
+  Math.abs(grip(6-freightLatchTime/2)-.5)<1e-8&&asterJawClosure({phase:'release'})===0&&asterJawClosure()===0`));
+});
+
+test('Cedar departures clear the sockets before turning and travel nose first from enclosed bays',()=>{
+ const run=harbor();
+ run(`function traceBerth(slot,hz){
+  const outside=slot>='E',dt=1/hz;
+  const e=createAsterTrader(outside?0:4,outside?'transport':'freighter',0,12,false,false,port.pos);
+  const frame=asterDockFrame(port,slot,e),rot=()=>V.basis(e.yaw,e.pitch,e.roll);
+  Object.assign(e,{asterLeg:'port-inbound',asterVisit:{phase:'outer',slot},pos:frame.exit.slice(),
+   yaw:Math.atan2(frame.axis[0],frame.axis[2]),pitch:Math.asin(frame.axis[1]),roll:deckRoll(frame.basis)});
+  let angle=0,step=0,moving=0,bad=0,gripped=false;
+  for(let i=0;i<40*hz;i++){
+   const before=rot(),at=e.pos.slice(),hidden=e.docked;
+   flyAsterPortVisit(e,dt);
+   const v=e.asterVisit,after=rot(),speed=V.len(e.vel);
+   if(!hidden&&!e.docked){
+    const trace=before.reduce((sum,axis,k)=>sum+V.dot(axis,after[k]),0);
+    angle=Math.max(angle,Math.acos(clamp((trace-1)/2,-1,1))*hz);
+    step=Math.max(step,dist(at,e.pos)*hz);
+   }
+   if(v.phase==='service')gripped=true;
+   if(v.phase==='release'&&speed>.01){
+    moving++;
+    if(V.dot(V.unit(e.vel),frame.axis)<.9999||V.dot(after[2],frame.axis)*(outside?-1:1)<.9999)bad++;
+    if(outside&&npcDrivePower(e)!==0)bad++;
+   }
+   if(v.phase==='rally')break;
+  }
+  const phase=e.asterVisit.phase,drift=dist(e.pos,frame.exit);
+  flyAsterPortVisit(e,dt);
+  return {angle,step,moving,bad,gripped,phase,drift,acceleration:V.len(e.vel)*hz};
+ }`);
+ for(const [i,slot] of [...'ABCDEF'].entries()){
+  const sample=run(`traceBerth('${slot}',${[30,60,120][i%3]})`,20000);
+  assert.ok(sample.gripped&&sample.phase==='rally'&&sample.drift<1e-6&&sample.moving>90&&
+   sample.angle<2.01&&sample.step<=42.01&&sample.acceleration<=28.01&&!sample.bad,slot+' '+JSON.stringify(sample));
+ }
 });
 
 test('the visiting hulls sweep clear of the freeport body and each assigned bay or external coupling',()=>{

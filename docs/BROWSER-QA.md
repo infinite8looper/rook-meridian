@@ -1,5 +1,31 @@
 # Local browser verification
 
+## Cedar Anchor freight clamps
+
+[Cedar Anchor](http://127.0.0.1:8942/carrier-481/review-starts.html?start=clamps&timing=1) · [Silver Landing concourse](http://127.0.0.1:8942/carrier-481/review-starts.html?start=liftbay&timing=1) · [Verdant Reach](http://127.0.0.1:8942/carrier-481/review-starts.html?start=departures&timing=1)
+
+Choose the highlighted pilot. At Cedar Anchor leave the throttle at zero. Look across the track from where formation flight left you. Watch the jaws open, the bow back away from the coupling and the ship turn under its own power once it clears the station. The main engines should light only as it sets off. The hull should clear the cockpit as it accelerates away. This pilot is the `delivered` checkpoint of the witness trip below. The check measures both ends of the track and 22 seconds of clearance after reloading. It leaves the pilot’s camera and controls alone. The internal bays use a different procedure. Ships turn inside and emerge bow first.
+
+At Silver Landing watch the active ship and the time left on its transit. Try cancelling once. At Verdant Reach give the freighter five seconds to enter the opening before launching. Record any gap along with the location, view and time on the meter. The meter counts calls to finish the world draw. It cannot measure what the display hardware presents.
+
+## A lift of her own
+
+[Meet Mo](http://127.0.0.1:8942/carrier-478/review-starts.html?start=lift) · [Call Pia](http://127.0.0.1:8942/carrier-478/review-landscape.html?start=liftphone) · [Wait for clearance](http://127.0.0.1:8942/carrier-478/review-landscape.html?start=liftqueue&timing=1) · [Scan the return load](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftship) · [Follow into Aster](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftgate) · [Compare tallies](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftexam) · [Recommend a post](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftchoice)
+
+Choose the highlighted pilot. The first save follows a signed delivery of 79 units of machinery. Mo wants proof of what his daughter put back on the same ship. Take the book, ask Pia about both jobs and check the Pilot log. If you lose the carrier, ask Mo to wait for another ship. The conversation should survive the change.
+
+Watch the ship name, direction and progress while queued. The time belongs to the current transit. Cancel, check the station title returns and rejoin. Compare with [Verdant Reach departures](http://127.0.0.1:8942/carrier-478/review-starts.html?start=departures&timing=1). Check the first few seconds, the change of ship, camera clearance, frame gaps, and the cockpit handoff on a desktop and a landscape phone.
+
+In the outbound pilot, expand A lift of her own and scan the carrier. Join formation and stay until it unloads. At Cedar Anchor try the machinery tally first, reload, then identify the 157 units of water. Check for one payment of 1,350 cr. Launch and land at the chosen port to meet Pia on her first shift.
+
+Reproduce with new output folders. Each step saves and reopens the pilot. The flight runs through normal simulation and game controls with drawing disabled.
+
+```sh
+node scripts/play/aster-through.mjs north dist/review/new-north independent
+node scripts/play/lift-test.mjs dist/review/new-north/unloaded.json dist/review/new-lift cedar
+node scripts/play/lift-test.mjs dist/review/new-north/unloaded.json dist/review/new-gantry silver
+```
+
 ## Passing traffic at launch
 
 [Verdant Reach](http://127.0.0.1:8942/carrier-477/review-starts.html?start=departures&timing=1) · [Clearance queue](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=crossingtraffic&timing=1) · [Slate Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=craneflight&timing=1)

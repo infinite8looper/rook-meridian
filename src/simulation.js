@@ -1528,7 +1528,9 @@ function updateFlight(dt){
  const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
  const leadSlot=liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
- if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
+ const viewing=patrolSlot&&asterViewingPosition(auto);
+ if(viewing)intended=viewing.point;
+ else if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
   const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?[-32,18,-86]:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
@@ -1539,7 +1541,7 @@ function updateFlight(dt){
  const approach=intercept?berthInterceptCourse(auto,f,intended):null;
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
- const aim=leadSlot?V.add(intended,auto.vel):approach?.point||intended;
+ const aim=leadSlot&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
  const avoid=autopilotObstacle(auto,f,approach||flagshipSlot||heronSlot||auto.claimTrain||patrolSlot||leadSlot?aim:originalGoal);
  // A queued pilot is already stopped. Keep the nose on the doors
  // instead of steering toward a detour around passing traffic.
@@ -1551,6 +1553,7 @@ function updateFlight(dt){
  const gridAim=stationary&&auto.trialGrid&&!avoid&&d<auto.r+74&&p.mission?.trial?.phase==='grid'&&p.mission.trial.gates[0].pos;
  const to=V.sub(gridAim||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
+ else if(viewing&&!avoid)berthUp=viewing.up;
  else if(approach&&!avoid&&d<5500)berthUp=approach.up;
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
@@ -1578,7 +1581,15 @@ function updateFlight(dt){
    const closing=V.dot(auto.vel,V.unit(to));
    desiredSpeed=V.dot(frame[2],to)>aimD*.65?clamp((d-stop)*1.1+closing,0,d>1600?570:model.speed*1.55):0;
   }
-  if(relaySlot&&!avoid&&d<170){
+  if(viewing&&!avoid&&d<130){
+   const [yaw,pitch]=pilotAimError(frame,V.sub(viewing.sight,f.pos));
+   yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);
+   desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
+   strafe=clamp(V.dot(to,frame[0])/67,-1,1);
+   lift=clamp(V.dot(to,frame[1])/64,-1,1);
+  }
+  else if(viewing)desiredSpeed=aimD*clamp(V.dot(frame[2],to)/Math.max(1,aimD),.12,1);
+  else if(relaySlot&&!avoid&&d<170){
    // Let the lighter pass before accelerating. Match its velocity with
    // the main drive and trim sideways on the jets, keeping it in sight.
    const follow=V.add(auto.vel,V.mul(V.sub(intended,f.pos),.85));

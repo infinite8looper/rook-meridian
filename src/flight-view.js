@@ -165,6 +165,9 @@ function npcDrivePower(e){
  if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
  const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
  const normal=clamp(.23+speed/210,.23,2.45);
+ const berth=e.asterVisit;
+ if(berth?.phase==='service'||berth?.turn||berth?.phase==='release'&&berth.slot>='E')return 0;
+ if(berth)return normal*smoothStep(clamp(speed/12,0,1));
  if(visit){
   // The lock holds the main engines cold. Spool up on release, then
   // ease off as the launch rail hands the ship over to free flight.
