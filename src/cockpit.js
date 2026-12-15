@@ -1527,7 +1527,14 @@ function projectorControls(plate,layout){
  return boxes;
 }
 function drawCockpitProjector(w,h,frame,layout=false){
- if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
+ const boot=projectorIgnition();
+ // The shell spends 200 ms dark. Give the seat its first frame before
+ // allocating the raster layers and projecting thousands of vertices.
+ // Warm them in the second half of that interval, before the first spark.
+ if(!projectorOnline()||!renderer.canvas.width||boot?.age<-.1){
+  if(projectorLayer)projectorLayer.hidden=true;
+  projectorSample=null;return;
+ }
  const plate=frame;
  if(plate.ink)({w,h,frame}=plate.ink);
  if(!projectorLayer){
@@ -1562,7 +1569,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
- const boot=projectorIgnition(),integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
+ const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
@@ -1617,6 +1624,11 @@ function drawCockpitProjector(w,h,frame,layout=false){
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
   projectorField.scales=projectorScales(optics,frame.aft);
+ }
+ if(boot?.front===0){
+  // No photons can pass the ignition mask yet. Leave the freshly
+  // cleared layer transparent and both context stacks balanced.
+  field.restore();g.restore();return;
  }
  const fine=boot?.minor??1;
  const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

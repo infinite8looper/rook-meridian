@@ -882,3 +882,11 @@ test('the canopy covers every corner during a bank and an instrument lean',()=>{
   }
  }`);
 });
+
+test('the first dark ignition frame hides old projector ink without allocating new layers',()=>{
+ const run=game();
+ run(`renderer.canvas.width=800;flight.projectorLaunchAt=simTime;
+  projectorLayer={hidden:false};projectorSample={};projectorField=projectorFringe=null;
+  drawCockpitProjector(800,500,{});`);
+ assert.ok(run('projectorLayer.hidden&&!projectorSample&&!projectorField&&!projectorFringe'));
+});

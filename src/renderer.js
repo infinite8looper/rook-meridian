@@ -1566,9 +1566,12 @@ class SpaceRenderer{
   this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);this.fxBuf=gl.createBuffer();
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
- prepareSkyTexture(path){
-  if(this.skyJob?.path===path)return;
-  this.skyJob?.stop();
+ prepareSkyTexture(path){this.prepareTextureBytes(path,'skyJob')}
+ // Gate cladding can be the first large upload directly in front of
+ // the bay. Its decode must never cancel an unfinished sky or vice versa.
+ prepareTextureBytes(path,slot){
+  if(this[slot]?.path===path)return;
+  this[slot]?.stop();
   if(this.images.has(path))return;
   if(!this.gl||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){
    Art.cache(path);return;
@@ -1576,19 +1579,19 @@ class SpaceRenderer{
   let worker,timer;
   const stop=()=>{
    clearTimeout(timer);worker?.terminate();
-   if(this.skyJob?.stop===stop)this.skyJob=null;
+   if(this[slot]?.stop===stop)this[slot]=null;
   };
   const fallback=()=>{
-   if(this.skyJob?.stop!==stop)return;
+   if(this[slot]?.stop!==stop)return;
    stop();Art.cache(path);
   };
-  this.skyJob={path,stop};
+  this[slot]={path,stop};
   try{
    worker=new Worker(new URL('src/sky-worker.js',document.baseURI));
    worker.onerror=event=>{event.preventDefault();fallback()};
    worker.onmessageerror=fallback;
    worker.onmessage=({data})=>{
-    const job=this.skyJob;
+    const job=this[slot];
     if(job?.stop!==stop)return;
     if(!(data?.width>0&&data.height>0&&data.pixels?.byteLength===4*data.width*data.height))return fallback();
     clearTimeout(timer);worker.terminate();worker=null;
@@ -1606,7 +1609,10 @@ class SpaceRenderer{
  if(budget&&budget.remaining<=0)return null;
  const start=budget&&performance.now();
  const sky=path.startsWith('art/sky-');
- const job=this.skyJob?.path===path?this.skyJob:null;
+ if(path==='art/built-gate-cladding.webp'&&this.gl&&!this.showroom&&!Art.images.has(path)&&!Art.faults.has(path))
+  this.prepareTextureBytes(path,'gateJob');
+ const pending=sky?this.skyJob:this.gateJob;
+ const job=pending?.path===path?pending:null;
  if(job&&!job.ready)return null;
  let img=job?job.ready:path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;

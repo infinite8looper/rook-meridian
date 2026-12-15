@@ -170,3 +170,27 @@ test('the Canvas aperture clips its own orbital source and authored camera plate
  })()`);
  assert.deepEqual(Array.from(paths),['orbital art/sky-omicron.webp','clip','orbital art/sky-dyson.webp','plate art/sky-golden-canyon.webp']);
 });
+
+test('a gate in the hangar window decodes alongside the sky and releases its bytes on upload',()=>{
+ const run=arrival();
+ run(`const gate='art/built-gate-cladding.webp',uploads=[];
+ const gpu=Object.assign(Object.create(SpaceRenderer.prototype),{
+  gl:{createTexture:()=>({}),bindTexture(){},texImage2D(...args){uploads.push(args)},texParameteri(){},generateMipmap(){}},images:new Map()});
+ gpu.prepareSkyTexture(path);
+ gpu.tex(gate);gpu.tex(gate);`);
+ assert.ok(run("skyJobs.length===2&&skyJobs[1].sent.raw&&!Art.images.has(gate)"));
+ run("skyJobs[1].deliver();gpu.tex(gate);gpu.tex(gate)");
+ assert.ok(run('!gpu.gateJob&&gpu.skyJob.path===path&&!skyJobs[0].closed&&uploads.length===1&&uploads[0][8].buffer===delivered.pixels'));
+ run("skyJobs[0].deliver();gpu.tex(path)");
+ assert.ok(run('uploads.length===2&&!gpu.skyJob&&gpu.images.size===2'));
+});
+
+test('failed gate texture decoding returns to the image loader without repeated workers',()=>{
+ const run=arrival();
+ run(`const gate='art/built-gate-cladding.webp',gpu=Object.assign(Object.create(SpaceRenderer.prototype),{
+  gl:{createTexture:()=>({}),bindTexture(){},texImage2D(){},texParameteri(){}},images:new Map()});
+ gpu.tex(gate);skyJobs[0].deliver(null);
+  if(gpu.tex(gate))throw Error('Used an incomplete fallback image');
+  Object.assign(Art.images.get(gate),{complete:true,naturalWidth:80});gpu.tex(gate);`);
+ assert.ok(run('skyJobs.length===1&&!gpu.gateJob&&gpu.images.has(gate)&&Art.images.has(gate)'));
+});
