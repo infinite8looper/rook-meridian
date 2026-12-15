@@ -107,9 +107,9 @@ function borderBriefingBody(){
  const plate=foundryLarchLoss()?'<p>Yard transfer · The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</p>':'';
  return '<article class="leftcard section border-brief sable-plan"><div><span class="eyebrow">Concord Security · Flight plan</span><h2>Research convoy</h2>'+plot+'</div>'+
   '<div class="border-orders">'+plate+
-  '<p><b>Lane 42 → 51</b> · Dock with ring 42 above Copper Reach. Stay coupled through all ten rings. Listen for Kade at Glass Reach.</p>'+
-  '<p><b>Meet Alder</b> · Open Nav → Convoy roster. Select Alder and choose Form up. Escort both ships to Pale Reach.</p>'+
-  '<p><b>On watch</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p></div>'+
+  '<p><b>Lane 42 → 51</b> · Dock with ring 42 within 290 seconds of launch. Stay coupled to ring 51 and wait for border control.</p>'+
+  '<p><b>Meet Alder</b> · Once cleared, you have 290 seconds to get within 2.5 km. Nav → Convoy roster → Alder → Form up. Escort both ships to Pale Reach.</p>'+
+  '<p><b>Optional evidence</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p></div>'+
   '<div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
@@ -213,12 +213,61 @@ function followPassageBerth(port){
  flight.berthQueued=true;
  return bridge?bridge.passageRole==='lead'?'Following Alder':'Following Iona':'Approaching independently';
 }
+function researchBrief(st){
+ const m=p.mission;
+ if(st.barrera){
+  const reason='Someone cleared Ashby’s shipment before Kade filed the route. She needs an independent witness at Pale Reach.';
+  if(p.port)return reason+' '+(borderBriefingAvailable()?'Launch → review the flight plan → Continue to launch.':'Launch to rejoin Kade.');
+  const s=m.passage;
+  const scan=!p.passageScanned&&s?.phase==='travel'&&!s.mineSet&&passageShip('wing')?' Optional evidence · Scan Iona within 700 m.':'';
+  return reason+' '+passageOrders().join(' ')+scan;
+ }
+ if(st.convoyStop){
+  const filed=p.passageArrival==='leader'?'Alder made it. Iona’s carrier was lost.':'Both transports reached Pale Reach.';
+  return filed+' '+researchDockOrders('Pale Reach Station').join(' ')+(m.willardRevision>=5&&!m.advancePaid?' Your 3,000 cr escort payment clears on landing.':'');
+ }
+ if(st.kind==='returnPatrol'){
+  if(p.port){
+   const receipt=m.advancePaid?'Escort payment received · '+num(m.advancePaid)+' cr. ':'';
+   const optional=!passageDeskAvailable()?'':p.passageReply?' Optional · Hear the captain’s answer on the Concourse.':
+    !p.passageStatement?' Optional · Take the crew’s statement on the Concourse'+(p.passageScanned?' or countersign the cargo scan.':'.'):
+    p.passageStatement==='read'?' You countersigned Iona’s scan.':' You recorded the crew’s account.';
+   return receipt+'The raiders knew the route. Kade is checking who signed it out. Launch to join her for the flight back to Copper Reach.'+optional;
+  }
+  return returnOrders().join(' ');
+ }
+ if(st.captainMeeting){
+  const reason=m.firstShot?'You opened fire during Kade’s challenge.':'The Directorate flight ignored Kade’s hails.';
+  if(atCaptainTable())return reason+' Kade wants a cruiser captain to hear your account. Concourse → Meet the cruiser captain.'+
+   (m.captainLine!=null?' Resume at the table.':'');
+  return reason+' Kade has a witness for your report. '+(p.port?'Launch for Copper Reach.':researchDockOrders('Copper Reach').join(' '));
+ }
+ if(st.kind==='cruiserRun'){
+  if(p.port)return 'Strider will take your record back to Pale Reach. Launch to meet his flagship, CNS Greyfin, beyond Copper Reach.';
+  return returnOrders().join(' ');
+ }
+ if(st.stationDefense&&!p.port){
+  const s=m.sunwardFlight;
+  const risk=s?.squadron?.stationAssault&&st.kind==='stationDefense'&&m.defense?.phase==='battle'&&!m.defense.commandLoss&&s.phase==='relief'?
+   'Keep Greyfin and Kade alive until the station is clear. ':'';
+  return risk+defenseOrders().join(' ');
+ }
+}
+function researchDockOrders(name){
+ const ordered=flight.autoMode==='dock'&&flight.auto===objectiveId||flight.portRequest?.kind==='dock'&&flight.portRequest.port===objectiveId;
+ return ['Land at '+name+'.',ordered?'Docking requested · hold for clearance.':'Nav → Objective (N) → Dock (F3)'];
+}
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
- if(surveyedBorder()&&s.phase==='border')return ['Take the lane from Copper Reach to border control.',s.boarded?'Ride to ring 51.':'Dock with ring 42 · '+Math.max(0,Math.ceil(290-s.age))+' s clearance'];
+ if(surveyedBorder()&&s.phase==='border'){
+  if(transit?.lane)return ['Ride to ring 51.','Stay coupled · wait for border control.'];
+  const ring=passageTarget(),coupling=flight.autoMode==='dock'&&flight.auto===ring.id;
+  return [(s.boarded?'Rejoin the lane at ring ':'Enter the border lane at ring ')+(42+ring.gridIndex)+'.',
+   (coupling?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)')+(s.boarded?' · bound for 51':' · '+Math.max(0,Math.ceil(290-s.age))+' s clearance')];
+ }
  if(s.phase==='clearance')return ['Monitor the border-control channel.','Await the convoy transponders.'];
  if(s.phase==='border')return ['Fly with Kade to the border station.','F3 couples to the marked trade lane.'];
- if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Close to 2.5 km of Alder · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
+ if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Alder · Objective (N) → Go To (F2) · within 2.5 km · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
  if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km · limit '+(s.phase==='fight'?'1.5':'1.2')+' km · '+passageJoinOrder(lead,wing)];
  if(s.phase==='fight'&&lead){
   const marked=getE(objectiveId),victim=marked?.passageFoe&&passageOpponent(marked);
@@ -227,7 +276,8 @@ function passageOrders(){
    (touch?'Combat → Nearest hostile':'R selects a hostile');
   return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · '+order];
  }
- if(s.stationOrders&&s.approachCall)return s.phase==='hold'?['Stand by for landing clearance.','Keep the station channel open.']:['Proceed to Pale Reach Station.','Close to 1.5 km while Kade identifies the convoy.'];
+ if(s.stationOrders&&s.approachCall)return [s.phase==='hold'?'Wait for the freight collars to clear.':'Close to 1.5 km of Pale Reach Station.',
+  flight.berthQueued?'Berth queued · carriers land first.':'Request a berth · Objective (N) → Dock (F3)'];
  if(s.phase==='hold')return ['Hold outside the research station.','Wait for the freight collars to reopen.'];
  const following=flight.autoMode==='formation'&&(lead&&flight.auto===lead.id?'Alder':wing&&flight.auto===wing.id?'Iona':'');
  if(lead&&!following&&dist(flight.pos,lead.pos)>passageWaitRange(s))

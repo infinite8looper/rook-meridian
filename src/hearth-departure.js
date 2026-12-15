@@ -50,6 +50,22 @@ const departureTalk={
   ]
 };
 function atDeparturePad(){return step()?.briefing==='departure'&&p.port==='Manhattan'&&p.system==='New York'}
+function departureIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==3||p.mission)return null;
+ const work=currentStoryWork();
+ if(!p.departureBookmark&&!p.departureInvited&&!work?.earned){
+  const left=(work?.target??rankThresholds[6])-pilotWorth();
+  if(left>0&&(work?.target!=null||p.rank<7))return ['Earn '+num(left)+' cr more in net worth for pilot rank 7.',
+   'Kade is tracing Greyfin · take contracts, trade cargo or sell salvage.'];
+ }
+ const title=p.departureBookmark?'Return to Kade about her private flight plan.':'Meet Kade on the Hearth landing apron.';
+ if(p.system==='New York'&&p.port==='Manhattan')return [title,'Concourse → Meet Kade by the ship'];
+ if(p.departureCourse)return [title,p.port?'Launch to follow the plotted course.':
+  'Objective (N) → Dock (F3) at '+(p.system==='New York'?'Hearth':'the marked gate')];
+ if(p.port)return [title,'Dispatch → Plot a course to Hearth'];
+ if(p.departureBookmark)return [title,'Dock and open Dispatch to plot the return to Hearth.'];
+ return ['Listen for Kade’s private dispatch.','Stay in flight until the channel clears or dock and open Dispatch.'];
+}
 function waitingForDeparture(){return p.slot==='classic'&&p.chapter===3&&!p.departureInvited&&!p.departureBookmark&&belowDispatchRank(7)}
 function plotDepartureCourse(){
  p.departureCourse=true;

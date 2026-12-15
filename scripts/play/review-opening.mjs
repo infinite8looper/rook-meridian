@@ -118,6 +118,30 @@ try{
    if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');
    dockAt(obj());stationPage('concourse')`);
  await capture(sunward,'copperbrief','Copper Reach · The witness account','Find Kade in the canteen. Check the account of the lighter and try postponing the escort.',"atWillardMeeting()&&step().willardMeeting==='moon'&&p.rellReceipt?.seal");
+ sunward(`stationPage('bar');warningAction('open');
+   for(let i=0;i<22&&p.mission.canteenPhase!=='offer';i++)warningAction('next');
+   warningAction('accept');
+   for(let i=0;i<22&&step().willardMeeting;i++)warningAction('next');`);
+ await capture(sunward,'borderlaunch','Copper Reach · Research convoy','Launch, read the flight plan and find ring 42. Check which evidence you can skip.',"borderBriefingAvailable()&&assignmentText().includes('Continue to launch')");
+ sunward(`launch();doAction('borderlaunch');finishApproach();
+   keyFlight('KeyN',{});keyFlight('F3',{});
+   for(let i=0;i<3000&&passageState().phase!=='meet';i++)updateFlight(.05);`);
+ await capture(sunward,'aldermeet','Glass Reach · Meet Alder','Resume and approach Alder before clearance expires. Try the convoy roster and look for Iona’s scan.',"passageState().phase==='meet'&&obj()===passageShip('lead')&&assignmentText().includes('2.5 km')",['pause']);
+
+ // Independent scene starts for the two outcomes that otherwise need a battle.
+ const pale=rehearsal();
+ pale(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,
+   system:'California',port:null,passageArrival:'both',passageScanned:true});
+   p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.convoyStop),n:0,system:p.system,
+    willardRevision:6,passage:{phase:'hold',stationOrders:true,poses:{},lost:[],calls:[]}};
+   spawnLocal();enterFlight();dockAt(defenseStation())`);
+ await capture(pale,'paledesk','Pale Reach · The freight desk','Both crews survived. Check your pay and decide whether to countersign the scan. Launch and request a berth at Copper Reach.',"passageDeskAvailable()&&p.mission.advancePaid===3000&&assignmentText().includes('countersign')");
+ const captain=rehearsal();
+ captain(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,system:'California',port:'California Minor'});
+   p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.captainMeeting),n:0,system:p.system,willardRevision:6,
+    sunwardFlight:{shortcut:true,phase:'report',age:0,line:0,poses:{},lost:[],paid:[],calls:[],visitedCanteenPort:true}};
+   spawnLocal();stationPage('concourse')`);
+ await capture(captain,'stridertable','Copper Reach · Meet Strider','Kade challenged the patrol before you fired. Hear Strider’s offer, try both answers and find his flagship.',"atCaptainTable()&&assignmentText().includes('Meet the cruiser captain')");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

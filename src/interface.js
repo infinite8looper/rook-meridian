@@ -138,7 +138,10 @@ function assignmentText(){
   if(p.port||p.system!==p.mission.system)return 'The bartender sent you to Copper Reach. '+(p.port?'Launch and follow the marked route.':'Objective (N) → Dock (F3) at the Sunward gate.');
   return witnessOrders().join(' ');
  }
- if(st?.barrera&&!p.port&&p.mission.system===p.system)return passageOrders().join(' ');
+ if(st&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===2&&p.mission.system===p.system){
+  const brief=researchBrief(st);
+  if(brief)return brief;
+ }
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){

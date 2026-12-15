@@ -55,6 +55,19 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** A simulation followed the 5,200 cr interval, a reload one credit short, Kade’s course, the landing apron, the bartender and the job-board detour. A separate branch activated the link, flew through the appeal, relayed the permit and docked with the resulting record. The [review starts](BROWSER-QA.md#opening-first-orders-and-service-door) deliberately skip the intervening travel. Keep the Rell and Willow decisions separate in the review.
 
+## Research convoy and return to Copper Reach
+
+| Moment | What Rook knows | Action and recovery |
+| --- | --- | --- |
+| Canteen → border | Someone cleared the shipment before Kade filed her route. She needs an independent witness when the lab takes custody. | Decline and return to the table, or accept and launch. The first 290 seconds cover entry at ring 42. Stay coupled to 51. An uncoupled pilot gets the next usable relay and an onward clearance. |
+| Border → Alder | Border control has to release the transponders. Alder leads, Iona flies the second transport. | Wait for clearance. A fresh 290 seconds starts when both appear. Get within 2.5 km of Alder. Form up using the Nav roster. Scanning Iona within 700 m is optional. |
+| Sable Passage → Pale Reach | The raiders knew where to intercept the carriers. Kade wants to know who had the route. | When the station calls, request a berth. The carriers go first. Landing pays 3,000 cr once. Take the crew’s statement or countersign a scan on the Concourse. Either or neither lets you launch. |
+| Private channel → Copper Reach | Kade is taking the short crossing. A Directorate flight ignores her challenges. | Wait for coordinates, then request a berth at the moon. During the hails the patrol clocks are optional. After the interception, get within 8 km of the moon. The landing release also requires Kade within 5 km and a clear channel. A queued berth resumes automatically. |
+| Captain → relief | Kade wants Strider to hear your account. Firing during the hails changes what she says. Both replies to the offer let Rook remain independent. | Meet the captain from the Concourse. Launch, follow Greyfin to within 1 km and stay for the diversion. Greyfin waits for a straggler. The outer armor can fail while the pressure hull holds. Keep Kade and Greyfin alive. |
+| Relief → next call | Kade stays with the rescue crews, then traces Greyfin. | Build another 7,000 cr in net worth. The call needs a quiet channel in independent flight at rank 7. A postponed plan is available again from Dispatch or the Hearth apron. |
+
+**Checks.** One simulation started at Milo’s arrival, filed the permit, declined and resumed the offer, flew the lane, joined Alder, queued both berths, chose the duty reply and flew with Greyfin into the defense. Both groups of opponents were removed at contact to isolate progression. The flight used accelerated landing transitions. It does not establish difficulty or visual quality. [Regression tests](../tests/research-guidance.test.mjs) cover an interrupted lane, loss of Iona, payment, scan receipts, a queued berth through reload, Strider’s table, station armor and the rank threshold. The two post-combat review starts use separate fixtures.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -62,7 +75,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | Next section | Question to resolve on screen |
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
-| The Pale Reach Incident through Out of Concord | Check the accepted and deferred convoy, first payment at the research station, the return to Copper Reach, the cruiser diversion and Kade’s next call. Can a returning player identify why loyalties change and which ports remain safe? |
+| The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
 | Golden Anchor through Krell’s Refuge | Trace custody of the panels, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
