@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Nightjar launch
+
+Continue on expansion/beams-and-discoveries. Read the preceding Rift canteens entry for the wider plan and the original player brief. Keep Rook’s fiction original, preserve the approved projector and landscape controls, and keep Senet as the only acted scene being considered for rollout. Retain local work from other sessions. The latest player report was ships crossing the camera and moving in jerks.
+
+**Review bedb83ffcbcaa640.** The private server root is /private/tmp/rook-dec12-tank-replot-site on 127.0.0.1 port 8942. Click the highlighted pilot in [Verdant departures](http://127.0.0.1:8942/carrier-544/review-starts.html?start=departures), [queue](http://127.0.0.1:8942/carrier-544/review-starts.html?start=clearexit), [short landscape](http://127.0.0.1:8942/carrier-544/review-landscape.html?start=clearexit) or [ship exchange](http://127.0.0.1:8942/carrier-544/review-starts.html?start=glassrefit). slateroom and brassroom remain available. 183 starts in /private/tmp/rook-slag107-starts.json, all loaded on the review code. See /private/tmp/quay86-vm672.log. Keep carrier-543 and 544. Removed only transient review builds 538 through 542.
+
+**10fed011 and 1f2b7888.** Separate the windshield masks from ship paint and hull outlines. Retry a pending refit on shared glass. Draw the scope before attaching it. Desktop Chrome at Quiet Reach confirmed the 3,100 cr exchange from Waylark to Nightjar, the new flight display, projected labels and radar. The test pilot in dist/review/dec15-refit671.json starts with 50,000 cr for rank. Verdant panels took 3.7 and 3.0 ms from 5.2. The full queue transition still reached 33 and 27 ms. 198 targeted tests and 57 overlapping tests including the isolated worker passed on the clean mirror.
+
+**Next.** Profile the HUD mount and style work separately. Keep the first seat draw on the same tick as clearance and avoid altering the handling or the four ignition cues. See BROWSER-QA.md for the exact replay. Physical phone and new Rift dialogue takes remain open. The GitHub hostname still failed to resolve during push. Local backup dist/review/nightjar-launch.bundle requires f711607d. Retry the ordinary branch push when connected.
+
 ## December 15 · Rift canteens
 
 Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for Rook’s original campaign, free flight and quality targets. Keep the approved holosphere. Senet is still the sole acted scene for visual approval. The immediate feedback concerned ships coming through the camera and jerky launches. Keep the off-axis gallery and full cadence on moving traffic. Preserve existing local changes including src/npc-cargo.js.
