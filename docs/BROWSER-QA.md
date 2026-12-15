@@ -1,5 +1,19 @@
 # Local browser verification
 
+## Launch clearance and moving escorts
+
+Choose the highlighted pilot in local review `faead730973fb297` under carrier-531. These links open live flight saves in temporary storage. Reload to repeat a departure.
+
+* [Verdant Reach window](http://127.0.0.1:8942/carrier-531/review-starts.html?start=departures) gives you a full minute to watch ships enter from the edge of the opening. Check the stern and engine trails as each hull turns.
+* [Join the queue](http://127.0.0.1:8942/carrier-531/review-starts.html?start=clearexit) or try the [landscape version](http://127.0.0.1:8942/carrier-531/review-landscape.html?start=clearexit). The station menu clears the window. The strip over the deck counts down the current transit. Press Escape or **Cancel launch request** before clearance to return to the counter. Otherwise watch the nose of your ship lift from the pilot seat, the grid illuminate and Verdant Reach move aft.
+* [Juniper Hollow](http://127.0.0.1:8942/carrier-531/review-starts.html?start=juniperpass) has search crews that brake into formation. Look at both ends of the ships. A turn can flick the stern even if the centre moves smoothly.
+
+To compare the same patrol roll, use `--seed=juniper-window` before the save paths in the [five-window replay](#station-traffic-and-first-landing). Omit `--watch` for actual departure. In the 60 Hz window replay at 1080p, Juniper's largest frame-to-frame change in projected velocity dropped from 2.51 to 0.75 pixels per frame² at the centre and 2.53 to 1.12 at the tips. All five passed the moving frame and camera clearance checks. Verdant Reach presented 3,900 frames with at least 46.7 m clearance from the traffic bounds.
+
+Desktop Chrome sampled 120 draws/s at Verdant and Juniper with maximum gaps of 12 and 10 ms during motion. The switch to the cockpit took up to 41 ms on desktop and 44 ms in the 667 × 275 desktop preview. Check the final layout without timing text on an actual phone. The physical phone check remains open.
+
+The [Brass Gate profiler](http://127.0.0.1:8942/carrier-531/review-starts.html?start=mailberth&timing=1&profile=1) now reports cumulative work by contact type during the slowest world draw. New mesh and texture costs occur inside those draws and overlap. In cold desktop samples, the initial flight step went from 260 to 105 ms and the first world draw from 269 to 171 ms. Even after caching shared mineral surfaces, a cold restore can still hesitate. Keep these costs separate from the moving frame gaps.
+
 ## Station windows and Rift couriers
 
 Open [Verdant Reach](http://127.0.0.1:8942/carrier-524/review-starts.html?start=departures) or the [landscape preview](http://127.0.0.1:8942/carrier-524/review-landscape.html?start=departures) and click the highlighted pilot. Review `14ffafb2ad590c65` uses a temporary save. Watch the right edge as the transport emerges, then follow the stern as the ship banks away. Reload to repeat.

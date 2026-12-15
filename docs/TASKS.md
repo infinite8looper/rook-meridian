@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Launch motion
 
+- [x] Uncover the launch window, give the pilot a visible cancellation control, smooth patrol braking and replay five stations with the same random seed. See [launch clearance and moving escorts](BROWSER-QA.md#launch-clearance-and-moving-escorts).
+- [x] Compare hull probes, fittings and asteroid data with the previous output before measuring the cold Brass Gate approach. Retain the detailed surfaces.
+
 - [x] Measure the transport and its moving exhaust against the Verdant Reach aperture. Check [other traffic through departure](BROWSER-QA.md#verdant-reach-departure-and-the-exchange) and maintain frame cadence past the distance cutoff.
 - [ ] Compare cold and warm playback through the cockpit transition on desktop and a physical landscape phone. Inspect glow, occlusion and model upload stalls.
 
