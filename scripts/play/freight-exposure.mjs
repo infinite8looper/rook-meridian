@@ -1,6 +1,7 @@
 // Compare two ordinary Hoshin routes without placing enemies, changing their
 // inventories or forcing loot rolls. Use --direct to bypass the lanes and
 // --resume=62 to compare a Continue in the middle of the longer flight.
+// Add --named to use the pause menu and load a labeled pilot instead.
 // --defend=stock, --defend=lucent and --defend=sunline use the Combat
 // console against the first hostile contact and settle the bill at the yard.
 import assert from 'node:assert/strict';
@@ -14,12 +15,14 @@ const fittings={stock:null,lucent:'Tuned Lucent',sunline:'Sunline I'};
 if(defend!==undefined)assert.ok(Object.hasOwn(fittings,defend),'Choose stock, lucent or sunline');
 const resume=Number(args.find(s=>s.startsWith('--resume='))?.slice(9)??0);
 assert.ok(Number.isSafeInteger(resume)&&resume>=0,'Resume time must be in whole seconds');
+const named=args.includes('--named');
+if(named)assert.ok(resume>0,'Choose a --resume time for the named checkpoint');
 const folder=args.find(s=>s.startsWith('--pilots='))?.slice(9);
 if(folder){
  assert.ok(resume>0||defend,'Choose a snapshot time or a defense flight');
  mkdirSync(folder,{recursive:true});
 }
-const ids=args.filter(s=>s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots=')&&!s.startsWith('--defend='));
+const ids=args.filter(s=>s!=='--named'&&s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots=')&&!s.startsWith('--defend='));
 const seeds=ids.length?ids.map(Number):[1,2,3];
 for(const seed of seeds){
  assert.ok(Number.isSafeInteger(seed),'Pass integer seeds, e.g. 1 2 3');
@@ -84,7 +87,17 @@ for(const seed of seeds){
     if(mode!=='flight')break;
     updateFlight(.05);minShield=Math.min(minShield,p.shield);
     if(tick+1===${resume*20}&&mode==='flight'){
-     save();const before=pursuit();checkpoint=localStorage.getItem(slotKey('free'));startPilot('free');
+     const before=pursuit();
+     if(${named}){
+      act('pause');act('saves');$('#saveName').value='Approach to '+DisplayNames.text(yard);act('savepilot');
+      const row=namedPilotSaves()[0];
+      if(!row||!ui.innerHTML.includes('loadpilot:'+row.id))throw Error('Missing flight checkpoint');
+      checkpoint=JSON.stringify(row.pilot);
+      act('loadpilot:'+row.id);
+      if(mode!=='flight'||stack.length)throw Error('Flight failed to resume');
+     }else{
+      save();checkpoint=localStorage.getItem(slotKey('free'));startPilot('free');
+     }
      if(pursuit()!==before)throw Error('Continue changed the watch or active pursuit');
      if(engaged&&!reeling&&!engaged.dead){
       engaged=world.find(e=>e.pirateSlot&&e.pirateSlot===engaged.pirateSlot);
