@@ -106,10 +106,10 @@ function recordScannedVessel(e,hullIndex,system){
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
   if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
  }
- const freight=!!e.driftRun||!!e.cedarHaul?.beryl||['transport','freighter'].includes(e.asterTrade);
+ const freight=!!e.driftRun||!!worksCarrier(e)||['transport','freighter'].includes(e.asterTrade);
  const waybills=freight?p.notebook[key]?.waybills||[]:null;
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
-  ...(freight?{waybills}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
+  ...(freight?{waybills}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
   ...(Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
@@ -347,6 +347,7 @@ function observationNote(e){
  if(e.veil13Rig)return 'The number is painted on both sides of the pressure hull. Four hoses take medium freighters. I can buy Guild fuel here without running all the way back to the gas yard.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
+  if(e.hollowShift)return hollowFreightNote(e);
   if(e.driftService)return driftFreightNote(e);
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
   return 'I picked up '+e.name+' in '+e.system+'. I counted '+e.fit.guns.length+(e.fit.guns.length===1?' working gun mount':' working gun mounts')+' on the '+ship+'. '+(e.cargo==='Empty commodity hold'?'The hold read empty.':'I copied the manifest before we parted. '+e.cargo+'.');

@@ -183,7 +183,7 @@ function npcDrivePower(e){
   if(visit.phase==='approach')return normal*smoothStep(clamp((visit.duration-visit.age-.35)/1.5,0,1));
   if(visit.phase==='launchqueue'||visit.phase==='docked')return 0;
  }
- if(e.cedarHaul?.beryl&&!e.cruise)return normal*smoothStep(clamp(speed/20,0,1));
+ if(worksCarrier(e)&&!e.cruise)return normal*smoothStep(clamp(speed/20,0,1));
  if(e.backhaul&&!e.formedUp)return normal*smoothStep(clamp(speed/24,0,1));
  if(e.cruise)return 3.5;
  if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);

@@ -143,6 +143,7 @@ function stationTabs(){
 }
 function stationPage(tab,receipt){
  if(p.system==='Tau-23')startBerylHaulage();
+ if(p.system==='Tau-29')startHollowHaulage();
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  // A direct visit still starts the interview. Give the counter, its
  // terminals and Continue a way back into the same room without signing on.
@@ -261,7 +262,7 @@ function stationPage(tab,receipt){
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
  if(tab==='bar')body=lampBody()+eyeletDesk()+body;
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
- if(tab==='concourse')body=couplingDesk()+berylDesk()+breadDesk()+liftDesk()+body;
+ if(tab==='concourse')body=couplingDesk()+berylDesk()+hollowDesk()+breadDesk()+liftDesk()+body;
  if(tab==='bar'&&residentRoom()===anchorRoom&&!residentVisit()?.selected)body=anchorWatchDesk()+body;
  if(tab==='bar'&&canMeetVoss()&&!residentVisit()?.selected)body='<div class="actions">'+button('Join Kade at the table','dock:expedition','act primary')+'</div>'+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
@@ -537,7 +538,7 @@ function recorderPage(){
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',couplingLog()+driftWatchLog()+berylLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',couplingLog()+driftWatchLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function deathPage(){
@@ -642,7 +643,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='lift'){liftAction(k);return}
  if(a==='relief'){couplingAction(k);return}
  if(a==='driftscan'){scanDriftWorker(+k);return}
- if(a==='berylscan'){scanBerylFreight(+k);return}
+ if(a==='berylscan'||a==='hollowscan'){scanWorksFreight(+k);return}
  if(a==='bread'){breadAction(k);return}
  if(a==='supper'){supperAction(k);return}
  if(a==='bellows'){bellowsAction(k);return}

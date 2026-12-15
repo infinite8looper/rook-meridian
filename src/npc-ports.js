@@ -231,7 +231,7 @@ function updateNpcPort(e,dt){
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
   if(e.deliveryPort)loadAsterReturn(e,port);
   else if(e.newgateDuty)e.cargo={};
-  else if(e.cedarHaul?.beryl)loadBerylCarrier(e);
+  else if(worksCarrier(e))loadWorksCarrier(e);
   else if(e.cedarHaul)launchCedarFreight(e);
   else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
@@ -260,7 +260,7 @@ function updateNpcPort(e,dt){
  }
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.hudsonOrder?.stops||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  if(e.driftRun&&s.phase==='docked')receiveDriftWorker(e,port);
- if(e.cedarHaul?.beryl&&s.phase==='docked')receiveBerylCarrier(e,port);
+ if(worksCarrier(e)&&s.phase==='docked')receiveWorksCarrier(e,port);
  if(e.deliveryPort&&s.phase==='docked'){
   s.duration=24;
   unloadAsterDelivery(e,port.name);

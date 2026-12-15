@@ -12,8 +12,19 @@ const berylServices=berylExtractors.map((site,i)=>{
   legs:[points],build:(_route,pos,slot)=>createRegionalTransport(company,pos,slot)};
  // These are freight services, separate from the four patrol watches.
  frontierPatrolSurveys.get('Tau-23').byKey.set(key,route);
- return {route,site,supply:i?'Oxygen':'Water',quantity:i?48:64};
+ return {route,site,receiver:berylReceiver,supply:i?'Oxygen':'Water',quantity:i?48:64,load:i?96:128};
 });
+function worksCarrier(e){return !!(e?.cedarHaul?.beryl||e?.cedarHaul?.hollow)}
+function berthWorksCarrier(state,route,origin,other,assignment,delay){
+ const slot=state.next++;
+ const e=createSaffronPatroller(route,route.fleet,slot,slot,0,0,false,origin.pos.slice());
+ const frame=berthFrame(origin,e);
+ e.cedarHaul={...assignment,job:'transport',from:other,to:origin.name,final:true};
+ e.cargo={};e.vel=[0,0,0];e.pos=frame.inside.slice();e.docked=!freightPatrolMoor(origin);
+ e.yaw=Math.atan2(-frame.axis[0],-frame.axis[2]);e.pitch=0;e.roll=0;
+ e.npcPort={port:origin.id,phase:'docked',duration:delay,age:0,committed:true,
+  ticket:++portQueueTicket,axis:frame.axis,berthRoute:{frame}};
+}
 function startBerylHaulage(){
  if(p.system!=='Tau-23'||p.port&&p.port!==berylReceiver&&!dockedWalkerRig()?.berylRig||p.mission||!p.berylExtractionSurvey||!p.verdantSurvey||!surveyPilotEligible()||
     p.saffronPatrols?.berylShift||!activePatrolRoutes())return;
@@ -26,44 +37,38 @@ function startBerylHaulage(){
   // down the line, never a transport materialising on the exposed collar.
   const rig=cedarFreightPort(site.name);
   const origin=i&&p.port!==rig.name&&dist(flight.pos,rig.pos)>5000?rig:receiving;
-  const slot=state.next++;
-  const e=createSaffronPatroller(route,route.fleet,slot,slot,0,0,false,origin.pos.slice());
-  const frame=berthFrame(origin,e);
-  e.cedarHaul={beryl:i+1,job:'transport',from:origin===rig?berylReceiver:site.name,to:origin.name,final:true};
-  e.cargo={};e.vel=[0,0,0];e.pos=frame.inside.slice();e.docked=origin===receiving;
-  e.yaw=Math.atan2(-frame.axis[0],-frame.axis[2]);e.pitch=0;e.roll=0;
-  e.npcPort={port:origin.id,phase:'docked',duration:i?28:7,age:0,committed:true,
-   ticket:++portQueueTicket,axis:frame.axis,berthRoute:{frame}};
+  berthWorksCarrier(state,route,origin,origin===rig?berylReceiver:site.name,{beryl:i+1},i?28:7);
  }
 }
-function loadBerylCarrier(e){
- const plan=e.cedarHaul,service=berylServices[plan.beryl-1];
+function loadWorksCarrier(e){
+ const plan=e.cedarHaul,service=plan.hollow?hollowService(e):berylServices[plan.beryl-1];
  [plan.from,plan.to]=[plan.to,plan.from];
- plan.final=plan.entered=false;e.patrolReverse=plan.to===berylReceiver;
- e.cargo=e.patrolReverse?{Beryllium:service.quantity*2}:{[service.supply]:service.quantity};
+ plan.final=plan.entered=false;e.patrolReverse=plan.to===service.receiver;
+ e.cargo=e.patrolReverse?{[service.site.product||'Beryllium']:service.load}:{[service.supply]:service.quantity};
  delete e.scanReport;e.scanned=false;
 }
-function receiveBerylCarrier(e,port){
+function receiveWorksCarrier(e,port){
  if(e.scanReport){
   signAsterWaybill(e,port.name);
   if(!p.port)notify(e.name+' · Delivery signed at '+DisplayNames.text(port.name));
  }
- // Supplies are consumed at the rig. The receiver already sells ore.
+ // Supplies feed the rig, and the works process the return shipment.
  // Neither consignment is a second buyback lot.
  e.cargo={};e.cargoAge={};delete e.scanReport;e.scanned=false;
 }
-function flyBerylCarrier(e,dt){
+function flyWorksCarrier(e,dt){
  if(e.npcPort)return updateNpcPort(e,dt);
  const plan=e.cedarHaul,port=cedarFreightPort(plan.to);
  const lane=currentPatrolRoute(e.saffronPatrol).legs[0];
- // The two directions use opposite sides of the work lamps.
- const side=[0,0,e.patrolReverse?190:-190];
+ // Drift-29 splits traffic vertically. The unfinished Drift-23 relay
+ // has two horizontal approaches and wider turns at the ends.
+ const side=plan.hollow?[0,e.patrolReverse?150:-150,0]:[0,0,e.patrolReverse?190:-190];
  const entry=V.add(lane[e.patrolReverse?1:0],side);
  const end=V.add(lane[e.patrolReverse?0:1],side);
- if(!plan.entered&&dist(e.pos,entry)<500)plan.entered=true;
- if(!plan.final&&dist(e.pos,end)<550)plan.final=true;
+ if(!plan.entered&&dist(e.pos,entry)<(plan.hollow?140:500))plan.entered=true;
+ if(!plan.final&&dist(e.pos,end)<(plan.hollow?215:550))plan.final=true;
  const target=plan.final?berthFrame(port,e).exit:plan.entered?end:entry;
- if(plan.final&&dist(e.pos,target)<135&&queueNpcBerth(e,port,true))return true;
+ if(plan.final&&dist(e.pos,target)<(plan.hollow?235:135)&&queueNpcBerth(e,port,true))return true;
  return updateNpcRoute(e,dt,{id:plan.final?port.id:e.saffronPatrol,pos:target,offLane:true,escortCheckpoint:true,r:0});
 }
 // Mobile debris is streamed just around the player. Never create new
@@ -89,32 +94,39 @@ function berylDesk(){
   '<p>Glass Finch carries drinking water to One. Salt Bird takes oxygen to Two. Both come home heavy with ore. Launch and check the pilot log to follow a shipment.</p>'+
   button('Read the shift board','log','act')+'</article>';
 }
-function berylInReach(e){
- return e?.cedarHaul?.beryl&&!p.port&&!e.dead&&!e.docked&&!e.npcPort&&!transit&&!warp&&sensorVisible(e);
+function worksInReach(e){
+ return worksCarrier(e)&&!p.port&&!e.dead&&!e.docked&&!e.npcPort&&!transit&&!warp&&!flight.sequence&&sensorVisible(e);
 }
-function scanBerylFreight(id){
+function scanWorksFreight(id){
  const e=getE(id);
- if(page!=='log'||!berylInReach(e))return;
+ if(page!=='log'||!worksInReach(e)||!canScanShip(e))return;
  if(scanShip(e))sound('scan');
  logPage();
 }
-function berylLog(){
- if(p.system!=='Tau-23'||!p.saffronPatrols?.berylShift)return '';
- let rows='';
- for(const {route} of berylServices){
+function worksLog(){
+ const hollow=p.saffronPatrols?.hollowShift&&hollowShiftEligible();
+ if(!hollow&&(p.system!=='Tau-23'||!p.saffronPatrols?.berylShift))return '';
+ const rows=[];
+ for(const {route} of hollow?hollowServices:berylServices){
   const e=world.find(q=>q.saffronPatrol===route.key&&!q.dead);
-  if(!e){rows+='<p>'+route.name+' · Off the board</p>';continue}
+  if(!e){rows.push({range:Infinity,html:'<section>'+route.name+' · Off the board</section>'});continue}
   const phase=e.npcPort?.phase;
   const status=({docked:'Loading at',launchqueue:'Awaiting release at',launch:'Departing for',approach:'Coupling at',queue:'Holding for'})[phase]||'Under way to';
   const report=e.scanReport?' · '+esc(scanCargoText(e.scanReport)):'';
-  let controls='';
-  if(berylInReach(e)){
+  let controls='',range=Infinity;
+  if(worksInReach(e)){
+   range=dist(flight.pos,e.pos);
    const near=canScanShip(e);
-   if(!e.scanReport)controls+=button(near?'Scan '+route.name:'Scan within 2 km','berylscan:'+e.id,'smallBtn','',!near);
+   if(!e.scanReport)controls+=button(near?'Scan '+route.name:'Scan within 2 km',(hollow?'hollowscan:':'berylscan:')+e.id,'smallBtn','',!near);
    if(!isHostile(e)&&flight.auto!==e.id)controls+=button('Join formation','contactwing:'+e.id,'smallBtn');
+   controls+=button('Select','lock:'+e.id,'smallBtn');
   }
-  rows+='<p><b>'+route.name+'</b> · '+status+' '+esc(DisplayNames.text(e.cedarHaul.to))+report+'</p>'+controls;
+  const distance=Number.isFinite(range)?' · '+displayDistance(range):'';
+  rows.push({range,html:'<section><b>'+route.name+'</b>'+distance+' · '+status+' '+esc(DisplayNames.text(e.cedarHaul.to))+report+
+   (controls?'<div class="actions">'+controls+'</div>':'')+'</section>'});
  }
- return '<details class="freight-bills" open><summary>Beryl Works · Shift board</summary>'+
-  '<p>Scan a passing carrier within 2 km. Follow it until the shift signs your copy in the notebook. Scan again on the return trip. The seam is radioactive and patrols can intercept you.</p>'+rows+'</details>';
+ const tip=hollow?'Brass Hollow runs the carbon line. Juniper Hollow runs the water line. Scan within 2 km and join formation. Scan again after release for the return signature.':
+  'Scan a passing carrier within 2 km. Follow it until the shift signs your copy in the notebook. Scan again on the return trip. The seam is radioactive and patrols can intercept you.';
+ return '<details class="freight-bills" open><summary>'+(hollow?'Drift-29':'Beryl Works')+' · Shift board</summary>'+
+  '<section>'+tip+'</section>'+rows.sort((a,b)=>a.range-b.range).map(row=>row.html).join('')+'</details>';
 }
