@@ -35294,5 +35294,15 @@
     "text": "That crate of yours is still up there. I offered to bake the contents in a pie. Tobin went quite pale.",
     "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
     "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "ec18fe223959f814e921.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3961060898,
+    "speaker": "Wynn Bell",
+    "text": "Tobin settled up with me. Asked for eight separate receipts so they could each prove where they\u2019d slept.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }

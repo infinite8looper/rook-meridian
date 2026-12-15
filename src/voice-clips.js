@@ -2353,6 +2353,7 @@ Object.assign(VoiceBank.clips,{
   "Wynn Bell\nHe says to come in by the scales. He\u2019ll weigh you on your way out.": "assets/voices/03f5f040404557f805a3.mp3",
   "Wynn Bell\nYou\u2019re the one who paid the bill. Tobin came down and paid it again. I\u2019ve put his money towards two pairs of boots.": "assets/voices/eb3f865df5124b910349.mp3",
   "Wynn Bell\nThat crate of yours is still up there. I offered to bake the contents in a pie. Tobin went quite pale.": "assets/voices/8e04d56a656b909eda82.mp3",
+  "Wynn Bell\nTobin settled up with me. Asked for eight separate receipts so they could each prove where they\u2019d slept.": "assets/voices/ec18fe223959f814e921.mp3",
   "Wynn Bell\nI\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.": "assets/voices/a211b619c001efab2fb6.mp3",
   "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.": "assets/voices/ad64e512e47bd069c63f.mp3",
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
