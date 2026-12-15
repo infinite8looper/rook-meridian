@@ -80,7 +80,7 @@ function setStoryBackdrop(art){
 function setBackdrop(cls,port=null){
  if(portMotion?.drawRoom)portMotion=null;
  storyBackdrop=null;dockVista=null;
- backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
+ backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.rift-canteen,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
  overlay.style.display=cls?'none':'block';
  $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
@@ -268,7 +268,7 @@ function stationPage(tab,receipt){
   const post=ternDesk(),freight=couplingDesk()+berylDesk()+(p.nightRegister?clerk+shift:shift+clerk);
   body=(p.ternPost&&p.ternPost.phase!=='paid'?post+freight:freight+post)+breadDesk()+liftDesk()+body;
  }
- if(tab==='concourse'||tab==='bar')body=letterDesk(tab)+body;
+ if(tab==='concourse'||tab==='bar'&&!residentVisit()?.selected)body=letterDesk(tab)+body;
  if(tab==='bar'&&residentRoom()===anchorRoom&&!residentVisit()?.selected)body=anchorWatchDesk()+body;
  if(tab==='bar'&&canMeetVoss()&&!residentVisit()?.selected)body='<div class="actions">'+button('Join Kade at the table','dock:expedition','act primary')+'</div>'+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
@@ -281,6 +281,9 @@ function stationPage(tab,receipt){
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(tab==='nightList')body=nightListDesk();
+ const canteen=tab==='bar'&&riftRoomAt(p.system,p.port);
+ if(canteen)body='<div class="actions rift-actions">'+button('Look around '+canteen.title,'apron','smallBtn willow-look')+
+  (!residentVisit()?.selected&&letterStop()>=0?letterButton('Meet the shift','crew',false,'smallBtn willow-look'):'')+'</div>'+body;
  if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
@@ -288,6 +291,7 @@ function stationPage(tab,receipt){
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(atWillowSaloon(tab))openWillowSaloon();
+ if(canteen)openRiftBar(canteen);
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
  if(tab==='dispatch'){

@@ -1,5 +1,14 @@
 # Local browser verification
 
+## Rift canteens
+
+For local build `4aa6ee1c4eadf549` click the highlighted pilot after opening a link. These are playable saves with a private pilot store. Loading a new start resets that review pilot.
+
+* [End Stool](http://127.0.0.1:8942/carrier-543/review-starts.html?start=slateroom) and [The Red Kettle](http://127.0.0.1:8942/carrier-543/review-starts.html?start=brassroom) begin with a cook. Take the line across the Rift in the same save, ask the other cook for the answer and return. **Look around** opens the window. Escape or **Return to bar** restores the conversation.
+* [Dav’s lamp](http://127.0.0.1:8942/carrier-543/review-starts.html?start=maillamp) glows above the coat hooks. Collect the 900 cr and check it again. [Nell’s drawer](http://127.0.0.1:8942/carrier-543/review-landscape.html?start=mailparcel) has a red tag until the parcel is picked up. Try **Meet the shift**. The focus should move to the first of four regulars.
+* [Verdant Reach departures](http://127.0.0.1:8942/carrier-543/review-starts.html?start=departures) and [queue to cockpit](http://127.0.0.1:8942/carrier-543/review-starts.html?start=clearexit) also have a [landscape preview](http://127.0.0.1:8942/carrier-543/review-landscape.html?start=clearexit). Check that the bow enters past the jamb, the exhaust follows the stern and the parked ship stays on the floor. The count strip should clear the window. At release the next viewpoint is the pilot’s seat.
+* Add `&timing=1&profile=1` to a launch URL. On desktop Chrome, staging contour work and the first text scan reduced the peak instrument draw at the label cue from 19.1 to 14.3 ms. A subsequent run of carrier-542 measured 14.1 ms at 5.43 s and a separate 32 ms launch peak at 3 s. One sampled departure window reported 120 draws/s and a 12 ms maximum gap. Those measurements precede a reduced-motion room control fix. They are draw timings on one desktop.
+
 ## First frame at clearance
 
 Click the highlighted pilot in [Watch departures](http://127.0.0.1:8942/carrier-537/review-starts.html?start=departures), [Join the queue](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit) or [Landscape launch](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=clearexit). At clearance, the last view of the moving transport should give way directly to the pilot’s seat. The major lines, minor lines, text and wireframes still start in sequence. The first 200 ms of the projector remain dark.

@@ -85,7 +85,7 @@ function showLaunchQueue(){
  if(!card){
   card=document.createElement('div');card.className='launch-order';
   card.innerHTML='<strong role="status"></strong><span></span><i></i>';
-  if(lastPortTab==='concourse'&&dockVista?.camera.interiorPort)card.classList.add('window-order');
+  if((lastPortTab==='concourse'||dockVista?.canteen)&&dockVista?.camera.interiorPort)card.classList.add('window-order');
   header.appendChild(card);
   if(card.classList.contains('window-order'))header.querySelector('[data-action="launch"]')?.focus({preventScroll:true});
  }

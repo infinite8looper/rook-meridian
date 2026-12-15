@@ -35,7 +35,7 @@ function portVistaPlan(system,port,record={}){
 }
 
 function toggleApronView(){
- const saloon=atWillowSaloon(lastPortTab);
+ const saloon=atWillowSaloon(lastPortTab)||lastPortTab==='bar'&&riftRoomAt(p?.system,p?.port);
  if(mode!=='station'||(!saloon&&(lastPortTab!=='concourse'||!dockVista)))return;
  const panel=ui.querySelector('.panel');
  if(!panel)return;
@@ -171,7 +171,7 @@ function renderApronInspection(cv){
  visitPlayerEquipment(craft,r);r.finish();
  r.apronProbe=null;r.roomPlate=null;r.roomLight=0;
 }
-function portApronCamera(port,plan){
+function portApronCamera(port,plan,windowTilt){
  if(plan.surface&&port.texture==='dyson')return {eye:[0,0,0],basis:V.basis(plan.face*2*Math.PI,.08,0),fov:1.03};
  if(plan.surface)return {eye:[0,0,0],basis:V.basis(),fov:1.03,surfacePan:plan.pan,surfaceZoom:plan.zoom};
  const berth=port.unmapped?{axis:flight.direction[2],basis:flight.direction,inside:flight.pos}:berthFrame(port);
@@ -194,7 +194,7 @@ function portApronCamera(port,plan){
  const reach=V.dot(V.sub(berth.inside,sill),berth.axis)+setback+59;
  // The concourse is a lower deck. Looking up slightly keeps outbound
  // traffic in the opening while cross traffic passes above the observer.
- const drop=express?88:plan.structure==='built'?56:40,tilt=.20+.03*plan.pan;
+ const drop=express?88:plan.structure==='built'?56:40,tilt=windowTilt??(.20+.03*plan.pan);
  // Pitch adds projected depth at the top of a tall ship. Keep the
  // upper corner behind the same jamb as the keel, even at shallow locks.
  const edge=((maxHorizontalLens+inward)*reach+maxHorizontalLens*tilt*(drop+14))/(1-maxHorizontalLens*inward);
@@ -848,6 +848,7 @@ function exposeGallery(v){
 }
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;
+ if(v.canteen){renderWorld(v.camera,true);return}
  // The apron always looks out of the port. The external mooring camera
  // looks back at the hull and belongs to the arrival sequence.
  const surfaceShot=flight.sequence?.surfaceAge!=null;

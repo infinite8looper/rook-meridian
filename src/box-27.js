@@ -229,8 +229,9 @@ function letterDesk(tab){
 function letterLog(){
  const s=p.box27,i=letterStop();
  if(!s||p.port||p.mission||!surveyPilotEligible())return '';
+ const song=riftSongLead(s.song);
  if(i<0){
-  if(s.phase==='open')return '';
+  if(s.phase==='open')return song?'<p>'+esc(song)+'</p>':'';
   const stop=letterOffices[s.phase==='install'?s.reply.to:s.proof?.to??0];
   return '<p>Box 27 · Resume at '+esc(DisplayNames.text(stop.port))+' in '+esc(DisplayNames.text(stop.system))+'.</p>';
  }
@@ -270,7 +271,7 @@ function letterLog(){
   }else if((!e||required||cross||e.docked||!sensorVisible(e))&&canRouteToBerth(goal))
    actions+=letterButton(cross?'Cross to '+DisplayNames.text(letterOffices[1-i].port):'Dock at '+DisplayNames.text(home.port),cross?'cross':'dock',false,'smallBtn');
  }else if(transit)text='Keep formation through the crossing. Scan again once clear.';
- return '<details class="freight-bills" '+(s.phase!=='open'||s.waiting?.[i]||e?'open':'')+'><summary>Box 27 · '+home.clerk+
+ return (song?'<p>'+esc(song)+'</p>':'')+'<details class="freight-bills" '+(s.phase!=='open'||s.waiting?.[i]||e?'open':'')+'><summary>Box 27 · '+home.clerk+
   '</summary><section>'+esc(DisplayNames.text(text))+'<div class="actions">'+actions+'</div></section></details>';
 }
 function letterAction(key){
@@ -289,6 +290,13 @@ function letterAction(key){
   return;
  }
  if(mode!=='station'||p.port!==stop.port||lastPortTab!=='bar')return;
+ if(key==='song')return riftSing(i);
+ if(residentVisit()?.selected)return;
+ if(key==='crew'){
+  const seats=ui.querySelector('.quiet-people');
+  seats?.querySelector('button')?.focus({preventScroll:true});seats?.scrollIntoView({block:'center'});
+  return;
+ }
  if(key==='broker'){
   const group=letterBlocker();
   if(!group||!brokerOffers().includes(group))return;

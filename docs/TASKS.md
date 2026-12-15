@@ -6,9 +6,13 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Let either clerk start [Box 27](BROWSER-QA.md#box-27), honor prior evidence, carry the parts with the reply and remember the decision in both ports.
 - [x] Fly third deliveries on both routes, collect each reward, and verify the local broker with ordinary standing. Check an unaffordable offer and reload after a funded introduction.
-- [ ] Give Slate Gate and Brass Gate distinct bar interiors. Both currently show the same waterfront through the window. Match exterior activity and the signed decision inside. Respect the single-scene art review before wider conversion. Cast and record both clerks.
+- [x] Give Slate Gate and Brass Gate [distinct canteens](RIFT-ROOMS.md) with live station windows. Reflect the signed choice and pending deliveries at both counters. Follow the two night cooks’ story in either direction.
+- [ ] Cast and record both clerks and the ten regulars. Keep missing takes captioned. Preserve the single Senet review before adding acted scenes to other rooms.
 
 ## Launch motion
+
+- [x] Prepare contact labels and hull contours during grid ignition without exposing them. Confirm traffic draws on every frame through the two high canteen windows and that the host station stays hidden.
+- [ ] Reduce the remaining clearance spike. On the latest desktop replay the launch peak was 32 ms at the first cockpit frame. Check a real phone separately.
 
 - [x] [Draw the cockpit on the clearance tick](BROWSER-QA.md#first-frame-at-clearance). Move the gate texture decode off the main thread. Stagger projector preparation during the initial dark interval.
 

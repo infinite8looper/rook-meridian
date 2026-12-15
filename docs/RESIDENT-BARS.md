@@ -1,5 +1,14 @@
 # Station bar residents
 
+## Last boat in
+
+In Free Flight or after the campaign, Nell and Dav handle Box 27 separately from the four people on the floor at each stop. **Meet the shift** goes to the tables. **Back to the bar** returns to the clerk. The public terminals, introductions, rumor, round and chart broker remain available. Work, tips and introductions depend on standing. The counter is always open.
+
+* At Slate Gate, Joss Wen cooks at End Stool. Rell knows the price sheet at Brass. Kye can introduce the Ash Legion. Amba and Ira have assignments.
+* At Brass Gate, Edda Wen runs the Red Kettle. Lio knows the price sheet at Slate. Ove can arrange an introduction. Fen and Sula issue assignments.
+
+Once either mail service opens, talk to either cook. Carry a line of their mother’s song to the other, then come back with the answer. Check the pilot log if you lose the name. This trip can share a delivery with the post. No receipt is consumed. The cooks remember how they keep time after the reunion. [Review both rooms](BROWSER-QA.md#rift-canteens).
+
 ## Night bread
 
 Kit Avra at Verdant Reach and Eli Verret at Juniper Reach once worked in the same kitchen. [Follow up on the oven](BROWSER-QA.md#night-bread) at Kit’s bar or take the order by radio after a signed Longhaul Union delivery at Verdant Reach. The two counters take partial deliveries, pay on completion and leave the mission slot free. The first trays can go to the watch for five points of Longhaul Union standing. If you choose tins instead, either cook can turn two Food Rations into two Luxury Food once per landing. Cargo age carries over if you mix in an older batch.

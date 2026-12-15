@@ -2672,3 +2672,19 @@ button.ward-row i{right:auto;left:-11px}
  #ui .box27 .actions{margin-block:5px}
  .box27-stamp{font-size:13px;padding-block:5px}
 }
+
+/* Cut the glazing out of the room in its own pixel coordinates. An
+   opaque painting is also the fallback if motion or masking is off. */
+.rift-canteen{position:absolute;left:75%;top:48%;transform:translate(-75%,-48%);width:max(100vw,177.6833vh);aspect-ratio:1672/941;container-type:inline-size}
+.rift-canteen img{display:block;width:100%;height:100%}
+.rift-canteen::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09111c99,transparent 65%),linear-gradient(0deg,#09111c88,transparent 22%)}
+#backdrop.bar:has(.rift-canteen.live){background-color:transparent;box-shadow:none}
+.end-stool.live img{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941'%3E%3Cpath fill-rule='evenodd' d='M0 0H1672V941H0Z M1106 318 A191 196 -10 1 1 1488 314 A191 196 -10 1 1 1106 318Z'/%3E%3C/svg%3E") center/100% 100%}
+.red-kettle.live img{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941'%3E%3Cpath fill-rule='evenodd' d='M0 0H1672V941H0Z M910 193Q910 164 940 163L1516 136Q1550 136 1550 172V321Q1550 350 1519 351L940 357Q910 357 910 327Z'/%3E%3C/svg%3E") center/100% 100%}
+.rift-signal{position:absolute;top:30%;left:49%;transform:skewY(-5deg);width:4.5cqw;height:2.55cqw;background:linear-gradient(#665342,#332a20 20%,#181513);border:.13cqw solid #15120e;border-radius:.32cqw;box-shadow:inset 0 .1cqw #ba9066,.1cqw .25cqw .34cqw #080604;display:flex;align-items:center;justify-content:space-evenly;color:#dcc9a2;font:bold 1.06cqw monospace}
+.red-kettle .rift-signal{top:27.2%;left:43.1%;height:2.05cqw;transform:skewY(-2deg)}
+#backdrop:has(.rift-canteen)+#ui .viewhead .wealth{background:#0b141fee;color:#ffe6aa}
+.rift-signal i{width:1.38cqw;height:1.38cqw;border-radius:50%;box-shadow:0 0 0 .12cqw #9a774e,0 0 0 .28cqw #140f0c;background:radial-gradient(circle at 37% 29%,#ffedbf 3%,#825428 20%,#321808 70%)}
+.rift-signal.lamps.waiting i{background:radial-gradient(#fffcd2,#ffaf35 65%,#ae5111);box-shadow:0 0 .7cqw #ff9d00,0 0 2.4cqw #ed771aaa}
+.rift-signal.keys i{background:linear-gradient(85deg,#867054,#ba9064 37%,#130d0a 40% 59%,#9d835e 62%,#725939)}
+.rift-signal.keys.waiting i::after{content:"";position:absolute;right:.6cqw;bottom:-.8cqw;height:1.8cqw;width:.33cqw;background:#ae3720;transform:rotate(-15deg);box-shadow:.1cqw .15cqw .2cqw #080604}
