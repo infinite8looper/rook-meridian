@@ -2358,6 +2358,8 @@ Object.assign(VoiceBank.clips,{
   "Wynn Bell\nMy apprentices have given notice. Evi wired the oven light and Sol cut the glass. They\u2019ve got their lamp tickets. I\u2019d like to see them work together.": "assets/voices/ef9d71965f394a238a48.mp3",
   "Wynn Bell\nThe pit at Cedar Crossing hires by the cage. Could you take their papers up?": "assets/voices/07f40b2aca83d3dbc8f3.mp3",
   "Wynn Bell\nEvi goes down first. Sol follows ten minutes later in the same cage. They\u2019ve done it that way for years.": "assets/voices/4f1b453c313fef34516b.mp3",
+  "Wynn Bell\nHere\u2019s the reference. Now the pit has to pay them from the first shift. I\u2019ll tell them tonight.": "assets/voices/35f272ebd91ebe692f99.mp3",
+  "Wynn Bell\nOne hook on the board, two names. I know what that means. My dad used to leave his check on the nail till both men came up.": "assets/voices/90fe56463b71c7dda50f.mp3",
   "Wynn Bell\nI\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.": "assets/voices/a211b619c001efab2fb6.mp3",
   "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.": "assets/voices/ad64e512e47bd069c63f.mp3",
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
