@@ -325,7 +325,9 @@ function drawSurfaceTraffic(r,v){
  const nose=V.unit(V.add(V.mul(basis[0],dir*span),V.mul(basis[1],rise)));
  const right=V.mul(basis[2],-dir);
  const shipBasis=[right,V.cross(nose,right),nose];
- drawShip(plan.ship,at(x,3+Math.sin(phase*Math.PI)*2,z),2.2,shipBasis,null,.24,r);
+ // Planetary docks keep their own clock while the orbital simulation sleeps.
+ // Advance the nozzle particles and lamps on the same pass as the hull.
+ drawShip(plan.ship,at(x,3+Math.sin(phase*Math.PI)*2,z),2.2,shipBasis,null,.24,r,false,false,v.elapsed);
 }
 // Clear deck rectangles and floor vanishing heights, measured on the 1672 × 941
 // plates. Stay inside the cable runs, planter, rails and pit equipment at the edges.

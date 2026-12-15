@@ -122,3 +122,20 @@ test('canvas projects individual gas packets and clips them against intervening 
  visible=0;deck.depth.fill(1/5);drawCanvasDriveJet(r,jet,deck);`);
  assert.ok(run('clear>40&&fills===2*clear&&visible===0'));
 });
+
+test('a surface lighter keeps shedding gas when the orbital clock is stopped',()=>{
+ const run=bench();
+ run(`const plan={horizon:'art/horizon-ice.webp',handed:1,shipZ:47,ship:4,trafficPhase:0};
+ const camera={eye,basis:V.basis(0,0,0)};
+ r.cam=camera;
+ r.cache=new Map([['h4',{m:{exhaust:[{x:0,y:0,z:-1.6,r:.24}]}}]]);
+ r.mesh=r.glow=()=>{};
+ function pass(elapsed){
+  r.jets=[];drawSurfaceTraffic(r,{plan,camera,elapsed});
+  const jet=r.jets[0];
+  return packets(jet).map(q=>[q.age,V.dot(V.sub(q.pos,jet.origin),jet.axis)]);
+ }
+ const a=pass(39),b=pass(39.02),still=pass(39.02);`);
+ assert.ok(run('a.length>10&&a.some(([age,x],i)=>b[i]?.[0]>age&&b[i][1]>x)'));
+ assert.ok(run('JSON.stringify(b)===JSON.stringify(still)'));
+});
