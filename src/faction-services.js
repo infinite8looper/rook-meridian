@@ -282,6 +282,10 @@ function contactDisposition(e){
  return 'Neutral';
 }
 function npcOpponent(e){
+ if(e.ambientRaider&&p.saffronPatrols?.riftCall){
+  const watch=riftInterception(e);
+  if(watch)return watch;
+ }
  if(e.awaitingRelief&&p.mission?.sunwardFlight?.squadron?.stationAssault)return defenseStation();
  if(e.asterTrade)return nearest(world.filter(q=>isFlightVessel(q)&&q.faction&&factionAccord(e.faction,q.faction)<=-65&&dist(q.pos,e.pos)<1200),e.pos);
  if(e.walkerPacket)return saffronOpponent(e,'hessian');
