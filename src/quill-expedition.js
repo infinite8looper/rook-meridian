@@ -494,6 +494,7 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(s.homeFlight)saveFieldHelm(s.homeFlight,true);
  if(p.mission.yardPatients)rememberYardPods();
  if(s.plasmaWatch?.inside)saveCoreTow(s.plasmaWatch);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
@@ -552,11 +553,15 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
- }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
+ }else if(transit?.lane&&!transit.formation){
+  const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
+  if(s.homeFlight)s.transit.drive=pilotDriveRecord();
+ }
  else delete s.transit;
 }
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
+ if(state?.homeFlight&&!state.transit&&expeditionLeg()==='homeward')resumeFieldHelm(state.homeFlight);
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
  if(state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEmitterRounds(state.plasmaWatch);
  if(sphere||state?.gateSortie||state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEscortFire(sphere||state.gateSortie||state.plasmaWatch);
@@ -602,6 +607,7 @@ function resumeExpeditionLane(){
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
  const e=resolveEscortLane(t);if(!e)return;
  transit={...t.motion,e,gate:e.id};
+ if(state.homeFlight&&t.drive){restoreManualDrive(t.drive);flight.boost=transit.age>0}
  // Early Drift saves captured the blockade before the ride and wing orders.
  // Rebuild those fields in place without spawning a second gate watch.
  if(state.driftBlockade&&transit.lane&&!transit.end){

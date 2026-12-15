@@ -466,10 +466,14 @@ function snapshotBell(){
  rememberMineWatch();
  const s=p?.mission?.bellFlight;if(!s||(s.leg!==bellLeg()&&!bellLandingFlight())||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
+ if(s.surveyInbound)saveFieldHelm(s,true);
  for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
- if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
+ if(transit?.lane){
+  const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
+  if(s.surveyInbound)s.transit.drive=pilotDriveRecord();
+ }else delete s.transit;
 }
 function resumeBellLane(){
  // Early ambush autosaves captured the disabled drive just before its
@@ -488,13 +492,16 @@ function resumeBellLane(){
  // Early standoff saves omitted the held Go To order. Avoid spawning
  // those pilots at the ship's default half throttle during the call.
  if(p.mission?.bellFlight?.standoff&&!p.loc?.manualDrive&&!p.loc?.chartHelm)flight.throttle=0;
+ if(convoy?.surveyInbound&&!convoy.transit&&(bellLeg()==='inbound'||bellLandingFlight()))resumeFieldHelm(convoy);
  const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
  if(bellLeg()==='station'){
   const s=bellState(),frames=world.filter(e=>e.oreFrame!==undefined),axis=V.unit(V.sub(bellTip,frames[0].pos));
   s.section=frames.find(e=>V.dot(V.sub(e.pos,flight.pos),axis)>=0)?.oreFrame??4;
   delete s.transit;flight.auto=null;selectBell();return;
  }
- const e=resolveEscortLane(saved);if(e)transit={...saved.motion,e,gate:e.id};
+ const e=resolveEscortLane(saved);if(!e)return;
+ transit={...saved.motion,e,gate:e.id};
+ if(convoy.surveyInbound&&saved.drive){restoreManualDrive(saved.drive);flight.boost=transit.age>0}
 }
 function oreApproachPoint(frame){
  const axis=frame.gateAxis,offset=V.sub(flight.pos,frame.pos),along=V.dot(offset,axis);
