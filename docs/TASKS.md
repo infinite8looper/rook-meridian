@@ -1209,8 +1209,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Support partial recovery from multi-unit loose canisters.
 - [x] [Track the caller and watch the surrendered cases move](BROWSER-QA.md#cargo-on-the-beam). Resolve pickup races, short holds, interrupted transfers, partial payments and Continue. Keep the marked ship independent of steering. Show transverse drift during an engine cut.
 - [x] [Compare the receiving ship, cargo, fittings and notebook](BROWSER-QA.md#reading-the-receiving-ship). Fly both refusals using thrust and cruise. Check the demand card astern and the target schematic at 667 × 275 in Chrome.
-- [ ] Repeat the aft calls on a physical phone with touch controls and tilt. Check long caller names, safe areas, timing, and the lower telemetry scroll region. Check the remaining mesh-index assumptions in NPC handling and generated hold capacity separately from scanner identification.
-- [ ] Validate economy/drop tuning and cargo readout layout in browser play.
+- [x] [Resolve actual ship models and scan hold space](BROWSER-QA.md#working-salvage-hulls). Check generated cargo against physical capacity, preserve the independent and industrial salvage profiles, and test damaged fittings across Continue.
+- [x] Compare the hold reading and fittings in the notebook and the short landscape status view. Check the cost of mixed purchased and salvaged lots through jettison, pickup, reload and resale.
+- [ ] Repeat the aft calls on a physical phone with touch controls and tilt. Check long caller names, safe areas, timing, and the lower telemetry scroll region.
+- [ ] Compare salvage payouts across early, middle and frontier markets. Check the mixed lot on the dealer and in-flight comparison screens in a browser. Include interrupted pulls and perishable freight.
 
 ## Docking camera continuity pass
 

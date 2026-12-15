@@ -1,5 +1,16 @@
 # Local browser verification
 
+## Working salvage hulls
+
+Choose the highlighted temporary pilot. Build `68a375ad813ea538` on the local review server keeps these slots separate from your normal saves. These links require the review server on this Mac.
+
+* [Rotate the salvage ship](http://127.0.0.1:8942/carrier-591/review-starts.html?start=raiderbook). Zoom in on the four bins, hoses, deck mounts and the underside tractor ring. Look for gaps under equipment or parts poking through the cockpit. Scroll to the recorded fit. Stillwave and Crossfeed Mk I should sit on the two forward mounts, with Stillwave Turret on the deck.
+* [Check the pickup on a short screen](http://127.0.0.1:8942/carrier-591/review-landscape.html?start=raiderhold). Open Contacts immediately, choose Scan selected ship, then Target status. Compare the numbered positions with the notebook. One food ration and five units of gold leave 54 of 60 units free. Scroll for the rest of the right column.
+* [Follow a transfer](http://127.0.0.1:8942/carrier-591/review-starts.html?start=raidercall). Mark the caller, scan with O, then use F7 to surrender the requested cargo. Check the tractor origin and the previous reading. Scan again to see the new load.
+* Run `node --test tests/trade-bids.test.mjs tests/pirate-demands.test.mjs` to check the old third socket, actual cost of mixed lots, paid canisters through Continue and sale proceeds. The mixed lot starts with four purchased units at 108 credits each, ejects two, reloads, picks up two free units and recovers the original pair. The final average is 72 credits and the sale at 126 credits each earns 324 credits above purchase cost.
+
+The previous review below predates the physical salvage rig. Its third fixed mount and its scanner readout are historical.
+
 ## Reading the receiving ship
 
 Choose the highlighted flight in [the local review](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raideraft). The chooser uses isolated saves. Build `e49f3b3f0e798f28` includes the aft controls. Use carrier-588 to get the latest stylesheet.
