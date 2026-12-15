@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Lower galleries, exit traffic and Brass Hollow
+
+Continue on expansion/beams-and-discoveries. Preserve the approved holosphere, landscape phone layout and single Senet scene for visual sign-off before migrating other scenes. See PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for the broader original campaign, populated routes and artwork work.
+
+**Review 420b46b80bcbaaaf.** Choose the highlighted pilot on [Verdant Reach](http://127.0.0.1:8942/carrier-505/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-505/review-starts.html?start=silverpass), [Brass Hollow approach](http://127.0.0.1:8942/carrier-505/review-starts.html?start=carbonbay), [Jade Crossing](http://127.0.0.1:8942/carrier-505/review-starts.html?start=jadeexit) or the [landscape gallery](http://127.0.0.1:8942/carrier-505/review-landscape.html?start=departures). Append &timing=1&profile=1 for timings. All 160 starts passed pilot loading and action checks in the VM. See BROWSER-QA.md for the measured frame gaps and command lines.
+
+**d2bf956a.** The user saw ships crossing the camera and stop-motion departures. The lower gallery looks up from beside the rail and includes the full upper corner in its jamb calculation. Prepare approaching crews’ fitting seats when entering the bay. A 27.6 ms calculation 4.89 s into Verdant was the cause of a recurring hitch. Recheck the entire opening and unrelated traffic whenever moving a camera. All 166 full-hull checks and both 65-second replays at 30, 60 and 120 Hz passed.
+
+**f0f3ce33 and a25e1ec4.** Take one scanner reading on arrival before the tunnel moves the pilot. Keep reputation separate from historical reports per mouth. Four hostile starts reached the suggested ports with no impacts through save and restore. The waiting pilot was destroyed at both hostile gates. On fresh independent visits to Drift-29 survey version 2 uses station mesh 6 for the larger carbon works. Old in-flight saves retain the shorter approach. Chrome reached Brass Hollow from the chart. The new final kilometre showed the six towers and completed docking, then launched outward from the cockpit with a 15 ms peak.
+
+**Next.** Measure cold dock-to-bay and restored cockpit startup separately. Chrome recorded a 169 ms handoff and a 232 ms first world draw. Keep gallery physics and clearance tickets intact. Check landscape on physical hardware. Continue other hostile exits, inter-system traffic, campaign work and the Senet review. The final combined run passed 170 tests covering launch, transit, navigation, the notebook, regional freight and night register. The full repository suite and physical phone checks remain open.
+
+**Storage and publishing.** Keep /private/tmp/rook-dec12-tank-replot-site, 8942, /private/tmp/rook-slag107-starts.json, dist/review/dec15-558-*, dist/review/dec15-564-* and /private/tmp/rook-seat24-check.3sgrV8. The mirror excludes unrelated src/npc-cargo.js edits. Preserve three HANDOFF whitespace removals, .claude, notes and two cast-shape targets. Removed the two intermediate diagnostics 501 and 502 only. APFS shared 19.41 GB of duplicate content across older previews without a measurable net increase in free space. About 25 GiB free. Prefer build:verify for intermediate builds. GitHub DNS failed on the development branch push. Retry git push origin HEAD:expansion/beams-and-discoveries. The verified local incremental backup dist/review/arrival-watch.bundle needs f711607d.
+
 ## December 15 · Cockpit release and deck redraws
 
 Continue on expansion/beams-and-discoveries. See the next entry for Tern Post, branch context and ongoing campaign and art priorities. Preserve the approved holosphere. Keep the one-scene Senet review before wider changes.
