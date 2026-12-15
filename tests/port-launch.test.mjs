@@ -637,6 +637,8 @@ test('the review renderer accepts only local cloud maps through the launch windo
  const {run}=game();
  run("arrive('Kepler');renderer.card('art/aster-cloud-core.webp')");
  run("for(let i=0;i<3;i++)renderer.card('vent-smoke/'+i)");
+ run("renderer.card('golden-dust/0');renderer.card('golden-dust/2')");
+ assert.throws(()=>run("renderer.card('golden-dust/3')"),/Unexpected world billboard/);
  assert.throws(()=>run("renderer.card('vent-smoke/3')"),/Unexpected world billboard/);
  assert.throws(()=>run("renderer.card('art/object-rock0.webp')"),/Unexpected world billboard/);
  assert.throws(()=>run("renderer.card('veil19-cloud/foreign/core')"),/Unexpected world billboard/);
