@@ -96,6 +96,28 @@ try{
  run(`for(let i=0;i<900&&p.mission.customs.release==null;i++)updateFlight(.05);
   focusId=watchShip('tools').id`);
  await capture(run,'grayescort','Red Mesa · The third ship','A freighter is selected. Compare the selection with Orders, then use Objective and try scanning before and after closing the distance.',"inspectionReceiver()&&target()===watchShip('tools')&&obj()===watchShip('survey')",['pause']);
+ // Start the next interval through the signed handoff, with the camera
+ // lead on file. The Sunward branch starts at the gate after the detour.
+ const slate=rehearsal();
+ slate(`p=newPilot('classic');Object.assign(p,{chapter:1,port:null,system:'New York',ashbyQuestion:'windows',ashbyClearance:true});
+   p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,ashbyRevision:9,
+    prisoner:true,slateDispatch:true,transport:{reports:['dispatch','leave']}};
+   spawnLocal();enterFlight();dockAt(receivingShip());advanceScene(true);`);
+ await capture(slate,'slatework','Slate Reach · After the handoff','Review the receipt and the net-worth target for the next call. Visit Dispatch for work.',"p.chapter===2&&p.concordClearance&&independentBrief().includes('5,200')");
+ const sunward=rehearsal();
+ sunward(`p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,copperSurvey:1,borderSurvey:1,willardInvited:true,
+   ashbyQuestion:'windows',concordClearance:true,system:'California',port:null});
+  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:6};
+  spawnLocal();enterFlight();placeWitnessArrival('New York');updateFlight(.05)`);
+ await capture(sunward,'rellpermit','Sunward · Milo’s clearance','Resume and choose Fly alongside Milo. Watch the clearance copy and decide whether to relay it when he answers the patrol.',"rellLinkOpen(witnessState())&&initialPortDisplay()==='orders'",['pause']);
+ sunward(`doAction('rell:join');
+   for(let i=0;i<1800&&step().kind==='witness';i++){
+    if(witnessState().heard===6&&witnessState().link?.seal&&!witnessState().link.filed)doAction('rell:file');
+    updateFlight(.05);
+   }
+   if(!p.rellReceipt)throw Error('Rell did not receive the witnessed permit');
+   dockAt(obj());stationPage('concourse')`);
+ await capture(sunward,'copperbrief','Copper Reach · The witness account','Find Kade in the canteen. Check the account of the lighter and try postponing the escort.',"atWillardMeeting()&&step().willardMeeting==='moon'&&p.rellReceipt?.seal");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

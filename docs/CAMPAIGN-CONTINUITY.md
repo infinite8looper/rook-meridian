@@ -44,6 +44,17 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Verified in simulation.** Starting with the camera lead, Objective and Dock cleared both lanes and reached Red Mesa in about 109 seconds. The approach from the gate stopped 74 m from the post. The escort cleared the lane around 77 seconds after arrival. The Watch contact test saves during transit and again with a different ship selected. Before the fix the objective restored as the casting freighter. Now the tender remains selected and the fighter stays marked. The simulation read cargo at 1.26 km and verified the license only after closing. These are observations from the tested flight, not promised timings. Later rescue, homebound and receipt tests use separate checkpoints. Verify the whole arc in real time.
 
+## The Hollow Choir · from Slate Reach to the terraformers’ canteen
+
+| Moment | What changed | Player action |
+| --- | --- | --- |
+| Slate Reach → Hearth | Ashby is in custody. Kade is investigating the buyers. | Raise net worth by 5,200 cr from the paid balance. A live contract keeps its own orders. Once eligible, follow Kade’s course or request it at Dispatch. |
+| Landing apron → bartender | Lonner is alive. He remembers the lead Rook asked about. He warns that someone with a patrol badge was involved at Haven. | Speak to Lonner, then ask the bartender where Kade went. Check both the boarding list and the missing footage branches. Taking local work parks the trip to Copper Reach. Resume via Dispatch or finish that work. |
+| Sunward crossing → Milo | A civilian lighter has sent its clearance. The patrol is challenging it. | Use Fly alongside Milo. Stay within 230 m for six continuous seconds. On the last plea, relay the clearance or keep a private copy. The panel and Orders share the same deadline. Traffic can attest to the permit without receiving the passenger list. |
+| Crossing → Kade | The handoff at the canteen depends on what happened to the lighter and what Rook wants to share. | Dock at Copper Reach and enter the terraformers’ canteen. Choose what to tell Kade, then accept or postpone the research escort. Check the return to the table after a detour. |
+
+**Checks.** A simulation followed the 5,200 cr interval, a reload one credit short, Kade’s course, the landing apron, the bartender and the job-board detour. A separate branch activated the link, flew through the appeal, relayed the permit and docked with the resulting record. The [review starts](BROWSER-QA.md#opening-first-orders-and-service-door) deliberately skip the intervening travel. Keep the Rell and Willow decisions separate in the review.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -51,7 +62,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | Next section | Question to resolve on screen |
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
-| The Pale Reach Incident through Out of Concord | Can a returning player identify the witness, the reason for the change of allegiance and which ports remain safe? |
+| The Pale Reach Incident through Out of Concord | Check the accepted and deferred convoy, first payment at the research station, the return to Copper Reach, the cruiser diversion and Kade’s next call. Can a returning player identify why loyalties change and which ports remain safe? |
 | Golden Anchor through Krell’s Refuge | Trace custody of the panels, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |

@@ -161,6 +161,29 @@ test('Sunward interception restores surviving ships and resolves through trackin
  `);assert.ok(run("freightModel==='Freighter'&&moved&&restored&&tracked&&p.sunwardWitness==='silence'&&step().targetName==='California Minor'"));
 });
 
+test('the Slate Reach handoff explains the next 5,200 cr, Kade’s call and the conversations at Hearth',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,port:'Battleship Platte',ashbyQuestion:'windows'});
+  spawnLocal();beginStoryInterval();stationPage('concourse');
+  const reload=()=>{save();const copy=JSON.stringify(p);readStore=()=>JSON.parse(copy);startPilot('classic')};`);
+ assert.match(run('ui.innerHTML'),/Ashby is in custody.*5,200 cr more in net worth/);
+ run('p.credits+=5199;reload();openPage("log")');
+ assert.match(run('ui.innerHTML'),/Earn 1 cr more/);
+ run("p.credits++;pilotRank();stationPage('concourse')");
+ assert.match(run('ui.innerHTML'),/Plot the return to Hearth/);
+ run("AudioDeck.unlock=()=>{};doAction('acceptstory');reload();launch();finishApproach()");
+ assert.ok(run("initialPortDisplay()==='orders'&&obj().name==='Manhattan'"));
+ assert.match(run("independentBrief()"),/Dock .*Hearth/);
+ run("dockAt(obj())");
+ assert.match(run('assignmentText()'),/Speak to him on the landing apron/);
+ run("for(let i=0;i<14&&p.mission.warningRoom!=='bar';i++)warningAction('next');reload()");
+ assert.match(run('assignmentText()'),/ask the bartender about Kade/);
+ run("stationPage('bar');warningAction('open');while(p.mission.warningLine<warningRooms.bar.length-1)warningAction('next');warningAction('work');reload()");
+ assert.match(run('independentBrief()'),/Resume the trip to Copper Reach/);
+ run("doAction('acceptstory')");
+ assert.match(run('assignmentText()'),/Copper Reach.*Launch/);
+});
+
 test('Kade’s next private invitation follows independent net worth and never interrupts a live contract',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.port='Battleship Platte';spawnLocal();stationPage('dispatch');
  const waiting=ui.innerHTML.includes('pilot rank 5');startMission('story',2);const remained=!p.mission;

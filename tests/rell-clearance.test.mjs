@@ -60,6 +60,19 @@ test('Rell needs a continuous short-range copy and his live reply, including aft
  assert.ok(run("!bolts.some(b=>b.witnessVolley)&&!p.rellTurret&&!flight.auto&&world.filter(e=>e.witnessDeparture).length===3"));
 });
 
+test('Orders follow Milo’s live link, preserve the decision and point to the canteen',()=>{
+ const run=crossing();
+ assert.match(run('assignmentText()'),/230 m .*6 s to copy/);
+ run("near(120);updateWitness(6);reload();near(120)");
+ assert.match(run('assignmentText()'),/Permit copied/);
+ run('waitFor(6);near(120)');
+ assert.match(run('assignmentText()'),/Relay permit or Keep private/);
+ run("tend('file');reload()");
+ assert.match(run('assignmentText()'),/Permit witnessed/);
+ run("finish();dockAt(obj())");
+ assert.match(run('assignmentText()'),/terraformers’ canteen.*flight record/);
+});
+
 test('the clearance clock survives restoring the lighter during Milo’s plea and the final open channel',()=>{
  const run=crossing();
  run(`waitFor(6);near(120);

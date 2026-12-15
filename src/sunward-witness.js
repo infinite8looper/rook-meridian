@@ -319,6 +319,24 @@ function rellLinkAction(key){
   }
   save();
 }
+function witnessOrders(){
+ const s=p.mission.witness;
+ if(!s?.surveyed)return ['Answer the lighter near the Meridian gate.',s?.started?
+   'Monitor the civilian and naval channels.':'Approach Milo Rell within 1.6 km.'];
+ const title='Follow Milo Rell past the gate.';
+ if(!s.started)return [title,'Listen for the lighter’s hail.'];
+ const link=s.link;
+ if(link?.filed)return [title,'Permit witnessed · No passenger names sent'];
+ if(link?.private)return [title,'Private copy kept · Traffic has no record'];
+ if(!rellLinkOpen(s))return [title,'Monitor the civilian and naval channels.'];
+ if(!link)return [title,'Choose Fly alongside Milo to copy his clearance.'];
+ const ship=witnessShip('lighter');
+ if(!ship||dist(flight.pos,ship.pos)>rellLinkRange)return [title,'Close to '+rellLinkRange+' m · Rejoin Milo’s formation'];
+ if(!link.seal)return [title,'Stay within '+rellLinkRange+' m · '+Math.max(1,Math.ceil(rellSampleTime-link.seconds))+' s to copy'];
+ if(s.heard===6)return ['Decide what to do with Milo’s permit.','Relay permit or Keep private · '+Math.max(0,Math.ceil(witnessCallEnd(s)-s.age))+' s'];
+ return [title,'Permit copied · Wait for Milo to answer the patrol.'];
+}
+
 function rellLinkBody(s,contact){
   if(!contact||!rellLinkOpen(s))return '';
   const l=s.link;
