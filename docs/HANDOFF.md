@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Rift-3 traffic and checkpoints
+
+**Playable changes**. f57a4cf9 adds two regular freight crews, two route patrols and two guild wings. The four civilian starts had been inside the blue primary. Half Measure now lines up upstream before joining the return relay. Nearby pilots used to generate ice in front of the ship and send it in circles. New fragments respect the same clearance as the mail service. Read src/rift-traffic.js and tests/rift-traffic.test.mjs.
+
+**Restart and recovery**. The F1 menu and docked Flight menu from d1291824 are in main. [Two new local starts](BROWSER-QA.md#saving-in-formation) use the temporary review storage. Build fbd03e2ba00b4243 served locally and all 303 pilots passed the game-script load checks. Browser appearance and physical phone controls still need review. The named lane checkpoint kept both vessels’ positions, velocities and progress. The player stayed coupled through release and followed the next relay in an extended simulation. The restart backup recovered the scanned captain and hold without respawning a missing escort.
+
+**Follow through**. The traffic-only test covers both load changes, solar separation and open-flight hull clearance. It does not stream the player’s mining cells along an entire trip or test berth interiors. Fly the return with the pilot, break off and rejoin, and observe a raid near each guild circuit. Continue the station and hazard work listed in TASKS.md. Preserve unrelated edits in npc-cargo.js and this file.
+
 ## December 15 · Freight release queue
 
 **Verified release**. Local main and GitHub main matched cf0ef61f after an atomic push with development d62eb710. The merge passed actionlint, the release build, 218 tests and the Willow round trip including the saved return and four-unit quote. [Pages run 49649647150](https://github.com/infinite8looper/rook-meridian/actions/runs/49649647150) superseded the pending checkpoint release and contains its changes. Nine recording jobs on 2b386622 were still active. Check deployment separately.

@@ -660,7 +660,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Returning campaign and free-flight pilots can race Hollis on the original 21-ring circuit from Battleship Wager, record four split times and claim a repeatable 4,200-credit purse. Native flight verified a classified lap and an actual loss.
 - [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
-- [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
+- [x] Move the four Rift-3 traffic starts clear of the star. Fly the two freight round trips and the two guild patrol circuits. Check [saving in formation](BROWSER-QA.md#saving-in-formation) through a relay and recovering the last flight after restart.
+- [ ] Check the remaining Rift-3 star, atmospheric hazards, mining fields and station attachments. Fly the return approach with mining cells active, break off and rejoin the convoy, and check the effect of a raid near both patrol circuits.
 - [x] Reach all three Scholar’s Reach fields from system arrival, find rich drifters and tractor the ore. Reproduce with `node scripts/play/campus-fields.mjs`.
 - [x] Fly the four two-ship patrol circuits and the two-way clinic shuttle. [Twelve moons](BROWSER-QA.md#twelve-moons-at-scholars-reach) lets pilots identify both loads, choose a signal or a slower pass, and see the result in flight.
 - [x] Give Scholar’s Reach its own star Daybell and two moons, Chalk and Inkpot. Check atmospheric warnings and heat at all four bodies, all five lane alignments, the airborne save transition and the campaign departure with Kade.
