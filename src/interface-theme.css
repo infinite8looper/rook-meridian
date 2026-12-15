@@ -2708,8 +2708,10 @@ button.ward-row i{right:auto;left:-11px}
  #ui .product:has(.trade-lot)>.prodhead{grid-area:1/1;justify-content:center}
  #ui .product:has(.trade-lot) h2{font-size:17px;line-height:1.1;margin:0}
  #ui .product>.tradequote{grid-area:1/2;font-size:13px;margin:0;gap:5px;white-space:nowrap}
- #ui .product>.arrival-carrier{grid-row:2;margin:0;line-height:1.25;font-size:13px;color:#f6cf9c}
- #ui .product>.trade-lot{grid-row:3;display:grid;grid-template-columns:minmax(172px,1fr) auto;gap:5px}
+ #ui .product>.trade-totals{grid-row:3;margin:0;line-height:1.25;font-size:13px;font-variant-numeric:tabular-nums}
+ #ui .product>.trade-totals span{white-space:nowrap;color:var(--amber)}
+ #ui .product>.arrival-carrier{grid-row:4;margin:0;line-height:1.25;font-size:13px;color:#f6cf9c}
+ #ui .product>.trade-lot{grid-row:2;display:grid;grid-template-columns:minmax(172px,1fr) auto;gap:5px}
  #ui .trade-lot .lot{margin:0;gap:3px;flex-wrap:nowrap}
  #ui .trade-lot input{min-width:24px;width:0;flex:1;min-height:44px}
  #ui .trade-lot button{padding:3px 6px;min-width:44px;min-height:44px;margin:0;font-size:14px}
