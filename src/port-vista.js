@@ -701,6 +701,25 @@ function renderPortVista(){
  }else renderWorld(v.camera,true);
  if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
+function apronTrafficMoving(v,e){
+ if(!isFlightVessel(e))return false;
+ if(e.npcPort?.port===v.port.id)return true;
+ const {eye,basis,fov,maxHorizontalLens}=v.camera;
+ const delta=V.sub(e.pos,eye),r=e.r||0;
+ if(V.len(delta)<Math.max(1200,r*32))return true;
+ // A ship at cruise can cross a whole hull length between 24 Hz draws
+ // even beyond the near field. Check projected travel, including motion
+ // toward the viewer off the optical axis. Leave an empty sky at idle.
+ if(!e.vel)return false;
+ const z=V.dot(delta,basis[2]);
+ if(z<=0||z>r*600)return false;
+ const x=V.dot(delta,basis[0]),y=V.dot(delta,basis[1]),lens=Math.tan(fov/2);
+ if(Math.abs(x)>z*maxHorizontalLens+2*r||Math.abs(y)>z*lens+2*r)return false;
+ const radial=V.dot(e.vel,basis[2])/z;
+ const dx=V.dot(e.vel,basis[0])-x*radial,dy=V.dot(e.vel,basis[1])-y*radial;
+ // More than half a pixel per idle frame at 1080p.
+ return Math.hypot(dx,dy)*540>12*lens*z;
+}
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;
  if(advanceTraffic&&!dockVista.plan.surface){
@@ -720,8 +739,7 @@ function updatePortVista(dt,advanceTraffic){
  const active=dockVista.plan.surface?
   dockVista.lighterVisible||dockVista.camera.atmosphere?.continuousTraffic||
    dockVista.camera.atmosphere?.surfaceFlight:
-  world.some(e=>isFlightVessel(e)&&(e.npcPort?.port===dockVista.port.id||
-   dist(e.pos,dockVista.camera.eye)<Math.max(1200,e.r*32)));
+  world.some(e=>apronTrafficMoving(dockVista,e));
  if(active){
   dockVista.clock=0;renderPortVista();return;
  }

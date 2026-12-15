@@ -73,6 +73,24 @@ test('a long transport enters the window from the side and clears the door at di
  assert.ok(run('accel')<3);
 });
 
+test('fast traffic across the far window stays at display cadence on either side of the near cutoff',()=>{
+ const run=departures();
+ run(`
+ const far={kind:'traffic',r:13,vel:V.mul(cam.basis[0],565)};
+ const place=(x,z)=>{far.pos=mountToWorld([x,0,z],cam.eye,cam.basis,1)};
+ world=[far];draws=0;dockVista.clock=0;
+ for(let i=0;i<120;i++){
+  place((i-60)*565/120,1190+i*10);
+  updatePortVista(1/120,false);
+ }
+ `);
+ assert.equal(run('draws'),120);
+ assert.equal(run('place(0,-2200);apronTrafficMoving(dockVista,far)'),false);
+ assert.equal(run('place(4000,2200);apronTrafficMoving(dockVista,far)'),false);
+ assert.equal(run('place(0,2200);far.vel=[0,0,0];apronTrafficMoving(dockVista,far)'),false);
+ assert.equal(run('place(950,2200);far.vel=V.mul(cam.basis[2],565);apronTrafficMoving(dockVista,far)'),true);
+});
+
 test('resizing the viewing bay never exposes a parked transport, even stern first on ultrawide',()=>{
  const run=departures();
  run(`

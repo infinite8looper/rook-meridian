@@ -18,6 +18,7 @@ for(const file of files){
   const saved=${JSON.stringify(pilot)},hz=${hz},dt=1/hz;
   localStorage.setItem(slotKey(saved.slot),JSON.stringify(saved));
   doAction('slot:'+saved.slot);
+  if(mode==='station'&&!dockVista)doAction('dock:concourse');
   if(!dockVista||dockVista.plan.surface)throw Error('Expected a docked pilot at a space station');
   const port=DisplayNames.text(p.port),gaps={},seen=new Set();
   let frames=0,clearance=Infinity,nearestShip;
