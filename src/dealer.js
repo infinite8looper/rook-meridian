@@ -247,7 +247,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
    const quote=counterQuote(item),price=held?quote.sell:quote.buy,lot=buybackLot(item);
    const label=CommodityMarkets.rating(item,price,held);
    detail='<span class="commodity-rating '+label+(held?' selling':' buying')+'">'+label[0].toUpperCase()+label.slice(1)+' '+(held?'bid':'price')+'</span> · '+num(price)+' cr';
-   if(held)detail+=' · '+p.cargo[item.name]+' units';
+   if(held)detail+=' · '+p.cargo[item.name]+(p.cargo[item.name]===1?' unit':' units');
    else if(anchorOrder(item))detail+=' · Silver Anchor wants stock';
    else if(swimOrder(item.name))detail+=' · First water';
    else if(lot)detail+=(lot.carrier?' · Just landed':'')+' · '+lot.count+' left';
@@ -261,8 +261,14 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  let actions='',notes='',restriction=type==='goods'?'':marketRestriction(type,o);
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
- notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
- if(held&&Number.isFinite(avg)&&counter.qty>0)notes+='<p class="small">Sale margin · <span data-sale-margin>'+tradeSpread((cost-avg)*counter.qty)+'</span></p>';
+ notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name]);
+ const aboard=p.cargo[o.name]||0,paid=aboard>0&&Number.isFinite(avg),margin=held&&paid;
+ const space='Hold '+load()+' / '+holdSize()+' · Aboard '+aboard;
+ const basis=paid?'Average paid '+num(avg)+' cr':'';
+ if(margin)notes+='<p class="small">'+space+'</p>';
+ actions+='<p class="small trade-totals" aria-live="polite">'+(margin?
+  basis+' · Sale margin <span data-sale-margin>'+tradeSpread((cost-avg)*counter.qty)+'</span>':
+  space+(paid?' · '+basis:''))+'</p>';
  const delivery=buybackLot(o);
  if(!held&&delivery?.carrier)notes='<p class="small arrival-carrier">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
  const best=bestSurveyedBid(o);

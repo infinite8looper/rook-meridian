@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Freight recovery and phone counters
+
+**Playable changes**. 59fd8d37 keeps the dealer quote, lot controls and average cost together on short phones. 6f5e34ce adds a selected canister pull, capacity, expiry clock and the best visible open local buyer. Selecting a canister rechecks claims, range and space. Transfer still waits for the actual haul. No changes to the launch or the approved holosphere.
+
+**Evidence**. See [fresh review starts](BROWSER-QA.md#mixed-freight) on carrier-596. Chrome at 667 × 275 confirmed the direct pull. The earlier build also passed the Target status pull, six units at 72 each and the shipyard sale at 126 for a 324-credit margin. Cold freight’s Max and slider clicks, two sales and pilot log confirmed a net of 2,720 after losing one case. Node 22 passed 554 focused tests and all 291 temporary pilot starts in /private/tmp/rook-dec15-suite236.log and /private/tmp/quay86-vm236.log. The mixed-freight simulation spent 75 seconds on its two-lane trip. Free salvage was staged. Physical touch and ordinary encounter frequency remain open.
+
+**Release continuity**. Check the latest main commit and its Actions run before reporting a deployment. A main push replaces any older run. Give the full recording pass time to finish and check the live capture receipt. Keep playable batches moving to main and unfinished work on the development branch. The scheduled cleanup found no eligible review frames at 15:08 Eastern. Continue with TASKS.md and preserve the unrelated local edits called out below.
+
+## December 15 · Main promotion and regional checks
+
+**Verified release**. GitHub main advanced to b40662ef and the development branch to 1ab1efdc together. Both include the playable changes below. Main differs in documentation capture stamps. The GitHub API confirmed the release commit and tree. [Validation and deployment](https://github.com/infinite8looper/rook-meridian/actions/runs/49633550382) was running npm test at 14:59 EST. Check this run and the deployed capture receipt before treating the updated game as live. Keep game hosting on GitHub. Do not interrupt a healthy recording with another main push for tests or notes alone.
+
+**Development follow-up**. No further gameplay changes in the regional payout tests. The controlled 60-unit gold manifests produced 2, 6 and 51 units for the staged Meridian, Crownwell and Hollow Dawn pilots. At the best open local counter these sold once for 1,734, 2,856 and 19,737 credits. Recovery continued across a mid-pull reload, a full hold and a second pickup. /private/tmp/rook-dec15-partial233.log passed all six combat salvage tests. These checks use staged inventories and docking, not a survey of ordinary encounter frequency. Continue with the open visual checks and market play in TASKS.md. Recheck local review pruning at 15:08 EST or later with --if-due. Keep unrelated local edits as described below.
+
 ## December 15 · Playable releases and cold freight
 
 Jeremy approved keeping the project on GitHub and merging playable changes to main as work progresses. Keep unfinished or breaking changes on expansion/beams-and-discoveries. Check origin/main and the actual Pages run before the next promotion. A push to main starts validation and fresh recordings. A newer main push cancels the current run. Let a healthy recording finish when batching playable updates. Preserve local HANDOFF whitespace edits, the Aster fallback in src/npc-cargo.js, notes, .claude and cast shapes. See PLAYER-BRIEF.md and TASKS.md and keep Senet’s first acted scene as the visual approval step.

@@ -90,6 +90,9 @@ test('a recovered paid canister and free salvage use the actual cost of the mixe
   tradeCommodity(fuel,4,false);launch();finishApproach();
   jettison(fuel,2);save();startPilot('free');take(2);`);
  assert.ok(run("p.credits===11568&&p.cargo[name]===4&&p.basis[name]===54"));
+ const offer=run("contactSummary(world.find(e=>e.good===name&&!e.dead))");
+ assert.match(offer,/Tractor 2 units.*Best open local bid.*126 cr each · 252 cr for 2 before losses/);
+ assert.doesNotMatch(offer,/150 cr each/);
  run(`recoverCommodity(world.find(e=>e.good===name&&!e.dead));doAction('cargo');doAction('tradebid:cargo'+fuel)`);
  assert.ok(run("p.cargo[name]===6&&p.basis[name]===72&&ui.innerHTML.includes('+324 cr')"));
  run(`act('back');act('back');dockAt(world.find(e=>e.name===yard));tradeCommodity(fuel,6,true)`);
@@ -122,7 +125,12 @@ test('the buyer comparison clocks the selected lane, accounts for the spoiled ca
  assert.match(run('ui.innerHTML'),/3 of 4 expected to arrive · 3,360 cr expected/);
  run("act('back');updatePerishables(leg.seconds);save();startPilot('free');dockAt(laneRoutePort(port));stationPage('market');act('stock:hold');act('pickware:'+id)");
  assert.ok(run("p.cargo[meal]===3&&p.tradeLead.spoiled===1&&p.tradeLead.stockCost===160"));
- assert.match(run("counterBody('goods')"),/Sale margin.*?\+960 cr/);
+ const offer=run("counterBody('goods')");
+ assert.match(offer,/Choose how many units to sell/);
+ assert.match(offer,/Spoilage loss · -160 cr/);
+ assert.match(offer,/class="trade-lot".*?Sell 1 · 1,120 cr<\/button><\/div><p class="small trade-totals".*?Average paid 160 cr · Sale margin.*?\+960 cr/);
+ run("counter.qty=3");
+ assert.match(run("counterBody('goods')"),/Sell 3 · 3,360 cr.*?Sale margin.*?\+2,880 cr/);
  run("tradeCommodity(id,1,true);resume();tradeCommodity(id,2,true);resume();act('log')");
  assert.ok(run("p.tradeLead.sold===3&&p.tradeLead.receipts===3360&&p.tradeLead.stockCost===640"));
  assert.match(run('ui.innerHTML'),/sold and spoiled units · \+2,720 cr/);

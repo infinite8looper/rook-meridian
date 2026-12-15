@@ -79,10 +79,49 @@ function selectContact(id){
  box.innerHTML=contactSummary(e);
  for(const row of ui.querySelectorAll('.contact-returns button'))row.setAttribute('aria-pressed',String(row.dataset.action==='contact:'+id));
 }
+// Only ordinary commodity canisters have a market price. Sealed mission
+// freight, equipment, repair supplies and wrecks have their own recovery rules.
+function looseFreight(e){
+ return ordinarySalvage(e)&&!e.repairSupply&&!Number.isInteger(e.equipmentIndex)&&e.good&&
+  (e.amount??1)>0&&U.goods.find(g=>g.name===e.good);
+}
+function freightPullBlock(e){
+ if(e.dallasTow)return 'Under tow by another ship';
+ if(demandHasParcel(e))return 'Locked to '+flight.inspector.name;
+ if(e.tractor)return e.tractor.haul==null?'Acquiring':'Reeling in';
+ if(transit||warp||flight.sequence)return 'Tractor offline during transit';
+ if(!tractorRoom(e))return 'Cargo hold full';
+ if(!inTractorRange(e))return 'Approach within '+displayDistance(tractorReach)+' of the tractor';
+ return '';
+}
+function freightReadout(e,good){
+ if(!good)return '';
+ const count=e.amount??1,fit=Math.min(count,Math.max(0,holdSize()-load())),block=freightPullBlock(e);
+ // Look up prices only on the paused detail pages, never in the flight loop.
+ let bid=null;
+ for(const row of surveyedBids(good)){
+  if(row.system!==p.system||bid&&bid.price>=row.price)continue;
+  const port=laneRoutePort(row.port);
+  if(isChartPort(port)&&chartContactVisible(port)&&dockingAllowed(port))bid=row;
+ }
+ const quote=bid?'Best open local bid · '+esc(DisplayNames.text(bid.port))+' · '+num(bid.price)+' cr each'+
+  (fit?' · '+num(fit*bid.price)+' cr for '+fit+' before losses':''):'No confirmed local buyer';
+ const capacity=!fit?'No room in hold':fit<count?'Room for '+fit+' · '+(count-fit)+' left adrift':'Room for the full lot';
+ return '<section class="status-manifest freight-return"><h3>'+count+' × '+esc(good.name)+'</h3><p>'+capacity+'</p>'+
+  (block?'<p class="pull-block">'+esc(block)+'</p>':button('Tractor '+fit+(fit===1?' unit':' units'),'contactpull:'+e.id,'act primary'))+
+  '<p>'+quote+'</p>'+perishableInfo(good.name,e.cargoAge)+'</section>';
+}
+function pullContact(id){
+ if(mode!=='menu'||!['contacts','targetstatus'].includes(page)||navChoice!==+id)return;
+ const e=getE(+id);
+ if(!sensorVisible(e)||!looseFreight(e)||freightPullBlock(e))return;
+ stack.length=0;flight.consolePage=null;enterFlight(true,true);
+ focusId=e.id;collect(true);
+}
 function contactSummary(e){
  const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
  const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+exchangeNotice(e)+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+exchangeNotice(e)+freightReadout(e,looseFreight(e))+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&!e.companyPlatform&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -91,7 +130,7 @@ function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
  const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(contactFix(c),flight.pos))+contactDesignation(c)+'</span></button>').join('');
- shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
+ shell('Neural net / '+p.system,'Contacts','<div class="split contact-browser"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
  const e=getE(+id);if(!e||!sensorVisible(e))return;
@@ -188,10 +227,11 @@ function targetStatusPage(){
  if(report)readings.push(['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
- const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
+ const freight=looseFreight(e);
+ const controls=button(freight?'Target canister':'Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
  const installation=e.companyPlatform||armedDockSolar(e)||e.shelfBerth||e.shelfBattery||isGasRefinery(e)||e.rift5Docks||e.cityGun!=null;
  const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(cargoReading(e))+'</p>'+[[report.beforeTransfer?'Previous hold':'Trade hold',holdReading(report)],['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
- shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+targetFittingControls(false)+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to read the cargo and equipment manifest.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+targetFittingControls(false)+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to read the cargo and equipment manifest.</p>':'')+details+freightReadout(e,freight)+'<div class="actions">'+controls+'</div></aside></div>');
  refreshFittingControls(ui,e,mounts);
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
 }
@@ -315,12 +355,14 @@ function updateLiveReturns(host){
  if(band==='Loot'){
   const locked=!!(transit||warp||flight.sequence);
   host.querySelector('[data-action="flightcmd:tractorone"]').disabled=locked||!contact||
-   !['salvage','wreck'].includes(contact.kind)||!!(contact.tractor||contact.dallasTow||contact.salvaged)||!inTractorRange(contact);
+   !['salvage','wreck'].includes(contact.kind)||!!(contact.tractor||contact.dallasTow||contact.salvaged)||!inTractorRange(contact)||
+   !!(looseFreight(contact)&&(demandHasParcel(contact)||!tractorRoom(contact)));
   host.querySelector('[data-action="flightcmd:KeyB"]').disabled=locked||
    !world.some(e=>areaTractorCargo(e)||areaTractorWreck(e));
  }
  const visible=bandContacts(band),prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
  // Retain button nodes while the pilot taps or double-clicks a moving contact.
+ let freeHold;
  visible.forEach((e,i)=>{
   const action='livereturn:'+e.id;
   let row=prior.get(action);
@@ -331,6 +373,12 @@ function updateLiveReturns(host){
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
+  if(band==='Loot'&&looseFreight(e)){
+   const count=e.amount??1,room=freeHold??=Math.max(0,holdSize()-load());
+   if(!tow&&demandHasParcel(e))tow=' · locked';
+   if(!tow&&room<count)tow=room?' · room '+room:' · hold full';
+   tow=' · ×'+count+tow;
+  }
   const reading=band==='Convoy'?convoyReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
   if(band==='Convoy')row.dataset.damage=e.driveOut||convoyHull(e)<40?'critical':convoyHull(e)<70?'damaged':'sound';
   else delete row.dataset.damage;

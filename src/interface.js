@@ -935,6 +935,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}
  if(a==='contactscan'){const e=getE(+k);if(scanShip(e))sound('scan');if(page==='targetstatus')targetStatusPage();else contactsPage();return}
  if(a==='contact'){selectContact(k);return}
+ if(a==='contactpull'){pullContact(k);return}
  if(a==='contactdock'||a==='contactwing'||a==='goto'||a==='lock'){
   if(transit?.passagePhase&&(a==='goto'||a==='contactdock'))return queueArrivalOrder(getE(+k),a);
   const e=getE(+k);if(!e||!(a==='goto'?chartContactVisible(e):sensorVisible(e))){notify('Contact is outside sensor range');return}

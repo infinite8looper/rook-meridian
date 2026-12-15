@@ -54,3 +54,36 @@ test('ordinary freight survival uses the pre-bounty worth within five kilometres
  assert.equal(run('U.goods.filter(g=>g.standardCommodity).every(g=>freightDropWorth[g.name]>0)'),true);
  assert.equal(run('Object.keys(freightDropWorth).length'),38);
 });
+
+// Stage the same scanned load at three points in a pilot's career. Separate
+// the dealer proceeds from combat rewards and the cost of other freight.
+for(const [region,shipIndex,credits,units,price] of [
+ ['New York',0,6500,2,867],['New London',7,40000,6,476],['Omicron Alpha',10,390000,51,387]
+])test('a partial tractor load survives Continue and pays once at the best open local market · '+region,()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('free');
+  p.system=${JSON.stringify(region)};p.ship=${shipIndex};p.credits=${credits};spawnLocal();enterFlight();
+  const index=U.goods.findIndex(g=>g.name==='Gold'),item=U.goods[index];
+  const [buyer,bid]=world.filter(e=>isChartPort(e)&&dockingAllowed(e))
+   .map(e=>[e.name,quoteAt(item,sys(),e.name).sell]).sort((a,b)=>b[1]-a[1])[0];
+  const pod=()=>world.find(e=>e.kind==='salvage'&&e.good==='Gold'&&!e.dead);
+  const actor=makeEnemy(V.add(flight.pos,[0,0,480]),false,0,{model:31});
+  actor.cargo={Gold:60};actor.shield=0;actor.health=4;Math.random=()=>.999;
+  focusId=actor.id;scanShip(actor);const scanned=actor.scanReport.hold.used;
+  hurt(actor,20,0,'kinetic',true);const released=pod().amount;
+  const space=Math.min(released-1,5);p.cargo.Water=holdSize()-load()-space;
+  const pull=()=>{focusId=pod().id;collect(true)};
+  const resume=()=>{save();startPilot('free')};
+  pull();updateSalvageTractor(.65);const latched=!!pod().tractor;
+  resume();updateSalvageTractor(1.5);resume();`);
+ assert.equal(run('scanned'),60);
+ assert.equal(run('released'),units);
+ assert.ok(run('latched&&p.cargo.Gold===space&&pod().amount===released-space&&load()===holdSize()'));
+ run(`jettison(U.goods.findIndex(g=>g.name==='Water'),pod().amount);
+  pull();updateSalvageTractor(2);resume();`);
+ assert.ok(run("!pod()&&p.cargo.Gold===released&&p.basis.Gold===0&&dockingAllowed(laneRoutePort(buyer))"));
+ run(`dockAt(laneRoutePort(buyer));const before=p.credits;tradeCommodity(index,released,true);resume();`);
+ assert.equal(run('bid'),price);
+ assert.equal(run('p.credits-before'),units*price);
+ assert.ok(run('!p.cargo.Gold&&!tradeCommodity(index,1,true)'));
+});

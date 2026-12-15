@@ -122,3 +122,35 @@ test('the cockpit follows the advancing beam tip and reverses its pulse at conta
  run('updateSalvageTractor(.6);traceLink()');
  assert.ok(run('p.cargo.Water===1&&seen.length===2'));
 });
+
+test('Contacts checks what fits and orders the real beam on just the selected paid canister',()=>{
+ const run=rig();
+ run(`p.visited=[p.system];receiveCommodity('Luxury Food',4,160);
+  p.cargoAge={'Luxury Food':62};const lot=ejectCommodity('Luxury Food',4);
+  p.cargo.Water=holdSize()-2;const nearby=drop('Food Rations',1,10),money=p.credits;
+  doAction('contacts');doAction('contactband:Loot');doAction('contact:'+lot.id);
+  const card=contactSummary(lot);`);
+ assert.match(run('card'),/4 × Luxury Food.*Room for 2 · 2 left adrift.*Tractor 2 units.*No confirmed local buyer.*38s until next loss/);
+ run("doAction('status:'+lot.id)");
+ assert.match(run('ui.innerHTML'),/Tractor 2 units.*Target canister/);
+ run("doAction('contactpull:'+nearby.id)");
+ assert.ok(run("mode==='menu'&&!nearby.tractor&&!lot.tractor"));
+ run("doAction('contactpull:'+lot.id);updateSalvageTractor(.2)");
+ assert.ok(run("mode==='flight'&&target()===lot&&lot.tractor&&!nearby.tractor&&!p.cargo[lot.good]&&trace().length===1"));
+ run("updateSalvageTractor(2)");
+ assert.ok(run("p.credits===money&&lot.amount===2&&p.cargo[lot.good]===2&&p.basis[lot.good]===160&&p.cargoAge[lot.good]===62"));
+ assert.match(run('contactSummary(lot)'),/Cargo hold full/);
+ assert.doesNotMatch(run('contactSummary(lot)'),/contactpull:/);
+});
+
+test('a stale contact command cannot take a claimed, distant or protected lot',()=>{
+ const run=rig();
+ run(`const lot=drop('Water',3,100);doAction('contacts');doAction('contact:'+lot.id);
+  const order=()=>doAction('contactpull:'+lot.id);
+  const blocked=()=>{order();return mode==='menu'&&!lot.tractor&&!contactSummary(lot).includes('contactpull:')}`);
+ assert.ok(run('lot.dallasTow=true;blocked()'));
+ assert.ok(run("delete lot.dallasTow;flight.inspector={name:'Harbor'};p.policeWatch={order:{tow:{name:lot.name,haul:.6}}};blocked()"));
+ assert.ok(run('delete p.policeWatch;delete flight.inspector;lot.pos=at(1500.01);blocked()'));
+ assert.ok(run('lot.pos=at(90);lot.mission=true;blocked()'));
+ assert.ok(run("delete lot.mission;lot.dead=true;order();mode==='menu'&&!lot.tractor"));
+});

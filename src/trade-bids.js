@@ -150,8 +150,9 @@ function tradeLeadCard(atCounter=false){
   ' · '+num(live*estimate.remaining)+' cr expected</p>':'';
  const net=!bid.unknownCost&&Number.isFinite(bid.stockCost)?tradeSpread((bid.receipts||0)-bid.stockCost):'';
  const ledger=(bid.spoiled?'<p class="cargo-risk">Spoiled since pinning · '+num(bid.spoiled)+'</p>':'')+
-  (net?'<p>Sales less cost of sold and spoiled units · '+net+'</p>':'');
- const course=here?(count?'You are at the buyer. Choose Cargo hold to sell.':'You are at the buyer. No units aboard.'):
+  (net?'<p>'+(bid.sold?'Sales less cost of sold and spoiled units':'Spoilage loss')+' · '+net+'</p>':'');
+ const course=here?(!count?'You are at the buyer. No units aboard.':
+  atCounter&&counter.stock==='hold'?'Choose how many units to sell.':'You are at the buyer. Choose Cargo hold to sell.'):
   buyer&&chartContactVisible(buyer)&&!dockingAllowed(buyer)?'Landing denied. Check your standing and ship clearance.':
   path.length?path.map(n=>DisplayNames.text(n)).join(' → '):bid.system!==p.system?'Route unknown · survey the connecting passage.':
   !p.port&&!dest&&!p.mission?'Check landing clearance and the local chart.':'Buyer in this system.';
