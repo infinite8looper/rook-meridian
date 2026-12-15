@@ -107,7 +107,7 @@ function driftWatchPoint(e,dt){
   flyPatrolTerminal(e,dest,dt);return null;
  }
  const exit=berthFrame(dest,e).exit;
- if(dist(e.pos,exit)<140&&queueNpcBerth(e,dest,true))return null;
+ if(dist(e.pos,exit)<140&&queueNpcBerth(e,dest,true,dt))return null;
  return exit;
 }
 function spawnDriftWatch({zone,pos,arrival},[key],state){

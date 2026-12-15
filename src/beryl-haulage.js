@@ -68,7 +68,7 @@ function flyWorksCarrier(e,dt){
  if(!plan.entered&&dist(e.pos,entry)<(plan.hollow?140:500))plan.entered=true;
  if(!plan.final&&dist(e.pos,end)<(plan.hollow?215:550))plan.final=true;
  const target=plan.final?berthFrame(port,e).exit:plan.entered?end:entry;
- if(plan.final&&dist(e.pos,target)<(plan.hollow?235:135)&&queueNpcBerth(e,port,true))return true;
+ if(plan.final&&dist(e.pos,target)<(plan.hollow?235:135)&&queueNpcBerth(e,port,true,dt))return true;
  return updateNpcRoute(e,dt,{id:plan.final?port.id:e.saffronPatrol,pos:target,offLane:true,escortCheckpoint:true,r:0});
 }
 // Mobile debris is streamed just around the player. Never create new

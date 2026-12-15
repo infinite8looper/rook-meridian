@@ -2,7 +2,7 @@
 
 ## Verdant Reach and Willow Landing windows
 
-[Verdant Reach departure](http://127.0.0.1:8942/carrier-490/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-490/review-landscape.html?start=clearexit&timing=1)
+[Verdant Reach departure](http://127.0.0.1:8942/carrier-491/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-491/review-landscape.html?start=clearexit&timing=1)
 
 Click the highlighted pilot. In the first link, look for the bow at the side of the opening, then the crew turning to join its escort. Watch a full minute for a second ship and incoming traffic. In the second link, Rook waits behind the first carrier. Watch for a skipped beat as the cockpit takes over. Compare the first and second plays using the frame meter. Record the renderer and longest gap. At Willow Landing, watch a complete pair of passes in the bar with motion enabled. The stern should clear the frame even on the receding leg.
 
@@ -22,17 +22,19 @@ The Canvas renderer now keeps separate pictures of repeated fittings on the same
 
 ## Drift-29 shift board
 
-Start [Little Rain at Juniper Hollow](http://127.0.0.1:8942/carrier-490/review-starts.html?start=melt) or [Red Spindle at Brass Hollow](http://127.0.0.1:8942/carrier-490/review-starts.html?start=liners). Click the highlighted pilot. The game opens the log with the nearest available ship first. Scan its hold, join formation, and let the crew dock. Open the log again after release for a second scan and join the return flight. Inspect the ship under Signed waybills. Try these other points in the same flights.
+Start [Little Rain at Juniper Hollow](http://127.0.0.1:8942/carrier-491/review-starts.html?start=melt) or [Red Spindle at Brass Hollow](http://127.0.0.1:8942/carrier-491/review-starts.html?start=liners). Click the highlighted pilot. The game opens the log with the nearest available ship first. Scan its hold, join formation, and let the crew dock. Open the log again after release for a second scan and join the return flight. Inspect the ship under Signed waybills. Try these other points in the same flights.
 
-- [On the Juniper line](http://127.0.0.1:8942/carrier-490/review-starts.html?start=iceline) follows Little Rain below the work lights. Look for laden traffic passing above.
-- [Coupling at Carbon Works Two](http://127.0.0.1:8942/carrier-490/review-starts.html?start=spindle) starts during the automated approach. Check the turn and the clearance from the tanks.
-- [Little Rain’s notebook entry](http://127.0.0.1:8942/carrier-490/review-starts.html?start=draw) has 24 Terraforming Gases and 120 Water received. [Red Spindle’s entry](http://127.0.0.1:8942/carrier-490/review-starts.html?start=tiles) has 36 Polymers and 114 Hydrocarbons.
+- [On the Juniper line](http://127.0.0.1:8942/carrier-491/review-starts.html?start=iceline) follows Little Rain below the work lights. Look for laden traffic passing above.
+- [Coupling at Carbon Works Two](http://127.0.0.1:8942/carrier-491/review-starts.html?start=spindle) starts during the automated approach. Check the turn and the clearance from the tanks.
+- [Little Rain’s notebook entry](http://127.0.0.1:8942/carrier-491/review-starts.html?start=draw) has 24 Terraforming Gases and 120 Water received. [Red Spindle’s entry](http://127.0.0.1:8942/carrier-491/review-starts.html?start=tiles) has 36 Polymers and 114 Hydrocarbons.
 
-Regenerate the pilots using `node scripts/play/hollow-haulage.mjs <new-folder> water` and repeat with `carbon`. Each run starts in port, launches, scans, joins, releases and follows the return delivery using game actions. It reloads each exported checkpoint before continuing. These runs used a friendly standing with the Outcasts to isolate movement and delivery. Neither recorded a hull impact. Desktop Chrome showed Little Rain at 201 m, its correct cargo, the formation and selection buttons, both signed quantities and the school greenhouse note.
+For the later flights, the concourse stays open until the inbound ship finishes unloading. Leave the station and scan the next outbound load. Try [Sundial](http://127.0.0.1:8942/carrier-491/review-starts.html?start=sundial), [Pitcher](http://127.0.0.1:8942/carrier-491/review-starts.html?start=pitcher) and [Old Measure](http://127.0.0.1:8942/carrier-491/review-starts.html?start=measure). Their round trips took 201.4, 192.85 and 199.9 simulated seconds after the launch request.
+
+Regenerate the pilots using `node scripts/play/hollow-haulage.mjs <new-folder> water` and repeat with `carbon`, `sundial`, `pitcher` and `measure`. Each run starts in port, launches, scans, joins, releases and follows the return delivery using game actions. It reloads each exported checkpoint before continuing. These runs used a friendly standing with the Outcasts to isolate movement and delivery. All five finished without a recorded hull impact. Desktop Chrome showed Little Rain at 201 m, its correct cargo, the formation and selection buttons, both signed quantities and the school greenhouse note.
 
 ## Drift-23 traffic watch
 
-[Scan Bearing West](http://127.0.0.1:8942/carrier-490/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-490/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-490/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-490/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-490/review-starts.html?start=oreboat)
+[Scan Bearing West](http://127.0.0.1:8942/carrier-491/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-491/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-491/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-491/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-491/review-starts.html?start=oreboat)
 
 Under Local traffic, scan the hold and choose Follow. The ship carries 48 units of machinery. Stay outside the station while the clerk signs. Open Pilot log, expand Signed waybills and choose Inspect ship. Scan the return load and compare the beryllium with the machinery on the same page.
 

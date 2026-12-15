@@ -6,15 +6,21 @@ import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
 
 const [dir,line]=process.argv.slice(2);
-assert.ok(dir&&['water','carbon'].includes(line),'Supply a new folder and water or carbon');
+const slots={water:5,carbon:2,sundial:4,pitcher:6,measure:7};
+assert.ok(dir&&Object.hasOwn(slots,line),'Supply a new folder and one of '+Object.keys(slots).join(', '));
 mkdirSync(dir,{recursive:true});
 const {run}=game(),tick=s=>run(s,120000);
 tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{};
  Math.random=seeded('channel');p.rep.Outcasts=20;arrive('Tau-29');
- const duty=hollowServices.find(s=>s.channel===hollowChannels.${line});
+ const duty=hollowServices.find(s=>s.site.slot===${slots[line]});
  const lead=()=>world.find(e=>!e.dead&&e.saffronPatrol===duty.route.key);
  const book=()=>Object.values(p.notebook||{}).find(e=>e.type==='vessel'&&e.name===duty.route.name);
- dockAt(laneRoutePort(duty.receiver));doAction('launch');
+ dockAt(laneRoutePort(duty.receiver));
+ // Later shifts start at a distant rig. Watch their first delivery from
+ // the concourse instead of coasting away while waiting for a departure.
+ for(let i=0;i<2800&&!lead().docked;i++)updatePortVista(.05,true);
+ if(!lead().docked)throw Error('No arrival for '+duty.route.name);
+ doAction('launch');
  const impact=resolveHullImpact;let bumps=0,elapsed=0;
  resolveHullImpact=(...args)=>{bumps++;return impact(...args)};
  const status=()=>JSON.stringify([mode,page,lead()?.npcPort?.phase,lead()?.cargo,flight.autoMode,
@@ -50,7 +56,7 @@ function follow(home){
  tick("doAction('contactwing:'+lead().id)");
  assert.ok(tick("flight.auto===lead().id&&flight.autoMode==='formation'"));
 }
-reach('start',"mode==='flight'&&!lead()?.npcPort&&canScanShip(lead())");
+reach('start',"mode==='flight'&&!lead()?.npcPort&&!lead().patrolReverse&&canScanShip(lead())");
 follow(false);
 reach('line',"lead().cruise&&lead().cedarHaul.entered");
 reach('transfer',"lead().npcPort?.phase==='approach'&&lead().npcPort.age>1");

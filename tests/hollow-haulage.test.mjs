@@ -91,6 +91,24 @@ test('two signatures stay with the same hull across a coupling restore and retur
  observationNote(entry).includes('broad beans')&&observationNote(entry).includes('school greenhouse')`));
  assert.ok(run(`dockAt(laneRoutePort('Shinkaku Station'));ui.innerHTML.includes('Little Rain · Both legs signed')`));
 });
+test('a moving carrier begins braking on the frame the controller takes over, even when held',()=>{
+ const run=shift();
+ run(`const ship5=boat(5),rail=rig(5);
+ const dt5=1/60;
+ advance([ship5],800,()=>ship5.cedarHaul.final&&!ship5.npcPort);
+ const fix5=berthFrame(rail,ship5).exit;
+ advance([ship5],800,()=>dist(fix5,ship5.pos)<235,dt5);
+ const prior5=ship5.pos.slice(),speed5=V.len(ship5.vel);
+ save();
+ flySaffronPatrol(ship5,dt5);`);
+ assert.ok(run(`speed5>30&&ship5.npcPort.phase==='approach'&&ship5.npcPort.age===dt5&&
+ dist(prior5,ship5.pos)>speed5*dt5*.9`));
+ assert.ok(run(`startPilot(p.slot);
+ const waiting5=boat(5);
+ p.ship=U.ships.findIndex(h=>h.mooring==='medium');p.port=rig(5).name;
+ flySaffronPatrol(waiting5,dt5);
+ waiting5.npcPort.phase==='queue'&&dist(prior5,waiting5.pos)>speed5*dt5*.9`));
+});
 test('the upper rail camera clears the departing hull and an occupied lower rail gets priority',()=>{
  const run=shift();
  assert.ok(run(`p.ship=U.ships.findIndex(h=>h.mooring==='large');dockAt(rig(6));doAction('dock:skidWindow');

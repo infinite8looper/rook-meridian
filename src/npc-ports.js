@@ -173,13 +173,9 @@ function restoreNpcBerth(e,hub,port){
 }
 function startNpcPortVisit(e,port,dt=0){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
- if(!queueNpcBerth(e,port))return false;
- // This route step handed its time to the harbour controller. Consume it
- // now so neither the braking leg nor the queue starts with a frozen frame.
- if(dt>0)updateNpcPort(e,dt);
- return true;
+ return queueNpcBerth(e,port,false,dt);
 }
-function queueNpcBerth(e,port,committed=false){
+function queueNpcBerth(e,port,committed=false,dt=0){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  if(isGasRefinery(port)&&!veil19MinerAdmits(port,e.mooring))return false;
@@ -191,7 +187,11 @@ function queueNpcBerth(e,port,committed=false){
  e.npcPort={...berthSlot,ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
- e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
+ e.routeWait=6;e.cruise=false;e.cruiseCharge=0;
+ // Pass the unused route step to the harbour controller. Otherwise a
+ // moving hull freezes for one frame just as the braking curve begins.
+ if(dt>0)updateNpcPort(e,dt);
+ return true;
 }
 // Continue the launch track in an arc past the pressure gallery. Keep
 // the outgoing ship on the port ticket until it is abeam of the inbound
