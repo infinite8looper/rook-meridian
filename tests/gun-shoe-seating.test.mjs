@@ -88,3 +88,18 @@ test('an imported narrow hull carries a tapered gun shoe at player and NPC scale
  assert.ok(run('player.shoe&&stock!==fitted&&stockRestored&&same&&produced===pose.shoe.model()'));
  assert.ok(run('bottom.length>0&&reachesSkin&&player.shoe!==pose.shoe&&hit?.mount?.key==="0"'));
 });
+
+test('the salvage rig and racer use mirrored pads at both pilot and patrol scale',()=>{
+ const {run}=game();
+ run(`const padsFit=(model)=>{
+  const mesh=shipMesh(model),seats=[fixedSocket(model,0),fixedSocket(model,1)];
+  return seats[0].surface[0]<-.5&&Math.abs(seats[0].surface[0]+seats[1].surface[0])<1e-6&&
+   seats.every((seat,slot)=>dist(seat.surface,mesh.hardpoints[slot])<1e-6&&
+    [pilotHullScale,3].every(scale=>gunShoeError(mesh,seat,scale)<.002));
+ };`);
+ assert.ok(run('padsFit(40)&&padsFit(31)'));
+ assert.ok(run(`const mesh31=shipMesh(31),top=turretSocket(31,0),emitter=fixedSocket(31,0,'tractor');
+  mesh31.wearPanelCount>30&&mesh31.runningLights.length===2&&
+  gunShoeError(mesh31,top,3)<.002&&top.surface[1]>.3&&
+  dist(emitter.surface,[0,-.28,1.12])<1e-6&&emitter.normal[1]<-.99`));
+});

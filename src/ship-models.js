@@ -555,7 +555,10 @@
       engine(m,side*1.50,.18,-1.59,.23,ivory);
       fin(m,[point(1.47,.31,-.53),point(1.55,.92,-1.28),point(1.48,.79,-1.62),point(1.44,.30,-1.42)],.062,ivory,stripe);
       for(let i=0;i<4;i++)box(m,point(.79+i*.13,.19+i*.009,-.31-i*.06),[.071,.025,.32],stripe);
-      gun(m,side*.76,.11,-.13);
+      // Carry the entire shoe above the sloping wing and out of the louvers.
+      body(m,side*.736,[[-.211,.080,.036,.148],[-.126,.129,.069,.148],[.052,.129,.069,.148],[.101,.065,.033,.148]],stripe,'gun');
+      box(m,point(.736,.222,-.037),[.238,.019,.214],'steel');
+      gun(m,side*.736,.1315,-.037);
     }
     for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
     return m;
@@ -1701,6 +1704,84 @@
       tube(m,[s*.33,.226,z],[s*.33,.266,z],.022,.021,'edge',8);
     }
   }
+  // Removable salvage bins ride on two inner rails. The sloped shoulders
+  // carry the hinge dogs, leaving the catches accessible from the outside.
+  function recoveryBin(m,s,x,z,d,hull,stripe,row){
+    const mid=z+d/2,paint=mix(hull,stripe,row?.26:.50),steel='#65727a',dark='#242f38';
+    const at=(a,b,u)=>[x+s*a,b,z+u];
+    body(m,x,[[z,.146,.154,.035],[z+.056,.178,.193,.035],[z+d-.056,.178,.193,.035],[z+d,.146,.154,.035]],dark,steel,'gun');
+    // Two lids and side doors, recessed lock plates, three structural bands.
+    for(const u of [.25,.75]){
+      const a=d*u-.206,b=d*u+.206;
+      const panel=(p,q,r,t,col)=>wearQuad(m,p,q,r,t,col,[x,.035,mid]);
+      panel(at(-.111,.229,a),at(.111,.229,a),at(.111,.229,b),at(-.111,.229,b),paint);
+      for(const side of [-1,1]){
+        const y=side>0?.229:-.159;
+        panel(at(side*.112,y,a),at(side*.179,side*.071+.035,a),at(side*.179,side*.071+.035,b),at(side*.112,y,b),mix(paint,dark,.14));
+      }
+      panel(at(.18,-.035,a),at(.18,.104,a),at(.18,.104,b),at(.18,-.035,b),paint);
+      box(m,at(.181,.035,d*u),[.016,.100,.23],dark);
+      for(let j=-2;j<=2;j++)box(m,at(.193,.04,d*u+.035*j),[.011,.083,.014],steel);
+      for(const offset of [-.164,.164]){
+        box(m,at(.184,.033,d*u+offset),[.018,.104,.042],'gun');
+        box(m,at(.196,.042,d*u+offset),[.012,.050,.030],'edge');
+      }
+      box(m,at(0,.233,d*u),[.114,.012,.16],'gun');
+      for(const dz of [-.04,0,.04])box(m,at(0,.244,d*u+dz),[.086,.012,.019],dz===0?'orange':'steel');
+    }
+    for(const u of [.058,d*.5,d-.058]){
+      body(m,x,[[z+u-.026,.187,.201,.035],[z+u+.026,.187,.201,.035]],'steel','gun','dark');
+      tube(m,at(.111,.197,u),at(.19,.063,u),.022,.019,'edge',8);
+      box(m,at(.171,.12,u),[.056,.065,.033],'orange');
+      tube(m,at(-.089,.20,u),[s*.31,.116,z+u],.029,.037,steel,8);
+      tube(m,at(-.072,-.117,u),[s*.28,-.119,z+u],.045,.039,'gun',8);
+    }
+    cylinderZ(m,x+s*.101,-.157,z+.06,z+d-.06,.021,.021,'steel',10);
+    for(const u of [.16,.42,.69,.95])box(m,at(.13,-.104,u),[.047,.038,.028],'edge');
+  }
+  function recoveryRig(m,hull,stripe){
+    // The illuminated underside ring is the actual tractor's exit plane.
+    const z=1.12;
+    m.tractorPad=[0,z];
+    for(const [a,b,r,tone,em] of [[-.12,-.228,.178,'gun',0],[-.227,-.257,.158,'steel',0],
+      [-.256,-.269,.135,'dark',0],[-.268,-.274,.105,'ice',.85],[-.273,-.28,.073,'seam',0]]){
+      tube(m,[0,a,z],[0,b,z],r,r,tone,24,em);
+    }
+    for(let i=0;i<12;i++){
+      const angle=TAU*i/12,x=.145*Math.cos(angle),u=z+.145*Math.sin(angle);
+      tube(m,[x,-.246,u],[x,-.265,u],.009,.009,'edge',6);
+    }
+    // A broad slew ring and level forward saddles take the articulated fit.
+    m.turretPads=[[0,-.95]];
+    tube(m,[0,.165,-.95],[0,.283,-.95],.247,.225,'gun',24);
+    tube(m,[0,.283,-.95],[0,.308,-.95],.215,.202,'edge',24);
+    m.hardpoints=[];
+    for(const s of [-1,1]){
+      const pt=(x,y,u)=>[s*x,y,u];
+      body(m,s*.584,[[.604,.073,.046,.22],[.755,.153,.086,.22],[1.104,.153,.086,.22],[1.15,.098,.06,.22]],stripe,'gun','steel');
+      tube(m,pt(.58,.145,.964),pt(.225,-.045,.995),.061,.046,'steel',10);
+      box(m,pt(.584,.315,.931),[.23,.026,.228],'gun');
+      m.hardpoints.push(pt(.584,.328,.931));
+      // Sleeved hydraulic lines run the length of the cargo deck.
+      for(const [x,y,r,col] of [[.405,.215,.026,'gun'],[.342,.237,.018,'#af7555']]){
+        cylinderZ(m,s*x,y,-1.46,.823,r,r,col,10);
+        for(let i=0;i<8;i++){
+          const u=-1.39+i*.298;
+          cylinderZ(m,s*x,y,u,u+.034,r*1.34,r*1.34,'edge',8);
+          box(m,pt(x,.17,u+.017),[r*2,.134,.026],'gun');
+        }
+      }
+      for(let i=0;i<6;i++){
+        const u=-.53+i*.189;
+        slab(m,[pt(.013,.246,u),pt(.28,.246,u),pt(.28,.246,u+.17),pt(.013,.246,u+.17)],.055,i%2?hull:'#877e6c','gun',true);
+        for(let j=0;j<3;j++)box(m,pt(.138,.248,u+.046+.038*j),[.162,.008,.019],'seam');
+      }
+      const pos=pt(.874,.133,1.047);
+      box(m,pt(.858,.086,1.009),[.089,.111,.122],'gun');
+      box(m,pos,[.057,.046,.052],s>0?'mint':'orange',.96);
+      (m.runningLights??=[]).push({pos,side:s});
+    }
+  }
   function cargo(variant,faction,wreckBays=null,podColor='#355f87',compact=false) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f'],['#979fa2','#ae895b']];
     const broadback=variant===0&&wreckBays===null;
@@ -1763,7 +1844,8 @@
           for(const d of [.16,length-.22])cylinderZ(m,x,y,z+d,z+d+.055,R*1.04,R*1.04,'dark',10);
           box(m,[x,y+R,z+length*.48],[.12,.025,.18],stripe);
         }else{
-          const w=variant===6?.37:train?.50:.55, h=layers===2?.285:.4, d=length-.07;
+          const w=train?.50:.55, h=layers===2?.285:.4, d=length-.07;
+          if(variant===6){recoveryBin(m,s,x,z,d,hull,stripe,r);continue}
           if(variant>=7){
             const paints=['#a56c43','#758890','#536865','#a3956c'];
             const color=mix(hull,paints[(r+variant+(s>0?2:0)+l)%4],.69);
@@ -1850,6 +1932,7 @@
       for(let i=0;i<5;i++)tube(m,[.17+i*.043,.396,.62],[.17+i*.043,.405,.84],.014,.016,'#9d826b',7);
       slab(m,[[.14,.42,.56],[.43,.45,.58],[.48,.55,.70],[.22,.47,.73]],.018,'steel','dark');
     }
+    if(variant===6&&wreckBays===null)recoveryRig(m,hull,stripe);
     if(variant>=9&&wreckBays===null){
       // The same full-size containers bolt onto two or three paired load frames.
       m.podSeats=[];m.runningLights=[];
