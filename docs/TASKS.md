@@ -650,7 +650,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Review the loading rail and Verdant Reach departure on real displays. Check cold and warm starts, engine glow, camera clearance, motion at the turn and actual frame timing on desktop and landscape phone.
 - [x] Inspect nine Drift-23 racks, all 36 bays and the lamps above them. Check both faces of the gate from both systems. Fly both outcomes of [The relief hand](BROWSER-QA.md#the-relief-hand) through save and reload.
 - [x] Prevent Amber Hollow arrivals from coasting onto an active launch rail. Test both queue orders and cancellation. Measure the projected hull at Verdant Reach and check the full minute of passing traffic.
-- [ ] Finish the Drift-23 audit of discoverable wrecks and patrol paths. Compare trade stock and equipment at each port. Check the shift card, its transcription and both family letters on desktop and landscape phone.
+- [x] Check both Drift-23 wrecks, 17 patrol cylinders, three station markets and both rig exchanges. Follow [Bearing West](BROWSER-QA.md#drift-23-traffic-watch) through the signed return load. Test the six other deliveries, recovery priority, short receipts and repeat encounters.
+- [ ] Compare remaining long-distance trade traffic and individual equipment prices in Drift-23. Check the shift card, its transcription and both family letters on desktop and landscape phone.
 
 ## Chapter Eight flight review
 
@@ -849,7 +850,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fly the western California and eastern Huntsville Xeno assault paths, preserve the selected departure hole on Continue, and follow the Huntsville wing back past all four fixes. [Routes and flight evidence](RESEARCH.md#western-and-eastern-xeno-assault-patrols-in-texas)
 - [ ] Restore the remaining Texas traffic. The census leaves 104 path cylinders and 12 other positive area tables, plus portions of lanes 2 and 3 and the eastern background. The New York and Hudson lanes still need their original disruption encounters.
 - [x] Fly Hollow Dusk’s two patrols and two trader routes under the shared regional encounter clock. An inbound Veil-19 pilot saw twelve local ships, scanned a packet at 399 m and reopened the same traffic with 2.46 seconds on the clock. [Sources and flight evidence](RESEARCH.md#hollow-dusk-traffic)
-- [ ] Survey missing area encounter families in Rift-7, Cinder Reach, Drift-23 and Hollow Crown before extending the shared regional clock to those charts.
+- [x] Add [local traffic in Drift-23](RESEARCH.md#drift-23-local-traffic) to the shared regional clock. Preserve the four separate long patrols.
+- [ ] Survey missing area encounter families in Rift-7, Cinder Reach and Hollow Crown before extending the shared regional clock to those charts.
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
 - [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:
   - [x] Rift-5 (retail 27). All 27 fly at their chart fixes, four with their racks and 23 as logged hulls. [Table and translation](RESEARCH.md#rift-5-wrecks)

@@ -136,6 +136,12 @@ After the story, open the shift board at Amber Hollow Station or check the pilot
 
 Scan within 2 km, join formation and wait for a signature when unloading finishes. Scan the return load separately to keep both receipts on the hull in Rook’s notebook. A fighter can follow the carrier and watch from outside. A large freighter can take the upper mooring and select Transfer camera, then Loading rail, while the carrier works the lower collar. The radiation seam and local patrols remain active. [Flight and gallery checks](BROWSER-QA.md#beryl-works-shift-board)
 
+### Following local traffic
+
+At Amber Hollow, launch and look for Bearing West or Copper Kite under **Pilot log → Local traffic**. If the rail is empty, give the next shift time to arrive. Scan within 2 km, then follow the carrier. Let the pilot land. The clerk signs for whatever cargo made it to the dock. Inspect the ship from **Signed waybills** to compare the counts. On departure a second scan updates the manifest and keeps the signed delivery in Rook’s notebook.
+
+Linen Chest and Ninth Key serve Indigo Gate. Tide Bell, White Ash and Red Net use the three passages to Verdant Gate. Some crews will refuse formation if you are on bad terms. In the two mining fields, recovery skiffs compete for loose cargo. A canister already on your tractor stays yours.
+
 ### The relief hand
 
 Look for a letter from Dessa Rhun on the Amber Hollow concourse in independent flight. The Milk Run lost two drivers. Only one appears on the company notice. Launch and follow the bearings in Pilot log. Inspect the blue water rack and the couplings of the train, even if someone has already stripped the cargo. Turn over the shift card in the notebook to see who signed each wagon. No cargo space is required.
@@ -369,7 +375,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-13 (BW05) | 3/3 | 8/8 | 11/11 | 77 / 5 / 11 | port services and traffic |
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
-| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks and both gate faces checked, compare port stock and patrol coverage |
+| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks, 11 local areas and 7 freight services checked, audit remaining long trade routes |
 | Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |

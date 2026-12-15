@@ -1709,6 +1709,8 @@ After launch, the convoy flies about 20.1 km to Krell’s transmitted fix. Tobin
 
 On a return to Drift-23 in independent flight, the unfinished relay marks a working freight route. Glass Finch and Salt Bird carry supplies to the two Beryl Works rigs. A pilot can join either carrier from the shift board, scan both consignments and return with a signed record. This traffic stays out of the chapter’s convoy and timed dialogue. See [Drift-23 beryllium transfer](POSTGAME-PORTS.md#drift-23-beryllium-transfer).
 
+Amber Hollow receives machinery from Bearing West and parts from Copper Kite. Rook can watch either crew unload, obtain a signed receipt and see ore in the same hold on the way back. [Five other services](POSTGAME-PORTS.md#following-local-traffic) call at Indigo Gate and Verdant Gate. The local crews and competing salvage skiffs enter independent flight after the story. They leave the scripted crossing alone.
+
 The unfinished line also supplies a reason to revisit the Milk Run. In [The relief hand](POSTGAME-PORTS.md#the-relief-hand), Dessa recognises two returned flasks as evidence of an unlisted driver. Rook can follow a trail from the water rack to the third coupling, decide whether to pursue a second witness and read the family’s reply after settlement. The optional job preserves the existing wreck and leaves the chapter’s order and timing intact.
 
 The photograph and the shop key reappear in later dialogue. After the ferry meeting, the player can go back to Tobin, Anja at the relay, and the two scientists. Anja can send a voice spool to Quill. Visiting the scientists before sending it leaves a later visit available. Senet’s letter and Tobin’s Sunday dinners have different dialogue according to the pilot’s earlier answers.

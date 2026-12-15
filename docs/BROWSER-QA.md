@@ -1,5 +1,21 @@
 # Local browser verification
 
+## Verdant Reach and Willow Landing windows
+
+[Verdant Reach departure](http://127.0.0.1:8942/carrier-486/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-486/review-landscape.html?start=clearexit&timing=1)
+
+Click the highlighted pilot. In the first link, look for the bow at the side of the opening, then the crew turning to join its escort. Watch a full minute for a second ship and incoming traffic. In the second link, Rook waits behind the first carrier. Watch for a skipped beat as the cockpit takes over. Compare the first and second plays using the frame meter. Record the renderer and longest gap. At Willow Landing, watch a complete pair of passes in the bar with motion enabled. The stern should clear the frame even on the receding leg.
+
+The Canvas renderer now keeps separate pictures of repeated fittings on the same object. On the booked save, a 45-sample CPU check after the initial draw took about 21 ms per Canvas finish, down from 28 ms. This ran the projection and sorting code in Node with drawing calls stubbed. Browser painting, GPU and display cadence need a separate check. The Willow window advances on every display callback during a pass. Both render paths passed the 30, 60, 90 and 120 Hz simulation checks in `tests/willow-window.test.mjs`.
+
+## Drift-23 traffic watch
+
+[Scan Bearing West](http://127.0.0.1:8942/carrier-486/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-486/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-486/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-486/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-486/review-starts.html?start=oreboat)
+
+Under Local traffic, scan the hold and choose Follow. The ship carries 48 units of machinery. Stay outside the station while the clerk signs. Open Pilot log, expand Signed waybills and choose Inspect ship. Scan the return load and compare the beryllium with the machinery on the same page.
+
+Rebuild the five saves with `node scripts/play/drift-watch.mjs dist/review/new-watch` using an unused output directory. The pilot starts at Amber Hollow with friendly Castaways. The driver flies a seeded shift using the normal traffic generator, log actions and formation controls. It saves and reloads at 5.25, 5.30, 24.10, 29.65 and 94.70 simulated seconds. No hull contact occurred. The driver suppresses drawing. Test a real display separately.
+
 ## Verdant Reach departure and the exchange
 
 [Watch the opening](http://127.0.0.1:8942/carrier-484/review-starts.html?start=departures&timing=1) · [Queue for launch](http://127.0.0.1:8942/carrier-484/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-484/review-starts.html?start=liftbay&timing=1)
@@ -153,7 +169,7 @@ Select the highlighted pilot in each review. Both use the same save from **Frida
 2. Launch from the same save. The first transport has the rail for about three seconds. Watch from the cockpit as it moves off the centerline. Keep an eye on the inbound transport and escort as well. They should keep moving through the wait and the cockpit launch. The exit should remain clear when steering returns at about eight seconds.
 3. Repeat on a wide phone in landscape and a desktop. On a 32:9 monitor watch the stern on arrival. It should vanish behind the side of the window before docking. The drive should dim as the ship settles, stay dark while queued, then flare on departure. Check actual frame pacing at full resolution. The simulation checks in `tests/port-launch.test.mjs` cover the projected hull, drawing cadence, turns, braking and separation. They cannot measure presentation time on a device.
 
-Run `node scripts/play/launch-window.mjs dist/review/dec14-chair171/booked.json` with ImageMagick available. This samples the first eight seconds of the leading ship’s projected hull through the transparent area of the actual hangar painting. The first visible pixels should enter at the side. In the booked replay, the largest silhouette occupied 6.9% of the opening on 16:9, 6.7% and 7.8% on the two landscape phone shapes and 9.9% on 32:9. Including the drive ribbons gave the same rounded peaks. The closest sampled exhaust section cleared the camera by 89.3 m. The check excludes glow and foreground equipment.
+Run `node scripts/play/launch-window.mjs dist/review/dec14-chair171/booked.json` with ImageMagick available. This samples the first eight seconds of the leading ship’s projected hull through the transparent area of the actual hangar painting. The first visible pixels should enter at the side. In the booked replay, the largest silhouette occupied 4.0% of the opening on 16:9, 3.6% and 4.1% on the two landscape phone shapes and 5.8% on 32:9. Including the drive ribbons gave the same rounded peaks. The closest sampled exhaust section cleared the camera by 177 m. The check excludes glow and foreground equipment.
 
 Check the rail exit at three seconds. At 60 Hz, adding 180 steps used to miss the end by a tiny fraction and draw the same exit pose twice. Arrivals also lost a step on requesting a berth. The regression covers both a clear and occupied corridor and five display rates. To check a longer sequence, replay the booked pilot for 100 seconds at 60 Hz. Compare the distance moved per step divided by the elapsed time with the speed at the end of the step. A vessel that repeats its position at 35 m/s is a bug. A small difference under acceleration is expected.
 
