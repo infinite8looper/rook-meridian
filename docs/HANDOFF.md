@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Cockpit release and deck redraws
+
+Continue on expansion/beams-and-discoveries. See the next entry for Tern Post, branch context and ongoing campaign and art priorities. Preserve the approved holosphere. Keep the one-scene Senet review before wider changes.
+
+**3a7d00b9 · Review 883cf049931b879a.** Click the highlighted card on [Verdant Reach](http://127.0.0.1:8942/carrier-500/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=silverpass), [queued cockpit launch](http://127.0.0.1:8942/carrier-500/review-starts.html?start=clearexit), [landscape preview](http://127.0.0.1:8942/carrier-500/review-landscape.html?start=clearexit) or [Tern Post](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternscan). Append &timing=1&profile=1 for desktop readings. The 155 pilots, including seven new Tern starts, loaded in the game VM. All 109 cockpit and launch checks passed and a separate final run passed 71 tests with the worker and parked material checks. The two intermediate scratch builds 498 and 499 were removed. Keep 500, the documented reviews, the local server, test mirror and pilot manifest.
+
+**Chrome.** Stagger late uploads in the parked hull renderer. Build shared stencils and the mesh silhouette in a worker while the ship is docked. Keep immediate fallback if a pilot launches first. The tag scan displayed the correct live ship silhouette, switches and glass. In the queued launch, the first panel draw fell from 22 to 4.7 ms and peak launch gap from 69–72 to 44 ms. Both final window runs peaked at 35–37 ms with no glass preparation on the main thread above the profiler threshold. Still open are a 28–29 ms world draw around 3.85 s at Silver and 4.89 s at Verdant, a 49 ms gap at the handoff to free flight, physical phone testing and the hostile route audit. See BROWSER-QA.md. GitHub DNS failed on push. Local incremental backup dist/review/launch-glass.bundle requires f711607d. Preserve the unrelated edits listed below.
+
 ## December 15 · Tern Post and the gallery helm
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md, BROWSER-QA.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942, dist/review and the local starts manifest intact.
