@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · The return half
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review.  Keep the development server on 8942 and dist/review intact.
+
+**Review on this Mac.** [Verdant Reach departures with timing](http://127.0.0.1:8942/carrier-471/review-starts.html?start=departures&timing=1) · [Launch behind the transport](http://127.0.0.1:8942/carrier-471/review-landscape.html?start=clearexit) · [Dora’s offer](http://127.0.0.1:8942/carrier-471/review-starts.html?start=mailcheck) · [Three receipts](http://127.0.0.1:8942/carrier-471/review-starts.html?start=stub) · [Verdict](http://127.0.0.1:8942/carrier-471/review-starts.html?start=witness). Click the highlighted temporary pilot. Build 50beee17b6e234f4, game 56aea5061ec3. Read BROWSER-QA.md for the steps. Do not replace a review directory in use.
+
+**a5b20c68.** Follow-up to Jeremy’s report of ships crossing the camera and claymation movement. Read the Verdant Reach launch entry below for the initial fixes. At 32:9 the incoming transport’s stern could still disappear in full view. The station now caps the horizontal field while preserving the aspect ratio. Other cameras are unchanged. Freighter exhaust now responds to the lock, launch rail, assembly stop and final docking. The isolated mirror passed 154 tests including tests/port-launch.test.mjs. Checked both directions of the rendered transport mesh on four screen sizes. Build verified. Both URLs served HTTP 200. No native review yet. The browser access host is unavailable. Check real draw gaps with timing=1 at full resolution, including a landscape phone. Preserve the user’s browser.
+
+**6234f50b.** The return half gives Ora’s evidence a role in Dora and Pell’s live warrants. See RESIDENT-BARS.md. The isolated mirror passed 188 tests. Ran scripts/play/return-half.mjs from dist/review/dec14-duet229/home.json into dec14-mail237. Eleven save points. Reached the buoy at 118 simulated seconds. A wrong receipt failed only that option. From the same save Tomas surrendered on the correct receipt at 134 s. Tractor recovery at 136 s, Denver at 278 s, fee at 283 s. Visited Verdant Reach, returned at 318 s and heard Dora’s account. 6,500 to 9,550 credits, no kills. Use the custody course while the contract is active. A free-flight plot will refuse. Verified all 80 starts in the game harness before the final camera and plume pass.
+
+**9e269579.** Nessa and Leda’s first auditions are in docs/voice-auditions/second-part. The accents are light. Listening and offline transcription matched. No platform takes are installed. Session 1840 is still recording Dora, Basil, Pell and Ora. Inspect /private/tmp/rook-platform-audition228.log and voice-production/second-part-audition before restarting. Follow VOICE-PRODUCTION.md and the previous handoff. Seven additional lines in return-half.
+
+**Next.** Verify live launch motion and passenger UI when the browser is accessible. Continue the campaign and inhabited-route audit. Check the next speaker references and the other issuer on a fresh job. Preserve unrelated src/npc-cargo.js, handoff spacing, notes, .claude and target files. If GitHub is unavailable, verify dist/review/return-half.bundle against HEAD and f711607d.
+
 ## December 14 · The second part
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. See the previous entry for those links. Keep the development server on 8942 and dist/review intact.
