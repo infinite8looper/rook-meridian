@@ -6,7 +6,9 @@ Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and 
 
 [Dora Hest](voice-auditions/second-part/dora-hest.mp3) has a low, grainy voice and gives the retirement line a dry pause. [Basil Lent](voice-auditions/second-part/basil-lent.mp3) takes a conspicuous breath between the toast and the explanation. The words came through in both listening and offline transcription. Compare Basil with another take before casting. His Welsh inflection is hard to hear.
 
-Pell’s first audition (seed 1741768311) delivered every word, but the high, bright read was far from the clerk’s intended register. Keep it out of the voice bank. Try a lower, matter-of-fact reading, with a dry pause before the breakfast orders.
+Pell’s first audition (seed 1741768311) delivered every word, but the high, bright read was far from the clerk’s intended register. Keep it out of the voice bank. [Pell’s second take](voice-auditions/second-part/pell-dain.mp3) uses a lower, matter-of-fact reading with a dry pause before the breakfast orders. It passed listening and offline transcription. The Midlands accent remains light.
+
+Ora’s first take has a long pause and an unclear “darn”. The warmer take (seed 412509) adds syllables before “these little holes”. Listening and offline transcription both caught the false start. Leave both out of the bank and try a clean pickup with the warmth of the second sentence.
 
 The `return-half` scene adds seven lines for Ora, Dora and Pell. Use the same speaker references as the platform. Replay Ora’s testimony in her own voice when Rook returns to the issuer’s offer. Check both the filing and verdict responses. The `second-seat` scene has 46 entries for Rook, Nessa, Kit, Ora and two passenger roles. The warrant supplies the name on the radio. Keep the same passenger performance through the initial hail, the conversation in the second seat and the transfer to the other ship. The passenger roles are scripted and await casting. Until recording and review, play these scenes using the text.
 
