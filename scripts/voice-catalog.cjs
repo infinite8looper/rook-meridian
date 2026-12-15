@@ -162,7 +162,7 @@ const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+
 for(const [speaker,line] of ashby)add(line,speaker);
 const opening=vm.runInNewContext(fs.readFileSync('src/hearth-recruitment.js','utf8')+
   '\n[...hearthMeetings.bar,...hearthMeetings.outfit,...Object.values(hearthCounterLines),'+
-  '...Object.values(hearthConcerns).flatMap(c=>[[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');
+  '...Object.values(hearthConcerns).flatMap(c=>[[\'Elias Rook\',c.ask],[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');
 for(const [speaker,line] of opening){
   add(line,speaker);
   lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';

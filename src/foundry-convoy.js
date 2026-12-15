@@ -760,10 +760,11 @@ function retryFoundryConvoy(name){
 function foundryHint(){
   const state=p.mission.convoy;
   if(!state)return 'Rendezvous with the convoy';
-  const orders={form:'Select a transport and press F4 to join formation',ride:'Hold formation through the lane',
+  const orders={form:flight.autoMode==='formation'&&getE(flight.auto)?.freightSlot!=null?
+    'Joining the convoy · Close to 145 m':'Objective (N) → Formation (F4) · Join a transport',ride:'Hold formation through the lane',
     jam:'Cover the transports as they approach the disabled ring',
     evade:'Cover Alder until she is within 2 km of the ring · F4 joins formation',couple:'Regroup at the ring · F4 joins formation',
-    arrive:'Rendezvous with the convoy at Foundry',report:'Monitor the convoy channel'};
+    arrive:'Close to 480 m of the convoy at Foundry',report:'Wait for the cargo report'};
   return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
 }
 

@@ -46103,6 +46103,25 @@
     "scene": "hearth"
   },
   {
+    "key": "Elias Rook\nCan you get word to Lonner?",
+    "line": "Can you get word to Lonner?",
+    "speaker": "Elias Rook",
+    "text": "Can you get word to Lonner?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "hearth"
+  },
+  {
     "key": "Kade\nI can leave your name with the night nurse. My mother used to work that desk. If a patient squeezed her hand she wrote down the time, even when the doctors weren’t asking.",
     "line": "I can leave your name with the night nurse. My mother used to work that desk. If a patient squeezed her hand she wrote down the time, even when the doctors weren’t asking.",
     "speaker": "Kade",
@@ -46153,6 +46172,25 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "hearth"
+  },
+  {
+    "key": "Elias Rook\nDo you have work for someone without a ship?",
+    "line": "Do you have work for someone without a ship?",
+    "speaker": "Elias Rook",
+    "text": "Do you have work for someone without a ship?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     },
     "scene": "hearth"
   },

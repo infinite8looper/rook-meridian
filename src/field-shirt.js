@@ -44,9 +44,11 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
     +waist*.0035*Math.sin(12*a+1.4*Math.sin(h*30))
     +pinch*(.006*Math.sin(79*h+8*back)+.003*Math.cos(131*h-14*back));
   const opening=c>0?Math.max(0,1-Math.abs(s)/.92):0;
-  const throat=opening*.083*smoothStep(clamp((h-1.20)/.159,0,1));
+  // Keep at least 59% of the vertical spacing between cloth rows.
+  // A deeper drop folded the upper chest almost flat under the collar.
+  const throat=opening*.043*smoothStep(clamp((h-1.20)/.159,0,1));
   const tail=.021*(s*s)*clamp((.91-h)/.10,0,1);
-  const fit=smoothStep(clamp((h-.841)/.136,0,1))*(1-smoothStep(clamp((h-1.225)/.078,0,1)));
+  const fit=smoothStep(clamp((h-.841)/.136,0,1))*(1-smoothStep(clamp((h-1.230)/.092,0,1)));
   const form=senetClothedRadius(a,h);
   const ease=.019+.007*waist+.021*Math.max(0,-c)+.004*Math.abs(s);
   const x=w*s+fit*((form+ease)*s-w*s);

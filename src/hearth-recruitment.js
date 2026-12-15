@@ -37,13 +37,39 @@ function beginHearthRecruitment(){
   stationPage('bar');
 }
 
-function recruitmentPage(tab){
+// Derive these prompts from the interaction itself. A skipped conversation,
+// an old checkpoint and a return from another room need the same next step.
+function hearthBrief(){
+ const r=p.recruitment,invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
+ if(r.patrons)return 'Return to the arrivals bar when you’re ready to '+(invited?'meet Kade at Equipment.':'ask about the ward.');
+ if(r.room==='outfit'){
+   if(!invited)return 'You need a requisition. Go to the bar and ask for Kade.';
+   if(r.outfit>=hearthMeetings.outfit.length)return 'Borrow the Waylark to escort three freighters with Ellis Ward. Choose whether to take the job.';
+   return 'Continue with Kade to arrange a loaner. Inspecting the ship is optional.';
+ }
+ if(invited)return p.hearthConcern==='lonner'?'Kade can reach the ward. Meet her at Equipment about a loaner.':'Follow Kade to Equipment to see which ship she can lend you.';
+ if(r.bar>=hearthMeetings.bar.length)return 'Kade handles missing freight. Choose what to ask about first.';
+ if(r.barPlace==='entrance')return 'Ask the bartender where the night nurse can reach you.';
+ if(!r.bar)return 'Walk to Kade’s table by the window overlooking admissions.';
+ if(r.barPlace==='aisle')return 'Sit with Kade to find a way to stay in touch with the ward.';
+ return 'Tell Kade about Silas Lonner and the evacuation from Haven Seven.';
+}
+
+function wardBrief(){
+ if(p.port)return 'Launch to meet Ellis Ward above Hearth. The Waylark is on loan for his convoy escort.';
+ if(p.mission.meeting?.met)return flight.autoMode==='formation'&&getE(flight.auto)?.isarGuide?
+   'On Ward’s wing · Listen to his briefing.':'Stay with Ward · Formation (F4) follows him during the briefing.';
+ if(flight.auto!=null&&getE(flight.auto)?.isarGuide)return 'Closing on Ward · He’ll call within 240 m.';
+ return 'Nav → Objective (N) → Go To (F2) · Close to 240 m.';
+}
+
+function recruitmentPage(tab,question=null){
   const r=p.recruitment;
   const room=tab==='outfit'?'outfit':'bar';
   r.room=room;lastPortTab=room;
   if(room!=='bar')delete r.patrons;
   if(r.patrons){
-    setBackdrop('menu');ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><span class="eyebrow">Hearth spaceport</span><h1>Arrivals bar</h1></div>'+button('Flight menu','pause','smallBtn')+'</header><div class="panelmain">'+quietBarBody()+'</div></section>';ensurePadFocus();save();return;
+    setBackdrop('menu');ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><span class="eyebrow">Hearth spaceport</span><h1>Arrivals bar</h1></div>'+button('Flight menu','pause','smallBtn')+'</header><div class="panelmain"><p>'+esc(hearthBrief())+'</p>'+quietBarBody()+'</div></section>';ensurePadFocus();save();return;
   }
   const bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
   const concern=invited&&hearthConcerns[p.hearthConcern];
@@ -54,10 +80,10 @@ function recruitmentPage(tab){
   const script=hearthMeetings[room];
   let speaker,line,actions;
   if(bar&&place==='entrance'){
-    speaker='Arrivals bar';line='The bartender is working at the brass taps. Kade has the last table overlooking admissions.';
+    speaker='Arrivals bar';line='Silas Lonner is in the ward. Until he wakes up, I can’t collect for our last shipment. My ship went down with Haven Seven. What do I put down for a local address?';
     actions=button('Walk to the counter','hearth:next','act primary')+button('Skip conversation','hearth:skip','smallBtn');
   }else if(bar&&place==='aisle'){
-    speaker='The last table';line='From her seat Kade can see everyone going through the ward doors.';
+    speaker='The last table';line='A patrol badge. Maybe Kade can put me on a duty roster. That would give the night desk somewhere to call.';
     actions=button('Sit with Kade','hearth:next','act primary')+button('Skip conversation','hearth:skip','smallBtn');
   }else if(!bar&&!invited){
     [speaker,line]=hearthCounterLines.waiting;
@@ -87,15 +113,22 @@ function recruitmentPage(tab){
     for(const [id,[label,title]] of Object.entries(views))actions+=button(label,'hearth:view-'+id,'smallBtn',title,id===(r.bayView||'bench'));
   }
   ui.className='hearth-meeting';
-  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
-    (bar?'Arrivals bar':'Equipment bay')+'</h1></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
+  ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
+    (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(hearthBrief())+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
     button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+
     '</span><p>'+esc(line)+'</p>'+(!bar&&invited?'<strong class="hearth-inspection-readout" aria-live="polite"></strong>':'')+
     '<div class="actions">'+actions+'</div></section>';
   if(!bar&&invited)hearthInspectionReadout(r.bayView||'bench');
   ensurePadFocus();
   if(bar&&(place==='entrance'||place==='aisle'))AudioDeck.stopVoice();
-  else AudioDeck.speak(line,speaker);
+  else if(question&&bar){
+    // Bind the exchange to this visit. Returning to a save or the table
+    // repeats only the answer, and leaving the room cancels the queue.
+    const exchange=[{speaker:'Elias Rook',line:question},{speaker,line}];
+    hearthBarVisit.exchange=exchange;
+    AudioDeck.playConversation('Elias Rook',exchange);
+    syncHearthSpeech(hearthBarVisit);
+  }else AudioDeck.speak(line,speaker);
   save();
 }
 
@@ -151,6 +184,7 @@ function hearthAction(action){
   else if(bar&&r.bar===length&&!invited&&Object.hasOwn(hearthConcerns,action)){
     p.hearthConcern=action;
     log('Arrivals bar · '+hearthConcerns[action].ask+' '+hearthConcerns[action].answer);
+    recruitmentPage('bar',hearthConcerns[action].ask);return;
   }else if(action==='accept'&&!bar&&r.outfit>length){
     AudioDeck.stopVoice();
     startMission('story',0);
@@ -161,7 +195,8 @@ function hearthAction(action){
 
 function hearthLogEntry(){
   const concern=Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
-  if(!concern||p.slot!=='classic')return '';
+  if(p.slot!=='classic')return '';
+  if(!concern)return p.recruitment?'<article class="card"><h3>Haven Seven</h3><p>My ship is gone. Silas Lonner, my trading partner, was hurt in the evacuation. Dr Ilyan needs a local address so the ward can reach me.</p></article>':'';
   const lines=[...hearthMeetings.bar,hearthCounterLines.concern,['Elias Rook',concern.ask],['Kade',concern.answer]];
   const r=p.recruitment;
   if(!r||r.visitedBay){

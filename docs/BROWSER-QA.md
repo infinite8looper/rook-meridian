@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Opening, first orders and service door
+
+Select the highlighted start in [the temporary pilot list](http://127.0.0.1:8942/carrier-611/review-starts.html?start=nightdesk), revision `40f51c5d35096d6b`. The local build keeps the pilot in memory. Refresh for another take. For a full opening, choose The Hollow Choir on a fresh profile. See the [continuity audit](CAMPAIGN-CONTINUITY.md).
+
+* [At admissions](http://127.0.0.1:8942/carrier-611/review-starts.html?start=nightdesk), explain why you need the bartender before clicking anything. Visit Equipment early, try a patron, pause and read the log. Check that the game still directs you to the right table.
+* [At Kade’s table](http://127.0.0.1:8942/carrier-611/review-starts.html?start=askkade), try both questions. Check the pause before Kade replies and whether Rook sounds concerned about Lonner and hesitant about being without a ship. Inspect the speaker, mouth and text together. Look out at admissions. Check the far water, lights, moving shuttle and doctor while changing rooms.
+* [Launch the Waylark](http://127.0.0.1:8942/carrier-611/review-starts.html?start=wardlaunch). Check the left Orders display and try [short landscape](http://127.0.0.1:8942/carrier-611/review-landscape.html?start=wardlaunch). Choose Objective, Go To and then Formation when Ward calls. Check that the reason to wait remains visible.
+* [Senet’s doorway](http://127.0.0.1:8942/carrier-611/review-starts.html?start=senetdoor) is the visual sign-off shot. Compare the moving profile with [the painting](../assets/art/tobin-back-door.webp). Watch the front seam, shoulder fit, hands, rain, distant lights and reflected movement. Report the camera and line spoken at the mismatch. Keep the other cast on hold pending review.
+* [The Second Register](http://127.0.0.1:8942/carrier-611/review-starts.html?start=valeclock) opens on a suspended flight just after the conversation. Resume, use Nav → Objective → Interact, then check that Orders changes after the scan.
+
 ## Calling the freight watch
 
 Choose the highlighted temporary pilot in local build `5949900804eb644a`. The three flights start paused. These pages keep checkpoints only until refresh.

@@ -49,6 +49,17 @@ const isarOrders={
   search:'Keep the corridor clear for the recovery cutters.',
   lane:'Join the marked lane to Fort Bush.'
 };
+function isarHint(state=p.mission.isar){
+ switch(state?.phase){
+  case 'arrival':return 'Wait for the diplomatic escort to pass.';
+  case 'combat':return 'Select nearest hostile (R) · Protect Ward’s flight.';
+  case 'search':return 'Wait for the cutters’ report · '+Math.max(1,Math.ceil(29-state.time))+' s';
+  case 'lane':return transit?'Stay in the lane to Fort Bush.':
+   flight.autoMode==='dock'&&flight.auto===objectiveId?'Entering the marked lane to Fort Bush.':'Convoy at Fort Bush · Objective (N) → Dock (F3)';
+  default:return 'Select the Isar (N) → Go To (F2) · Close to 720 m.';
+ }
+}
+
 function buildIsarIncident() {
   const state=p.mission.isar??={phase:'approach',time:0,losses:[],ships:{},relief:false};
   if(state.phase==='approach'||state.phase==='arrival'){

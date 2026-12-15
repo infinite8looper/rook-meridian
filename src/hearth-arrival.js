@@ -284,12 +284,40 @@ function hearthApronLight(t,cart,actors){
  }
  map.revision++;return map;
 }
+// The bar and motor pool open on the same apron. Keep the evacuation at
+// its completed mark and advance the harbour and the remaining staff together.
+let hearthHarbour;
+function hearthApronTime(bar){
+ const visit=p.recruitment;
+ return bar.age+((bar.motorPool?visit?.barMoment:visit?.bayMoment)?.clock||0);
+}
+function hearthAfterAdmission(clock){
+ // Ilyan scans the incoming lane and the rescue boat, then
+ // checks the admission pad. The eyes lead the head and the torso catches up last.
+ const phase=clock%26;
+ const turn=(a,b,duration)=>arrivalEase(phase,a,a+duration)*(1-arrivalEase(phase,b,b+duration));
+ const boat=[26,2,-5],lane=[-2.38,1.51,-8];
+ const board=V.add(admissionPad,[0,.05,0]);
+ return {role:'doctor',pos:[-2.11,0,5.87],yaw:2.89,phase:.52,scale:.99,jaw:0,
+   stance:[-.075,.10],chestTurn:-.29*turn(7.6,12.6,1.1)+.18*turn(16.7,23.4,.88),
+   lookFrom:lane,look:phase<15?boat:board,
+   eyeTravel:turn(7,12,.18)+turn(16,23,.16),
+   lookTravel:turn(7.12,12.12,.68)+turn(16.12,23.12,.56)};
+}
 function renderHearthArrival(t,bar=null){
  const r=renderer,cart=hearthStretcherPose(t),z=cart.z,camera=bar?.camera||hearthArrivalCamera(t,z),up=V.basis();
- const actors=hearthArrivalCast(t,cart).filter(actor=>!bar||!bar.occupants.has(actor.role));
+ const clock=bar?hearthApronTime(bar):0;
+ // The family and Kez went inside. The porters and patient are behind
+ // the closed doors and Rook is already in the selected room.
+ const actors=bar?[hearthAfterAdmission(clock)]:hearthArrivalCast(t,cart);
  camera.surfacePan=clamp(.47+Math.atan2(camera.basis[2][0],camera.basis[2][2])*.14,0,1);camera.surfaceZoom=.78;
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
- r.fog=null;r.spaceDust=null;r.begin(camera,'art/horizon-capital.webp','#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true});
+ const horizon='art/horizon-capital.webp',image=Art.image(horizon);
+ if(image){
+   if(hearthHarbour?.base!==image)hearthHarbour=prepareAtmosphere(image,portAtmospheres.capital,'New York/Manhattan');
+   camera.atmosphere=hearthHarbour;
+ }
+ r.fog=null;r.spaceDust=null;r.begin(camera,horizon,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,t+clock);
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,5,'#ffffff',null,hearthApronLight(t,cart,actors));
  r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
@@ -304,7 +332,7 @@ function renderHearthArrival(t,bar=null){
  const stair=mountToWorld([-6.58,0,5.62],boatPos,boatAxes,1);
  stair[1]=0;
  r.mesh('Hearth rescue boarding stair',()=>Landmarks.boardingStair(stepHeight,1),stair,1,boatAxes,17);
- const shuttle=bar?hearthApronTraffic(bar.age):havenTrack([64,16,68],[120,23,-80],2.7,t);
+ const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
  for(const [i,[x,d]] of [[6.1,-9],[6.7,-6.3],[-6.4,17]].entries()){
    const type=i?'samples':'bottles';
@@ -318,7 +346,7 @@ function renderHearthArrival(t,bar=null){
    r.mesh('custody-wheel',Landmarks.custodyWheel,[x,.138,z+dz],.60,V.basis(0,-cart.travel/.138));
  // The supine patient faces the canopy, with the raised pillow under his occiput.
  r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/survivor-head-wrap.webp');
- for(const actor of actors)arrivalActor(actor,t);
+ for(const actor of actors)arrivalActor(actor,t+clock);
  if(bar?.motorPool)drawMotorPool(bar);
  else{
    // The parked ship can be seen from the apron through both workshop doors.

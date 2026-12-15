@@ -722,6 +722,26 @@ test('Hearth speech opens only the speaking face and the lower lip returns to it
  assert.ok(state.gap>.008&&state.gap<.020&&state.upperMove<.003&&state.noseMove<.0004&&state.rest<1e-6,JSON.stringify(state));
 });
 
+test('Senet’s shirt retains its chest volume and rises continuously to the throat',()=>{
+ const run=game();
+ // Sample the three front meridians of the actual shirt, before the trim
+ // triangles. Compare the rise against the undeformed pattern spacing.
+ const fit=run(`(()=>{
+  const m=Landmarks.hearthCoat('senet'),around=64,levels=36;
+  let minRise=Infinity,depth=Infinity;
+  for(const i of [0,4,around-4]){
+    const at=j=>(j*around+i)*18;
+    for(let j=25;j<levels;j++){
+      const v=at(j);
+      minRise=Math.min(minRise,(m.p[v+16]-m.p[v+1])/(.549/levels));
+      if(j===30)depth=Math.min(depth,m.p[v+2]);
+    }
+  }
+  return {minRise,depth};
+ })()`);
+ assert.ok(fit.minRise>.58&&fit.depth>.099,JSON.stringify(fit));
+});
+
 test('Senet’s turned collar meets at the nape with both textured leaves facing out',()=>{
  const run=game();
  const result=run(`(()=>{

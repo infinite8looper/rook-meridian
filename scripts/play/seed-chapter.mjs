@@ -62,7 +62,7 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
   const document = { baseURI: 'http://localhost/', querySelector: s => { if (!nodes.has(s)) nodes.set(s, node()); return nodes.get(s); }, querySelectorAll: () => [],
     getElementById: s => document.querySelector('#' + s), documentElement: node(), body: node(), createElement: () => node(), addEventListener: noop, hidden: false, activeElement: null };
   const localStorage = { getItem: key => storage.has(key) ? storage.get(key) : null, setItem: (key, value) => { storage.set(key, String(value)); }, removeItem: key => { storage.delete(key); } };
-  const context = vm.createContext({ console, URL, document, localStorage, navigator: { getGamepads: () => [] }, Image: class { complete = false }, setTimeout: noop, clearTimeout: noop,
+  const context = vm.createContext({ console, URL, document, innerWidth: document.documentElement.clientWidth, innerHeight: document.documentElement.clientHeight, localStorage, navigator: { getGamepads: () => [] }, Image: class { complete = false }, setTimeout: noop, clearTimeout: noop,
     requestAnimationFrame: noop, addEventListener: noop, devicePixelRatio: 1, __spoken: spoken || [] });
   for (const script of shippedScripts()) script.runInContext(context);
   const run = (code, timeout = 60000) => vm.runInContext(code, context, { timeout });

@@ -42,7 +42,9 @@ function berthFrame(port,craft=flight){
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
- if(port.wick){
+ if(port.riftPier){
+  bound=72;key='rift-gallery-'+port.riftPier;mesh=riftPierWorks[port.riftPier].gallery;
+ }else if(port.wick){
   // The pilot backs onto this open apron facing the launch lane. Zero is the parked sill.
   const pad=wickDeckPose(port);origin=pad.pos;basis=pad.basis;mouthRadius=36;depth=36;mesh=null;bound=0;
  }else if(planet){
@@ -165,7 +167,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.planetRing||port.veil19Miner===0||port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
+function hasShutters(port){return !!port.riftPier||port.planetRing||port.veil19Miner===0||port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
 function shutterOpening(port,slot){
  if(port.newgatePrison){
   const cycle=port.shutterCycle;if(!cycle)return 0;
@@ -216,10 +218,10 @@ function shutterLeaves(port,b,visit){
   }
   return;
  }
- const lab=usesInsetShutter(port),half=lab?.35:17.35,width=half/6,open=shutterOpening(port),mesh=Landmarks.shutterLeaf(lab);
+ const lab=usesInsetShutter(port),half=lab?.35:17.35,width=half/6,open=shutterOpening(port),mesh=port.riftPier?Landmarks.riftLeaf():Landmarks.shutterLeaf(lab);
  for(const sign of [-1,1])for(let i=0;i<6;i++){
   const x=(i+.5)*width*(1-open)+(half+width*.51)*open;
-  const z=(lab?-.038:-1.25)-i*width*.18;
+  const z=port.riftPier?-.55-i*.78:(lab?-.038:-1.25)-i*width*.18;
   visit(mesh,mountToWorld([sign*x,0,z],b.mouth,b.basis,b.scale),b.basis,b.scale);
  }
 }
@@ -238,7 +240,7 @@ function renderBerth(port,r,t){
  const collar=b.mesh===Landmarks.landingRing;
  if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
  else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(port.riftPier?'rift-shutter':hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?mesh.doorKey:port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
@@ -278,6 +280,7 @@ function renderBerth(port,r,t){
  for(const sign of [-1,1]){
   for(let i=0;i<5;i++){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
+   if(port.riftPier)local=[sign*11.6,-8.49,5.5-i*5];
    if(hasSideReceivingLock(port))local=[Landmarks.custodyMouth[0]-sign*15.6,.33-Landmarks.custodyMouth[1],-2-i*5.4];
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
    if(port.wagerShip)local=[sign*15.6,-7.9,-1-i*6.3];

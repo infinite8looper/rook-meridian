@@ -14,6 +14,10 @@ const riftLanes=[
 ];
 function placeRiftSurvey(){
  placeSurveyPorts(riftPorts);
+ for(const [name,key] of [['Freeport 1','glass'],['Douglas Station','willow'],['Rugen Station','pale']]){
+  const hub=laneRoutePort(name);
+  if(hub)hub.riftPier=key;
+ }
  const planet=laneRoutePort('Sprague');planet.r=planet.scale=800;planet.texture='desert';
  planet.landingRing=[-16058,0,5177];planet.digBerth=true;
  add('beacon','Rift Junction',[18476,0,-15604],{laneJunction:true,r:9,scale:3});

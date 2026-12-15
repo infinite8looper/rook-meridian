@@ -2,6 +2,13 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Campaign clarity, cast and sound
+
+- [x] Carry the reason for meeting Kade through to the ship handover and first orders. Add controls and named delivery locations in the Vale campaign. See the [continuity audit](CAMPAIGN-CONTINUITY.md).
+- [ ] Play each remaining handoff from a fresh pilot and a cold restore. Record where a player first becomes unsure why they are there or how to act. Start with the first payout and Ward’s search patrol.
+- [ ] Review the spoken questions and remaining missing calls against actual gameplay. Direct contrast, pause and stress in the context of each reply. Track unlisted runtime lines separately from missing catalogue files.
+- [ ] Obtain [Senet visual sign-off](BROWSER-QA.md#opening-first-orders-and-service-door) before propagating the cast changes. Check [the chest and cloth measurements](HUMAN-ANIMATION-RESEARCH.md) in motion. Audit every animated window for water, steam, traffic, city lights and people still baked into the background. Keep each scene fully alive or fully still.
+
 ## Six windows
 
 - [x] Give Ivory Anchor [a cloakroom crew](RESIDENT-BARS.md#six-windows) with a persistent keeper and two rotating seats. Keep public services and signed jobs available.
