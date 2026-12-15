@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Opening and cast audit
+
+**Start here.** [Opening, first orders and service door](BROWSER-QA.md#opening-first-orders-and-service-door) links five temporary pilots in carrier-611. Revision 40f51c5d35096d6b contains d77915a7. All 311 review starts loaded in the VM. The browser host was unavailable for a visual pass. Jeremy’s sign-off on Senet’s turn, clothing, proportions and matching the painting is still outstanding. See [the measured change](HUMAN-ANIMATION-RESEARCH.md) and [active requests](TASKS.md). Keep the project moving across context changes.
+
+**Playable work.** 2302e2ff gives all three Rift ore terminals independent freight galleries, opening doors and saved timing. The fitted ships cleared 12 swept paths. Pale and Willow delivered. b7e6a17c connects Lonner, Kade’s loan and the Ward rendezvous after skips, detours and reloads. The left display starts on Orders. Shared harbour water, lights and clinic staff continue behind the bar and bay. bef748fc changes Senet’s shirt. c7a77214 voices Rook’s choices. d77915a7 identifies the pilot and gives the second campaign control hints and named berths. The 507 focused regressions and six subsequent guidance cases passed. The [continuity audit](CAMPAIGN-CONTINUITY.md) distinguishes flown legs from source review.
+
+**Audio.** 38/38 unique lines on both opening paths through the loan have installed clips. Listen for stress and overlap. The 3,691-line catalogue in c7a77214 has 231 unrecorded lines in six scenes. The repaired chapter driver reached the chapter 13 seed and captured 1,392 distinct keys in chapters 1–12. It found 28 additional unlisted keys, including the Ward rendezvous, Isar traffic and site-specific clearance calls. Continue with those, then the Foundry handoff. Run [the voice audit](VOICE-PRODUCTION.md#the-night-desk) again after recording. The Metal compiler was unavailable in this session. The cached Qwen model ran offline with MLX’s default device set to CPU. No full hardware or listening sign-off yet.
+
 ## December 15 · Watch release verification
 
 Local and GitHub main match 1cab7aab. Development d43ecc60 and the merge were verified by GitHub tree ID. The 1,313 regression checks and 279 merged-build checks passed, with actionlint, the static build and both rescue replays. [Pages run 49656740193](https://github.com/infinite8looper/rook-meridian/actions/runs/49656740193) is pending behind 49637056092. Check deployment status separately.

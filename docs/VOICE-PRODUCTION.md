@@ -1,5 +1,11 @@
 # Voice production
 
+## The night desk
+
+Both of Rook’s questions in the arrivals bar are recorded. Rebuild the catalogue before recording. Use the default synthetic Elias Rook reference, scene `hearth` and the two exact question strings in `hearthConcerns`. Keep the WAVs and takes.json in one raw directory. The shipped reads used the default hash seeds. `python3 scripts/master-hearth-questions.py RAW MASTER` adjusts the stress on “word” and “without a ship”, moves 240 ms of leading silence to the reply gap and preserves the two-second length. Verify the waveform before applying these curves to any new generation. The installer and `node scripts/sample-speech-motion.mjs` must use the finished recordings. Check both readings with Kade’s reply in [the booth](BROWSER-QA.md#opening-first-orders-and-service-door).
+
+Run `node scripts/audit-voice-coverage.mjs` from the repository root to compare catalogue, playback keys, actual files and both recruitment routes. For broader coverage run `node scripts/play/seed-chapter.mjs --out /tmp/rook-dialogue --verify none` and pass `/tmp/rook-dialogue/walkthrough-spoken-lines.json` to the audit. The trace follows chapter handlers through chapter 12. It skips timed calls and alternative branches. A passing file check does not certify delivery, phrasing or synchronization.
+
 ## Night bread
 
 Ten lines in `night-bread` await recording and review. Use Kit Avra’s existing voice at Verdant Reach. Cast Eli Verret once for all his Juniper Reach appearances. Check the beat between the screwdriver and the apron, then listen to the two halves of the joke on the tin. Keep the written responses available while the takes are missing.
