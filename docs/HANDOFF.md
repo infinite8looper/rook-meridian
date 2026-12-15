@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 14 · The second part
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. See the previous entry for those links. Keep the development server on 8942 and dist/review intact.
+
+**Review on this Mac.** [First lesson](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=lesson) · [Wrong note](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=waltz) · [Compare takes](http://127.0.0.1:8942/carrier-469/review-starts.html?start=takes) · [Record the duet](http://127.0.0.1:8942/carrier-469/review-starts.html?start=duet) · [Between decks](http://127.0.0.1:8942/carrier-469/review-starts.html?start=boots). Select the highlighted temporary pilot. This build includes both launch fixes. Build 668c0caed50d060b, game f0ef0c5fe6cf.
+
+**2d04ed4e.** Quiet Reach (Denver) gains a bar under the platforms. Nessa stays while five guests rotate through three seats. Two issue work. Dora and Pell use the local job ranges. The kitchen supper changes the tune. The accordion travels independently of paid freight. Kit offers two takes, Nessa adds a second part, then a real subsequent landing activates the music at the chosen destination. The log, stale controls and saved choices are covered in tests/quiet-reach.test.mjs. See BROWSER-QA.md and RESIDENT-BARS.md.
+
+**Checks.** Ran scripts/play/second-part.mjs from dist/review/dec14-detoursouth158/counter.json, music lift into dec14-duet228 and private car into dec14-duet229. The live autopilot, launch and approach controllers reached the next landing after 71 and 88 simulated seconds. Both reloaded each checkpoint. 134 checks passed in the isolated mirror, 76 review starts loaded, static build verified and regenerated voice catalog matched. Browser host unavailable. Phone controls, bar layout and actual listening to the instrument need independent verification. See the previous entry for launch testing.
+
+**Voices.** 340ceecc adds Wynn’s two remaining recorded replies after listening and offline transcription, with 59 bakery lines outstanding. The 57 new second-part lines are catalogued, not installed. Session 1840 is the six-person CPU VoiceDesign audition with output under voice-production/second-part-audition and log /private/tmp/rook-platform-audition228.log. Check that session before restarting. Check each speaker against the script by ear and transcribe via /private/tmp/rook-dec12-whisper311/bin/python with the local faster-whisper-base snapshot path. Existing kitchen cast should retain their references. For the recording command see VOICE-PRODUCTION.md. Keep previews separate from installed assets.
+
+**Next.** Check Nessa and the platform guests. Fly a real assignment from Dora or Pell and follow the payment and personal response through the platform on return. Investigate how a regular’s information can change a paid assignment. Continue the broader campaign and world audit. Do not stage the unrelated src/npc-cargo.js, handoff spacing, notes, .claude or target files. If GitHub remains unreachable, verify dist/review/second-part.bundle against HEAD and f711607d.
+
 ## December 14 · Verdant Reach launch
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. See the previous entry for those links. Keep the development server on 8942 and dist/review intact.
