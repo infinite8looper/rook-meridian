@@ -274,7 +274,7 @@ test('packed atlas lookups respect slice offsets and preserve byte order on unal
  }
 });
 
-test('two fittings sharing a picture slot keep distinct views through the last draw',()=>{
+test('repeated fittings keep distinct cached views and repaint only a moving part',()=>{
  assert.ok(run(`(()=>{
   const r=Object.create(SpaceRenderer.prototype),draws=[];
   r.canvas={width:240,height:160};r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.66];
@@ -283,10 +283,13 @@ test('two fittings sharing a picture slot keep distinct views through the last d
   const parts=[.4,1.2,2.1].map(yaw=>({obj,owner,pos:[0,0,3000],scale:[1,1,1],
    basis:V.basis(yaw,.2,.09),mode:21,color:'#ffffff'}));
   r.drawCanvasBody(parts);
-  const images=new Set(draws);
-  if(draws.length!==3||images.size!==3)return false;
+  const images=draws.slice();
+  if(draws.length!==3||new Set(images).size!==3)return false;
   draws.length=0;r.drawCanvasBody(parts);
-  return draws.length===3&&new Set(draws).size===3&&draws.some(v=>images.has(v));
+  if(draws.length!==3||draws.some((v,i)=>v!==images[i]))return false;
+  parts[1].basis=V.basis(-1.3,.2,.09);
+  draws.length=0;r.drawCanvasBody(parts);
+  return draws.length===3&&draws[0]===images[0]&&draws[1]!==images[1]&&draws[2]===images[2];
  })()`));
 });
 

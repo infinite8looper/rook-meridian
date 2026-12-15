@@ -2315,7 +2315,7 @@ class SpaceRenderer{
    return !!assembly;
   }
   if(assembly)return false;
-  let tile=null,left=0,top=0,side=0,views=null,picture=null;
+  let tile=null,left=0,top=0,side=0,views=null,picture=null,viewKey=obj;
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
    const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
@@ -2325,13 +2325,27 @@ class SpaceRenderer{
    const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
    views=this.canvasMeshViews.get(owner);
    if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
+   // Four doors share a mesh but face different ways. Give repeated
+   // parts of one body independent pictures so they don't evict one
+   // another every frame. Depth order can change, so the usual pose,
+   // lighting and footprint tests still apply to every slot.
+   if(body){
+    const counts=body.viewCounts??=new Map(),slot=counts.get(obj)||0;
+    counts.set(obj,slot+1);
+    if(slot>0&&slot<8){
+     const slots=this.canvasViewSlots??=new WeakMap();
+     let keys=slots.get(obj);
+     if(!keys){keys=[];slots.set(obj,keys)}
+     viewKey=keys[slot]??={};
+    }
+   }
    const factor=obj.radius*focal/depth;
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth);
    const direction=V.unit(eye);
    const beam=lighting?[...lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]),...lighting.ambient,lighting.weight??1]:basis.map(axis=>V.dot(axis,lamp));
    const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'')+'/'+!!lighting;
-   const cached=views.get(obj);
+   const cached=views.get(viewKey);
    const footprint=canvasFootprint(matrix,offset,sx,sy,obj.radius);
    // Even a tiny target must reveal the correct face as it turns.
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
@@ -2554,9 +2568,9 @@ class SpaceRenderer{
    picture.image=tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
    // replaced picture may still be waiting in the body's list to be drawn.
-   const old=views.get(obj);
+   const old=views.get(viewKey);
    if(old){if(body)body.stale.push(old.image);else this.retireCanvasTile(old.image)}
-   views.set(obj,picture);
+   views.set(viewKey,picture);
    if(body)body.pictures.push([picture.image,left,top,depth]);else ctx.drawImage(picture.image,left,top);
   }
   return false;

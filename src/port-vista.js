@@ -770,28 +770,28 @@ function openWillowSaloon(){
  const r=getHangarRenderer();
  r.roomPlate=null;r.apronProbe=null;r.roomLight=0;
  pane.appendChild(r.canvas);
- portMotion={el:pane,drawRoom:drawWillowTraffic,traffic,clock:0,cam:{eye:[0,0,0],basis:V.basis(),fov:.4}};
- drawWillowTraffic(portMotion,0);
+ portMotion={el:pane,drawRoom:drawWillowTraffic,traffic,cam:{eye:[0,0,0],basis:V.basis(),fov:.4}};
+ drawWillowTraffic(portMotion);
 }
 function willowFlight(t){
  // An outbound freighter drifts away from the window. Returning ships
  // pass higher and farther out. Reverse direction only outside the gasket.
  const pass=Math.floor(t/24),age=t-pass*24;
- if(age>=14)return null;
- const dir=pass%2?-1:1,u=age/14;
+ // The far return crosses an increasingly wide slice of space. Continue
+ // past the centre's exit until the long stern and its drive clear too.
+ if(age>=18)return null;
+ const dir=pass%2?-1:1,u=(age-.75)/14;
  const velocity=[dir*340,dir*18,134];
  const pos=[0,dir===1?-8:12,dir===1?191:239].map((v,i)=>v+(u-.5)*velocity[i]);
  return {pass,pos,basis:V.basis(Math.atan2(velocity[0],velocity[2]),Math.asin(velocity[1]/V.len(velocity)))};
 }
-function drawWillowTraffic(c,dt){
+function drawWillowTraffic(c){
  const r=hangarRenderer;
  // Keep the clock through a rumor, a round, or opening Neri’s letter.
  const t=gameClock+3,craft=willowFlight(t);
  if(!craft){r.canvas.style.visibility='hidden';return}
- c.clock+=dt;
- const interval=r.gl?1/45:1/24;
- if(dt&&c.clock<interval)return;
- c.clock%=interval;
+ // Sampling at 45 Hz on a 60 Hz display alternated single and double
+ // steps. Draw each moving pose once, then idle between passes.
  const pilot=c.traffic[craft.pass%c.traffic.length];
  r.canvas.style.visibility='visible';
  // Light the upper plates from the sunlit limb. Two short clearance

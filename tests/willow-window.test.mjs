@@ -20,13 +20,34 @@ test('both directions are inertial passes with the drives trailing and all chang
  }
  function hidden(t){
   const [x,y,z]=willowFlight(t).pos;
-  const half=(z+20)*Math.tan(.2)*672/318;
-  return Math.abs(x)>half+20;
+  const slope=Math.tan(.2)*672/318;
+  return (Math.abs(x)-z*slope)/Math.hypot(1,slope)>90;
  }`);
  for(const t of [0,24]){
-  assert.ok(run('hidden('+t+')&&hidden('+(t+13.999)+')'));
+  assert.ok(run('hidden('+t+')&&hidden('+(t+17.999)+')'));
   assert.equal(run('willowFlight('+(t+18)+')'),null);
   assert.ok(run('Array.from({length:13},(_,i)=>passCheck(i+1+'+t+')).every(Boolean)'));
  }
  assert.ok(run("willowFlight(7).basis[2][0]>0&&willowFlight(31).basis[2][0]<0"));
+});
+
+test('Willow passes present every moving pose and rest between pilots on both renderers',()=>{
+ const {run}=game();
+ run(`let positions=[];
+ hangarRenderer={canvas:{style:{}},begin(){},finish(){}};
+ drawShip=(index,pos)=>positions.push(pos[0]);
+ npcHullFinish=skinFor=()=>null;
+ const room={traffic:[{model:7,scale:4}]};
+ function watch(gl,hz){
+  hangarRenderer.gl=gl;
+  positions=[];
+  for(let i=0;i<hz;i++){
+   gameClock=3+i/hz;
+   drawWillowTraffic(room,1/hz);
+  }
+  gameClock=16;drawWillowTraffic(room,1/hz);
+  return hangarRenderer.canvas.style.visibility==='hidden'&&positions.length===hz&&
+   positions.every((x,i)=>!i||Math.abs(x-positions[i-1]-340/(14*hz))<1e-8);
+ }`);
+ assert.ok(run('[30,60,90,120].every(hz=>watch({},hz)&&watch(null,hz))'));
 });
