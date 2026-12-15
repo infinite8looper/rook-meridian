@@ -1,5 +1,32 @@
 # Local browser verification
 
+## Station traffic and first landing
+
+In local review `6c3b3bf643049c10`, select the highlighted pilot. Stay on [Verdant Reach](http://127.0.0.1:8942/carrier-510/review-starts.html?start=departures) for a minute. Watch the bow enter at the right jamb, the stern swing clear and the transport turn into the distance. Also try the [landscape layout](http://127.0.0.1:8942/carrier-510/review-landscape.html?start=departures) and the [pilot's launch](http://127.0.0.1:8942/carrier-510/review-starts.html?start=clearexit). These are running saves with a temporary storage area. Reload to start over.
+
+Desktop Chrome drew the Verdant window 120 times per second in the sampled intervals, with maximum gaps of 12–13 ms during movement. The largest gap after setup was 24 ms at 0.1 s, including 15.8 ms of gate cladding upload. The initial pilot setup took 444 ms. Append `&timing=1&profile=1` to inspect the meter. Counts measure completed draws in the game. Display presentation and physical phone performance need separate checks.
+
+The table covers 65 seconds per save at 60 Hz. It measures the separation from the camera to the nearest ship's bounding sphere and the largest bow or stern movement on a 1080p projection. None of the five runs had a stationary tick with nonzero cruising speed or a skipped redraw while the visible centre moved more than half a pixel. Background patrols can vary between visits.
+
+| Pilot | Nearest clearance | Peak tip travel per frame |
+| --- | ---: | ---: |
+| [Verdant Reach](http://127.0.0.1:8942/carrier-510/review-starts.html?start=departures) | 46.7 m | 10.84 px |
+| [Silver Landing](http://127.0.0.1:8942/carrier-510/review-starts.html?start=silverpass) | 76.1 m | 11.58 px |
+| [Amber Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=amberpass) | 287.6 m | 5.66 px |
+| [Juniper Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=juniperpass) | 118.1 m | 17.03 px |
+| [Lantern Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=lanternpass) | 1784 m | 4.84 px |
+
+At Amber, a Tau-31 through flight had been crossing the edge at 565 m/s. Its centre moved 59.24 px per frame at peak, now 5.67. At Juniper the search crews beyond 4.8 km used to miss draws. At Lantern four pilots repeated a position when they took the lane. Replay local saves with
+
+```sh
+node scripts/play/launch-traffic.mjs 60 --watch \
+  dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json \
+  dist/review/dec15-case403/offer.json dist/review/dec15-pump478/cashier.json \
+  dist/review/dec15-tern528/offer.json
+```
+
+For [Brass Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=carbonbay), let the approach finish and click **Launch**. The Chrome comparison before the final through-traffic changes used `bd82954e95787c66`. The approach peaked at 31 ms and the change to the bay at 39 ms, down from 167 ms. The first parked deck draw fell from 69.3 to 4.0 ms. Launch peaked at 16 ms. A separate cold restore into the cockpit still took 213 ms in the first world draw, with a 134 ms gap during initial flight. The glass and sky can still load late if the pilot leaves the opening menu immediately.
+
 ## Brass Hollow final approach
 
 Use [the last kilometre](http://127.0.0.1:8942/carrier-505/review-starts.html?start=carbonbay) to see the carbon terminal as the pilot turns in. Let the docking finish, then launch. This is the approach save from the Jade Crossing chart run. [Start at the gate](http://127.0.0.1:8942/carrier-505/review-starts.html?start=jadeexit) for the whole flight. This build also has the latest [Verdant Reach](http://127.0.0.1:8942/carrier-505/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-505/review-starts.html?start=silverpass) viewing bays.

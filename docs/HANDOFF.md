@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · First landing and passing traffic
+
+Continue on expansion/beams-and-discoveries. Preserve the approved holosphere, landscape phone controls and the one-scene Senet sign-off. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for the broader work.
+
+**Review 6c3b3bf643049c10.** Select the highlighted pilot in [Verdant Reach](http://127.0.0.1:8942/carrier-510/review-starts.html?start=departures), [landscape](http://127.0.0.1:8942/carrier-510/review-landscape.html?start=departures), [queued cockpit launch](http://127.0.0.1:8942/carrier-510/review-starts.html?start=clearexit) or [Brass Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=carbonbay). See [the five window checks](BROWSER-QA.md#station-traffic-and-first-landing) for Amber, Lantern and Juniper. Keep 509 for earlier timing comparisons and 510 for review. Removed only scratch builds 506–508. Keep the storage paths and unrelated work listed below.
+
+**0685a7f0.** Keep the camera beside and below the departure rail. A through flight was crossing Amber at full cruise and the game was redrawing distant but visibly moving escorts at idle cadence. Unscheduled traffic now slows near the nearest staffed station. Keep moving during the tick a ship takes the lane or begins waiting at a waypoint. Prepare bay shaders and common maps on the opening screen, then stage the fitted craft, shadow and geometry on approach. Always draw the first frame on arrival even when the approach was skipped. The private meter separates approach, arrival, launch and upload costs.
+
+**Verified.** 363 tests passed in the combined launch, freight, traffic, transit, notebook and display run. All 163 pilot starts loaded in the VM. The five 65-second station replays passed at 60 Hz. Verdant and Silver also passed at 30 and 120 Hz. Chrome showed a 24 ms peak after setup at Verdant, with 12–13 ms maximum gaps in the later samples. The Brass comparison before the last traffic adjustment cut the arrival gap from 167 to 39 ms. No full-suite claim or physical phone sign-off.
+
+**Next.** A quick airborne restore still has a 213 ms first world draw, 35 ms frontier sky upload and occasional late glass preparation. Compare a fast Continue against waiting at the title. Preserve traffic timing and inspect both foreground and background. Check a real phone and dedicated loading rail. Continue the remaining hostile arrival, inter-system traffic, campaign and visual work. GitHub DNS failed on push. The local incremental backup dist/review/bay-preparation.bundle needs f711607d.
+
 ## December 15 · Lower galleries, exit traffic and Brass Hollow
 
 Continue on expansion/beams-and-discoveries. Preserve the approved holosphere, landscape phone layout and single Senet scene for visual sign-off before migrating other scenes. See PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for the broader original campaign, populated routes and artwork work.

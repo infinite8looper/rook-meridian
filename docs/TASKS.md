@@ -656,6 +656,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Project the long transport in both orientations at 166 free-flight station views. Keep the whole hull behind the side of the opening even at projecting fuel collars.
 - [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).
 - [x] Review the lower gallery on desktop Chrome at Verdant Reach and Silver Landing. Trace the late fitting work, check launch clearance and compare the replay measurements with [browser timings](BROWSER-QA.md#freight-traffic-through-the-viewing-bay).
+- [x] Measure the switch from docking to the parked deck separately. Recheck gate traffic, lane entry and distant escorts at [five station windows](BROWSER-QA.md#station-traffic-and-first-landing).
+- [ ] Profile immediate Continue on an airborne pilot with no time on the title screen. Separate the cold world draw, regional sky upload and glass stencils. Keep controls responsive and preserve the approved holosphere.
 - [ ] Check cold and warm starts, engine glow, camera clearance, motion at the turn and frame timing on a physical landscape phone. Repeat at a dedicated loading rail.
 - [x] Fly the [Brass Hollow approach](BROWSER-QA.md#brass-hollow-final-approach), dock and launch facing out. Test contact on the visible towers, the notebook model and older airborne saves.
 - [x] Inspect nine Drift-23 racks, all 36 bays and the lamps above them. Check both faces of the gate from both systems. Fly both outcomes of [The relief hand](BROWSER-QA.md#the-relief-hand) through save and reload.
