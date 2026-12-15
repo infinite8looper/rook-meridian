@@ -14,9 +14,11 @@ import {fileURLToPath} from 'node:url';
 const root=process.env.GAME_ROOT?path.resolve(process.env.GAME_ROOT):path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // Inserted into both pilot VMs, where the active system owns the set
 // of cloud maps. The first view through a launch door can see them.
-export function cloudCard(path){
+export function cloudCard(path,pos,width,angle,flip,intensity,additive){
+ if(path===gammaHalo&&additive===true)return;
  // Ship vents and the Golden Anchor canyon each use three procedural textures.
- if(/^(?:vent-smoke|golden-dust)[/][012]$/.test(path))return;
+ if(/^vent-smoke[/][012]$/.test(path))return;
+ if(/^golden-dust[/][012]$/.test(path)&&p?.mission?.goldenVisit?.room==='canyon'&&additive===false)return;
  if(!hazardZones.some(zone=>zone.banks&&['0','1','2','3','core'].some(i=>
   path===(zone.bankArt?zone.bankArt+i:'art/aster-cloud-'+i+'.webp'))))
   throw Error('Unexpected world billboard '+path);
