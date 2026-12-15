@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Patrol and the first independent contract
+
+**Review.** [Ten temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942, carrier-618, revision b8038f3a5a0a586b. The generated launcher matched over HTTP and all ten pilots cold-loaded. Use [the rebuild instructions](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene) on a new machine. 00470130 follows the patrol, displays the actual net-worth gap after payment and connects Kestrel Four, Kade and Lonner. 459 focused tests passed. See [the continuity audit](CAMPAIGN-CONTINUITY.md) for remaining gaps and how to check each one. Pilot freework starts before the independent contract. Pilot ashbycall has the increase credited already.
+
+**Next.** Play through one actual job to test the 3,500 cr transition. Check the prompts for the Juniper lane transfer, customs, live pod and handoff. Carry each Lonner choice forward. Continue the dialogue pass in Isar. The corrected trace reached chapter 13 with all 1,439 previous lines in order and one additional situational warning. Of 1,384 distinct performance keys, 13 had no recording and none were absent from the catalogue. This fast-forward trace is not a complete playthrough. The global backlog remains 247. Review the recordings by ear. Keep other human scenes on hold for Jeremy’s visual assessment of Senet. Browser, phone and subjective review remain open. Both refs of the previous push were verified. Check Pages separately while the older capture jobs finish.
+
 ## December 15 · First flight voices and Foundry
 
 **Review the current game.** Start at [these seven rehearsals](BROWSER-QA.md#opening-first-orders-and-service-door) on local port 8942, carrier-615, fingerprint cea580465a13011d. Select the highlighted temporary pilot. Rebuild from a fresh checkout with [the rehearsal script](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene). It recreates and cold-loads every start, including the chapter-four front counter and chapter-five service door. All seven passed locally. There is no browser, physical phone, visual or final listening sign-off. Keep further cast rollout gated on Jeremy’s assessment of Senet’s doorway. Compare with the full painting, including water, rain, background people, shoulders, clothing and mouth motion.

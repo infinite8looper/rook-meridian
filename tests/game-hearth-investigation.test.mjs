@@ -10,12 +10,14 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
    let independent=!p.mission&&p.ashbyBookmark===1;startMission('story',1);
    const resumed=p.mission.ashby.line===1;
    const finishRoom=()=>{const s=p.mission.ashby;while(s.line<ashbyDialogue(s.room).length-1)ashbyAction('next')};
-   finishRoom();ashbyAction('accept');launch();
+   finishRoom();ashbyAction('accept');const padGuide=assignmentText();launch();
    finishRoom();ashbyAction('${question}');ashbyAction('next');
    let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');ashbyAction('open');`);
+  assert.match(run("padGuide"),/customs key.*service stairs/);
+  assert.match(run("assignmentText()"),/manifest.*follow him/);
   assert.ok(run("invited&&resumed&&independent&&mode==='station'&&p.ashbyClearance"));
   assert.ok(run(`p.mission.ashby.room==='after'&&ui.innerHTML.includes(ashbyQuestions['${question}'].reply)`));
-  run(`finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');
+  run(`finishRoom();ashbyAction('follow');const clerkGuide=assignmentText();finishRoom();ashbyAction('leave');const crossingGuide=assignmentText();
    let atPad=p.port==='Manhattan'&&step().kind==='crossing';
    const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
    const pod=obj();p.cargo.Water=holdSize();flight.pos=V.add(pod.pos,[0,35,0]);focusId=pod.id;keyFlight('KeyB',{shiftKey:true});
@@ -30,6 +32,8 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
    flight.pos=V.add(receivingShip().pos,[0,200,0]);
    for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
    const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);const finalLine=cinema.frames.at(-1).line;advanceScene(true);`);
+  assert.match(run('clerkGuide'),/equipment clerk/);
+  assert.match(run('crossingGuide'),/Launch with Ward/);
   assert.ok(run(`atPad&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
  }
 });

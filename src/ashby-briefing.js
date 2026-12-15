@@ -60,6 +60,30 @@ function ashbyAtHearth(){
 function awaitingAshby(){
  return p.chapter===1&&currentStoryWork()?.target!=null&&belowDispatchRank(3);
 }
+// The first free-flight interval is a net-worth requirement, not a timer.
+// Leave custom courses and contracts in charge of Orders while flying them.
+function ashbyIntervalOrders(){
+ const work=currentStoryWork();
+ if(p.mission||p.chapter!==1||work?.target==null)return null;
+ if(!work.earned){
+  const gap=work.target-pilotWorth();
+  if(gap>0)return ['Earn '+num(gap)+' cr more in net worth for Kade’s next call.',
+    'Take a local contract at Dispatch, trade cargo or sell salvage.'];
+  return ['Net worth reached.','Finish the current radio call and listen for Kade.'];
+ }
+ if(p.port==='Manhattan')return ['Meet Kade and Ward in the Hearth arrivals bar.','Open the bar and select “Meet Kade and Ward”.'];
+ if(p.ashbyCourse)return ['Meet Kade and Ward at the Hearth arrivals bar.',
+   p.port?'Launch to follow the plotted course.':p.system==='New York'?'Objective (N) → Dock (F3) at Hearth':'Objective (N) → Dock (F3) at the marked gate'];
+ return ['Kade and Ward are waiting in the Hearth arrivals bar.',
+  p.port?'Open Dispatch → Plot a course to Hearth.':'Dock and open Dispatch to plot a course to Hearth.'];
+}
+function ashbyIntervalBrief(){
+ const orders=ashbyIntervalOrders();
+ if(!orders)return;
+ const recap=currentStoryWork().earned?'Lena, the pilot you rescued at the towers, is in medical.':'Ward took Lena’s flight recorder to Kade. She’s tracing the paperwork. You can keep flying the Waylark while she works.';
+ return recap+' '+orders.join(' ');
+}
+
 function sendAshbyInvitation(){
  if(p.slot!=='classic'||p.chapter!==1||!currentStoryWork()||p.mission||p.ashbyInvited||awaitingAshby())return;
  if(mode==='flight'&&radio?.time>0)return;
@@ -67,6 +91,15 @@ function sendAshbyInvitation(){
  log('Private dispatch · Kade and Ward are waiting in the Hearth arrivals bar.');
  say(ClassicStory[1].steps[0].radio,undefined,1);
  save();
+}
+
+function ashbyBrief(){
+ const scene=p.mission.ashby;
+ if(!ashbyAtHearth())return 'Meet Kade and Ward at the Hearth arrivals bar.';
+ if(!scene||scene.room==='bar')return 'Lena is Kestrel Four, the pilot you rescued. Meet Kade and Ward in the arrivals bar.';
+ if(scene.room==='pad')return 'You have the customs key. Before you fly with Ward, return to the service stairs on the landing apron.';
+ if(scene.room==='after')return 'Lonner slipped out of the ward with the shuttle manifest. Return to the service stairs and follow him.';
+ return 'Lonner is missing. Talk to the equipment clerk on the service stairs, then send Kade the lead.';
 }
 
 function ashbyInvitation(){

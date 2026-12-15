@@ -649,7 +649,10 @@ function updateFighterBanks(deck,fit,compact,width,height){
 function initialPortDisplay(){
  // Keep the first set of flying instructions in view even when the deck
  // mounts on the launch animation, before Ward's fighter has spawned.
- return flight.portDisplay||(p?.mission&&(step()?.kind==='meet'||p.slot==='register'&&p.mission.source==='story'&&p.mission.index===0)?'orders':'ship');
+ if(flight.portDisplay)return flight.portDisplay;
+ const firstChapter=p?.mission?.source==='story'&&p.mission.index===0;
+ const firstInterval=!p?.mission&&p?.chapter===1&&currentStoryWork()?.target!=null;
+ return firstChapter||firstInterval||p?.ashbyCourse?'orders':'ship';
 }
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';
