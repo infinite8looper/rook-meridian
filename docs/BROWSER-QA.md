@@ -2,7 +2,7 @@
 
 ## The second seat
 
-[At the counter](http://127.0.0.1:8942/carrier-473/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-473/review-starts.html?start=passenger) · [Empty ship](http://127.0.0.1:8942/carrier-473/review-starts.html?start=starter) · [Transfer](http://127.0.0.1:8942/carrier-473/review-starts.html?start=capsule) · [Drifting case](http://127.0.0.1:8942/carrier-473/review-starts.html?start=bluecase) · [Night mail](http://127.0.0.1:8942/carrier-473/review-starts.html?start=nightmail) · [Saved](http://127.0.0.1:8942/carrier-473/review-starts.html?start=star) · [Lost](http://127.0.0.1:8942/carrier-473/review-starts.html?start=cuff)
+[At the counter](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-474/review-starts.html?start=passenger) · [Empty ship](http://127.0.0.1:8942/carrier-474/review-starts.html?start=starter) · [Transfer](http://127.0.0.1:8942/carrier-474/review-starts.html?start=capsule) · [Drifting case](http://127.0.0.1:8942/carrier-474/review-starts.html?start=bluecase) · [Night mail](http://127.0.0.1:8942/carrier-474/review-starts.html?start=nightmail) · [Saved](http://127.0.0.1:8942/carrier-474/review-starts.html?start=star) · [Lost](http://127.0.0.1:8942/carrier-474/review-starts.html?start=cuff)
 
 Click the highlighted pilot. The court has cleared a driver you brought in. The ship is still empty at the last fix.
 
@@ -55,19 +55,19 @@ node scripts/play/second-part.mjs dist/review/dec14-detoursouth158/counter.json 
 
 ## Verdant Reach departures
 
-[Watch departures](http://127.0.0.1:8942/carrier-473/review-starts.html?start=departures) · [Launch behind the freighter](http://127.0.0.1:8942/carrier-473/review-landscape.html?start=clearexit)
+[Watch departures](http://127.0.0.1:8942/carrier-474/review-starts.html?start=departures) · [Launch behind the freighter](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=clearexit)
 
 Select the highlighted pilot in each review. Both use the same save from **Friday’s pay**. Reload to start again. To rebuild, use the booked checkpoint from `scripts/play/spare-chair.mjs --payroll` with the `apron` or `launch` action in `scripts/play/review-starts.mjs`.
 
 1. Watch the edge of the window. At about two seconds the transport comes into view, clears the door, turns and slows to wait for its escort. Stay for a minute to watch arrivals and another launch. Look for a visible hull at spawn, a sudden change of heading, stuttering or two crews parking on top of each other.
-2. Launch from the same save. The first transport has the rail for about three seconds. Watch from the cockpit as it moves off the centerline. The exit should remain clear when steering returns at about eight seconds.
+2. Launch from the same save. The first transport has the rail for about three seconds. Watch from the cockpit as it moves off the centerline. Keep an eye on the inbound transport and escort as well. They should keep moving through the wait and the cockpit launch. The exit should remain clear when steering returns at about eight seconds.
 3. Repeat on a wide phone in landscape and a desktop. On a 32:9 monitor watch the stern on arrival. It should vanish behind the side of the window before docking. The drive should dim as the ship settles, stay dark while queued, then flare on departure. Check actual frame pacing at full resolution. The simulation checks in `tests/port-launch.test.mjs` cover the projected hull, drawing cadence, turns, braking and separation. They cannot measure presentation time on a device.
 
 Run `node scripts/play/launch-window.mjs dist/review/dec14-chair171/booked.json` with ImageMagick available. This samples the first eight seconds of the leading ship’s projected hull through the transparent area of the actual hangar painting. The first visible pixels should enter at the side. In the booked replay, the largest silhouette occupied 6.9% of the opening on 16:9, 6.7% and 7.8% on the two landscape phone shapes and 9.9% on 32:9. This measurement excludes the plume, glow and foreground equipment.
 
 Check the rail exit at three seconds. At 60 Hz, adding 180 steps used to miss the end by a tiny fraction and draw the same exit pose twice. Arrivals also lost a step on requesting a berth. The regression covers both a clear and occupied corridor and five display rates. To check a longer sequence, replay the booked pilot for 100 seconds at 60 Hz. Compare the distance moved per step divided by the elapsed time with the speed at the end of the step. A vessel that repeats its position at 35 m/s is a bug. A small difference under acceleration is expected.
 
-For a hitch, use [departures with timing](http://127.0.0.1:8942/carrier-473/review-starts.html?start=departures&timing=1). The readout counts browser animation callbacks (“ticks”) and how many of them completed a main scene draw each second. It also shows the longest gap between draws. If ticks are steady but draws lag, check the scene's redraw schedule. If both drop together, profile the frame. GPU presentation and monitor refresh are outside this measurement. Omit `&timing=1` for an unobstructed view.
+For a hitch, use [departures with timing](http://127.0.0.1:8942/carrier-474/review-starts.html?start=departures&timing=1). The readout counts browser animation callbacks (“ticks”) and how many of them completed a main scene draw each second. It also shows the longest gap between draws. If ticks are steady but draws lag, check the scene's redraw schedule. If both drop together, profile the frame. GPU presentation and monitor refresh are outside this measurement. Omit `&timing=1` for an unobstructed view.
 
 ## Windfall at the gate
 

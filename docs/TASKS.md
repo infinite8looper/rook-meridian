@@ -6,7 +6,7 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Fly [The second seat](BROWSER-QA.md#the-second-seat) from both warrants. Reload during transfer and collection. Verify both contracts and both of Ora’s replies.
 - [ ] Inspect the transfer capsule and beam from both cameras, the case and its release, the two contract buttons and passenger questions on a landscape phone. Cast and record the passenger dialogue.
-- [ ] Verify [Verdant Reach departures](BROWSER-QA.md#verdant-reach-departures) in a real browser at native resolution after the rail and queue fixes. Compare timing with the camera view and check the cockpit handoff.
+- [x] Track inbound and outbound ships through the queue and cockpit handoff at [Verdant Reach](BROWSER-QA.md#verdant-reach-departures). Check the leading hull through the painted aperture and test for repeated positions at speed.
 
 - [x] Fly [The return half](BROWSER-QA.md#the-return-half) through the guard’s receipts, refusal, live pickup, payment, an intervening port and the verdict. Save and reload each stage.
 - [ ] Check the three receipts, the active contact button, the witness and the signature on a landscape phone. Audition the seven new witness lines after casting.

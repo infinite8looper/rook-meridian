@@ -63,12 +63,12 @@ function clearPortRequest(){
   button.textContent=button.dataset.launchLabel;delete button.dataset.launchLabel;
  }
 }
-// Once the launch ticket expires, keep the outbound vessel moving while
-// the next pilot waits and during the protected cockpit launch. Restored
-// freight knows its home berth by name even when local IDs have changed.
-function advanceOutgoingTraffic(e,port,dt){
+// Both directions share the window while Rook queues and leaves the rail.
+// An inbound ship may still be following a wing or a lane with no berth
+// ticket. Restored freight knows its destination even when local IDs change.
+function advanceBerthTraffic(e,port,dt){
  if(e.kind!=='traffic'||e.mission||e.structure||e.docked||e.npcPort||e.dead)return false;
- if(e.routePrevious!==port.id&&!(e.backhaul&&e.deliveryPort===port.name))return false;
+ if(e.routePrevious!==port.id&&e.routeDestination!==port.id&&e.deliveryPort!==port.name)return false;
  if(updateNpcLane(e,dt))return true;
  if(e.asterTrade)flyAsterTrade(e,dt);
  else if(e.walkerPacket)flyWalkerPacket(e,dt);
@@ -109,7 +109,7 @@ function updatePortDeparture(dt){
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
-  else if(!advanceOutgoingTraffic(npc,port,dt)&&(mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+  else if(!advanceBerthTraffic(npc,port,dt)&&(mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
  ageNpcCruiseDisruptions(dt);
  if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);

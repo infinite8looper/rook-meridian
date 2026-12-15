@@ -173,7 +173,7 @@ test('traffic keeps moving on the first approach frame and the final rail frame'
   const frames=Math.round(hz*craft.npcPort.duration);
   for(let i=0;i<frames;i++)updateNpcPort(craft,1/hz);
   const released=!craft.npcPort,exit=craft.pos.slice();
-  advanceOutgoingTraffic(craft,port,1/hz);
+  advanceBerthTraffic(craft,port,1/hz);
   times.push({released,travel:dist(craft.pos,exit)*hz,hz});
   craft.dead=true;
  }
@@ -184,4 +184,25 @@ test('traffic keeps moving on the first approach frame and the final rail frame'
  assert.ok(run("joined&&queued"));
  assert.ok(run("times.every(t=>t.released&&t.travel>33)"),run("JSON.stringify(times)"));
  assert.ok(run("other.npcPort.phase==='approach'&&dist(start,other.pos)>.95"));
+});
+
+test('inbound freight stays in motion through a queued departure and cockpit launch',()=>{
+ const run=departures();
+ run(`
+ const inbound=booked(42);
+ const origin=mountToWorld([240,80,1500],b.exit,b.basis,1);
+ Object.assign(inbound,{docked:false,npcPort:null,pos:origin,vel:V.mul(b.axis,-62),
+  yaw:Math.atan2(-b.axis[0],-b.axis[2]),pitch:-Math.asin(b.axis[1]),routeDestination:null});
+ doAction('launch');
+ let stalled=0,waiting=0,launching=0;
+ for(let i=0;i<660&&mode!=='flight';i++){
+  const from=inbound.pos.slice();
+  if(mode==='station'){watch();waiting++}
+  else {approachFrame(frameDt);launching++}
+  if(dist(from,inbound.pos)<1e-6&&V.len(inbound.vel)>3)stalled++;
+ }
+ `,30000);
+ assert.ok(run('waiting>120&&launching>200&&mode==="flight"'));
+ assert.equal(run('stalled'),0);
+ assert.ok(run('dist(origin,inbound.pos)>150'));
 });
