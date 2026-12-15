@@ -1216,7 +1216,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare staged salvage payouts across early, middle and frontier markets. Reload an active tractor pull with a short hold, make room and retrieve the outstanding units. Confirm one sale after Continue.
 - [x] Check mixed freight and perishable sales in Chrome, including in-flight comparisons and the short landscape dealer. See BROWSER-QA.md for both flights.
 - [x] Show capacity, perishability and a local buyer that allows docking on loose commodity contacts. Start a selected tractor pull from either Contacts or Target status.
-- [ ] Check the slider and pickup controls by touch on a physical landscape phone. Check risk, frequency and payout of ordinary unstaged encounters.
+- [x] [Compare lane travel and direct approaches](BROWSER-QA.md#brass-landing-pursuit) with H-Fuel. Vary free-flight arrivals by security and departure. Preserve the countdown, hostile ships and their relay targets through Continue.
+- [ ] Inspect the lane exit and pursuit in Chrome. Check the slider and pickup controls by touch on a physical landscape phone.
+- [ ] Compare active fights, repairs, commodity recovery and actual net revenue across regions. The two passive Hoshin routes only measure inbound risk.
 
 ## Docking camera continuity pass
 

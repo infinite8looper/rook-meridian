@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Free flight and pursuit saves
+
+**Current release policy**. Supersedes the cancellation guidance below. Keep playable merges going to main and intermediate changes on expansion/beams-and-discoveries. 301e687f lets active main recordings finish and queues the latest pending release. Check the GitHub Actions jobs and the public capture revision before reporting a live update. Keep the user's unrelated local changes intact.
+
+**Gameplay**. d7669786 varies the timing and angle of free encounters, checks clearance and keeps the pending timer with the pilot. The old Continue changed the timer from 126 seconds to 44 and erased a pursuing interceptor. Active ships now retain their own slots, condition, cargo, selection and lane targets, including across a brief landing and relaunch. This does not replay every projectile or every future random decision.
+
+**Checks**. The wider Node run passed 887 tests before the final relay and slot fixes. All 34 targeted checks then passed on the final game build. The static build, 291 earlier pilot starts and [two new pursuit saves](BROWSER-QA.md#brass-landing-pursuit) passed locally. The 62-second save opens Ships with the hostile about 200 metres away. Back retains the docking order and all four units arrived. Direct and lane flights took 174 and 75 seconds for seed 1 to Brass Landing, with two and one hostiles nearby. The computer-use service failed to start twice. The visual pass on carrier-599, physical phone checks and active combat economy remain open. Start with TASKS.md and the player brief. Keep the single acted scene review gate.
+
 ## December 15 · Published branches and route observations
 
 **GitHub**. Verified main at 2b386622 and development at fd2ea22e after an atomic push. Local main now matches GitHub. Both delivery simulations and the static build passed on the actual merge. [Pages run 49637056092](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092) began validation, superseding the earlier test run before recording. The [public receipt](https://infinite8looper.github.io/rook-meridian/previews/captures.json) still reported 8c64d4e1 at 15:19 Eastern. Confirm deployment and live receipt before claiming the update is public. Development adds the following diagnostic only. Leave the ongoing release running.
