@@ -59,6 +59,30 @@ function perishableBid(name,qty,leg){
  const remaining=stock[name],lost=qty-remaining;
  return {remaining,lost,label:'~'+leg.seconds+'s · '+remaining+' of '+qty+' expected to arrive'};
 }
+// Replay the most recent trip in this direction with today's lot. An award
+// or salvage recovery last time is never a promise about the next run.
+function previousDelivery(bid,good,qty,basis,price){
+ const current=p.freightBill,origin=p.port||current?.origin;
+ if(!origin||!Array.isArray(p.freightHistory)||(!p.port&&current.originSystem!==p.system))return '';
+ const last=p.freightHistory.find(b=>b?.origin===origin&&b.originSystem===p.system&&
+  b.destination===bid.port&&b.system===bid.system&&Number.isFinite(b.seconds)&&b.seconds>0&&
+  Number.isSafeInteger(b.repairs)&&Number.isSafeInteger(b.stores));
+ if(!last)return '';
+ const seconds=Math.round(last.seconds),cost=last.repairs+last.stores;
+ const duration=Math.floor(seconds/60)+'m '+seconds%60+'s';
+ const history='Last run · '+duration+' · '+num(cost)+' cr in repairs and supplies';
+ if(!p.port||!qty||!Number.isFinite(basis))return '<small>'+history+'</small>';
+ const arrival=perishableBid(good.name,qty,last);
+ const margin=(arrival?.remaining??qty)*price-qty*basis-cost;
+ const losses=arrival?.lost?' · '+arrival.lost+' spoiled':'';
+ let threshold='';
+ if(margin<0&&price>basis&&!arrival){
+  const count=Math.ceil(cost/(price-basis));
+  threshold=count>holdSize()?' · even a full hold falls short':' · break even at '+num(count)+(count===1?' unit':' units');
+ }
+ return '<small>'+history+'</small><small'+(margin<0?' class="cargo-risk"':'')+'>At that time and cost · '+
+  tradeSpread(margin)+losses+threshold+'</small>';
+}
 function tradeMarkets(good,near){
  const routes=new Map(),from=tradeOrigin();
  const rows=surveyedBids(good).map(bid=>{
@@ -70,6 +94,15 @@ function tradeMarkets(good,near){
  const distance=row=>row.local?.length??Infinity;
  return rows.sort((a,b)=>(near?a.jumps-b.jumps||distance(a)-distance(b):0)||b.price-a.price||a.jumps-b.jumps||
    tradePortName(a).localeCompare(tradePortName(b)));
+}
+function bidLotControls(good,held,qty,near){
+ const limit=counterLotLimit(good,held);
+ if(!limit)return '<small>'+(held?'No units aboard':'Quote only · check hold space, stock and credits')+'</small>';
+ const action='tradebid:lot/'+(near?'near':'price')+'/';
+ return '<div class="bid-lot">'+button('−',action+'less','smallBtn','One fewer unit',qty<=1)+
+  '<span aria-live="polite">'+num(qty)+' / '+num(limit)+' units</span>'+
+  button('+',action+'more','smallBtn','One more unit',qty>=limit)+
+  button('Max',action+'max','smallBtn','Maximum available quantity',qty>=limit)+'</div>';
 }
 function tradeBidsPage(near=false){
  const good=tradeBidGood();
@@ -93,12 +126,14 @@ function tradeBidsPage(near=false){
   const margin=row.price*(arrival?.remaining??qty)-unit*qty;
   const warning=arrival?'<small'+(arrival.lost?' class="cargo-risk"':'')+'>'+arrival.label+'</small>':
    perishable&&!leg?.blocked?'<small>Transit time unknown</small>':'';
-  return '<li><div><strong>'+esc(tradePortName(row))+'</strong><small>'+distance+' · '+num(row.price)+' cr each</small>'+warning+'</div>'+
+  const history=leg?.blocked?'':previousDelivery(row,good,qty,gross?null:unit,row.price);
+  return '<li><div><strong>'+esc(tradePortName(row))+'</strong><small>'+distance+' · '+num(row.price)+' cr each</small>'+warning+history+'</div>'+
    '<b class="'+(margin<0?'loss':'')+'">'+(gross?num(margin)+' cr':tradeSpread(margin))+'</b>'+
    button(active?'Pinned':'Pin bid','tradebid:pin'+key,'act',active?'Already pinned':'Pin bid at '+tradePortName(row),active)+'</li>';
  }).join('');
  shell(DisplayNames.text(p.port||p.system)+' · Commodity market',good.name,
   '<section class="trade-bids"><header><div><strong>'+(gross?'No purchase price recorded':caption+' · '+num(unit)+' cr')+'</strong>'+
+  (manifest?'':bidLotControls(good,held,qty,near))+
   '<p>'+(gross?'Gross return':'Difference')+' for '+qty+' '+(qty===1?'unit':'units')+(perishable?'. '+note:' before transit losses.')+'</p></div>'+
   '<div class="actions">'+tabs+'</div></header>'+(items?'<ol>'+items+'</ol>':'<p>No other buyers surveyed yet.</p>')+'</section>');
 }
@@ -133,13 +168,16 @@ function freightDeparture(){
  if(p.mission||!p.port)return;
  const freight={};
  for(const [name,n] of Object.entries(p.cargo))if(n>0)freight[name]={sent:n,paid:p.basis?.[name]};
- p.freightBill={origin:p.port,freight,seconds:0,awards:0,repairs:0,stores:0};
+ p.freightBill={origin:p.port,originSystem:p.system,freight,seconds:0,awards:0,repairs:0,stores:0,reserves:{bots:p.bots,bats:p.bats}};
 }
 function freightArrival(){
  const bill=p.freightBill;
  if(!bill||bill.destination||!p.port)return;
  if(p.mission||!bill.freight){delete p.freightBill;return}
  bill.destination=p.port;bill.system=p.system;
+ if(bill.reserves)for(const key of ['bots','bats']){
+  bill.reserves[key]=Math.max(0,bill.reserves[key]-p[key]);
+ }
  for(const [name,n] of Object.entries(p.cargo))if(n>0){
   const row=bill.freight[name]??={sent:0};
   row.arrived=n;row.unit=p.basis?.[name];
@@ -189,6 +227,7 @@ function freightReceipt(bill,index){
   '<summary>'+route+' · '+Math.floor(elapsed/60)+'m '+elapsed%60+'s · <b'+(net<0?' class="loss"':'')+'>'+result+'</b></summary>'+
   lines.join('')+entry('Cost of goods sold',-Math.round(cost))+entry('Stock lost in flight',-Math.round(lost))+
   entry('Combat awards',bill.awards)+entry('Repairs paid',-bill.repairs)+entry('Supplies bought',-bill.stores)+
+  (serviceCharges(bill).length?'<details><summary>Service receipt</summary>'+serviceReceipt(bill,'Arrival purchases')+'</details>':'')+
   (net===null?'<p>Incomplete purchase history · net unavailable</p>':
     '<div class="voyage-total'+(net<0?' loss':'')+'"><span>'+(remaining?'Net on settled cargo':'Flight net')+'</span><b>'+result+'</b></div>')+
   '<p class="small">Includes repairs and supplies paid for at arrival. Excludes unsold stock, upgrades and contract pay.</p></details>';
@@ -244,7 +283,7 @@ function tradeLeadCard(atCounter=false){
   !p.port&&!dest&&!p.mission?'Check landing clearance and the local chart.':'Buyer in this system.';
  return '<article class="section trade-lead"><span class="eyebrow">Pinned bid · '+esc(good.name)+'</span>'+
   '<h3>'+esc(tradePortName(bid))+'</h3><p>'+num(live)+' cr each'+change+' · '+count+' aboard'+
-  (count&&!estimate?' · '+num(live*count)+(here?' cr here':' cr before losses'):'')+'</p>'+freight+'<p>'+esc(course)+
+  (count&&!estimate?' · '+num(live*count)+(here?' cr here':' cr before losses'):'')+'</p>'+freight+previousDelivery(bid,good,count,p.basis?.[good.name],live)+'<p>'+esc(course)+
   (atCounter&&!here?' Open the pilot log after launch for navigation.':'')+'</p>'+
   (bid.sold?'<p>Sold to this buyer · '+num(bid.sold)+(bid.sold===1?' unit':' units')+' · '+num(bid.receipts)+' cr received</p>':'')+ledger+
   '<div class="actions">'+(dest?button('Show '+DisplayNames.text(dest.name)+' on chart','tradebid:locate','act primary'):'')+
@@ -280,6 +319,13 @@ function tradeBidAction(key){
  if(key==='compare'&&station){openPage('tradeBids');return}
  if(mode!=='menu'||page!=='tradeBids')return;
  if(key==='price'||key==='near'){tradeBidsPage(key==='near');return}
+ const lot=/^lot\/(near|price)\/(less|more|max)$/.exec(key);
+ if(lot&&p.port&&stack.at(-1)==='station:market'){
+  const limit=counterLotLimit(good,counter.stock==='hold');
+  if(!limit)return;
+  counter.qty=lot[2]==='max'?limit:clamp(counter.qty+(lot[2]==='more'?1:-1),1,limit);
+  tradeBidsPage(lot[1]==='near');setFocusAction('tradebid:'+key);return;
+ }
  if(!key.startsWith('pin'))return;
  const bid=surveyedBids(good).find(row=>tradeBidKey(row)===key.slice(3));
  if(!bid||p.tradeLead?.good===good.name&&tradeBidKey(p.tradeLead)===key.slice(3))return;

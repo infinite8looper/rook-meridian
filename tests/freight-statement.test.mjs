@@ -60,3 +60,71 @@ test('unpriced cargo shows receipts without invented net earnings, and the last 
  assert.doesNotMatch(run('freightStatement()'),/Incomplete purchase history/);
  assert.equal(run('p.freightHistory[0].freight["H-Fuel"].unit'),15);
 });
+
+test('full repair quote includes locker copies, rejects stale prices and charges each job once',()=>{
+ const run=trip();
+ run(`buy(4);depart();p.hull=maxHull()-9;p.projectorIntegrity=.5;dock();sell(4);
+  p.gunStock={0:2};p.gunWear={0:[2,2]};p.launcherWear=[.25];
+  const shield=fittedShieldCase(),engine=fittedPilotThruster();
+  shield.wear=1;engine.wear=.2;
+  const due=78+2*gunRepairCost(0,2)+launcherRepairCost(0)+shieldRepairCost(shield)+thrusterRepairCost(engine);
+  const action=name=>ui.innerHTML.match(new RegExp('data-action="('+name+':[^"]+)"'))?.[1];
+  doAction('service');const all=action('allrepairs'),cash=p.credits;`);
+ assert.ok(run("all&&ui.innerHTML.includes('Repair all · '+num(due)+' cr')&&ui.innerHTML.includes(tradeSpread(72-due))"));
+ run("p.credits=due-1;doAction(all)");
+ assert.ok(run("p.credits===due-1&&serviceRepairPlan().total===due&&landedFreight().repairs===0"));
+ run("p.credits=cash;doAction('repairgun:0:1');const after=p.credits;doAction(all)");
+ assert.ok(run("after===p.credits&&serviceRepairPlan().total===due-gunRepairCost(0,2)&&p.gunWear[0][0]===2"));
+ run("const revised=action('allrepairs');doAction('dock:market');doAction(revised)");
+ assert.ok(run("p.credits===after&&shield.wear===1"));
+ run("doAction('service');doAction(revised);doAction(revised)");
+ assert.ok(run("p.credits===cash-due&&p.hull===maxHull()&&projectorIntegrity()===1&&shield.wear===0&&p.shield===maxShield()&&engine.wear===0&&!launcherWear(0)&&!gunWear(0,0)&&!gunWear(0,1)"));
+ assert.ok(run("!action('allrepairs')&&landedFreight().repairs===due&&net()===72-due"));
+ run('reload()');
+ assert.ok(run("serviceCharges(landedFreight()).reduce((n,r)=>n+r.paid,0)===due&&serviceCharges(landedFreight()).some(c=>c.lots===2)&&serviceRepairPlan().total===0"));
+ assert.match(run("freightStatement()"),/Service receipt.*Generator repair.*Paid to the clerk/);
+});
+
+test('replenishment covers only spent reserves, counts single purchases and never reopens on resale',()=>{
+ const run=trip();
+ run(`buy(4);depart();p.shield=0;useSupply('bat');p.hull=maxHull()-5;useSupply('bot');
+  dock();sell(4);doAction('service');
+  const order=()=>ui.innerHTML.match(/data-action="(replaceused:[^"]+)"/)?.[1];
+  const initial=order(),cash=p.credits`);
+ assert.ok(run("initial&&arrivalReserveOrder().total===600&&ui.innerHTML.includes('Replace reserves · 600 cr')"));
+ run("doAction('onesupply:bats');doAction(initial);const revised=order();");
+ assert.ok(run("p.credits===cash-200&&p.bats===4&&p.bots===4&&revised!==initial&&arrivalReserveOrder().total===400"));
+ run("p.credits=399;doAction(revised)");
+ assert.ok(run("p.bats===4&&p.bots===4&&p.credits===399"));
+ run("p.credits=cash-200;reload();doAction('service');doAction(order());doAction(revised)");
+ assert.ok(run("p.credits===cash-600&&p.bats===5&&p.bots===5&&!order()&&landedFreight().stores===600&&net()===-528"));
+ run("doAction('sellsupply:bats');doAction(initial)");
+ assert.ok(run("p.bats===4&&!arrivalReserveOrder()&&landedFreight().stores===600"));
+});
+
+test('packs count toward a reserve shortfall and older freight records never offer invented purchases',()=>{
+ const run=trip();
+ run(`buy(4);depart();p.bats=1;dock();doAction('service');doAction('supply:bats')`);
+ assert.equal(run('arrivalReserveOrder().total'),200);
+ run("delete p.freightBill.reserves;delete p.freightBill.charges;reload();doAction('service')");
+ assert.ok(run("!arrivalReserveOrder()&&!ui.innerHTML.includes('replaceused:')&&net()===-600"));
+ assert.doesNotMatch(run('freightStatement()'),/Service receipt/);
+});
+
+test('a repeat route uses the last service bill and elapsed time, never the last award or the reverse flight',()=>{
+ const run=trip();
+ run(`buy(4);depart();p.freightBill.seconds=203;p.freightBill.awards=85;
+  p.hull=maxHull()-50;dock();sell(4);doAction('service');doAction('supply:repair');
+  const prior=()=>previousDelivery({system:p.system,port:'Yokohama Shipyard'},U.goods[fuel],4,108,126);
+  depart();dockAt(laneRoutePort('Shinagawa Station'));reload();`);
+ assert.match(run("prior()"),/Last run · 3m 23s · 100 cr.*-28 cr · break even at 6 units/);
+ run("stationPage('market');doAction('pickware:'+fuel);counter.qty=4;doAction('tradebid:compare')");
+ assert.match(run("ui.innerHTML"),/Last run · 3m 23s · 100 cr.*-28 cr/);
+ run("doAction('back');p.cargoAge={'Luxury Food':40};p.cargo['Luxury Food']=4");
+ assert.match(run("previousDelivery({system:p.system,port:'Yokohama Shipyard'},U.goods[id('Luxury Food')],4,100,200)"),/-100 cr · 2 spoiled/);
+ assert.ok(run("p.cargoAge['Luxury Food']===40&&p.cargo['Luxury Food']===4"));
+ run("p.port='Yokohama Shipyard'");
+ assert.equal(run("prior()"),'');
+ run("p.port='Shinagawa Station';p.freightHistory[0].originSystem='California'");
+ assert.equal(run("prior()"),'');
+});

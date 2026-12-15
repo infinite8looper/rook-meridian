@@ -186,7 +186,9 @@ test('the cabin projector starts online, survives shield hits and needs service 
  assert.ok(run("projectorOnline()&&projectorIntegrity()===1&&flight.projectorCheckUntil>simTime&&flight.projectorHitAt===simTime"));
  run(`prefs.difficulty='Ace';p.shield=0;takeHit(maxHull()*.60,'laser');save();const savedSlot=p.slot;startPilot(savedSlot)`);
  assert.ok(run("p.hull>0&&!projectorOnline()"));
- run("p.hull=maxHull();p.credits=1000;const quote=supplies().repair[1];equipAction('supply','repair')");
+ run("AudioDeck.unlock=()=>{};p.hull=maxHull();p.credits=1000;const quote=supplies().repair[1];doAction('supply:repair')");
+ assert.ok(run("!p.port&&!projectorOnline()&&p.credits===1000"));
+ run("dockAt(laneRoutePort(sys().base));doAction('service');doAction('supply:repair')");
  assert.ok(run("quote>0&&projectorIntegrity()===1&&p.credits===1000-quote&&supplies().repair[1]===0"));
  assert.ok(run("projectorGraticule().every(arc=>arc.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-9))"));
 });

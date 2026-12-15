@@ -90,14 +90,7 @@ function shieldCaseOrder(command,key){
  if(command==='swap')return shieldCaseOffline()&&installShield(c.id,false,c,true);
  if(command==='mount')return installShield(c.id,false,c);
  if(command==='sell')return sellLooseShield(c.id,c);
- if(command!=='repair')return false;
- const cost=shieldRepairCost(c);
- if(!cost||cost>p.credits)return false;
- const title=shieldModel(c.id).name;
- payServiceDesk(cost,'Generator repair · '+title,'repairs');
- c.wear=0;
- if(c===fittedShieldCase()){resetShieldField();p.shield=maxShield()}
- log('Repaired generator · '+title);save();return true;
+ return command==='repair'&&settleRepairs('shield/'+c.key);
 }
 function shieldCaseRows(spec=null,manifest=false){
  if(!manifest&&!spec&&!p.shieldCases)return '';

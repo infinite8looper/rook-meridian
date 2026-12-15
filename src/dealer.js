@@ -65,6 +65,10 @@ function counterQuote(good){
  const quote=quoteAt(good),lot=buybackLot(good);
  return lot?{buy:lot.price,sell:quote.sell}:quote;
 }
+function counterLotLimit(good,held){
+ if(held)return p.cargo[good.name]||0;
+ return Math.max(0,Math.min(holdSize()-load(),Math.floor(p.credits/counterQuote(good).buy),buybackLot(good)?.count??Infinity));
+}
 function tradeCommodity(index,quantity,selling){
  if(!Number.isSafeInteger(quantity)||quantity<=0||!p.port)return false;
  const good=U.goods[index],name=good.name,aboard=p.cargo[name]||0;
@@ -145,7 +149,10 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
 function payServiceDesk(price,item,bucket){
  p.credits-=price;
  const bill=landedFreight();
- if(bill&&price>0&&(bucket==='repairs'||bucket==='stores'))bill[bucket]+=price;
+ if(bill&&price>0&&(bucket==='repairs'||bucket==='stores')){
+  bill[bucket]+=price;
+  recordServiceCharge(bill,item,price);
+ }
  if(price>0&&p.slot==='classic'&&p.chapter===12&&p.system==='Omicron Minor'&&p.port==='Toledo'&&
     p.evacDeferred&&!p.mission&&!p.ridgePass?.signed){
   recordServiceCharge(openRidgePass(),item,price);
@@ -205,14 +212,55 @@ function gunRepairRows(){
  }
  return rows.length?'<h2>Weapon repairs</h2>'+rows.join(''):'';
 }
-function repairGun(index,copy){
- if(!p.port||!Number.isInteger(copy)||copy<0||copy>=(inventoryCounts()[index]||0))return false;
- const damage=gunWear(index,copy);
- if(!U.guns[index]||!(damage>0))return false;
- const cost=gunRepairCost(index,damage);
- if(p.credits<cost)return false;
- payServiceDesk(cost,'Repair · '+U.guns[index].name,'repairs');p.gunWear[index][copy]=0;
+// Quote and settle the same physical copies, including stowed equipment.
+// Do not charge a subset when the pilot can't cover the whole work order.
+function serviceRepairPlan(){
+ const jobs=[];
+ const addJob=(key,item,price,apply)=>{if(price>0)jobs.push({key,item,price,apply})};
+ addJob('hull','Repair hull and cockpit projector',supplies().repair[1],()=>{
+  p.hull=maxHull();p.projectorIntegrity=1;
+ });
+ if(p.shieldCases)for(const c of shieldCaseList()){
+  if(!c.wear)continue;
+  const title=shieldModel(c.id).name;
+  addJob('shield/'+c.key,'Generator repair · '+title,shieldRepairCost(c),()=>{
+   c.wear=0;
+   if(c===fittedShieldCase()){resetShieldField();p.shield=maxShield()}
+   log('Repaired generator · '+title);
+  });
+ }
+ const counts=inventoryCounts();
+ for(const [id,wear] of Object.entries(p.gunWear||{})){
+  const index=Number(id);
+  if(!U.guns[index]||!Array.isArray(wear))continue;
+  wear.forEach((damage,copy)=>{
+   if(damage>0&&copy<(counts[index]||0))addJob('gun/'+index+'/'+copy,'Repair · '+U.guns[index].name,
+    gunRepairCost(index,damage),()=>{wear[copy]=0});
+  });
+ }
+ for(const [copy,index] of (p.launcherOwned||[]).entries()){
+  if(launcherWear(copy)&&U.secondaries[index])addJob('launcher/'+copy,'Repair · '+U.secondaries[index].name,
+   launcherRepairCost(copy),()=>{p.launcherWear[copy]=0});
+ }
+ for(const c of p.thrusterLocker?.cases||[]){
+  if(c.wear)addJob('thruster/'+c.key,'Repair · '+thrusterModel(c.id).name,thrusterRepairCost(c),()=>{c.wear=0});
+ }
+ const total=jobs.reduce((sum,job)=>sum+job.price,0);
+ const token=hash(JSON.stringify([p.system,p.port,p.hullRegistry,jobs.map(j=>[j.key,j.item,j.price])]));
+ return {jobs,total,token};
+}
+function settleRepairs(key,token){
+ if(!p.port)return false;
+ const plan=serviceRepairPlan(),all=key==='all';
+ if(all&&(mode!=='station'||lastPortTab!=='outfit'||armTab!=='upgrades'||token!==String(plan.token)))return false;
+ const jobs=all?plan.jobs:plan.jobs.filter(j=>j.key===key);
+ const total=all?plan.total:jobs[0]?.price;
+ if(!jobs.length||!Number.isSafeInteger(total)||total>p.credits)return false;
+ for(const job of jobs){payServiceDesk(job.price,job.item,'repairs');job.apply()}
  save();sound('select');return true;
+}
+function repairGun(index,copy){
+ return Number.isInteger(index)&&Number.isInteger(copy)&&settleRepairs('gun/'+index+'/'+copy);
 }
 function launcherRepairCost(copy){
  return Math.ceil(U.secondaries[p.launcherOwned[copy]].price*.5*launcherWear(copy));
@@ -234,9 +282,7 @@ function launcherRepairRows(){
  return rows.length?'<h2>Launcher repairs</h2>'+rows.join(''):'';
 }
 function repairLauncher(copy){
- if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
- const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- payServiceDesk(cost,'Repair · '+U.secondaries[p.launcherOwned[copy]].name,'repairs');p.launcherWear[copy]=0;save();sound('select');return true;
+ return Number.isInteger(copy)&&settleRepairs('launcher/'+copy);
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
@@ -262,7 +308,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  const block=modelViewerControls();
  observeWare(type,idx,'Dealer inspection');
  let actions='',notes='',restriction=type==='goods'?'':marketRestriction(type,o);
- if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
+ if(type==='goods'){let q=counterQuote(o),max=counterLotLimit(o,held);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name]);
  const aboard=p.cargo[o.name]||0,paid=aboard>0&&Number.isFinite(avg),margin=held&&paid;

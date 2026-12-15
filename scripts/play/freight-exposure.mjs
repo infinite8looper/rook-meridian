@@ -1,18 +1,32 @@
-// Compare two ordinary Hoshin routes without placing enemies, changing their
+// Compare Hoshin or --region=rift3 routes without placing enemies, changing their
 // inventories or forcing loot rolls. Use --direct to bypass the lanes and
 // --resume=62 to compare a Continue in the middle of the longer flight.
 // Add --named to use the pause menu and load a labeled pilot instead.
 // --defend=stock, --defend=lucent and --defend=sunline use the Combat
 // console against the first hostile contact and settle the bill at the yard.
+// --reserves calls for batteries and bots in flight and replaces the shortfall.
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
 const args=process.argv.slice(2),direct=args.includes('--direct');
+const regions={
+ hoshin:{system:'New Tokyo',origin:'Shinagawa Station',buyers:{brass:'Yokohama Shipyard',amber:'Roppongi Station'}},
+ rift3:{system:'Omega-3',origin:'Freeport 1',buyers:{rugen:'Rugen Station',douglas:'Douglas Station'}}
+};
+const region=args.find(s=>s.startsWith('--region='))?.slice(9)??'hoshin';
+assert.ok(Object.hasOwn(regions,region),'Choose hoshin or rift3');
+const {system,origin,buyers}=regions[region];
+const buyer=args.find(s=>s.startsWith('--buyer='))?.slice(8);
+if(buyer!==undefined)assert.ok(Object.hasOwn(buyers,buyer),'Choose '+Object.keys(buyers).join(' or '));
 const defend=args.find(s=>s.startsWith('--defend='))?.slice(9);
 const fittings={stock:null,lucent:'Tuned Lucent',sunline:'Sunline I'};
 if(defend!==undefined)assert.ok(Object.hasOwn(fittings,defend),'Choose stock, lucent or sunline');
+const roundTrip=args.includes('--return');
+if(roundTrip)assert.ok(defend,'Select --defend for a round trip');
+const reserves=args.includes('--reserves');
+if(reserves)assert.ok(defend,'Select --defend to use reserves');
 const resume=Number(args.find(s=>s.startsWith('--resume='))?.slice(9)??0);
 assert.ok(Number.isSafeInteger(resume)&&resume>=0,'Resume time must be in whole seconds');
 const named=args.includes('--named');
@@ -22,17 +36,18 @@ if(folder){
  assert.ok(resume>0||defend,'Choose a snapshot time or a defense flight');
  mkdirSync(folder,{recursive:true});
 }
-const ids=args.filter(s=>s!=='--named'&&s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots=')&&!s.startsWith('--defend='));
+const ids=args.filter(s=>s!=='--return'&&s!=='--reserves'&&!s.startsWith('--region=')&&!s.startsWith('--buyer=')&&s!=='--named'&&s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots=')&&!s.startsWith('--defend='));
 const seeds=ids.length?ids.map(Number):[1,2,3];
 for(const seed of seeds){
  assert.ok(Number.isSafeInteger(seed),'Pass integer seeds, e.g. 1 2 3');
- for(const port of ['Yokohama Shipyard','Roppongi Station']){
+ for(const [id,port] of Object.entries(buyers)){
+  if(buyer&&buyer!==id)continue;
   const {run}=game();
   const result=run(`Math.random=seeded('freight-risk-${seed}');
    mountViewer=()=>{};renderPortVista=()=>{};
-   p=newPilot('free');p.hullRegistry=${seed};arrive('New Tokyo');p.port='Shinagawa Station';
+   p=newPilot('free');p.hullRegistry=${seed};arrive(${JSON.stringify(system)});p.port=${JSON.stringify(origin)};
    p.credits=12000;p.visited=[p.system];spawnLocal();stationPage('market');
-   const fuel=U.goods.findIndex(g=>g.name==='H-Fuel'),yard='${port}',act=doAction;
+   const fuel=U.goods.findIndex(g=>g.name==='H-Fuel'),yard=${JSON.stringify(port)},act=doAction;
    const outfit=${JSON.stringify(fittings[defend]||null)},defend=${!!defend};
    if(outfit){
     const model=U.guns.findIndex(g=>g.name===outfit);
@@ -89,7 +104,11 @@ for(const seed of seeds){
     }
    }
    if(defend)updateFlightConsole=()=>{};
-   for(let tick=0;tick<${(direct?5200:2600)+(defend?3600:0)}&&mode==='flight';tick++){
+   for(let tick=0;tick<${(direct?5200:2600)+(defend?3600:0)+(region==='rift3'?2600:0)}&&mode==='flight';tick++){
+    if(${reserves}&&!transit&&!warp&&!flight.sequence){
+     if(p.shield<.25*maxShield()&&p.bats&&!shieldCaseOffline())act('flightcmd:KeyF');
+     if(p.hull<.45*maxHull()&&p.bots)act('flightcmd:KeyG');
+    }
     if(defend)defendHold();
     if(mode!=='flight')break;
     updateFlight(.05);minShield=Math.min(minShield,p.shield);
@@ -124,28 +143,35 @@ for(const seed of seeds){
    if(mode==='approach')finishApproach();
    const landed=mode==='station'&&p.port===yard;
    const damage=hull-p.hull;
-   let receipts=null;
+   let receipts=null,estimate=null;
    if(landed){
     for(const [name,n] of Object.entries(p.cargo)){
      if(n&&!tradeCommodity(U.goods.findIndex(g=>g.name===name),n,true))throw Error('Unsold '+name);
     }
     if(defend){
      stationPage('outfit');act('armtab:upgrades');
-     const repairs=serviceBody().matchAll(/data-action="(supply:repair|repairgun:[^"]+|repairlauncher:[^"]+|shieldcase:repair[^"]+|thruster:repair[^"]+)"/g);
-     for(const [,order] of repairs)if(order!=='supply:repair'||supplies().repair[1]>0)act(order);
+     const repair=serviceRepairPlan().total,stores=arrivalReserveOrder()?.total||0;
+     const projected=p.credits-startingCash-repair-stores;
+     if((repair||stores)&&!ui.innerHTML.includes(tradeSpread(projected)))throw Error('Missing cost preview');
+     save();estimate=localStorage.getItem(slotKey(p.slot));
+     const orders=serviceBody().matchAll(/data-action="(allrepairs:[^"]+|replaceused:[^"]+)"/g);
+     for(const [,order] of orders)act(order);
+     if(serviceRepairPlan().total||arrivalReserveOrder()||p.credits-startingCash!==projected)throw Error('Service bill differs from quote');
     }
     const bill=landedFreight(),total=freightTotals(bill);
-    receipts={...total,awards:bill.awards,repairs:bill.repairs};
+    receipts={...total,awards:bill.awards,repairs:bill.repairs,stores:bill.stores};
     if(total.net!==p.credits-startingCash)throw Error('Receipt differs from change in balance');
    }
-   JSON.stringify({seed:${seed},route:DisplayNames.text(yard),seconds:Math.round(elapsed),landed,
+   JSON.stringify({seed:${seed},region:${JSON.stringify(region)},route:DisplayNames.text(yard),seconds:Math.round(elapsed),landed,
     direct:${direct},resumed:!!checkpoint,hostilesWithin2km:new Set([...nearby].map(e=>e.pirateSlot||e.id)).size,firstSeconds:first===null?null:+first.toFixed(2),
     closestMetres:Number.isFinite(closest)?Math.round(closest):null,
     minShield:+minShield.toFixed(2),maxShield:maxShield(),hullLoss:+damage.toFixed(2),
     availableCanisters:cases.size,tradeNet:landed?p.credits-startingCash:null,mode,
     ...(defend?{outfit,fittingCost:12000-startingCash,picked:returning?picked:0,receipts}:{})})`,360000);
-  const prefix=(port==='Yokohama Shipyard'?'brass':'amber')+'-'+seed+(defend?'-'+defend:'');
+  const prefix=id+'-'+seed+(defend?'-'+defend:'')+(reserves?'-reserves':'');
   if(folder&&defend&&JSON.parse(result).landed){
+   const quote=JSON.parse(run('estimate'));
+   writeFileSync(join(folder,prefix+'-quote.json'),JSON.stringify({format:portableFormat,pilot:quote})+'\n',{flag:'wx'});
    const pilot=JSON.parse(run("save();localStorage.getItem(slotKey('free'))"));
    writeFileSync(join(folder,prefix+'-receipt.json'),JSON.stringify({format:portableFormat,pilot})+'\n',{flag:'wx'});
   }
@@ -155,5 +181,22 @@ for(const seed of seeds){
    writeFileSync(join(folder,name),JSON.stringify({format:portableFormat,pilot})+'\n',{flag:'wx'});
   }
   console.log(result);
+  if(roundTrip&&JSON.parse(result).landed){
+   // Fly back empty using the local chart. The previous delivery must be
+   // discoverable after an ordinary approach, not by setting the port.
+   const home=run(`const homeName=${JSON.stringify(origin)},homeStart=simTime;
+    act('launch');finishApproach();act('map');act('lanedock:'+laneRoutePort(homeName).id);
+    for(let tick=0;tick<7200&&mode==='flight';tick++)updateFlight(.05);
+    if(mode==='approach')finishApproach();
+    if(mode!=='station'||p.port!==homeName)throw Error('Return did not land · '+mode+' · '+p.port);
+    save();const returned=localStorage.getItem(slotKey(p.slot));act('slot:'+p.slot);
+    act('dock:market');act('pickware:'+fuel);act('tradebid:compare');
+    for(let i=0;i<3;i++)act('tradebid:lot/price/more');
+    if(counter.qty!==4||!ui.innerHTML.includes('Last run · '))throw Error('Missing four-unit return quote');
+    JSON.stringify({region:${JSON.stringify(region)},returnTo:DisplayNames.text(homeName),
+     seconds:Math.round(simTime-homeStart),lastRun:ui.innerHTML.match(/Last run · [^<]+/)?.[0]})`,360000);
+   if(folder)writeFileSync(join(folder,prefix+'-return.json'),JSON.stringify({format:portableFormat,pilot:JSON.parse(run('returned'))})+'\n',{flag:'wx'});
+   console.log(home);
+  }
  }
 }
