@@ -661,7 +661,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
-- [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
+- [x] Reach all three Scholar’s Reach fields from system arrival, find rich drifters and tractor the ore. Reproduce with `node scripts/play/campus-fields.mjs`.
+- [x] Fly the four two-ship patrol circuits and the two-way clinic shuttle. [Twelve moons](BROWSER-QA.md#twelve-moons-at-scholars-reach) lets pilots identify both loads, choose a signal or a slower pass, and see the result in flight.
+- [ ] Complete the Scholar’s Reach celestial bodies and atmospheric hazards. Check campaign departure clearances and finish the remaining civilian and patrol coverage against the local survey. Review the lamp code and ward turn in motion.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [x] Capture README and documentation screenshots, the gate crossing and both audio demos from the current game on each Pages deployment. Validate preview links and record a content hash for every output.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

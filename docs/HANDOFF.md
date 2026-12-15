@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Twelve moons at Scholar’s Reach
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, landscape controls and Senet as the first acted scene awaiting sign-off. Leave the unrelated Aster cargo change, older handoff spacing and local files alone.
+
+**00502be1 · [Play Twelve moons](BROWSER-QA.md#twelve-moons-at-scholars-reach).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-560, build 8b4579924f591f06, includes the current Inspect ship hangar and live particle exhaust. Six new temporary pilots use dist/review/dec15-campus45 and /private/tmp/rook-slag107-starts.json. Production build and HTTP 200 checked. All 210 pilots loaded in the game VM. 1,153 selected tests passed. The browser host was unavailable. Visual review of both lamp rhythms, the ward turn, the hangar and exhaust remains open.
+
+**Reproduce.** Run node scripts/play/campus-round.mjs with a fresh destination. Scan Second Sight twice from the Pilot log and fly in formation through both clearances. Neri’s desk pays once and the next medicine flight carries the choice. The 30 Hz run measured 36 m minimum separation from the shuttle surface and no impacts. The 20 Hz automated test also passed. Continue preserves momentum and partial charge. Restore the campus berth only after placement of the enlarged planet. Check both the notebook slips and the ward’s reply after delivery. The ordinary strobe must stay out of the lamp code.
+
+**Fields.** node scripts/play/campus-fields.mjs flew from arrival to Proctor seam, South campus ice and Rift border ice in 128.45, 65.45 and 84.30 s. It injected a projectile hit on a rich drifter and tractored one unit each of beryllium, water and water, without moving the pilot by hand. Four patrol pairs completed their circuits clear of the terrain. These are independent flights. Keep campaign populations separate.
+
+**Next.** Audit the low-thrust and ignition transitions in drive-exhaust.js and check that apron departures carry their motion through turns. Continue with the university horizon, hazards and campaign yard departure in scholars-reach.js. Preserve legacy airborne saves and both lane mouths. See TASKS.md for remaining coverage. If GitHub is still unreachable, dist/review/twelve-moons.bundle is incremental from f711607d.
+
 ## December 15 · Missed connections at Cedar Anchor
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere, landscape controls and Senet as the first acted scene awaiting visual sign-off. Preserve the unrelated NPC cargo edit, older handoff spacing and local files.

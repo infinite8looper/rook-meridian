@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Twelve moons at Scholar’s Reach
+
+Choose the highlighted temporary pilot in local build `8b4579924f591f06`. Reload to replay. These starts leave your regular saves alone.
+
+* [Meet Neri on the concourse](http://127.0.0.1:8942/carrier-560/review-starts.html?start=clinic). Launch and open the Pilot log. Wait until Second Sight clears the berth. Scan within 2 km, join formation and stay until the university signs for the medicine.
+* Jump to [the medicine scan](http://127.0.0.1:8942/carrier-560/review-starts.html?start=medload) or [the return flight with lenses](http://127.0.0.1:8942/carrier-560/review-starts.html?start=lensload). Scan the new load and join again. Check both receipts in the notebook. Dock at Slate Crossing Station.
+* [Choose a signal code or a slower flight](http://127.0.0.1:8942/carrier-560/review-starts.html?start=twomoons). The desk pays 1,800 cr once. Look for Neri’s reply after the next medicine delivery.
+* Compare [the running lights](http://127.0.0.1:8942/carrier-560/review-starts.html?start=wardlights) with [the turn past the ward](http://127.0.0.1:8942/carrier-560/review-starts.html?start=wardturn). One long flash means medicine, two short ones mean lenses. On the slower route, check that the shuttle waits to engage cruise until it has passed the ward.
+* Recheck [Inspect ship](http://127.0.0.1:8942/carrier-560/review-starts.html?start=inspectbay), [Verdant Reach launches](http://127.0.0.1:8942/carrier-560/review-starts.html?start=departures) and [formation exhaust](http://127.0.0.1:8942/carrier-560/review-starts.html?start=highpass) on this same build.
+
 ## A missed convoy and gate clearance
 
 Choose a highlighted temporary pilot in local build `a8a1e6758a2e6017`. Reload to repeat a flight.
