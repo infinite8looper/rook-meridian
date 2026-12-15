@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Cargo on the beam
+
+Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md and TASKS.md for the original narrative and gameplay direction. Keep the Senet service door review before producing more acted scenes. Preserve pre-existing whitespace in HANDOFF, the Aster cargo change, notes, .claude and the cast files.
+
+**6499d015 · [Cargo on the beam](BROWSER-QA.md#cargo-on-the-beam)**. Carrier-584 build 2eb7f08f0736b66e on port 8942 passed HTTP and all 280 temporary pilot loads. The static root is /private/tmp/rook-dec12-tank-replot-site. The chooser manifest /private/tmp/rook-slag107-starts.json includes four new pilots in dist/review/dec15-pull216. Rebuild from /private/tmp/rook-seat24-check.3sgrV8 with a new carrier number. See scripts/play/cargo-demand.mjs for regeneration. Keep old review links live.
+
+**Physical freight**. Officers and neutral raiders used to take a case instantly and leave a flash. Now the collecting socket pays out and hauls the case, with tow state on the order and the named canister in loose salvage. The old static flash was redundant even on scavengers. Keep the earlier Dallas and Ironmere timing while sharing socket and beam logic. A player tractor can claim a loose case before lock. On loss of the collecting ship the case stays in space. The caller button marks the ship without steering. The stated speed remains signed along the nose. Engine cut now adds transverse speed and direction in the banked frame.
+
+**Verification**. Node 22 passed 494 targeted tests (/private/tmp/rook-dec15-tow216.log) including transfer at 30/60/120 Hz, reload in both phases, partial cargo, races and recovery. See /private/tmp/rook-dec15-pull216.log and /private/tmp/quay86-vm216.log. In Chrome the first stationary view hid most of the beam in the sight. Added lights and a lock, shortened the cargo name and set up a drifting pilot. In 583 the 667 × 275 patrolcall had working Select and Jettison. In 584 desktop raidertow showed both ends of the filament, five gold, 0 axial and 115 m/s to port dropping to 107 after the case arrived. This is an intentionally staged approach. The real encounter roll and game controls run.
+
+**Next**. Check aft and touch layouts, including the new card beside the tablet controls. Compare the physical collector, equipment report and target schematic after receipt. Test piracy and lawful refusal through contact loss. See the previous section for the Greyhaven flights and voice checks. Last maintenance check at 13:08 EST. Recheck the review pruner around 15:08. Keep the backup dist/review/cargo-on-beam.bundle with its required base f711607d. GitHub authentication in this session was unavailable before transfer. No repeated login requests.
+
 ## December 15 · Greyhaven relay clearance
 
 Continue on expansion/beams-and-discoveries. Use PLAYER-BRIEF.md, TASKS.md and the earlier entries for the original game direction. Keep the single acted-scene sign-off at Senet’s service door. Preserve the unrelated HANDOFF whitespace, Aster cargo change, notes, .claude and cast-shape files.

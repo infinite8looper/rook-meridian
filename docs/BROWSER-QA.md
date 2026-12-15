@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Cargo on the beam
+
+Build `2eb7f08f0736b66e`. Choose the highlighted temporary pilot on each page. Reload to replay. Your regular flight log stays separate.
+
+* [Coast past the collector](http://127.0.0.1:8942/carrier-584/review-starts.html?start=raidertow). Watch immediately. The Scrappers interceptor pulls five units of gold from your right. The ship is drifting to port at about 115 m/s with zero axial speed. The pulses should change direction when the beam reaches the case. Check the distance on the central receiver, the ring around the case and the point where the line meets the ship. Apply throttle to replace the drift reading with the throttle setting.
+* [Answer an inspection](http://127.0.0.1:8942/carrier-584/review-landscape.html?start=patrolcall). Tap the caller’s name to mark the officer. A second tap clears the sight. Choose **Jettison** or F7 to hand over three artifacts. Check for a clear sightline past the upper left controls. [Resume during collection](http://127.0.0.1:8942/carrier-584/review-starts.html?start=patroltow) to check for a jump or a second pickup.
+* [Negotiate a demand](http://127.0.0.1:8942/carrier-584/review-starts.html?start=raidercall). Drop two units from the cargo manifest and wait for the case to reach the ship. F7 pays the three still due. Alternatively, use **Decline** or F8 and try to escape. A partially paid demand still has a deadline.
+
+Run `node scripts/play/cargo-demand.mjs <fresh-directory>` for the patrol and raider pilots at the call, beam extension, return and receipt. The driver starts from local encounters, turns the camera to face each caller and sets up a sideways coast for the second pickup. It reloads each save and checks the transfer against both inventories. The four review links use the call and moving case saves.
+
 ## Greyhaven escort approaches
 
 [Local flight review](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetturn) · build `5bd4850c6a1217b5`. Pick the highlighted temporary pilot. Open **Orders** on the left panel. While riding the lane, the sight shows the numbered exit ahead. Check that the sight stays there after Continue. The amber button offers the next available action.

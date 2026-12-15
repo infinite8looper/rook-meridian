@@ -1207,7 +1207,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Use one manifest for cargo scans and destruction salvage.
 - [x] Generate capacity-limited regional cargo without unique artifacts.
 - [x] Support partial recovery from multi-unit loose canisters.
-- [ ] Add fuller equipment scan presentation and cargo surrender interactions.
+- [x] [Track the caller and watch the surrendered cases move](BROWSER-QA.md#cargo-on-the-beam). Resolve pickup races, short holds, interrupted transfers, partial payments and Continue. Keep the marked ship independent of steering. Show transverse drift during an engine cut.
+- [ ] Compare the equipment report, target schematic and scanned hull under real flight conditions. Check the new demand card in the aft view and on a physical phone with touch controls.
 - [ ] Validate economy/drop tuning and cargo readout layout in browser play.
 
 ## Docking camera continuity pass
