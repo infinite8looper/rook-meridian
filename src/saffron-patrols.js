@@ -264,6 +264,7 @@ function flySaffronPatrol(e,dt){
  // At a station simTime stands still. Drop the previous slot before a
  // detour or promotion can leave a detached ship marked as following.
  if(e.slotLeader!=null&&e.slotLeader!=='pilot'){delete e.slotLeader;delete e.slotTime}
+ if(p.saffronPatrols?.riftCall&&flyRiftCall(e,dt))return;
  if(e.tern){flyTern(e,dt);return}
  if(e.longhand){flyLonghand(e,dt);return}
  if(e.ironmereScavenger&&flyIronmereLoot(e,dt))return;

@@ -269,7 +269,7 @@ function stationPage(tab,receipt){
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
  if(tab==='concourse'){
   const shift=hollowDesk(),clerk=registerDesk();
-  const post=ternDesk()+longhandDesk(),freight=couplingDesk()+berylDesk()+millDesk()+campusDesk()+(p.nightRegister?clerk+shift:shift+clerk);
+  const post=ternDesk()+longhandDesk(),freight=riftWatchDesk()+couplingDesk()+berylDesk()+millDesk()+campusDesk()+(p.nightRegister?clerk+shift:shift+clerk);
   body=(p.ternPost&&p.ternPost.phase!=='paid'?post+freight:freight+post)+breadDesk()+liftDesk()+body;
  }
  if(tab==='concourse'||tab==='bar'&&!residentVisit()?.selected)body=letterDesk(tab)+body;

@@ -63,6 +63,7 @@ function introduceRaider(){
  if(isHostile(en)){
   if(!target()||target().kind==='traffic')focusId=en.id;
   say(systemRadio('hostile','hostile'),localProfile.rival);
+  offerRiftWatch(en);
  }
 }
 function cargoDemandSlot(e){
