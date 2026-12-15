@@ -10,16 +10,25 @@ const passages={
  cut:['Tau-31','hole','Shinkaku Station'],oxygen:['Tau-23','hole','Tau-29 I'],
  jade:['Kyushu','gate','Nago Station'],west:['Tau-31','gate','Freeport 6']
 };
-assert.ok(dir&&Object.hasOwn(passages,side)&&['queue','wait','peace'].includes(choice)&&
- +step>=.01&&+step<=.1,'node scripts/play/arrival-watch.mjs output-directory cut|oxygen|jade|west [queue|wait|peace] [tick]');
-const [from,kind,destination]=passages[side];
-mkdirSync(dir,{recursive:true});
 const {run}=game(),tick=code=>run(code,120000);
+// Named Drift-29 scenarios force a reputation for comparison. A chart ID
+// instead uses the unmodified Free Flight pilot and the real receiving roster.
+const scenario=Object.hasOwn(passages,side)?passages[side]:null;
+const departure=JSON.stringify(side||'');
+const system=scenario?.[0]||tick(`Object.keys(builtGateCharts).find(key=>builtGateCharts[key].some(r=>r[1]===${departure}))||
+ Object.keys(jumpHoleCharts).find(key=>jumpHoleCharts[key].some(r=>r.nickname===${departure}))`);
+assert.ok(dir&&system&&['queue','wait','peace','return'].includes(choice)&&
+ +step>=.01&&+step<=.1,'node scripts/play/arrival-watch.mjs output-directory cut|oxygen|jade|west|chart-id [queue|wait|peace|return] [tick]');
+const turnBack=choice==='return';
+const kind=scenario?.[1];
+mkdirSync(dir,{recursive:true});
 tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{};
  Math.random=seeded('watch');
- arrive('${from}');
- p.rep['${kind==='gate'?'Bounty Hunters Guild':'Outcasts'}']=${choice==='peace'?20:-90};
- const mouth=world.find(e=>e.kind==='${kind}'&&e.destination==='Tau-29');
+ arrive(${JSON.stringify(system)});
+ const initial=p.system,preset=${!!scenario};
+ if(preset)p.rep['${kind==='gate'?'Bounty Hunters Guild':'Outcasts'}']=${choice==='peace'?20:-90};
+ const mouth=world.find(e=>preset?e.kind==='${kind}'&&e.destination==='Tau-29':
+  e.builtGate?.id===${departure}||e.holeChart?.nickname===${departure});
  flight.pos=V.add(mouth.pos,[0,0,10]);transitStart(mouth);
  while(transit&&transit.passagePhase!=='in')updateTransit(transit.duration-transit.age);
  updateTransit(1.65);
@@ -30,7 +39,7 @@ tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{}
  resolveHullImpact=(...args)=>{impacts++;return collision(...args)};
  function fly(){
   for(let i=0;i*dt<10;i++){
-   if(mode!=='flight'&&mode!=='approach')break;
+   if(p.system===initial||mode!=='flight'&&mode!=='approach')break;
    elapsed+=dt;gameClock+=dt;
    if(mode==='flight')updateFlight(dt);else approachFrame(dt);
    if(mode==='flight'&&!transit&&!approachSave&&flight.autoMode==='dock'){
@@ -41,7 +50,7 @@ tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{}
    }
    lowHull=Math.min(lowHull,p.hull);lowShield=Math.min(lowShield,p.shield);
   }
-  return JSON.stringify({elapsed:+elapsed.toFixed(2),mode,port:p.port,lowHull,lowShield,impacts});
+  return JSON.stringify({elapsed:+elapsed.toFixed(2),system:p.system,mode,port:p.port,lowHull,lowShield,impacts});
  }`);
 function writePilot(label,record){
  writeFileSync(join(dir,label+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(record)}),{flag:'wx'});
@@ -55,9 +64,10 @@ function checkpoint(label){
 }
 assert.equal(tick('transit?.passagePhase'),'in');
 checkpoint('receiving');
-if(choice==='queue'){
+const destination=turnBack?tick('transit.e.name'):scenario?.[2]||tick('exitPortOptions(transit.end)[0]?.port.name');
+if(choice==='queue'||turnBack){
  const panel=tick("openPage('map');ui.innerHTML.match(/<section class=\"arrival-watch\">.*?<\\/section>/)?.[0]");
- const action=panel?.match(/data-action="(lanedock:\d+)"/)?.[1];
+ const action=panel?.match(turnBack?/data-action="(contactdock:\d+)"/:/data-action="(lanedock:\d+)"/)?.[1];
  assert.ok(action,panel);
  tick('doAction('+JSON.stringify(action)+')');
  assert.equal(tick('transit.arrivalOrder?.target.name'),destination);
@@ -65,12 +75,17 @@ if(choice==='queue'){
 }else if(choice==='peace')assert.equal(tick('arrivalWatchPanel()'),'');
 else assert.ok(tick('arrivalWatchCount(report())>0'));
 let result;
-for(let i=0;i<(choice==='queue'?20:3);i++){
+for(let i=0;i<(choice==='queue'?20:turnBack?6:3);i++){
  result=JSON.parse(tick('fly()'));
- if(!['flight','approach'].includes(result.mode))break;
+ if(result.system===system||!['flight','approach'].includes(result.mode))break;
 }
 console.log(side,choice,result);
-if(choice==='queue'){
+if(turnBack){
+ assert.equal(result.system,system);
+ assert.equal(result.impacts,0);
+ assert.equal(tick('transit?.passagePhase'),'in');
+ checkpoint('returned');
+}else if(choice==='queue'){
  assert.equal(result.mode,'station');
  assert.equal(result.port,destination);
  assert.equal(result.impacts,0);

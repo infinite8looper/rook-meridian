@@ -96,3 +96,25 @@ test('a formation warning precedes the choice and denied ports are removed',()=>
  assert.match(run('delete p.ternPost;p.asterTraffic={rejoin:0};arrivalWatchPanel()'),/Leaves convoy formation/);
  assert.match(run('dockingAllowed=()=>false;arrivalWatchPanel()'),/No eligible ports/);
 });
+
+for(const [from,kind] of [['Kyushu','gate'],['Tau-31','hole']]){
+ test('return through the receiving '+kind+' keeps a real approach across Continue',()=>{
+  const run=passage(from,kind);
+  run(`updateTransit(1.65);doAction('map');
+   const panel=arrivalWatchPanel();
+   const backCommand=panel.match(/data-action="(contactdock:\\d+)"/)?.[1];`);
+  assert.match(run('panel'),/Turning back.*After exit · Return to/);
+  assert.equal(run('backCommand'),run("'contactdock:'+transit.e.id"));
+  assert.ok(run("doAction(backCommand);resume();transit.arrivalOrder.kind==='contactdock'&&!flight.auto"));
+  assert.ok(run(`const receiving=transit.e,end=transit.end;
+   updateTransit(transit.duration-transit.age);
+   !transit&&p.system==='Tau-29'&&flight.autoMode==='dock'&&flight.auto===receiving.id&&dist(flight.pos,end)<1`));
+ });
+}
+
+test('the patrol warning counts hostile craft and a closed passage cannot offer a return',()=>{
+ const run=passage();
+ assert.doesNotMatch(run("arrivalWatchPanel()"),/Heavy patrol/);
+ assert.match(run("entry().arrivalWatch=[{faction:rival,count:8,hostile:5}];arrivalWatchPanel()"),/Heavy patrol/);
+ assert.doesNotMatch(run("concordGateRestriction=()=>true;arrivalWatchPanel()"),/Return to/);
+});

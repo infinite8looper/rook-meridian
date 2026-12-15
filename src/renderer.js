@@ -1335,7 +1335,19 @@ class SpaceRenderer{
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis;
   uniform float greenwater;
+  uniform vec2 skyOverlap;
   ${cloudLight}
+  // Use the original texels on both sides of the longitude seam. Match
+  // the Canvas panorama's overlap without painting and reading a new sky
+  // on the main thread each time we fly into a different region.
+  vec3 panorama(sampler2D art,vec2 uv,float overlap){
+   float width=1.-overlap;
+   uv.x*=width;
+   vec3 front=texture2D(art,uv).rgb;
+   if(uv.x>=overlap)return front;
+   vec3 last=texture2D(art,uv+vec2(width,0.)).rgb;
+   return mix(last,front,smoothstep(0.,overlap,uv.x));
+  }
   // Two banks at different inclinations. Sample in direction space so the
   // dust holds still through a banked turn, including over the sky seam.
   vec3 raceCloud(vec3 sky,vec3 d){
@@ -1356,12 +1368,12 @@ class SpaceRenderer{
    vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;
    gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,clamp(plateUV,0.,1.)).rgb,hasTex),1.);return;
   }
-  vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
+  vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,panorama(tex,uv,skyOverlap.x),hasTex);
   if(atmospheric>.5){gl_FragColor=vec4(sky*backgroundGain,1.);return;}
   float city=cityHere;
   if(portalRadius>0.&&abs(d.z)>.000001){
    float depth=(portalZ-eye.z)/d.z;
-   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
+   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=panorama(throughSky,uv,skyOverlap.y);city=cityThrough;}
   }
   if(greenwater>.5&&interstellarMix>0.)sky=raceCloud(sky,d);
   if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
@@ -1561,8 +1573,10 @@ class SpaceRenderer{
  const budget=this.apronUploads;
  if(budget&&budget.remaining<=0)return null;
  const start=budget&&performance.now();
- let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path,!this.gl):Art.image(path);
+ const sky=path.startsWith('art/sky-');
+ let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;
+ if(sky&&img.width>1)(this.skyOverlaps??=new Map()).set(path,skyOverlap(img.width)/img.width);
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
  // WebGL 1 needs a power-of-two upload to filter those details at flight distance.
  if(path==='art/hearth-motor-pool-metals.webp'&&(img.width!==1024||img.height!==1024)){
@@ -1852,6 +1866,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
+  gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);

@@ -245,9 +245,43 @@ function walkerArms(e,t,basis){
  });
 }
 function miningClock(e){return (e.furnaceMiner?p.furnaceShiftTime:p.walkerGasTime)||0}
+let minerBuild=null;
+function prepareDistantMiners(){
+ minerBuild?.end();
+ if(!renderer?.gl||typeof Worker==='undefined')return;
+ const pending=world.filter(e=>!e.dead&&Number.isInteger(e.walkerRig)&&!e.walkerPlatform&&
+  !Landmarks.preparedMiner(e.walkerRig,e.saffronStacked));
+ if(!pending.length)return;
+ let worker,timer;
+ function end(){
+  clearTimeout(timer);worker?.terminate();
+  if(minerBuild?.end===end)minerBuild=null;
+ }
+ function next(){
+  const e=pending.pop();
+  if(!e)return end();
+  const id=e.walkerRig,stacked=!!e.saffronStacked,site=ashenwaldMachine.get(id);
+  if(Landmarks.preparedMiner(id,stacked))return next();
+  worker.postMessage({id,stacked,assay:site&&{product:site.product,paint:site.paint}});
+ }
+ try{
+  worker=new Worker(new URL('src/miner-worker.js',document.baseURI));
+  minerBuild={end};
+  timer=setTimeout(end,12000);
+  worker.onerror=event=>{event.preventDefault();end()};
+  worker.onmessageerror=end;
+  worker.onmessage=({data})=>{
+   if(minerBuild?.end!==end)return;
+   Landmarks.preparedMiner(data.id,data.stacked,data.geometry);
+   next();
+  };
+  next();
+ }catch{end()}
+}
+function minerHullKey(e){return 'walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':'')}
 function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
- r.mesh('walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':''),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
+ r.mesh(minerHullKey(e),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
  if(e.ironRig)visitIronmereProcess(e,r,basis,t);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
  if(surveyedOreMoor(e))visitOreTransfer(e,r,basis);

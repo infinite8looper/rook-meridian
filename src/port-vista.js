@@ -721,6 +721,23 @@ function prepareArrivalDeck(port){
   if(Art.image(path)){r.tex(path);return}
   pending=true;
  }
+ // The window looks back along the approach. Stage one completed hull
+ // at a time in the space context, never in the separate parked-ship GL.
+ if(renderer.prepareMesh){
+  if(!v.miners){
+   const camera=portApronCamera(port,v.plan);
+   const lens=[camera.maxHorizontalLens,Math.tan(camera.fov/2)];
+   v.miners=world.filter(e=>Number.isInteger(e.walkerRig)&&!e.dead&&!e.walkerPlatform&&
+    !distantContactOutside(e,camera,lens));
+  }
+  for(const e of v.miners){
+   const key=minerHullKey(e);
+   if(renderer.cache.has(key))continue;
+   const hull=Landmarks.preparedMiner(e.walkerRig,e.saffronStacked);
+   if(hull){renderer.prepareMesh(key,hull);return}
+   if(minerBuild)pending=true;
+  }
+ }
  v.complete=!pending;
 }
 function visitParkedCraft(r,placement,finish){

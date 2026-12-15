@@ -114,6 +114,10 @@ function loadFlightArt(){
   prepareFlightGlass(Art.images.get(fit.path),fit,false,true);
  }
  if(!p)return;
+ const sky='art/sky-'+regionArt()+'.webp';
+ Art.cache(sky);
+ Art.images.get(sky)?.decode?.().catch(()=>{});
+ prepareDistantMiners();
  preloadFlightDeck(ship());
  if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();
  activeWorldArt.clear();

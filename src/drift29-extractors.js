@@ -52,6 +52,27 @@ function drift29BatteryFrame(e,i,axes){
  const [seat,up,bore]=drift29GunSeats[i],normal=V.mul(axes[1],up),forward=worldWeaponAxis(bore,axes);
  return {anchor:mountToWorld(seat,e.pos,axes,1),b:[V.cross(normal,forward),normal,forward]};
 }
+// Keep the assay screens and lidded concentrate trays beside the other
+// removable skids so the geometry worker can build every hull variant.
+function ashenwaldSkid(pipe,plate,side,x,z,serial){
+ const s=ashenwaldMachine.get(serial),paint=s.paint;
+ const iron='#434e50',rim='#aaa394',diamond=s.product==='Diamonds';
+ for(const dx of [-5.3,5.3]){
+  plate([x+dx,8,z],[1.3,8,17],iron);
+  pipe([x+dx,12,z-8],[x+dx,12,z+8],.55,.55,rim,10);
+ }
+ for(const dz of [-5.9,0,5.9]){
+  plate([x,6,z+dz],[9,3.8,4.6],paint);
+  if(diamond){
+   for(let k=-3;k<=3;k++)pipe([x+k,11,z+dz-2.1],[x+k,10.4,z+dz+2.1],.17,.17,rim,6);
+  }else{
+   plate([x,8.3,z+dz],[9.4,.7,4.9],rim);
+   pipe([x-1,8.95,z+dz],[x+1,8.95,z+dz],.25,.25,iron,8);
+  }
+ }
+ pipe([x+side*7,4,z-6],[x+side*7,14,z-6],1.2,1.2,paint,16);
+ pipe([x+side*7,14,z-6],[x,12,z-6],.8,.8,rim,14);
+}
 // Both companies use the same utility hull. The removable process skids and
 // their paint are original designs for the liquids sold at these counters.
 function buildDrift29Skids(m,serial,{tube,box}){

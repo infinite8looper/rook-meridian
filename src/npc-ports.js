@@ -10,7 +10,11 @@ function finalBerthTraffic(port,exit,distance){
  if(distance>360||!hasFixedBerth(port)||isFragmentDock(port)||guildMoor(port)||
     port.newgatePrison||port.asterFreeport||freightPatrolMoor(port))return null;
  const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ // Bond carriers use their own transfer clock. Reserve even an empty
+ // rail before braking, or a new transfer can start under the pilot.
+ if(port.saffronTerminal&&!flight.portRequest)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
  return world.find(e=>{
+  if(port.saffronTerminal&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot)return true;
   const s=e.npcPort;
   if(!s||s.port!==port.id||e.dead||slot!=null&&e.harborBay!==slot)return false;
   if(!flight.portRequest)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};

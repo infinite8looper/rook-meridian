@@ -165,6 +165,16 @@ function npcDrivePower(e){
  if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
  const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
  const normal=clamp(.23+speed/210,.23,2.45);
+ if(e.claimTrain&&e.claimVisit){
+  const s=e.claimVisit;
+  // The tug backs the load out. Only light the drive once the turn
+  // finishes and the exhaust points back down the cleared rail.
+  if(s.phase==='release'){
+   const turnEnd=freightLatchTime+.95*(s.duration-freightLatchTime);
+   return normal*smoothStep(clamp((s.age-turnEnd)/(s.duration-turnEnd),0,1));
+  }
+  if(s.phase==='dock')return normal*smoothStep(clamp((s.duration-freightLatchTime-s.age)/2,0,1));
+ }
  const berth=e.asterVisit;
  if(berth?.phase==='service'||berth?.turn||berth?.phase==='release'&&berth.slot>='E')return 0;
  if(berth)return normal*smoothStep(clamp(speed/12,0,1));
@@ -174,7 +184,8 @@ function npcDrivePower(e){
   if(visit.phase==='launch'){
    // An external freight moor pushes a ship out backwards. The main
    // drive would fire into the work yard until the hull has turned.
-   if(visit.berthRoute&&surveyedOreMoor(getE(visit.port)))return 0;
+   const port=visit.berthRoute&&getE(visit.port);
+   if(port&&(surveyedOreMoor(port)||npcUsesExternalMoor(port,e)))return 0;
    const age=visit.age-(visit.launchDelay||0),left=visit.duration-visit.age;
    const spool=smoothStep(clamp(age/.52,0,1)),boost=smoothStep(clamp(left/1.65,0,1));
    return spool*(normal+.65*boost)*smoothStep(clamp(speed/6,0,1));
@@ -189,9 +200,38 @@ function npcDrivePower(e){
  if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);
  return e.thrust??normal;
 }
+// The fine mesh test runs after constructing each part. Before asking for
+// geometry, reject complete distant assemblies outside a wider cone. Leave
+// space around the image for projector outlines, lamps and turning traffic.
+function beyondFlightView(camera,lens,delta,radius){
+ const [right,up,forward]=camera.basis,z=V.dot(delta,forward);
+ if(z< -radius)return true;
+ // A sphere can touch the side plane even if its centre is behind the eye.
+ // Use unnormalised signed distances so this works for very wide lenses too.
+ const x=lens[0]*1.3,y=lens[1]*1.3;
+ return Math.abs(V.dot(delta,right))-x*z>radius*Math.sqrt(1+x*x)||
+  Math.abs(V.dot(delta,up))-y*z>radius*Math.sqrt(1+y*y);
+}
+function distantContactOutside(e,camera,lens){
+ // Only bounded assemblies. Keep custom models, scripted effects, planets,
+ // connected structures and the whole local manoeuvring area on the fine path.
+ if(e.mission||e.scanStarted!==undefined)return false;
+ let radius;
+ if(isWalkerRig(e))radius=520;
+ else if(e.kind==='traffic'&&isFlightVessel(e)&&!e.capital&&!imported?.meshes?.size)
+  radius=Math.max(160,5*e.r,24*e.scale);
+ else if(e.kind==='station'&&!e.carrier&&!e.special&&!e.unmapped)radius=Math.max(1500,4*e.r,24*e.scale);
+ else if(e.kind==='gate'&&e.builtGate)radius=2000*(e.builtScale??1);
+ else if(e.kind==='lane'&&!twinLaneRelay(e))radius=10*e.scale;
+ else if(e.kind==='rock'&&!e.riftFixed&&!e.ironCarbon&&!e.plasmaRock)radius=Math.max(4*e.r,8*e.scale);
+ else return false;
+ const delta=V.sub(e.pos,camera.eye);
+ return V.dot(delta,delta)>1500*1500&&beyondFlightView(camera,lens,delta,radius);
+}
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
+ if(r.gl&&r.lens&&distantContactOutside(e,camera,r.lens))return;
  if(e.ironCarbon){drawIronmereIce(e,r,camera);return}
  if(e.plasmaRock){drawPlasmaRock(e,r,camera);return}
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
@@ -469,6 +509,20 @@ const greenwaterLights=(()=>{
   rays:rays.map(r=>({...r,rgb:r.rgb.map(v=>Math.sqrt(v)*.74)}))};
  return {sample:(_,gl)=>gl?linear:canvas};
 })();
+// The full-screen tunnel covers the receiving system until braking.
+// Spend a few milliseconds per frame preparing the actual contact meshes.
+// Always draw the complete scene as soon as the aperture starts to open,
+// even after a late restore or a skipped frame. Never serialize this cursor.
+const receivingDraws=new WeakMap();
+function receivingWarmup(t,r){
+ if(t?.passagePhase!=='in'||t.age>=holeTunnelIn||!r.gl||!r.drawJumpSpace)return null;
+ let pass=receivingDraws.get(t);
+ if(!pass){
+  pass={next:0,until:0};
+  receivingDraws.set(t,pass);
+ }else pass.until=performance.now()+3;
+ return pass;
+}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
@@ -488,7 +542,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // depth. Keep the surrounding sky in the regular Canvas pass.
  const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
   (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
- const warm=plasma&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
+ const warm=!cinematic&&(plasma?coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock):receivingWarmup(transit,r));
  // Partial draws behind the closed lock must never feed the wireframe HUD.
  if(warm)r.projectorContacts=null;
  for(let i=warm?warm.next:0;i<world.length;i++){

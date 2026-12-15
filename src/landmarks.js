@@ -10960,6 +10960,13 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    // An immediate look aft or a contact query can beat the background
+    // build. Preserve the identity of any mesh already used for collision.
+    preparedMiner(id,stacked,geometry){
+      const key='walker-miner-'+id+(stacked?' stacked':'');
+      if(geometry)cache[key]??=geometry;
+      return cache[key];
+    },
     berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box,join,cap}),
     payTokens:()=>cache.payTokens??=payTokens(),
     glassDeck:i=>cache['pell-player-'+i]??=buildGlassDeck({mesh,box,tube,shade,grow},i),

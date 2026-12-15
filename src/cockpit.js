@@ -979,7 +979,7 @@ async function prepareFlightGlass(im,fit,aft,home=false){
   // On the title screen ship() supplies the starter hull. Only the static
   // glass is shared if the chosen pilot has a different hull in that class.
   const current=()=>(p||home&&mode==='home')&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
-  if(current()&&(home||p?.port)&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
+  if(current()&&(home||p?.port||aft)&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
    typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){
    await warmGlassStencils(im,fit,aft,current);
    if(!current())return;

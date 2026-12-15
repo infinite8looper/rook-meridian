@@ -157,7 +157,8 @@ function advanceClaimTransfer(e,port,dt){
  }else if(s.phase==='release'){
   const time=s.duration-freightLatchTime,q=clamp((s.age-freightLatchTime)/time,0,1);
   const pose=playerLanePose({from:b.inside,end:b.exit,startVelocity:[0,0,0],finishVelocity:V.mul(axis,35),duration:time},q*time);
-  Object.assign(e,pose,{yaw:inwardYaw+Math.PI*smoothStep(clamp((q-.45)/.5,0,1)),pitch:inwardPitch,roll:0});
+  const turn=smoothStep(clamp((q-.45)/.5,0,1));
+  Object.assign(e,pose,{yaw:inwardYaw+Math.PI*turn,pitch:inwardPitch*(1-2*turn),roll:0});
   if(s.age>=s.duration){e.claimVisit=null;e.toFace=!e.toFace;e.haulTrip++;if(e.claimRoute===diamondRun)e.claimLeg=0}
  }else{
   e.pos=b.inside.slice();e.vel=[0,0,0];e.yaw=inwardYaw;e.pitch=inwardPitch;e.roll=0;

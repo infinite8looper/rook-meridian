@@ -85,19 +85,26 @@ function exitPortOptions(origin){
 function arrivalWatchPanel(){
  if(transit?.passagePhase!=='in'||p.mission||!surveyPilotEligible())return '';
  const crews=watchReport(passageObservation(transit.e));
- if(!crews?.length||!arrivalWatchCount(crews))return '';
+ const count=crews&&arrivalWatchCount(crews);
+ if(!count)return '';
  const order=transit.arrivalOrder;
  let action;
  if(order)action='Queued · '+esc(DisplayNames.text(order.target.name));
  else{
-  const next=exitPortOptions(transit.end)[0];
+  const next=exitPortOptions(transit.end)[0],mouth=transit.e;
+  const note=p.ternPost?.rejoin?'Leaves Tern formation. ':
+   p.asterTraffic?.rejoin!=null||p.asterCrossing?.received&&p.asterCrossing.jump?'Leaves convoy formation. ':'';
+  action=note?'<p>'+note+'</p>':'';
+  if(count>=5)action+='<p><strong>Heavy patrol</strong> · Autopilot will fly the route under fire. It won’t evade.</p>';
   if(next){
    const via=next.lanes?next.lanes+(next.lanes===1?' lane':' lanes'):'Direct';
-   const note=p.ternPost?.rejoin?'Leaves Tern formation. ':
-    p.asterTraffic?.rejoin!=null||p.asterCrossing?.received&&p.asterCrossing.jump?'Leaves convoy formation. ':'';
    const risk=next.risk.peak?(next.risk.heat?' · Heat risk':' · Radiation risk'):'';
-   action='<p>'+note+via+risk+'</p>'+button('After exit · Dock at '+DisplayNames.text(next.port.name),'lanedock:'+next.port.id,'smallBtn');
-  }else action='No eligible ports. Choose a flight target on the local chart.';
+   action+='<p>'+via+risk+'</p>'+button('After exit · Dock at '+DisplayNames.text(next.port.name),'lanedock:'+next.port.id,'smallBtn');
+  }else action+='<p>No eligible ports. Choose a flight target on the local chart.</p>';
+  if(mouth.destination&&arrivalDestination({target:chartHelmContact(mouth),kind:'contactdock'})===mouth){
+   action+='<p>Turning back exposes your ship until you re-enter the '+(mouth.kind==='gate'?'gate':'jump hole')+'.</p>'+
+    button('After exit · Return to '+DisplayNames.text(mouth.destination),'contactdock:'+mouth.id,'smallBtn');
+  }
  }
  return '<section class="arrival-watch"><strong>Exit traffic · '+esc(DisplayNames.text(p.system))+'</strong><p>'+
   esc(arrivalWatchList(crews))+'</p>'+action+'</section>';

@@ -4,7 +4,7 @@ import { game } from '../scripts/play/seed-chapter.mjs';
 
 const {run}=game();
 const project=run('projectCanvasPanorama'),basis=run('V.basis');
-test('the viewing bay can upload the joined sky without keeping a second full-resolution copy',()=>{
+test('WebGL samples the original sky with the Canvas seam width and allocates no intermediate canvas',()=>{
  const {run}=game();
  run(`
  const path='art/sky-frontier.webp',reads=[];
@@ -17,8 +17,10 @@ test('the viewing bay can upload the joined sky without keeping a second full-re
  const gpu=Object.assign(Object.create(SpaceRenderer.prototype),{gl,images:new Map()});
  `);
  assert.ok(run('gpu.tex(path)===gpu.tex(path)&&!Art.panoramas.has(path)'));
+ assert.equal(run('gpu.skyOverlaps.get(path)'),170/2000);
+ assert.equal(run('reads.length'),0);
  assert.ok(run('Art.panorama(path).width===1830&&Art.panoramas.has(path)'));
- assert.deepEqual(Array.from(run('reads')),[false,false,true,true]);
+ assert.deepEqual(Array.from(run('reads')),[true,true]);
 });
 
 function arrival(){
