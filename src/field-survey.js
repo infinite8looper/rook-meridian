@@ -279,6 +279,14 @@ function surveyDeskReady(){
  if(m.def.paleSearch)return !!m.fieldSurvey.survivor;
  return m.def.kind==='Survey'?m.fieldSurvey.recorder:!!m.fieldSurvey.readings.source;
 }
+function surveyDeliveryBrief(){
+ const d=p.mission.def;
+ if(d.paleSearch)return 'Open Dispatch and check the name on the survivor’s suit.';
+ if(d.noonCopies)return 'Open Dispatch and compare the time on the harbour copies.';
+ if(d.tideBoard)return 'Open Dispatch and check the sailing board with Neri.';
+ if(d.berthInquiry)return 'Open Dispatch and match the seal to the recorder.';
+ return d.kind==='Survey'?'Open Dispatch → Hand over recorder to collect payment.':'Open Dispatch → File weather archive to collect payment.';
+}
 function surveyDeskBody(){
  const m=p.mission,s=m.fieldSurvey,clock=m.def.kind==='Survey';
  if(m.def.tideBoard)return tideBoardDesk(m);
