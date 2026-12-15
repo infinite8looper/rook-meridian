@@ -646,7 +646,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Survey Azure Coast’s optional wrecks, station stock, patrols and hazards outside the ferry corridor.
 - [x] Recover the six individual gun mounts on the three Navy Dragons in Hokkaido’s Kayo Cloud (Ku05), reached through the Brass Spire or Azure Coast fold. Verify the two asteroid pockets, fog clearings, broken hulls, and a selected gun through an airborne reload.
 - [x] Find the Thomas Morrel in Unyo Cloud and recover its four blue Gate/Lane Parts pods. Verify the destroyed control tower and engines, three surviving utility turrets, the saved ten-point cargo fuse and a partly filled hold after a mid-tow reload.
-- [ ] Finish the off-route Drift-23 mining works, cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
+- [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).
+- [ ] Review the loading rail and Verdant Reach departure on real displays. Check cold and warm starts, engine glow, camera clearance, motion at the turn and actual frame timing on desktop and landscape phone.
+- [ ] Finish the Drift-23 audit of cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
 
 ## Chapter Eight flight review
 

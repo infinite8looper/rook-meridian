@@ -2,11 +2,21 @@
 
 ## Verdant Reach departure and the exchange
 
-[Watch the opening](http://127.0.0.1:8942/carrier-482/review-starts.html?start=departures&timing=1) · [Queue for launch](http://127.0.0.1:8942/carrier-482/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-482/review-starts.html?start=liftbay&timing=1)
+[Watch the opening](http://127.0.0.1:8942/carrier-483/review-starts.html?start=departures&timing=1) · [Queue for launch](http://127.0.0.1:8942/carrier-483/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-483/review-starts.html?start=liftbay&timing=1)
 
 Click the highlighted pilot. At Verdant Reach watch the right and left edges of the opening for the first two seconds. Stay for a minute and watch the smaller craft in the distance as well as the big transport. In the second link, watch the change to Rook’s cockpit. Note the maximum frame gap in the corner when a new ship enters. Compare the first play with a reload. The live meter counts browser callbacks and completed world draws. The second line keeps the longest gap, elapsed time, renderer and stage until you hide the tab or leave the flight and window views. Actual display timing and physical phone review are still open.
 
 Run `node scripts/play/launch-traffic.mjs 60 dist/review/dec14-lift318/phone.json dist/review/dec14-chair171/booked.json dist/review/dec14-marketnorth139/dealer.json dist/review/dec14-bids89/start.json`. The driver opens the concourse on saves from the bar. It watches other destinations through the queue and launch too. All four reached flight without a stationary sample on a moving ship in the view cone. Minimum camera clearance outside the ship radius was 33.4 m at both freight ports and 324.3 m at Slate Landing. The new far-window test uses 120 Hz and crosses the former distance cutoff at cruise. The [aperture check](#verdant-reach-departures) now projects the drive ribbons too.
+
+## Beryl Works shift board
+
+[Lower rail from the upper berth](http://127.0.0.1:8942/carrier-483/review-starts.html?start=railwatch&timing=1) · [Outbound scan](http://127.0.0.1:8942/carrier-483/review-starts.html?start=beryl) · [Along the lamps](http://127.0.0.1:8942/carrier-483/review-starts.html?start=onshift) · [Arrival](http://127.0.0.1:8942/carrier-483/review-starts.html?start=railin) · [Return scan](http://127.0.0.1:8942/carrier-483/review-starts.html?start=returnore) · [Signatures](http://127.0.0.1:8942/carrier-483/review-starts.html?start=orebills)
+
+Select the highlighted pilot. On the rail, watch for five seconds until Salt Bird releases. The engine bells stay cold while the ship backs out, then the hull turns and accelerates clear of the gallery. Look for a one-frame flip, an abrupt change of speed or any hull or plume crossing the camera. Check on a landscape phone too. At Amber Hollow compare the first play of the departure with a warm reload.
+
+In the outbound start choose Scan Glass Finch and Join formation. Wait for the water receipt before rejoining with the ore. Compare Pilot log with the ship’s notebook entry. This review pilot starts with positive Outcasts standing to make it easier to watch the transfer. In an ordinary flight the local patrol can attack before the receipt arrives.
+
+Run `node scripts/play/beryl-haulage.mjs dist/review/beryl-check` with an unused output directory. It runs a gallery pilot and a separate free-flight pilot, saves at six points and reloads each file. The script checks cargo, receipts and formation without drawing pixels. Confirm framing, lighting and real frame pacing in the browser.
 
 ## Night bread
 

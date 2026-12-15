@@ -130,7 +130,11 @@ Beryllium is the sole export, at 0.1 of its base price. The operators bid ten ti
 
 ![A Capstan at Beryl Works One after buying ore](https://infinite8looper.github.io/rook-meridian/previews/drift-23-ore-transfer.webp)
 
-In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. The crew’s outgoing ore shipments and detailed original turret articulation still need comparison.
+In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. Detailed turret articulation still needs comparison.
+
+After the story, open the shift board at Amber Hollow Station or check the pilot log while flying in Drift-23. Glass Finch takes 64 units of water to Works One and returns with 128 units of ore. Salt Bird takes 48 units of oxygen to Works Two and brings back 96 units of ore. These are original routes. The carriers follow opposite sides of the construction lights and share the receiving door. The shipments supply the crews without creating extra lots at the player counter.
+
+Scan within 2 km, join formation and wait for a signature when unloading finishes. Scan the return load separately to keep both receipts on the hull in Rook’s notebook. A fighter can follow the carrier and watch from outside. A large freighter can take the upper mooring and select Transfer camera, then Loading rail, while the carrier works the lower collar. The radiation seam and local patrols remain active. [Flight and gallery checks](BROWSER-QA.md#beryl-works-shift-board)
 
 ## Drift-29 carbon and water works
 
@@ -357,7 +361,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-13 (BW05) | 3/3 | 8/8 | 11/11 | 77 / 5 / 11 | port services and traffic |
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
-| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
+| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | compare local cargo depots and gate approaches |
 | Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
