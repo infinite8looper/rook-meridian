@@ -1,7 +1,7 @@
 'use strict';
 const namedSavesKey='rook.named-pilots.1',recoverySaveKey='rook.pilot-recovery.1';
 function validPilotRecord(s){return !!s&&['classic','register','free'].includes(s.slot)&&!!systemByName(s.system)&&!!U.ships[s.ship]&&!!U.guns[s.gun]&&Number.isFinite(s.credits)&&s.credits>=0&&!!s.up&&Array.isArray(s.visited)&&Array.isArray(s.log)&&!!s.cargo&&Array.isArray(s.gunOwned)&&s.gunOwned.every(i=>U.guns[i])&&s.chapter>=0&&s.chapter<=13;}
-function namedPilotSaves(){const rows=readStore(namedSavesKey,[]);return Array.isArray(rows)?rows.filter(row=>row&&typeof row.id==='string'&&typeof row.name==='string'&&validPilotRecord(row.pilot)).slice(0,20):[];}
+function namedPilotSaves(){const rows=readStore(namedSavesKey,[]);return Array.isArray(rows)?rows.filter(row=>row&&typeof row.id==='string'&&typeof row.name==='string'&&validPilotRecord(row.pilot)):[];}
 // If storage is revoked between a failed slot write and its rollback, keep the
 // displaced row available in this session and retry on the next recovery read.
 const pendingRecoveryWrites=new Map();
@@ -110,12 +110,74 @@ function recordBuffaloCheckpoint(){
  delete mission.expeditionState;delete mission.remaining;
  if(writeCampaignCheckpoint(campaignCheckpoints[0],created,pilot))m.buffaloCheckpoint=created;
 }
+const pilotModes={classic:'The Hollow Choir',register:'The Second Register',free:'Free flight'};
+function pilotLocation(pilot){
+ const system=DisplayNames.text(pilot.system);
+ return pilot.port?DisplayNames.text(pilot.port)+' · '+system:system+' · In flight';
+}
+function pilotSaveLabel(pilot,created){
+ return pilotLocation(pilot)+' · '+new Date(created).toLocaleString();
+}
+function canSavePilot(){
+ return !!p&&['flight','station','menu'].includes(mode)&&stack[0]!=='home'&&
+  (!!p.port||!!flight?.pos?.every(Number.isFinite));
+}
+// A read failure must never be mistaken for an empty library on the next write.
+function editPilotLibrary(edit){
+ const rows=JSON.parse(localStorage.getItem(namedSavesKey)??'[]');
+ if(!Array.isArray(rows))throw Error('Unreadable pilot library');
+ localStorage.setItem(namedSavesKey,JSON.stringify(edit(rows)));
+}
+function storePilotCopy(pilot,name,prefix=''){
+ if(!validPilotRecord(pilot))throw Error('Incomplete pilot');
+ const created=Date.now();
+ const label=String(name||'').trim().slice(0,64)||prefix+pilotSaveLabel(pilot,created);
+ editPilotLibrary(rows=>{
+  let id=String(created);while(rows.some(row=>row?.id===id))id+='x';
+  return [{id,name:label,created,pilot},...rows];
+ });
+ return label;
+}
 function createNamedPilotSave(name){
- if(!p?.port||!['station','menu'].includes(mode)){notify('Dock before creating a named save');return false;}
- const rows=namedPilotSaves();if(rows.length>=20){notify('Named save limit reached · delete an older checkpoint');return false;}
- try{name=String(name||'').trim().slice(0,64)||p.port;save();let id=String(Date.now());while(rows.some(row=>row.id===id))id+='x';
- const row={id,name,created:Date.now(),pilot:JSON.parse(JSON.stringify(p))};
- localStorage.setItem(namedSavesKey,JSON.stringify([row,...rows]));notify('Saved checkpoint · '+name);return true}catch{notify('Unable to store checkpoint · export your pilot instead');return false}
+ if(!canSavePilot())return false;
+ try{
+  save();
+  const label=storePilotCopy(p,name);
+  notify('Saved checkpoint · '+label);
+  return true;
+ }catch{notify('Unable to store checkpoint · export your pilot or free browser space');return false}
+}
+let restartChoice=null;
+function restartPilotPage(slot){
+ if(mode!=='menu'||!['campaigns','saves','pause'].includes(page)||!Object.hasOwn(pilotModes,slot))return;
+ const live=canSavePilot();
+ if(live&&p.slot!==slot)return;
+ const pilot=live?p:readStore(slotKey(slot),null);
+ if(!validPilotRecord(pilot)||pilot.slot!==slot)return;
+ stack.push(page);page='restart';restartChoice=slot;
+ const body='<article class="leftcard"><span class="eyebrow">'+esc(pilotModes[slot])+'</span>'+
+  '<h2>'+esc(pilotLocation(pilot))+'</h2><p>'+num(pilot.credits)+' cr · '+esc(U.ships[pilot.ship].name)+'</p>'+
+  '<p>Your current pilot will be saved under “Before restart” in Saved pilots. You can load that checkpoint later. Other pilots and settings stay as they are.</p>'+
+  '<div class="actions">'+button('Cancel','back','act primary')+button('Save and restart','confirmrestart:'+slot)+'</div></article>';
+ shell('Pilot records','Restart game?',body);
+}
+function restartPilot(slot){
+ if(mode!=='menu'||page!=='restart'||slot!==restartChoice||!Object.hasOwn(pilotModes,slot))return;
+ const live=canSavePilot();
+ if(live&&p.slot!==slot)return;
+ try{
+  if(live)save();
+  const pilot=live?p:JSON.parse(localStorage.getItem(slotKey(slot)));
+  if(pilot?.slot!==slot)throw Error('Pilot unavailable');
+  storePilotCopy(pilot,'','Before restart · ');
+  // A missing autosave goes through the same opening sequence as first play.
+  localStorage.removeItem(slotKey(slot));
+ }catch{
+  notify('Restart cancelled · unable to back up this pilot. Check browser storage.');
+  return;
+ }
+ restartChoice=null;AudioDeck.stopVoice();warp=null;stack.length=0;
+ startPilot(slot);
 }
 // Materialize the normal ship, fitting and helm records before comparing a
 // just-loaded flight. Exclude only the save timestamp and the retry itself.
@@ -181,7 +243,7 @@ function deleteNamedPilotSave(id){
    if(row)localStorage.setItem(campaign.key,JSON.stringify({deleted:row.created}));
   }else if(campaign||id==='recovery'){
    const key=campaign?.backup||recoverySaveKey;localStorage.removeItem(key);pendingRecoveryWrites.delete(key);
-  }else localStorage.setItem(namedSavesKey,JSON.stringify(namedPilotSaves().filter(row=>row.id!==id)));
+  }else editPilotLibrary(rows=>rows.filter(row=>row?.id!==id));
   return true;
  }catch{notify('Unable to delete checkpoint');return false}
 }
@@ -194,7 +256,23 @@ function pilotSavesPage(){
  if(classic?.slot==='classic'&&classic.mission?.source==='story'&&classic.mission.index===10&&
   classic.mission.expeditionState?.leg==='rescueEscape'&&classic.mission.expeditionState.prisonCheckpoint)
   savePrisonLaunchRecord(classic.mission.expeditionState.prisonCheckpoint,true);
- const rows=namedPilotSaves(),recovery=recoveryPilotSave(),create=p?.port?'<div class="actions"><input id="saveName" type="text" maxlength="64" aria-label="Checkpoint name" placeholder="Checkpoint name">'+button('Save checkpoint','savepilot','act primary')+'</div>':'<p>Dock at a base or planet to create a named checkpoint.</p>';
- const list=[...campaignCheckpoints.flatMap(entry=>[campaignSave(entry),campaignSave(entry,true)]),recovery,...rows].filter(Boolean).map(row=>'<article class="equiprow"><div><b>'+esc(row.name)+'</b><div class="small">'+esc(row.pilot.slot)+' · '+esc(row.pilot.system)+' · '+esc(row.pilot.port||'In space')+' · '+num(row.pilot.credits)+' cr</div><div class="small">'+esc(new Date(row.created).toLocaleString())+'</div></div><div class="actions">'+button('Load checkpoint','loadpilot:'+row.id,'smallBtn','Replace this mode’s active pilot; current pilot retained as recovery')+button('Delete','deletepilot:'+row.id,'smallBtn')+'</div></article>').join('');
- shell('Pilot records','Saved pilots','<p>Campaign checkpoints and up to 20 player-named checkpoints are stored in this browser. Loading retains the replaced active pilot as a recovery checkpoint. Export important pilots for an external backup.</p>'+create+list+(!list?'<p>No named checkpoints yet.</p>':''));
+ const live=canSavePilot();
+ const create=live?'<article class="leftcard"><label for="saveName" class="eyebrow">New checkpoint · '+esc(pilotLocation(p))+'</label>'+
+  '<div class="actions"><input id="saveName" type="text" maxlength="64" autocomplete="off" placeholder="Leave blank for location and time">'+
+  button('Save checkpoint','savepilot','act primary')+'</div></article>':'';
+ const saved=[...namedPilotSaves(),recoveryPilotSave(),...campaignCheckpoints.flatMap(entry=>[campaignSave(entry),campaignSave(entry,true)])].filter(Boolean);
+ const list=saved.map(row=>'<article class="equiprow"><div style="min-width:0;overflow-wrap:anywhere"><b>'+esc(row.name)+'</b><div class="small">'+
+  esc(pilotModes[row.pilot.slot])+' · '+esc(pilotLocation(row.pilot))+' · '+num(row.pilot.credits)+' cr</div><div class="small">'+
+  esc(new Date(row.created).toLocaleString())+'</div></div><div class="actions">'+
+  button('Load checkpoint','loadpilot:'+row.id,'smallBtn','Replace this mode’s active pilot; current pilot retained as recovery')+
+  button('Delete','deletepilot:'+row.id,'smallBtn')+'</div></article>').join('');
+ const restarts=live?'':Object.keys(pilotModes).filter(id=>validPilotRecord(readStore(slotKey(id),null)))
+  .map(id=>button('Restart '+pilotModes[id],'restart:'+id,'smallBtn')).join('');
+ shell('Pilot records','Saved pilots',create+'<p>Checkpoints stay in this browser. Loading keeps a recovery copy of the pilot it replaces. Use Export pilot for an external backup.</p>'+
+  (list||'<p>No checkpoints yet.</p>'),restarts);
+ if(live)$('#saveName').onkeydown=e=>{
+  if(e.isComposing||!['Enter','Escape'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat)doAction(e.key==='Enter'?'savepilot':'back');
+ };
 }

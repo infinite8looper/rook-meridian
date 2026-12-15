@@ -878,6 +878,7 @@ function arrive(dest,arrival=null){
  if(dest!==p.system){delete p.planetRingVisit;delete p.planetRingVisits;delete p.planetRingBay}
  if(dest!==p.system)rememberCourierPacket(true);rememberRepairShips();const inFlight=mode==='flight',steering=flight.mouseFlight;if(step()?.arrestReceipt)rememberArrest();if(step()?.borderReceipt)rememberBorder();if(dest!==p.system){saveWitness();saveWitnessDeparture()}if(dest!==p.system&&borderActive())failContract('The patrol left the active inspection.');if(dest!==p.system)interruptBoardTrial('Left the race system');if(dest!==p.system&&arrestInDanger())failContract('The prisoner was left in the encounter system.');if(dest!==p.system&&disposalActive())failContract('The cargo flight left the search net.');if(dest!==p.system&&warrantInDanger())failContract('The warrant flight was abandoned before confirmation.');if(dest!==p.system&&strikeActive())failContract('The strike flight lost cover on system departure.');if(dest!==p.system&&boardEscortActive())failContract('The convoy was left behind.');if(dest!==p.system&&recoveryInDanger())failContract('The recovery flight left the active sector.');if(dest!==p.system&&p.mission?.bounty?.active)failContract('Intercept abandoned on system departure.');if(wagerIsRunning()&&dest!==p.system&&wagerState().phase==='lap')wagerLose(true);if(dest!==p.system&&p.mission?.source==='job'&&p.system===p.mission.system&&['assassinate','capture'].includes(step()?.kind))failContract('Search area abandoned before the warrant was secured.');if(dest!==p.system)saveDeployedMines(true);p.system=dest;p.port=null;p.loc=null;if(!p.visited.includes(dest))p.visited.push(dest);const mailPort=secondCopyArrival(dest);if(routeEnd===dest)routeEnd=null;spawnLocal(false,arrival);flight.mouseFlight=steering;enterFlight(false,false,inFlight);if(p.mission?.system===dest||step()?.arrestReceipt||step()?.borderReceipt)buildStage(true);else{const g=routeTarget()||(mailPort&&laneRoutePort(mailPort));if(g)focusId=g.id;if(!arrival?.holePassage)say(VoiceBank.arrivalLine(dest),'Ship computer')}save()}
 function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regrid||wagerState().closed)&&holdWagerBerth(e))return;observeContact(e,'Landing clearance');interruptBoardTrial('Left the course to land');if(borderActive())failContract('Landing ended the active border watch.');if(arrestInDanger())failContract('The arrest flight was abandoned before pickup.');if(disposalActive())failContract('The cargo flight broke contact while its pursuer landed.');if(warrantInDanger())failContract('The command flight cleared the sector while its pursuer was docked.');if(strikeActive())failContract('The strike flight lost cover when its pilot landed.');if(boardEscortActive())failContract('The escort landed before the freighter docked.');if(recoveryInDanger())failContract('The recovery flight landed before securing the consignment.');if(p.mission?.bounty?.active)failContract('Intercept abandoned on landing.');flight.auto=null;flight.cruise=false;p.port=e.name;
+ freightArrival();
  delete p.riftPackets;
  if(p.nightRegister)registerLanding();
  if(fennAtCounter())cancelFennCourse();
@@ -1010,6 +1011,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
   delete s.deckPilot;
   save();s.deckPilot=JSON.parse(JSON.stringify(p));
  }
+ freightDeparture();
  enterFlight(true);
  if(!p.mission)beginRaiderWatch();
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
@@ -1316,7 +1318,10 @@ function destroyShip(e,playerCredit){
   else if(!e.watchRaider&&playerEarnedPhantomLoot(e)){dropShipEquipment(e);dropPhantomLoot(e)}
   if(playerCredit){
    p.kills++;
-   if(!(p.mission?.def?.terminal&&e.mission&&e.kind==='enemy'&&e.faction===p.mission.def.targetFaction))p.credits+=85+p.chapter*12;
+   if(!(p.mission?.def?.terminal&&e.mission&&e.kind==='enemy'&&e.faction===p.mission.def.targetFaction)){
+    const award=85+p.chapter*12;p.credits+=award;
+    if(p.freightBill&&!p.freightBill.destination)p.freightBill.awards+=award;
+   }
   }
   if(!e.watchRaider)dropNpcCargo(e);
  }
@@ -1496,6 +1501,7 @@ function updateFlight(dt){
  const firePressed=mouse.firePressed;mouse.firePressed=false;
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}
  pilotHoleTerminal();
+ if(p.freightBill&&!p.freightBill.destination)p.freightBill.seconds+=dt;
  ageDistantMineFields(dt);updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.9);
  updateDepartureInvitation(dt);
  if(flight.yardPickup)updateYardPickup(dt);

@@ -60,7 +60,7 @@ function tradeRounds(id,count,selling=false){
  const change=selling?-count:count;
  writeRounds(item,offer.aboard+change);
  if(selling)p.credits+=count*item.price;
- else payServiceDesk(count*item.price,count+' × '+item.name);
+ else payServiceDesk(count*item.price,count+' × '+item.name,'stores');
  observeCartridge(item,'Ammunition counter');save();return true;
 }
 function cartridgeNote(item){

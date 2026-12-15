@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Restart and in-flight checkpoints
+
+**Player controls**. d1291824 adds **F1 → Save / load game**, **Quick save** and **Restart game** in flight or through Flight menu while docked. Blank names use the displayed location and local clock. The old twenty-entry limit is gone. Browser storage is the limit. Restart keeps a named Before restart copy before opening the same mode from the beginning. Recovery on load stays separate. The home screen offers restart through Campaigns or Saved pilots. Test isolation matters. The [local review pilots](BROWSER-QA.md#save-and-restart) use temporary storage that lasts only until refresh.
+
+**Deliveries**. a8d169ab adds the latest five freight statements. 08c13637 offers Fly to buyer via Nav or the manifest when the matching cargo is aboard and a local landing is allowed. With the same seed and no reload, the stock, Lucent and Sunline flights took 140, 102 and 78 seconds to Brass Landing. Net proceeds were 72, 509 and 509 cr before equipment costs. Two more flights used the new save menu. Seed 3 in the lane at 56 seconds earned 72 cr. Seed 1 under pursuit at 62 seconds earned 599 cr. The pursuit state matched on reload. Future combat and salvage rolls can still diverge. Both pilots reached port. These are samples, not balance targets.
+
+**Checks and follow-up**. The release mirror passed 986 tests, the static build and 296 game-script review starts. The updated documentation recipe created an actual outbound checkpoint. Desktop and landscape-phone appearance remain unverified because the browser service failed to start. Review these first, then run a damaged delivery in a second region with paid repairs, checking costs against the statement. Continue the broader open work in TASKS.md. Leave the unrelated Aster edit and local authoring files alone. Check the latest main Pages job and deployed captures separately from the Git refs.
+
+## December 15 · Pursuit release queue
+
+**Verified branches**. GitHub and local main match da2c5a51. The merged checkout passed actionlint, the release build, 46 focused tests and both Hoshin deliveries including Continue at 62 seconds. [Pursuit release](https://github.com/infinite8looper/rook-meridian/actions/runs/49640804082) was pending behind the [active freight run](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092) at 15:33 Eastern. No gameplay differences between main and acfde229. Recheck the jobs and the live Pages receipt before describing a change as deployed. A new playable main push can replace a pending run. Batch related improvements together.
+
+**Next flight**. Recheck the browser connection for [the pursuit](BROWSER-QA.md#brass-landing-pursuit). Extend the passive route trials to a pilot who actually breaks off to defend the hold. Measure salvage recovered and sold, service charges, detour time and survival before balancing payouts. Keep scripted jobs and patrol regions separate. The earlier handoff and TASKS.md retain the wider campaign, visuals and mobile goals.
+
 ## December 15 · Free flight and pursuit saves
 
 **Current release policy**. Supersedes the cancellation guidance below. Keep playable merges going to main and intermediate changes on expansion/beams-and-discoveries. 301e687f lets active main recordings finish and queues the latest pending release. Check the GitHub Actions jobs and the public capture revision before reporting a live update. Keep the user's unrelated local changes intact.

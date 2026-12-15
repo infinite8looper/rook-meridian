@@ -1918,6 +1918,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .ward-bill{max-width:45em;padding:1em;background:#102a33;border-left:2px solid var(--amber)}
 .ward-bill div{padding:.5em 0;border-bottom:1px solid #aadadb26}
 .ward-bill b{white-space:nowrap;font-family:var(--mono)}
+.voyage-log{margin-block:16px}
+.voyage-bill{margin-block:6px;font-variant-numeric:tabular-nums;padding-block:0}
+.voyage-bill summary{cursor:pointer;line-height:1.4;min-height:44px;padding-block:12px;color:#d9eee9}
+.voyage-bill summary b{color:var(--amber)}
+.voyage-bill[open]{padding-bottom:12px}
+.voyage-bill[open] summary{border-bottom:1px solid #aadadb55}
+.voyage-bill .voyage-total{color:var(--amber);font-weight:650}
+.voyage-bill .voyage-total.loss,.voyage-bill summary b.loss{color:#ffac91}
+.voyage-bill .small{margin:.5em 0 0}
 .ward-bill div:last-child{color:var(--amber);border:0}
 @media(max-width:480px){
  .ward-paper{font-size:clamp(11px,3.3vw,14px)}

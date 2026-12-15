@@ -94,7 +94,7 @@ function shieldCaseOrder(command,key){
  const cost=shieldRepairCost(c);
  if(!cost||cost>p.credits)return false;
  const title=shieldModel(c.id).name;
- payServiceDesk(cost,'Generator repair · '+title);
+ payServiceDesk(cost,'Generator repair · '+title,'repairs');
  c.wear=0;
  if(c===fittedShieldCase()){resetShieldField();p.shield=maxShield()}
  log('Repaired generator · '+title);save();return true;

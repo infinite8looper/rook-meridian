@@ -336,8 +336,14 @@ test('named saves are independent snapshots and loading retains the replaced pil
  assert.equal(run('p.credits'),1234);assert.equal(run('p.cargo.Water'),3);assert.equal(run('mode'),'station');assert.equal(run('recoveryPilotSave().pilot.credits'),5678);assert.equal(run('namedPilotSaves().length'),1);
  run(`loadNamedPilotSave('recovery')`);assert.equal(run('p.credits'),5678);assert.equal(run('recoveryPilotSave().pilot.credits'),1234);
 });
-test('named saves require docking enforce capacity and preserve other records on deletion',()=>{
- const run=game();run(namedSaveFixture+`p.port=null;mode='flight'`);assert.equal(run(`createNamedPilotSave('Unsafe')`),false);run(`p.port=sys().base;mode='station';for(let i=0;i<20;i++)createNamedPilotSave('Save '+i)`);assert.equal(run(`createNamedPilotSave('Overflow')`),false);assert.equal(run('new Set(namedPilotSaves().map(row=>row.id)).size'),20);run('deleteNamedPilotSave(namedPilotSaves()[0].id)');assert.equal(run('namedPilotSaves().length'),19);
+test('saving beyond twenty checkpoints keeps older records until explicitly deleted',()=>{
+ const run=game();
+ run(namedSaveFixture+`for(let i=0;i<22;i++)createNamedPilotSave('Save '+i)`);
+ assert.equal(run('new Set(namedPilotSaves().map(row=>row.id)).size'),22);
+ run('deleteNamedPilotSave(namedPilotSaves()[1].id)');
+ assert.equal(run('namedPilotSaves().length'),21);
+ assert.equal(run('namedPilotSaves().at(-1).name'),'Save 0');
+ assert.equal(run('namedPilotSaves()[0].name'),'Save 21');
 });
 test('invalid or unreadable named saves cannot replace an active pilot',()=>{
  const run=game();run(namedSaveFixture+`localStorage.setItem(namedSavesKey,JSON.stringify([{id:'bad',name:'bad',pilot:{slot:'free'}}]));let current=p`);assert.equal(run('namedPilotSaves().length'),0);assert.equal(run(`loadNamedPilotSave('bad')`),false);assert.equal(run('p===current'),true);run(`localStorage.setItem=()=>{throw Error('quota')}`);assert.equal(run(`createNamedPilotSave('Quota')`),false);

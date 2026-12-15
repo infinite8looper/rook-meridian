@@ -83,6 +83,7 @@ function tradeCommodity(index,quantity,selling){
   }
   swimSale(name);
   p.credits+=quantity*price;
+  freightSale(name,quantity,price);
   recordWatchedSale(name,quantity,price,unitPaid);
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
@@ -141,8 +142,10 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
 // Record the receipt only after the dealer has accepted the transaction.
-function payServiceDesk(price,item){
+function payServiceDesk(price,item,bucket){
  p.credits-=price;
+ const bill=landedFreight();
+ if(bill&&price>0&&(bucket==='repairs'||bucket==='stores'))bill[bucket]+=price;
  if(price>0&&p.slot==='classic'&&p.chapter===12&&p.system==='Omicron Minor'&&p.port==='Toledo'&&
     p.evacDeferred&&!p.mission&&!p.ridgePass?.signed){
   recordServiceCharge(openRidgePass(),item,price);
@@ -208,7 +211,7 @@ function repairGun(index,copy){
  if(!U.guns[index]||!(damage>0))return false;
  const cost=gunRepairCost(index,damage);
  if(p.credits<cost)return false;
- payServiceDesk(cost,'Repair · '+U.guns[index].name);p.gunWear[index][copy]=0;
+ payServiceDesk(cost,'Repair · '+U.guns[index].name,'repairs');p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
 function launcherRepairCost(copy){
@@ -233,7 +236,7 @@ function launcherRepairRows(){
 function repairLauncher(copy){
  if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
  const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
- payServiceDesk(cost,'Repair · '+U.secondaries[p.launcherOwned[copy]].name);p.launcherWear[copy]=0;save();sound('select');return true;
+ payServiceDesk(cost,'Repair · '+U.secondaries[p.launcherOwned[copy]].name,'repairs');p.launcherWear[copy]=0;save();sound('select');return true;
 }
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];

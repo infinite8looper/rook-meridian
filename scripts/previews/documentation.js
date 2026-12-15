@@ -1295,7 +1295,14 @@ function documentationPreview(scene,pointShip){
   chart.level='local';const waypoint=createWaypoint(V.add(flight.pos,[1800,0,5400]));plotLocalCourse(waypoint);mapPage();
   if(scene.deep)navigationAction('navship');return paintChart;
  }
- if(scene.controls==='saves'){save();pilotSavesPage();return ()=>{}}
+ if(scene.controls==='saves'){
+  doAction('pause');doAction('saves');
+  $('#saveName').value='Outbound from '+DisplayNames.text(at);
+  doAction('savepilot');
+  const row=namedPilotSaves()[0];
+  if(!row?.pilot.loc||!ui.innerHTML.includes('loadpilot:'+row.id))throw Error('Missing in-flight checkpoint');
+  return ()=>{};
+ }
  const body=scene.subject==='hole'?world.find(e=>e.kind==='hole'):scene.subject==='wreck'?world.find(e=>e.kind==='wreck'):laneRoutePort(scene.subject||at);
  if(scene.repairQuay){
   if(!body.badlandsQuay)throw Error('Missing Badlands repair quay');

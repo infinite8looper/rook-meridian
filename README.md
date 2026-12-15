@@ -20,6 +20,8 @@ Open **http://127.0.0.1:8080/** to play. The game starts at `index.html`. The or
 
 In a WebGL-capable browser, choose **Options → Render resolution → Native** to draw the ship and station scenes at your display’s physical resolution. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
 
+To [save or restart](#named-pilot-checkpoints), press **F1** in flight or open **Flight menu** while docked.
+
 ## Flight controls
 
 | Action | Controls |
@@ -1482,7 +1484,16 @@ Perishable commodities now lose one unit at a time during flight, including lane
 
 ## Named pilot checkpoints
 
-Open **Saved pilots** from the home or pause menu. While docked, name and create a checkpoint; up to 20 are kept independently of the active autosave. Loading first retains the replaced active pilot as a recovery checkpoint, which can be loaded from the same screen. Saves remain local to this browser and site origin; use Export pilot for an external backup.
+Press **F1** in flight or choose **Flight menu** at a port. You can save in a lane or during a fight.
+
+- **Quick save** creates a separate checkpoint with your location and local date and time.
+- **Save / load game** lets you type a name and press Enter or select **Save checkpoint**. Leave the name blank for the same automatic label. Reusing a name keeps both copies.
+- **Restart game** shows the pilot you’re about to replace. **Save and restart** backs up that pilot under **Before restart** and begins the same campaign or free flight again. If the backup fails, the game cancels the restart.
+- **Saved pilots** on the title screen lets you load checkpoints and restart existing pilots. Loading keeps a recovery copy of the pilot it replaces.
+
+Checkpoints use this browser’s storage for this site. The game keeps them until you delete them or clear that storage. Use **Export pilot** for a backup you can move between browsers.
+
+After a detour, open **Nav** or the cargo manifest and choose **Fly to buyer** to deliver a pinned shipment in the current system. The pilot log keeps the five latest freight statements, including cargo sales, losses, combat awards, repairs and supplies. The net excludes equipment purchases and unsold cargo.
 
 ![The pilot checkpoint console](https://infinite8looper.github.io/rook-meridian/previews/pilot-checkpoints.webp?capture=a576618b0f24fa82)
 

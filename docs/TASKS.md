@@ -1218,7 +1218,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show capacity, perishability and a local buyer that allows docking on loose commodity contacts. Start a selected tractor pull from either Contacts or Target status.
 - [x] [Compare lane travel and direct approaches](BROWSER-QA.md#brass-landing-pursuit) with H-Fuel. Vary free-flight arrivals by security and departure. Preserve the countdown, hostile ships and their relay targets through Continue.
 - [ ] Inspect the lane exit and pursuit in Chrome. Check the slider and pickup controls by touch on a physical landscape phone.
-- [ ] Compare active fights, repairs, commodity recovery and actual net revenue across regions. The two passive Hoshin routes only measure inbound risk.
+- [x] Allow named and automatic checkpoints in flight and at port. Restart either campaign or free flight after confirming and backing up the current pilot. Verify a full library cannot discard progress.
+- [ ] Check the [save and restart controls](BROWSER-QA.md#save-and-restart) visually with a keyboard and a landscape phone. Include the on-screen keyboard and a long name.
+- [x] Fly two Hoshin deliveries with active defense, salvage and named reloads. Match the statement to the pilot’s change in credits. Rejoin a pinned local delivery through Nav.
+- [ ] Compare active fights, repairs, commodity recovery and actual net revenue across regions. Run a damaged return through the service desk and compare repair costs on screen.
 
 ## Docking camera continuity pass
 
