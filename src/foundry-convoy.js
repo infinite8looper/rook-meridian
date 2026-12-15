@@ -199,7 +199,7 @@ function buildFoundryConvoy(stage){
     const scale=surveyed?(i===0?18:14):5.2;
     return existing||add('escort',spec.name,state.pos.slice(),{
       mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
-      model,hullIndex:spec.model,...(surveyed?{vesselClass,freightPods:i===0?4:2,faction:'Deep Space Engineering'}:{}),
+      model,hullIndex:shipyardIndex(model),...(surveyed?{vesselClass,freightPods:i===0?4:2,faction:'Deep Space Engineering'}:{}),
       r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],cmStock:0,
       cargo:i===0?{'Food Rations':2000,Pharmaceuticals:2000}:{'Food Rations':2000}
     });

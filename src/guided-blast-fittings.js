@@ -80,7 +80,7 @@ function areaBlastFittings(event,e,position,apply=true){
  // The retail player's attached equipment has five times its nominal hit points.
  const caseDamage=pilot?pilotHullUnits(event.hull)*gain/5:b.damage;
  let damaged=false;
- if(caseDamage>0&&(pilot||cedarGunLayout(e)||!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&U.ships[e.model])){
+ if(caseDamage>0&&(pilot||cedarGunLayout(e)||!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&npcHullSpec(e))){
   for(const [mount,shape] of guidedFittingSpheres(e,position)){
    const amount=caseDamage*areaBlastStrength(center,shape.center,shape.radius,radius);
    if(!(amount>0)||!guidedCaseIsLive(e,mount))continue;

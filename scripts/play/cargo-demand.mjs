@@ -21,6 +21,7 @@ for(const pirate of [false,true]){
   const caller=()=>flight.inspector,order=()=>p.policeWatch?.order;
   fly(pirate?23:86);`);
  assert.equal(run("order()?.phase"),'demand');
+ if(pirate)assert.equal(run("Models.names[caller().model]"),'CSV');
  run(`const bearing=V.unit(V.sub(caller().pos,flight.pos));
   flight.yaw=Math.atan2(bearing[0],bearing[2]);flight.pitch=Math.asin(bearing[1])-.14;
   flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch);

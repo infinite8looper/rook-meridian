@@ -118,7 +118,7 @@ function inverseTrafficMass(e){
  if(e.cruiserFragment)return 1/e.cruiserFragment.mass;
  if(e===flight)return 1/ship().hull;
  if(onTrafficTrack(e))return 0;
- const rating=U.ships[e.hullIndex??e.model]?.hull||100;
+ const rating=npcHullSpec(e)?.hull||hullForModel(e.model)?.hull||100;
  return 1/(rating*(e.scale/pilotHullScale)**3);
 }
 function onTrafficTrack(e){return e.foundryWreck||e.mission||e.npcPort||e.npcLane||e.claimVisit||e.asterVisit&&['approach','service','release'].includes(e.asterVisit.phase)}

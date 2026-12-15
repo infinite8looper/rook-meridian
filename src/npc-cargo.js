@@ -1,4 +1,16 @@
 'use strict';
+// Report only the volume in commodity bays. Spare equipment, magazines
+// and job-specific identifiers can also appear in a scanner manifest.
+function tradeHold(e,cargo){
+ const used=Object.values(cargo).reduce((sum,n)=>sum+n,0);
+ const capacity=npcHullSpec(e)?.cargo;
+ if(!Number.isFinite(capacity)||used>capacity)return null;
+ return {used,capacity};
+}
+function holdReading(report){
+ const hold=report?.hold;
+ return hold?num(hold.used)+' / '+num(hold.capacity)+' units · '+num(hold.capacity-hold.used)+' free':'';
+}
 function npcCargo(e){
  if(storyUsesAssignedCargo(e)){
   // Preserve manifests seen in older pilots. A new scripted fighter with only ammunition has an empty trade hold.
@@ -9,8 +21,8 @@ function npcCargo(e){
  if(e.cargo)return e.cargo;
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);
- const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=U.ships[e.hullIndex??e.model],capacity=hull?.cargo||20;
- if(good){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
+ const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=npcHullSpec(e),capacity=hull?.cargo??20;
+ if(good&&capacity>0){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
@@ -31,10 +43,9 @@ function scanWeaponRows(e,heavy=twinBatteryShip(e)){
 // Mesh numbers and shipyard indices diverge after the original hulls.
 // Keep authored identities, including the service craft with no dealer page.
 function scannedHull(e){
- if(e.npcHull||e.hullIndex!=null)return npcHullSpec(e);
- const hull=U.ships.find(s=>s.model===e.model);
+ const hull=npcHullSpec(e);
+ if(e.vesselClass&&hull&&hull===serviceFrames.get(e.model))return {...hull,name:e.vesselClass};
  if(hull)return hull;
- if(Models.names[e.model]==='CSV')return {name:e.vesselClass||'Cargo salvage vehicle',role:'Salvage ship'};
  return {name:e.vesselClass||e.name,role:contactClass(e)};
 }
 function cargoReading(e){
@@ -53,6 +64,12 @@ function scanShip(e){
  const weapons=scanWeaponRows(e,heavy);
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:isCedarDestroyer(e)?e.name+' · Naval destroyer':heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ // Capture the reading with the manifest. A later pickup must not silently
+ // rewrite the inventory that Rook actually saw.
+ if(!e.capital&&!e.structure&&(e.npcHull||hull?.model===e.model)){
+  const hold=tradeHold(e,e.scanReport.cargo);
+  if(hold)e.scanReport.hold=hold;
+ }
  if(hasTargetableFittings(e)||cedarGunLayout(e)){
   e.scanReport.launchers=npcLauncherMounts(e,true).map(m=>{
    const spec=m.spec||U.secondaries[m.index],strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
@@ -194,6 +211,7 @@ function scanReportBody(e){
  if(report.maxHull!=null)rows.push(['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)]);
  if(report.activity)rows.push(['Work order',report.activity]);
  if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',cargoReading(e)]);
+ if(report.hold)rows.push([report.beforeTransfer?'Previous hold':'Trade hold',holdReading(report)]);
  if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);

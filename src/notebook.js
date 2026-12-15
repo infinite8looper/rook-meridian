@@ -157,6 +157,7 @@ function recordScannedVessel(e,hullIndex,system){
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   ...(courier?{courier}:{}),...(freight?{waybills}:{}),...(e.cedarHaul?.shift?{greyLine:e.cedarHaul.shift}:{}),...(e.cedarHaul?.campus?{campusShift:true}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
+  ...(report.hold?{hold:{...report.hold}}:{}),
   ...(e.demandReceipt?{demandReceipt:{...e.demandReceipt}}:{}),
   ...(hullIndex==null||Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
@@ -238,7 +239,7 @@ function observeContact(e,source,system=p.system){
  }
  if(['traffic','racer','escort','enemy'].includes(e.kind)){
   if(e.structure||e.capital&&!Number.isInteger(e.hullIndex))return false;
-  const index=e.hullIndex??U.ships.findIndex(s=>s.model===e.model);
+  const index=e.hullIndex??shipyardIndex(e.model);
   if(index<0){
    // A deliberate scan can identify an individual utility hull without
    // granting a discovery for an unrelated buyable ship.
@@ -678,7 +679,7 @@ function scannedFittings(e){
  if(e.type!=='vessel')return '';
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
  const receipt=e.demandReceipt?'<p>'+esc(e.shipName||U.ships[e.hullIndex]?.name||e.name)+' · Last hold scan</p><p>'+esc(e.cargo)+'</p>':'';
- return courierHistory(e)+freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3>'+receipt+'<p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
+ return courierHistory(e)+freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3>'+receipt+(e.hold?'<p>Trade hold · '+esc(holdReading(e))+'</p>':'')+'<p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 // A loose slip or an inscribed surface should open facing the pilot, even
 // when the model in the previous entry was spinning or highly magnified.

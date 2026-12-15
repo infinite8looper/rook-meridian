@@ -67,7 +67,7 @@ function addHuntShip(role,name,model,pos,options){
   const live=huntShip(role);if(live)return live;
   const s=p.mission.hunt;
   if(s.down.includes(role))return null;
-  const hull=U.ships[model],scale=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
+  const hull=hullForModel(model),scale=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
   const health=(hull?.hull||220)*scale,shield=(hull?.shield||80)*scale;
   return add(options.huntFoe?'enemy':'traffic',name,pos,{mission:true,huntRole:role,model,scale:3,r:8,
     health,maxHealth:health,shield,gunIndex:0,fire:2.4,t0:role.length*.8,...options,...s.ships[role]});

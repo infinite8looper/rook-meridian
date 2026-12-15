@@ -128,7 +128,7 @@ function spawnWatchShip(role,kind,name,model,pos,extra){
 function watchCivilian(spec){
   const {axis}=watchAxes(),pos=watchLane(0).pos.slice();
   const loaded=spec.role==='alloy'||spec.role==='tools';
-  const e=spawnWatchShip(spec.role,'traffic',spec.name,spec.model,pos,{cargo:{...spec.cargo},hullIndex:spec.hullIndex??spec.model,scale:loaded?5:3,r:loaded?15:7,
+  const e=spawnWatchShip(spec.role,'traffic',spec.name,spec.model,pos,{cargo:{...spec.cargo},hullIndex:spec.hullIndex??shipyardIndex(spec.model),scale:loaded?5:3,r:loaded?15:7,
     watchArrival:0,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),vesselClass:loaded?'Bonded freight':'Civilian'});
   if(e&&surveyedRedMesa()&&e.watchArrival===0)inboundWatchPose(e,0);
   if(e&&p.mission.customs.phase==='statement'&&spec.role==='survey'){
@@ -142,7 +142,7 @@ function startWatchWave(wave){
     const slot=wave?3+i:i,a=.6+slot*2.4,role='raider'+slot;
     const pos=V.add(port.pos,[Math.cos(a)*(520+wave*170),90+slot*20,Math.sin(a)*(520+wave*170)]);
     const scale=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
-    const model=slot===3?28:27,hull=U.ships[model];
+    const model=slot===3?28:27,hull=hullForModel(model);
     const e=spawnWatchShip(role,'enemy','Reach raider '+['One','Two','Three','Four','Five'][slot],model,pos,{
       watchRaider:true,stationStriker:slot%3===0,passSlot:slot,t0:slot*1.8,health:hull.hull*scale,maxHealth:hull.hull*scale,
       shield:hull.shield*scale,gunIndex:0});

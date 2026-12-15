@@ -74,7 +74,7 @@ test('patrol and contract equipment follow the regional market and survive playe
    if(${mission})p.mission={source:'job',def:{targetFaction:'Test raiders'}};
    entityId=9000;Math.random=seeded('regional patrol');const e=makeEnemy([0,0,400],${mission});
    const guns=npcWeaponMounts(e).map(m=>U.guns[m.index].tier);
-   return JSON.stringify({tier:npcCombatTier(e),model:e.model,hull:e.health,shield:e.shield,guns,cap:U.ships[e.model].weaponClass});
+   return JSON.stringify({tier:npcCombatTier(e),model:e.model,hull:e.health,shield:e.shield,guns,cap:npcHullSpec(e).weaponClass});
   })()`));
  }
  for(const mission of [false,true]){

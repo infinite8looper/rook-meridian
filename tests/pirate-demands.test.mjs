@@ -24,7 +24,8 @@ test('sixteen silent scan lists and the normal neutral Junkers flight use priori
  assert.equal(london({Gold:1},40)('order()'),undefined);
  assert.ok(london({Gold:1},-40)('!order()&&isHostile(raider())'));
  assert.equal(london({Gold:1},0,.30)('order()'),undefined);
- const limited=london({});limited(`raider().cargo={Water:U.ships[raider().model].cargo-2};raider().policeSeen=false;
+ const limited=london({});assert.equal(limited("npcHullSpec(raider()).cargo"),60);
+ limited(`raider().cargo={Water:58};raider().policeSeen=false;
     p.cargo={Gold:7};radio=null;fly(1.1);`);
  assert.equal(limited('order()?.count'),2);
 });
@@ -49,6 +50,23 @@ test('manifest drops, a recovered offer and the F7 balance settle once on the pi
  assert.ok(run('resumed&&wrong&&unpaid&&pending&&paying&&partial&&final&&savedTow&&durable'));
  assert.ok(run("!order()&&!raider()&&!p.cargo.Gold&&p.cargo.Water===2&&p.credits===credit&&p.rep.Junkers===0"));
  assert.equal(run("world.filter(e=>!e.dead&&e.good==='Gold').length"),0,'uncredited destruction of the pirate releases no carried Gold');
+});
+test('a pre-refit salvager keeps a damaged third socket through a scan and repeated Continue',()=>{
+ for(const fraction of [0,.5]){
+  const run=london();
+  run(`scanShip(caller());
+   const last=caller().scanReport.weapons.at(-1);
+   Object.assign(last,{key:'2',label:'Gun 3',index:3,name:U.guns[3].name});
+   caller().fittingHealth={2:gunConditionScale(3)*${fraction},launcher:0};
+   npcWeaponBank(caller()).ready[2]=.47;
+   const oldCargo=JSON.stringify(caller().cargo);
+   reload();`);
+  assert.ok(run("!caller().scanned&&!caller().scanReport&&JSON.stringify(caller().cargo)===oldCargo"));
+  assert.equal(run("npcWeaponMounts(caller()).some(m=>m.key==='t0')"),fraction>0);
+  run("scanShip(caller());reload()");
+  assert.equal(run("caller().scanReport.weapons.find(m=>m.key==='t0').condition"),fraction*100);
+  assert.ok(run("caller().weaponBank.ready.t0===.47&&caller().fittingHealth.launcher===0&&!(2 in caller().fittingHealth)&&!(2 in caller().weaponBank.ready)"));
+ }
 });
 test('rejection and timeout cause a local armed pursuit that ends on escape and leaves lawful ports open',()=>{
  for(const timed of [false,true]){

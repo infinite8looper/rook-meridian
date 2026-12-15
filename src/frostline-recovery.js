@@ -151,7 +151,7 @@ function flyRecoveryGoto(e,point,radius,dt,stop=true,allowCruise=true){
  e.roll+=(clamp(-yaw*.55,-.55,.55)-e.roll)*(1-Math.exp(-3*dt));
  const forward=V.basis(e.yaw,e.pitch)[2],alignment=Math.max(0,V.dot(axis,forward));
  advanceNpcCruise(e,dt,allowCruise&&gap>650&&alignment>.96);
- const pace=e.cruise?patrolCruiseSpeed:U.ships[e.hullIndex??e.model].speed;
+ const pace=e.cruise?patrolCruiseSpeed:npcFlightHull(e).speed;
  const speed=Math.min(pace,stop?Math.sqrt(2*100*gap):pace)*alignment;
  e.vel=V.mix(e.vel,V.mul(forward,speed),1-Math.exp(-3*dt));
  const travel=V.len(e.vel)*dt,bearing=V.unit(e.vel);

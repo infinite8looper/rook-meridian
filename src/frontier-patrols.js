@@ -115,7 +115,7 @@ function flyFrontierPatrol(e,dt){
  }else{
   const area=frontierPatrolAreas[p.system];
   const point=fieldWanderPoint(e,dt,area.center,v=>dist(v,area.center)<area.radius);
-  if(point)steerPatrol(e,point,U.ships[e.model].speed,dt);
+  if(point)steerPatrol(e,point,npcFlightHull(e).speed,dt);
  }
  return true;
 }

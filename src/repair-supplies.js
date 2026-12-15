@@ -4,7 +4,7 @@ const repairSupplyPrice={bots:200,bats:200};
 const repairSupplyName={bots:'nanobot canisters',bats:'shield batteries'};
 // Repairs and original gun rounds address the same physical hull points.
 function pilotHullUnits(points){
- const donor=U.ships[ship().model];
+ const donor=shipyardFrame(ship());
  return points*(donor?.retailHull?donor.hull/donor.retailHull:.15);
 }
 function repairDischarge(hull){

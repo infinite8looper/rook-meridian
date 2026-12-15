@@ -190,7 +190,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(inGlass)direction=liftGlassCourse(e,direction,distance);
  const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
- const normal=npcHullSpec(e)?.speed||90;
+ const normal=npcFlightHull(e).speed;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);

@@ -117,7 +117,7 @@ function flyWreckPatrol(e,state,dt){
  const course=depotGuardCourses[patrol.course];
  while(patrol.leg<course.length&&dist(e.pos,V.add(state.wreckWatch,course[patrol.leg]))<=600)patrol.leg++;
  if(patrol.leg>=course.length){e.cruise=false;e.vel=[0,0,0];return}
- depotCourse(e,V.add(state.wreckWatch,course[patrol.leg]),U.ships[e.model].speed,dt);
+ depotCourse(e,V.add(state.wreckWatch,course[patrol.leg]),npcFlightHull(e).speed,dt);
 }
 function homewardLogEntry(){
   const heard=p.homewardRecorded?homewardCalls.length:p.mission?.patrol?.homeHeard;
@@ -511,7 +511,7 @@ function flyCombatPass(e,destination,dt,slot){
     e.pass=V.add(e.pos,V.add(V.mul(basis[2],320),V.add(V.mul(basis[0],side*220),[0,side*80,0])));
   }
   if(e.pass&&dist(e.pos,e.pass)<55)e.pass=null;
-  const delta=V.sub(e.pass||destination,e.pos),model=U.ships[e.hullIndex??e.model];
+  const delta=V.sub(e.pass||destination,e.pos),model=npcFlightHull(e);
   const turn=model.turn*dt;
   e.yaw+=clamp(normAngle(Math.atan2(delta[0],delta[2])-e.yaw),-turn,turn);
   e.pitch+=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-e.pitch,-turn,turn);

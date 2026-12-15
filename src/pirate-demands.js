@@ -50,8 +50,8 @@ function keepPiratePursuit(order){
  else clearPoliceOrder();
 }
 function demandHoldSpace(e){
- const occupied=Object.values(npcCargo(e)).reduce((sum,n)=>sum+n,0);
- return Math.max(0,(npcHullSpec(e)?.cargo||0)-occupied);
+ const hold=tradeHold(e,npcCargo(e));
+ return hold?hold.capacity-hold.used:0;
 }
 function startPirateDemand(e,watch){
  const good=pirateScanGoods[e.faction].find(name=>p.cargo[name]>0),count=Math.min(p.cargo[good]||0,demandHoldSpace(e));

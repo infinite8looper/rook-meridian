@@ -79,7 +79,7 @@ function snapshotCustody(){
 function custodyCombatant(role,name,model,pos,slot,friendly=false){
   const s=custodyState();if(s.down.includes(role))return null;
   const live=custodyShip(role);if(live)return live;
-  const hull=U.ships[model],factor=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
+  const hull=hullForModel(model),factor=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
   return add(friendly?'traffic':'enemy',name,pos,{mission:true,custodyRole:role,custodyAlly:friendly,
     passSlot:slot,fire:2+slot*.65,gunIndex:0,r:8,scale:3,model,t0:slot*1.4,
     health:hull.hull*factor,maxHealth:hull.hull*factor,shield:hull.shield*factor,launchTime:friendly?0:undefined,...s.ships[role]});

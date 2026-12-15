@@ -63,6 +63,24 @@ function savePoliceWatch(){
    seen:e.policeSeen,health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating,cargo:{...npcCargo(e)}});
  }
 }
+// Old independent salvagers used a third fixed gun. Preserve its condition
+// and next firing time on the replacement turret. Keep the original notebook
+// observation, but require another scan to identify the new equipment.
+function restoreSalvageFitting(e){
+ if(!e.ambientRaider||npcHullSpec(e)?.registry!=='CSV')return;
+ const hp=e.fittingHealth,ready=e.weaponBank?.ready;
+ const old=e.scanReport?.weapons?.find(m=>m.key==='2');
+ if(hp[2]!=null){
+  const turret=npcWeaponMounts(e,true).find(m=>m.key==='t0');
+  if(!turret)return;
+  const scale=npcFittingConditionScale(turret);
+  const prior=U.guns[old?.index]?gunConditionScale(old.index):scale;
+  hp.t0??=clamp(hp[2]/prior,0,1)*scale;
+  delete hp[2];
+ }
+ if(ready?.[2]!=null){ready.t0??=ready[2];delete ready[2]}
+ if(old){delete e.scanReport;e.scanned=false}
+}
 function restorePoliceWatch(restore,arrival){
  const watch=p.policeWatch;if(!watch)return;
  if(!restore||arrival||p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
@@ -78,6 +96,7 @@ function restorePoliceWatch(restore,arrival){
   Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
    damageId:record.damageId,damageContributors:record.damageContributors,policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
   e.fittingHealth={...record.fittingHealth};
+  if(record.raider)restoreSalvageFitting(e);
   if(record.missileStock!=null)e.missileStock=record.missileStock;
   if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;
   if(record.receipt&&record.receipt.hull===npcHullIdentity(e)&&record.receipt.model===e.model){
@@ -157,8 +176,8 @@ function takeDemandParcel(e,parcel,limit=parcel.amount){
  const order=p.policeWatch?.order;
  if(order&&e===flight.inspector&&(order.pirate?order.parcels.includes(parcel.name):order.canister===parcel.name)){
   e.demandReceipt={hull:npcHullIdentity(e),model:e.model,pirate:!!order.pirate,good:parcel.good,count:(order.received||0)+taken};
-  if(e.scanReport)e.scanReport.beforeTransfer=true;
  }
+ if(e.scanReport&&sensorVisible(e))e.scanReport.beforeTransfer=true;
  return taken;
 }
 // Send the requested stack out on the receiving ship's side. A standard
