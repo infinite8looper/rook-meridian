@@ -68,13 +68,14 @@ function npcSceneryDetour(e,destination,direction,distance){
    e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(center,radius,e.pos,direction,padding,true),e.pos));
   }
  }
- for(const body of world){
+ const rockHorizon=Math.min(distance,e.cruise?650:220);
+ for(const body of nearbyFlightScene(e.pos,rockHorizon+padding)){
   if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.cargoDepot&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.avoidRadius||(body.bellStation?berthBodyRadius(body):body.r);
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
   const hit=raySphere(e.pos,direction,body.pos,radius+padding);
-  const horizon=body.kind==='planet'&&(body.avoidRadius||radius>10000)?distance:Math.min(distance,e.cruise?650:220);
+  const horizon=body.kind==='planet'&&(body.avoidRadius||radius>10000)?distance:rockHorizon;
   // Freight skippers can use the space between a terminal's radial arms.
   // Reject the enclosing sphere when the fitted hull clears the approach.
   if(body.newgatePrison&&(e.cedarHaul||e.newgateDuty)&&hit!==null&&hit<horizon){
@@ -143,7 +144,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
    return true;
  }
- const ports=world.filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
+ const ports=flightActors().filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
@@ -216,7 +217,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
- for(const body of world){
+ for(const body of flightActors()){
   if((body.saffronTerminal&&e.claimTrain||body.newgatePrison&&(e.cedarHaul||e.newgateDuty))&&!body.dead){
    if(dist(e.pos,body.pos)<body.r+vesselReach(e)+speed*dt){
     const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part)),hit=berthBodyContact(body,sweep.mesh);

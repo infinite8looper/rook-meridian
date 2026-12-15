@@ -355,7 +355,7 @@ const saffronEnemies={
 function saffronOpponent(e,fleet){
  if(p.nightRegister?.phase==='guard'){const rival=registerTarget(e);if(rival)return rival}
  const rivals=saffronEnemies[fleet]||factionRivals(e.faction);
- return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)&&
+ return nearest(flightActors().filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)&&
   (!e.ironmereGuard||ironmereWatchCandidate(e,q.pos))),e.pos)||null;
 }
 

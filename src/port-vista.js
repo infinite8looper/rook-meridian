@@ -270,7 +270,10 @@ function openPortVista(receivingPort=null){
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
  const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
- dockVista={plan,camera,port,frame,shadows,surfaceLights,elapsed:plan.surface?(p.quayClock||0):0,clock:0,
+ // When resuming directly inside a hangar, bring the exterior into
+ // view together. Never put this exposure change over a landing rail.
+ const windowSky=!plan.surface&&mode==='station'&&renderer?.skyJob?.path;
+ dockVista={plan,camera,port,frame,shadows,surfaceLights,windowSky,elapsed:plan.surface?(p.quayClock||0):0,clock:0,
   layoutKey:deck?.layoutKey,parked:deck?.parked};
  renderPortVista();
 }
@@ -815,6 +818,21 @@ function drawHangarInterior(v){
  }
  r.finish();
 }
+function exposeGallery(v){
+ if(!v.windowSky)return;
+ // The colour sits behind the transparent opening of the painted frame.
+ // The ship, its shadow and the room remain visible. Bound the wait even
+ // if a slow or unsupported decoder has to fall back to the image loader.
+ const style=v.frame.style;
+ if(v.elapsed<.3&&mode==='station'&&!renderer.images.has(v.windowSky)){
+  style.backgroundColor='#060d14';return;
+ }
+ if(style.backgroundColor){
+  if(mode==='station')style.transition='background-color 180ms ease-out';
+  style.backgroundColor='transparent';
+ }
+ v.windowSky=null;
+}
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;
  // The apron always looks out of the port. The external mooring camera
@@ -898,8 +916,9 @@ function renderPortVista(){
   // the parked hull can wait while the moving scene uploads its maps.
   const uploads=renderer.apronUploads={remaining:3};
   try{renderWorld(v.camera,true)}finally{renderer.apronUploads=null}
-  if(uploads.remaining<=0)return;
+  if(uploads.remaining<=0){exposeGallery(v);return}
  }else renderWorld(v.camera,true);
+ exposeGallery(v);
  if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
 function apronTrafficMoving(v,e){

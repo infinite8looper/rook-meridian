@@ -17,7 +17,7 @@ test('the optional departure profile preserves the render calls and ignores text
   images=new Map();
   tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
  }
- const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms},drawContact(e){now+=e.ms}};
+ const scene={SpaceRenderer,updateFlight(ms){now+=ms},renderWorld(ms){now+=ms;return ms},drawContact(e){now+=e.ms}};
  for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
   'getHangarRenderer','openPortVista','prepareGalleryTraffic','parkedLayout','finishApproach','prepareArrivalDeck',
   'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
@@ -28,6 +28,8 @@ test('the optional departure profile preserves the render calls and ignores text
  scene.renderWorld(2);
  assert.equal(r.tex('sky'),'sky');r.tex('sky');
  assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s · sky/);
+ scene.updateFlight(4);
+ assert.match(report(),/Flight step 4.0 ms/);
  assert.equal(r.mesh('hauler',9),'hauler');
  r.mesh('hauler',35);
  scene.drawContact({kind:'ship',ms:3});

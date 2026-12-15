@@ -1,4 +1,46 @@
 'use strict';
+// The field streamer appends hundreds of fixed rocks to the flight scene.
+// Keep the flight order intact for ties. Only the ordinary static fragments
+// are partitioned here. Gas pockets, drifting stones and wrecks stay live.
+let flightIndex=null;
+function flightSceneIndex(){
+ if(world.length<96){flightIndex=null;return null}
+ if(flightIndex?.scene===world&&flightIndex.count===world.length)return flightIndex;
+ const actors=[],groups=[];
+ let group;
+ for(const e of world){
+  if(e.kind!=='rock'||!e.outerRockCell||!e.fieldRock){
+   actors.push(e);group=null;continue;
+  }
+  if(!group||group.rocks.length>=12){
+   group={at:actors.length,rocks:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+   groups.push(group);
+  }
+  group.rocks.push(e);
+  const extent=Math.max(e.r,4*e.scale);
+  for(let i=0;i<3;i++){
+   group.min[i]=Math.min(group.min[i],e.pos[i]-extent);
+   group.max[i]=Math.max(group.max[i],e.pos[i]+extent);
+  }
+ }
+ return flightIndex={scene:world,count:world.length,actors:groups.length?actors:world,groups};
+}
+function flightActors(){return flightSceneIndex()?.actors||world}
+function nearbyFlightScene(pos,reach){
+ const scene=flightSceneIndex();
+ if(!scene?.groups.length)return world;
+ let results=null,cursor=0;
+ const [x,y,z]=pos;
+ for(const {min,max,at,rocks} of scene.groups){
+  if(x+reach<min[0]||x-reach>max[0]||y+reach<min[1]||y-reach>max[1]||z+reach<min[2]||z-reach>max[2])continue;
+  results??=[];
+  while(cursor<at)results.push(scene.actors[cursor++]);
+  for(const rock of rocks)results.push(rock);
+ }
+ if(!results)return scene.actors;
+ while(cursor<scene.actors.length)results.push(scene.actors[cursor++]);
+ return results;
+}
 function isFlightVessel(e){
  return !e.dead&&!e.docked&&!e.structure&&!e.spherePart&&!e.lairCell&&!e.rescueDish&&
   !e.depot&&!e.yardBattery&&e.archFeed===undefined&&e.wagerPlatform===undefined&&
@@ -228,7 +270,7 @@ function civilianTrafficCourse(ship,course,speed,distance){
   first=conflict;other=key;
  }
  if(ship.dispatchLag==null&&!transit&&!flight.sequence)consider(flight,'pilot');
- for(const e of world)if(e!==ship&&isFlightVessel(e))consider(e,e.id);
+ for(const e of flightActors())if(e!==ship&&isFlightVessel(e))consider(e,e.id);
  if(!first)return null;
  if(first.yield){ship.trafficHold=other;return course;}
  const right=V.unit(V.cross(Math.abs(course[1])>.95?[0,0,1]:[0,1,0],course));

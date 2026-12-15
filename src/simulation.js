@@ -1710,7 +1710,7 @@ function updateLocalWorld(dt,playerFrom){
  if(p.foundryWrecks)for(const record of Object.values(p.foundryWrecks))if(record.system===p.system)record.age+=dt;
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.patrolRole&&!e.dead&&!e.docked);
  const reliefShips=p.mission?.def?.patrolCrew?world.filter(e=>e.terminalSupportSlot!=null):null;
- for(let e of [...world]){
+ for(let e of [...flightActors()]){
   if(e.dead||mode!=='flight')continue;
   // Fixed basalt and ore cells are streamed by the environment. Their
   // surfaces stay in world for collision, mining, rendering and navigation.

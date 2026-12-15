@@ -241,6 +241,15 @@ function timedHearthPerformance(){
  return mode==='cine'&&(cinema?.chapter.haven||cinema?.chapter.hearthArrival)||mode==='station'&&(
   (lastPortTab==='bar'||lastPortTab==='outfit')&&!!p?.recruitment||lastPortTab==='beckford'&&atBeckford()||lastPortTab==='refuge'&&!!outlawRoom()||lastPortTab==='expedition'&&!!p.mission?.shopVisit);
 }
+// In a populated rock field a single late frame used to trigger up to
+// twelve full traffic passes. Catch up in bounded steps while sweeping
+// collisions along the whole path and preserving elapsed simulation time.
+function flightStepCount(dt){
+ if(!p.mission&&flightSceneIndex()?.groups.length>=8){
+  return Math.max(1,Math.min(3,Math.ceil(dt*50)));
+ }
+ return Math.max(1,Math.ceil(dt*120));
+}
 function gameLoop(now){
  if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
  // A frame requested before restoring a pilot can arrive after the load
@@ -260,7 +269,8 @@ function gameLoop(now){
  if(mode==='station')updateTerminalClosing(dt);
  if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
-  let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
+  const sub=film?1:flightStepCount(dt);
+  for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){
    const refresh=(hudClock+=dt)>.15;
    if(refresh)hudClock=0;

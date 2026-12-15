@@ -33,6 +33,7 @@ export function reviewDepartureProfile(now){
    return out;
   };
  }
+ updateFlight=measure('Flight step',updateFlight);
  renderWorld=measure('World',renderWorld);
  drawContact=measure('Contact',drawContact,e=>e.name||e.kind);
  const proto=SpaceRenderer.prototype;

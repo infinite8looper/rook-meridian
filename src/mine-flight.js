@@ -97,7 +97,7 @@ function retailMineBodies(mine,spec,dt,pilotFrom){
   if(parts.length)bodies.push({entity:e,move,parts});
  }
  collect(flight);
- for(const e of world)collect(e);
+ for(const e of flightActors())collect(e);
  return bodies;
 }
 
