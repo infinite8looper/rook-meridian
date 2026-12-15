@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Move the [Verdant Reach viewing position](BROWSER-QA.md#verdant-reach-departures) off the launch rail. Animate nearby ships on every display frame, separate waiting convoys and keep cleared traffic moving throughout the cockpit handoff.
+- [ ] Inspect both departure reviews at native resolution on a desktop and a landscape phone. Check the visible approach to the door, frame pacing, turns and clearance from the parked ship and window frame.
 - [x] Fly [Windfall at the gate](BROWSER-QA.md#windfall-at-the-gate) through a timed repair, a requested diversion, a rendezvous and a missed clearance. Check the two recorded hail paths, give up the slot on an early jump and bring the case and tag home on each full flight.
 - [ ] Review the one-minute timer and Iven’s spoken response from the cockpit. At the shortest landscape height, check that Hail, Scan, Join and the diversion button are reachable. Confirm independent travel after a missed gate on a phone.
 - [x] Finish [Friday’s pay](BROWSER-QA.md#fridays-pay) alongside Windfall, reload during the crossing and return Miri’s tag. Fly ahead on a second run and wait for the delivery from inside Juniper Reach.

@@ -1,5 +1,17 @@
 # Local browser verification
 
+## Verdant Reach departures
+
+[Watch departures](http://127.0.0.1:8942/carrier-467/review-starts.html?start=departures) · [Launch behind the freighter](http://127.0.0.1:8942/carrier-467/review-landscape.html?start=clearexit)
+
+Select the highlighted pilot in each review. Both use the same save from **Friday’s pay**. Reload to start again. To rebuild, use the booked checkpoint from `scripts/play/spare-chair.mjs --payroll` with the `apron` or `launch` action in `scripts/play/review-starts.mjs`.
+
+1. Watch the edge of the window. At about two seconds the transport comes into view, clears the door, turns and slows to wait for its escort. Stay for a minute to watch arrivals and another launch. Look for a visible hull at spawn, a sudden change of heading, stuttering or two crews parking on top of each other.
+2. Launch from the same save. The first transport has the rail for about three seconds. Watch from the cockpit as it moves off the centerline. The exit should remain clear when steering returns at about eight seconds.
+3. Repeat on a wide phone in landscape and a desktop. Check actual frame pacing at full resolution. The simulation checks in `tests/port-launch.test.mjs` cover the projected hull, drawing cadence, turns, braking and separation. They cannot measure presentation time on a device.
+
+For a hitch, use [departures with timing](http://127.0.0.1:8942/carrier-467/review-starts.html?start=departures&timing=1). The readout counts browser animation callbacks (“ticks”) and how many of them completed a main scene draw each second. It also shows the longest gap between draws. If ticks are steady but draws lag, check the scene's redraw schedule. If both drop together, profile the frame. GPU presentation and monitor refresh are outside this measurement. Omit `&timing=1` for an unobstructed view.
+
 ## Windfall at the gate
 
 [Hail Iven](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=hailing) · [Main lane down](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=redlight) · [Shuttle diversion](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=shuttle) · [Lost contact](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=straggler) · [One minute at the gate](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=slot) · [Missed clearance](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=missed) · [The mail story](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=mailboat)

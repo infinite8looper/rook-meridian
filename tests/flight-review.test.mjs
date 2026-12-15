@@ -5,8 +5,24 @@ import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
-import {reviewStarts} from '../scripts/play/review-starts.mjs';
+import {reviewStarts,reviewFrameMeter} from '../scripts/play/review-starts.mjs';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
+
+test('the optional review meter separates world draws, browser ticks and hidden tabs',()=>{
+ let frame,reset;
+ const label={style:{}},document={body:{append(){}},createElement:()=>label,addEventListener:(key,fn)=>{reset=fn}};
+ const renderer={finish(value){assert.equal(this,renderer);return value}};
+ reviewFrameMeter(renderer,document,fn=>{frame=fn});
+ for(let i=0;i<=50;i++){
+  if(i%5===0){renderer.finish();assert.equal(renderer.finish(7),7)}
+  frame(i*20);
+ }
+ assert.equal(label.textContent,'10 draws/s · 50 ticks/s · 100 ms max gap');
+ document.hidden=true;reset();frame(60000);
+ document.hidden=false;reset();
+ for(let i=0;i<=50;i++){renderer.finish();frame(61000+i*20)}
+ assert.equal(label.textContent,'50 draws/s · 50 ticks/s · 20 ms max gap');
+});
 
 test('private starts identify the tested bundle and reject an older script under a fresh index',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-start-'));

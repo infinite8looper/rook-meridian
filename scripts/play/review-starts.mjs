@@ -7,6 +7,47 @@ import {pathToFileURL} from 'node:url';
 import {builtGameFingerprint} from '../previews/build-fingerprint.mjs';
 import {captureParts} from '../previews/parts.mjs';
 
+// Injected only in private reviews. Count at most one completed world draw
+// per browser callback, even when a scene renders several passes.
+export function reviewFrameMeter(renderer,document,requestFrame){
+ const label=document.createElement('span');
+ label.style.cssText='position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483647;pointer-events:none;background:#04151eed;color:#b9faf1;font:12px monospace;padding:5px 8px';
+ document.body.append(label);
+ const finish=renderer.finish;
+ let drew=false,start,last,lastDraw,frames=0,draws=0,worst=0;
+ renderer.finish=function(...args){
+  const result=finish.apply(this,args);
+  drew=true;
+  return result;
+ };
+ function reset(){
+  last=start=lastDraw=undefined;frames=draws=worst=0;drew=false;
+  label.textContent='Measuring frame timing…';
+ }
+ function sample(now){
+  if(!document.hidden){
+   if(last!=null){
+    frames++;
+    if(drew)draws++;
+    worst=Math.max(worst,now-(lastDraw??start));
+   }
+   if(drew)lastDraw=now;
+   last=now;start??=now;
+   const elapsed=now-start;
+   if(elapsed>=1000){
+    const rate=count=>Math.round(count*1000/elapsed);
+    label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap';
+    start=now;frames=draws=worst=0;
+   }
+  }
+  drew=false;
+  requestFrame(sample);
+ }
+ reset();
+ document.addEventListener('visibilitychange',reset);
+ requestFrame(sample);
+}
+
 // A private build without recordings is also useful. When recordings
 // accompany the game, check the media and every input the player loads.
 async function verifyCaptures(directory,digest,gameHash){
@@ -84,6 +125,9 @@ export async function reviewStarts(directory,examples){
      menu.remove();
      doAction('slot:'+pilot.slot);
      if(action)for(const step of [action].flat())doAction(step);
+     if(new URLSearchParams(location.search).get('timing')==='1'){
+      (${reviewFrameMeter})(renderer,document,requestAnimationFrame);
+     }
     };
    }
    menu.showModal();
