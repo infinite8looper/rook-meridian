@@ -26,16 +26,16 @@
 
   globalThis.Story = [
     chapter(1, "A Minute Missing", "New York", "Manhattan approach",
-      "A rescue tug went missing on the short haul into Manhattan. Kade has a small job for a pilot with a working scanner.", 4500,
+      "Dock Control lists tug captain Kojo Vale as dead. He called Kade this morning. Read the approach beacon’s clock to find out when his tug disappeared.", 4500,
       [
         frame(juni, "I owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.", "planet"),
         frame(pilot, "You sound unconvinced.", "ship"),
         frame(juni, "He called this morning to ask if he could bring his wife. Start with the approach beacon.", "signal")
       ],
       [
-        task("scan", "Approach and scan the beacon.", "Kade — Straight ahead. Get close enough to read its clock.", "Manhattan approach beacon"),
+        task("scan", "Scan the Manhattan approach beacon for Vale’s last crossing.", "Kade — Straight ahead. Get close enough to read its clock.", "Manhattan approach beacon"),
         task("kill", "Defend the beacon. Destroy the interceptor.", "Kade — Somebody else came for the recording. Watch your shields.", "Claims interceptor", 1),
-        task("dock", "Dock and deliver the beacon recording.", "Vale — Ah, there you are. First round's on whoever declared me dead.", "Manhattan")
+        task("dock", "Deliver the beacon recording to Vale on Manhattan.", "Vale — Ah, there you are. First round's on whoever declared me dead.", "Manhattan")
       ],
       [
         frame(bell, "Hear the minute where the beacon goes quiet? That's where my ship used to be.", "station"),
@@ -53,7 +53,7 @@
       [
         task("escort", "Escort Second Shift through the freight corridor.", "Vale — Hold close. At this speed you could walk alongside and sell us a paper.", "Second Shift"),
         task("kill", "Drive off the two claims interceptors.", "Ada — Company on the port side. They've painted over their tail numbers.", "Claims cutter", 2),
-        task("dock", "Dock with the crew's statement.", "Vale — All hands accounted for. I keep a pencil list now.", "Pueblo Station")
+        task("dock", "File the crew’s statement at Pueblo Station.", "Vale — All hands accounted for. I keep a pencil list now.", "Pueblo Station")
       ],
       [
         frame(ida, "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.", "station"),
@@ -70,7 +70,7 @@
       [
         task("scan", "Scan the wreck marker.", "Ada — Look for a second pulse under the first. The casing's still spinning.", "Claim buoy wreck"),
         task("salvage", "Recover two sealed memory cells.", "Ada — Bring me both halves. The stamp lives in one and its time of issue in the other.", "Sealed memory cell", 2),
-        task("dock", "Return the cells for inspection.", "Kade — Keep the seals intact. We'll open them in front of witnesses.", "Los Angeles")
+        task("dock", "Return the sealed cells to Los Angeles for inspection.", "Kade — Keep the seals intact. We'll open them in front of witnesses.", "Los Angeles")
       ],
       [
         frame(ida, "Underwriter's stamp, New London. Twenty-eight ships sold as one lot.", "station"),
@@ -104,7 +104,7 @@
       [
         task("escort", "Escort the relief freighter along Vale's route.", "Vale — Follow the freighter. We haven't flown this run in daylight before.", "Relief freighter"),
         task("scan", "Scan the surviving route recorder.", "Ada — I used to tap the housing twice for luck. You'll hear it.", "Route recorder"),
-        task("dock", "Land with the route recording.", "Vale — If I get called to answer for the paperwork, fair enough. First we bring them back.", "Leeds")
+        task("dock", "Take the route recording to Leeds.", "Vale — If I get called to answer for the paperwork, fair enough. First we bring them back.", "Leeds")
       ],
       [
         frame(ida, "All twenty-eight ships were carrying people off the books.", "signal"),
@@ -138,7 +138,7 @@
       [
         task("kill", "Clear three interceptors from the customs corridor.", "Kade — Make a hole for the tender. Leave the cargo traffic room to turn.", "Customs interceptor", 3),
         task("escort", "Escort the customs tender to clear space.", "Ena — Easy on the throttle. My brother gets seasick in his own ship.", "Customs tender"),
-        task("dock", "Dock to exchange the customs records.", "Vale — The tender's in the clear. I've saved her a berth.", "Shinagawa Station")
+        task("dock", "Exchange the customs records at Shinagawa Station.", "Vale — The tender's in the clear. I've saved her a berth.", "Shinagawa Station")
       ],
       [
         frame(rika, "The infirmary launch flashed a quarantine code. Customs sent the whole convoy to Kyushu.", "station"),
@@ -155,7 +155,7 @@
       [
         task("scan", "Read the quarantine intake buoy.", "Ada — No pressure signatures. The berths are cold. Try the emergency recorder.", "Quarantine intake buoy"),
         task("salvage", "Recover three medical courier cases.", "Vale — Get the cases with the yellow handles. That's where crews keep written orders.", "Medical courier case", 3),
-        task("dock", "Bring the medical records into port.", "Ena — I can read the carbon impressions if the sheets got wet.", "Kyushu")
+        task("dock", "Deliver the medical records to Kyushu.", "Ena — I can read the carbon impressions if the sheets got wet.", "Kyushu")
       ],
       [
         frame(bell, "Seventy-seven. Look at all four little crossbars.", "station"),
@@ -189,7 +189,7 @@
       [
         task("scan", "Scan the relay to establish an uplink.", "Ena — It'll ask for an owner. Give it the courier seal.", "Public relay"),
         task("kill", "Destroy four fighters attempting to silence the relay.", "Kade — Hold the frequency open. The data's going out on ordinary freight weather.", "Relay interceptor", 4),
-        task("dock", "Dock with the relay's verified transmission copy.", "Ada — Get that transmission copy into a station log where a clerk can sign for it.", "Mannheim Station")
+        task("dock", "File the relay transmission at Mannheim Station.", "Ada — Get that transmission copy into a station log where a clerk can sign for it.", "Mannheim Station")
       ],
       [
         frame(bell, "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.", "convoy"),
@@ -242,7 +242,7 @@
         task("kill", "Defeat the five remaining claims interceptors.", "Kade — The last cutters are breaking cover. You have a clear line.", "Claims interceptor", 5),
         task("escort", "Guide the lead ship through the reception corridor.", "Vale — Second Shift to all ships. Come across in your own time. We're all getting counted.", "Convoy lead ship"),
         task("scan", "Scan the arrival beacon to certify the convoy.", "Ada — That's the new clock. Let's see if it'll keep an honest minute.", "Arrival beacon"),
-        task("dock", "Dock and file the second register.", "Kade — We're keeping both books. Bring yours inside.", "Juneau Shipyard")
+        task("dock", "File the second register at Juneau Shipyard.", "Kade — We're keeping both books. Bring yours inside.", "Juneau Shipyard")
       ],
       [
         frame(ida, "Twenty-eight hulls. Six hundred and nineteen people. One passenger added during the crossing.", "station"),
