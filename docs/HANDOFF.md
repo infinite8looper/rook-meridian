@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Verdant Reach launch
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. See the previous entry for those links. Keep the development server on 8942 and dist/review intact.
+
+**Review on this Mac.** [Watch departures](http://127.0.0.1:8942/carrier-467/review-starts.html?start=departures) · [Cockpit launch](http://127.0.0.1:8942/carrier-467/review-landscape.html?start=clearexit) · [Frame timing](http://127.0.0.1:8942/carrier-467/review-starts.html?start=departures&timing=1). Select the highlighted pilot. These are live starts using dist/review/dec14-chair171/booked.json with apron and launch actions. For observations and expectations see BROWSER-QA.md. Build dea1d01ce3e77c58, game 0bffdb60935f.
+
+**65a8ecaf and 10d47548.** Jeremy saw ships materializing around the camera and claymation movement. The station eye was literally on the launch pad. The transport now enters from offscreen, seen from an adjacent bay 92 m to the side. Nearby space traffic redraws each display frame. The protected cockpit launch used to leave cleared freighters stationary at the exit. Continue their routes throughout the queue and launch, turn into separate holding positions and brake smoothly. Incoming ships start turning when the next leg comes into view. Optional timing=1 only in private reviews counts animation callbacks and main draws, independent of the GPU.
+
+**Checks.** 490 passed in the isolated tree, plus a focused 10 passing including the new timing test. Replayed 70 seconds at 60 steps/s with the actual saved pilot. The first transport cleared the frame edge at about two seconds. The cockpit replay ended at 8.23 seconds with no traffic within 180 m. Payroll reached the letter at 584.5 s in dec14-chair214. Verified the build, both local URLs, the generated script and 70 saved starts through the game harness. The browser host is unavailable. Isolated Chromium and Firefox did not produce usable frames. Actual performance, composition and physical phone checks are still open. Preserve the user's active browser.
+
+**Next.** Review other traffic including surface shuttles, especially the wrap at the edge of wide screens. Continue the campaign and inhabited-route audit below. Check the next two Wynn voice candidates individually. Preserve unrelated src/npc-cargo.js, three handoff spacing edits, .claude, notes and cast files. GitHub has been unreachable. If necessary use dist/review/apron.bundle on top of f711607d after verifying the bundle head.
+
 ## December 14 · Windfall at the gate
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. See the previous entry for those links. Keep the development server on 8942 and dist/review intact.
