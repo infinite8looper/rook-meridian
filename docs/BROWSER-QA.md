@@ -1,5 +1,26 @@
 # Local browser verification
 
+## Engine streams and the inspection bay
+
+[Open the four-scene review](http://127.0.0.1:8942/drive-120/site/review-starts.html) or [try the landscape layout](http://127.0.0.1:8942/drive-120/site/review-landscape.html). Choose the highlighted pilot on a direct link. These pages use a private save store. Each run starts the live game.
+
+* [Inspect ship](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=inspectbay) at Verdant Reach. Turn and zoom the hull. The hangar and view outside should stay put as you choose fittings.
+* [Watch departures](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=departures) for a minute. Watch the bow pass the opening and pick one nozzle. Exhaust already in flight should keep its heading as the ship turns.
+* [Watch the lighter](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=surfacepass) through a planetary dock window. Allow 79 seconds for a full cycle. The passing craft’s running lights and particles should keep changing.
+* [Ride above the convoy](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=highpass). Press F5 to switch to chase view. In clear space leave formation and cut the engines with Z. Check the last gas disperses and the new burn grows from the nozzles.
+
+Run `node scripts/play/drive-review.mjs <new-directory>` from the repository root. Serve the resulting `site` folder and open `review-starts.html`. It builds the current game, docks at both ports and flies the Aster encounter. To check the camera, run `node scripts/play/launch-traffic.mjs 60 --watch --seed=gallery <new-directory>/station.json`. Report which start you used, elapsed time, view and screen size. The camera simulation cannot establish actual frame pacing.
+
+## Soot on the clock
+
+[Meet Iven Moss at Cobalt Crossing Station](http://127.0.0.1:8942/carrier-565/review-starts.html?start=soot) in build `dc218cc4ae57ad91`. The pump crew lost four hours of pay. Find out whether Nell’s repair stopped the clock. In independent flight or after the campaign, take the clock, leave three cargo spaces free, launch and plot any working from the Pilot log. Inside the field use Objective (N), Scan (O), break the selected rich rock and tractor the fragment (B). The instrument takes one reading per field as cargo comes aboard. Buying matching goods gives no reading.
+
+* Jump straight into a pull at [Greywether Drift](http://127.0.0.1:8942/carrier-565/review-starts.html?start=filing), [Lampblack Bank](http://127.0.0.1:8942/carrier-565/review-starts.html?start=lampblack) or [Washhouse Shelf](http://127.0.0.1:8942/carrier-565/review-starts.html?start=washhouse). After the last sample, choose Return to Greyhaven in the log.
+* [At the pay window](http://127.0.0.1:8942/carrier-565/review-starts.html?start=paywindow), choose who sees the readings. Reload the page and try the other choice. Each pays 5,200 cr once. The cargo stays aboard.
+* Check the lighting and surface detail outside the danger zones of [Ashwick](http://127.0.0.1:8942/carrier-565/review-starts.html?start=ashwick), [Skep](http://127.0.0.1:8942/carrier-565/review-starts.html?start=skep) and [Bobbin](http://127.0.0.1:8942/carrier-565/review-starts.html?start=bobbin).
+
+Run `node scripts/play/shift-clock.mjs <new-directory>` and `node scripts/play/greyhaven-sky.mjs <another-new-directory>`. The first runs the real courses, scan, tractor, reload and return. It supplies an impact at each selected rock, so check aiming by hand. The second flies four separate approaches from system entry and reloads at the end of each.
+
 ## Room 12 and the through post
 
 Choose a highlighted temporary pilot in local build `002a46c5a5cb8c1f`. Reload the page to repeat. Allow about seven minutes to follow Longhand between the two Glass stations. This is a free-flight route, also open after the campaign.
