@@ -459,7 +459,9 @@ test('Greyhaven keeps the escort’s lane exit independent of the pilot, pays on
  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
  spawnLocal();enterFlight();let s=bellState(),entry=bellLane();s.laneOrdered=true;
  boardBellLane(entry);for(const e of [bellShip('quill'),bellShip('pike0'),bellShip('pike2')]){
-  e.pos=V.add(entry.pos,[0,10,0]);moveBell(e,.1);moveBell(e,.1);
+  e.pos=V.add(entry.pos,[0,10,0]);
+  for(let i=0;i<100&&!e.npcLane;i++)moveBell(e,.05);
+  if(!e.npcLane)throw Error(e.name+' never lined up with the relay');
  }
  exitBellLane(entry);save();startPilot('classic');s=p.mission.bellFlight;
  const arrival=resolveEscortLane(s.arrivalRelay);

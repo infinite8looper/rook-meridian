@@ -79,6 +79,51 @@ for(const bell of [true,false]){
   run("lead().pos=V.add(flight.pos,[0,0,240]);if(!bell)expeditionShip('kade').pos=V.add(flight.pos,[0,80,0])");
   assert.equal(run("finishGreyhavenCoast(bell)"),true);
   assert.ok(run("!transit&&!flight.auto&&(bell?bellLandingFlight():expeditionState().phase==='orbit')"));
+  if(!bell){
+   assert.equal(run("expeditionOrders().join(' ')"),'Hold for clearance. Wait for Senet and Kade.');
+   assert.ok(run("!greyhavenEscortGuide()?.control"));
+  }
   assert.equal(run("finishGreyhavenCoast(bell)"),false);
+ });
+}
+
+for(const bell of [true,false]){
+ const pilot=bell?'Quill':'Senet';
+ test(pilot+' eases a centreline save into its wing once and keeps the relay clock',()=>{
+  const run=arrival(bell);
+  run(`const entry=relay(),exit=coupledExit(entry,[0,0,1]),q=lead();
+   const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70));
+   const old=npcLaneFromEntry(q,entry,exit);
+   old.gridRide=gridLaneRide(entry,q.pos,q.vel,end,axis,90);
+   Object.assign(old,{age:2,duration:old.gridRide.duration,end,...escortLaneMarker(entry),exitIndex:exit.gridIndex});
+   const before=npcLanePose(old,2),slot=greyhavenLaneSlot(q,entry,axis);
+   restoreEscortLane(q,old);
+   const after=npcLanePose(q.npcLane,2),during=npcLanePose(q.npcLane,2.4);
+   const again=JSON.parse(JSON.stringify(q.npcLane));again.age=2.4;restoreEscortLane(q,again)`);
+  assert.ok(run("dist(before.pos,after.pos)<1e-6&&dist(before.vel,after.vel)<1e-6"));
+  assert.ok(run("dist(during.pos,npcLanePose(q.npcLane,2.4).pos)<1e-6&&q.npcLane.duration===old.duration"));
+  assert.ok(run("dist(npcLanePose(q.npcLane,old.duration).pos,V.add(end,slot))<.01"));
+ });
+ test(pilot+' points at the far relay on coupling and Continue, then retargets a working approach after damage',()=>{
+  const run=arrival(bell);
+  run(`const entry=relay(),end=getE(bell?entry.gridRings.at(-1):entry.gridRings[0]);
+   const guide=()=>greyhavenEscortGuide(),press=()=>doAction(guide().control.action);
+   if(bell)selectBell();else selectExpedition();
+   flight.pos=entry.pos.slice();focusId=null`);
+  assert.match(run('guide().control.label'),/^Select relay/);
+  run('press();const dockButton=guide().control.action;press()');
+  assert.ok(run("transit.e===entry&&obj()===end&&target()===end&&!guide().control"));
+  assert.match(run('pilotSightName(end)'),/^Greyhaven exit · Relay \d+$/);
+  assert.ok(run("pilotSightName(entry)===entry.name"));
+  run('doAction(dockButton);resumeLog()');
+  assert.ok(run("target()===obj()&&obj().gridIndex===end.gridIndex&&transit.e===relay()"));
+  assert.match(run('guide().title'),/^Greyhaven exit · \d+ s$/);
+  run(`flight.pos=V.add(relay().pos,V.mul(transit.axis,850));
+   damageLane(relay(),180);releaseDisruptedLane()`);
+  assert.ok(run("target()===relay()&&obj()===relay()&&laneOffline(relay())"));
+  assert.match(run('guide().title'),/30 s$/);
+  assert.equal(run('guide().control.label'),'Go To relay');
+  run("const approach=guide().control.action;doAction(dockButton);simTime+=31;updateLaneRepairs();doAction(approach)");
+  assert.ok(run("!flight.auto&&!transit&&guide().control.label==='Dock with relay'"));
  });
 }

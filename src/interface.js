@@ -662,6 +662,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='driftscan'){scanDriftWorker(+k);return}
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
+ if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='pumphelm'){pumpHelm(k);return}
  if(a==='chalk'){chalkAction(k);return}
  if(a==='mill'){if(k==='receipt')collectMillFee();else millOrder(k);return}

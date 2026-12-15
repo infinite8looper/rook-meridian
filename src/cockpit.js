@@ -195,7 +195,7 @@ function deckInstrument(g,hull,fit,ink,muted){
   const worn=mounts.find(m=>gunSocketWear(m)>0);
   detail=worn?worn.label.toUpperCase()+' · '+ceilCaseReading(100*(1-gunSocketWear(worn)/gunConditionScale(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
-  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
+  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(pilotSightName(contact)).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
   value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
@@ -534,7 +534,7 @@ function fighterRotorReadings(){
  const rows=e?.scanReport;
  const mounts=key==null?[]:targetFittingRows(e);
  const fitting=mounts.findIndex(m=>m.key===key)+1;
- fighterRotorState={e,key,report:rows,steps:[contact,fitting],readings:[e?.name||'No contact',(key!=null&&targetFittingLabel(e))||(e?'Hull':'No contact')]};
+ fighterRotorState={e,key,report:rows,steps:[contact,fitting],readings:[e?pilotSightName(e):'No contact',(key!=null&&targetFittingLabel(e))||(e?'Hull':'No contact')]};
  return fighterRotorState;
 }
 function paintFighterRotors(g,im,compact,width,height,state){

@@ -78,7 +78,9 @@ function setupAuthoredLanes(restore,arrival){
   // The Foundry freight line carries three transports abreast with a pilot
   // riding on the outside wing. Leave room at the terminal to assemble.
   const freightLine=source==='Fort Bush'&&target==='Pittsburgh'&&!(p.mission?.foundryRevision<4);
-  const scale=texas||verdant?250:freightLine?66:16,radius=texas||verdant?85:freightLine?148:42;
+  // Greyhaven takes an escorted transporter and up to three watches.
+  // Changing the steelwork does not extend the coupling trigger.
+  const scale=texas||verdant?250:freightLine?66:survey===greyhavenLanes?44:16,radius=texas||verdant?85:freightLine?148:42;
   const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to,freightLine?640:140);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.

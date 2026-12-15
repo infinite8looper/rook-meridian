@@ -742,13 +742,15 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
+ const escort=!off&&greyhavenEscortGuide();
+ if(escort){text=escort.title;hint=escort.hint}
  if(flight.dockingWait){
   const queue=pilotBerthQueue();
   if(queue){text=queue.text;hint=queue.hint}
  }
  if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
- const helm=$('#pump-helm'),control=pump&&text===pump.title&&pumpControl(pump);
+ const helm=$('#pump-helm'),control=escort?.control||pump&&text===pump.title&&pumpControl(pump);
  if(helm){
   helm.hidden=!control;
   if(control){
@@ -1080,7 +1082,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   // either the name or the range falls onto the cockpit structure.
   occupiedLabels.length=reserved;
   occupiedLabels.push({x,y,half,clearance:rad+8});
-  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
+  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:Math.min(y-rad-10,h*.5),
    arrowY:y,color,priority:3,detail,onPanel:true,health});
  }
  // The glass and the shell share one name per contact, even when the hull
@@ -1225,7 +1227,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   else g.fill();
   g.restore();
   const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
-  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
+  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
   continue;
  }
  const d=dist(flight.pos,fix);
@@ -1260,7 +1262,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rx-half),y+dy*(rad-half),half+3]);
   }
   const large=primary&&canopy&&w>=960;
-  const nameHalf=DisplayNames.text(e.name).length*(large?4.3:3.7)+3;
+  const nameHalf=DisplayNames.text(pilotSightName(e)).length*(large?4.3:3.7)+3;
   const reserved=occupiedLabels.length;
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
   const reading=(masked?'MASKED  ':'')+displayDistance(d);
@@ -1269,7 +1271,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading,rx);
    continue;
   }
-  if(name){label(e.name,name.x,name.y,color,large?14:12);printed?.add(e.id)}
+  if(name){label(pilotSightName(e),name.x,name.y,color,large?14:12);printed?.add(e.id)}
   if(range){
    label(reading,range.x,range.y,color,large?13:11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}

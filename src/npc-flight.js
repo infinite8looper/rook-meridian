@@ -330,7 +330,7 @@ function startNpcLane(e,entry,assignedExit=null){
 function npcLaneFromEntry(e,entry,exit){
  const axis=V.unit(V.sub(exit.pos,entry.pos));
  const slot=entry.texasRing&&p.mission?.expeditionState?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)
-  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):null;
+  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):greyhavenLaneSlot(e,entry,axis);
  let end=V.add(twinLaneRelay(entry)?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
  if(slot)end=V.add(end,slot);
  const length=dist(e.pos,end);
@@ -371,6 +371,11 @@ function updateNpcLane(e,dt){
 function npcLanePose(lane,age){
  if(lane.gridRide){
   const pose=gridLanePose(lane.gridRide,age),a=smoothStep(Math.min(1,age/.6));
+  if(lane.spread){
+   const {start,slot}=lane.spread,t=clamp((age-start)/.8,0,1);
+   pose.pos=V.add(pose.pos,V.mul(slot,smoothStep(t)));
+   pose.vel=V.add(pose.vel,V.mul(slot,6*t*(1-t)/.8));
+  }
   return {...pose,yaw:lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*a,pitch:lane.startPitch+(Math.asin(clamp(lane.axis[1],-1,1))-lane.startPitch)*a};
  }
  const q=clamp(age/lane.duration,0,1),q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start),alignment=smoothStep(Math.min(1,age/.6));

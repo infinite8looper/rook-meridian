@@ -445,7 +445,7 @@ function bellActor(role,name,model,pos,hp,extra={}){
    port.shutterCycle={start:worldClock+d.start,from:d.from,until:worldClock+d.until};
   }else{e.pos=b.inside.slice();e.vel=[0,0,0];}
  }
- if(saved?.lane){const lane=resolveEscortLane(saved.lane);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.gridRings?.[saved.lane.exitIndex]??lane.mate};delete e.lane}
+ if(saved?.lane)restoreEscortLane(e,saved.lane);
 }
 function bellDispatchSave(e){
  const d=e.npcPort;if(!e.bellDeparture||!d)return null;
@@ -501,6 +501,7 @@ function resumeBellLane(){
  }
  const e=resolveEscortLane(saved);if(!e)return;
  transit={...saved.motion,e,gate:e.id};
+ if(convoy.surveyInbound)markGreyhavenExit();
  if(convoy.surveyInbound&&saved.drive){restoreManualDrive(saved.drive);flight.boost=transit.age>0}
 }
 function oreApproachPoint(frame){
@@ -740,7 +741,10 @@ function moveBellInbound(e,s,dt){
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
   if(!entry)return false;
-  if(dist(e.pos,entry.pos)>125){steerPatrol(e,entry.pos,500,dt);return true}
+  const axis=V.unit(V.sub(arrival.pos,entry.pos));
+  const approach=V.sub(greyhavenWingMouth(e,entry,arrival),V.mul(axis,105));
+  const gap=dist(e.pos,approach);
+  if(gap>28){steerPatrol(e,approach,Math.min(500,gap*3),dt);return true}
   if(startNpcLane(e,entry,arrival))delete e.pendingLane;
   return true;
  }
@@ -753,8 +757,15 @@ function moveBellInbound(e,s,dt){
  if(!atRelay.includes(role)||!s.homeOrders){
   if(!atRelay.includes(role))return false;
   // Hold outside the relay bore while the rest of the formation clears it.
-  const side=role==='quill'?0:90*(Number(role.slice(-1))-1);
-  steerPatrol(e,V.add(arrival.pos,[side,115,85]),70,dt);return true;
+  const source=getE(arrival.gridRings?.[0]??arrival.mate);
+  if(!source)return false;
+  const axis=V.unit(V.sub(arrival.pos,source.pos));
+  const slot=greyhavenLaneSlot(e,arrival,axis)||[0,0,0];
+  // After a final-span outage the ships coast up from behind the
+  // housing. Pass through the opening before fanning out to hold.
+  const depth=V.dot(V.sub(e.pos,arrival.pos),axis);
+  const hold=depth<60?V.add(V.mul(axis,depth< -120?-85:82),slot):V.add(V.mul(axis,130),V.mul(slot,2.7));
+  steerPatrol(e,V.add(arrival.pos,hold),70,dt);return true;
  }
  if(role==='quill'){
   const frame=berthFrame(laneRoutePort('Leeds'));
