@@ -1,5 +1,48 @@
 # Local browser verification
 
+## Watching a departure
+
+Review `6d6a1c88c7302200` includes 190 local pilot starts. Select the highlighted pilot. Watch for about a minute. Each gallery uses the live game.
+
+* [Verdant Reach](http://127.0.0.1:8942/carrier-553/review-starts.html?start=departures) has a clear view of the transport approaching from beside the window. [Join its queue](http://127.0.0.1:8942/carrier-553/review-starts.html?start=clearexit) to see the cockpit take over on release.
+* [Brass Gate](http://127.0.0.1:8942/carrier-553/review-starts.html?start=brasspass) has heavy traffic. Watch a ship through a course change. Five freighters previously lost a combined eleven ticks in a seeded run.
+* [Cedar Anchor](http://127.0.0.1:8942/carrier-553/review-starts.html?start=guardturn) has a three-ship patrol. Watch the outside escort settle behind the leader. The sharp reversal in the earlier replay came around 52 seconds.
+* [Beryl Works Two](http://127.0.0.1:8942/carrier-553/review-starts.html?start=railwatch) looks across the working collar. Watch Salt Bird back clear of the jaws and turn.
+* [Sable Anchor](http://127.0.0.1:8942/carrier-553/review-starts.html?start=sablefast) launches directly into the freight tunnel. Try the [fighter doors](http://127.0.0.1:8942/carrier-553/review-starts.html?start=sablelift) as well.
+
+Run these 65-second checks with the local pilot files. The replay counts draws requested by the simulation. It measures clearance against ship bounds, repeated positions and visible movement missed by the redraw cadence. Use a browser to assess actual presentation and frame times.
+
+```sh
+node scripts/play/launch-traffic.mjs 60 --watch --seed=gallery \
+  dist/review/dec14-lift318/exam.json \
+  dist/review/dec15-beryl377/rail.json \
+  dist/review/dec14-chair171/booked.json \
+  dist/review/dec15-windows706.json \
+  dist/review/dec15-slate644/counter.json \
+  dist/review/dec15-slate644/out-landing.json \
+  dist/review/dec12-watch463/sable.json \
+  dist/review/dec14-coils97/dock.json \
+  dist/review/dec14-quay86/office.json \
+  dist/review/dec15-case403/offer.json \
+  dist/review/dec15-pump478/cashier.json \
+  dist/review/dec15-tern528/offer.json \
+  dist/review/dec14-lift318/phone.json \
+  dist/review/dec15-kitchen357/kitchen-door.json \
+  dist/review/dec14-bids89/start.json \
+  dist/review/dec14-wins108/founders-card.json \
+  dist/review/dec15-case403/hearing.json
+```
+
+All 17 ran without a moving ship repeating its position in the viewing cone, a camera entering the recorded ship bounds, or visible travel over half a pixel on a skipped draw. Sable Anchor and Battleship Wager saw no crossings in the cone. The closest clearances were 14.2 m at Crimson Gate and 46.7 m at Verdant Reach. At Cedar Anchor the largest change of projected centre velocity dropped from 3.08 to 0.09 px per frame² and the tip measurement from 4.74 to 0.44. At Brass Gate the centre measurement dropped from 1.96 to 0.74. Both Rift stations also passed at 30 and 120 Hz.
+
+## Six windows
+
+* [Ask Maud](http://127.0.0.1:8942/carrier-553/review-starts.html?start=windows) at Ivory Anchor. Take the camera, launch and select Objective (N). Go To (F2) and let the ship coast down. Use Scan (O) when steady.
+* [Start at the west mark](http://127.0.0.1:8942/carrier-553/review-starts.html?start=expose). Scan, then use Go To for the east terrace. Scan again and Dock (F3). Find Maud by the coat hooks. A signed contract keeps Objective priority. Use the pilot log to select a camera mark directly.
+* [Inspect both prints](http://127.0.0.1:8942/carrier-553/review-starts.html?start=prints). Check the six flat buttons against the lit and dark rows. Choose an ending. Repeat from the same review start to see the other outcome.
+
+These saves used Maud’s actual flight and a pilot on good terms with the crew. The tests check 12 pane centres against the station mesh at three aspect ratios. They also check the projected depth of the glass, the route after a reload, the paid contract alongside Maud’s request and both 900 cr outcomes. Check the prints in WebGL and on a landscape phone before visual sign-off.
+
 ## Immediate launches at Sable Anchor
 
 Local review `06cbf9c024f3a143` restores each pilot and launches on the same click. Choose the highlighted pilot. The public game has no automatic launch on restore.

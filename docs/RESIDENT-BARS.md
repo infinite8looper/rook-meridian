@@ -1,5 +1,11 @@
 # Station bar residents
 
+## Six windows
+
+In Free Flight or after the campaign, visit Ivory Anchor Station in Lens Reach. Maud Oller keeps the coat hooks. Two regulars share the bench and laundry chute on each shift. Fio Wren offers local work, Dari Venn can make introductions and Nico Bell sells a 650 cr report on Sable Anchor. Their willingness to talk depends on standing. The public clerk remains available.
+
+Maud needs evidence that the people living over the freight shaft need heat. The [two photographs](BROWSER-QA.md#six-windows) preserve the camera position and the lights when the shutter fired. Each print can be enlarged down to an individual flat. File the photographs for public heat or let Maud protect the residents’ names and fund a private line. In either case she pays 900 cr. Look at the two end flats from outside, ask Fio about the meter and check in with Maud after another landing.
+
 ## Last boat in
 
 In Free Flight or after the campaign, Nell and Dav handle Box 27 separately from the four people on the floor at each stop. **Meet the shift** goes to the tables. **Back to the bar** returns to the clerk. The public terminals, introductions, rumor, round and chart broker remain available. Work, tips and introductions depend on standing. The counter is always open.

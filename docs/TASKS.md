@@ -2,6 +2,12 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Six windows
+
+- [x] Give Ivory Anchor [a cloakroom crew](RESIDENT-BARS.md#six-windows) with a persistent keeper and two rotating seats. Keep public services and signed jobs available.
+- [x] Fly both exposures, reselect from the pilot log, resume in flight and pay once for either decision. Reflect the outcome in the lights and later conversations.
+- [ ] Check [the prints](BROWSER-QA.md#six-windows) at full resolution and on a short landscape phone. Record Maud, Dari, Nico and Fio. Further acted scenes still depend on Senet approval.
+
 ## Box 27
 
 - [x] Let either clerk start [Box 27](BROWSER-QA.md#box-27), honor prior evidence, carry the parts with the reply and remember the decision in both ports.
@@ -10,6 +16,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Cast and record both clerks and the ten regulars. Keep missing takes captioned. Preserve the single Senet review before adding acted scenes to other rooms.
 
 ## Launch motion
+
+- [x] [Check 17 galleries and freight windows](BROWSER-QA.md#watching-a-departure). Carry the current tick across route changes, ease into fold alignment and match escort velocity to the lead ship.
 
 - [x] Prepare contact labels and hull contours during grid ignition without exposing them. Confirm traffic draws on every frame through the two high canteen windows and that the host station stays hidden.
 - [x] Stage the first scope draw and handle hull changes on shared glass, including a purchase during the old hull’s decode.

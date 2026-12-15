@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Six windows and gallery motion
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere and landscape controls. Senet remains the one acted scene for sign-off. Preserve the user’s other edits and files, including src/npc-cargo.js and older handoff spacing.
+
+**Local review 6d6a1c88c7302200.** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Use carrier-553/review-starts.html with [the gallery pilots and replay command](BROWSER-QA.md#watching-a-departure) or [Maud’s camera](BROWSER-QA.md#six-windows). 190 starts loaded in the game VM. The manifest is /private/tmp/rook-slag107-starts.json. Three additional pilots are dist/review/dec15-{windows,expose,prints}706.json. Preserve earlier links, including carrier-552. Static build passed. Local page responded HTTP 200. Browser presentation and physical phone still need review.
+
+**0f248381.** The 17-stop sweep reproduced eleven lost ticks at Brass Gate. Walker ships now enter the next leg immediately, retain velocity on fold capture and use any leftover time for the crossing. Cedar Anchor escorts had been reversing to reach a moving slot. They now follow the leader’s drift. Check the replay around 52 s. Beryl Works uses the loading rail through the same simulation path as play. All 17 replays passed at 60 Hz. Sable Anchor and Battleship Wager had no ships in view in that interval. The Rift pair passed at 30 and 120 as well. Rerun with more traffic seeds and check the first cold cockpit draw on hardware. The next audit should cover the remaining Aster trade lane and cross-route handoffs in flyAsterTrade, especially disabled lanes and joining a berth.
+
+**88f7cfcb and db1cbb8a.** Ivory Anchor has four regulars and a two-view assignment in Free Flight and after the first campaign. See RESIDENT-BARS.md. Camera marks restore before manual sensor focus. Saved exposures store the local eye and window states. The viewer scales the whole shot uniformly to resolve 3 cm of glass depth. Check the lamp contrast, legibility and controls against the live game before signing off. Dialogue still needs recording. Test batches passed 841 and 907 before the traffic changes, 933 for the expanded traffic suite and 35 focused checks after the print depth fix. Counts overlap.
+
+**Publication.** Branch push still failed DNS for github.com. Keep the existing commit history. Retry git push origin HEAD:expansion/beams-and-discoveries when the host resolves. The incremental backup dist/review/six-windows.bundle requires f711607d.
+
 ## December 15 · Cold departure
 
 Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md, TASKS.md and the preceding Lens launch entry. Keep Senet as the single acted scene for approval. Preserve local edits to NPC cargo and the older handoff text.
