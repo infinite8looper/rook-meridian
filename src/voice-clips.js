@@ -2350,6 +2350,7 @@ Object.assign(VoiceBank.clips,{
   "Wynn Bell\nSee that man queuing for the burnt bits? He decides who gets a freight licence.": "assets/voices/2cf0d3724d314445b9f9.mp3",
   "Wynn Bell\nShe sent me the old key. I suppose that means I\u2019m forgiven too.": "assets/voices/2ae2396ad84e2f2acb96.mp3",
   "Wynn Bell\nThe sergeant\u2019s signed it. Let the butter dry before you fold it.": "assets/voices/54c7f26a765619267c56.mp3",
+  "Wynn Bell\nHe says to come in by the scales. He\u2019ll weigh you on your way out.": "assets/voices/03f5f040404557f805a3.mp3",
   "Wynn Bell\nI\u2019ll hang it here by the till. Come and see me next time you\u2019re in port. I should have a letter by then.": "assets/voices/a211b619c001efab2fb6.mp3",
   "Kit Hobb\nI\u2019ve been chasing that blue launch for a year. Yesterday a little girl waved from the back. My niece.": "assets/voices/ad64e512e47bd069c63f.mp3",
   "Sella Dunn\nI\u2019ll give you a tip about our frequency. If you hear a canary, you\u2019re speaking to me at home.": "assets/voices/e25dd0a88af4c25e34b8.mp3",
