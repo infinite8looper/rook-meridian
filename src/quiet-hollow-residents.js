@@ -241,7 +241,7 @@ function residentDialogue(person,seat){
  const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
   offer?.kind==='knowledge'?person.reportLines?.[offer.id]||room.fixes?.[offer.id]?.quote:null;
  const witness=offer?.job?.platformSlip&&{speaker:'Ora Linn',line:platformLines.ora.check};
- return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote,witness]
+ return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),...breadSpeech(person),quote,witness]
   .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
 }
 function quietTalk(resident){
@@ -369,7 +369,7 @@ function quietBarBody(){
  }).join('')+'</div></article>';
  const voice=person&&prefs.voice&&residentDialogue(person,seat).length?
   button('Replay','residentreplay:'+person.id,'smallBtn','Replay dialogue')+button('Stop','residentstop:'+person.id,'smallBtn','Stop dialogue'):'';
- const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(ordersAtBar()?orderButton(p.lastOrders?'Last orders':'Ask about the two glass rings','ask'):'')+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
+ const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(ordersAtBar()?orderButton(p.lastOrders?'Last orders':'Ask about the two glass rings','ask'):'')+breadCard(person)+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
  if(place.liveBar)return place.liveBar(person,talk,service);
  return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }

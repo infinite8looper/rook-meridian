@@ -339,6 +339,14 @@ for(const [speaker,...dialogue] of supper)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
 }
+const bread=vm.runInNewContext(fs.readFileSync('src/night-bread.js','utf8')+'\nbreadLines');
+for(const [id,script] of Object.entries(bread)){
+ const speaker=id==='kit'?'Kit Avra':'Eli Verret';
+ for(const line of Object.values(script)){
+  add(line,speaker);
+  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-bread';
+ }
+}
 const lift=vm.runInNewContext(fs.readFileSync('src/lift-test.js','utf8')+`
  [...[...liftRoom.people,liftOperator].map(person=>[person.name,person.intro,person.returning,
   ...person.rumors.map(([key])=>liftRoom.lines[key]),

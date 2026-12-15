@@ -57715,6 +57715,176 @@
     "scene": "verdant-counter"
   },
   {
+    "key": "Kit Avra\nYou ever try to cut a loaf into thirteen equal slices? I used to give the heel to whoever came off watch last. Then I caught the whole shift waiting on the stairs. They all wanted the heel.",
+    "line": "You ever try to cut a loaf into thirteen equal slices? I used to give the heel to whoever came off watch last. Then I caught the whole shift waiting on the stairs. They all wanted the heel.",
+    "speaker": "Kit Avra",
+    "text": "You ever try to cut a loaf into thirteen equal slices? I used to give the heel to whoever came off watch last. Then I caught the whole shift waiting on the stairs. They all wanted the heel.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Kit Avra\nEli still has my little oven in the watch house. Six sheets for the lining, and he can teach the night watch to bake rolls. A heel each, whichever way you cut it.",
+    "line": "Eli still has my little oven in the watch house. Six sheets for the lining, and he can teach the night watch to bake rolls. A heel each, whichever way you cut it.",
+    "speaker": "Kit Avra",
+    "text": "Eli still has my little oven in the watch house. Six sheets for the lining, and he can teach the night watch to bake rolls. A heel each, whichever way you cut it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Kit Avra\nWe used to lift the trays together. I’d call out one, two, three, and Eli would lift on two. I’m getting a rack on wheels this time.",
+    "line": "We used to lift the trays together. I’d call out one, two, three, and Eli would lift on two. I’m getting a rack on wheels this time.",
+    "speaker": "Kit Avra",
+    "text": "We used to lift the trays together. I’d call out one, two, three, and Eli would lift on two. I’m getting a rack on wheels this time.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Kit Avra\nI can give the first trays to the night watch or put them up in tins for the ships. If I sell them, I can keep you a place in the bake every time you land.",
+    "line": "I can give the first trays to the night watch or put them up in tins for the ships. If I sell them, I can keep you a place in the bake every time you land.",
+    "speaker": "Kit Avra",
+    "text": "I can give the first trays to the night watch or put them up in tins for the ships. If I sell them, I can keep you a place in the bake every time you land.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Kit Avra\nThe watch came down in order of seniority. Oldest first. Then every last one of them stood aside for the new girl.",
+    "line": "The watch came down in order of seniority. Oldest first. Then every last one of them stood aside for the new girl.",
+    "speaker": "Kit Avra",
+    "text": "The watch came down in order of seniority. Oldest first. Then every last one of them stood aside for the new girl.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Kit Avra\nEli put a drawing of my face on the lid. Turn it upside down and it’s his. I’ve half a mind to make him shave.",
+    "line": "Eli put a drawing of my face on the lid. Turn it upside down and it’s his. I’ve half a mind to make him shave.",
+    "speaker": "Kit Avra",
+    "text": "Eli put a drawing of my face on the lid. Turn it upside down and it’s his. I’ve half a mind to make him shave.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Eli Verret\nI was Kit’s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "line": "I was Kit’s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "speaker": "Eli Verret",
+    "text": "I was Kit’s pot boy when that oven came in. The two of us rode up in the lift with it. She sent me back down for a screwdriver. I came back with my own apron.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Eli Verret",
+      "slot": 894613404,
+      "direction": "A middle-aged baker from New Orleans. Low, lightly gravelled voice, easy pauses and an affectionate, dry delivery. Quiet conversational English."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Eli Verret\nThe lining fits. I tried a batch while it was still warm. Take Kit the parts for her rolling rack, will you? I’ve put a roll in the top drawer.",
+    "line": "The lining fits. I tried a batch while it was still warm. Take Kit the parts for her rolling rack, will you? I’ve put a roll in the top drawer.",
+    "speaker": "Eli Verret",
+    "text": "The lining fits. I tried a batch while it was still warm. Take Kit the parts for her rolling rack, will you? I’ve put a roll in the top drawer.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Eli Verret",
+      "slot": 894613404,
+      "direction": "A middle-aged baker from New Orleans. Low, lightly gravelled voice, easy pauses and an affectionate, dry delivery. Quiet conversational English."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Eli Verret\nWe left one roll by the clock for the relief. There was a clean plate there this morning and somebody had wound the clock.",
+    "line": "We left one roll by the clock for the relief. There was a clean plate there this morning and somebody had wound the clock.",
+    "speaker": "Eli Verret",
+    "text": "We left one roll by the clock for the relief. There was a clean plate there this morning and somebody had wound the clock.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Eli Verret",
+      "slot": 894613404,
+      "direction": "A middle-aged baker from New Orleans. Low, lightly gravelled voice, easy pauses and an affectionate, dry delivery. Quiet conversational English."
+    },
+    "scene": "night-bread"
+  },
+  {
+    "key": "Eli Verret\nIf anyone asks, I drew her first. The beard was a happy accident.",
+    "line": "If anyone asks, I drew her first. The beard was a happy accident.",
+    "speaker": "Eli Verret",
+    "text": "If anyone asks, I drew her first. The beard was a happy accident.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Eli Verret",
+      "slot": 894613404,
+      "direction": "A middle-aged baker from New Orleans. Low, lightly gravelled voice, easy pauses and an affectionate, dry delivery. Quiet conversational English."
+    },
+    "scene": "night-bread"
+  },
+  {
     "key": "Mo Rill\nThat hook by the door is for coats. The one above the table takes a quarter of a ton. Please don’t mix them up.",
     "line": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don’t mix them up.",
     "speaker": "Mo Rill",
