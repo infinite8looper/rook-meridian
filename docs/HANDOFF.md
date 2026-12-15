@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Rift canteens
+
+Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for Rook’s original campaign, free flight and quality targets. Keep the approved holosphere. Senet is still the sole acted scene for visual approval. The immediate feedback concerned ships coming through the camera and jerky launches. Keep the off-axis gallery and full cadence on moving traffic. Preserve existing local changes including src/npc-cargo.js.
+
+**Review 4aa6ee1c4eadf549.** Serve /private/tmp/rook-dec12-tank-replot-site on 127.0.0.1 port 8942. Choose the highlighted pilot in [Verdant departures](http://127.0.0.1:8942/carrier-543/review-starts.html?start=departures), [queue](http://127.0.0.1:8942/carrier-543/review-starts.html?start=clearexit), [Slate](http://127.0.0.1:8942/carrier-543/review-starts.html?start=slateroom) or [Brass](http://127.0.0.1:8942/carrier-543/review-starts.html?start=brassroom). See BROWSER-QA.md for short landscape, mail signals and timing. All 182 entries in /private/tmp/rook-slag107-starts.json loaded on the review code. Use scripts/play/review-starts.mjs after building into a fresh folder. Private pilot files remain local.
+
+**f352bc5b.** Split the first contact scan from contour rendering. Profile glass, labels and hidden contacts separately. The peak instrument draw at 5.43 seconds fell from 19.1 ms to 14.3 and 14.1. The queue still reached 32 ms at clearance in one run. The hangar sampled 120 draws/s and a 12 ms max gap. Desktop Chrome measurements. Next check the first panel draw and HUD mount without advancing state twice or showing labels early. Try real phone hardware when available.
+
+**d2f51b3b.** Distinct paintings, live masked windows and mail hardware. See RIFT-ROOMS.md for generation, placement and checks. Either cook can start Last boat in after the office opens. Follow up with the other, then return. Missing lines remain captioned. Record both clerks and the ten regulars. Replay both box-27.mjs routes with post repeat. Copies in dist/review/dec15-{brass,slate}665 finished in 454 and 464 simulated seconds with a second reward. Checked windows, payment and crew controls in Chrome. The final camera pitches and lamp placement followed that check. Geometry, per-frame traffic, both songs and reduced-motion controls are tested in tests/rift-rooms.test.mjs. Isolated checks passed 571 tests. See /private/tmp/rook-dec15-reg666.log and /private/tmp/quay86-vm666.log.
+
+**Backup.** GitHub still failed DNS resolution on push. Keep dist/review/rift-rooms.bundle with prerequisite f711607d and retry the normal branch push when connected.
+
 ## December 15 · First cockpit frame
 
 Continue work on expansion/beams-and-discoveries. Keep Rook's universe original. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md. Preserve the approved holosphere and landscape controls. Senet remains the only visual approval scene. The immediate request concerns launch traffic coming through the camera and moving in jerks. Prior entry points and earlier five-station measurements are below.
