@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Drift-29 shifts and parked shadows
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.
+
+**Review on this Mac.** [Verdant departure](http://127.0.0.1:8942/carrier-490/review-starts.html?start=departures&timing=1) · [Cockpit](http://127.0.0.1:8942/carrier-490/review-landscape.html?start=clearexit&timing=1) · [Little Rain](http://127.0.0.1:8942/carrier-490/review-starts.html?start=melt) · [Red Spindle](http://127.0.0.1:8942/carrier-490/review-starts.html?start=liners) · [Both signatures](http://127.0.0.1:8942/carrier-490/review-starts.html?start=draw). Click the highlighted pilot. All 136 temporary pilots restored with their actions in the game VM. Build 838684136f00a01f. Manifest /private/tmp/rook-slag107-starts.json, review pilots dist/review/dec15-melt454. Repeatable checks in [BROWSER-QA](BROWSER-QA.md#drift-29-shift-board).
+
+**3a4e725d.** Kept the off-axis gallery. Reuse deck geometry and shadows across late texture uploads. On desktop Chrome, WebGL showed a 72 ms and then 76 ms peak at 0.1 s before the transport entered. Later samples had 120 draws/s and 10–12 ms maximum gaps. The freighter was outside the doors with the floor visible below. Startup still hitches. A real phone, Canvas painting and actual display cadence remain open. 85 rendering and port tests passed.
+
+**076e0cb3.** Five original Drift-29 services use the loading collars. Horizontal separation initially sent crews through lamps and around the solid backs of the rigs. Keep both levels on the coupling side of the channel, supplies below and the heavy return above. All five made both deliveries with measured clearances. scripts/play/hollow-haulage.mjs flew Little Rain and Red Spindle with friendly Outcasts, normal launch, player formation in both directions and slot reloads. Both delivered with no recorded impacts in about 179 simulated seconds. The closest available ship now appears first. Checked Little Rain’s scan, controls and signed amounts in Chrome. 230 regional, navigation and story tests passed, then 25 focused tests passed after the log layout change.
+
+**Next.** Fly the remaining three services in formation and test contested arrivals, keep local crews separate from the long-route trade audit. Check through traffic and regional patrols, then Rift-7, Cinder Reach and Hollow Crown. Continue the campaign and visual work in TASKS. Preserve the existing edits to src/npc-cargo.js, three handoff spacing edits, .claude, notes and two cast targets. Continue using an isolated copy for tests. GitHub DNS still failed. Local incremental bundle dist/review/hollow-shifts.bundle needs f711607d.
+
 ## December 15 · Live Verdant Reach review
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.

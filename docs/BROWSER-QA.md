@@ -2,7 +2,7 @@
 
 ## Verdant Reach and Willow Landing windows
 
-[Verdant Reach departure](http://127.0.0.1:8942/carrier-488/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-488/review-landscape.html?start=clearexit&timing=1)
+[Verdant Reach departure](http://127.0.0.1:8942/carrier-490/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-490/review-landscape.html?start=clearexit&timing=1)
 
 Click the highlighted pilot. In the first link, look for the bow at the side of the opening, then the crew turning to join its escort. Watch a full minute for a second ship and incoming traffic. In the second link, Rook waits behind the first carrier. Watch for a skipped beat as the cockpit takes over. Compare the first and second plays using the frame meter. Record the renderer and longest gap. At Willow Landing, watch a complete pair of passes in the bar with motion enabled. The stern should clear the frame even on the receding leg.
 
@@ -14,13 +14,25 @@ In build 9ef1e263cd47aade, desktop Chrome showed the parked ship and the floor t
 | Cockpit | 619 ms | 104 ms | 70 ms |
 | Landscape preview | 595 ms | 106 ms | 54 ms |
 
+In build 838684136f00a01f Chrome reported 636 ms of pilot setup, a 76 ms peak at 0.1 s, then 120 draws/s with 10–11 ms maximum gaps in the sampled windows. A second run with the same renderer measured 72 ms at 0.1 s. Both precede the bow entering the window. Late material loads reuse the parked layout and cast shadow. Resizing, refits, moving landing shots and changes of light still invalidate the relevant layers. Browser draws do not establish how many frames a particular display actually presented.
+
 The bay peaks came about a tenth of a second into play, before the freighter entered. Later samples showed 120 draws/s. The optional meter uses actual callback times and counts a transition into and out of launch in its launch peak. Older builds could count the preceding save restore in the first interval because the first callback carried a stale timestamp. The readings are specific to these runs. Check cold texture upload and the parked ship repaint next.
 
 The Canvas renderer now keeps separate pictures of repeated fittings on the same object. On the booked save, a 45-sample CPU check after the initial draw took about 21 ms per Canvas finish, down from 28 ms. This ran the projection and sorting code in Node with drawing calls stubbed. Browser painting, GPU and display cadence need a separate check. The Willow window advances on every display callback during a pass. Both render paths passed the 30, 60, 90 and 120 Hz simulation checks in `tests/willow-window.test.mjs`.
 
+## Drift-29 shift board
+
+Start [Little Rain at Juniper Hollow](http://127.0.0.1:8942/carrier-490/review-starts.html?start=melt) or [Red Spindle at Brass Hollow](http://127.0.0.1:8942/carrier-490/review-starts.html?start=liners). Click the highlighted pilot. The game opens the log with the nearest available ship first. Scan its hold, join formation, and let the crew dock. Open the log again after release for a second scan and join the return flight. Inspect the ship under Signed waybills. Try these other points in the same flights.
+
+- [On the Juniper line](http://127.0.0.1:8942/carrier-490/review-starts.html?start=iceline) follows Little Rain below the work lights. Look for laden traffic passing above.
+- [Coupling at Carbon Works Two](http://127.0.0.1:8942/carrier-490/review-starts.html?start=spindle) starts during the automated approach. Check the turn and the clearance from the tanks.
+- [Little Rain’s notebook entry](http://127.0.0.1:8942/carrier-490/review-starts.html?start=draw) has 24 Terraforming Gases and 120 Water received. [Red Spindle’s entry](http://127.0.0.1:8942/carrier-490/review-starts.html?start=tiles) has 36 Polymers and 114 Hydrocarbons.
+
+Regenerate the pilots using `node scripts/play/hollow-haulage.mjs <new-folder> water` and repeat with `carbon`. Each run starts in port, launches, scans, joins, releases and follows the return delivery using game actions. It reloads each exported checkpoint before continuing. These runs used a friendly standing with the Outcasts to isolate movement and delivery. Neither recorded a hull impact. Desktop Chrome showed Little Rain at 201 m, its correct cargo, the formation and selection buttons, both signed quantities and the school greenhouse note.
+
 ## Drift-23 traffic watch
 
-[Scan Bearing West](http://127.0.0.1:8942/carrier-488/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-488/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-488/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-488/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-488/review-starts.html?start=oreboat)
+[Scan Bearing West](http://127.0.0.1:8942/carrier-490/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-490/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-490/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-490/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-490/review-starts.html?start=oreboat)
 
 Under Local traffic, scan the hold and choose Follow. The ship carries 48 units of machinery. Stay outside the station while the clerk signs. Open Pilot log, expand Signed waybills and choose Inspect ship. Scan the return load and compare the beryllium with the machinery on the same page.
 
