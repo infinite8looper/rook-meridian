@@ -42,6 +42,10 @@ These prompts can serve as briefs for a human contributor or a coding assistant.
 
 In the pull request, describe what a pilot can do, how another person can reach it, and what you verified. Include before-and-after captures for visible changes. Keep asset source or generation details with new media. The repository includes its [MIT license](LICENSE) and separate [font notices](assets/FONT-LICENSES.txt).
 
+## Check publishing size
+
+The Pages workflow reports file sizes after assembling the freshly recorded previews. It warns at 900 MB to leave room for changing video sizes under [GitHub’s 1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Run `node scripts/pages-size.mjs <site-directory>` against a clean staging directory. A game-only build omits the generated media. A development directory containing local review files will count those too.
+
 ## Capture the published game previews
 
 Use Node 22, Chrome and FFmpeg. Each capture command builds the current checkout in a temporary directory and starts a clean game in Chrome.
