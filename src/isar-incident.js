@@ -9,6 +9,28 @@ const isarTrafficCalls = [
   [32,'Vigil leader','That man cannot be allowed into the summit. Clear the channel.'],
   [38,'Isar','Helm, break docking approach. Escorts, weapons free!']
 ];
+const isarControlCalls={
+  restore:['Flight control','Wing leader lost. Isar combat checkpoint restored.'],
+  bridge:['Ward','The bridge is gone. Rook, take the ships crossing our bow!'],
+  relief:['Waystation patrol','Patrol on station. We have your wing on scope, Ward.'],
+  corridor:['Waystation Nine','Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.'],
+  sweep:['Recovery cutter','No pod lights on the bridge section. Sweeping aft now.'],
+  debris:['Recovery cutter','We have debris and an open carrier. Nobody answering. We’ll keep looking.'],
+  depot:['Ward','Nothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.'],
+  reset:['Flight control','Wing leader lost. Rendezvous checkpoint restored.'],
+  greeting:['Ward','Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.'],
+  reception:['Elias Rook','That ship ahead has a reception party. Are we supposed to be part of it?'],
+  escort:['Ward','Diplomatic visit. The admiral brought his own escort. Give them the right of way.'],
+  nextRing:['Ward','Next ring ahead. Stay on the depot branch.'],
+};
+function isarCall(key){
+ const [speaker,line]=isarControlCalls[key];
+ // Archive the accepted briefing without giving it priority over later
+ // traffic. A busy higher-priority channel can still refuse the call.
+ const before=radio;
+ say(line,speaker);
+ if(radio!==before&&['greeting','reception','escort'].includes(key))recordTransmission(line,speaker);
+}
 const isarVolleyStart = 42, isarImpact = 46;
 const isarScreen = [[-108,28,-56],[105,24,64]];
 const isarStrikeSlots = [[-95,70,90],[-52,38,52],[0,55,0],[62,30,50],[114,62,95]];
@@ -157,7 +179,7 @@ function recordIsarLoss(e){
   if(!state||state.losses.includes(e.isarKey))return;
   if(e.isarKey==='ward'){
     state.phase='combat';state.time=0;state.losses=[];state.ships={};state.relief=false;
-    buildStage(false);say('Wing leader lost. Isar combat checkpoint restored.','Flight control');save();return;
+    buildStage(false);isarCall('restore');save();return;
   }
   state.losses.push(e.isarKey);
   if(e.isarFoe){
@@ -206,26 +228,26 @@ function updateIsarIncident(dt){
     world=world.filter(e=>e.kind!=='isarContact');
     state.phase='combat';state.time=0;buildIsarCombatShips(state);
     focusId=objectiveId=world.find(e=>e.isarFoe).id;
-    say('The bridge is gone. Rook, take the ships crossing our bow!','Ward');save();return;
+    isarCall('bridge');save();return;
   }
   if(state.phase==='combat'){
     const clear=state.losses.filter(k=>k.startsWith('strike')).length===5;
     if(!state.relief&&(state.time>=12||clear)){
-      state.relief=true;addIsarRelief(state,isarSite());say('Patrol on station. We have your wing on scope, Ward.','Waystation patrol');save();
+      state.relief=true;addIsarRelief(state,isarSite());isarCall('relief');save();
     }
     snapshotIsar(state);
     if(!clear)return;
     state.phase='search';state.time=0;focusId=objectiveId=buildIsarSearch(state).id;
-    say('Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.','Waystation Nine');save();return;
+    isarCall('corridor');save();return;
   }
   flyIsarSearch(state.time);
-  if(last<11&&state.time>=11)say('No pod lights on the bridge section. Sweeping aft now.','Recovery cutter');
-  if(last<21&&state.time>=21)say('We have debris and an open carrier. Nobody answering. We’ll keep looking.','Recovery cutter');
+  if(last<11&&state.time>=11)isarCall('sweep');
+  if(last<21&&state.time>=21)isarCall('debris');
   if(state.time>=29){
     log('Isar lost at Waystation Nine · recovery flight found no survivors.');
     state.phase='lane';state.leg=0;
     focusId=objectiveId=isarLaneEntry(0).id;
-    say('Nothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.','Ward');
+    isarCall('depot');
     save();
   }
 }
@@ -271,15 +293,15 @@ function updateWardMeeting(dt){
   const state=p.mission.meeting,ward=world.find(e=>e.isarGuide&&!e.dead);
   if(!ward){
     delete p.mission.meeting;buildStage(false);
-    say('Wing leader lost. Rendezvous checkpoint restored.','Flight control');save();return;
+    isarCall('reset');save();return;
   }
   if(!state.met){
     if(dist(ward.pos,flight.pos)>240)return;
-    state.met=true;say('Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.','Ward');save();
+    state.met=true;isarCall('greeting');save();
   }
   const last=state.elapsed;state.elapsed+=dt;flyWardMeeting(ward,state.elapsed);
-  if(last<12&&state.elapsed>=12)say('That ship ahead has a reception party. Are we supposed to be part of it?','Elias Rook');
-  if(last<19&&state.elapsed>=19)say('Diplomatic visit. The admiral brought his own escort. Give them the right of way.','Ward');
+  if(last<12&&state.elapsed>=12)isarCall('reception');
+  if(last<19&&state.elapsed>=19)isarCall('escort');
   if(state.elapsed>=32){delete p.mission.meeting;progressStage()}
 }
 
@@ -324,7 +346,7 @@ function finishIsarLane(entry) {
   const next=isarLaneEntry(state.leg+1);
   if(next){
     state.leg++;focusId=objectiveId=next.id;
-    say('Next ring ahead. Stay on the depot branch.','Ward');save();
+    isarCall('nextRing');save();
   }else{
     delete p.mission.isar;
     progressStage();

@@ -35486,5 +35486,71 @@
       ],
       "filters": "atrim=start=0.24,asetpts=PTS-STARTPTS,afade=t=out:st=1.746:d=0.014,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7"
     }
+  },
+  "383e20a26a12d6465fdb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 943595682,
+    "speaker": "Ellis Ward",
+    "text": "Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "device": "cpu"
+  },
+  "33020505f4df66810b38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 855770373,
+    "speaker": "Elias Rook",
+    "text": "That ship ahead has a reception party. Are we supposed to be part of it?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "device": "cpu"
+  },
+  "af732c503483be3d9dbf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2943560784,
+    "speaker": "Ellis Ward",
+    "text": "Diplomatic visit. The admiral brought his own escort. Give them the right of way.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "device": "cpu"
+  },
+  "6fe8635a04efdf8e793b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1877500762,
+    "speaker": "Lane control",
+    "text": "Entry corridor confirmed. Landing control has your approach.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation.",
+    "device": "cpu"
+  },
+  "c69bcaf5b4e6d9415c84.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3332098805,
+    "speaker": "Lane control",
+    "text": "Docking clearance granted. Proceed to the marked berth.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation.",
+    "device": "cpu"
+  },
+  "89ae216fe6aaa2091a1b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2309890415,
+    "speaker": "Lane control",
+    "text": "Trade lane disrupted. Emergency release. You have the controls.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation.",
+    "device": "cpu"
   }
 }

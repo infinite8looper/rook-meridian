@@ -160,6 +160,18 @@ for(const [speaker,line] of warning)add(line,speaker);
 const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+
   "\n[...Object.values(ashbyRooms).flat(),...Object.values(ashbyGateRadio),...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),...Object.values(ashbyHandoff)]");
 for(const [speaker,line] of ashby)add(line,speaker);
+// The flight director can speak between stages. Include its scheduled
+// arrivals as well as the direct calls triggered by distance and events.
+const isarScript=fs.readFileSync('src/isar-incident.js','utf8');
+const isarCalls=vm.runInNewContext(isarScript.split('const isarVolleyStart')[0]+
+  '\n[...isarTrafficCalls.map(([,speaker,line])=>[speaker,line]),...Object.values(isarControlCalls)]');
+function flightLine(speaker,line,scene){
+ add(line,speaker);
+ lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene=scene;
+}
+for(const [speaker,line] of isarCalls)flightLine(speaker,line,'isar-flight');
+for(const line of [...Object.values(VoiceBank.clearance),'Trade lane disrupted. Emergency release. You have the controls.'])
+ flightLine('Lane control',line,'traffic-control');
 const opening=vm.runInNewContext(fs.readFileSync('src/hearth-recruitment.js','utf8')+
   '\n[...hearthMeetings.bar,...hearthMeetings.outfit,...Object.values(hearthCounterLines),'+
   '...Object.values(hearthConcerns).flatMap(c=>[[\'Elias Rook\',c.ask],[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');

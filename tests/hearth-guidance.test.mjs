@@ -63,11 +63,14 @@ test('skipping both discussions still explains the loan and the advertised contr
  assert.match(fly('wardBrief()'),/Closing on Ward/);
  fly("for(let i=0;i<800&&!p.mission.meeting?.met;i++)updateFlight(.05)");
  assert.equal(fly('p.mission.meeting?.met'),true);
+ assert.equal(fly('radio.priority'),0);
  assert.match(fly('wardBrief()'),/Formation/);
  fly("pilotCommand('wing')");
  assert.match(fly('wardBrief()'),/On Ward’s wing/);
  fly("for(let i=0;i<650&&step()?.kind==='meet';i++)updateFlight(.05)");
  assert.equal(fly("step().kind"),'incident');
+ assert.ok(fly(`['greeting','reception','escort'].every(key=>
+  p.transmissions?.some((_,i)=>recorderEntry(i)?.join('\\n')===isarControlCalls[key].join('\\n')))`));
  assert.equal(fly("obj()?.isarRole"),'cruiser');
  // On Ward's wing the approach can complete in the same tick.
  assert.match(fly("isarHint({phase:'approach'})"),/720 m/);
@@ -112,5 +115,16 @@ test('both spoken questions drive the correct jaw, then hand the booth back to K
   assert.equal(run('hearthBarVisit.lineAge'),.14);
   run("doAction('dock:outfit');doAction('dock:bar')");
   assert.equal(run('hearthBarVisit.exchange'),undefined);
+ }
+});
+
+test('the controller speaks clearance under the local port’s name',()=>{
+ for(const kind of ['station','planet']){
+  const spoken=[],{run}=game({spoken});
+  run("const port=world.find(e=>e.kind==='"+kind+"');stationTransition('dock',port,()=>{})");
+  assert.equal(run('radio.speaker'),run('port.name'));
+  assert.equal(spoken.at(-1).speaker,'Lane control');
+  assert.equal(spoken.at(-1).line,run('VoiceBank.clearance[port.kind]'));
+  assert.ok(run("VoiceBank.clips[VoiceBank.key(radio.line,'Lane control')]"));
  }
 });

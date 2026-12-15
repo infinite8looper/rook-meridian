@@ -45848,6 +45848,390 @@
     }
   },
   {
+    "key": "Isar\nWaystation Nine, our passenger is due at the summit. Request the inner berth for transfer.",
+    "line": "Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer.",
+    "speaker": "Isar",
+    "text": "Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Isar",
+      "slot": 2288379,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Waystation Nine\nBerth six is yours. Escort ships, keep the freight corridor clear.",
+    "line": "Berth six is yours. Escort ships, keep the freight corridor clear.",
+    "speaker": "Waystation Nine",
+    "text": "Berth six is yours. Escort ships, keep the freight corridor clear.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Waystation Nine",
+      "slot": 3466145933,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Elias Rook\nThat little shuttle under her keel. Is that the admiral?",
+    "line": "That little shuttle under her keel. Is that the admiral?",
+    "speaker": "Elias Rook",
+    "text": "That little shuttle under her keel. Is that the admiral?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nHe stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.",
+    "line": "He stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.",
+    "speaker": "Ward",
+    "text": "He stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Waystation Nine\nUnidentified flight, turn away. You’re crossing a closed approach.",
+    "line": "Unidentified flight, turn away. You’re crossing a closed approach.",
+    "speaker": "Waystation Nine",
+    "text": "Unidentified flight, turn away. You’re crossing a closed approach.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Waystation Nine",
+      "slot": 3466145933,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Vigil leader\nThat man cannot be allowed into the summit. Clear the channel.",
+    "line": "That man cannot be allowed into the summit. Clear the channel.",
+    "speaker": "Vigil leader",
+    "text": "That man cannot be allowed into the summit. Clear the channel.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Vigil leader",
+      "slot": 4008150322,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Isar\nHelm, break docking approach. Escorts, weapons free!",
+    "line": "Helm, break docking approach. Escorts, weapons free!",
+    "speaker": "Isar",
+    "text": "Helm, break docking approach. Escorts, weapons free!",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Isar",
+      "slot": 2288379,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Flight control\nWing leader lost. Isar combat checkpoint restored.",
+    "line": "Wing leader lost. Isar combat checkpoint restored.",
+    "speaker": "Flight control",
+    "text": "Wing leader lost. Isar combat checkpoint restored.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nThe bridge is gone. Rook, take the ships crossing our bow!",
+    "line": "The bridge is gone. Rook, take the ships crossing our bow!",
+    "speaker": "Ward",
+    "text": "The bridge is gone. Rook, take the ships crossing our bow!",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Waystation patrol\nPatrol on station. We have your wing on scope, Ward.",
+    "line": "Patrol on station. We have your wing on scope, Ward.",
+    "speaker": "Waystation patrol",
+    "text": "Patrol on station. We have your wing on scope, Ward.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Waystation patrol",
+      "slot": 3332784967,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Waystation Nine\nScope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.",
+    "line": "Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.",
+    "speaker": "Waystation Nine",
+    "text": "Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Waystation Nine",
+      "slot": 3466145933,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Recovery cutter\nNo pod lights on the bridge section. Sweeping aft now.",
+    "line": "No pod lights on the bridge section. Sweeping aft now.",
+    "speaker": "Recovery cutter",
+    "text": "No pod lights on the bridge section. Sweeping aft now.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Recovery cutter",
+      "slot": 3861175658,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Recovery cutter\nWe have debris and an open carrier. Nobody answering. We’ll keep looking.",
+    "line": "We have debris and an open carrier. Nobody answering. We’ll keep looking.",
+    "speaker": "Recovery cutter",
+    "text": "We have debris and an open carrier. Nobody answering. We’ll keep looking.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Recovery cutter",
+      "slot": 3861175658,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nNothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.",
+    "line": "Nothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.",
+    "speaker": "Ward",
+    "text": "Nothing else we can do here. Take the marked lane from Hearth to Juniper Reach Station. Our convoy is waiting at the other end.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Flight control\nWing leader lost. Rendezvous checkpoint restored.",
+    "line": "Wing leader lost. Rendezvous checkpoint restored.",
+    "speaker": "Flight control",
+    "text": "Wing leader lost. Rendezvous checkpoint restored.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Flight control",
+      "slot": 327279053,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nRook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "line": "Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "speaker": "Ward",
+    "text": "Rook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Elias Rook\nThat ship ahead has a reception party. Are we supposed to be part of it?",
+    "line": "That ship ahead has a reception party. Are we supposed to be part of it?",
+    "speaker": "Elias Rook",
+    "text": "That ship ahead has a reception party. Are we supposed to be part of it?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nDiplomatic visit. The admiral brought his own escort. Give them the right of way.",
+    "line": "Diplomatic visit. The admiral brought his own escort. Give them the right of way.",
+    "speaker": "Ward",
+    "text": "Diplomatic visit. The admiral brought his own escort. Give them the right of way.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Ward\nNext ring ahead. Stay on the depot branch.",
+    "line": "Next ring ahead. Stay on the depot branch.",
+    "speaker": "Ward",
+    "text": "Next ring ahead. Stay on the depot branch.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "isar-flight"
+  },
+  {
+    "key": "Lane control\nEntry corridor confirmed. Landing control has your approach.",
+    "line": "Entry corridor confirmed. Landing control has your approach.",
+    "speaker": "Lane control",
+    "text": "Entry corridor confirmed. Landing control has your approach.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "traffic-control"
+  },
+  {
+    "key": "Lane control\nDocking clearance granted. Proceed to the marked berth.",
+    "line": "Docking clearance granted. Proceed to the marked berth.",
+    "speaker": "Lane control",
+    "text": "Docking clearance granted. Proceed to the marked berth.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "traffic-control"
+  },
+  {
+    "key": "Lane control\nTrade lane disrupted. Emergency release. You have the controls.",
+    "line": "Trade lane disrupted. Emergency release. You have the controls.",
+    "speaker": "Lane control",
+    "text": "Trade lane disrupted. Emergency release. You have the controls.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "traffic-control"
+  },
+  {
     "key": "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
     "line": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
     "speaker": "Bartender",
