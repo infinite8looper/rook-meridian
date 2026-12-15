@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Greyhaven prospecting sights
+
+Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md, TASKS.md and the preceding continuity notes. Senet at the service door remains the only acted scene awaiting sign-off. Leave the older handoff whitespace, Aster cargo edit, cast files, .claude and notes alone.
+
+**0921746c and 993f8956 · [Soot on the clock](BROWSER-QA.md#soot-on-the-clock).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-573 build a93b25cf3cc91052 passed HTTP and 270 pilot checks. The manifest /private/tmp/rook-slag107-starts.json uses dist/review/dec15-sight171 and dec15-track171. The three new links end in ?start=tooth, ?start=lampoil and ?start=salt. Use 573 for the adjusted port display. Desktop Chrome worked through the native app even when the browser host was unavailable. Open a fresh tab for the temporary pilot, then close the test tab to stop audio.
+
+**What changed.** A scan now keeps the selected moving fragment through Continue. A cyan sight gives the lead. Track turns without chasing the fragment and needs a separate trigger press. Previously the simulation replaced a selected nodule right at 150 m, partway through hitting it. Keep that slot to tractor range, including the original surface and remaining strength. Keep spent slots empty when restoring beside loose cargo. The independent Texas scrap simulator and mission spawns keep their old save paths. Reload restores selection, with Track left to the pilot.
+
+**Evidence.** Both 20 Hz runs used regular projectile flight and collisions. They reloaded after three scans and three pulls and completed both 5,200 cr outcomes exactly once. Manual steering and pointer aim took 382.25 seconds with 98.95 hull. Console Track and Fire bank took 383.50 with 100 hull. Neither logged a hull collision. The focused suite passed 564 tests. After adjusting the advisory, the build and 246 focused tests passed. In Chrome the original advisory ran off the bottom. Verified the compact 1,250 m line in 573 with Track active. Clicked Track, held J and used B, saw the Water fragment on the beam in 572 and confirmed the three readings and concourse orders in both builds. No full live three-field playthrough or physical phone check yet.
+
+**Next.** Review aim without Track, smaller landscape displays and the two-ship exchange. Recheck the pilots’ encounter and gate approaches in live Chrome. Keep the one-scene review gate in place. Preserve the original narrative direction and the longer-term integration plan. The current build is 485,622,848 bytes before documentation captures. The previous publication and storage notes still apply. GitHub API reached with per-command DNS and CA settings, but this session received 401. Keep TLS enabled. Verify dist/review/drift-sights.bundle against f711607d for the local backup.
+
 ## December 15 · Last span
 
 Continue on expansion/beams-and-discoveries. Keep the controls and review guidance below. Read PLAYER-BRIEF.md for the requested feel, TASKS.md for open work. Senet at the service door remains the single acted scene pending sign-off. Full visual and campaign review is outstanding. Preserve unrelated Aster cargo and older handoff edits, cast files, notes and .claude.
