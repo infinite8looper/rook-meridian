@@ -116,8 +116,8 @@ function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
  if(twinLaneRelay(e))return texasLaneApproach(e,flight.pos);
- if(e.texasSun||e.gammaStar||e.veil19Star!=null){
-  const star=e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
+ if(e.daybell||e.texasSun||e.gammaStar||e.veil19Star!=null){
+  const star=e.daybell?daybell:e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
   const axis=V.unit(V.sub(flight.pos,e.pos));
   return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],star.atmosphere+800));
  }

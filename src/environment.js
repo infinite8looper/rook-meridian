@@ -82,6 +82,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(chartedGammaStars())hazardZones.push({name:gammaStars.companion.name,kind:'stellar atmosphere',pos:gammaStars.companion.pos,r:gammaStars.companion.atmosphere,star:gammaStars.companion});
  if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:chartedGammaStars()||chartedVeil19Clouds()?primary.pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
  if(chartedTexasWorlds())placeTexasAtmospheres();
+ if(chartedScholarSky())placeScholarHeat();
  if(chartedVeil19Clouds())placeVeil19Atmospheres();
  if(chartedTexasFields())placeNegraClouds();
  if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});

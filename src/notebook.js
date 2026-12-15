@@ -254,6 +254,7 @@ function observeContact(e,source,system=p.system){
  if(e.winterRig){details.winterRig=e.winterRig;if(e.scanned)details.fittingHealth={...e.fittingHealth}}
  if(e.veil13Rig)details.veil13Rig=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
+ if(e.scholarBody){details.scholarBody=true;details.daybell=e.daybell}
  if(e.texasSun)details.texasSun=true;
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
@@ -425,6 +426,8 @@ function observationNote(e){
   const body=copperfieldWorlds.find(w=>w.name===e.name)||copperfieldSatellites.find(w=>w.name===e.name);
   if(body)return body.note;
  }
+ if(e.scholarBody&&e.name===chalkMoon.name&&p.chalkClass?.taught)return chalkMoon.note+' '+chalkNote();
+ if(e.scholarBody)return scholarSky.find(body=>body.name===e.name)?.note||'From Ruth’s observing book.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
  if(e.texasWorld){
@@ -719,6 +722,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product">'+button('↑ Back to list','booklist','smallBtn notebook-return')+'<div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+
  (firsthand?modelViewerControls(drawing?'Verdant Gate · '+drawing.caption:undefined)+
+ (e.scholarBody&&e.name===chalkMoon.name?chalkStrips():'')+
  (e.id===quayCheckId?button('Turn the check over','quay:turn','act')+quayMail():'')+
  (e.id===cycleStudy&&p.bicycle?.ending?'<section class="cycle-keys">'+button('Hello · left','bicycle:left','act')+
   button('Clear the way · both','bicycle:both','act')+(prefs.voice?button('Hear Ruth','bicycle:lesson','act primary'):'')+'</section>':'')+
@@ -835,6 +839,7 @@ function notebookModel(e,r){
   const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
  }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
+ if(e.daybell)return {key:daybell.name,mesh:daybellMesh(),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
  if(e.type==='capital'&&(e.design==='helmstead'||e.model===36&&e.name==='CNS Helmstead')){

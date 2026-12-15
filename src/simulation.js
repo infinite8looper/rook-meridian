@@ -232,7 +232,7 @@ function spawnLocal(restore=false,arrival=null){
  placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();placeGenericJumpHoles(unplacedHoles);placeBuiltGates(gateCandidates);placeFrontierBatteries();setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeGammaStars(restore,arrival);placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  if(p.hearthPost)restorePost();
  if(restore&&!arrival&&(p.planetRingVisit||p.planetRingVisits))restorePlanetRingPort();
- placeHearthHorizon(restore,arrival);placeGreyhavenHorizon(restore,arrival);placeScholarsHorizon(restore,arrival);placeGoldenHorizon(restore,arrival);placeFrontierHorizon(restore,arrival);
+ placeHearthHorizon(restore,arrival);placeGreyhavenHorizon(restore,arrival);placeScholarsHorizon(restore,arrival);placeScholarSky(restore,arrival);placeGoldenHorizon(restore,arrival);placeFrontierHorizon(restore,arrival);
  for(const [hole] of unplacedHoles){
   const discovery=p.localDiscoveries?.[locationKey(hole)];
   if(discovery)discovery.position=hole.pos.slice();
@@ -282,7 +282,7 @@ function spawnLocal(restore=false,arrival=null){
  if(chartedBrassSpire())updateSpireRocks();
  if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(0);
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);buildStage(false,true);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
- placeIvoryMark();
+ placeIvoryMark();placeChalkMark();
  // The course planner and campaign restore their own selections. In free
  // steering, keep the pilot's chart bearing without engaging an autopilot.
  if(restore&&!arrival&&!p.port&&!p.mission&&p.loc?.manualDrive?.system===p.system){
@@ -1347,7 +1347,7 @@ function pilotDriveRecord(){
  const f=flight;return {vel:f.vel.slice(),throttle:f.throttle,thruster:f.thruster,engineKill:f.engineKill,cruise:f.cruise,charge:f.charge};
 }
 function manualChartMark(e){
- return e&&!e.mission&&!e.dead&&!e.docked&&(e.waypointKey!=null||e.ivoryCamera||['gate','hole','station','planet','lane'].includes(e.kind));
+ return e&&!e.mission&&!e.dead&&!e.docked&&(e.waypointKey!=null||e.chalkCamera||e.ivoryCamera||['gate','hole','station','planet','lane'].includes(e.kind));
 }
 function savedManualDrive(){
  const f=flight;
@@ -1426,7 +1426,7 @@ function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}
 function scanTarget(){
  flight.scanSwitchTime=simTime;
  const t=target();if(!t){notify('Select a contact first');return}
- if(reliefScan(t)||scanYardBell(t)||scanIvoryMark(t))return;
+ if(reliefScan(t)||scanYardBell(t)||scanIvoryMark(t)||scanChalkMark(t))return;
  if(t.watchAddress){signalYardWatch(t);return}
  if(!hasShipManifest(t)||inInspectionRange(t)){
   if(scanBorderDevice(t)||readArrestLead(t,'scan')||scanDisposalCase(t))return;
