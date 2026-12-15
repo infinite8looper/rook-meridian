@@ -224,6 +224,9 @@ function npcPortPose(s,age){
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;if(e.paleRepairRole==='kade'&&s.phase==='docked')return true;const port=getE(s.port);
  if(!port||(!s.committed&&!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
+ // Keep the booked departure available while a pilot reads the desk.
+ // The timer has to stay still too, including on Continue.
+ if(s.phase==='docked'&&e.cedarHaul?.shift&&p.port===port.name&&shiftWaitsAtDesk(e,port))return true;
  if((s.phase==='docked'||s.phase==='launchqueue')&&reachTrafficClosed()&&reachLocalTraffic(e)&&port===watchPort())return true;
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);

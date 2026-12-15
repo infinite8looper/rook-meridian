@@ -309,7 +309,7 @@ function flySaffronPatrol(e,dt){
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
- state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.longhand||attached?.cedarHaul?.mill?surveyedRideRecord():null;
+ state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.longhand||attached?.cedarHaul?.mill||attached?.cedarHaul?.shift?surveyedRideRecord():null;
  const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
  if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
@@ -322,7 +322,7 @@ function saveSaffronPatrols(){
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.tern?{ternLane:saveFreightLane(e)}:{}),
-  ...(e.cedarHaul?.mill||e.longhand?{millLane:saveFreightLane(e)}:{}),
+  ...(e.cedarHaul?.mill||e.cedarHaul?.shift||e.longhand?{millLane:saveFreightLane(e)}:{}),
   ...(e.driftWorker?{cargo:{...e.cargo},cargoAge:{...e.cargoAge},driftRun:e.driftRun,returnMouth:e.returnMouth,driftVisit:savedNpcBerth(e)}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
   ...(e.ironmereRecovered?{ironmereRecovered:e.ironmereRecovered}:{}),
@@ -350,7 +350,7 @@ function restoreSaffronPatrols(restore,arrival){
    if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
   }
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
-  if(data.cedarVisit&&!e.cedarHaul?.campus&&!e.cedarHaul?.mill)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
+  if(data.cedarVisit&&!e.cedarHaul?.campus&&!e.cedarHaul?.mill&&!e.cedarHaul?.shift)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);
  }
@@ -364,7 +364,7 @@ function restoreDriftBerths(){
  // The campus survey replaces both station positions and the planetary
  // ring orientation after ships load. Bind the saved rail to that frame.
  for(const e of world)if(e.millLane){restoreFreightLane(e,e.millLane);delete e.millLane}
- for(const e of world)if((e.cedarHaul?.campus||e.cedarHaul?.mill)&&e.cedarVisit){
+ for(const e of world)if((e.cedarHaul?.campus||e.cedarHaul?.mill||e.cedarHaul?.shift)&&e.cedarVisit){
   const hub=laneRoutePort(e.cedarHaul.final?e.cedarHaul.to:e.cedarHaul.from);
   if(hub)restoreNpcBerth(e,hub,e.cedarVisit);
   delete e.cedarVisit;

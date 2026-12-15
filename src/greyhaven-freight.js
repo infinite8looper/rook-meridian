@@ -33,6 +33,7 @@ for(const route of greyhavenWatches)greyhavenFreightSurvey.byKey.set(route.key,r
 const greyhavenCircuits=[...greyhavenFreightSurvey.routes,...greyhavenWatches];
 greyhavenFreightSurvey.chartRoutes=()=>chartedGreyhavenSky()?greyhavenCircuits:greyhavenFreightSurvey.routes;
 greyhavenFreightSurvey.populate=(routes,state,dt)=>{
+ startShiftLines();
  const freight=updateCedarFreight(routes,state,dt);
  return chartedGreyhavenSky()&&populateWatchPairs(greyhavenWatches,state,dt)||freight;
 };

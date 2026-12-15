@@ -73,6 +73,8 @@ function scanShip(e){
   else if(e.driftWorker)describeDriftWorker(e,route);
   else if(e.ironmereScavenger)describeIronmereScavenger(e,route);
   else if(e.ironmereAssault){e.scanReport.ship=e.vesselClass;e.scanReport.role=(e.ironmereHunter?'Guild assault':'Mining patrol')+(e.patrolPlace?' wing':' leader');e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching '+route.area.label}
+  else if(e.cedarHaul?.shift)Object.assign(e.scanReport,{ship:e.vesselClass,role:shiftService(e).role,destination:e.cedarHaul.to,
+   activity:e.npcPort?'Berth · '+e.npcPort.phase:e.cedarHaul.pump?'Pump transfer':'Scheduled freight'});
   else if(e.cedarHaul?.campus)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Clinic shuttle',destination:e.cedarHaul.to,
    activity:e.npcPort?'Berth · '+e.npcPort.phase:e.patrolReverse?'Optics delivery':'Dispensary delivery'});
   else if(route.freightKind&&e.cedarHaul)describeIronmereConvoy(e,route);

@@ -28,7 +28,6 @@ function millLine(){
 function millCourse(e,dt){
  const plan=e.cedarHaul,port=laneRoutePort(plan.to);
  const first=millLine(),last=getE(first.mate),entry=e.patrolReverse?first:last,exit=e.patrolReverse?last:first;
- const axis=V.unit(V.sub(exit.pos,entry.pos));
  // The command ship receives freight on the opposite side from the
  // mine lane. Follow the clear flank in both directions before turning
  // onto the berth axis. Flying straight to the exit circles the stern.
@@ -46,26 +45,31 @@ function millCourse(e,dt){
   }
  }
  if(!plan.final){
-  const rings=entry.gridRings.map(getE);
-  const next=rings.filter(r=>r!==exit&&V.dot(V.sub(r.pos,e.pos),axis)>-100)
-   .sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
-  if(next&&!laneOffline(next)){
-   if(dist(e.pos,next.pos)<24&&flight.auto===e.id&&flight.autoMode==='formation'&&!canCoupleFormation(e,next)){
-    e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
-   }
-   if(dist(e.pos,next.pos)<24&&startNpcLane(e,next,exit)){
-    if(transit?.formation!==e.id)updateNpcLane(e,dt);
-    return true;
-   }
-   return millApproach(e,next.pos,next.id,dt);
-  }
-  if(next)return millApproach(e,exit.pos,exit.id,dt);
+  if(rideWorksLine(e,entry,exit,dt))return true;
   plan.final=true;
   if(e.patrolReverse)return millApproach(e,path[0],port.id,dt);
  }
  const aim=berthFrame(port,e).exit;
  if(dist(e.pos,aim)<(e.patrolReverse?370:110)&&queueNpcBerth(e,port,true,dt))return true;
  return millApproach(e,aim,port.id,dt);
+}
+function rideWorksLine(e,entry,exit,dt){
+ const axis=V.unit(V.sub(exit.pos,entry.pos));
+ const rings=entry.gridRings.map(getE);
+ const next=rings.filter(r=>r!==exit&&V.dot(V.sub(r.pos,e.pos),axis)>-100)
+  .sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
+ if(next&&!laneOffline(next)){
+  if(dist(e.pos,next.pos)<24&&flight.auto===e.id&&flight.autoMode==='formation'&&!canCoupleFormation(e,next)){
+   e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
+  }
+  if(dist(e.pos,next.pos)<24&&startNpcLane(e,next,exit)){
+   if(transit?.formation!==e.id)updateNpcLane(e,dt);
+   return true;
+  }
+  return millApproach(e,next.pos,next.id,dt);
+ }
+ if(next)return millApproach(e,exit.pos,exit.id,dt);
+ return false;
 }
 function millApproach(e,pos,id,dt){
  return updateNpcRoute(e,dt,{id,pos,offLane:true,escortCheckpoint:true,r:0});

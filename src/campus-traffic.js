@@ -12,7 +12,7 @@ const campusService={
   build:(route,pos,slot)=>campusShip(route,pos,slot,true)}
 };
 function campusShip(route,pos,slot,ferry=false){
- const hull=U.ships.find(h=>h.registry===(ferry?'Clydesdale':'Cavalier'));
+ const hull=U.ships.find(h=>h.registry===(route.registry||(ferry?'Clydesdale':'Cavalier')));
  const e=add('traffic',route.name,pos,{model:hull.model,hullIndex:U.ships.indexOf(hull),vesselClass:hull.name,
   faction:saffronFactions[route.fleet],scale:ferry?4.8:2.8,r:ferry?13:6,personality:ferry?'merchant':'patrol',
   patrol:!ferry,fitClass:route.level,fire:2,t0:slot,slow:0,cargo:{}});
@@ -115,6 +115,7 @@ function signCampusRun(e,port){
 }
 function campusOrders(){
  const e=getE(flight.auto),plan=e?.cedarHaul;
+ if(plan?.shift)return [e.name+' · '+DisplayNames.text(plan.to),!e.scanReport?'Scan within 2 km and stay for unloading':scanCargoText(e.scanReport)+' · Follow to the berth'];
  if(plan?.mill){
   const order=plan.case?'Case nine · '+plan.case:e.patrolReverse?'Beryllium':'Mining machinery';
   return ['Turnstile · '+DisplayNames.text(plan.to),!e.scanReport?'Scan within 2 km':millOffer(e)?'Answer Nel in the Pilot log':order+' · Hold formation'];

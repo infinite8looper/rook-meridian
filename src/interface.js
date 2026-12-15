@@ -143,6 +143,7 @@ function stationTabs(){
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab,receipt){
+ if(p.system==='Leeds')startShiftLines();
  if(p.system==='Tau-23')startBerylHaulage();
  if(p.system==='Cambridge'){startCampusFerry();startMillShift()}
  if(mailEnds[p.system])startLonghand();
@@ -238,7 +239,7 @@ function stationPage(tab,receipt){
    button(canMeetVoss()?'Join Kade at the table':'Visit '+room.title,'dock:expedition','act primary')+
    (canMeetVoss()?button('Talk to the regulars','dock:universityCounter','act'):'')+'</div></article>'+body;
  }
- if(tab==='concourse')body=paperDesk()+nightClassDesk()+chalkDesk()+clockDesk()+body;
+ if(tab==='concourse')body=paperDesk()+nightClassDesk()+chalkDesk()+pumpDesk()+clockDesk()+body;
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable()){
@@ -660,10 +661,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='register'){registerAction(k);return}
  if(a==='driftscan'){scanDriftWorker(+k);return}
  if(a==='clock'){clockAction(k);return}
+ if(a==='pump'){pumpAction(k);return}
  if(a==='chalk'){chalkAction(k);return}
  if(a==='mill'){if(k==='receipt')collectMillFee();else millOrder(k);return}
  if(a==='campus'){campusChoice(k);return}
- if(a==='campusscan'||a==='berylscan'||a==='hollowscan'){scanWorksFreight(+k);return}
+ if(a==='shiftscan'||a==='campusscan'||a==='berylscan'||a==='hollowscan'){scanWorksFreight(+k);return}
  if(a==='bread'){breadAction(k);return}
  if(a==='supper'){supperAction(k);return}
  if(a==='bellows'){bellowsAction(k);return}
