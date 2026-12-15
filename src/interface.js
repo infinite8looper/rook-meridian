@@ -128,6 +128,11 @@ function assignmentText(){
    const next=p.port?'Launch to resume the assignment.':p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+'.':registerHint(st);
    return currentDef().brief+' '+st.text+' '+next;
  }
+ if(st?.fieldHandoff&&surveyDeskReady())return surveyDeliveryBrief();
+ if(!p.port&&st&&p.system===p.mission.system){
+  if(st.kind==='fieldSurvey')return surveyOrders().join(' ');
+  if(st.kind==='bounty')return bountyOrders().join(' ');
+ }
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st?.kind==='crossing'&&!st.custodyCrossing&&p.mission.ashbyRevision>=3&&p.system==='New York'){
   if(p.port)return 'Kade has your lead on Lonner. Launch with Ward to check bonded cargo at the Red Mesa crossing.';

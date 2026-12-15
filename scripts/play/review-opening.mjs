@@ -48,7 +48,33 @@ try{
  // Skip the remaining patrol, then use the real landing and dispatch gates.
  run(`p.mission.step=stages.findIndex(s=>s.homeward);buildStage(false);dockAt(obj());advanceScene(true);stationPage('concourse')`);
  await capture(run,'freework','Foundry · Between assignments','Find the net-worth requirement, take local work and check the balance again.',"p.port==='Pittsburgh'&&awaitingAshby()&&initialPortDisplay()==='orders'&&ashbyIntervalBrief().includes('3,500')");
- run("p.credits+=p.storyWork.target-pilotWorth();stationPage('concourse')");
+ // Exercise the actual independent-work gate. Fast-forward the encounters
+ // through the normal handlers, leaving payment to the contract desk.
+ run(`stationPage('dispatch');
+  function takePosting(test){
+   const i=jobs().findIndex(j=>test(j.steps[0])&&!contractRestriction(j));
+   if(i<0)throw Error('Opening board has changed. Review the Foundry contract route.');
+   doAction('job:'+i);finishApproach();
+   if(initialPortDisplay()!=='orders')throw Error('Contract instructions hidden');
+  }
+  takePosting(st=>st.kind==='bounty');
+  for(let j=0;j<26&&p.mission;j++){
+   if(!p.mission.bounty.active){flight.pos=V.add(obj().pos,[0,0,-2100]);updateBounty(.05)}
+   const enemy=world.find(e=>!e.dead&&e.bountyLeg===step().leg);
+   if(!enemy)throw Error('Missing patrol member');
+   hurt(enemy,1e6,1e6,'laser');
+  }
+  if(p.mission||!awaitingAshby())throw Error('Expected another local contract before Kade calls');
+  dockAt(laneRoutePort('Pittsburgh'));stationPage('dispatch');
+  takePosting(st=>st.phase==='bearings');
+  for(let i=0;step()?.kind==='fieldSurvey'&&i<7;i++){
+   flight.pos=V.add(obj().pos,[0,0,-50]);updateFieldSurvey(.1);
+   flight.pos=V.add(obj().pos,[0,0,-50]);operateSurvey(obj());updateFieldSurvey(9);
+  }
+  if(!step()?.fieldHandoff)throw Error('Weather archive unavailable');
+  dockAt(obj());stationPage('concourse')`);
+ await capture(run,'fileweather','Foundry · Second contract','Read the log. File the weather archive at Dispatch and check that the receipt leaves Kade on the radio.',"surveyDeskReady()&&assignmentText().includes('File weather archive')&&!p.ashbyInvited");
+ run("doAction('dock:dispatch');doAction('surveyhandoff:deliver');if(radio.speaker!=='Kade'||!p.lastFieldReport)throw Error('Dispatch interrupted Kade');stationPage('concourse')");
  await capture(run,'ashbycall','Foundry · Kade calls back','Open Dispatch, plot a course to Hearth and follow the orders to the arrivals bar.',"p.port==='Pittsburgh'&&!awaitingAshby()&&ashbyIntervalBrief().includes('Plot a course')");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");

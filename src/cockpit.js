@@ -651,7 +651,7 @@ function initialPortDisplay(){
  // mounts on the launch animation, before Ward's fighter has spawned.
  if(flight.portDisplay)return flight.portDisplay;
  const firstChapter=p?.mission?.source==='story'&&p.mission.index===0;
- const firstInterval=!p?.mission&&p?.chapter===1&&currentStoryWork()?.target!=null;
+ const firstInterval=p?.chapter===1&&currentStoryWork()?.target!=null&&(!p.mission||p.mission.source==='job');
  return firstChapter||firstInterval||p?.ashbyCourse?'orders':'ship';
 }
 function installDeck(){

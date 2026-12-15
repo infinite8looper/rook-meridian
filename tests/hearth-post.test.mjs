@@ -18,6 +18,19 @@ function flight(registry){
  return run;
 }
 
+test('the first independent survey points to Dispatch until the weather archive is filed',()=>{
+ const run=flight();
+ assert.equal(run('initialPortDisplay()'),'orders');
+ assert.match(run('assignmentText()'),/Scan within/);
+ run("finish();dockAt(obj());stationPage('concourse')");
+ assert.match(run('ui.innerHTML'),/Open Dispatch .*File weather archive/);
+ run("restore();openPage('log')");
+ assert.match(run('ui.innerHTML'),/File weather archive/);
+ run("stationPage('dispatch');surveyHandoff('deliver');stationPage('concourse')");
+ assert.ok(run('!p.mission&&p.lastFieldReport&&p.credits>initial'));
+ assert.doesNotMatch(run('ui.innerHTML'),/File weather archive/);
+});
+
 test('Night Sort holds through survey stages, uses the filed forecast and lands before payment',()=>{
  const run=flight();
  run(`const start=boat().pos.slice();postCommand('send');postCommand('track');hail();ticks(100);
