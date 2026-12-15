@@ -45,8 +45,8 @@ const bellowsRoom=(()=>{
  ];
  return {port:'Denver',key:'regionalBar',people,byId:new Map(people.map(q=>[q.id,q])),density:4,
   weights:[[watch,38],[guild,14],[line,24],[relay,16],[excursions,18]],publicBroker:true,publicRound:true,
-  liveBar:(...args)=>anchorBarBody(...args),aside:person=>platformResult(person)+bellowsAside(person),
-  speech:person=>[platformReply(person),bellowsLine(person)].filter(Boolean),
+  liveBar:(...args)=>anchorBarBody(...args),aside:person=>platformResult(person)+reliefCard(person)+bellowsAside(person),
+  speech:person=>[platformReply(person),reliefReply(person),bellowsLine(person)].filter(Boolean),
   reports:{platformRates:['Colorado','Pueblo Station']},bounds:[0,10,0,6],
   seats:{counter:[1,3,1,0],clock:[4,5,0,-1],rack:[8,5,0,-1],window:[8,1,-1,0],step:[4,1,0,1]},
   seatNames:{counter:'Tea urn',clock:'Under the clock',rack:'Luggage rack',window:'Platform window',step:'Stage steps'},
@@ -108,8 +108,14 @@ function platformReceipt(job){
  const seed=hash(job.key+'/platform');
  return {car:1+seed%8,weight:11+(seed>>>5)%18,minute:(seed>>>11)%47,slot:(seed>>>19)%3};
 }
+// Older pilots kept the verdict without a ship position. Let a new
+// posting supply a real ship once that hearing has finished.
+function platformCaseReserved(){
+ const r=p.platformHearing;
+ return !!r&&(!r.closed||!!r.hull);
+}
 function platformEvidence(job){
- if(!platformWarrant(job))return '';
+ if(platformCaseReserved()||!platformWarrant(job))return '';
  const slip=job.platformSlip;
  if(!slip&&!quietCanTalk(bellowsRoom.byId.get('ora')))return '<p>Ora drove the last shuttle. She won’t discuss the pouch until you’re neutral with Universal Shipping.</p>';
  if(!slip)return '<p>Ora Linn drove the last shuttle. Ask about the missing mail pouch before accepting. Signing starts the flight.</p>'+
@@ -130,7 +136,7 @@ function platformLog(){
   const r=p.platformHearing;
   if(!r)return '';
   return '<article class="card"><span class="eyebrow">Quiet Reach · Court register · '+esc(r.seal)+'</span><h3>'+esc(r.pilot)+'</h3><p>Car '+r.car+' · '+r.weight+' kg · Received '+r.time+'<br>'+
-   (r.closed?'Theft charge dismissed.':r.away?'The hearing is underway. Return to Quiet Reach for the verdict.':'Receipt filed. Visit another port and come back for the verdict.')+' Ask '+bellowsRoom.byId.get(r.issuer).name+' or Ora Linn under the platforms.</p></article>';
+   (r.closed?'Theft charge dismissed.':r.away?'The hearing is underway. Return to Quiet Reach for the verdict.':'Receipt filed. Visit another port and come back for the verdict.')+' Ask '+bellowsRoom.byId.get(r.issuer).name+' or Ora Linn under the platforms.</p>'+reliefLog(r)+'</article>';
  }
  const heading='<article class="section"><h3>The return half · '+esc(job.steps[0].pilot)+'</h3>';
  if(s.phase==='lead')return heading+'<p>Scan the departure log buoy to find the guard’s receipt for Ora’s mail pouch.</p></article>';
@@ -144,7 +150,10 @@ function platformLog(){
   (s.mailChoice==null?'Choose a receipt. You can change it until you hail.':'Receipt ready. Hail the named pilot within 700 m.')+'</p></article>';
 }
 function platformAction(key){
+ if(Object.hasOwn(seatQuestions,key)){seatAnswer(key);return}
+ if(['meet','kitchen','line'].includes(key)){reliefSign(key);return}
  if(key==='ask'){
+  if(platformCaseReserved())return;
   if(mode!=='station'||lastPortTab!=='bar'||residentRoom()!==bellowsRoom)return;
   const v=residentVisit(),seat=v?.regulars?.find(q=>q.id===v.selected);
   if(!seat||!quietCanTalk(bellowsRoom.byId.get('ora')))return;
@@ -171,10 +180,11 @@ function offerPlatformReceipt(e){
  const s=p.mission.arrest,slip=p.mission.def.platformSlip;
  if(s.mailChoice!==slip.slot){
   s.mailDeclined=true;
-  const line='That’s somebody else’s bag. Don’t call again.';
-  say(line,arrestJob().pilot,2);log(arrestJob().pilot+' · '+line);save();return true;
+  const line=seatScript.refused;
+  seatCall('refused',arrestJob().pilot);log(arrestJob().pilot+' · '+line);save();return true;
  }
  s.mailAgreed=true;
+ s.livery={finish:npcHullFinish(e),tint:skinFor(e),scale:e.scale,r:e.r};
  log(arrestJob().pilot+' · The guard signed at '+platformReports(slip)[slip.slot].time+'. I’ll tell them what happened. Put the receipt in with my statement.');
  releaseArrestPod(e,false);return true;
 }
@@ -183,6 +193,11 @@ function recordPlatformHearing(job){
  const st=job.steps[0],slip=job.platformSlip;
  p.platformHearing={issuer:job.barPatron.id,pilot:st.pilot,seal:st.seal,arrival:p.regionalBarArrivals.Denver,
   car:slip.car,weight:slip.weight,time:platformReports(slip)[slip.slot].time};
+ const hull=p.mission.arrest.ships.subject;
+ if(hull?.pos&&!hull.down){
+  const {model,pos,yaw,pitch,roll,health,maxHealth}=hull;
+  p.platformHearing.hull={model,pos:pos.slice(),yaw,pitch,roll,health,maxHealth,...p.mission.arrest.livery};
+ }
  log('The return half · '+st.pilot+' · Receipt filed at Quiet Reach. Ask Ora or '+job.barPatron.name+' about the hearing.');
 }
 

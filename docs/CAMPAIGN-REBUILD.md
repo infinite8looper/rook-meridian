@@ -2,6 +2,12 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The second seat
+
+[Play the recovery](BROWSER-QA.md#the-second-seat). The test for this story was whether the person on a routine warrant could come back with a problem only Rook could help solve. Keep the posting, the conversation, the abandoned ship and the return visit connected through the pilot save. The receipt clears the driver, yet the ship remains where the driver left it. Carry the actual location, hull condition and paint forward. A past verdict without coordinates cannot supply a believable wreck.
+
+Give the player time to ask the passenger a question during the trip. Make the answer matter in the next scene. The player who heard about the ticket punch knows why the driver stops for a toolbox. Either decision still lets the driver get home. The job changes the destination and the life the driver leads after landing. The punch changes a different person’s recollection. Verify both independently through saves, the final payment and another visit to the counter. Keep visual and performance review separate from that logic check.
+
 ## One hook
 
 [Wynn at the bread oven](http://127.0.0.1:8942/brass-432/review-starts.html?start=counter) · [Cedar Crossing pit office](http://127.0.0.1:8942/brass-432/review-starts.html?start=office) · [Inspect the brass check](http://127.0.0.1:8942/brass-432/review-starts.html?start=brass) · [Hand it in](http://127.0.0.1:8942/brass-432/review-starts.html?start=receipt)

@@ -28,6 +28,16 @@ function shift(){
  return run;
 }
 
+test('an older verdict without a flight record can lead to a new recovery only after closing',()=>{
+ const run=shift();
+ run("p.platformHearing={closed:false,issuer:'dora',pilot:'Earlier pilot'};ask()");
+ assert.ok(run("!job.platformSlip&&!platformEvidence(job)"));
+ run("p.platformHearing.closed=true;p.platformHearing.hull={pos:[0,0,1]};ask()");
+ assert.ok(run("!job.platformSlip&&!platformEvidence(job)"));
+ run("delete p.platformHearing.hull;ask()");
+ assert.ok(run("job.platformSlip&&p.platformHearing.pilot==='Earlier pilot'"));
+});
+
 test('a witness answers only at a live platform posting and on neutral terms',()=>{
  const run=shift();
  run("act('residentleave');ask();p.rep['Universal Shipping']=-1;talk();ask()");

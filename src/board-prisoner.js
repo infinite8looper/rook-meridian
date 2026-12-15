@@ -116,7 +116,7 @@ function releaseArrestPod(e,fromWreck){
  if(!fromWreck){e.fleeing=false;e.kind='traffic';e.freightTruce=true;e.retaliating=false;e.aggressed=false;e.returnFireUntil=0;e.cruise=false}
  focusContractTarget(spawnArrestPod(s));
  // A named story recording about the tug belongs only to its own pilot.
- if(s.mailAgreed)say('There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.',st.pilot,2);
+ if(s.mailAgreed)seatCall('agreed',st.pilot);
  else arrestCall(st.variant===1&&fromWreck?'emergency':st.variant===0&&!fromWreck&&st.pilot===arrestTalk.surrender[0]?'surrender':'pod');
  log(st.pilot+(fromWreck?' ejected from the wreck.':st.variant===1?' transferred through the collar.':' surrendered alive.'));save();
 }

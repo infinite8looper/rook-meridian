@@ -58803,6 +58803,792 @@
     "scene": "return-half"
   },
   {
+    "key": "Ora Linn\nThat punch cuts a little star. I know because my first driver used it to put a row of stars down my cuff. Her kid brought it back to show me.",
+    "line": "That punch cuts a little star. I know because my first driver used it to put a row of stars down my cuff. Her kid brought it back to show me.",
+    "speaker": "Ora Linn",
+    "text": "That punch cuts a little star. I know because my first driver used it to put a row of stars down my cuff. Her kid brought it back to show me.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Ora Linn\nHer punch cut a little star. The machinist is making her kid a new one. I gave him the cuff off my first uniform for a pattern.",
+    "line": "Her punch cut a little star. The machinist is making her kid a new one. I gave him the cuff off my first uniform for a pattern.",
+    "speaker": "Ora Linn",
+    "text": "Her punch cut a little star. The machinist is making her kid a new one. I gave him the cuff off my first uniform for a pattern.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Nessa Brel\nThe new night driver stops here at four. I leave the kettle on and a clean pillowcase over the bench. It’s a long walk back to the bunkhouse.",
+    "line": "The new night driver stops here at four. I leave the kettle on and a clean pillowcase over the bench. It’s a long walk back to the bunkhouse.",
+    "speaker": "Nessa Brel",
+    "text": "The new night driver stops here at four. I leave the kettle on and a clean pillowcase over the bench. It’s a long walk back to the bunkhouse.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Nessa Brel\nDid Kit tell you what came down on the first flight? Twelve jars of peaches. I paid for six. Your friend gave me the rest.",
+    "line": "Did Kit tell you what came down on the first flight? Twelve jars of peaches. I paid for six. Your friend gave me the rest.",
+    "speaker": "Nessa Brel",
+    "text": "Did Kit tell you what came down on the first flight? Twelve jars of peaches. I paid for six. Your friend gave me the rest.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Nessa Brel\nYour passenger left a coat on that chair. Been coming back for it every morning, then finding some excuse to leave it here.",
+    "line": "Your passenger left a coat on that chair. Been coming back for it every morning, then finding some excuse to leave it here.",
+    "speaker": "Nessa Brel",
+    "text": "Your passenger left a coat on that chair. Been coming back for it every morning, then finding some excuse to leave it here.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Kit Avra\nI asked for six crates of peaches. We had a good laugh about it. I’ll write “crates” in big letters on the next order.",
+    "line": "I asked for six crates of peaches. We had a good laugh about it. I’ll write “crates” in big letters on the next order.",
+    "speaker": "Kit Avra",
+    "text": "I asked for six crates of peaches. We had a good laugh about it. I’ll write “crates” in big letters on the next order.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Elias Rook\nDo you still have the punch?",
+    "line": "Do you still have the punch?",
+    "speaker": "Elias Rook",
+    "text": "Do you still have the punch?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Elias Rook\nWhy did you run when they called you in?",
+    "line": "Why did you run when they called you in?",
+    "speaker": "Elias Rook",
+    "text": "Why did you run when they called you in?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThat’s somebody else’s bag. Don’t call again.",
+    "line": "That’s somebody else’s bag. Don’t call again.",
+    "speaker": "Early shift driver",
+    "text": "That’s somebody else’s bag. Don’t call again.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThere’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "line": "There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "speaker": "Early shift driver",
+    "text": "There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "line": "I keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "speaker": "Early shift driver",
+    "text": "I keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThe ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "line": "The ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "speaker": "Early shift driver",
+    "text": "The ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nMy mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "line": "My mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "speaker": "Early shift driver",
+    "text": "My mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nShe gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "line": "She gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "speaker": "Early shift driver",
+    "text": "She gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "line": "I was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "speaker": "Early shift driver",
+    "text": "I was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThere. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "line": "There. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "speaker": "Early shift driver",
+    "text": "There. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "line": "I’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "speaker": "Early shift driver",
+    "text": "I’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThere’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "line": "There’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "speaker": "Early shift driver",
+    "text": "There’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nBlue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "line": "Blue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "speaker": "Early shift driver",
+    "text": "Blue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nYou got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "line": "You got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "speaker": "Early shift driver",
+    "text": "You got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nLeave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "line": "Leave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "speaker": "Early shift driver",
+    "text": "Leave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI’ll stop here. Form up again when you’re ready.",
+    "line": "I’ll stop here. Form up again when you’re ready.",
+    "speaker": "Early shift driver",
+    "text": "I’ll stop here. Form up again when you’re ready.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI can see you. Join formation when you’re ready.",
+    "line": "I can see you. Join formation when you’re ready.",
+    "speaker": "Early shift driver",
+    "text": "I can see you. Join formation when you’re ready.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI have your light on my wing.",
+    "line": "I have your light on my wing.",
+    "speaker": "Early shift driver",
+    "text": "I have your light on my wing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThey’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "line": "They’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "speaker": "Early shift driver",
+    "text": "They’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nThe clamps are on. Come down and sign the release.",
+    "line": "The clamps are on. Come down and sign the release.",
+    "speaker": "Early shift driver",
+    "text": "The clamps are on. Come down and sign the release.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Early shift driver\nI’ve lost sight of you. Can you come back?",
+    "line": "I’ve lost sight of you. Can you come back?",
+    "speaker": "Early shift driver",
+    "text": "I’ve lost sight of you. Can you come back?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Early shift driver",
+      "slot": 275753795,
+      "direction": "Man in his early thirties with a gentle baritone and a light Welsh accent. A shuttle pilot talking quietly to the person who just got him out of trouble."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThat’s somebody else’s bag. Don’t call again.",
+    "line": "That’s somebody else’s bag. Don’t call again.",
+    "speaker": "Late shift driver",
+    "text": "That’s somebody else’s bag. Don’t call again.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThere’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "line": "There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "speaker": "Late shift driver",
+    "text": "There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "line": "I keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "speaker": "Late shift driver",
+    "text": "I keep seeing the two of us in that capsule mirror. Me on the stretcher, you trying to get the straps loose with your gloves on. I never said thanks.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThe ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "line": "The ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "speaker": "Late shift driver",
+    "text": "The ship’s still where we left it. I can get the drive going if you let me ride out with you. I’ve had two offers of work since court.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nMy mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "line": "My mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "speaker": "Late shift driver",
+    "text": "My mum used to drive this run. We’d sit up here and she’d let me punch the tickets. I had to stand on the seat to see out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nShe gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "line": "She gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "speaker": "Late shift driver",
+    "text": "She gave me the punch the day I got my licence. It’s in the blue case under the floor. That spring still takes both hands.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "line": "I was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "speaker": "Late shift driver",
+    "text": "I was banned from the platforms once for sleeping in a car. I heard the warrant and thought, here we go again. I’d only just got my pass back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThere. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "line": "There. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "speaker": "Late shift driver",
+    "text": "There. See the blue case? I made the catch myself. Come alongside in formation and I’ll go across.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "line": "I’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "speaker": "Late shift driver",
+    "text": "I’m in. Give me a second. Oh, listen to that. Both pumps, first try.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThere’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "line": "There’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "speaker": "Late shift driver",
+    "text": "There’s a knock under the floor. Wait a moment. The catch on my tool locker’s come away.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nBlue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "line": "Blue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "speaker": "Late shift driver",
+    "text": "Blue case! Mum’s ticket punch is in there. Can you catch it? I can hold for a minute.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nYou got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "line": "You got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "speaker": "Late shift driver",
+    "text": "You got it. I can hear the punch rattling in the box. Come back on my wing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nLeave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "line": "Leave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "speaker": "Late shift driver",
+    "text": "Leave it. I’ll borrow a set at the depot. Come back on my wing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI’ll stop here. Form up again when you’re ready.",
+    "line": "I’ll stop here. Form up again when you’re ready.",
+    "speaker": "Late shift driver",
+    "text": "I’ll stop here. Form up again when you’re ready.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI can see you. Join formation when you’re ready.",
+    "line": "I can see you. Join formation when you’re ready.",
+    "speaker": "Late shift driver",
+    "text": "I can see you. Join formation when you’re ready.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI have your light on my wing.",
+    "line": "I have your light on my wing.",
+    "speaker": "Late shift driver",
+    "text": "I have your light on my wing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThey’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "line": "They’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "speaker": "Late shift driver",
+    "text": "They’ve given me a slot. Wait until I’m inside before you ask to dock.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nThe clamps are on. Come down and sign the release.",
+    "line": "The clamps are on. Come down and sign the release.",
+    "speaker": "Late shift driver",
+    "text": "The clamps are on. Come down and sign the release.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
+    "key": "Late shift driver\nI’ve lost sight of you. Can you come back?",
+    "line": "I’ve lost sight of you. Can you come back?",
+    "speaker": "Late shift driver",
+    "text": "I’ve lost sight of you. Can you come back?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Late shift driver",
+      "slot": 2785433760,
+      "direction": "Woman in her thirties, a soft spoken alto with a New Zealand accent. A practical, self taught driver gradually relaxing in the company of a trusted friend."
+    },
+    "scene": "second-seat"
+  },
+  {
     "key": "Lane control\nReading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "line": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "speaker": "Lane control",

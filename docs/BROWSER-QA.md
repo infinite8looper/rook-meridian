@@ -1,5 +1,26 @@
 # Local browser verification
 
+## The second seat
+
+[At the counter](http://127.0.0.1:8942/carrier-473/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-473/review-starts.html?start=passenger) · [Empty ship](http://127.0.0.1:8942/carrier-473/review-starts.html?start=starter) · [Transfer](http://127.0.0.1:8942/carrier-473/review-starts.html?start=capsule) · [Drifting case](http://127.0.0.1:8942/carrier-473/review-starts.html?start=bluecase) · [Night mail](http://127.0.0.1:8942/carrier-473/review-starts.html?start=nightmail) · [Saved](http://127.0.0.1:8942/carrier-473/review-starts.html?start=star) · [Lost](http://127.0.0.1:8942/carrier-473/review-starts.html?start=cuff)
+
+Click the highlighted pilot. The court has cleared a driver you brought in. The ship is still empty at the last fix.
+
+1. At Quiet Reach offer the driver a chair. Compare the price and the obligation for each job before signing. Kit’s job needs one nanobot. Signing launches Rook.
+2. Listen for the passenger after about 18 seconds in open flight. Ask one question in Pilot log. Open Controls → Nav and plot the recovery course. Check the ship’s name, finish and location against the earlier encounter.
+3. Select Objective and scan within 450 m. Stay in Formation for six seconds within 210 m and below 15 m/s relative speed. In external view watch the capsule run from one ship to the other. Break formation halfway and watch it come back. Rejoin and let the passenger restart the ship.
+4. After the warning, select the blue case and tractor within 1,500 m. Save while the beam is pulling. The case fits in the seat locker even with a full hold. Alternatively hail the driver within 900 m to leave it, or let a minute pass. Rejoin formation, follow the driver through traffic, then dock after them. Check the payment and speak to Nessa or Kit. Find Ora at Quiet Reach to hear what became of the punch.
+5. Check the counter and log on a landscape phone. The controls for both jobs and both questions should remain reachable. The motion of the capsule, its endpoints and the release of the blue case need a live visual review.
+
+Use a fresh output directory and a Quiet Reach save with the corresponding live posting. These examples use local starting pilots. The driver also tests a rejected receipt and reloads the pilot at each checkpoint.
+
+```sh
+node scripts/play/return-half.mjs dist/review/dec14-duet229/home.json new-kitchen-run dora kitchen take
+node scripts/play/return-half.mjs dist/review/dec14-mail237/pell250.json new-mail-run pell line timeout
+```
+
+Use `leave` instead of `timeout` to test the deliberate hail. To create a new posting save, visit the bar from another room until Dora or Pell has the prisoner job, then save the pilot before asking about the pouch.
+
 ## The return half
 
 [Dora’s offer](http://127.0.0.1:8942/carrier-471/review-landscape.html?start=mailcheck) · [Three receipts](http://127.0.0.1:8942/carrier-471/review-starts.html?start=stub) · [Delivery](http://127.0.0.1:8942/carrier-471/review-starts.html?start=casefile) · [Court verdict](http://127.0.0.1:8942/carrier-471/review-landscape.html?start=witness)

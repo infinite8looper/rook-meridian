@@ -109,6 +109,7 @@ function abandonContract(){
   p.paleWatch.transfer=true;
   log('Suit 16 · Survivor handed to local medics. Pale Reach closed the search without payment.');
  }
+ closeReliefFlight();
  if(p.mission.def?.barPatron)residentMissionOutcome(p.mission.def,'abandoned');
  {const employer=p.mission.employer||p.mission.def?.employer||sys().house;changeReputation(employer,factionEvent(employer,3,-5),'Contract abandoned')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract abandoned');save();return true}
 function meetFaction(name){

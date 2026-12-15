@@ -17,7 +17,10 @@ const escortNames=['Copper Finch','Salt Ferry','Nine Bells'];
 const escortCargo=[{'Kiln brick':18},{'Clinic supplies':12},{'Spinning frames':10}];
 const escortBriefs=['Copper Finch is carrying replacement kiln brick. Raiders have been picking off the heavy loads.','Salt Ferry has medicines for the port clinic. The tender has a light hull and needs close cover.','Nine Bells and Thread Count are hauling spinning frames for a mill. Both freighters must reach the receiving dock.'];
 function escortSpeaker(key){return ['muster','recall','inspect','cleared'].includes(key)?'Lane control':'Merrit Fenn'}
-function escortCall(key){say(escortCalls[key],escortSpeaker(key),2)}
+function escortCall(key){
+ if(step()?.relief){seatCall(key);return}
+ say(escortCalls[key],escortSpeaker(key),2);
+}
 function boardEscortStep(origin,variant){
  const ports=world.filter(e=>e!==origin&&hasFixedBerth(e)&&!e.prisonWard&&!e.yardGantry);
  const routes=ports.map(port=>({port,range:dist(contactFix(origin),contactFix(port))})).sort((a,b)=>b.range-a.range);
@@ -43,7 +46,7 @@ function escortHauler(){return world.find(e=>e.boardHauler&&!e.dead)}
 function escortBerth(name){return world.find(e=>hasFixedBerth(e)&&e.name===name)}
 function buildBoardEscort(st){
  const m=p.mission,home=escortOrigin(st.issuer),port=escortBerth(st.destination);
- const s=m.escortRun??={phase:'muster',ships:{},away:0};
+ const s=m.escortRun??={phase:st.relief?'locate':'muster',ships:{},away:0};
  if(st.inspection&&!s.inspected){
   s.checkpoint??=contractFlightSites(home.name,[p.system,home.name,st.destination,st.ship].join('/'),1)[0];
   add('beacon','Freight seal checkpoint',s.checkpoint.slice(),{mission:true,escortCheckpoint:true,r:9,scale:3});
@@ -51,6 +54,11 @@ function buildBoardEscort(st){
  const start=escortExit(home),axis=V.unit(V.sub(start,chartOrigin(home)));
  const hull=add('escort',st.ship,start,{departure:start.slice(),model:[7,32,33][st.variant],scale:5.2,r:14,mission:true,boardHauler:true,cargo:{...escortCargo[st.variant]},health:st.variant===1?310:430,maxHealth:st.variant===1?310:430,
   yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1])});
+ if(st.relief){
+  Object.assign(hull,{scale:3,r:8},st.parked,{reliefShip:st.relief,cargo:{},pos:st.parked.pos.slice(),departure:st.parked.pos.slice()});
+  if(hull.finish)npcHullFinishes.set(hull,hull.finish);
+  if(['locate','transfer'].includes(s.phase))hull.name=st.ship+' · empty ship';
+ }
  if(s.blackout?.remaining>0){
   const ring=escortRing(s.blackout.key);if(ring){ring.laneHull=0;ring.disabledUntil=simTime+s.blackout.remaining}
  }
@@ -65,6 +73,7 @@ function buildBoardEscort(st){
   if(s.tail)Object.assign(tail,s.tail);
   if(s.tailVisit)tail.npcPort={...s.tailVisit,port:port.id,ticket:++portQueueTicket};
  }
+ if(st.relief&&s.phase==='case')return spawnToolbox(s);
  for(const [slot,saved] of Object.entries(s.ships))if(!saved.down)spawnEscortRaider(hull,Number(slot),saved);
  return hull;
 }
@@ -97,6 +106,7 @@ function rememberBoardEscort(){
   s.blackout.remaining=Math.max(0,(ring?.disabledUntil||0)-simTime);
  }
  s.hull=escortShipPose(h);
+ if(h.reliefShip)rememberToolbox(s);
  const tail=escortTender();if(tail){s.tail=escortShipPose(tail);s.tailVisit=escortPortVisit(tail)}
  s.formation=flight.autoMode==='formation'&&flight.auto===h.id||transit?.formation===h.id;
  s.used=(h.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))).filter(Boolean);
@@ -119,6 +129,11 @@ function hailBoardEscort(e){
  if(!e.boardHauler&&!e.boardTender)return false;
  if(dist(e.pos,flight.pos)>900||warp||transit){notify('Convoy radio · approach within 900 m outside the lane');return true}
  const s=p.mission.escortRun,h=escortHauler();
+ if(h.reliefShip&&s.phase==='case'){endToolbox(false);return true}
+ if(h.reliefShip&&s.phase==='brake'){notify('Pilot braking · stand by');return true}
+ if(h.reliefShip&&['locate','transfer'].includes(s.phase)){
+  notify(s.phase==='locate'?'No crew aboard · scan the ship within 450 m':'Pilot waiting in your second seat · hold formation');return true;
+ }
  if(s.phase==='inbound'&&!h.npcLane){
   if(flight.auto===h.id)manualFlight();
   s.phase='hold';h.cruise=false;h.cruiseCharge=0;escortCall('hold');save();
@@ -141,6 +156,7 @@ function moveBoardEscort(h,dt){
  const checkpoint=st.inspection&&!s.inspected&&world.find(e=>e.escortCheckpoint),next=checkpoint||port;
  if(s.phase==='inspection'){h.vel=[0,0,0];return}
  const joined=flight.autoMode==='formation'&&flight.auto===h.id&&range<210;
+ if(st.relief&&(reliefTransfer(h,s,dt,joined)||flyToolbox(h,s,dt)))return;
  if(s.phase==='muster'||s.phase==='regroup'||s.phase==='hold'){
   if(!joined){h.vel=V.mul(h.vel,Math.exp(-dt*2.5));h.pos=V.add(h.pos,V.mul(h.vel,dt));return}
   if(s.phase==='muster')escortCall('coupled');
@@ -181,7 +197,7 @@ function moveBoardEscort(h,dt){
 }
 function monitorBoardEscort(dt){
  if(!boardEscortActive()||p.port||mode!=='flight'||flight.sequence)return;
- const s=p.mission.escortRun,h=escortHauler();if(!s||!h||s.phase==='muster')return;
+ const s=p.mission.escortRun,h=escortHauler();if(!s||!h||['muster','locate','transfer'].includes(s.phase))return;
  const separated=dist(flight.pos,h.pos)>3600;
  if(separated&&!s.away)escortCall('recall');
  s.away=separated?s.away+dt:0;
@@ -189,6 +205,7 @@ function monitorBoardEscort(dt){
 }
 function boardEscortOrders(){
  const st=step(),s=p.mission.escortRun,h=escortHauler(),integrity=h?Math.round(100*h.health/h.maxHealth):0;
+ if(st.relief)return reliefOrders(st,s,h);
  if(!s||!h)return [st.ship+' → '+st.destination,'Launch to rendezvous with the freighter'];
  const cues={inspection:'Select Objective and scan the lead ship at the seal checkpoint',muster:'Select Objective, then Formation to depart',outbound:'Hold formation for the convoy crossing',ambush:'Break formation and drive off the raiders',regroup:'Select Objective, then Formation to resume',hold:'Convoy holding · join Formation to resume',inbound:st.inspection&&!s.inspected?'Escort the freight to the seal checkpoint':'Cover the run to port · hail to request a hold',approach:'Cover the freighter until it docks'};
  const tail=escortTender(),hulls=tail?st.ship+' '+integrity+'% · '+tail.name+' '+Math.round(tail.health/tail.maxHealth*100)+'%':'hull '+integrity+'%';

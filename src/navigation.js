@@ -434,6 +434,9 @@ function sensorAction(e,d){
   return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)||!inInspectionRange(e)];
  }
  if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='case')return ['sensorcmd:KeyP','Leave the case',locked||d>900];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='locate')return ['sensorcmd:KeyO','Read starter',locked||d>450];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='transfer')return ['sensorcmd:F4','Hold formation',locked||!pilotControlState('wing',e,currentManeuver()).available];
  if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
  if(e.arrestRole==='subject'&&arrestJob()?.variant===1&&p.mission.arrest.phase==='contact'&&p.mission.arrest.contact)return ['sensorcmd:F4','Match transport',locked||!pilotControlState('wing',e,currentManeuver()).available];
  if(e.arrestRole==='subject'&&platformHailReady())return ['sensorcmd:KeyP','Send receipt',locked||d>700+e.r];
@@ -1171,7 +1174,7 @@ function releasedCourseAction(resume){
  delete flight.releasedCourse;save();updateManeuverStrip();
 }
 function plotLocalCourse(destination,requestDock=false){
- if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
+ if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch'&&!destination.reliefShip)||!chartContactVisible(destination))return false;
  if(requestDock&&!canRouteToBerth(destination))return false;
  delete flight.releasedCourse;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[],requestDock};return advanceLocalCourse();

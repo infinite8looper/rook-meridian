@@ -35,15 +35,16 @@ function updateRadio(dt){
  }
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
 }
-function say(line,speaker='Flight control',priority=0,recording=null){
+function say(line,speaker='Flight control',priority=0,recording=null,performer=null){
  if(!line||(radio?.priority||0)>priority&&radio.time>0)return;
  const split=line.indexOf(' — ');
  if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}
  if(radio?.terminalClosing)delete radio.terminalClosing.recording;
- if(priority>=1)recordTransmission(line,speaker);
+ const voice=performer||speaker;
+ if(priority>=1)recordTransmission(line,voice);
  radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};
- const offset=recording&&Number.isFinite(recording.time)&&recording.voice===VoiceBank.key(line,speaker)?Math.max(0,recording.time):0;
- AudioDeck.speak(line,speaker,offset);
+ const offset=recording&&Number.isFinite(recording.time)&&recording.voice===VoiceBank.key(line,voice)?Math.max(0,recording.time):0;
+ AudioDeck.speak(line,voice,offset);
 }
 function newPilot(slot){return {slot,dispatchRevision:1,gammaOrbitSurvey:1,hullRegistry:Date.now(),tidehavenSurvey:1,forgeSurvey:1,eisenmarkSurvey:1,veilSurvey:1,retreatSurvey:1,silentArchSurvey:1,brassSpireSurvey:1,heartwaterSurvey:1,hoshinSurvey:1,azureSurvey:1,verdantSurvey:1,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,scholarsHorizon:1,goldenHorizon:1,...(slot==='free'?{planetRingSurvey:1,zone21Survey:1,greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null},arrivalStandings:1}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],shipyardFittings:true,hardware:{thruster:'yard'},hardwareOwned:{thruster:['yard']},credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
@@ -705,6 +706,7 @@ function settleMission(m,st,d){
  if(d.patrolCall)settlePatrolCall(m);
  if(d.patrolCrew)filePatrolRoll(m);
  if(d.fennFlight)fileFennStrip(m);
+ if(d.relief){p.platformHearing.outcome=d.relief;p.platformHearing.tool=m.escortRun.tool}
  if(d.barPatron)residentMissionOutcome(d,'success');
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
@@ -1414,7 +1416,7 @@ function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}
 function scanTarget(){
  flight.scanSwitchTime=simTime;
  const t=target();if(!t){notify('Select a contact first');return}
- if(scanYardBell(t))return;
+ if(reliefScan(t)||scanYardBell(t))return;
  if(t.watchAddress){signalYardWatch(t);return}
  if(!hasShipManifest(t)||inInspectionRange(t)){
   if(scanBorderDevice(t)||readArrestLead(t,'scan')||scanDisposalCase(t))return;

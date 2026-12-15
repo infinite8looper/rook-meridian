@@ -355,6 +355,14 @@ for(const [speaker,...dialogue] of receipts)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='return-half';
 }
+const seat=vm.runInNewContext(['verdant-counter','quiet-reach','second-seat'].map(name=>
+ fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+`
+ [...Object.entries(reliefLines).map(([id,takes])=>[(bellowsRoom.byId.get(id)||verdantRoom.byId.get(id)).name,...Object.values(takes)]),
+  ['Elias Rook',...Object.values(seatQuestions)],...seatVoices.map(actor=>[actor,...Object.values(seatScript)])]`);
+for(const [speaker,...dialogue] of seat)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='second-seat';
+}
 const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
 for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
  for(const [id,line] of Object.entries(linesById)){

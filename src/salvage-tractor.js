@@ -31,11 +31,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.reliefBox)return p.mission?.escortRun?.phase==='case';
  if(e.lairCell)return inLairCore()&&lairState().phase==='core'&&!p.mission.cellTaken;
  if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
  if(e.boatIndex!==undefined){
@@ -62,6 +63,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.reliefBox)return endToolbox(true);
  if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
@@ -102,7 +104,7 @@ function updateSalvageTractor(dt,worldStep=false){
   }
   let time=dt;
   if(pull.haul===null){
-   const drifting=e.boatIndex!==undefined||e.yardTow||e.coldStoreCase!=null,reachTime=drifting?driftingCaseBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
+   const drifting=e.reliefBox||e.boatIndex!==undefined||e.yardTow||e.coldStoreCase!=null,reachTime=drifting?driftingCaseBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
    if(reachTime>time){pull.reach+=time*tractorReachSpeed;continue}
    if(drifting){
     const contact=V.add(e.pos,V.mul(e.vel,reachTime));
