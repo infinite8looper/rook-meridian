@@ -90,6 +90,9 @@ test('a recovered paid canister and free salvage use the actual cost of the mixe
   tradeCommodity(fuel,4,false);launch();finishApproach();
   jettison(fuel,2);save();startPilot('free');take(2);`);
  assert.ok(run("p.credits===11568&&p.cargo[name]===4&&p.basis[name]===54"));
+ const offer=run("contactSummary(world.find(e=>e.good===name&&!e.dead))");
+ assert.match(offer,/Tractor 2 units.*Best open local bid.*126 cr each · 252 cr for 2 before losses/);
+ assert.doesNotMatch(offer,/150 cr each/);
  run(`recoverCommodity(world.find(e=>e.good===name&&!e.dead));doAction('cargo');doAction('tradebid:cargo'+fuel)`);
  assert.ok(run("p.cargo[name]===6&&p.basis[name]===72&&ui.innerHTML.includes('+324 cr')"));
  run(`act('back');act('back');dockAt(world.find(e=>e.name===yard));tradeCommodity(fuel,6,true)`);
