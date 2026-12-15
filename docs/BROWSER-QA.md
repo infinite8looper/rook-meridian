@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Before the whistle
+
+The [Greyhaven flight review](http://127.0.0.1:8942/carrier-566/review-starts.html?start=whistle) uses live build `9ed5bb88c811c3b0`. Select the highlighted pilot. Reload the page to try another outcome. Allow about five minutes for both ships and the follow-up.
+
+* Meet Nell at Silver Crossing and take the two slips. Launch and open the Pilot log. [Scan Crosshead](http://127.0.0.1:8942/carrier-566/review-starts.html?start=crosshead) within 2 km. Check for eight engine components and join formation. [Ride the line to Cobalt](http://127.0.0.1:8942/carrier-566/review-starts.html?start=pumpturn) and stay through unloading.
+* [Wait at the receiving door](http://127.0.0.1:8942/carrier-566/review-starts.html?start=pumpcrate). Ovenbird takes the rotor and sixteen units of alloy. [Scan the new manifest](http://127.0.0.1:8942/carrier-566/review-starts.html?start=ovenbird) and join the ferry before it leaves. The clerk signs at Greyhaven’s ring. Take your own ship down to the concourse.
+* [Choose the first shift](http://127.0.0.1:8942/carrier-566/review-starts.html?start=hotwater). The payment is 3,600 cr. Launch and scan Ovenbird on the return flight. Compare [the washhouse](http://127.0.0.1:8942/carrier-566/review-starts.html?start=washrun) with [the bakery](http://127.0.0.1:8942/carrier-566/review-starts.html?start=ovenrun). Stay for the crew’s reply after the delivery at Cobalt.
+
+Reproduce with `node scripts/play/before-whistle.mjs <new-directory> wash` and `node scripts/play/before-whistle.mjs <another-new-directory> oven`. The pilot uses the ordinary desk and log actions and reloads during all three lane rides and berth approaches. The runs include the first visit to Nell without the clock job. For the alternate opening, finish Soot on the clock and visit Silver Crossing on the same pilot.
+
 ## Engine streams and the inspection bay
 
 [Open the four-scene review](http://127.0.0.1:8942/drive-120/site/review-starts.html) or [try the landscape layout](http://127.0.0.1:8942/drive-120/site/review-landscape.html). Choose the highlighted pilot on a direct link. These pages use a private save store. Each run starts the live game.
