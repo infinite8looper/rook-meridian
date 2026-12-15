@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Live Verdant Reach review
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.
+
+**Review on this Mac.** [Watch departures](http://127.0.0.1:8942/carrier-488/review-starts.html?start=departures&timing=1) · [Cockpit launch](http://127.0.0.1:8942/carrier-488/review-landscape.html?start=clearexit&timing=1) · [Scan Bearing West](http://127.0.0.1:8942/carrier-488/review-starts.html?start=bearing) · [Read the receipt](http://127.0.0.1:8942/carrier-488/review-starts.html?start=clerk). Select the highlighted pilot. All four returned HTTP 200. All 130 starts in /private/tmp/rook-slag107-starts.json loaded with the game scripts in the isolated test tree. Private build 9ef1e263cd47aade, game cc4cd9c4346d, 462 scripts. [Checks and controls](BROWSER-QA.md#verdant-reach-and-willow-landing-windows).
+
+**8d5c41fc.** Desktop Chrome worked via native computer use in a new temporary tab, even though headless Chrome aborted and the browser access host was unavailable. Only close the test tab you create. The private starts use memory-only saves. In the WebGL gallery the first transport recedes across the window. Rook’s ship and the hangar floor remain visible. The cockpit shows the grid, then rasterizing tags, target brackets and normal manual flight with Verdant Reach aft. The same controls were visible in the 667 × 275 desktop landscape preview. A physical phone still needs review.
+
+**Timing.** The old frame meter sometimes counted the entire save load as a missed frame. A temporary instrumented build measured 631 ms to set up a pilot and 65 ms between callbacks, while the old meter displayed 641 ms. The new meter samples completed callbacks on the monotonic clock, logs pilot setup separately and preserves the worst launch gap across the return to manual flight. Slot restores begin the apron clock after loading and discard an older queued frame. Forward windshield stencils and the finish now prepare at port like the aft glass. In two diagnostic runs before that change the queue to cockpit handoff took 123 and 326 ms. In the final build the launch peaks were 70 ms desktop and 54 ms in the phone-sized frame. The opening bay still reached 112 ms at 0.1 s before the freighter entered, with steady samples of 120 draws/s later. Counts are browser draws, not monitor presentation. The 114-test cockpit and navigation run and 26-test launch and timing rerun passed.
+
+**Next.** Profile the remaining first material upload and parked ship repaint at the window, then continue the Drift-29 hauls. See the Drift-23 entry below for the active work list, review scripts and pre-existing user edits. No external deployment. DNS for github.com still failed and the GitHub connector cannot transfer local Git history. Incremental backup dist/review/verdant-glass.bundle requires f711607d.
+
 ## December 15 · Drift-23 traffic watch and gallery timing
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.

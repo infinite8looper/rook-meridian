@@ -2,15 +2,25 @@
 
 ## Verdant Reach and Willow Landing windows
 
-[Verdant Reach departure](http://127.0.0.1:8942/carrier-486/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-486/review-landscape.html?start=clearexit&timing=1)
+[Verdant Reach departure](http://127.0.0.1:8942/carrier-488/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-488/review-landscape.html?start=clearexit&timing=1)
 
 Click the highlighted pilot. In the first link, look for the bow at the side of the opening, then the crew turning to join its escort. Watch a full minute for a second ship and incoming traffic. In the second link, Rook waits behind the first carrier. Watch for a skipped beat as the cockpit takes over. Compare the first and second plays using the frame meter. Record the renderer and longest gap. At Willow Landing, watch a complete pair of passes in the bar with motion enabled. The stern should clear the frame even on the receding leg.
+
+In build 9ef1e263cd47aade, desktop Chrome showed the parked ship and the floor throughout the sampled gallery views. After the queue, the cockpit stayed in view through the grid, tag scan and manual flight. The 667 × 275 preview ran inside desktop Chrome. A physical phone still needs checking.
+
+| WebGL view | Pilot setup | Largest gap in bay or queue | Largest gap during launch |
+| --- | ---: | ---: | ---: |
+| Watch departures | 556 ms | 112 ms | — |
+| Cockpit | 619 ms | 104 ms | 70 ms |
+| Landscape preview | 595 ms | 106 ms | 54 ms |
+
+The bay peaks came about a tenth of a second into play, before the freighter entered. Later samples showed 120 draws/s. The optional meter uses actual callback times and counts a transition into and out of launch in its launch peak. Older builds could count the preceding save restore in the first interval because the first callback carried a stale timestamp. The readings are specific to these runs. Check cold texture upload and the parked ship repaint next.
 
 The Canvas renderer now keeps separate pictures of repeated fittings on the same object. On the booked save, a 45-sample CPU check after the initial draw took about 21 ms per Canvas finish, down from 28 ms. This ran the projection and sorting code in Node with drawing calls stubbed. Browser painting, GPU and display cadence need a separate check. The Willow window advances on every display callback during a pass. Both render paths passed the 30, 60, 90 and 120 Hz simulation checks in `tests/willow-window.test.mjs`.
 
 ## Drift-23 traffic watch
 
-[Scan Bearing West](http://127.0.0.1:8942/carrier-486/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-486/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-486/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-486/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-486/review-starts.html?start=oreboat)
+[Scan Bearing West](http://127.0.0.1:8942/carrier-488/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-488/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-488/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-488/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-488/review-starts.html?start=oreboat)
 
 Under Local traffic, scan the hold and choose Follow. The ship carries 48 units of machinery. Stay outside the station while the clerk signs. Open Pilot log, expand Signed waybills and choose Inspect ship. Scan the return load and compare the beryllium with the machinery on the same page.
 
