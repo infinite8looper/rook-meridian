@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Save and restart
+
+Build `bd584e710f49e362`. Choose the highlighted temporary pilot. These local pages keep saves in memory until refresh. The regular game persists checkpoints in browser storage.
+
+* [In pursuit](http://127.0.0.1:8942/carrier-601/review-landscape.html?start=saveflight) starts paused with an interceptor nearby. Choose **Quick save**, then **Save / load game**. Type a name, press Enter, and check both entries exist. Back out, cancel a restart and check that the original pilot remains. Confirm a restart, press **F1**, then load **Before restart**. Check the four fuel units, the contact and the pinned buyer. After a diversion, use **Nav → Fly to buyer** to rejoin the delivery.
+* [In a lane](http://127.0.0.1:8942/carrier-601/review-landscape.html?start=savelane) opens the checkpoint screen in transit. Leave the name blank, save and reload. Check the system and time on the label and the ship’s position in the lane.
+* [At the yard](http://127.0.0.1:8942/carrier-601/review-landscape.html?start=freightbill) opens the pilot log. The statement should show 946 cr in sales, 432 cr in cost and an 85 cr award for a 599 cr gain.
+
+Reproduce with `node scripts/play/freight-exposure.mjs 1 --defend=lucent --resume=62 --named --pilots=dist/review/defended` and a separate run using `3 --defend=stock --resume=56 --named --pilots=dist/review/stock`. Use fresh output directories. The controls and accounting ran in the game simulation. Visual checks of the menus on desktop and landscape phones are still open.
+
 ## Brass Landing pursuit
 
 Build `e23adae06e6ac5ae`. Select the highlighted temporary pilot. Both checkpoints came from a Best path delivery with the starter ship and four units of H-Fuel. The game supplied the interceptor. Its timing and bearing vary on other departures.
