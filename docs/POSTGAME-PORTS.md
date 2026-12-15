@@ -2,9 +2,13 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Meridian exchange
+
+Some Longhaul Union convoys departing Cedar Anchor for Verdant Reach continue to Juniper Reach before heading home via Verdant Reach. The published route is in Contacts. Cargo still requires a scan. Look for the fresh loads of alloy and machinery. A second carrier can unload first, and the dealer combines the lots. Each consignment keeps its own clock while you are away. [Fly a full circuit or help the two kitchens](BROWSER-QA.md#night-bread).
+
 ## Following a shipment
 
-Scan a freight ship on an Aster route to keep its registration in **Scanned ships**. Follow it across the gate or fly your own route to meet it. Where a local course is available, Freight watch opens the chart and leaves the helm alone. After delivery choose **Pilot log → Signed waybills → Inspect ship** to compare your scan with the receiver’s tally. Even when two ships unload the same goods, each carries its own signature. Rook keeps the last two slips on that hull after the six most recent signatures rotate out of the log. [Try both routes](BROWSER-QA.md#registered-freight-ships).
+Scan a freight ship on an Aster route to keep its registration in **Scanned ships**. Follow it across the gate or fly your own route to meet it. Where a local course is available, Freight watch opens the chart and leaves the helm alone. After delivery choose **Pilot log → Signed waybills → Inspect ship** to compare your scan with the receiver’s tally. Even when two ships unload the same goods, each carries its own signature. Rook keeps four slips per Longhaul Union hull and two per other hull. The general log keeps six signatures. [Try both routes](BROWSER-QA.md#registered-freight-ships).
 
 ## The second part
 

@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Launch motion
+
+- [x] Measure the transport and its moving exhaust against the Verdant Reach aperture. Check [other traffic through departure](BROWSER-QA.md#verdant-reach-departure-and-the-exchange) and maintain frame cadence past the distance cutoff.
+- [ ] Compare cold and warm playback through the cockpit transition on desktop and a physical landscape phone. Inspect glow, occlusion and model upload stalls.
+
 ## Landscape phone flight
 
 - [x] Fly [A lift of her own](BROWSER-QA.md#a-lift-of-her-own) through both postings. Test replacement ships, a wrong tally, one payment and Pia’s first shift.
@@ -1230,7 +1235,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Preserve recent departures across the same Aster gate in either direction. Keep independent orders, scan privacy, perishable losses and multiple groups distinct on reload. Verify delivery at both receiving stations.
 - [x] Follow Aster loads via a different passage. Check a short jump hole route to Red Mesa and a longer connection via Lens Reach. Keep signed counts after a sale and retire stale stock.
 - [x] Leave both receiving systems and return mid-delivery. Preserve lane progress, repair time, berth tickets and signed counts. Check dead ships, a new formation leader, repeated jumps and overlapping lots of the same good.
-- [ ] Extend through freight beyond the first two destinations. Verify busy queues and long absences on physical phones, including time spent restoring traffic at the jump. Open-space head starts are approximate and do not simulate remote combat.
+- [x] Follow the Meridian exchange for four calls on one registration. Verify another group can unload the same commodity and retain its own tally. Test independent clearance and a paired transport with escort.
+- [x] Play [Night bread](BROWSER-QA.md#night-bread) using the landed alloy. Check partial deliveries, payment, both choices, perishable stock and reloads.
+- [ ] Check the two counters and four signatures on a landscape phone. Record and review Kit and Eli. Verify busy queues and long absences on physical phones, including time spent restoring traffic at the jump. Open-space head starts are approximate and do not simulate remote combat.
 - [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.
 
 ## Formation lane coupling

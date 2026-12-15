@@ -1,5 +1,9 @@
 # Station bar residents
 
+## Night bread
+
+Kit Avra at Verdant Reach and Eli Verret at Juniper Reach once worked in the same kitchen. [Follow up on the oven](BROWSER-QA.md#night-bread) at Kit’s bar or take the order by radio after a signed Longhaul Union delivery at Verdant Reach. The two counters take partial deliveries, pay on completion and leave the mission slot free. The first trays can go to the watch for five points of Longhaul Union standing. If you choose tins instead, either cook can turn two Food Rations into two Luxury Food once per landing. Cargo age carries over if you mix in an older batch.
+
 ## Silver Landing canteen
 
 Mo Rill tends the counter. Three regulars rotate among the other seats. Iri Tan offers Guild jobs. Cal Moss and Mei Baird handle introductions. Orin Dey sells a Cedar Anchor market report. Suli Kern knows what went missing from the cold store. Public work and rounds remain available.

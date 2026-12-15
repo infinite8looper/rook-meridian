@@ -2,6 +2,10 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## The night watch
+
+[Play Night bread](BROWSER-QA.md#night-bread) in Free Flight or after the campaign. The exchange runs even if Rook never meets Kit. Her story starts with thirteen people and one heel of bread. Eli remembers how she gave him his first apron. Let the player solve the supply problem by shopping at the source or following a shipment and buying part of it at the receiving port. Both cooks remember who got the first trays. Check that a return flight to an earlier stop carries different goods and a different reason to visit.
+
 ## A lift of her own
 
 [Fly the witness run](BROWSER-QA.md#a-lift-of-her-own). A father can teach his daughter the job and still be the wrong person to sign her papers. Let Rook ask Pia what each post would mean to her before choosing. The first signature can come from a cargo run the player took before meeting either of them. The second comes from following that same vessel back with its new load. The two receipts remain in the witness book after the freight desk rotates.

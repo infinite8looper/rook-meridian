@@ -1,5 +1,9 @@
 # Voice production
 
+## Night bread
+
+Ten lines in `night-bread` await recording and review. Use Kit Avra’s existing voice at Verdant Reach. Cast Eli Verret once for all his Juniper Reach appearances. Check the beat between the screwdriver and the apron, then listen to the two halves of the joke on the tin. Keep the written responses available while the takes are missing.
+
 ## A lift of her own
 
 The `lift-test` scene has 52 new catalogue entries. Keep Uli Sorn’s existing direction. Check the changing speakers at the hoist phone and give Pia the same voice at both posts. Mo’s two replies should sound like he has had time to miss his daughter or to start sharing an office. The lines still need recordings.
