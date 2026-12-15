@@ -13,6 +13,18 @@
 .launch-order span{font-variant-numeric:tabular-nums}
 .launch-order i{height:3px;overflow:hidden;background:#9ee9e229}
 .launch-order i:before{content:"";display:block;height:100%;background:var(--signal);transform-origin:left;transform:scaleX(var(--cleared));transition:transform .18s linear}
+/* Keep the traffic window open while the preceding ship clears. The
+   queue sits over the deck, below the horizon, even on short phones. */
+#ui .panel:has(>.viewhead>.window-order){background:transparent;box-shadow:none}
+#ui .panel:has(>.viewhead>.launch-order.window-order)>:not(.viewhead),
+#ui .panel:has(>.viewhead>.window-order):before,
+#ui .viewhead:has(>.window-order) .wealth{display:none}
+#ui .panel>.viewhead:has(>.launch-order.window-order){
+ position:absolute;inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto;padding:6px 9px 6px 12px;
+ background:linear-gradient(100deg,#06141ef7,#081822e8);border:1px solid #9ac9cd66;box-shadow:0 5px 18px #0008
+}
+#ui .viewhead:has(>.window-order) button{min-height:44px;white-space:nowrap}
 @media(max-width:850px),(max-height:480px){
  #ui .viewhead:has(.launch-order) .wealth{display:none}
  .launch-order,.launch-order strong{font-size:12px}

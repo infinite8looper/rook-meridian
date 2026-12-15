@@ -75,8 +75,8 @@ function pilotBerthQueue(){
   hint:(remaining>0?remaining+' s on this transit · ':'')+(out?'Automatic launch on clearance.':'Docking resumes automatically.')
  };
 }
-// Keep the rest of the room in place. Only the name and count change
-// when a ship clears. The time belongs to that ship, never the whole queue.
+// Keep the room mounted during the wait so cancelling restores the same
+// counter and scroll position. The time belongs to the current transit.
 function showLaunchQueue(){
  const header=ui.querySelectorAll('.viewhead')[0];
  if(!header)return;
@@ -85,7 +85,9 @@ function showLaunchQueue(){
  if(!card){
   card=document.createElement('div');card.className='launch-order';
   card.innerHTML='<strong role="status"></strong><span></span><i></i>';
+  if(lastPortTab==='concourse'&&dockVista?.camera.interiorPort)card.classList.add('window-order');
   header.appendChild(card);
+  if(card.classList.contains('window-order'))header.querySelector('[data-action="launch"]')?.focus({preventScroll:true});
  }
  const text=q?DisplayNames.text(q.status+' · '+q.text):'Launch · Waiting for the berth';
  const title=card.querySelector('strong'),hint=card.querySelector('span');
@@ -93,6 +95,7 @@ function showLaunchQueue(){
  const line=q?.hint||'Automatic launch on clearance.';
  if(hint.textContent!==line)hint.textContent=line;
  card.style.setProperty('--cleared',String(q?.progress||0));
+ return true;
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){

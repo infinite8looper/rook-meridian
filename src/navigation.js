@@ -712,11 +712,10 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
    if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');
    flight.dockingWait=port.id;flight.auto=port.id;flight.autoMode='dock';
   }else{
-   notify('Launch requested · holding for flight traffic');
    for(const button of ui.querySelectorAll('[data-action="launch"]')){
     button.dataset.launchLabel??=button.textContent;button.textContent='Cancel launch request';
    }
-   showLaunchQueue();
+   if(!showLaunchQueue())notify('Launch requested · holding for flight traffic');
   }
   return;
  }

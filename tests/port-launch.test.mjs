@@ -29,6 +29,25 @@ function departures(){
  return run;
 }
 
+test('a queued launch clears the window and Back restores the same counter without freezing traffic',()=>{
+ const run=departures();
+ run(`
+ const view=dockVista,launchControl={textContent:'Launch',dataset:{},focus(){this.focused=true}};
+ let order=null;
+ const head={querySelector:key=>key==='.launch-order'?order:launchControl,appendChild:el=>order=el};
+ ui.querySelectorAll=key=>key==='.viewhead'?[head]:key==='.launch-order'?(order?[order]:[]):[launchControl];
+ document.createElement=()=>{
+  const classes=new Set(),title={},hint={};
+  return {classList:{add:k=>classes.add(k),contains:k=>classes.has(k)},style:{setProperty(){}},
+   querySelector:key=>key==='strong'?title:hint,remove(){order=null}};
+ };
+ doAction('launch');`);
+ assert.ok(run("order?.classList.contains('window-order')&&launchControl.focused&&launchControl.textContent==='Cancel launch request'"));
+ assert.ok(run("order.querySelector('strong').textContent.includes('AHEAD')"));
+ run('const age=lead.npcPort.age;back();watch();');
+ assert.ok(run("!order&&!flight.portRequest&&mode==='station'&&dockVista===view&&launchControl.textContent==='Launch'&&lead.npcPort.age>age"));
+});
+
 test('a long transport enters the window from the side and clears the door at display cadence',()=>{
  const run=departures();
  assert.equal(run("lead.npcPort.phase"),'launch');
