@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Cold departure
+
+Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md, TASKS.md and the preceding Lens launch entry. Keep Senet as the single acted scene for approval. Preserve local edits to NPC cargo and the older handoff text.
+
+**01082e71.** [Immediate departure checks](BROWSER-QA.md#immediate-launches-at-sable-anchor) in review 06cbf9c024f3a143 at 127.0.0.1 port 8942 under carrier-550. The Sable Anchor pilot flies a Kestrel Expedition at the freight collar. Choose sablefast to start it immediately, launch for the manual version or sablelift for a Waylark leaving the enclosed bay. The Waylark pilot is dist/review/dec15-doors694.json. The other 183 starts remain available. The server root is /private/tmp/rook-dec12-tank-replot-site.
+
+The cold flight path draws the same forward-facing liner panels, lamps, rails and flared lip while the rest of the station loads. Rear, exterior, off-axis, docking and contact paths still use the full assembly. The enclosed berths use the real gallery and doors while fully sealed. The tests compare 3,720 sightlines and all early triangles with original normals, emission, paint and UVs. Static build, 838 tests and 185 pilot loads passed in the clean mirror. Both launches reached flight on-axis in a 60 Hz simulation. The seated build takes 17 ms in an isolated Node geometry test. Keep that separate from the earlier desktop Chrome results. Browser access was unavailable for these two new replays. Repeat with &timing=1&profile=mount and check a physical phone.
+
+**Next.** Continue original post-campaign character work at the other Lens station, Ivory Anchor. Preserve contracts and public services when adding its regulars. Keep missing dialogue captioned and record it with the other open takes.
+
 ## December 15 · Lens launch
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, TASKS.md and the preceding Nightjar and Rift entries. Preserve the original setting, approved projector, landscape controls, off-axis gallery and the Senet visual review before rolling out more acted scenes. Keep unrelated work in src/npc-cargo.js, docs/HANDOFF.md, notes, .claude and the local head targets separate.

@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Immediate launches at Sable Anchor
+
+Local review `06cbf9c024f3a143` restores each pilot and launches on the same click. Choose the highlighted pilot. The public game has no automatic launch on restore.
+
+* [Kestrel Expedition in the freight shaft](http://127.0.0.1:8942/carrier-550/review-starts.html?start=sablefast). Watch the illuminated rails and far lip while the coupling releases. The lining should stay still in the first second, with no seam or jump when the surrounding rock is ready.
+* [Waylark at the lift](http://127.0.0.1:8942/carrier-550/review-starts.html?start=sablelift). Check the lower edge of the doors as the sky becomes visible. The nose should remain aligned with the slot. Try the [short landscape preview](http://127.0.0.1:8942/carrier-550/review-landscape.html?start=sablelift).
+* [Manual release](http://127.0.0.1:8942/carrier-550/review-starts.html?start=launch). Let the deck settle before clicking Launch. For each case add `&timing=1&profile=mount` to compare Action through layout. Repeat at [Verdant Reach](http://127.0.0.1:8942/carrier-550/review-starts.html?start=clearexit) for a queued departure.
+
+The two 60 Hz gameplay simulations returned to flight at the assigned exit with the camera pointing along its axis. The first handed over on draw 19 after simulating worker completion at 300 ms. The second switched to the full station on draw 26 before the shutters cleared the sill. `tests/launch-sightlines.test.mjs` checks 3,720 sightlines and the material and UV data of all 5,904 early triangles. In three isolated Node runs, generating the shaft took 17.0–17.6 ms compared with 448–483 ms for the 80,878-triangle assembly. Browser presentation and phone timing still need a live check.
+
 ## Station departures and the first cockpit frame
 
 Choose the highlighted pilot in local review `1679586b8f34b214`. Each pilot uses the current game and a separate review save.
