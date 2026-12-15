@@ -824,6 +824,7 @@ function holdExpedition(e){
  // Kade marks relay three well before she clears it. Let Dock fly the
  // approach. If we arrive early, keep the request at the mouth of the lane.
  const home=expeditionState().homeFlight;
+ if(home?.rejoin?.coast&&greyhavenCoastTarget(e)){flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true}
  if(home?.marked&&!home.open&&expeditionState().phase==='start'&&e.kind==='lane'&&e===greyhavenEscortRing(false)){
   if(!inInteractionRange(e,flight.pos))return false;
   flight.auto=null;flight.cruise=false;flight.throttle=0;
@@ -1348,7 +1349,7 @@ function expeditionOrders(){
  if(s.homeFlight){
   if(s.phase==='orbit')return ['Approach Greyhaven’s planetary docking ring.','Listen to Senet and Kade before requesting clearance.'];
   if(!s.homeFlight.marked)return ['Rejoin the freighter at the survey hole.','Listen to Kade and Captain Voll.'];
-  return [s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
+  return greyhavenRecoveryOrders(false)||[s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
  }
  return ['Take the Greyhaven approach lane.',e?.name||'Stay with Senet and Kade.'];
 }

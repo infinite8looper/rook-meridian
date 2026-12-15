@@ -46,3 +46,39 @@ test('Greyhaven relay damage and remaining repair time stay on their own physica
  run("arrive('Cambridge');save()");
  assert.ok(run('!p.greyhavenRings'));
 });
+
+for(const bell of [true,false]){
+ const who=bell?'Quill':'Senet';
+ function interrupt(remaining){
+  const run=arrival(bell);
+  run(`const original=relay(),terminal=getE(bell?original.gridRings.at(-1):original.gridRings[0]);
+   const axis=V.unit(V.sub(terminal.pos,original.pos));
+   flight.pos=original.pos.slice();transitStart(original);
+   flight.pos=V.sub(terminal.pos,V.mul(axis,${remaining}));
+   damageLane(original,180);releaseDisruptedLane();`);
+  return run;
+ }
+ test(who+' selects a physical relay ahead after a disruption and points it toward the planet',()=>{
+  const run=interrupt(bell?21200:10500);
+  assert.ok(run("relay()!==original&&obj()===relay()&&laneOffline(relay())&&!flight.auto"));
+  assert.match(run("greyhavenRecoveryOrders(bell).join(' ')"),/Go To.*30 s/);
+  run("const chosen=relay().gridIndex;resumeLog()");
+  assert.ok(run("obj()===relay()&&chosen===relay().gridIndex&&!transit"));
+  assert.ok(run("V.dot(V.sub(relay().pos,flight.pos),axis)>0&&dist(flight.pos,relay().pos)<7500"));
+  run("simTime+=30.1;updateLaneRepairs()");
+  assert.match(run("greyhavenRecoveryOrders(bell)[0]"),/^Dock/);
+  assert.ok(run("coupledExit(relay(),V.mul(axis,-1)).gridIndex===terminal.gridIndex"));
+ });
+ test(who+' can finish the last span on ship power but cannot abandon the transport or ride back out',()=>{
+  const run=interrupt(3700);
+  assert.ok(run("relay()===terminal&&greyhavenCoastTarget(terminal)"));
+  run("simTime+=31;updateLaneRepairs();maneuver('dock',terminal);resumeLog()");
+  assert.ok(run("!transit&&getE(flight.auto)===relay()&&flight.autoMode==='goto'"));
+  run("flight.pos=V.add(relay().pos,[0,180,0]);lead().pos=V.add(flight.pos,[1600,0,0])");
+  assert.equal(run("finishGreyhavenCoast(bell)"),false);
+  run("lead().pos=V.add(flight.pos,[0,0,240]);if(!bell)expeditionShip('kade').pos=V.add(flight.pos,[0,80,0])");
+  assert.equal(run("finishGreyhavenCoast(bell)"),true);
+  assert.ok(run("!transit&&!flight.auto&&(bell?bellLandingFlight():expeditionState().phase==='orbit')"));
+  assert.equal(run("finishGreyhavenCoast(bell)"),false);
+ });
+}

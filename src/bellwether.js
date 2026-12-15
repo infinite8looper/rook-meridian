@@ -650,6 +650,9 @@ function boardBellLane(e){
 function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&!bellState().missedWindow&&e===bellHole()}
 function holdBell(e){
  if(!bellLeg()||p.system!==p.mission.system)return false;
+ if(e.kind==='lane'&&greyhavenReturn(true)?.rejoin&&(e!==bellLane()||greyhavenCoastTarget(e))){
+  flight.auto=null;flight.cruise=false;flight.throttle=0;notify(bellOrders()[0]);return true;
+ }
  if(bellCrossing(e)&&bellState().windowEntry&&inInteractionRange(e,flight.pos)&&
     (bellState().completedCall!=='joined'||dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000)){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
@@ -725,6 +728,7 @@ function moveBellInbound(e,s,dt){
  const arrival=resolveEscortLane(s.arrivalRelay);
  if(!arrival)return false;
  const role=e.bellRole,atRelay=s.atRelay??=[];
+ if(s.coastArrival&&!atRelay.includes(role)&&!e.npcLane&&dist(e.pos,arrival.pos)<850)atRelay.push(role);
  if(e.npcLane){
   const lane=e.npcLane;updateNpcLane(e,dt);
   if(!e.npcLane&&lane.age>=lane.duration){
@@ -1050,6 +1054,7 @@ function updateBell(dt,from){
    }else{bellCall(bellShip('pike0')?'clear':'aloneClear');setBellPhase('hole')}
   }else if(s.phase==='hole'&&s.windowEntry)updateBellWindow(s,dt,from);
  }else if(s.leg==='inbound'){
+  if(s.rejoin?.coast&&finishGreyhavenCoast(true))return;
   if(s.surveyInbound&&!p.mission.lostWatch?.includes(0))bellCall('countHome','home','takeWing');
   else bellCall('home');
  }
@@ -1105,7 +1110,7 @@ function bellOrders(){
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='start')return ['Meet Quill at the ore loader.',s.rendezvousAnswered||s.completedCall==='rendezvous'?'Bring your ship within 500 m of the Long Measure.':'Listen for the Long Measure on the convoy channel.'];
  if(s.surveyInbound&&!s.laneOrdered)return ['Hold formation with the Long Measure.','Listen for Quill’s approach clearance.'];
- if(s.leg==='inbound')return ['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
+ if(s.leg==='inbound')return greyhavenRecoveryOrders(true)||['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
  if(s.windowEntry){
   if(s.missedWindow)return ['Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.'];
   if(flight.gateQueued)return ['Jump queued · hold for Quill.','The Long Measure is lining up both drives.'];

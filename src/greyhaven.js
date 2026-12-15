@@ -75,10 +75,70 @@ function updateGreyhavenArrival(){
  playFlightOrders(approach,wayfarerTalk,greyhavenLineSeconds);
 }
 const greyhavenLineSeconds={outlawNews:8.0,quietApproach:7.12};
+function greyhavenReturn(bell){
+ if(p.system!=='Leeds'||!p.greyhavenSurvey)return null;
+ if(bell){
+  const s=p.mission?.bellFlight;
+  return s?.surveyInbound&&bellLeg()==='inbound'&&!s.section?s:null;
+ }
+ const s=p.mission?.expeditionState;
+ return s?.homeFlight&&expeditionLeg()==='homeward'&&s.phase==='start'?s.homeFlight:null;
+}
 function greyhavenEscortRing(bell){
  if(p.system!=='Leeds'||!p.greyhavenSurvey)return null;
  const route=bell?'gate:Edinburgh → Leeds':'Leeds → gate:New London';
- return gridRing([route,bell?6:2]);
+ return gridRing([route,greyhavenReturn(bell)?.rejoin?.index??(bell?6:2)]);
+}
+// Replot only a disrupted, assigned ride. Both approaches use the same
+// surveyed spacing but Senet flies toward smaller relay numbers.
+function divertGreyhavenEscort(t){
+ const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
+ if(!run||t.e!==greyhavenEscortRing(bell)||t.formation||!t.e.gridRings)return;
+ const ids=t.e.gridRings,sign=bell?1:-1,end=bell?ids.length-1:0;
+ let index=t.e.gridIndex;
+ // Keep the original mouth if the pilot is still aligning inside it.
+ while(index!==end&&V.dot(V.sub(flight.pos,getE(ids[index]).pos),t.axis)>150)index+=sign;
+ run.rejoin={index,coast:index===end};
+ const ships=bell?world.filter(q=>q.bellRole&&!q.bellFoe&&!q.dead):expeditionShips().filter(q=>!q.expeditionFoe);
+ for(const q of ships){
+  if(q.npcLane&&getE(q.npcLane.entry)?.laneRoute===t.e.laneRoute)releaseNpcLane(q);
+  if(q.pendingLane?.route===t.e.laneRoute)delete q.pendingLane;
+ }
+ if(bell)selectBell();else selectExpedition();
+ const orders=greyhavenRecoveryOrders(bell);
+ notify(orders.join(' '),7500);
+ save();
+}
+function greyhavenRecoveryOrders(bell){
+ const run=greyhavenReturn(bell),relay=greyhavenEscortRing(bell);
+ if(!run?.rejoin||!relay)return null;
+ const name='relay '+(relay.gridIndex+1);
+ if(run.rejoin.coast){
+  if(dist(flight.pos,relay.pos)<=500)return ['Hold at the lane exit.','Wait for '+(bell?'the Long Measure':'Senet and Kade')+' to catch up.'];
+  return ['Finish the last span on ship power.','Use Go To on the marked exit and stay with the convoy.'];
+ }
+ if(transit?.e===relay)return ['Greyhaven approach resumed.','Stay with the convoy to the planetary exit.'];
+ if(laneOffline(relay))return ['Fly to '+name+' with Go To.','Dock once the line reopens · '+Math.max(1,Math.ceil(laneRepairUntil(relay)-simTime))+' s'];
+ return ['Dock with '+name+'.','The planet-bound line is open again.'];
+}
+function greyhavenCoastTarget(e){
+ if(e?.kind!=='lane'||p.system!=='Leeds')return false;
+ const bell=!!greyhavenReturn(true);
+ return greyhavenReturn(bell)?.rejoin?.coast&&e===greyhavenEscortRing(bell);
+}
+// A ship cannot couple at the exit without reversing. Bring the actual
+// formation within visual range before handing the pilot to the port.
+function finishGreyhavenCoast(bell){
+ const run=greyhavenReturn(bell);
+ if(!run?.rejoin?.coast||transit)return false;
+ const relay=greyhavenEscortRing(bell);
+ if(!relay||dist(flight.pos,relay.pos)>500)return false;
+ const crew=bell?[bellShip('quill')]:[expeditionShip('senet'),expeditionShip('kade')];
+ if(crew.some(q=>!q||dist(q.pos,relay.pos)>850))return false;
+ if(flight.auto===relay.id){manualFlight(false);flight.throttle=0}
+ if(!bell)return exitExpeditionLane(relay);
+ run.coastArrival=true;
+ return exitBellLane(relay);
 }
 function escortLaneMarker(e){
  return e?{route:e.laneRoute,leg:e.laneLeg,...(e.gridIndex!=null?{index:e.gridIndex}:{})}:null;
@@ -186,7 +246,8 @@ function updateGreyhavenHome(s){
    delete run.waiting;run.open=true;selectExpedition();save();
    if(pending)maneuver('dock',greyhavenEscortRing(false));
   }
-  if(run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
+  if(run.rejoin?.coast){if(finishGreyhavenCoast(false))return}
+  else if(run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
  }
  if(s.phase==='orbit'){
   queueFlightOrders(run,'homeSafe','homeMeet');

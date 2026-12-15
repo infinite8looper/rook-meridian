@@ -898,6 +898,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  }
 }
 function engageFlightManeuver(kind,e,keepCourse){
+ if(kind==='dock'&&greyhavenCoastTarget(e))kind='goto';
  const track=kind==='track';
  if(track){
   if(!canTrackShip(e))return false;
