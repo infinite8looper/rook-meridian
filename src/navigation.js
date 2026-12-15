@@ -436,6 +436,7 @@ function sensorAction(e,d){
  if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
  if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
  if(e.arrestRole==='subject'&&arrestJob()?.variant===1&&p.mission.arrest.phase==='contact'&&p.mission.arrest.contact)return ['sensorcmd:F4','Match transport',locked||!pilotControlState('wing',e,currentManeuver()).available];
+ if(e.arrestRole==='subject'&&platformHailReady())return ['sensorcmd:KeyP','Send receipt',locked||d>700+e.r];
  if(e.arrestRole==='watch'||e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&(arrestJob()?.variant===1||p.mission.arrest.offered||arrestJob()?.variant===2&&e.cruiseDisabled>0))return ['sensorcmd:KeyP',e.arrestRole==='watch'?'Hear watch officer':arrestJob().variant===1?'Open transfer channel':'Accept surrender',locked||d>700+e.r];
  if(e.warrantRole==='lead'&&step()?.kind==='boardWarrant'){
   const action=warrantCases[step().variant].action;

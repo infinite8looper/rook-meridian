@@ -1,5 +1,16 @@
 # Local browser verification
 
+## The return half
+
+[Dora’s offer](http://127.0.0.1:8942/carrier-470/review-landscape.html?start=mailcheck) · [Three receipts](http://127.0.0.1:8942/carrier-470/review-starts.html?start=stub) · [Delivery](http://127.0.0.1:8942/carrier-470/review-starts.html?start=casefile) · [Court verdict](http://127.0.0.1:8942/carrier-470/review-landscape.html?start=witness)
+
+1. Ask Ora about the pouch before taking Dora’s job. Check that her stub and the signature button are both reachable in landscape. Signing launches the ship. Plot the custody course in Controls → Nav, then read the departure buoy within 700 m.
+2. In Pilot log, pick the guard’s receipt matching **both** the car number and the weight. Close the log, use Nav again, approach Tomas and hail him within 700 m. A wrong answer closes the conversation and leaves the original warrant open. An accurate one gets his cooperation. Check that the contact action changes to **Send receipt** when ready.
+3. Tractor the live capsule before oxygen runs out. Plot the custody course and dock at Quiet Reach. The 3,050 credits should arrive once, after the desk acknowledges the transfer. Find Dora in the bar and the receipt in Pilot log.
+4. Leave and immediately dock again. The court should still be waiting. Visit Verdant Reach, then return to Quiet Reach and check the verdict with Dora. Compare what Ora remembers when she’s on shift.
+
+For a repeatable simulation, use the home save from the private table and shuttle recording in `scripts/play/second-part.mjs`. Run `node scripts/play/return-half.mjs home.json fresh-output-folder`. It saves the original offer, both sides of the scan, the chosen slip, contact, capsule, passenger, payment and three stages of the hearing. It branches from the actual contact save to check the wrong receipt. Rendering is disabled in this run.
+
 ## The second part
 
 [First lesson](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=lesson) · [Wrong note](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=waltz) · [Kit’s two takes](http://127.0.0.1:8942/carrier-469/review-starts.html?start=takes) · [The answering knock](http://127.0.0.1:8942/carrier-469/review-starts.html?start=duet) · [Between decks](http://127.0.0.1:8942/carrier-469/review-starts.html?start=boots)

@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Fly [The return half](BROWSER-QA.md#the-return-half) through the guard’s receipts, refusal, live pickup, payment, an intervening port and the verdict. Save and reload each stage.
+- [ ] Check the three receipts, the active contact button, the witness and the signature on a landscape phone. Audition the seven new witness lines after casting.
+
 - [x] Fly [The second part](BROWSER-QA.md#the-second-part) from both supper choices. Resume after a wrong note, compare the two recordings, return to Quiet Reach and verify which port remembers the duet.
 - [ ] Review the lesson in both landscape orientations with and without sound. Check key spacing, scroll position, the answering knock, the bass part and the first landing after the choice. Audition six new speakers and record all nine roles in the scene.
 - [x] Move the [Verdant Reach viewing position](BROWSER-QA.md#verdant-reach-departures) off the launch rail. Animate nearby ships on every display frame, separate waiting convoys and keep cleared traffic moving throughout the cockpit handoff.

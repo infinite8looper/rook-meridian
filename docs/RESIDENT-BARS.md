@@ -2,6 +2,8 @@
 
 ## Under the platforms at Quiet Reach
 
+[The return half](BROWSER-QA.md#the-return-half) is an optional way through a live prisoner recovery offered by Dora or Pell. Ora Linn trusts pilots on neutral or better terms with Universal Shipping. Her stub belongs to the posting on the table. Leaving for the market before signing loses it. After signing, it travels with the job. The departure record supplies three possible receipts. Only one agrees with both details. The pilot will hear one proposal and still needs a safe ride home. The issuer takes a seat on the first shift after delivery and again after the hearing. The most recent case stays in the register. A return without Ora’s evidence pays normally and creates no hearing entry.
+
 Nessa Brel serves tea at the counter. Three of five regulars sit under the clock, beside the luggage rack, at the platform window or on the stage steps. Dora Hest and Pell Dain issue work, Leda Vale sells a Verdant Reach report, Basil Lent knows the yard superintendent and Ora Linn used to work with Talla. The public broker, round and terminals remain available. A trip to News or Dispatch keeps the shift intact.
 
 [The second part](BROWSER-QA.md#the-second-part) follows the supper at Verdant Reach. Ask Kit about her two guests or ask Nessa about the accordion. Choosing the quiet table or the band determines which tune Eben remembers. After the lesson, take the box to Kit, compare the two takes and bring the spool back to Nessa. Rook’s choice determines which crew gets the duet and which port plays it on future landings. The loan lives in the pilot log alongside regular paid work. The new dialogue is readable while offline recording proceeds.

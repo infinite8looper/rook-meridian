@@ -58684,6 +58684,125 @@
     "scene": "second-part"
   },
   {
+    "key": "Ora Linn\nThey say the pilot took the mail pouch. I saw the guard sign it back in before we left. My half has the car number and the weight. The guard’s copy will have the time.",
+    "line": "They say the pilot took the mail pouch. I saw the guard sign it back in before we left. My half has the car number and the weight. The guard’s copy will have the time.",
+    "speaker": "Ora Linn",
+    "text": "They say the pilot took the mail pouch. I saw the guard sign it back in before we left. My half has the car number and the weight. The guard’s copy will have the time.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Ora Linn\nKeep the carbon. They’ve got me down to give evidence on the early shift. I’ll need to find someone to take my car.",
+    "line": "Keep the carbon. They’ve got me down to give evidence on the early shift. I’ll need to find someone to take my car.",
+    "speaker": "Ora Linn",
+    "text": "Keep the carbon. They’ve got me down to give evidence on the early shift. I’ll need to find someone to take my car.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Ora Linn\nThe court sent the stub back. Look at the fold in it. I carried it in my shoe for two whole shifts.",
+    "line": "The court sent the stub back. Look at the fold in it. I carried it in my shoe for two whole shifts.",
+    "speaker": "Ora Linn",
+    "text": "The court sent the stub back. Look at the fold in it. I carried it in my shoe for two whole shifts.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Dora Hest\nMy son’s going back through the mail car tonight. If he finds that bag, I’ll have him bring it straight to the hearing.",
+    "line": "My son’s going back through the mail car tonight. If he finds that bag, I’ll have him bring it straight to the hearing.",
+    "speaker": "Dora Hest",
+    "text": "My son’s going back through the mail car tonight. If he finds that bag, I’ll have him bring it straight to the hearing.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Dora Hest\nThey dropped the charge. My boy found the pouch behind the guard’s seat. He brought it into court with the seal still on.",
+    "line": "They dropped the charge. My boy found the pouch behind the guard’s seat. He brought it into court with the seal still on.",
+    "speaker": "Dora Hest",
+    "text": "They dropped the charge. My boy found the pouch behind the guard’s seat. He brought it into court with the seal still on.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Pell Dain\nI’ve put the guard down as a witness. He’ll have to explain that signature to the bench in the morning.",
+    "line": "I’ve put the guard down as a witness. He’ll have to explain that signature to the bench in the morning.",
+    "speaker": "Pell Dain",
+    "text": "I’ve put the guard down as a witness. He’ll have to explain that signature to the bench in the morning.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "return-half"
+  },
+  {
+    "key": "Pell Dain\nI went with the pilot to the hearing. I’ve never seen a case end so quickly. We still had half an hour on the parking meter.",
+    "line": "I went with the pilot to the hearing. I’ve never seen a case end so quickly. We still had half an hour on the parking meter.",
+    "speaker": "Pell Dain",
+    "text": "I went with the pilot to the hearing. I’ve never seen a case end so quickly. We still had half an hour on the parking meter.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "return-half"
+  },
+  {
     "key": "Lane control\nReading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "line": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "speaker": "Lane control",

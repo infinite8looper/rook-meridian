@@ -97,6 +97,7 @@ function quietResidentJobZones(){
 }
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
+ if(outcome==='success')recordPlatformHearing(job);
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
  if(issuer.base===quayRoom.port&&outcome==='success'&&quayRoom.byId.get(issuer.id)?.misn)entry.quayReference=true;
  // An earned invitation survives the next posting, including on old saves
@@ -161,6 +162,7 @@ function quietEnterRoom(tab){
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
   if(room===yardBellRoom&&p.yardBells?.ending==='wire')sound('yard-bell',{notes:p.yardBells.pins.map(i=>yardBellKeys[i])});
   if(room===verdantRoom)advanceSupper(arrival);
+  if(room===bellowsRoom)platformArrival(arrival);
   bellowsArrival(room);
   if(room===scholarRoom)nightClassReturn(arrival);
   if(room===quayRoom)quayLetter(arrival);
@@ -189,8 +191,11 @@ function quietEnterRoom(tab){
     weight,people:room.people.filter((person,index)=>index>0&&person.faction===faction)
    }));
    visit.regulars=[];
+   const waiting=room===bellowsRoom&&visit.entries===1&&platformGuest();
    for(let i=0;i<room.density-1&&seats.length&&pools.length;i++){
-    const group=quietDraw(pools,g=>g.weight,roll),person=group.people.splice(Math.floor(roll()*group.people.length),1)[0];
+    const guest=i===0&&waiting&&room.byId.get(waiting);
+    const group=guest?pools.find(g=>g.people.includes(guest)):quietDraw(pools,g=>g.weight,roll);
+    const person=group.people.splice(guest?group.people.indexOf(guest):Math.floor(roll()*group.people.length),1)[0];
     const seat=seats.splice(Math.floor(roll()*seats.length),1)[0];
     visit.regulars.push({id:person.id,seat,offer:quietAssignOffer(person,roll,key+'/'+person.id)});
     if(room.shareShift){
@@ -233,7 +238,8 @@ function residentDialogue(person,seat){
  const visit=residentVisit(),room=residentRoom(),offer=quietAvailableOffer(person,seat.offer);
  const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
   offer?.kind==='knowledge'?person.reportLines?.[offer.id]||room.fixes?.[offer.id]?.quote:null;
- return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
+ const witness=offer?.job?.platformSlip&&{speaker:'Ora Linn',line:platformLines.ora.check};
+ return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote,witness]
   .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
 }
 function quietTalk(resident){
@@ -344,7 +350,7 @@ function quietOfferBody(person,assigned){
   label='Accept assignment';disabled=!!reason;
  }else return '';
  const terms=offer.kind==='bribe'?introductionTerms(offer.faction,offer.price):'';
- return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
+ return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+platformEvidence(offer.job)+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
 }
 function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);

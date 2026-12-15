@@ -102,7 +102,9 @@ function readArrestLead(e,action){
   s.brass=true;
   log('Outer pump · Voss recognized his old pay number on the tracker copy. Recover the original by hailing the courier while the drive is disrupted.');
  }
- log(st.clue+' · '+st.pilot+' · custody seal '+st.seal);arrestCall(s.brass?'brass':['record','rendezvous','tag'][st.variant]);save();return true;
+ log(st.clue+' · '+st.pilot+' · custody seal '+st.seal);
+ if(p.mission.def?.platformSlip)notify('Guard’s receipts found · Match Ora’s stub in Pilot log',5000);
+ arrestCall(s.brass?'brass':['record','rendezvous','tag'][st.variant]);save();return true;
 }
 function releaseArrestPod(e,fromWreck){
  const st=arrestJob(),s=p.mission.arrest;
@@ -112,7 +114,10 @@ function releaseArrestPod(e,fromWreck){
  s.pod={pos:socket?socket.pos.slice():pose.at,vel:V.add(V.mul(e.vel,.72),V.add(V.mul(up,14),V.mul(aft,5))),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:socket?.health??55,oxygen:st.variant===1&&fromWreck?42:95};
  if(socket)socket.dead=true;
  if(!fromWreck){e.fleeing=false;e.kind='traffic';e.freightTruce=true;e.retaliating=false;e.aggressed=false;e.returnFireUntil=0;e.cruise=false}
- focusContractTarget(spawnArrestPod(s));arrestCall(st.variant===1&&fromWreck?'emergency':st.variant===0&&!fromWreck?'surrender':'pod');
+ focusContractTarget(spawnArrestPod(s));
+ // A named story recording about the tug belongs only to its own pilot.
+ if(s.mailAgreed)say('There’s the guard’s signature. I’ll come in. Put that receipt in with my statement.',st.pilot,2);
+ else arrestCall(st.variant===1&&fromWreck?'emergency':st.variant===0&&!fromWreck&&st.pilot===arrestTalk.surrender[0]?'surrender':'pod');
  log(st.pilot+(fromWreck?' ejected from the wreck.':st.variant===1?' transferred through the collar.':' surrendered alive.'));save();
 }
 function hailArrest(e){
@@ -129,6 +134,7 @@ function hailArrest(e){
   log(st.pilot+' · “Put the sheet in with my statement. The signatures are all in the same hand.”');
   releaseArrestPod(e,false);return true;
  }
+ if(st.variant===0&&offerPlatformReceipt(e))return true;
  if(st.variant===0&&s.offered){releaseArrestPod(e,false);return true}
  notify(st.variant===0?'The fugitive refuses to surrender.':'No reply from the courier.');return true;
 }
@@ -226,6 +232,10 @@ function takeArrestPod(e){
 function arrestOrders(){
  const st=arrestJob(),s=p.mission.arrest;
  if(!s||s.phase==='lead')return [st.text,'Use the custody course in Controls → Nav.'];
+ if(p.mission.def?.platformSlip&&['travel','contact'].includes(s.phase)&&!s.offered&&!s.mailDeclined){
+  const hint=s.mailChoice==null?'Pilot log · Match Ora’s mail pouch':'Hail within 700 m to send the receipt';
+  return [s.phase==='travel'?'Proceed to the last recorded fix for '+st.pilot+'.':'Contact '+st.pilot+'.',hint];
+ }
  if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.',s.brass?'Voss recognized his pay number · Nav → Plot custody course':'Controls → Nav → Plot custody course'];
  if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · recovery cradle ready'];
  if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+(p.mission.def.terminal?' · dock at the issuing berth':' · hand over at Dispatch')];

@@ -349,6 +349,12 @@ for(const [speaker,...dialogue] of platform)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='second-part';
 }
+const receipts=vm.runInNewContext(fs.readFileSync('src/quiet-reach.js','utf8')+
+ '\nObject.entries(platformLines).map(([id,takes])=>[bellowsRoom.byId.get(id).name,...Object.values(takes)])');
+for(const [speaker,...dialogue] of receipts)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='return-half';
+}
 const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
 for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
  for(const [id,line] of Object.entries(linesById)){
