@@ -488,7 +488,7 @@ function flyAsterDelivery(e,dt){
  // course to the door can hit the back wall of the station.
  if(!e.backhaul&&dist(e.pos,port.pos)<port.r+230){
   const following=focusId===e.id&&flight.auto===e.id&&flight.autoMode==='formation';
-  if(startNpcPortVisit(e,port)){
+  if(startNpcPortVisit(e,port,dt)){
    if(following)focusId=port.id;
    return;
   }

@@ -154,3 +154,34 @@ test('freight drives spool up on release, taper before assembly and cut out insi
  assert.ok(run('peak>1&&jump<.08'));
  assert.ok(run('braking[0]>.3&&braking.at(-2)===0&&braking.every((n,i)=>!i||n<=braking[i-1])'));
 });
+
+test('traffic keeps moving on the first approach frame and the final rail frame',()=>{
+ const run=departures();
+ run(`
+ const arriving=booked(41);
+ Object.assign(arriving,{docked:false,npcPort:null,pos:V.add(b.exit,V.mul(b.axis,70)),vel:V.mul(b.axis,-65)});
+ const start=arriving.pos.slice();
+ const joined=startNpcPortVisit(arriving,port,frameDt);
+ const queued=arriving.npcPort?.phase==='queue'&&dist(start,arriving.pos)>.95;
+ arriving.dead=true;
+ // Reproduce accumulated fractional seconds at common display frequencies.
+ const periods=[30,60,90,120,144],times=[];
+ for(const hz of periods){
+  const craft=booked(hz);
+  lead.dead=true;
+  updateNpcPort(craft,1/hz);
+  const frames=Math.round(hz*craft.npcPort.duration);
+  for(let i=0;i<frames;i++)updateNpcPort(craft,1/hz);
+  const released=!craft.npcPort,exit=craft.pos.slice();
+  advanceOutgoingTraffic(craft,port,1/hz);
+  times.push({released,travel:dist(craft.pos,exit)*hz,hz});
+  craft.dead=true;
+ }
+ const other=booked(43);
+ Object.assign(other,{docked:false,npcPort:null,pos:start.slice(),vel:V.mul(b.axis,-65)});
+ startNpcPortVisit(other,port,frameDt);
+ `);
+ assert.ok(run("joined&&queued"));
+ assert.ok(run("times.every(t=>t.released&&t.travel>33)"),run("JSON.stringify(times)"));
+ assert.ok(run("other.npcPort.phase==='approach'&&dist(start,other.pos)>.95"));
+});

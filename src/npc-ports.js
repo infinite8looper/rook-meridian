@@ -135,9 +135,13 @@ function restoreNpcBerth(e,hub,port){
  else if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),hub.newgatePrison?newgateSlot(e):e.harborBay);
  e.docked=!npcUsesExternalMoor(hub,e)&&['docked','launchqueue'].includes(port.phase);
 }
-function startNpcPortVisit(e,port){
+function startNpcPortVisit(e,port,dt=0){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
- return queueNpcBerth(e,port);
+ if(!queueNpcBerth(e,port))return false;
+ // This route step handed its time to the harbour controller. Consume it
+ // now so neither the braking leg nor the queue starts with a frozen frame.
+ if(dt>0)updateNpcPort(e,dt);
+ return true;
 }
 function queueNpcBerth(e,port,committed=false){
  if(port.bellStation&&bellLeg()==='station')return false;
@@ -180,7 +184,10 @@ function updateNpcPort(e,dt){
    if(portCorridorBusy(port,e))return true;
   Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return setNpcBerthRoute(e,port,s);
  }
- s.age=Math.min(s.duration,s.age+dt);
+ // At 60 Hz the last step on a three-second rail ends a few femtoseconds
+ // short. Release on that frame instead of repeating the exit pose.
+ const next=s.age+dt;
+ s.age=next>=s.duration-1e-9?s.duration:next;
  if(s.phase==='docked'&&(s.holdDocked||e.lanternGuide||e.raidPilot))return true;
  if(s.phase==='docked'||s.phase==='launchqueue'){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}

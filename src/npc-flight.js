@@ -134,7 +134,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination,dt))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta);
  const inGlass=e.evacTransport&&chartedJuniper()&&p.mission?.expeditionState?.liftRun?.relief;
  if(inGlass)direction=liftGlassCourse(e,direction,distance);
