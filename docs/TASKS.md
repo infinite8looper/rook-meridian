@@ -648,7 +648,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Find the Thomas Morrel in Unyo Cloud and recover its four blue Gate/Lane Parts pods. Verify the destroyed control tower and engines, three surviving utility turrets, the saved ten-point cargo fuse and a partly filled hold after a mid-tow reload.
 - [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).
 - [ ] Review the loading rail and Verdant Reach departure on real displays. Check cold and warm starts, engine glow, camera clearance, motion at the turn and actual frame timing on desktop and landscape phone.
-- [ ] Finish the Drift-23 audit of cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
+- [x] Inspect nine Drift-23 racks, all 36 bays and the lamps above them. Check both faces of the gate from both systems. Fly both outcomes of [The relief hand](BROWSER-QA.md#the-relief-hand) through save and reload.
+- [x] Prevent Amber Hollow arrivals from coasting onto an active launch rail. Test both queue orders and cancellation. Measure the projected hull at Verdant Reach and check the full minute of passing traffic.
+- [ ] Finish the Drift-23 audit of discoverable wrecks and patrol paths. Compare trade stock and equipment at each port. Check the shift card, its transcription and both family letters on desktop and landscape phone.
 
 ## Chapter Eight flight review
 

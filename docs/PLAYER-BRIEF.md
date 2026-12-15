@@ -55,6 +55,8 @@ Key the surface generator to world identity and class. Vary geography, scale, pa
 
 Give each location an interior composition, construction method, materials and view consistent with its live exterior. Use a camera inside its hangar or a window aperture that frames the actual exterior scene. Mask the enclosing structure where needed, preserve nearby fittings and show moving local traffic or weather beyond the opening. A battleship needs the structure of a ship. An excavated asteroid can show its cut rock face. A freestanding station needs a built frame and an appropriate space vista. Check the same location from approach, hangar, window, bar and departure. Align the ground plane, scale, lighting and occlusion of any live models with authored backdrop elements. Inspect feet, hulls and equipment where they contact the set. [Port vistas](../src/port-vista.js) · [Berths](../src/berths.js)
 
+At Verdant Reach Jeremy saw departures that looked like “going *through* the camera” and motion “almost like claymation”. Show the hull coming off a visible deck or entering from outside the window. Watch a full minute from the gallery and then join the launch queue. Follow the stern, drive glow and smaller ships through the turn. Check motion on a cold load and a repeat visit. Compare the measured hull movement with actual display timing on desktop and landscape phone. See [launch review](BROWSER-QA.md#verdant-reach-departure-and-the-exchange).
+
 ## Cockpit, projection and direct control
 
 > “each ship needs its own style of cockpit (but based around a general template).”

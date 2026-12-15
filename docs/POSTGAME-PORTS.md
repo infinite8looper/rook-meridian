@@ -136,6 +136,14 @@ After the story, open the shift board at Amber Hollow Station or check the pilot
 
 Scan within 2 km, join formation and wait for a signature when unloading finishes. Scan the return load separately to keep both receipts on the hull in Rook’s notebook. A fighter can follow the carrier and watch from outside. A large freighter can take the upper mooring and select Transfer camera, then Loading rail, while the carrier works the lower collar. The radiation seam and local patrols remain active. [Flight and gallery checks](BROWSER-QA.md#beryl-works-shift-board)
 
+### The relief hand
+
+Look for a letter from Dessa Rhun on the Amber Hollow concourse in independent flight. The Milk Run lost two drivers. Only one appears on the company notice. Launch and follow the bearings in Pilot log. Inspect the blue water rack and the couplings of the train, even if someone has already stripped the cargo. Turn over the shift card in the notebook to see who signed each wagon. No cargo space is required.
+
+Returning to Amber Hollow gets the families a share of the existing payment. The other route follows a hunter’s last recording to Cedar Hollow in Drift-31. You can collect the film and still choose the private settlement. The final signature closes the other route.
+
+Nine storage racks serve the two docks, the unfinished line and the workshops. Each has four numbered bays. Orange lamps indicate empty cradles. Inspect a rack at close range for its load and condition. Physical damage and loose cases persist on return. Pilots saved in flight before this change will see the gantries when they next enter the system.
+
 ## Drift-29 carbon and water works
 
 Five excavators line the two original buoy chains. Carbon Works Two and Four sit 1,500 m apart. Their two tank banks occupy the gap. In the western methane field, Juniper Water Five, Six and Seven follow a northeast line through three separate ice faces. Each pilot approaches the medium or large aft socket for their hull. In the transfer camera, choose **Cutter watch** to see the two heads reaching their own rock. Return to **Freight coupling** to inspect the transfer. [Eastern installations and storage](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L942-L989) · [Western installations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L1081-L1125) · [Five ice-carbon faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L3115-L3143)
@@ -361,7 +369,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-13 (BW05) | 3/3 | 8/8 | 11/11 | 77 / 5 / 11 | port services and traffic |
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
-| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | compare local cargo depots and gate approaches |
+| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks and both gate faces checked, compare port stock and patrol coverage |
 | Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
