@@ -5,8 +5,24 @@ import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
-import {reviewStarts,reviewFrameMeter} from '../scripts/play/review-starts.mjs';
+import {reviewStarts,reviewFrameMeter,reviewDrawPhase} from '../scripts/play/review-starts.mjs';
+import vm from 'node:vm';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
+
+test('the private meter follows the local freight rail without a station backdrop',()=>{
+ const visit={npcPort:{port:17,phase:'docked'}};
+ const scene={mode:'station',world:[{npcPort:{port:4,phase:'launch'}},visit],dockedWalkerRig:()=>({id:17}),dockVista:null,flight:{}};
+ const phase=vm.runInNewContext('('+reviewDrawPhase+')',scene);
+ assert.equal(phase(),'rail');
+ visit.npcPort.phase='launch';
+ assert.equal(phase(),'rail launch');
+ scene.mode='approach';scene.flight.sequence={kind:'launch'};
+ assert.equal(phase(),'launch');
+ scene.mode='station';scene.dockedWalkerRig=()=>null;
+ assert.equal(phase(),null);
+ scene.dockVista={};scene.flight.portRequest={kind:'launch'};
+ assert.equal(phase(),'queue');
+});
 
 test('the optional review meter separates world draws, browser ticks and hidden tabs',()=>{
  let frame,reset;

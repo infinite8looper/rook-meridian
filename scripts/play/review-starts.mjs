@@ -7,6 +7,19 @@ import {pathToFileURL} from 'node:url';
 import {builtGameFingerprint} from '../previews/build-fingerprint.mjs';
 import {captureParts} from '../previews/parts.mjs';
 
+// Runs inside the game page. Freight moor cameras draw the world directly
+// and have no painted station window or dockVista.
+export function reviewDrawPhase(){
+ if(mode==='approach')return flight.sequence?.kind||'approach';
+ if(mode!=='station')return mode==='flight'?'flight':null;
+ const rig=dockedWalkerRig();
+ if(rig){
+  const visit=world.find(e=>!e.dead&&e.npcPort?.port===rig.id&&['approach','launch'].includes(e.npcPort.phase));
+  return visit?'rail '+visit.npcPort.phase:'rail';
+ }
+ return dockVista?(flight.portRequest?.kind==='launch'?'queue':'bay'):null;
+}
+
 // Injected only in private reviews. Count at most one completed world draw
 // per browser callback, even when a scene renders several passes.
 export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play'){
@@ -138,11 +151,7 @@ export async function reviewStarts(directory,examples){
      doAction('slot:'+pilot.slot);
      if(action)for(const step of [action].flat())doAction(step);
      if(new URLSearchParams(location.search).get('timing')==='1'){
-      (${reviewFrameMeter})(renderer,document,requestAnimationFrame,()=>{
-       if(mode==='station')return dockVista?(flight.portRequest?.kind==='launch'?'queue':'bay'):null;
-       if(mode==='approach')return flight.sequence?.kind||'approach';
-       return mode==='flight'?'flight':null;
-      });
+      (${reviewFrameMeter})(renderer,document,requestAnimationFrame,${reviewDrawPhase});
      }
     };
    }
