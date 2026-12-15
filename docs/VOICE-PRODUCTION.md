@@ -2,6 +2,10 @@
 
 ## The second part
 
+Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and [Leda making a berth](voice-auditions/second-part/leda-vale.mp3). The first takes are distinct. Nessa’s lower, measured delivery leaves a breath before “wait for the express”. Leda speaks quickly and quietly, then leaves room for each of the last two gestures. Both passed a listening check and an independent offline transcription. The regional accents are faint in both. Keep these as comparison samples when casting the group. The MP3s and adjacent JSON files are audition material only.
+
+The `return-half` scene adds seven lines for Ora, Dora and Pell. Use the same speaker references as the platform. Replay Ora’s testimony in her own voice when Rook returns to the issuer’s offer. Check both the filing and verdict responses. The generated passenger name varies. Leave the passenger’s response in text until there is a suitable recorded voice.
+
 The `second-part` scene has 57 lines across nine people. Six new roles have directions in `src/voice-bank.js`. Audition them separately from Kit Avra, Eben Hale and Talla Saye, whose existing `verdant-counter` voices should carry over. Use the reviewed synthetic references for recording. Check every take against the reference and the script before installation. The instrument, valve noise and knocks use Web Audio and can be tested without voices.
 
 ```sh

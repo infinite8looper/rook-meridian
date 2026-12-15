@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 258569325,
+  "record": {
+    "key": "Leda Vale\nI used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "line": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "speaker": "Leda Vale",
+    "text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part",
+    "audition_seed": 258569325
+  }
+}
