@@ -330,6 +330,9 @@ function attachModelCanvas(el){
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
+ if(el.hasAttribute?.('data-ivory-print')){
+  counter.view={el,ivory:{index:0}};viewerFrame(0);return;
+ }
  const service=!entry&&!!el.closest?.('[data-service-inspection]');
  if(service){
   entry={type:'ship',id:p.ship,name:ship().name};
@@ -403,7 +406,9 @@ function notebookGlobeLight({eye,basis:[right,up,forward]}){
  const ray=V.add(V.mul(forward,-1),V.add(V.mul(right,-.73),V.mul(up,.53)));
  return {directional:true,pos:V.add(eye,ray)};
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;
+function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;
+ if(cv.ivory){drawIvoryPrint(cv,modelRenderer);return}
+ if(counter.spin)counter.heading+=dt*.22;
  if(cv.turn){
   const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
   counter.heading=turn.from+turn.delta*t;

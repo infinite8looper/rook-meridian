@@ -80,6 +80,7 @@ function residentRoomAt(system,port){
  if(system==='Leeds'&&port==='Leeds')return quayRoom;
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
+ if(system==='Galileo'&&port===ivoryRoom.port&&surveyPilotEligible())return ivoryRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
  if(system==='Shikoku'&&port===liftRoom.port)return liftRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;

@@ -587,7 +587,7 @@ function visitLensBase(port,r,basis){
  r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/material-rock.webp');
  const quarter=Landmarks.lensQuarter(type);
  r.mesh('Veil habitation '+type,()=>quarter,port.pos,1,basis,17,'#ffffff','art/material-hull.webp');
- for(const [i,room] of quarter.rooms.entries())if(lensRoomLit(room,worldClock))
+ for(const [i,room] of quarter.rooms.entries())if(type==='B'?ivoryRoomLight(i,room,worldClock):lensRoomLit(room,worldClock))
   r.mesh('Veil room '+type+i,()=>room.light,port.pos,1,basis,17);
  r.mesh('Lens turret foundations '+type,()=>Landmarks.lensFoundations(type),port.pos,1,basis,17);
  visitCobaltDocks(port,r);
