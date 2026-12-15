@@ -400,8 +400,12 @@ function updateEnvironment(dt){if(p.system==='Dresden'&&p.ashenwaldExtractionSur
  if(target()&&!chartContactVisible(target()))focusId=null;
  const tracked=getE(flight.auto);
  if(tracked&&scannerContact(tracked)&&!sensorVisible(tracked)){
+  const missed=flight.autoMode==='formation'&&tracked.asterTrade&&tracked.npcLane;
   flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;
-  flight.throttle=clamp(flight.speed/ship().speed,0,1);notify('Contact lost · manual flight');
+  // A missed coupling leaves us pointed straight down a live freight
+  // lane. Cut thrust instead of handing back the helm at full throttle.
+  flight.throttle=missed?0:clamp(flight.speed/ship().speed,0,1);
+  notify(missed?'Convoy out of range · braking · manual flight':'Contact lost · manual flight');
  }
 }
 function laneRepairUntil(e){

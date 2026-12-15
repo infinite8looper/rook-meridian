@@ -253,9 +253,15 @@ function asterTradeGate(e){
 // until the last hull clears, keeping the original route for re-entry.
 function asterLaneHoldingPoint(e,entry){
  if(!entry.gridRings||dist(e.pos,entry.pos)>1450)return;
+ // A train forced out of the field may be thousands of metres past the
+ // entrance, still coasting down the bore. Do not launch a faster civilian
+ // into its tail before it reaches another working relay.
+ const leg=entry.laneRoute===asterLaneEnd(true,true)?.laneRoute?'south':
+  entry.laneRoute===asterLaneEnd(false,true)?.laneRoute?'north':null;
  const busy=flightActors().some(q=>q!==e&&q.asterTrade&&!q.dead&&!q.docked&&
-  (q.npcLane?.exit===entry.id||!q.npcLane&&dist(q.pos,entry.pos)<420&&
-    ['cross','gate','north','south','port-inbound'].includes(q.asterLeg)));
+  (q.npcLane?.exit===entry.id||!q.npcLane&&(
+    leg&&q.asterLeg===leg&&!q.fleeing||
+    dist(q.pos,entry.pos)<420&&['cross','gate','north','south','port-inbound'].includes(q.asterLeg))));
  if(!busy)return;
  const index=e.regionalSlot??e.id;
  const y=e.pos[1]<entry.pos[1]?-1:1;
@@ -268,10 +274,20 @@ function asterLaneHoldingPoint(e,entry){
 function asterLaneOccupied(e,end,axis,limit=Infinity){
  const length=Math.min(limit,V.dot(V.sub(end.pos,e.pos),axis));
  for(const other of flightActors()){
-  if(other===e||!other.asterTrade||other.npcLane||other.dead||other.docked||
+  if(other===e||!other.asterTrade||other.dead||other.docked||
      other.asterLeg!==e.asterLeg||other.asterOutbound!==e.asterOutbound)continue;
   const delta=V.sub(other.pos,e.pos),ahead=V.dot(delta,axis);
-  if(ahead>0&&ahead<length&&V.len(V.cross(delta,axis))<trafficClearance(other)+trafficClearance(e)+18)return true;
+  if(ahead<=0||ahead>=length)continue;
+  const clearance=trafficClearance(other)+trafficClearance(e)+18;
+  if(V.len(V.cross(delta,axis))>=clearance)continue;
+  if(!other.npcLane)return true;
+  // A ship recaptured at a middle ring accelerates from near rest.
+  // An express behind it needs its braking stroke plus one tick before
+  // the hulls meet, even though both ships report an active field.
+  if(e.npcLane&&other.npcLane.entry!==e.npcLane.entry){
+   const closing=V.dot(V.sub(e.vel,other.vel),axis);
+   if(closing>0&&ahead<clearance+closing*.22)return true;
+  }
  }
  return false;
 }

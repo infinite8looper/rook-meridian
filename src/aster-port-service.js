@@ -50,9 +50,42 @@ function asterPortHolding(port,e){
  const angle=(e.asterGroup*.71+e.asterSlot*.49)*Math.PI,level=(e.asterGroup%3)*135;
  return V.add(port.pos,[760*Math.cos(angle),380+level,760*Math.sin(angle)]);
 }
+function asterQueueGate(e){
+ if(e?.asterLeg!=='gate'||e.deliveryPort||!chartedAster())return;
+ const gate=asterTradeGate(e);
+ if(gate&&surveyedBuiltGate(gate)&&(dist(e.pos,gate.pos)<1300||p.asterCrossing?.group===e.asterGroup))return gate;
+}
+function asterFormationOrders(){
+ const leader=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
+ if(!leader?.asterTrade||leader.deliveryPort||!chartedAster())return;
+ const gate=asterQueueGate(leader);
+ if(gate){
+  const ahead=world.filter(q=>q.asterGroup===leader.asterGroup&&!q.dead&&!q.docked&&
+   q.asterLeg==='gate'&&dist(q.pos,gate.pos)<1800).length;
+  return ['Holding off '+gate.name,ahead+(ahead===1?' ship':' ships')+' ahead · Autopilot follows the last ship through'];
+ }
+ if(leader.asterLeg==='cross'){
+  const {occupied,opposed}=asterClearance(leader,asterLaneEnd(leader.asterOutbound,false));
+  if(opposed)return [occupied?'Waiting for oncoming freight':'Passing oncoming freight',
+   'Autopilot takes the '+(leader.asterOutbound?'upper':'lower')+' route through the junction'];
+ }
+ if(leader.asterLeg==='north'||leader.asterLeg==='south'){
+  const entry=asterLaneEnd(leader.asterLeg==='south',true);
+  const seconds=Math.ceil(laneRepairUntil(entry)-simTime-1e-8);
+  if(seconds>0)return ['Lane offline · '+seconds+' s to repair','Stay in formation while the convoy flies clear'];
+ }
+}
 // The usual escort seat rotates into the launch corridor when a carrier
 // turns to dock. Peel away to the near side of its assigned track instead.
 function asterViewingPosition(e){
+ // A departing file hands the formation to successively later escorts.
+ // Park outside the gate instead of chasing each new slot back across
+ // the moving leaves. The final hull will request our own gate clearance.
+ const gate=asterQueueGate(e);
+ if(gate){
+  const approach=lookAt(asterLaneEnd(e.asterOutbound,true).pos,gate.pos).basis;
+  return {point:mountToWorld([150,135,-705],gate.pos,approach,1),sight:gate.pos,up:approach[1]};
+ }
  const v=e.asterVisit;
  if(v?.phase!=='outer'||v.slot<'E')return null;
  const port=laneRoutePort('Ames Research Station');if(!port)return null;

@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
-import {interchange} from '../scripts/play/aster-interchange.mjs';
+import {interchange,opposingInterchange} from '../scripts/play/aster-interchange.mjs';
 
 test('F4 holds the same carrier through two couplings, cruise and four Continue points in each direction',()=>{
  for(const south of [true,false])assert.ok(interchange(south)<120);
+});
+
+test('the slow pilot can fall back, rejoin after an outage and hold clear while the gate queue changes leaders',()=>{
+ for(const south of [false,true])assert.ok(opposingInterchange(south,null,30,'divert')<125);
+});
+
+test('a missed formation brakes on signal loss while ships behind it can reach the next live ring',()=>{
+ opposingInterchange(true,null,30,'miss');
 });
 
 test('a patrol turning across the gate at 60 Hz clears the escort and the pilot behind it',()=>{

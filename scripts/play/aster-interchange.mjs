@@ -1,7 +1,7 @@
 // Place a loaded file on the first gate approach, then fly the normal
 // formation control through both lanes. Every review save comes from play.
 import assert from 'node:assert/strict';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {game} from './seed-chapter.mjs';
@@ -65,7 +65,9 @@ export function interchange(south,folder,hz=30){
 // Put the pilot alongside a running file, with another train approaching
 // the interchange from the other direction. Exercise F4, then reload the
 // actual review save before flying the rest of the way to the next system.
-export function opposingInterchange(south,folder,hz=30){
+export function opposingInterchange(south,folder,hz=30,scenario='matched'){
+ assert.ok(['matched','divert','miss'].includes(scenario));
+ const late=scenario!=='matched',miss=scenario==='miss',checkpoint=late?4:2;
  const {run}=game();
  run(`Math.random=seeded('cedar sightline');
   mountViewer=overlayFlight=resizeOverlay=renderWorld=renderPortVista=()=>{};
@@ -81,7 +83,13 @@ export function opposingInterchange(south,folder,hz=30){
   const train=world.find(e=>e.asterGroup===11),frame=V.basis(train.yaw,train.pitch,train.roll);
   flight.pos=mountToWorld(asterPlayerSeat(train),train.pos,frame,1);
   Object.assign(flight,{vel:train.vel.slice(),direction:frame,speed:V.len(train.vel),yaw:train.yaw,pitch:train.pitch,roll:0,throttle:0,controlBank:0});
+  if(${late}){
+   flight.pos=mountToWorld([56,70,-68],train.pos,frame,1);
+   flight.vel=V.mul(frame[2],75);flight.speed=75;
+   damageLane(asterLaneEnd(${miss?!south:south},false),200);
+  }
   focusId=train.id;scanShip(train);keyFlight('F4',{});
+  const coupled=!!transit;
   let hits=0;const hit=resolveHullImpact,share=shareTrafficImpulse;
   resolveHullImpact=(...args)=>{hits++;return hit(...args)};
   shareTrafficImpulse=(a,b,...args)=>{
@@ -89,21 +97,86 @@ export function opposingInterchange(south,folder,hz=30){
    return share(a,b,...args);
   };
   const leaderBirth=train.hullBirth;
-  for(let i=0;i<${hz*2};i++)updateFlight(dt);`,120000);
- assert.ok(run("transit?.formation===train.id&&world.filter(e=>[11,12].includes(e.asterGroup)&&!e.dead).length===8"));
+  for(let i=0;i<${hz*checkpoint};i++)updateFlight(dt);`,120000);
+ assert.equal(run('coupled'),!late);
+ assert.ok(run("world.filter(e=>[11,12].includes(e.asterGroup)&&!e.dead).length===8"));
+ if(miss)assert.ok(run("!transit&&!flight.auto&&!flight.throttle&&flight.speed<1"));
+ else if(late)assert.ok(run("!transit&&flight.auto===train.id&&!train.npcLane"));
+ else assert.ok(run('transit?.formation===train.id'));
  const save=run("save();localStorage.getItem(slotKey(p.slot))");
- if(folder)writeFileSync(join(folder,south?'below.json':'above.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(save)})+'\n',{flag:'wx'});
+ const file=miss?'missed':late?south?'divert-north':'divert-south':south?'below':'above';
+ if(folder)writeFileSync(join(folder,file+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(save)})+'\n',{flag:'wx'});
  run("startPilot('free')");
- assert.ok(run("getE(transit.formation).hullBirth===leaderBirth"));
- run(`let elapsed=2,otherLane=false;
+ if(late)assert.ok(run(`laneOffline(asterLaneEnd(${miss?!south:south},false))`));
+ if(late&&!miss)assert.match(run("asterFormationOrders()?.[0]||''"),/^Lane offline · 26 s to repair$/);
+ if(miss)assert.ok(run('!transit&&!flight.auto&&!flight.throttle'));
+ else assert.ok(run("getE(transit?.formation??flight.auto).hullBirth===leaderBirth"));
+ run(`let elapsed=${checkpoint},otherLane=false,held=false,queueSave;
   while(mode==='flight'&&p.system==='Kepler'&&elapsed<125){
    updateFlight(dt);elapsed+=dt;
+   if(!held&&p.asterCrossing?.ships.length&&flight.autoMode==='formation'&&asterQueueGate(getE(flight.auto))){
+    held=true;
+    const before=JSON.stringify([asterFormationOrders(),getE(flight.auto).hullBirth,flight.pos,flight.vel]);
+    if(!flightDriveStatus().includes('GATE QUEUE'))throw Error('Missing gate clearance status');
+    save();queueSave=localStorage.getItem(slotKey(p.slot));startPilot('free');
+    if(before!==JSON.stringify([asterFormationOrders(),getE(flight.auto)?.hullBirth,flight.pos,flight.vel]))
+     throw Error('Gate queue lost on Continue');
+   }
    if(transit?.formation&&getE(transit.formation)?.hullBirth===leaderBirth&&
      getE(transit.formation)?.asterLeg==='${south?'north':'south'}')otherLane=true;
   }`,120000);
- assert.equal(run('p.system'),south?'Shikoku':'Colorado');
- assert.ok(run('otherLane'));assert.equal(run('hits'),0);
+ assert.equal(run('hits'),0);
+ if(miss){
+  assert.ok(run("p.system==='Kepler'&&mode==='flight'&&!transit&&!flight.auto&&!otherLane&&flight.speed<1"));
+  assert.ok(run("!world.some(e=>e.hullBirth===leaderBirth&&!e.dead)"));
+ }else{
+  assert.equal(run('p.system'),south?'Shikoku':'Colorado');
+  assert.ok(run('otherLane&&held'));
+  if(folder&&late)writeFileSync(join(folder,south?'queue-north.json':'queue-south.json'),
+   JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(run('queueSave'))})+'\n',{flag:'wx'});
+ }
  return run('elapsed');
+}
+
+// After the freighter leaves sensor range the only lead is its signed
+// departure. Use the Pilot log and the two real chart actions to catch up.
+export function recoverInterchange(folder){
+ const {run}=game(),tick=code=>run(code,120000);
+ const record=JSON.parse(readFileSync(join(folder,'missed.json'),'utf8')).pilot;
+ tick(`mountViewer=renderPortVista=()=>{};
+  localStorage.setItem(slotKey('free'),${JSON.stringify(JSON.stringify(record))});startPilot('free');
+  const first=world.find(e=>e.asterGroup===11&&e.asterSlot===0),mark=first.hullBirth;
+  const gate=()=>laneRoutePort('gate:Shikoku');
+  let elapsed=0,hits=0;
+  const hit=resolveHullImpact;
+  resolveHullImpact=(...args)=>{hits++;return hit(...args)};
+  function flyUntil(condition,limit){
+   while(mode==='flight'&&!condition()&&elapsed<limit){
+    gameClock+=1/30;updateFlight(1/30);elapsed+=1/30;
+   }
+   return !!condition();
+  }`);
+ assert.ok(tick("flyUntil(()=>asterFreightFixes().has(gate().id),165)"));
+ assert.ok(tick("p.asterDispatches.some(d=>d.ship.hullBirth===mark)&&!flight.auto"));
+ const pilot=JSON.parse(tick("save();localStorage.getItem(slotKey('free'))"));
+ writeFileSync(join(folder,'catch-up.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot})+'\n',{flag:'wx'});
+ tick("startPilot('free')");
+ function follow(destination,order){
+  const id=tick(destination+'.id');
+  tick("openPage('log')");
+  assert.ok(tick(`ui.innerHTML.includes('freightfix:${id}')`));
+  tick(`doAction('freightfix:${id}')`);
+  assert.ok(tick(`page==='map'&&chart.selected===${id}&&ui.innerHTML.includes('${order}:${id}')`));
+  tick(`doAction('${order}:${id}')`);
+ }
+ follow('gate()','lanedock');
+ assert.ok(tick("flyUntil(()=>p.system==='Shikoku',380)"));
+ assert.ok(tick("world.some(q=>q.hullBirth===mark&&q.deliveryPort==='Deshima Station'&&!q.dead)"));
+ follow("laneRoutePort('Deshima Station')",'localcourse');
+ assert.ok(tick("flyUntil(()=>p.asterWaybills?.some(q=>q.carrier===first.name),480)"));
+ assert.equal(tick('hits'),0);
+ assert.equal(tick('p.asterReceipt.port'),'Deshima Station');
+ return tick('elapsed');
 }
 
 // Seed two loaded freighters and their escorts, then watch from the concourse.
@@ -129,6 +202,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  assert.ok(folder,'Supply an empty local review directory');
  mkdirSync(folder,{recursive:true});
  freightWindow(folder);
- for(const south of [true,false])console.log(south?'Below':'Above',opposingInterchange(south,folder).toFixed(2)+' s');
+ for(const south of [true,false]){
+  console.log(south?'Below':'Above',opposingInterchange(south,folder).toFixed(2)+' s');
+  console.log(south?'North diversion':'South diversion',opposingInterchange(south,folder,30,'divert').toFixed(2)+' s');
+ }
+ console.log('Missed convoy',opposingInterchange(true,folder,30,'miss').toFixed(2)+' s');
+ console.log('Meet the missed load',recoverInterchange(folder).toFixed(2)+' s');
  for(const south of [true,false])console.log(south?'From south':'From north',interchange(south,folder).toFixed(2)+' s');
 }
