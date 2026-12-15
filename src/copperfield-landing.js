@@ -242,6 +242,8 @@ function drawCopperfieldLanding(v,stage){
  v.frame.style.visibility=apron?'visible':'hidden';
  const mark=backdrop.querySelector('.apron-stencil');if(mark)mark.style.visibility=v.frame.style.visibility;
  if(!launch&&t>=(ember?22.68:15.45)){drawHangarInterior(v);return}
+ // Moving deck shots overwrite both layers of the parked view.
+ v.interiorKey=v.layoutKey=null;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);r.roomLight=(v.plan.mirror?-1:1)*2;
  const light=apronLightAt(v,floor);
  r.begin(camera,null,'#778998',prefs.quality,null,light?{pos:V.add(camera.eye,light),directional:true}:null,1,v.surfaceLights);

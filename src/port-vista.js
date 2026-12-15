@@ -599,16 +599,22 @@ function drawHangarInterior(v){
  // The static foreground can survive a display change while the CSS size
  // stays fixed. Repaint its fittings, shadow and wear together after a refit.
  const finish=pilotHullFinish();
- const key=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
-  p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),
-  p.hardware,(v.plan.horizon&&Art.image(v.plan.horizon)!=null),Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
+ // Plate and metal textures finish decoding on different frames. Their
+ // arrival changes the finish, but never the deck footprint or casters.
+ const layoutKey=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
+  p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),p.hardware]);
+ const key=layoutKey+JSON.stringify([(v.plan.horizon&&Art.image(v.plan.horizon)!=null),Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
   Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null,
   Art.image('art/hearth-motor-pool-metals.webp')!=null]);
  if(v.interiorKey===key)return;
  v.interiorKey=key;
- const placement=parkedLayout(v,width/height);
+ if(v.layoutKey!==layoutKey){
+  v.parked=parkedLayout(v,width/height);
+  v.layoutKey=layoutKey;
+ }
+ const placement=v.parked;
  if(!placement){r.canvas.style.visibility='hidden';v.shadows.width=1;return}
- r.canvas.style.visibility='visible';v.parked=placement;
+ r.canvas.style.visibility='visible';
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
  cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);
@@ -624,7 +630,12 @@ function drawHangarInterior(v){
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
  drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
  visitPlayerEquipment({pos:up,direction},r);
- drawHangarShadow(v.shadows,r,placement,sockets,light);r.finish();
+ const shadowKey=JSON.stringify(light);
+ if(placement.parkedShadow!==shadowKey){
+  drawHangarShadow(v.shadows,r,placement,sockets,light);
+  placement.parkedShadow=shadowKey;
+ }
+ r.finish();
 }
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;

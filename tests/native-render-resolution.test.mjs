@@ -82,6 +82,25 @@ test('a parked ship repaints at the new display density and when its visible mis
  assert.deepEqual(sizes,[[800,450],[2400,1350],[2400,1350],[2400,1350]]);
 });
 
+test('late hull textures repaint the parked ship without rebuilding the deck and shadow',()=>{
+ const {run}=game();
+ run(`p=newPilot('free');spawnLocal();
+  const v={plan:portVistaPlan(sys(),world.find(e=>e.kind==='planet')),shadows:{}};
+  let paint=0,casts=0,layouts=0;
+  const layout=parkedLayout;
+  parkedLayout=(...args)=>{layouts++;return layout(...args)};
+  hangarRenderer={canvas:{clientWidth:800,clientHeight:450,style:{}},begin(){},mesh(){},finish(){paint++}};
+  drawShip=()=>{};drawHangarShadow=()=>casts++;
+  const ready=new Set();
+  Art.image=key=>ready.has(key)?{}:null;
+  drawHangarInterior(v);
+  for(const key of ['art/material-hull-surface.webp','art/material-hull.webp','art/deck-engineering.webp']){
+   ready.add(key);drawHangarInterior(v);
+  }`);
+ assert.equal(run('[paint,layouts,casts].join()'),'4,1,1');
+ assert.equal(run('hangarRenderer.canvas.clientWidth=960;drawHangarInterior(v);[paint,layouts,casts].join()'),'5,2,2');
+});
+
 test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{
  const {run}=game();
  const samples=JSON.parse(run(`JSON.stringify((()=>{
