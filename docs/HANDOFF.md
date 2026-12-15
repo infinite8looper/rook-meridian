@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Earned dispatch and field archive
+
+**Start here.** [Eleven temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) in carrier-620, revision bb43a423b7eba9a8, on port 8942. 4b8a15cf replaces the direct credit in ashbycall with the actual patrol and survey rewards. The extra fileweather start catches a confusing landing. The report is paid only at Dispatch. Orders, Pause and the log now carry survey instructions and the landed action. All eleven restored. The local launcher matched via HTTP. 255 focused tests passed. A separate simulation checked Kade called once, then plotted the trip, saved, reloaded and launched with Hearth selected. Encounters used accelerated handlers, not a full real-time playthrough.
+
+**Continue.** Browser host remains unavailable. Chrome and Chromium headless exited before page load. Check the first contracts by eye on desktop and landscape phone, including label length on the left display. The next continuity pass is the Juniper lane change through the Ashby handoff. See [the audit](CAMPAIGN-CONTINUITY.md), the voice and visual priorities below and [the rebuild process](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene). The older Pages capture run was still active when the last push was checked. Check GitHub directly before claiming deployment.
+
 ## December 15 · Patrol and the first independent contract
 
 **Review.** [Ten temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942, carrier-618, revision b8038f3a5a0a586b. The generated launcher matched over HTTP and all ten pilots cold-loaded. Use [the rebuild instructions](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene) on a new machine. 00470130 follows the patrol, displays the actual net-worth gap after payment and connects Kestrel Four, Kade and Lonner. 459 focused tests passed. See [the continuity audit](CAMPAIGN-CONTINUITY.md) for remaining gaps and how to check each one. Pilot freework starts before the independent contract. Pilot ashbycall has the increase credited already.
