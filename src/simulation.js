@@ -858,6 +858,7 @@ function startPilot(slot){
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
 function arrive(dest,arrival=null){
+ if(arrival&&dest!==p.system)rememberAsterCall();
  // Adopt the surveyed orbit between sectors. Continue must restore the chart
  // an airborne pilot or an already signed contract was actually using.
  if(dest==='Omega-7'&&p.system!==dest&&independentExtractionPilot())p.saffronMiningSurvey=1;

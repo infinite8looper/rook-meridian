@@ -334,3 +334,76 @@ test('an old return signs at the Aster mooring without a phantom ship waiting fo
   !p.asterDispatches&&!cargo().length&&!p.asterReceipt&&p.asterWaybills.length===1&&
   p.asterWaybills[0].port==='Ames Research Station'&&p.asterWaybills[0].lines[0].received===41`));
 });
+
+function revisitFlight(south,seconds){
+ const run=delayedFlight(south,seconds);
+ run(`const via=key=>{transitStart(laneRoutePort(key));while(transit)complete();reload()};
+  const out=()=>via('gate:Kepler'),comeBack=()=>via('gate:'+destination);
+  const old=()=>world.find(q=>q.hullBirth===birth&&!q.dead)`);
+ return run;
+}
+
+test('leaving a moving north lane and coming back keeps its exact phase, scan and hull',()=>{
+ const run=revisitFlight(false,27);
+ assert.ok(run(`const before=lead().npcLane.age,health=lead().health;
+  out();!old()&&p.asterTraffic.next>16&&p.asterCalls.length===1&&
+  asterFreightLog().includes('Last seen')&&asterFreightLog().includes('7 × Construction Machinery')`));
+ assert.ok(run(`ageAsterDispatches(7);reload();comeBack();
+  !flight.auto&&!p.asterCalls&&cargo().length===2&&lead()===old()&&lead().health===health&&
+  Math.abs(lead().npcLane.age-before-7)<1e-6&&lead().scanReport.cargo['Luxury Food']===10`));
+ assert.ok(run(`out();ageAsterDispatches(2);reload();comeBack();reload();
+  Math.abs(old().npcLane.age-before-9)<1e-6&&cargo().length===2&&!p.asterReceipt`));
+});
+
+test('a disrupted lane releases the transport in place and its repair clock survives two revisits',()=>{
+ const run=revisitFlight(false,27);
+ assert.ok(run(`const ring=()=>escortRing(key),key=escortLaneKey(getE(lead().npcLane.exit)),pos=lead().pos.slice();
+  damageLane(ring(),181);out();ageAsterDispatches(4);comeBack();
+  !old().npcLane&&dist(old().pos,pos)<2300&&laneOffline(ring())&&Math.abs(laneRepairUntil(ring())-simTime-26)<.01`));
+ assert.ok(run(`out();ageAsterDispatches(28);comeBack();!laneOffline(ring())&&!!old()`));
+ assert.ok(run(`damageLane(ring(),1);ring().laneHull===179`));
+});
+
+test('a ship left on final approach signs once, with no new stock or stamp on successive visits',()=>{
+ const run=revisitFlight(true,150);
+ assert.ok(run(`!signed().length&&!p.asterReceipt`));
+ assert.ok(run(`out();ageAsterDispatches(45);reload();comeBack();
+  old()&&signed().length===1&&p.asterWaybills.length===1&&p.asterReceipt.lots['Luxury Food'].count===9`));
+ assert.ok(run(`out();ageAsterDispatches(2);comeBack();reload();
+  signed().length===1&&p.asterWaybills.length===1&&p.asterReceipt.lots['Construction Machinery'].count===7`));
+ assert.ok(run(`mountViewer=()=>{};renderPortVista=()=>{};dockAt(dock());
+  const good=U.goods.find(g=>g.name==='Construction Machinery');
+  buybackLot(good).count===7&&!p.asterReceipt`));
+ assert.ok(run(`finishLaunch();out();ageAsterDispatches(12);comeBack();
+  !p.asterReceipt&&!p.commodityBuyback&&signed().length===1&&p.asterWaybills.length===1`));
+});
+
+test('a lost transport stays lost when its escort returns, with no private manifest on the chart',()=>{
+ const run=revisitFlight(true,40);
+ assert.ok(run(`const escort=cargo()[1].hullBirth;lead().dead=true;out();
+  p.asterCalls[0].ships.length===1&&!asterFreightLog().includes('Construction Machinery')`));
+ assert.ok(run(`ageAsterDispatches(35);comeBack();!old()&&cargo().length===1&&lead().hullBirth===escort&&
+  !signed().length&&!p.asterReceipt&&!p.asterWaybills`));
+});
+
+test('returning in a new formation leaves the old convoy intact and only follows the new leader',()=>{
+ const run=revisitFlight(true,40);
+ assert.ok(run(`out();const g=p.asterTraffic.next++,newcomer=createAsterTrader(2,'transport',0,g,false,true,gate().pos.slice());
+  const mark=newcomer.hullBirth;flight.pos=V.add(gate().pos,[300,0,-400]);
+  newcomer.asterLeg='gate';maneuver('formation',newcomer);leave(newcomer);reload();
+  cross();complete();reload();old()&&cargo().length===2&&!p.asterCalls&&pilot()?.hullBirth===mark&&
+  flight.autoMode==='formation'&&world.filter(e=>e.hullBirth===mark&&!e.dead).length===1`));
+});
+
+test('two deliveries of the same good expire independently after repeated trips away',()=>{
+ const run=revisitFlight(true,180);
+ assert.ok(run(`const lots=()=>p.asterReceipt?.lots['Construction Machinery'];
+  for(const e of cargo())e.dead=true;
+  out();ageAsterDispatches(215);comeBack();lots().count===7`));
+ assert.ok(run(`const another=createAsterTrader(2,'transport',0,313,false,true,dock().pos.slice());
+  another.cargo={'Construction Machinery':11};unloadAsterDelivery(another,portName);
+  lots().count===18`));
+ assert.ok(run(`out();ageAsterDispatches(150);comeBack();reload();
+  lots().count===11&&lots().carrier===another.name&&p.asterWaybills.length===1`));
+ assert.ok(run(`out();ageAsterDispatches(211);comeBack();!p.asterReceipt&&p.asterWaybills.length===1`));
+});

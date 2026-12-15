@@ -12,10 +12,11 @@ function recordAsterDispatch(e,gate){
  if(!outbound&&!inbound)return;
  const list=p.asterDispatches??=[];
  list.push({from,to,age:e.dispatchLag||0,group:e.asterGroup,ship:asterFreightRecord(e)});
- if(e.scanReport&&e.asterSlot===0&&mode==='flight'&&flight.autoMode!=='formation')
+ if(e.dispatchLag==null&&e.scanReport&&e.asterSlot===0&&mode==='flight'&&flight.autoMode!=='formation')
   notify(e.name+' · Cleared the gate · See Pilot log for its route');
 }
 function ageAsterDispatches(dt){
+ if(p.asterCalls)for(const call of p.asterCalls)call.age+=dt;
  const list=p.asterDispatches;if(!list)return;
  for(let i=list.length-1;i>=0;i--){
   const trip=list[i];
@@ -30,6 +31,49 @@ function ageAsterDispatches(dt){
 }
 function trackedAsterLoad(trip){
  return trip.ship.scanReport&&['transport','freighter'].includes(trip.ship.role);
+}
+
+// On leaving a receiving system, snapshot the actual flight, including
+// lane position and berth tickets. A jump order belongs to the pilot and
+// must never be replayed with these ships. One call per receiving system.
+function rememberAsterCall(){
+ if(p.mission||!asterGateZones[p.system])return;
+ const ships=world.filter(e=>e.deliveryPort&&!e.dead&&!e.fleeing&&!isHostile(e));
+ const receipt=p.asterReceipt;
+ if((!ships.length&&!receipt)||p.asterCalls?.some(c=>c.system===p.system))return;
+ const call={system:p.system,age:0,receipt};
+ snapshotAsterCall(call,ships);
+ (p.asterCalls??=[]).push(call);
+}
+// The dealer shows a single price and quantity per good. Each delivery
+// behind that figure keeps its own expiry, even if a second ship follows.
+function asterLotLoads(lot){
+ if(!lot)return [];
+ return lot.loads||[{count:lot.count,carrier:lot.carrier,away:lot.away||0}];
+}
+function asterLotTotal(loads,carrier){
+ if(loads.length===1)return loads[0];
+ return {count:loads.reduce((total,load)=>total+load.count,0),carrier,loads};
+}
+function resumeAsterCall(call,port,visits){
+ p.asterCalls=p.asterCalls.filter(c=>c!==call);
+ if(!p.asterCalls.length)delete p.asterCalls;
+ const {receipt,age}=call;
+ if(receipt&&receipt.port===port.name){
+  for(const [name,lot] of Object.entries(receipt.lots)){
+   const loads=asterLotLoads(lot).filter(load=>(load.away+=age)<=asterTrafficWindow);
+   if(loads.length)receipt.lots[name]=asterLotTotal(loads,lot.carrier);
+   else delete receipt.lots[name];
+  }
+  if(Object.keys(receipt.lots).length)p.asterReceipt=receipt;
+ }
+ if(!call.ships.length)return;
+ const group=call.ships[0].group;
+ p.asterCrossing??={group,port:port.name,system:p.system,received:true,ships:[]};
+ for(const e of restoreAsterCall(call,port)){
+  e.cargoAge??={};
+  if(age>0&&Number.isFinite(age))visits.push({e,remaining:age,resume:true});
+ }
 }
 
 // Reconstruct the head start without simulating several thousand frames
@@ -97,13 +141,14 @@ function asterDispatchRelease(from,arrival){
  return {pos:solarReleasePosition(gate,basis),direction:V.basis(yaw,pitch,roll),yaw,pitch,roll};
 }
 function receiveAsterDispatches(arrival){
- const list=p.asterDispatches;
- if(!list)return;
+ const list=p.asterDispatches||[],calls=p.asterCalls||[];
+ if(!list.length&&!calls.length)return;
  const home=p.system==='Kepler';
  // Keep new encounter numbers clear of outbound trips even on a detour.
  if(home){
   const state=p.asterTraffic??={heartbeat:3,next:0};
   for(const trip of list)state.next=Math.max(state.next,trip.group+1);
+  for(const call of calls)for(const ship of call.ships)state.next=Math.max(state.next,ship.group+1);
  }
  if(p.mission||!['gate','hole'].includes(arrival.e.kind))return;
  const releases=new Map();
@@ -111,13 +156,15 @@ function receiveAsterDispatches(arrival){
   releases.set(from,asterDispatchRelease(from,arrival));
  const matches=trip=>trip.to===p.system&&releases.get(trip.from);
  const departures=list.filter(matches);
- if(!departures.length)return;
+ const call=calls.find(c=>c.system===p.system);
+ if(!departures.length&&!call)return;
  const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':'Deshima Station');
  if(!port)return;
  p.asterDispatches=list.filter(trip=>!matches(trip));
  if(!p.asterDispatches.length)delete p.asterDispatches;
  // The pilot's own file, if any, already occupies the first release slots.
  const visits=[];
+ if(call)resumeAsterCall(call,port,visits);
  departures.sort((a,b)=>a.group-b.group||a.ship.slot-b.ship.slot);
  for(const {group,ship,from,age} of departures){
   const {fleet,role,slot,double,...data}=ship;
@@ -139,23 +186,42 @@ function receiveAsterDispatches(arrival){
   decayCargo(e.cargo,e.cargoAge??={},age-remaining);
   if(remaining>0&&Number.isFinite(remaining))visits.push({e,remaining});
  }
- replayAsterVisits(port,visits);
+ replayAsterVisits(port,visits,call);
+}
+// A cruise step stays inside the pilot's 650 m obstacle horizon. Preserve
+// shorter steps on turns, at couplings and when ships share a port queue.
+function asterCallStep(visits,left){
+ let interval=1;
+ for(const {e,done,remaining} of visits){
+  if(done)continue;
+  if(remaining<left){interval=Math.min(interval,left-remaining);continue}
+  if(e.npcLane){
+   interval=Math.min(interval,e.npcLane.duration-e.npcLane.age);
+   continue;
+  }
+  if(!e.cruise||e.npcPort||e.returnMouth)return .25;
+  const fix=getE(e.routeLane)||getE(e.routeDestination);
+  if(!fix||dist(e.pos,fix.pos)<(fix.r||0)+2200)return .25;
+ }
+ return Math.max(.25,interval);
 }
 // The ships reached the holding pattern at different times. Move just
 // these traffic tickets in chronological order. The usual berth controller
 // owns the doors, unloading and fresh manifests. Never advance pilot time.
-function replayAsterVisits(port,visits){
+function replayAsterVisits(port,visits,call){
  if(!visits.length)return;
- const home=p.system==='Kepler',initialCycle=port.shutterCycle;
+ const home=p.system==='Kepler',initialCycle=call?null:port.shutterCycle;
+ const repairs=(call?.rings||[]).filter(r=>r.remaining>0);
  let left=Math.max(...visits.map(v=>v.remaining));
  // Skip idle stretches between arrivals. Limit work even if a corridor
  // stays blocked or an imported save contains an implausibly old trip.
- for(let ticks=0;left>0&&ticks<visits.length*asterTrafficWindow*2;ticks++){
+ for(let ticks=0;left>0&&ticks<visits.length*asterTrafficWindow*4;ticks++){
   let next=0;
   for(const v of visits)if(!v.done)next=Math.max(next,v.remaining);
   if(!next)break;
-  const step=Math.min(.5,left,next),idle=Math.max(0,left-next);
+  const idle=Math.max(0,left-next);
   left-=idle;
+  const step=Math.min(call?.ships.length ? asterCallStep(visits,left) : .5,left);
   if(port.shutterCycle&&port.shutterCycle!==initialCycle){
    port.shutterCycle.start-=idle+step;
    port.shutterCycle.until-=idle+step;
@@ -166,7 +232,11 @@ function replayAsterVisits(port,visits){
    const dt=Math.min(step,remaining-left+step);
    e.dispatchLag=left-step;
    if(!e.docked)decayCargo(e.cargo,e.cargoAge,dt);
-   if(home){
+   if(visit.resume){
+    if(!updateNpcLane(e,dt)&&!updateNpcPort(e,dt))flyAsterDelivery(e,dt);
+    if(e.cruiseDisabled>0)e.cruiseDisabled=Math.max(0,e.cruiseDisabled-dt);
+    if(e.dead)visit.done=true;
+   }else if(home){
     flyAsterPortVisit(e,dt);
     // A late pilot can read the signed counts, but the local group
     // should not wait forever at the freeport with a fresh manifest.
@@ -181,6 +251,13 @@ function replayAsterVisits(port,visits){
    delete e.dispatchLag;
   }
   left-=step;
+  for(const r of repairs){
+   const ring=escortRing(r.key);
+   if(!ring||!ring.disabledUntil)continue;
+   const until=r.remaining-(call.age-left);
+   ring.disabledUntil=until>0?simTime+until:0;
+   if(until<=0)ring.laneHull=180;
+  }
  }
 }
 function advanceAsterBackhaul(e,elapsed){
@@ -217,6 +294,12 @@ function asterFreightFixes(){
   const next=direct?laneRoutePort('gate:'+trip.to):tradeLeadDestination({system:trip.to});
   track(next,asterTraderName(fleet,role,trip.group,slot),scanReport,direct?'Through the gate':'Connecting route');
  }
+ for(const call of p.asterCalls||[]){
+  for(const {fleet,role,slot,group,scanReport} of call.ships){
+   if(!scanReport||!['transport','freighter'].includes(role))continue;
+   track(tradeLeadDestination(call),asterTraderName(fleet,role,group,slot),scanReport,'Last seen');
+  }
+ }
  for(const e of world){
   if(e.dead||!e.scanReport||!['transport','freighter'].includes(e.asterTrade))continue;
   if(e.asterReceiptDue)track(laneRoutePort('Ames Research Station'),e.name,e.scanReport,'Inbound');
@@ -237,6 +320,7 @@ function asterFreightLog(){
  for(const {dest,stage,loads} of asterFreightFixes().values()){
   const hint=stage==='Just landed'?'Dock and check the receiving desk before you launch again.':
    stage==='Inbound'?'Wait for the delivery notice before you dock.':
+   stage==='Last seen'?'Return to the receiving system to check the ship or its signed waybill.':
    stage==='Connecting route'?'This passage leads toward the delivery. Check the log after crossing.':
    'Follow the ship or meet it in the receiving system.';
   html+='<article class="trade-lead freight-watch"><div><span class="eyebrow">Freight watch · '+stage+'</span><h3>'+

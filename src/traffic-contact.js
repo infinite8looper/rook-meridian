@@ -183,7 +183,7 @@ function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||
 // A repaired lane can catch up to a pilot still coasting inside its bore.
 // Uncouple the rider before contact while it can still steer around the pilot.
 function laneBlockedByPilot(e,pose,dt){
- if(transit||warp||mode!=='flight'||dt<=0)return false;
+ if(e.dispatchLag!=null||transit||warp||mode!=='flight'||dt<=0)return false;
  const travel=dist(e.pos,pose.pos);
  if(travel<=160*dt)return false; // ordinary capture and release speeds
  const lane=e.npcLane,look=Math.min(.35,lane.duration-lane.age);
@@ -227,7 +227,7 @@ function civilianTrafficCourse(ship,course,speed,distance){
   if(conflict.yield&&e.kind==='traffic'&&e.routeDestination&&!onTrafficTrack(e)&&ship.id<e.id)return;
   first=conflict;other=key;
  }
- if(!transit&&!flight.sequence)consider(flight,'pilot');
+ if(ship.dispatchLag==null&&!transit&&!flight.sequence)consider(flight,'pilot');
  for(const e of world)if(e!==ship&&isFlightVessel(e))consider(e,e.id);
  if(!first)return null;
  if(first.yield){ship.trafficHold=other;return course;}

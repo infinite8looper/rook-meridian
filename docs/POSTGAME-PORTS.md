@@ -10,6 +10,8 @@ Scan a departing carrier and let it go ahead. [Freight watch](BROWSER-QA.md#frei
 
 The game remembers ordinary traffic for six minutes of active flight. Beyond that, it keeps the latest scanned group on each route. On arrival the game estimates the open-space legs, follows the lane profile and runs the port queue for the elapsed time. Goods can spoil until unloading. If that happened more than six minutes before you reached the system, the receiving desk has closed the lot. Expand **Signed waybills** in your log to compare the last six scanned shipments with the counts the station received. The record survives a purchase, launch or reload.
 
+If you [leave the receiving system mid-delivery](BROWSER-QA.md#leave-and-return), **Last seen** links back to the system where you left the scanned ship. The convoy keeps moving while you are away. Its progress resumes from its lane position or assigned place in the port queue. A disrupted ring releases the transport where it was and its repair clock keeps running. Each shipment gets six minutes of cumulative time away before unclaimed goods leave the desk. A second ship delivering the same good gets its own clock.
+
 The returning transport takes a fresh load from the station’s own inventory where its carrier permits it. Scan again on departure. Follow the same hull back to Aster to see the consignment reach the freeport. [Try both branches](BROWSER-QA.md#the-return-load).
 
 ## The green sheet
