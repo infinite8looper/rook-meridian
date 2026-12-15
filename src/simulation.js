@@ -866,6 +866,7 @@ function startPilot(slot){
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
 function arrive(dest,arrival=null){
+ if(p.system==='Leeds'&&dest!==p.system)leaveShiftLine();
  if(arrival&&dest!==p.system)rememberAsterCall();
  // Adopt the surveyed orbit between sectors. Continue must restore the chart
  // an airborne pilot or an already signed contract was actually using.
@@ -1292,6 +1293,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   handOffLostTarget(e,selected,oldObjective);
 }
 function destroyShip(e,playerCredit){
+ if(e.cedarHaul?.pump)loseShiftCase(e);
  if(e.chairRun&&p.chairRun?.phase==='flight'){closeChairRendezvous();p.chairRun.phase='lost'}
  if(e.fennPilot)failContract('Merrit’s beacon is down. Rescue is on its way.');
  if(e.hearthPacket)losePost();

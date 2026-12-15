@@ -20,7 +20,7 @@ function hasShipManifest(e){return !!e&&(armedDockSolar(e)||e.tidalGuns||e.depot
 const cargoScannerRange=2000;
 function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.ringBattery?.origin||e.pos,flight.pos)<=cargoScannerRange+(e.ringBattery?.bound||e.r)}
-function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
+function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', ')+(report.seal?' · '+report.seal:''):'Empty commodity hold'}
 function scanWeaponRows(e,heavy=twinBatteryShip(e)){
  return npcWeaponMounts(e,true).map(m=>{
   const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
@@ -73,7 +73,7 @@ function scanShip(e){
   else if(e.driftWorker)describeDriftWorker(e,route);
   else if(e.ironmereScavenger)describeIronmereScavenger(e,route);
   else if(e.ironmereAssault){e.scanReport.ship=e.vesselClass;e.scanReport.role=(e.ironmereHunter?'Guild assault':'Mining patrol')+(e.patrolPlace?' wing':' leader');e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching '+route.area.label}
-  else if(e.cedarHaul?.shift)Object.assign(e.scanReport,{ship:e.vesselClass,role:shiftService(e).role,destination:e.cedarHaul.to,
+  else if(e.cedarHaul?.shift)Object.assign(e.scanReport,{ship:e.vesselClass,role:shiftService(e).role,destination:e.cedarHaul.to,seal:e.cedarHaul.seal,
    activity:e.npcPort?'Berth · '+e.npcPort.phase:e.cedarHaul.pump?'Pump transfer':'Scheduled freight'});
   else if(e.cedarHaul?.campus)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Clinic shuttle',destination:e.cedarHaul.to,
    activity:e.npcPort?'Berth · '+e.npcPort.phase:e.patrolReverse?'Optics delivery':'Dispensary delivery'});

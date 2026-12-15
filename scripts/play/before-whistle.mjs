@@ -5,8 +5,9 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
-const [, , folder,choice='wash']=process.argv;
+const [, , folder,choice='wash',scenario='direct']=process.argv;
 assert.ok(['wash','oven'].includes(choice));
+assert.ok(['direct','outage','miss'].includes(scenario));
 if(folder)mkdirSync(folder,{recursive:true});
 const {run}=game(),tick=code=>run(code,180000);
 tick(`Math.random=seeded('The last whistle');
@@ -48,21 +49,42 @@ function ride(name,cargo){
  reach("mode==='flight'&&worksInReach(ferry())&&canScanShip(ferry())");
  record(name);
  tick("doAction('log')");
- click('shiftscan:'+tick('ferry().id'));
- assert.deepEqual(JSON.parse(tick('JSON.stringify(ferry().scanReport.cargo)')),cargo);
+ if(cargo){
+  click('shiftscan:'+tick('ferry().id'));
+  assert.deepEqual(JSON.parse(tick('JSON.stringify(ferry().scanReport.cargo)')),cargo);
+  if(cargo['Engine Components']===1)assert.ok(tick('ferry().scanReport.seal===p.pumpExchange.seal&&!!p.pumpExchange.seal'));
+ }
  click('contactwing:'+tick('ferry().id'));
  reach("transit?.formation===ferry().id&&transit.age>5");
  record(name+'-line');
+ if(scenario==='outage'&&name==='rotor'){
+  tick('damageLane(gridRing([shiftService(ferry()).lane,3]),180)');
+  reach('!transit&&!ferry().npcLane');
+  assert.ok(tick('!flight.auto&&laneOffline(gridRing([shiftService(ferry()).lane,3]))'));
+  record('outage');
+  tick("doAction('contactwing:'+ferry().id)");
+  reach('transit?.formation===ferry().id');
+  assert.ok(tick('getE(ferry().npcLane.entry).throughRelay'));
+  record('rejoin');
+ }
  reach("ferry().npcPort?.phase==='approach'&&ferry().npcPort.age>1");
  record(name+'-approach');
  reach("ferry().npcPort?.phase==='docked'");
- assert.ok(tick("p.asterWaybills[0].carrier===ferry().name&&!flight.auto"));
+ if(cargo)assert.ok(tick("p.asterWaybills[0].carrier===ferry().name&&!flight.auto"));
 }
 record('desk');
 click('pump:book');tick("doAction('launch')");
 ride('parts',{'Engine Components':8});
 assert.ok(tick('p.pumpExchange.rotor&&!p.pumpExchange.received'));
 record('handover');tick("key='bread'");
+if(scenario==='miss'){
+ ride('unsigned',null);
+ assert.ok(tick("!p.pumpExchange.received&&p.pumpExchange.caseAt==='Leeds'"));
+ record('refused');
+ ride('bond',{'Food Rations':23,'Engine Components':1});
+ assert.ok(tick("p.pumpExchange.caseAt===shiftHub&&!p.pumpExchange.received"));
+ record('retry');
+}
 ride('rotor',{'Basic Alloy':16,'Engine Components':1});
 assert.ok(tick('p.pumpExchange.received&&!p.pumpExchange.choice'));
 tick("doAction('contactdock:'+laneRoutePort('Leeds').id)");

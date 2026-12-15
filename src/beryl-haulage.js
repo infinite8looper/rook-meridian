@@ -64,7 +64,10 @@ function receiveWorksCarrier(e,port){
  if(e.cedarHaul.hollow)registerDelivery(e,port);
  if(e.cedarHaul.campus)signCampusRun(e,port);
  if(e.cedarHaul.mill)signMillCase(e,port);
- if(e.cedarHaul.shift)signShiftLoad(e,port);
+ if(e.cedarHaul.shift){
+  signShiftLoad(e,port);
+  delete e.cedarHaul.pump;delete e.cedarHaul.seal;
+ }
  // Supplies feed the rig, and the works process the return shipment.
  // Neither consignment is a second buyback lot.
  e.cargo={};e.cargoAge={};delete e.scanReport;e.scanned=false;
@@ -124,7 +127,8 @@ function worksLog(){
  const campus=p.saffronPatrols?.campusShift&&campusTrafficActive();
  const mill=p.saffronPatrols?.millShift&&campusTrafficActive();
  const shift=shiftOpen()&&p.saffronPatrols?.shiftLines;
- if(!shift&&!mill&&!hollow&&!campus&&(p.system!=='Tau-23'||!p.saffronPatrols?.berylShift))return '';
+ const pending=shift?'':pendingPumpLog();
+ if(!shift&&!mill&&!hollow&&!campus&&(p.system!=='Tau-23'||!p.saffronPatrols?.berylShift))return pending;
  const watch=hollow&&registerContact();
  const rows=[];
  const services=shift?shiftServices.filter(s=>shift[s.key]):mill||campus?[...(mill?[millService]:[]),...(campus?[campusService]:[])]:hollow?hollowServices:berylServices;
@@ -151,6 +155,6 @@ function worksLog(){
  }
  const tip=shift?esc(shiftBrief()):mill?esc(millReport())+(campus?' '+esc(campusMessage()):''):campus?esc(campusMessage())+(p.campusLights?.ready?'':' Scan within 2 km on each leg and follow the ship until the porter signs.'):hollow?'Brass Hollow runs the carbon line. Juniper Hollow runs the water line. Scan within 2 km and join formation. Scan again after release for the return signature.':
   'Scan a passing carrier within 2 km. Follow it until the shift signs your copy in the notebook. Scan again on the return trip. The seam is radioactive and patrols can intercept you.';
- return '<details class="freight-bills" open><summary>'+(shift?'Greyhaven exchange':mill?'Lantern exchange':campus?'Campus dispensary':hollow?'Drift-29':'Beryl Works')+' · Shift board</summary>'+
+ return pending+'<details class="freight-bills" open><summary>'+(shift?'Greyhaven exchange':mill?'Lantern exchange':campus?'Campus dispensary':hollow?'Drift-29':'Beryl Works')+' · Shift board</summary>'+
   '<section>'+tip+'</section>'+rows.sort((a,b)=>a.range-b.range).map(row=>row.html).join('')+'</details>';
 }

@@ -26,14 +26,18 @@ function shiftHull(key){return world.find(e=>e.cedarHaul?.shift===key&&!e.dead)}
 function shiftOpen(){return chartedGreyhavenSky()&&!!p.greyhavenExtractionSurvey&&independentExtractionPilot()&&surveyPilotEligible()}
 function shiftWaitsAtDesk(e,port){
  if(e.cedarHaul.shift==='rotor')return port.name==='Glasgow Outpost'&&!p.pumpExchange?.rotor;
- return port.name==='Leeds'&&p.pumpExchange?.received&&!p.pumpExchange.seen;
+ const s=p.pumpExchange;
+ if(s?.rotor&&!s.received)return port.name===(s.caseAt||shiftHub);
+ return port.name==='Leeds'&&s?.received&&!s.seen;
 }
 function startShiftLines(){
  if(!shiftOpen()||p.mission)return;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const s of shiftServices){
   // Replace a lost hull only on a new visit to its loading desk.
-  if(state.shiftLines?.[s.key]&&(p.port!==s.site.name||shiftHull(s.key)))continue;
+  const atPlanet=p.pumpExchange?.received||p.pumpExchange?.caseAt==='Leeds';
+  const desk=s.key==='bread'&&atPlanet?s.receiver:s.site.name;
+  if(state.shiftLines?.[s.key]&&(p.port!==desk||shiftHull(s.key)))continue;
   const ports=[s.site.name,s.receiver].map(laneRoutePort);
   if(ports.some(port=>!port)||!gridRing([s.lane,0]))continue;
   const origin=ports.find(port=>p.port===port.name||!p.port&&dist(flight.pos,navigationPoint(port))<3800);
@@ -54,52 +58,103 @@ function shiftCourse(e,dt){
  if(dist(e.pos,aim)<125&&queueNpcBerth(e,port,true,dt))return true;
  return millApproach(e,aim,port.id,dt);
 }
+function shiftNotice(message){
+ log('Before the whistle · '+message);
+ if(!p.port)notify(message,7000);
+}
+function loseShiftCase(e){
+ const job=p.pumpExchange;
+ if(!job?.rotor||job.received||job.caseAt&&job.caseAt!=='aboard'||!e.cedarHaul?.pump||job.seal!==e.cedarHaul.seal)return;
+ job.rotor=false;job.lost=job.seal||'the first case';
+ delete job.caseAt;delete job.seal;
+ shiftNotice('We lost '+job.lost+'. Take a fresh slip to Crosshead at Silver Crossing for a spare.');
+}
+// Leaving the sector retires its live ships. Unsigned consignments travel
+// back under bond to Cobalt, even if we left mid-return. Never on Continue.
+function leaveShiftLine(){
+ const job=p.pumpExchange;
+ if(!job?.rotor||job.received)return;
+ if(job.caseAt==='aboard'||job.caseAt==='Leeds'||!job.caseAt&&shiftHull('bread')?.cedarHaul.pump){
+  job.caseAt=shiftHub;job.recalled=true;
+  shiftNotice('Nell recalled the unsigned case to Cobalt Crossing. Meet Ovenbird there when you return.');
+ }
+}
 // A freight stamp requires the scanned manifest and the cargo that actually
 // crossed the sill. A ship can return with shortages after an attack.
 function signShiftLoad(e,port){
  const job=p.pumpExchange,plan=e.cedarHaul;
- if(!job||job.seen||!shiftOpen()||plan.to!==port.name||!e.scanReport)return;
- const matches=(name,n)=>e.scanReport.cargo[name]===n&&npcCargo(e)[name]===n;
+ if(!job||job.seen||!shiftOpen()||plan.to!==port.name)return;
+ const matches=(name,n)=>e.scanReport?.cargo[name]===n&&npcCargo(e)[name]===n;
  let message;
- if(!job.rotor&&plan.shift==='rotor'&&port.name===shiftHub&&matches('Engine Components',8)){
-  job.rotor=true;
+ if(!job.rotor&&plan.shift==='rotor'&&port.name===shiftHub){
+  if(!matches('Engine Components',8)){
+   job.retry=true;
+   shiftNotice('Cobalt needs a scan of all eight crates. Catch Crosshead on its next run from Silver Crossing.');
+   return;
+  }
+  job.rotor=true;job.caseAt=shiftHub;job.serial=(job.serial||430)+1;job.seal='NM-'+job.serial;
+  delete job.retry;delete job.lost;
   const oven=shiftHull('bread')?.npcPort;
   // Give the receiving crew time to carry the crate across the deck.
   if(oven?.phase==='docked'&&getE(oven.port)===port)oven.duration=Math.max(oven.duration,oven.age+10);
-  message='Cobalt signed for all eight. Scan Ovenbird on the Greyhaven run and follow the pump case down.';
- }else if(job.rotor&&!job.received&&plan.shift==='bread'&&plan.pump&&port.name==='Leeds'&&
-          matches('Engine Components',1)&&matches('Basic Alloy',16)){
-  job.received=true;
-  message='The pump is on the bench. Land at Greyhaven and meet Nell on the concourse.';
+  message='Cobalt signed for all eight. Scan Ovenbird for '+job.seal+' and follow it down to Greyhaven.';
+ }else if(job.rotor&&!job.received&&plan.shift==='bread'&&plan.pump&&job.seal===plan.seal){
+  // Old pilots with an unnumbered case have no seal on either record.
+  if(job.caseAt&&job.caseAt!=='aboard')return;
+  if(npcCargo(e)['Engine Components']!==1)return loseShiftCase(e);
+  if(port.name===shiftHub){
+   job.caseAt=shiftHub;
+   message='Back at Cobalt. Scan Ovenbird again after loading for Greyhaven.';
+  }else if(port.name==='Leeds'&&matches('Engine Components',1)&&matches('Basic Alloy',16)&&
+           e.scanReport.seal===plan.seal){
+   job.received=true;delete job.caseAt;
+   message='The pump is on the bench. Land at Greyhaven and meet Nell on the concourse.';
+  }else{
+   job.caseAt='Leeds';
+   message='No matching slip. Ovenbird will take the case back to Cobalt with the rations. Scan again on the way down.';
+  }
  }else if(job.choice&&plan.shift==='bread'&&port.name===shiftHub&&plan.first===job.choice&&
           matches('Food Rations',job.choice==='wash'?12:24)&&(job.choice!=='wash'||matches('Water',12))){
   job.seen=true;
   message=job.choice==='wash'?'The first hot showers are running. Cobalt put your name on the first towel.':
    'The cook sent up a tray of warm rolls. Your name is on the little one in the corner.';
  }else return;
- log('Before the whistle · '+message);
- if(!p.port)notify(message,7000);
+ shiftNotice(message);
 }
 function packShiftLoad(e){
  const plan=e.cedarHaul,s=p.pumpExchange;
- delete plan.pump;delete plan.first;
+ delete plan.pump;delete plan.first;delete plan.seal;
  if(plan.shift!=='bread'||!s)return;
- if(plan.to==='Leeds'&&s.rotor&&!s.received){
-  e.cargo['Basic Alloy']--;e.cargo['Engine Components']=1;plan.pump=true;
+ if(s.rotor&&!s.received&&(s.caseAt||shiftHub)===plan.from){
+  e.cargo[plan.to==='Leeds'?'Basic Alloy':'Food Rations']--;
+  e.cargo['Engine Components']=1;plan.pump=true;
+  s.caseAt='aboard';delete s.recalled;
+  if(s.seal)plan.seal=s.seal;
  }else if(plan.to===shiftHub&&s.choice){
   plan.first=s.choice;
   if(s.choice==='wash')e.cargo={'Food Rations':12,Water:12};
  }
 }
+function pendingPumpLog(){
+ if(!p.pumpExchange||p.pumpExchange.seen||!surveyPilotEligible())return '';
+ return '<article class="card"><h3>Before the whistle · Greyhaven</h3><p>'+esc(shiftBrief())+'</p></article>';
+}
 function shiftBrief(){
  const s=p.pumpExchange;
+ const tag=s?.seal?'Case '+s.seal+'. ':s?.lost?'Replace '+s.lost+'. ':s?.retry?'Missing receipt. ':'';
+ return tag+shiftInstructions(s);
+}
+function shiftInstructions(s){
  if(!s)return 'Crosshead takes panels to Silver Crossing and brings back engine parts. Ovenbird takes alloy down to Greyhaven and returns with food. Scan within 2 km and join formation.';
+ if(s.choice&&!s.seen&&!shiftHull('bread'))return 'Visit Greyhaven and scan Ovenbird leaving for Cobalt Crossing to see what Nell did with your order.';
  if(s.choice)return s.seen?'Nell left a message at the desk.':'Scan Ovenbird leaving Greyhaven and follow it to Cobalt Crossing to see what Nell did with your order.';
  if(s.received)return 'Land at Greyhaven. Find Nell on the concourse to collect 3,600 cr and set the first shift.';
  const key=s.rotor?'bread':'rotor',e=shiftHull(key),line=shiftServices.find(q=>q.key===key);
  const where=DisplayNames.text(line.site.name),name=line.name;
- if(!e)return 'Visit '+where+' for the next sailing of '+name+'.';
- const correct=e.cedarHaul.to===line.receiver&&(!s.rotor||e.cedarHaul.pump);
+ if(!e&&s.caseAt==='Leeds')return 'The unsigned case is at Greyhaven. Visit the planetary desk to meet the return ferry.';
+ if(!e)return (s.recalled?'Nell recalled the unsigned case. ':'')+'Visit '+where+' for the next sailing of '+name+'.';
+ if(s.caseAt==='Leeds'||e.cedarHaul.pump&&e.cedarHaul.to===shiftHub)return 'Unsigned. Follow Ovenbird back to Cobalt Crossing with the rations. Scan it again after it loads alloy for Greyhaven.';
+ const correct=e.npcPort?.phase!=='docked'&&e.cedarHaul.to===line.receiver&&(!s.rotor||e.cedarHaul.pump);
  if(!correct)return 'Meet '+name+' at '+where+'. Wait for the outbound load, then scan it within 2 km and join formation.';
  const target=DisplayNames.text(line.receiver);
  return e.scanReport?'Follow '+name+' to '+target+' and stay until the clerk signs.':
