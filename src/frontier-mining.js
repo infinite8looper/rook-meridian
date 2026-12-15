@@ -190,6 +190,56 @@ function updateMiningCells(){
  if(previous.size)world=world.filter(e=>!e.miningCell||active.has(e.miningCell));
  flight.miningCells=active;
 }
+// Only the current drift bubble is live. Keep empty slots too, so a
+// shattered nodule cannot reappear beside its own cargo on Continue.
+function savedMiningDrift(){
+ const group=flight.miningDrift;
+ if(!group?.site?.mobile||p.port||p.mission||transit||warp||chartedTexasFields()||!insideMining(group.site,flight.pos))return {};
+ const pieces=group.pieces.map(({pos,vel,spin,roll,yaw,size,cycle,entity,birth})=>{
+  const piece={pos,vel,spin,roll,yaw,size,cycle};
+  if(entity&&!entity.dead){
+   piece.birth=birth;
+   if(entity.hp!=null)piece.hp=entity.hp;
+   if(entity.id===focusId)piece.selected=true;
+  }
+  return piece;
+ });
+ return {miningDrift:{system:p.system,field:group.site.field,pieces}};
+}
+function restoreMiningDrift(saved){
+ if(!saved||p.mission||p.port||saved.system!==p.system||chartedTexasFields())return;
+ const site=liveMining.find(f=>insideMining(f,flight.pos));
+ if(!site?.mobile||site.field!==saved.field||!Array.isArray(saved.pieces)||saved.pieces.length!==site.mobile[0])return;
+ const [,,speed,spinMax]=site.mobile;
+ const vector=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+ const pieces=[];
+ for(const row of saved.pieces){
+  if(!row||!vector(row.pos)||!vector(row.vel)||dist(row.pos,flight.pos)>tractorReach+speed||
+     V.len(row.vel)>speed+.001||![row.spin,row.roll,row.yaw,row.size].every(Number.isFinite)||
+     Math.abs(row.spin)>spinMax||row.size<.45||row.size>1.95||!Number.isSafeInteger(row.cycle)||row.cycle<1)return;
+  const {pos,vel,spin,roll,yaw,size,cycle}=row;
+  pieces.push({pos,vel,spin,roll,yaw,size,cycle});
+ }
+ flight.miningDrift={site,pieces};
+ for(const [i,row] of saved.pieces.entries()){
+  if(!vector(row.birth)||!insideMining(site,row.birth)||site.excluded?.(row.pos,row.size))continue;
+  const rock=addMiningDrifter(site,pieces[i],i,row.birth);
+  if(row.hp>0&&row.hp<=26&&Number.isFinite(row.hp))rock.hp=row.hp;
+  if(row.selected)focusId=rock.id;
+ }
+}
+function addMiningDrifter(site,piece,i,birth){
+ const kind=miningRock[site.rock],rand=seeded(site.field+'/'+birth.join('/'));
+ const rich=site.yield&&rand()<1/site.difficulty;
+ const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
+ piece.birth=birth;
+ // Derive the same yield and surface from the original position. The
+ // moving centre can be several ship lengths away by the next save.
+ const rock=piece.entity=add('rock',ore?kind.rich:kind.barren,birth,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
+  r:piece.size,scale:piece.size,vel:piece.vel,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
+ rock.pos=piece.pos;
+ return rock;
+}
 // A loaded mobile rock is one in `difficulty`; its yield is drawn evenly from
 // the surveyed range. Barren rocks and all static rock release nothing.
 function updateFrontierMining(dt){
@@ -198,8 +248,12 @@ function updateFrontierMining(dt){
  const site=liveMining.find(f=>insideMining(f,flight.pos)),prior=flight.miningDrift;
  if(prior&&prior.site!==site){for(const piece of prior.pieces)if(piece.entity)piece.entity.dead=true;delete flight.miningDrift}
  if(site){
-  const group=flight.miningDrift??={site,pieces:[]},old=group.pieces,kind=miningRock[site.rock];
-  const pieces=driftingFragments(old.slice(),dt,site.field,...site.mobile);
+  const group=flight.miningDrift??={site,pieces:[]},old=group.pieces;
+  // Keep a selected rock in its own slot while the pilot turns and
+  // fires. Recycling it at the scenery radius erases shots in flight.
+  const lock=target(),retained=lock?.miningDrifter===site.field?
+   {piece:old.find(q=>q.entity===lock),reach:tractorReach}:null;
+  const pieces=driftingFragments(old.slice(),dt,site.field,...site.mobile,retained);
   for(const [i,piece] of pieces.entries()){
    if(piece===old[i]){
     if(piece.entity&&!piece.entity.dead){
@@ -212,10 +266,7 @@ function updateFrontierMining(dt){
    if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
     worksCarrier(e)||e.tern||e.longhand?berylChipConflict(e,piece.pos,piece.size):
     ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
-   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
-   const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
-   piece.entity=add('rock',ore?kind.rich:kind.barren,piece.pos,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
-    r:piece.size,scale:piece.size,vel:piece.vel,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
+   addMiningDrifter(site,piece,i,piece.pos);
   }
   group.pieces=pieces;
  }

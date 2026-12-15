@@ -88,12 +88,13 @@ function selectedManeuverTarget(id,selection,hold){
 }
 // Tracking belongs to a pilot's explicit order. A plotted route, a change
 // of target or a mission marker must never start another pursuit.
-function canTrackShip(e){
- return !!(e&&e.vel&&isFlightVessel(e)&&!e.foundryWreck&&!(e.cloak>=.99)&&sensorVisible(e)&&isHostile(e));
+function canTrackContact(e){
+ return !!(e?.vel&&!(e.cloak>=.99)&&sensorVisible(e)&&(
+  e.kind==='rock'&&e.miningDrifter||isFlightVessel(e)&&!e.foundryWreck&&isHostile(e)));
 }
 function approachLabel(selection){
  if(flight.autoMode==='track'&&flight.auto!=null&&(!selection||selection.id===flight.auto))return 'Release';
- return canTrackShip(selection)?'Track':'Go To';
+ return canTrackContact(selection)?'Track':'Go To';
 }
 function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
@@ -141,7 +142,7 @@ function updateManeuverStrip(){
   if(id==='goto'){
    const label=approachLabel(selection),span=button.querySelector('span');
    if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
-   const hint=label==='Track'?'Follow this ship through a close pass':label==='Release'?'Release tracking and fly manually':pilotControls[i][4];
+   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':'Follow this ship through a close pass'):label==='Release'?'Release tracking and fly manually':pilotControls[i][4];
    if(button.title!==hint)button.title=hint;
   }
   if(id==='wing'){
@@ -162,7 +163,7 @@ function pilotCommand(id){
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
- else maneuver(id==='wing'?'formation':id==='goto'&&canTrackShip(selection)?'track':id,selection);
+ else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){

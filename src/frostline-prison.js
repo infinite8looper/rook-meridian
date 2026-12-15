@@ -110,12 +110,12 @@ function updatePrisonDrift(dt){
  if(!cloud||dist(at,cloud.pos)>cloud.r||cloud.pockets.some(p=>dist(p.pos,at)<p.r-200)){delete flight.prisonDrift;return}
  flight.prisonDrift=driftingFragments(flight.prisonDrift,dt,'Frostline drift',20,200,15,3);
 }
-function driftingFragments(pieces=[],dt,name,count,radius,maxSpeed,maxSpin){
+function driftingFragments(pieces=[],dt,name,count,radius,maxSpeed,maxSpin,retained){
  const at=flight.pos;
  for(let i=0;i<count;i++){
   let piece=pieces[i];
   if(piece)piece.pos=V.add(piece.pos,V.mul(piece.vel,dt));
-  if(piece&&dist(piece.pos,at)<=radius){piece.roll+=piece.spin*dt;continue}
+  if(piece&&dist(piece.pos,at)<=(piece===retained?.piece?retained.reach:radius)){piece.roll+=piece.spin*dt;continue}
   const cycle=(piece?.cycle||0)+1,rand=seeded(name+'/'+at.map(v=>Math.floor(v/radius)).join('/')+'/'+i+'/'+cycle);
   const axis=()=>{const y=2*rand()-1,a=rand()*2*Math.PI,r=Math.sqrt(1-y*y);return [r*Math.cos(a),y,r*Math.sin(a)]};
   const pos=V.add(at,V.mul(axis(),90+rand()*(radius-90)));

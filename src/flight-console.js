@@ -194,7 +194,7 @@ function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='track'){
   if(flight.autoMode==='track'&&flight.auto!=null)manualFlight();
-  else if(canTrackShip(target()))pilotCommand('goto');
+  else if(canTrackContact(target()))pilotCommand('goto');
   return;
  }
  if(code==='bridge/lead'||code==='bridge/wing'){
@@ -259,7 +259,9 @@ function beginConsoleHold(id,code,control){
  consoleHolds.set(id,code);
  if(code==='KeyJ'||code.startsWith('mount/')){
   const contact=target();
-  flight.consoleSight=true;consoleShots.set(code,{until:simTime+.55,aimed:!!contact&&isHostile(contact)});
+  const rock=contact?.miningDrifter?contact.id:null;
+  flight.consoleSight=true;
+  consoleShots.set(code,{until:simTime+.55,aimed:rock!=null||!!contact&&isHostile(contact),rock});
  }
 }
 function fireConsoleTriggers(){
@@ -269,7 +271,10 @@ function fireConsoleTriggers(){
   // The selected contact may have crossed behind the seat, disappeared
   // or handed the marker back to the convoy. Don't substitute free aim.
   const contact=target();
-  if(press.aimed&&(!contact||!isHostile(contact)||!sensorVisible(contact)||contact.cloak>=.99||!flight.consoleSight))continue;
+  if(press.aimed){
+   if(!contact||!sensorVisible(contact)||contact.cloak>=.99||!flight.consoleSight)continue;
+   if(press.rock!=null?press.rock!==contact.id:!isHostile(contact))continue;
+  }
   const fired=firePrimary(code==='KeyJ'?null:code.slice(6),true,held&&press.aimed?contact:null);
   if(fired){
    flight.bankPulse=simTime;
@@ -282,10 +287,10 @@ function updateTrackingReadout(host,e){
  const scope=host.querySelector('.track-scope');
  if(!scope)return;
  const held=consoleHeld('KeyJ'),tracking=flight.autoMode==='track'&&flight.auto===e?.id;
- const visible=!!e&&!(e.cloak>=.99)&&sensorVisible(e)&&isHostile(e);
+ const visible=!!e&&!(e.cloak>=.99)&&sensorVisible(e)&&(isHostile(e)||e.miningDrifter);
  const range=visible?dist(flight.pos,e.pos):0;
  const heading=visible?V.dot(flight.direction[2],V.sub(e.pos,flight.pos)):0;
- const status=!visible?'Select a hostile':flight.cruise||flight.charge>0?'Cruise':
+ const status=!visible?'Select hostile or drift rock':flight.cruise||flight.charge>0?'Cruise':
   heading<=0?'Aft':heading<range*.5?'Turning':tracking?'Tracking':'Selected';
  const label=visible?DisplayNames.text(e.name):'',value=visible?status+' · '+displayDistance(range):status;
  const left=scope.querySelector('span'),right=scope.querySelector('strong');
@@ -370,7 +375,7 @@ function updateFlightConsole(){
    control.disabled=!!(warp||flight.sequence||transit&&(!engaged||!transit.lane));
   }else if(key==='track'){
    const tracking=flight.autoMode==='track'&&flight.auto!=null;
-   control.disabled=!tracking&&(!canTrackShip(selection)||!pilotControlState('goto',selection,active).available);
+   control.disabled=!tracking&&(!canTrackContact(selection)||!pilotControlState('goto',selection,active).available);
    control.setAttribute('aria-pressed',String(tracking));
    const label=tracking?'Release':'Track';
    if(control.textContent!==label)control.textContent=label;

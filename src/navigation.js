@@ -572,6 +572,9 @@ function updateTargetPanel(){
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
+ // Use the observed drift, including barren fragments. A lock must
+ // never reveal the yield of an untested rock.
+ if(e?.miningDrifter&&sensorVisible(e))return instant?e.pos:intercept(e,speed,origin);
  if(e?.cargoDepot)return depotAimPoint(e);
  if(e?.trackedGun!=null&&e.kind==='wreck'){
   if(!fittingSignal(e))return null;
@@ -610,9 +613,10 @@ function drawLead(w,h,g=pen){
  const lead=renderer.project(pos),center=renderer.project(e.pos);
  if(lead.z<=0||lead.x<0||lead.y<0||lead.x>1||lead.y>1)return;
  const x=w*lead.x,y=h*lead.y;
- g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);
+ const ore=!!e.miningDrifter;
+ g.save();g.strokeStyle=ore?'#83e6dbb8':'#ffa58cbb';g.setLineDash([2,4]);
  g.beginPath();g.moveTo(center.x*w,center.y*h);g.lineTo(x,y);g.stroke();
- g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;
+ g.setLineDash([]);g.strokeStyle=ore?'#a1f8f1':'#ffe4a7';g.lineWidth=1.35;
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();
  g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();
  const label=targetFittingLabel(e);
@@ -645,7 +649,7 @@ function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=
 function aimAt(frame,spec,origin){
  const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
- if(!touchShot&&flight.consoleSight&&focus&&isHostile(focus)&&!(look?.z>0)){
+ if(!touchShot&&flight.consoleSight&&focus&&(isHostile(focus)||focus.miningDrifter)&&!(look?.z>0)){
   return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
  }
  if(!touchShot&&(flight.consoleSight||center&&flight.consoleLean>.001&&flight.view==='cockpit'&&!lookingBack())){
@@ -901,7 +905,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='dock'&&greyhavenCoastTarget(e))kind='goto';
  const track=kind==='track';
  if(track){
-  if(!canTrackShip(e))return false;
+  if(!canTrackContact(e))return false;
   kind='goto'; // use the normal flight clearance and route cancellation
  }
  const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
@@ -932,6 +936,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ if(track&&e.miningDrifter)flight.throttle=0;
  if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth

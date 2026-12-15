@@ -42,7 +42,8 @@ function clockOrders(){
  const title=mark.clockField+' · '+p.shiftClock.samples.length+'/3 spectra';
  if(load()>=holdSize())return [title,'Free a cargo space before taking a sample'];
  if(world.some(q=>q.assaySource===mark.clockField&&!q.dead&&inTractorRange(q)))return [title,'Tractor the fragment (B)'];
- if(target()?.miningDrifter===mark.clockField&&target().ore>0)return [title,'Break the selected rock · Tractor the fragment (B)'];
+ if(target()?.miningDrifter===mark.clockField&&target().ore>0)return [title,flight.autoMode==='track'&&flight.auto===focusId?
+  'Fire at the cyan circle (J) · Tractor (B)':'Track (F2) · Aim at cyan circle · Fire (J) · Tractor (B)'];
  if(flight.miningDrift?.site.field===mark.clockField)return [title,'Select Objective (N) · Scan (O) for a rich fragment'];
  return [title,'Pilot log · Plot to the field, or use Objective (N) and Go To (F2)'];
 }
@@ -58,7 +59,7 @@ function scanClockField(t){
  sound('scan');
  if(rock){
   focusId=rock.id;
-  notify('Rich '+rock.good+' contact · Break the rock, then tractor the fragment (B)',5500);
+  notify('Rich '+rock.good+' contact · Track (F2) or aim at the cyan circle, fire (J) and tractor (B)',5500);
  }else notify('No rich contact · Move through the field and scan again',4000);
  return true;
 }
@@ -102,7 +103,7 @@ function clockDesk(){
   '<p>Meet Iven at the Greyhaven planetary concourse.</p>';
  else if(!s.choice)controls=button('Read the sample list','log','act');
  return '<article class="leftcard section"><span class="eyebrow">Iven Moss · Timekeeper</span><h2>Soot on the clock</h2><p>'+
-  esc(clockNotes())+'</p>'+clockSheet()+(!s?'<p>Keep three cargo spaces free. Launch and use the Pilot log to plot each field. Scan, break and tractor one rich rock at each site. Keep the cargo and take the readings back to Greyhaven.</p>':'')+controls+'</article>';
+  esc(clockNotes())+'</p>'+clockSheet()+(!s?'<p>Leave five spaces for the full haul. One fragment per field is enough for a reading. Launch and plot each field in the Pilot log. Bring the readings back to Greyhaven and keep the cargo.</p>':'')+controls+'</article>';
 }
 function clockLog(){
  const s=p.shiftClock;if(!s||s.choice)return '';
@@ -111,7 +112,7 @@ function clockLog(){
  if(travel&&!fields.length)rows.push(button('Return to Greyhaven','clock:home','act'));
  const instructions=p.system!=='Leeds'?'Return to Greyhaven to continue.':!clockOpen()?'Finish the current assignment to resume sampling.':
   routeEnd?'Finish or clear your plotted route to resume sampling.':!fields.length?'Take the three readings to Iven on the planetary concourse.':
-  'Enter each field. Use Objective (N) and Scan (O) to select a rich rock. Shoot it and tractor the fragment (B). The instrument reads it on the way in. You can sell the cargo afterwards.';
+  'Enter each field. Use Objective (N) and Scan (O) to select a rich rock. Track (F2) or steer by hand. Fire at the cyan circle (J), then tractor the fragments (B). Short on space? Select one fragment and use Tractor target (Shift+B). You can sell it after the reading.';
  return '<details class="freight-bills" open><summary>Soot on the clock · '+s.samples.length+' of 3</summary><section>'+instructions+
   '<div class="actions">'+rows.join('')+'</div>'+clockSheet()+'</section></details>';
 }
