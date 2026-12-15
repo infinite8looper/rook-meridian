@@ -25,6 +25,8 @@ for(const file of files){
   const watch=${watch},track=new Map();
   if(watch)doAction('apron');
   let peakStep=0,peakChange=0,fastest,skipped=0;
+  let tipStep=0,tipChange=0;
+  const ends=new Map();
   const port=DisplayNames.text(p.port),gaps={},seen=new Set();
   let frames=0,clearance=Infinity,nearestShip;
   const moving=e=>isFlightVessel(e)&&e.kind==='traffic'&&!e.mission;
@@ -50,6 +52,23 @@ for(const file of files){
     const [x,y,z]=camera.basis.map(axis=>V.dot(axis,rel));
     if(z<0||Math.abs(x)>z*1.22+e.r||Math.abs(y)>z*.62+e.r)continue;
     seen.add(e.id);
+    // Follow the bow and stern at the hull's bounding radius too. A fast
+    // reversal of the helm can be completely invisible at the centre.
+    if(watch){
+     const axis=V.basis(e.yaw,e.pitch,e.roll)[2],lens=Math.tan(camera.fov/2);
+     for(const end of [-1,1]){
+      const point=V.add(rel,V.mul(axis,end*e.r));
+      const [u,v,w]=camera.basis.map(a=>V.dot(a,point));
+      if(w<=0||Math.abs(u)>w*1.22||Math.abs(v)>w*lens)continue;
+      const key=e.id+'/'+end,old=ends.get(key),q={frame:i,x:540*u/(w*lens),y:540*v/(w*lens)};
+      if(old?.frame===i-1){
+       q.dx=q.x-old.x;q.dy=q.y-old.y;
+       tipStep=Math.max(tipStep,Math.hypot(q.dx,q.dy));
+       if(old.dx!=null)tipChange=Math.max(tipChange,Math.hypot(q.dx-old.dx,q.dy-old.dy));
+      }
+      ends.set(key,q);
+     }
+    }
     // A bounding sphere can enter the cone long before the hull centre.
     // Only measure projected motion when the centre is actually on screen.
     if(watch&&z>0&&Math.abs(x)<z*1.22&&Math.abs(y)<z*Math.tan(camera.fov/2)){
@@ -70,13 +89,14 @@ for(const file of files){
     }
    }
   }
-  return {port,mode,frames,count:seen.size,clearance,nearestShip,gaps,peakStep,peakChange,fastest,skipped};
+  return {port,mode,frames,count:seen.size,clearance,nearestShip,gaps,peakStep,peakChange,fastest,skipped,tipStep,tipChange};
  })()`,120000);
  const {port,mode,frames,count,clearance,nearestShip,gaps}=result;
  console.log(port,hz+' Hz',frames+' draws',count+' in cone',nearestShip?clearance.toFixed(1)+' m to '+nearestShip:'no traffic',JSON.stringify(gaps));
  if(watch){
   console.log('1080p peak',result.peakStep.toFixed(2),'px per frame for',result.fastest||'no crossings',
    '· largest change',result.peakChange.toFixed(2),'px per frame²');
+  console.log('Bow and stern peak',result.tipStep.toFixed(2),'px per frame · largest change',result.tipChange.toFixed(2),'px per frame²');
   assert.equal(result.skipped,0,'Visible motion skipped a redraw at '+port);
  }
  assert.equal(mode,watch?'station':'flight','Unexpected final mode at '+port);

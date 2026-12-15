@@ -130,6 +130,26 @@ test('unscheduled traffic eases through the terminal even when bound for another
  assert.equal(run('terminalTrafficSpeed(vessel,[],565)'),565);
 });
 
+test('a transport reversing its turn carries angular momentum and eases through neutral at every refresh rate',()=>{
+ const run=departures();
+ for(const hz of [30,60,120]){
+  const result=run(`(()=>{
+   const dt=1/${hz},ship={r:59};
+   let peak=0,yaw=0,previous=0,initial;
+   for(let i=0;i<2*${hz};i++){
+    const turn=berthHelm(ship,i<${hz}?1:-1,dt);
+    if(i===${hz})initial=turn;
+    peak=Math.max(peak,Math.abs(turn-previous)/(dt*dt));previous=turn;yaw+=turn;
+   }
+   return [peak,initial,yaw,ship.berthYawRate];
+  })()`);
+  assert.ok(result[0]<=2.801&&result[1]>0);
+  // Ramp from rest once and cross the entire range on reversal.
+  const residual=1.5*.82**2/2.8;
+  assert.ok(Math.abs(result[2]-residual)<.002&&result[3]<-.8);
+ }
+});
+
 test('a passing delivery leaves the gallery and inspection camera open until the pilot returns',()=>{
  const run=departures();
  run(`

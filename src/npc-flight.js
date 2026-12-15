@@ -105,13 +105,24 @@ function npcSceneryDetour(e,destination,direction,distance){
 // Unscheduled traffic can cross a freight terminal on the way to a
 // different destination. Keep it at manoeuvring speed in the roadstead.
 // An inbound ship needs room to shed its cruise velocity before the rail.
-function terminalTrafficSpeed(e,ports,pace){
+function freightTerminal(ports){
  const name=asterDeliveryPort(p.system);
- const terminal=name&&ports.find(port=>port.name===name&&port.kind==='station');
+ return name&&ports.find(port=>port.name===name&&port.kind==='station');
+}
+function terminalTrafficSpeed(e,ports,pace,terminal=freightTerminal(ports)){
  if(!terminal||pace<=52)return pace;
  const clearance=dist(e.pos,terminal.pos)-terminal.r;
  const blend=clamp((clearance-450)/500,0,1);
  return 52+(pace-52)*smoothStep(blend);
+}
+// A change of right of way can flip the requested bearing in a single
+// frame. Slew the helm through neutral first. On a long hull a full-speed
+// reversal otherwise kicks the stern sideways by several metres.
+function berthHelm(e,error,dt){
+ const heavy=e.r>=30,rate=heavy?.82:1.3,acceleration=heavy?2.8:6;
+ const target=clamp(error*3,-rate,rate),before=e.berthYawRate||0;
+ const after=e.berthYawRate=before+clamp(target-before,-acceleration*dt,acceleration*dt);
+ return (before+after)*.5*dt;
 }
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
@@ -155,7 +166,14 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
- e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
+ const terminal=!assignedPort&&freightTerminal(ports);
+ const nearPort=terminal&&dist(e.pos,terminal.pos)<terminal.r+950;
+ if(!nearPort&&e.berthYawRate!=null)delete e.berthYawRate;
+ const turn=nearPort?berthHelm(e,error,dt):clamp(error,-dt*1.3,dt*1.3);
+ e.yaw=normAngle(e.yaw+turn);
+ e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));
+ const bank=nearPort?-e.berthYawRate*.25:clamp(-error*.3,-.5,.5);
+ e.roll=(e.roll||0)+(bank-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
  const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
@@ -173,7 +191,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
  let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
- if(!assignedPort)pace=terminalTrafficSpeed(e,ports,pace);
+ if(!assignedPort)pace=terminalTrafficSpeed(e,ports,pace,terminal);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
@@ -203,7 +221,7 @@ function npcCruiseGoalKey(goal){
 }
 function npcDriveSnapshot(e){
  const drive={};
- for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg']){
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg','berthYawRate']){
   if(e[key]!==undefined)drive[key]=e[key];
  }
  return drive;

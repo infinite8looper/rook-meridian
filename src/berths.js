@@ -481,7 +481,11 @@ function dockingRoute(port,craft){
  const outboundTurn=(port.lensDocks||port.rift5Docks||isGasRefinery(port))&&angle>.05;
  const stagedEntry=port.newgatePrison||isFragmentDock(port)||surveyedOreMoor(port);
  const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):stagedEntry?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
- const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
+ // The eased arc peaks at 1.5 times its average pace. Leave a long
+ // arriving transport enough time to bring the stern around the gallery.
+ const heavy=craft.kind==='traffic'&&craft.r>=30&&port.name===asterDeliveryPort(p.system);
+ const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(heavy?2:1.1,
+  Math.max(radius,stand)*angle/(frame.planet?140:heavy?56:76),Math.abs(radius-stand)/(heavy?42:58));
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
