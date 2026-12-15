@@ -2,6 +2,10 @@
 
 ## Freight traffic through the viewing bay
 
+The newest review is build `ba7a66da7f824615`. Try [Verdant Reach](http://127.0.0.1:8942/carrier-495/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-495/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-495/review-landscape.html?start=clearexit). The viewing position now accounts for the actual distance from the berth to the door. In `tests/port-launch.test.mjs` the long transport fits behind one jamb, bow or stern facing out, in 166 free-flight station views. This checks the initial pose. It does not imply a large ship can actually dock at every facility.
+
+### Desktop measurements before the berth depth adjustment
+
 [Verdant Reach](http://127.0.0.1:8942/carrier-494/review-starts.html?start=departures&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-494/review-starts.html?start=silverpass&timing=1) · [Cockpit launch](http://127.0.0.1:8942/carrier-494/review-landscape.html?start=clearexit&timing=1)
 
 Click the highlighted card. Watch the edge of the opening as the first ship emerges. Keep the parked Waylark and the sill in sight as the crew turns. At Silver Landing, wait at least 20 seconds. A delivery used to dismiss the view around 12 seconds in. Choose **Return to concourse** to see the newly landed goods. Reload to repeat with a temporary pilot.
@@ -18,6 +22,8 @@ These are individual browser runs before and after staggering uploads. Startup s
 To measure the trajectories independently of browser performance, run `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json dist/review/dec14-marketnorth139/dealer.json dist/review/dec14-bids89/start.json`. Repeat at 30 and 120 Hz. Remove `--watch` to launch after 5.5 seconds. In 65 seconds at each rate, no traffic entered the camera or missed a redraw while moving more than half a pixel. At 60 Hz the largest 1080p centre step fell from 16.75 to 12.49 pixels at Verdant and from 30.67 to 12.26 at Silver Landing. The second Silver Landing pilot reached 15.86 pixels. All four pilots cleared their queues.
 
 ## The night register
+
+To see two more contested returns, start [Pitcher](http://127.0.0.1:8942/carrier-495/review-starts.html?start=pitcherwatch) or [Old Measure](http://127.0.0.1:8942/carrier-495/review-starts.html?start=measurewatch). Keep the shuttle alive until the receiving desk signs. The seeded formation runs ended with 4.13 and 11.85 hull left respectively, out of 120. Use `pitcher` or `measure` in place of `water` in the haulage command below. Supply the corresponding start file to the night register script and add `guard pitcher` or `guard measure` after the output folder.
 
 [Start the watch](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightoffer) · [Answer Mara](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightclaim) · [Interception](http://127.0.0.1:8942/carrier-494/review-starts.html?start=pumpwatch) · [Find water](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightmarket) · [Buy the cans](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightshop) · [Collect payment](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightpay)
 

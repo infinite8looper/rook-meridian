@@ -648,7 +648,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Find the Thomas Morrel in Unyo Cloud and recover its four blue Gate/Lane Parts pods. Verify the destroyed control tower and engines, three surviving utility turrets, the saved ten-point cargo fuse and a partly filled hold after a mid-tow reload.
 - [x] Run all five Drift-29 carriers on the lit channels, check both galleries and rail priority, and fly [all five round trips](BROWSER-QA.md#drift-29-shift-board) with signatures, reloads and crew notes.
 - [x] Rejoin the pump watch after a reload, escort Little Rain through a contested return to Juniper, and check separate bond, pledged cargo and interception outcomes in [The night register](BROWSER-QA.md#the-night-register). Check the ten local patrol areas for deployment, scans and reloads.
-- [ ] Fly Pitcher and Old Measure under pressure, vary reputation to include hostile arrivals through the outer patrols, and audit inter-system traffic separately from work shuttles.
+- [x] Fly Pitcher and Old Measure through the pump interception. Verify both signatures belong to the selected ship and the cashier pays once after reloading.
+- [ ] Vary reputation to include hostile arrivals through the outer patrols and audit inter-system traffic separately from work shuttles.
+- [x] Project the long transport in both orientations at 166 free-flight station views. Keep the whole hull behind the side of the opening even at projecting fuel collars.
 - [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).
 - [ ] Review the loading rail and Verdant Reach departure on real displays. Check cold and warm starts, engine glow, camera clearance, motion at the turn and actual frame timing on desktop and landscape phone.
 - [x] Inspect nine Drift-23 racks, all 36 bays and the lamps above them. Check both faces of the gate from both systems. Fly both outcomes of [The relief hand](BROWSER-QA.md#the-relief-hand) through save and reload.
