@@ -251,3 +251,19 @@ test('Slate crane traffic follows its orbit exactly once per frame on departure 
  assert.equal(run('flight.sequence?.kind'),'dock');
  assert.ok(run('departureError<1e-6&&returnError<1e-6'),run('JSON.stringify([departureError,returnError])'));
 });
+
+test('clearance displays only the active transit time and follows each ship through the queue',()=>{
+ const run=departures();
+ run(`const second=booked(48);
+ doAction('launch');
+ const posted=pilotBerthQueue();
+ for(let i=0;i<90;i++)watch();
+ const half=pilotBerthQueue();
+ for(let i=0;i<96;i++)watch();
+ const next=pilotBerthQueue();
+ doAction('launch');`);
+ assert.ok(run("posted.ahead===2&&posted.ship===lead.name&&posted.status==='LAUNCH · 2 AHEAD'"));
+ assert.ok(run("Math.abs(half.progress-.5)<.001&&half.remaining===2&&half.hint.includes('on this transit')"));
+ assert.ok(run("next.ahead===1&&next.ship===second.name&&next.progress<.1"));
+ assert.ok(run("!flight.portRequest&&!pilotBerthQueue()&&mode==='station'"));
+});

@@ -708,6 +708,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
    for(const button of ui.querySelectorAll('[data-action="launch"]')){
     button.dataset.launchLabel??=button.textContent;button.textContent='Cancel launch request';
    }
+   showLaunchQueue();
   }
   return;
  }

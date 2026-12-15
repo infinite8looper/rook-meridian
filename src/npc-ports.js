@@ -37,8 +37,8 @@ function aheadInCorridor(port,other,slot,ticket){
  return s.phase==='approach'||s.phase==='launch'||(s.phase==='queue'||s.phase==='launchqueue')&&s.ticket<ticket;
 }
 function pilotBerthQueue(){
- const request=flight.portRequest,port=getE(flight.dockingWait);
- if(!port||request?.kind!=='dock'||request.port!==port.id)return;
+ const request=flight.portRequest,out=request?.kind==='launch',port=getE(out?request.port:flight.dockingWait);
+ if(!port||(!out&&request?.kind!=='dock')||request.port!==port.id)return;
  // Private moorings schedule their own visitors independently.
  if(freightPatrolMoor(port)||isFragmentDock(port)||guildMoor(port)||port.newgatePrison||port.asterFreeport)return;
  const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
@@ -49,16 +49,36 @@ function pilotBerthQueue(){
  const action=s?.phase==='launch'?'departing':'docking';
  const remaining=s?Math.ceil(s.duration-s.age):0;
  return {
-  status:'BERTH · '+ahead.length+' AHEAD',
+  status:(out?'LAUNCH':'BERTH')+' · '+ahead.length+' AHEAD',
   ahead:ahead.length,ship:active?.name,action:active?action:null,
   remaining:Math.max(0,remaining),progress:s?.duration>0?clamp(s.age/s.duration,0,1):0,
   text:active?active.name+' '+action:'Waiting for the corridor.',
-  hint:(remaining>0?remaining+' s on this transit · ':'')+'Docking resumes automatically.'
+  hint:(remaining>0?remaining+' s on this transit · ':'')+(out?'Automatic launch on clearance.':'Docking resumes automatically.')
  };
+}
+// Keep the rest of the room in place. Only the name and count change
+// when a ship clears. The time belongs to that ship, never the whole queue.
+function showLaunchQueue(){
+ const header=ui.querySelectorAll('.viewhead')[0];
+ if(!header)return;
+ const q=pilotBerthQueue();
+ let card=header.querySelector('.launch-order');
+ if(!card){
+  card=document.createElement('div');card.className='launch-order';
+  card.innerHTML='<strong role="status"></strong><span></span><i></i>';
+  header.appendChild(card);
+ }
+ const text=q?DisplayNames.text(q.status+' · '+q.text):'Launch · Waiting for the berth';
+ const title=card.querySelector('strong'),hint=card.querySelector('span');
+ if(title.textContent!==text)title.textContent=text;
+ const line=q?.hint||'Automatic launch on clearance.';
+ if(hint.textContent!==line)hint.textContent=line;
+ card.style.setProperty('--cleared',String(q?.progress||0));
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){
  flight.portRequest=null;flight.dockingWait=null;
+ for(const card of ui.querySelectorAll('.launch-order'))card.remove();
  for(const button of ui.querySelectorAll('[data-launch-label]')){
   button.textContent=button.dataset.launchLabel;delete button.dataset.launchLabel;
  }
@@ -113,6 +133,7 @@ function updatePortDeparture(dt){
  }
  ageNpcCruiseDisruptions(dt);
  if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
+ else if(request&&Math.floor(worldClock*5)!==Math.floor((worldClock-dt)*5))showLaunchQueue();
 }
 function setNpcBerthRoute(e,port,s){
  if(!hasFixedBerth(port))return true;

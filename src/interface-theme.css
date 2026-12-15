@@ -6,6 +6,17 @@
 .viewhead .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--signal)}
 .viewhead .eyebrow:before{content:"";width:22px;height:3px;background:var(--navigation);box-shadow:0 0 12px #ffbb6040}
 .viewhead h1{letter-spacing:-.025em;text-shadow:0 3px 18px #0008}
+#ui .viewhead:has(.launch-order)>div:first-child{display:none}
+#ui .viewhead:has(.launch-order)>.row{flex-shrink:0}
+.launch-order{order:-1;min-width:0;flex:1;display:grid;gap:3px;color:var(--signal);font-size:13px}
+.launch-order strong{color:var(--navigation);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.launch-order span{font-variant-numeric:tabular-nums}
+.launch-order i{height:3px;overflow:hidden;background:#9ee9e229}
+.launch-order i:before{content:"";display:block;height:100%;background:var(--signal);transform-origin:left;transform:scaleX(var(--cleared));transition:transform .18s linear}
+@media(max-width:850px),(max-height:480px){
+ #ui .viewhead:has(.launch-order) .wealth{display:none}
+ .launch-order,.launch-order strong{font-size:12px}
+}
 .card,.leftcard,.catalog,.product,.glasscard,.navside,.aboutbox{border-color:var(--line);border-radius:2px;background:linear-gradient(145deg,#192b37ed,#09131eec);box-shadow:inset 0 1px #d5f7ff12,0 8px 25px #0003}
 .card{border-top:2px solid #9ddedb70}.card h2,.card h3{color:#edf7f6}.card .eyebrow{color:var(--signal)}
 @media(max-height:510px) and (orientation:landscape){
