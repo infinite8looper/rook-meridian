@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Pursuit release queue
+
+**Verified branches**. GitHub and local main match da2c5a51. The merged checkout passed actionlint, the release build, 46 focused tests and both Hoshin deliveries including Continue at 62 seconds. [Pursuit release](https://github.com/infinite8looper/rook-meridian/actions/runs/49640804082) was pending behind the [active freight run](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092) at 15:33 Eastern. No gameplay differences between main and acfde229. Recheck the jobs and the live Pages receipt before describing a change as deployed. A new playable main push can replace a pending run. Batch related improvements together.
+
+**Next flight**. Recheck the browser connection for [the pursuit](BROWSER-QA.md#brass-landing-pursuit). Extend the passive route trials to a pilot who actually breaks off to defend the hold. Measure salvage recovered and sold, service charges, detour time and survival before balancing payouts. Keep scripted jobs and patrol regions separate. The earlier handoff and TASKS.md retain the wider campaign, visuals and mobile goals.
+
 ## December 15 · Free flight and pursuit saves
 
 **Current release policy**. Supersedes the cancellation guidance below. Keep playable merges going to main and intermediate changes on expansion/beams-and-discoveries. 301e687f lets active main recordings finish and queues the latest pending release. Check the GitHub Actions jobs and the public capture revision before reporting a live update. Keep the user's unrelated local changes intact.
