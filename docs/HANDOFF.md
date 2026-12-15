@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Cockpit visibility and the arrival survey
+
+Continue on expansion/beams-and-discoveries. Preserve the approved holosphere, landscape controls and one-scene Senet review. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md. Keep the universe and story original. The user particularly wants launches to originate at a deck or outside the opening and to move smoothly throughout the turn.
+
+**Review 1806ba09c1f4a79c.** Select the highlighted pilot at [Verdant Reach](http://127.0.0.1:8942/carrier-516/review-starts.html?start=departures), [landscape](http://127.0.0.1:8942/carrier-516/review-landscape.html?start=departures), [Beryl Works](http://127.0.0.1:8942/carrier-516/review-starts.html?start=railwatch) or [Juniper Gate Station](http://127.0.0.1:8942/carrier-516/review-starts.html?start=juniperrail). See [window motion and return flights](BROWSER-QA.md#window-motion-and-return-flights) for timing, chart links, commands and results. Keep 509, 510 and 516. Removed scratch builds 511–515. The latest manifest is /private/tmp/rook-slag107-starts.json. Builds live under /private/tmp/rook-dec12-tank-replot-site/ on port 8942.
+
+**2c573a2a.** Distant assemblies outside the view no longer force construction. A worker prepares full-precision excavators and approaching pilots stage visible buffers on the space canvas. The GPU samples the panorama seam directly. Keep the Canvas fallback and HUD contact geometry. The opaque receiving tunnel spreads mesh uploads across frames, then draws everything as soon as braking begins. The pilot now reserves freight doors before braking. Bond carriers retain their exit throughout service. Trains turn before lighting engines. A receiving pilot can order a physical return turn under fire from the chart. Five hostile contacts trigger the heavy patrol warning.
+
+**Checks.** 406 regression tests passed before the final chart, thrust and tunnel adjustments. 128 focused tests passed afterward. The 166 pilot starts loaded in the VM. Five 65-second station windows repeated at 60 Hz without camera contact or stalled movement. All 220 directed passage links and saved reports passed. Of 17 hostile arrivals, 14 seeded approaches landed cleanly after the fix. Two of the three failed routes survived a seeded return. A live Copperfield attempt also lost the ship. See dist/review/dec15-watch5780, dec15-watch5781, dec15-proof584 and dec15-escape587. Chrome peaked at 55 ms for Rift-11 world rendering after a 355 ms baseline. Verdant measured 120 draws per second with a 12 ms maximum gap during the moving sample.
+
+**Next.** Reduce the remaining cold sky upload, cockpit setup and variable arrival gap. Test repeated cold and warm runs, a physical phone and other loading rails. Compare inter-system traffic and survivability for equipped pilots. Continue the original campaign and visual list. Do not treat the chart audit as a campaign playthrough. GitHub DNS failed. The incremental backup dist/review/arrival-survey.bundle requires f711607d. Preserve the pre-existing npc-cargo.js change, three removed blank lines here, .claude/, notes/ and two untracked female shape targets.
+
 ## December 15 · First landing and passing traffic
 
 Continue on expansion/beams-and-discoveries. Preserve the approved holosphere, landscape phone controls and the one-scene Senet sign-off. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md for the broader work.
