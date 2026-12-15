@@ -243,3 +243,94 @@ test('no freight intel leaks from an unseen shipment and simultaneous hulls arri
  assert.ok(run(`ageAsterDispatches(27);cross();complete();reload();
   !asterFreightLog()&&dist(lead().pos,cargo()[1].pos)>lead().r+cargo()[1].r+65`));
 });
+
+test('a pilot using the Red Mesa hole meets the ship at its own gate, never at the player exit',()=>{
+ const run=group();
+ assert.ok(run(`manualFlight();lead().cargo={Oxygen:7};scanShip(lead());const mark=lead().hullBirth;
+  leave(lead());leave(lead());reload();
+  const via=key=>{transitStart(laneRoutePort(key));while(transit)complete()};
+  via('hole:Colorado');reload();
+  const theirGate=laneRoutePort('gate:Kepler'),myHole=laneRoutePort('hole:Kepler');
+  p.system===destination&&!flight.auto&&!p.asterDispatches&&cargo().length===2&&lead().hullBirth===mark&&
+  dist(lead().pos,theirGate.pos)<2200&&dist(lead().pos,myHole.pos)>30000&&dist(lead().pos,flight.pos)>30000`));
+ assert.ok(run(`V.dot(V.basis(lead().yaw,lead().pitch,lead().roll)[2],V.basis(theirGate.yaw,theirGate.pitch,theirGate.roll)[2])<-.999&&
+  asterFreightFixes().get(dock().id)?.stage==='Inbound'&&!p.asterReceipt`));
+});
+
+test('a detour through Lens Reach keeps a scanned trail and uses the north gate’s lane on arrival',()=>{
+ const run=group(false);
+ assert.ok(run(`manualFlight();scanShip(lead());const mark=lead().hullBirth;
+  leave(lead());leave(lead());ageAsterDispatches(27);
+  const via=key=>{transitStart(laneRoutePort(key));while(transit)complete()};
+  via('hole:Galileo');reload();p.system==='Galileo'&&p.asterDispatches.length===2&&
+  !cargo().length&&!p.asterCrossing&&!flight.auto&&asterFreightFixes().get(gate().id)?.stage==='Connecting route'`));
+ assert.ok(run(`via('gate:Shikoku');reload();
+  p.system===destination&&!p.asterDispatches&&cargo().length===2&&lead().hullBirth===mark&&
+  dist(lead().pos,flight.pos)>30000&&lead().npcLane&&getE(lead().npcLane.entry).laneRoute.includes('Kepler')&&
+  asterFreightFixes().has(dock().id)&&!flight.auto`));
+});
+
+function delayedFlight(south,seconds){
+ const run=group(south);
+ run(`manualFlight();lead().cargo={'Construction Machinery':7,'Luxury Food':10};scanShip(lead());
+  const birth=lead().hullBirth;
+  const signed=()=>p.log.filter(l=>l.includes('Cargo delivered to '+portName));
+  leave(lead());leave(lead());ageAsterDispatches(${seconds});reload();cross();complete();reload()`);
+ return run;
+}
+
+test('catch a freighter in service after approaching independently, with spoilage only up to unloading',()=>{
+ const run=delayedFlight(true,180);
+ assert.ok(run(`lead().hullBirth===birth&&lead().npcPort.phase==='docked'&&lead().docked&&
+  signed().length===1&&signed()[0].includes('9 × Luxury Food')&&p.asterReceipt.lots['Luxury Food'].count===9`));
+ assert.ok(run(`for(let i=0;i<600&&lead().npcPort;i++)for(const e of cargo())updateNpcPort(e,.1);
+  reload();lead().backhaul&&!lead().scanReport&&signed().length===1&&p.asterReceipt.lots['Luxury Food'].count===9`));
+ assert.ok(run(`openPage('log');ui.innerHTML.includes('Signed waybills · 1')&&
+  ui.innerHTML.includes('10 scanned · 9 received · 1 short')&&ui.innerHTML.includes(DisplayNames.text(portName))`));
+});
+
+test('a long detour can outlast an entire port call and still catch its delivery',()=>{
+ const run=delayedFlight(false,390);
+ assert.ok(run(`!cargo().length&&!flight.auto&&signed().length===1&&
+  p.asterReceipt.lots['Construction Machinery'].count===7&&asterFreightFixes().get(dock().id)?.stage==='Just landed'`));
+ assert.ok(run(`reload();p.asterDispatches.length===1&&p.asterDispatches[0].ship.hullBirth===birth&&
+  p.asterDispatches[0].to==='Kepler'&&p.asterDispatches[0].age>100&&
+  !p.asterDispatches[0].ship.scanReport&&signed().length===1&&p.asterReceipt.lots['Construction Machinery'].count===7`));
+});
+
+test('a much older scanned waybill leaves a signature without restocking the counter or respawning the return',()=>{
+ const run=delayedFlight(false,650);
+ assert.ok(run(`reload();!p.asterDispatches&&!p.asterReceipt&&!cargo().length&&signed().length===1&&
+  signed()[0].includes('7 × Construction Machinery')&&!asterFreightFixes().size&&
+  asterWaybillLog().includes('closed this lot before you arrived')`));
+});
+
+test('waybills require a scan and only keep the six most recent signed counts',()=>{
+ const run=group(false);
+ assert.ok(run(`const shipper=lead();shipper.cargo={Oxygen:7};
+  unloadAsterDelivery(shipper,portName);!asterWaybillLog()`));
+ assert.ok(run(`for(let i=1;i<=7;i++){
+  shipper.cargo={Oxygen:i};scanShip(shipper);unloadAsterDelivery(shipper,portName)
+ }
+ reload();p.asterWaybills.map(w=>w.lines[0].received).join(',')==='7,6,5,4,3,2'&&!p.asterReceipt`));
+});
+
+test('a newer scanned departure replaces the expired trace only on its own route',()=>{
+ const run=group(false);
+ assert.ok(run(`manualFlight();scanShip(lead());leave(lead());
+  const send=(n,s)=>{const e=createAsterTrader(0,'transport',0,n,false,s,gate().pos.slice());
+   scanShip(e);departAsterFreight(e,laneRoutePort(s?'gate:Colorado':'gate:Shikoku'))};
+  send(17,true);send(18,false);ageAsterDispatches(400);reload();
+  p.asterDispatches.map(z=>z.group).join(',')==='17,18'`));
+});
+
+test('an old return signs at the Aster mooring without a phantom ship waiting for the pilot',()=>{
+ const run=group(false);
+ assert.ok(run(`leave(lead());leave(lead());cross();complete();manualFlight();
+  const home=laneRoutePort('gate:Kepler'),hauler=lead();
+  hauler.backhaul=true;hauler.cargo={Water:41};hauler.pos=home.pos.slice();flight.pos=V.add(home.pos,[220,0,0]);
+  scanShip(hauler);departAsterFreight(hauler,home);ageAsterDispatches(820);reload();
+  transitStart(laneRoutePort('gate:Kepler'));while(transit)complete();reload();
+  !p.asterDispatches&&!cargo().length&&!p.asterReceipt&&p.asterWaybills.length===1&&
+  p.asterWaybills[0].port==='Ames Research Station'&&p.asterWaybills[0].lines[0].received===41`));
+});

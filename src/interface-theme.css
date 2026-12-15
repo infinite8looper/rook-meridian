@@ -2528,6 +2528,11 @@ button.ward-row i{right:auto;left:-11px}
 .freight-watch:first-child{margin-top:0}
 .freight-watch h3{margin:4px 0;font-size:19px}
 .freight-watch small{display:block;color:#bed2dc;font-size:14px;line-height:1.25}
+.freight-bills{margin:8px 0;background:#081923ba;border-left:2px solid #e8b87c}
+.freight-bills summary{cursor:pointer;color:#ffcf8d;min-height:44px;box-sizing:border-box;padding:12px 14px}
+.freight-bills section{padding:10px 14px;border-top:1px solid #a5d9f52b;line-height:1.4;font-variant-numeric:tabular-nums}
+.freight-bills h3,.freight-bills p{margin:0 0 4px}
+.freight-bills small{color:#ffc58e}
 @media(max-width:520px){
  .freight-watch{grid-template-columns:1fr}
 }

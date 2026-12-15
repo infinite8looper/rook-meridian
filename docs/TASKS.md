@@ -1207,7 +1207,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Keep NPC lane travel advancing while the player is in transit.
 - [x] Carry a followed Aster group across the gate into Four Winds or Red Mesa and record each freighter's delivery at the receiving station.
 - [x] Preserve recent departures across the same Aster gate in either direction. Keep independent orders, scan privacy, perishable losses and multiple groups distinct on reload. Verify delivery at both receiving stations.
-- [ ] Extend through freight beyond the first two destinations. Resolve longer absences and indirect arrivals. Current head starts cover six minutes through the same gate and require live docking to release a consignment. Stress-test the busiest queues on phones.
+- [x] Follow Aster loads via a different passage. Check a short jump hole route to Red Mesa and a longer connection via Lens Reach. Keep signed counts after a sale and retire stale stock.
+- [ ] Extend through freight beyond the first two destinations. Verify busy queues on physical phones, interrupted lane routes and departures seen again after leaving the receiving system mid-delivery. Open-space head starts are approximate and do not simulate remote combat.
 - [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.
 
 ## Formation lane coupling

@@ -351,14 +351,15 @@ function unloadAsterDelivery(e,port){
  // A cargo report is a scan of one load. Keep the hull and fittings
  // through the turn, but require a fresh scan of the outbound manifest.
  if(e.asterTrade==='transport'||e.asterTrade==='freighter'){
+  signAsterWaybill(e,port);
   log(e.name+' · Cargo delivered to '+port+' · '+npcCargoText(e));
   const regular=CommodityMarkets.stock(p.system,port)||[];
   for(const [name,count] of Object.entries(npcCargo(e))){
-   if(regular.includes(name)||count<=0)continue;
+   if(regular.includes(name)||count<=0||e.dispatchLag>asterTrafficWindow)continue;
    const receipt=p.asterReceipt??={system:p.system,port,lots:{}};
    const prior=receipt.lots[name];
    receipt.lots[name]={count:(prior?.count||0)+count,carrier:prior?e.faction:e.name};
-   if(!p.port)notify(port+' · '+name+' just landed · Available at the commodity dealer');
+   if(!p.port&&!e.dispatchLag)notify(port+' · '+name+' just landed · Available at the commodity dealer');
   }
   receiveAsterLots();
  }
@@ -392,10 +393,14 @@ function musterAsterReturn(e,dt){
  }
  return true;
 }
-function enterAsterReturnGate(e,gate,dt){
+function asterReturnFace(e,gate){
  const axis=V.basis(gate.yaw,gate.pitch,gate.roll)[2];
- const mouth=e.returnMouth??={sign:V.dot(axis,V.sub(e.pos,gate.pos))>0?-1:1};
- const fix=builtGatePoint(gate,builtGateFacePoint(builtGateDockPoint2,mouth.sign));
+ const sign=e.returnMouth?.sign??(V.dot(axis,V.sub(e.pos,gate.pos))>0?-1:1);
+ return {sign,fix:builtGatePoint(gate,builtGateFacePoint(builtGateDockPoint2,sign))};
+}
+function enterAsterReturnGate(e,gate,dt){
+ const {sign,fix}=asterReturnFace(e,gate);
+ const mouth=e.returnMouth??={sign};
  advanceNpcCruise(e,dt,false);
  holdBuiltGate(gate,e.pos);
  if(!mouth.aligned){

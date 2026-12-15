@@ -3,13 +3,15 @@
 // The gate keeps a short history of through traffic, independent of the
 // pilot's clearance. A manual break can cancel an order, never a departure.
 // History advances only on the traffic clock, including saved flights.
+const asterTrafficWindow=360;
 function recordAsterDispatch(e,gate){
+ if(e.dispatchLag>asterTrafficWindow)return;
  if(p.mission||isHostile(e)||!surveyedBuiltGate(gate)||concordGateRestriction(gate))return;
  const from=p.system,to=gate.destination;
  const outbound=from==='Kepler'&&asterGateZones[to],inbound=to==='Kepler'&&asterGateZones[from];
  if(!outbound&&!inbound)return;
  const list=p.asterDispatches??=[];
- list.push({from,to,age:0,group:e.asterGroup,ship:asterFreightRecord(e)});
+ list.push({from,to,age:e.dispatchLag||0,group:e.asterGroup,ship:asterFreightRecord(e)});
  if(e.scanReport&&e.asterSlot===0&&mode==='flight'&&flight.autoMode!=='formation')
   notify(e.name+' · Cleared the gate · See Pilot log for its route');
 }
@@ -18,22 +20,27 @@ function ageAsterDispatches(dt){
  for(let i=list.length-1;i>=0;i--){
   const trip=list[i];
   trip.age+=dt;
-  // Beyond the longest crossing and both port queues there is no longer
-  // a reliable fix. Never invent a sale for a ship we didn't see arrive.
-  if(trip.age>360)list.splice(i,1);
+  if(trip.age<=asterTrafficWindow)continue;
+  // Keep the latest scanned consignment on each route for its final
+  // account, even if Rook takes a long way round. Retire anonymous traffic.
+  if(!trackedAsterLoad(trip)||list.some((other,j)=>j>i&&other.from===trip.from&&
+   other.to===trip.to&&other.group!==trip.group&&trackedAsterLoad(other)))list.splice(i,1);
  }
  if(!list.length)delete p.asterDispatches;
+}
+function trackedAsterLoad(trip){
+ return trip.ship.scanReport&&['transport','freighter'].includes(trip.ship.role);
 }
 
 // Reconstruct the head start without simulating several thousand frames
 // on a phone. Use the local route planner and the actual lane profile.
-// Stop short of the doors. Only normal port service can release the load.
+// Return the remaining time at the holding fix for the port controller.
 function advanceDispatchedHull(e,port,home,entries,time){
  const cruise=565;
  for(const id of [...entries,null]){
   const entry=id==null?null:getE(id);
   if(entry&&laneOffline(entry))return;
-  const goal=entry?.pos||asterPortHolding(port,e);
+  const goal=entry?.pos||(port.kind==='gate'?asterReturnFace(e,port).fix:asterPortHolding(port,e));
   const gap=dist(e.pos,goal),dir=V.unit(V.sub(goal,e.pos));
   // Allow time for the drive to spool up and slow down.
   const duration=gap/cruise+Math.min(9,gap/100);
@@ -44,7 +51,7 @@ function advanceDispatchedHull(e,port,home,entries,time){
    e.cruise=time>4&&duration-time>4;
    e.vel=V.mul(dir,t===1?0:e.cruise?cruise:85);
    if(entry&&!home)e.routeLane=entry.id;
-   return;
+   return Math.max(0,time-duration);
   }
   time-=duration;
   const exit=getE(entry.mate);
@@ -60,7 +67,7 @@ function advanceDispatchedHull(e,port,home,entries,time){
   time-=lane.duration;
  }
 }
-function placeDispatchedHull(e,port,home,age){
+function placeDispatchedHull(e,port,home,age,release){
  // A few ships can leave on the same tick. Stagger their clearance
  // instead of dropping two long transports onto the same lane position.
  const occupied=pos=>dist(pos,flight.pos)<180||world.some(q=>q!==e&&!q.dead&&!q.docked&&
@@ -70,13 +77,24 @@ function placeDispatchedHull(e,port,home,age){
  const elapsed=age-gateJumpLaunch-holeJumpOut;
  for(let delay=0;delay<elapsed&&delay<10;delay++){
   const pose={...e};
-  advanceDispatchedHull(pose,port,home,entries,elapsed-delay);
-  if(!occupied(pose.pos)){Object.assign(e,pose);return}
+  const remaining=advanceDispatchedHull(pose,port,home,entries,elapsed-delay);
+  if(!occupied(pose.pos)){Object.assign(e,pose);return remaining||0}
  }
  for(let d=230;d<12000;d+=230){
-  const pos=mountToWorld([0,0,d],flight.pos,flight.direction,1);
-  if(!occupied(pos)){e.pos=pos;return}
+  const pos=mountToWorld([0,0,d],release.pos,release.direction,1);
+  if(!occupied(pos)){e.pos=pos;return 0}
  }
+ return 0;
+}
+// The pilot may have taken the hole or come through a third system.
+// A freighter still emerges facing out of the gate it actually used.
+function asterDispatchRelease(from,arrival){
+ const gate=laneRoutePort('gate:'+from);
+ if(!gate?.builtGate)return;
+ if(arrival.e.kind==='gate'&&arrival.previous===from&&gate.portalIndex===arrival.e.portalIndex)return flight;
+ const basis=V.basis(gate.yaw,gate.pitch,gate.roll);
+ const yaw=normAngle((gate.yaw||0)+Math.PI),pitch=-(gate.pitch||0),roll=-(gate.roll||0);
+ return {pos:solarReleasePosition(gate,basis),direction:V.basis(yaw,pitch,roll),yaw,pitch,roll};
 }
 function receiveAsterDispatches(arrival){
  const list=p.asterDispatches;
@@ -87,8 +105,11 @@ function receiveAsterDispatches(arrival){
   const state=p.asterTraffic??={heartbeat:3,next:0};
   for(const trip of list)state.next=Math.max(state.next,trip.group+1);
  }
- if(p.mission||arrival.e.kind!=='gate')return;
- const matches=trip=>trip.from===arrival.previous&&trip.to===p.system;
+ if(p.mission||!['gate','hole'].includes(arrival.e.kind))return;
+ const releases=new Map();
+ for(const {from,to} of list)if(to===p.system&&!releases.has(from))
+  releases.set(from,asterDispatchRelease(from,arrival));
+ const matches=trip=>trip.to===p.system&&releases.get(trip.from);
  const departures=list.filter(matches);
  if(!departures.length)return;
  const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':'Deshima Station');
@@ -96,24 +117,85 @@ function receiveAsterDispatches(arrival){
  p.asterDispatches=list.filter(trip=>!matches(trip));
  if(!p.asterDispatches.length)delete p.asterDispatches;
  // The pilot's own file, if any, already occupies the first release slots.
+ const visits=[];
  departures.sort((a,b)=>a.group-b.group||a.ship.slot-b.ship.slot);
  for(const {group,ship,from,age} of departures){
   const {fleet,role,slot,double,...data}=ship;
   if(world.some(q=>q.asterTrade&&q.asterGroup===group&&q.asterSlot===slot&&!q.dead))continue;
-  const pos=mountToWorld([0,0,230],flight.pos,flight.direction,1);
+  const release=releases.get(from);
+  const pos=mountToWorld([0,0,230],release.pos,release.direction,1);
   const south=home?from!=='Colorado':p.system==='Colorado';
   const e=createAsterTrader(fleet,role,slot,group,double,south,pos);
-  Object.assign(e,data,{pos,yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,
-   vel:V.mul(flight.direction[2],85),cruise:false,cruiseCharge:0});
+  Object.assign(e,data,{pos,yaw:release.yaw,pitch:release.pitch,roll:release.roll,
+   vel:V.mul(release.direction[2],85),cruise:false,cruiseCharge:0});
   if(home){
    Object.assign(e,{asterGate:from,asterLeg:'gate-entry',asterDestination:'freeport',asterReceiptDue:true});
   }else{
    p.asterCrossing??={group,port:port.name,system:p.system,received:true,ships:[]};
    Object.assign(e,{asterLeg:'delivery',deliveryPort:port.name,routeDestination:port.id});
   }
-  decayCargo(e.cargo,e.cargoAge??={},age);
   if(e.scanReport)e.scanReport.destination=port.name;
-  placeDispatchedHull(e,port,home,age);
+  const remaining=placeDispatchedHull(e,port,home,age,release);
+  decayCargo(e.cargo,e.cargoAge??={},age-remaining);
+  if(remaining>0&&Number.isFinite(remaining))visits.push({e,remaining});
+ }
+ replayAsterVisits(port,visits);
+}
+// The ships reached the holding pattern at different times. Move just
+// these traffic tickets in chronological order. The usual berth controller
+// owns the doors, unloading and fresh manifests. Never advance pilot time.
+function replayAsterVisits(port,visits){
+ if(!visits.length)return;
+ const home=p.system==='Kepler',initialCycle=port.shutterCycle;
+ let left=Math.max(...visits.map(v=>v.remaining));
+ // Skip idle stretches between arrivals. Limit work even if a corridor
+ // stays blocked or an imported save contains an implausibly old trip.
+ for(let ticks=0;left>0&&ticks<visits.length*asterTrafficWindow*2;ticks++){
+  let next=0;
+  for(const v of visits)if(!v.done)next=Math.max(next,v.remaining);
+  if(!next)break;
+  const step=Math.min(.5,left,next),idle=Math.max(0,left-next);
+  left-=idle;
+  if(port.shutterCycle&&port.shutterCycle!==initialCycle){
+   port.shutterCycle.start-=idle+step;
+   port.shutterCycle.until-=idle+step;
+  }
+  for(const visit of visits){
+   const {e,remaining}=visit;
+   if(visit.done||left-step>=remaining)continue;
+   const dt=Math.min(step,remaining-left+step);
+   e.dispatchLag=left-step;
+   if(!e.docked)decayCargo(e.cargo,e.cargoAge,dt);
+   if(home){
+    flyAsterPortVisit(e,dt);
+    // A late pilot can read the signed counts, but the local group
+    // should not wait forever at the freeport with a fresh manifest.
+    if(e.asterVisit?.phase==='ready'&&e.dispatchLag>asterTrafficWindow)e.dead=true;
+    if(e.asterLeg!=='port-inbound'||e.asterVisit?.phase==='ready')visit.done=true;
+   }else if(e.npcPort)updateNpcPort(e,dt);
+   else if(!e.backhaul)startNpcPortVisit(e,port);
+   else if(!musterAsterReturn(e,dt)){
+    advanceAsterBackhaul(e,e.dispatchLag);
+    visit.done=true;
+   }
+   delete e.dispatchLag;
+  }
+  left-=step;
+ }
+}
+function advanceAsterBackhaul(e,elapsed){
+ const gate=asterTradeGate(e);
+ const remaining=advanceDispatchedHull(e,gate,false,npcLanePlan(e,gate).entries,elapsed)||0;
+ decayCargo(e.cargo,e.cargoAge,elapsed-remaining);
+ if(!remaining)return;
+ // Use the same entry face and queue as a live crossing.
+ let time=remaining;
+ while(!e.dead&&time>0&&remaining-time<12){
+  const dt=Math.min(.25,time);
+  time-=dt;
+  decayCargo(e.cargo,e.cargoAge,dt);
+  e.dispatchLag=time;
+  enterAsterReturnGate(e,gate,dt);
  }
 }
 // Show what Rook scanned, never the live contents of an unseen hold.
@@ -129,9 +211,11 @@ function asterFreightFixes(){
   fixes.get(dest.id).loads.push(carrier+' · '+goods.join(', '));
  }
  for(const trip of p.asterDispatches||[]){
-  if(trip.from!==p.system||!['transport','freighter'].includes(trip.ship.role))continue;
+  if(!trackedAsterLoad(trip))continue;
   const {fleet,role,slot,scanReport}=trip.ship;
-  track(laneRoutePort('gate:'+trip.to),asterTraderName(fleet,role,trip.group,slot),scanReport,'Through the gate');
+  const direct=trip.from===p.system;
+  const next=direct?laneRoutePort('gate:'+trip.to):tradeLeadDestination({system:trip.to});
+  track(next,asterTraderName(fleet,role,trip.group,slot),scanReport,direct?'Through the gate':'Connecting route');
  }
  for(const e of world){
   if(e.dead||!e.scanReport||!['transport','freighter'].includes(e.asterTrade))continue;
@@ -152,10 +236,41 @@ function asterFreightLog(){
  let html='';
  for(const {dest,stage,loads} of asterFreightFixes().values()){
   const hint=stage==='Just landed'?'Dock and check the receiving desk before you launch again.':
-   stage==='Inbound'?'Wait for the delivery notice before you dock.':'Take the same gate to pick up the trail.';
+   stage==='Inbound'?'Wait for the delivery notice before you dock.':
+   stage==='Connecting route'?'This passage leads toward the delivery. Check the log after crossing.':
+   'Follow the ship or meet it in the receiving system.';
   html+='<article class="trade-lead freight-watch"><div><span class="eyebrow">Freight watch · '+stage+'</span><h3>'+
    esc(DisplayNames.text(dest.name))+'</h3><p>'+loads.map(line=>esc(DisplayNames.text(line))).join('<br>')+
    '</p><small>'+hint+'</small></div>'+button('Show on chart','freightfix:'+dest.id,'act')+'</article>';
  }
  return html;
+}
+
+// A sale expires at launch. Keep the signed counts separately so a late
+// pilot can still reconcile an earlier scan, even for regular station stock.
+function signAsterWaybill(e,port){
+ const scan=e.scanReport?.cargo;
+ if(!scan)return;
+ const delivered=npcCargo(e);
+ const lines=Object.entries(scan).filter(([,n])=>n>0)
+  .map(([name,seen])=>({name,seen,received:delivered[name]||0}));
+ if(!lines.length)return;
+ const bills=p.asterWaybills??=[];
+ bills.unshift({port,carrier:e.name,lines,closed:e.dispatchLag>asterTrafficWindow});
+ bills.length=Math.min(6,bills.length);
+}
+function asterWaybillLog(){
+ if(!p.asterWaybills?.length)return '';
+ const entries=p.asterWaybills.map(({port,carrier,lines,closed})=>{
+  const rows=lines.map(({name,seen,received})=>{
+   const loss=seen-received;
+   const note=loss>0?' · '+loss+' short':'';
+   return '<div>'+esc(DisplayNames.text(name))+' · '+esc(String(seen))+' scanned · '+
+    esc(String(received))+' received'+note+'</div>';
+  }).join('');
+  return '<section><h3>'+esc(DisplayNames.text(port))+'</h3><p>'+esc(DisplayNames.text(carrier))+
+   '</p>'+rows+(closed?'<small>The receiving desk closed this lot before you arrived.</small>':'')+'</section>';
+ }).join('');
+ return '<details class="freight-bills"><summary>Signed waybills · '+p.asterWaybills.length+
+  '</summary>'+entries+'</details>';
 }
