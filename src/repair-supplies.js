@@ -40,5 +40,5 @@ function repairSupplyCanister(k,count,position){if(!repairSupplyPrice[k]||!Numbe
 function recoverRepairSupply(e,instant=true){if(e.dead||!repairSupplyPrice[e.repairSupply])return false;const k=e.repairSupply,n=Math.min(e.amount,Math.max(0,ship().repairCapacity-(p[k]||0)));if(!n){notify('Repair stores full · '+repairSupplyName[k]);return false}p[k]=(p[k]||0)+n;e.amount-=n;e.dead=e.amount===0;if(instant){tractorEffect(e);flight.auto=null}sound('tractor');notify('Recovered '+n+' '+repairSupplyName[k]);save();return true}
 function buySingleRepairSupply(k){
  if(!p.port||!['bots','bats'].includes(k)||repairSupplyOffer(k).count<1||p.credits<repairSupplyPrice[k])return false;
- p[k]=(p[k]||0)+1;payServiceDesk(repairSupplyPrice[k],k==='bots'?'Nanobot canister':'Shield battery');save();sound('select');refreshStation();return true;
+ p[k]=(p[k]||0)+1;payServiceDesk(repairSupplyPrice[k],k==='bots'?'Nanobot canister':'Shield battery','stores');save();sound('select');refreshStation();return true;
 }

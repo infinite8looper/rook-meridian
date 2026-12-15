@@ -1,20 +1,25 @@
 // Compare two ordinary Hoshin routes without placing enemies, changing their
 // inventories or forcing loot rolls. Use --direct to bypass the lanes and
 // --resume=62 to compare a Continue in the middle of the longer flight.
+// --defend=stock, --defend=lucent and --defend=sunline use the Combat
+// console against the first hostile contact and settle the bill at the yard.
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
 const args=process.argv.slice(2),direct=args.includes('--direct');
+const defend=args.find(s=>s.startsWith('--defend='))?.slice(9);
+const fittings={stock:null,lucent:'Tuned Lucent',sunline:'Sunline I'};
+if(defend!==undefined)assert.ok(Object.hasOwn(fittings,defend),'Choose stock, lucent or sunline');
 const resume=Number(args.find(s=>s.startsWith('--resume='))?.slice(9)??0);
 assert.ok(Number.isSafeInteger(resume)&&resume>=0,'Resume time must be in whole seconds');
 const folder=args.find(s=>s.startsWith('--pilots='))?.slice(9);
 if(folder){
- assert.ok(resume>0,'Choose the snapshot time with --resume=SECONDS');
+ assert.ok(resume>0||defend,'Choose a snapshot time or a defense flight');
  mkdirSync(folder,{recursive:true});
 }
-const ids=args.filter(s=>s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots='));
+const ids=args.filter(s=>s!=='--direct'&&!s.startsWith('--resume=')&&!s.startsWith('--pilots=')&&!s.startsWith('--defend='));
 const seeds=ids.length?ids.map(Number):[1,2,3];
 for(const seed of seeds){
  assert.ok(Number.isSafeInteger(seed),'Pass integer seeds, e.g. 1 2 3');
@@ -25,6 +30,14 @@ for(const seed of seeds){
    p=newPilot('free');p.hullRegistry=${seed};arrive('New Tokyo');p.port='Shinagawa Station';
    p.credits=12000;p.visited=[p.system];spawnLocal();stationPage('market');
    const fuel=U.goods.findIndex(g=>g.name==='H-Fuel'),yard='${port}',act=doAction;
+   const outfit=${JSON.stringify(fittings[defend]||null)},defend=${!!defend};
+   if(outfit){
+    const model=U.guns.findIndex(g=>g.name===outfit);
+    stationPage('outfit');act('armtab:guns');
+    for(let i=0;i<2;i++){act('pickware:'+model);act('transact');act('fit:next')}
+    if(p.mounts?.filter(id=>id===model).length!==2)throw Error('Refit failed');
+    stationPage('market');
+   }
    const startingCash=p.credits;
    if(!tradeCommodity(fuel,4,false))throw Error('Purchase failed');
    launch();finishApproach();
@@ -37,11 +50,46 @@ for(const seed of seeds){
    let minShield=p.shield,closest=Infinity,first=null,checkpoint=null;
    const pursuit=()=>JSON.stringify([savedRaiderClock(),world.filter(e=>e.ambientRaider&&!e.dead)
     .map(e=>JSON.stringify([e.pirateSlot,e.model,e.pos,e.health,e.shield])).sort()]);
-   for(let tick=0;tick<${direct?5200:2600}&&mode==='flight';tick++){
+   let engaged=null,started=null,reeling=false,returning=false,picked=0;
+   function track(e){
+    act('contacts');act('contact:'+e.id);act('lock:'+e.id);
+    setConsolePage('Combat');
+    if(flight.autoMode!=='track')consoleCommand('track');
+    if(flight.autoMode!=='track')throw Error('Could not track intercepting ship');
+   }
+   function defendHold(){
+    if(transit||warp||flight.sequence||returning)return;
+    if(started===null){
+     const foe=world.find(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&sensorVisible(e)&&dist(e.pos,flight.pos)<800);
+     if(!foe)return;
+     engaged=foe;started=simTime;track(foe);
+    }
+    if(!reeling){
+     if(engaged&&!engaged.dead&&target()===engaged&&sensorVisible(engaged)&&simTime-started<120&&dist(engaged.pos,flight.pos)<1800){
+      if(!consoleHeld('KeyJ'))beginConsoleHold(1,'KeyJ');
+      const cam=renderer.cam=flightCamera(.05),v=Math.tan(cam.fov/2),h=Math.min(v*16/9,cam.maxHorizontalLens||Infinity);
+      renderer.lens=[h,h*9/16];renderer.project=SpaceRenderer.prototype.project;
+      return;
+     }
+     setConsolePage('close');manualFlight();reeling=true;
+     picked=load();act('flightcmd:KeyB');
+    }
+    if(flight.tractorTargets?.size)return;
+    picked=load()-picked;returning=true;
+    act('log');act('tradebid:locate');act('${direct?'contactdock':'lanedock'}:'+chart.selected);
+   }
+   if(defend)updateFlightConsole=()=>{};
+   for(let tick=0;tick<${(direct?5200:2600)+(defend?3600:0)}&&mode==='flight';tick++){
+    if(defend)defendHold();
+    if(mode!=='flight')break;
     updateFlight(.05);minShield=Math.min(minShield,p.shield);
     if(tick+1===${resume*20}&&mode==='flight'){
      save();const before=pursuit();checkpoint=localStorage.getItem(slotKey('free'));startPilot('free');
      if(pursuit()!==before)throw Error('Continue changed the watch or active pursuit');
+     if(engaged&&!reeling&&!engaged.dead){
+      engaged=world.find(e=>e.pirateSlot&&e.pirateSlot===engaged.pirateSlot);
+      if(engaged)track(engaged);
+     }
     }
     for(const e of world){
      if(e.dead||e.docked)continue;
@@ -55,15 +103,35 @@ for(const seed of seeds){
    const elapsed=simTime-start;
    if(mode==='approach')finishApproach();
    const landed=mode==='station'&&p.port===yard;
-   const sold=landed&&tradeCommodity(fuel,p.cargo['H-Fuel'],true);
+   const damage=hull-p.hull;
+   let receipts=null;
+   if(landed){
+    for(const [name,n] of Object.entries(p.cargo)){
+     if(n&&!tradeCommodity(U.goods.findIndex(g=>g.name===name),n,true))throw Error('Unsold '+name);
+    }
+    if(defend){
+     stationPage('outfit');act('armtab:upgrades');
+     const repairs=serviceBody().matchAll(/data-action="(supply:repair|repairgun:[^"]+|repairlauncher:[^"]+|shieldcase:repair[^"]+|thruster:repair[^"]+)"/g);
+     for(const [,order] of repairs)if(order!=='supply:repair'||supplies().repair[1]>0)act(order);
+    }
+    const bill=landedFreight(),total=freightTotals(bill);
+    receipts={...total,awards:bill.awards,repairs:bill.repairs};
+    if(total.net!==p.credits-startingCash)throw Error('Receipt differs from change in balance');
+   }
    JSON.stringify({seed:${seed},route:DisplayNames.text(yard),seconds:Math.round(elapsed),landed,
     direct:${direct},resumed:!!checkpoint,hostilesWithin2km:new Set([...nearby].map(e=>e.pirateSlot||e.id)).size,firstSeconds:first===null?null:+first.toFixed(2),
     closestMetres:Number.isFinite(closest)?Math.round(closest):null,
-    minShield:+minShield.toFixed(2),maxShield:maxShield(),hullLoss:+(hull-p.hull).toFixed(2),
-    availableCanisters:cases.size,tradeNet:sold?p.credits-startingCash:null,mode})`,120000);
+    minShield:+minShield.toFixed(2),maxShield:maxShield(),hullLoss:+damage.toFixed(2),
+    availableCanisters:cases.size,tradeNet:landed?p.credits-startingCash:null,mode,
+    ...(defend?{outfit,fittingCost:12000-startingCash,picked:returning?picked:0,receipts}:{})})`,360000);
+  const prefix=(port==='Yokohama Shipyard'?'brass':'amber')+'-'+seed+(defend?'-'+defend:'');
+  if(folder&&defend&&JSON.parse(result).landed){
+   const pilot=JSON.parse(run("save();localStorage.getItem(slotKey('free'))"));
+   writeFileSync(join(folder,prefix+'-receipt.json'),JSON.stringify({format:portableFormat,pilot})+'\n',{flag:'wx'});
+  }
   if(folder&&JSON.parse(result).resumed){
    const pilot=JSON.parse(run('checkpoint'));
-   const name=(port==='Yokohama Shipyard'?'brass':'amber')+'-'+seed+'-'+resume+(direct?'-direct':'')+'.json';
+   const name=prefix+'-'+resume+(direct?'-direct':'')+'.json';
    writeFileSync(join(folder,name),JSON.stringify({format:portableFormat,pilot})+'\n',{flag:'wx'});
   }
   console.log(result);

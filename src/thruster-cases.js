@@ -93,7 +93,7 @@ function servicePilotThruster(command,key){
   (p.hardware??={}).thruster=emptyThruster.id;delete p.thrusterLocker.selected;
  }else if(command==='repair'){
   const cost=thrusterRepairCost(c);if(!cost||p.credits<cost)return false;
-  payServiceDesk(cost,'Repair · '+thrusterModel(c.id).name);c.wear=0;
+  payServiceDesk(cost,'Repair · '+thrusterModel(c.id).name,'repairs');c.wear=0;
  }else if(command==='sell'&&!installed){
   p.credits+=thrusterResale(c);removeThrusterCase(c);
  }else return false;

@@ -124,6 +124,82 @@ function recordWatchedSale(name,qty,price,unitPaid){
  bid.sold=(bid.sold||0)+qty;
  bid.receipts=(bid.receipts||0)+qty*price;
 }
+// A single port-to-port account. The bid in the log can span several
+// landings, so it cannot double as the receipt for one flight.
+function freightDeparture(){
+ const closed=landedFreight();
+ if(closed)p.freightHistory=[closed,...(Array.isArray(p.freightHistory)?p.freightHistory:[])].slice(0,5);
+ delete p.freightBill;
+ if(p.mission||!p.port)return;
+ const freight={};
+ for(const [name,n] of Object.entries(p.cargo))if(n>0)freight[name]={sent:n,paid:p.basis?.[name]};
+ p.freightBill={origin:p.port,freight,seconds:0,awards:0,repairs:0,stores:0};
+}
+function freightArrival(){
+ const bill=p.freightBill;
+ if(!bill||bill.destination||!p.port)return;
+ if(p.mission||!bill.freight){delete p.freightBill;return}
+ bill.destination=p.port;bill.system=p.system;
+ for(const [name,n] of Object.entries(p.cargo))if(n>0){
+  const row=bill.freight[name]??={sent:0};
+  row.arrived=n;row.unit=p.basis?.[name];
+ }
+ if(!Object.keys(bill.freight).length)delete p.freightBill;
+}
+function landedFreight(){
+ const bill=p.freightBill;
+ return p.port&&bill?.destination===p.port&&bill.system===p.system&&bill.freight?bill:null;
+}
+function freightSale(name,quantity,price){
+ const row=landedFreight()?.freight[name];
+ if(!row?.arrived)return;
+ // Later purchases at this counter cannot be resold as another delivery.
+ const sold=Math.min(quantity,row.arrived-(row.sold||0));
+ if(sold<=0)return;
+ row.sold=(row.sold||0)+sold;
+ row.receipts=(row.receipts||0)+sold*price;
+}
+function freightTotals(bill){
+ let received=0,cost=0,lost=0,remaining=0,unknown=false;
+ for(const row of Object.values(bill.freight)){
+  const arrived=row.arrived||0,sold=row.sold||0;
+  remaining+=arrived-sold;
+  received+=row.receipts||0;
+  if(sold&&!Number.isFinite(row.unit))unknown=true;
+  else if(sold)cost+=row.unit*sold;
+  // Use the difference in stock value so that free recoveries never
+  // conceal an earlier loss, and paid cases reeled back in cost nothing extra.
+  if(row.sent){
+   if(!Number.isFinite(row.paid)||arrived&&!Number.isFinite(row.unit))unknown=true;
+   else lost+=Math.max(0,row.sent*row.paid-(arrived?arrived*row.unit:0));
+  }
+ }
+ const net=unknown?null:Math.round(received-cost-lost+bill.awards-bill.repairs-bill.stores);
+ return {received,cost,lost,remaining,net};
+}
+function freightReceipt(bill,index){
+ const {cost,lost,remaining,net}=freightTotals(bill);
+ const lines=Object.entries(bill.freight).map(([name,row])=>'<div><span>'+esc(name)+' · '+
+  (row.arrived?(row.sold||0)+' / '+row.arrived+' sold':'none arrived')+'</span><b>'+num(row.receipts||0)+' cr</b></div>');
+ const entry=(label,n)=>n?'<div><span>'+label+'</span><b>'+tradeSpread(n)+'</b></div>':'';
+ const elapsed=Math.round(bill.seconds);
+ const route=esc(DisplayNames.text(bill.origin))+' → '+esc(DisplayNames.text(bill.destination));
+ const result=net===null?'Net unavailable':tradeSpread(net);
+ return '<details class="ward-bill voyage-bill"'+(!index&&landedFreight()?' open':'')+'>'+
+  '<summary>'+route+' · '+Math.floor(elapsed/60)+'m '+elapsed%60+'s · <b'+(net<0?' class="loss"':'')+'>'+result+'</b></summary>'+
+  lines.join('')+entry('Cost of goods sold',-Math.round(cost))+entry('Stock lost in flight',-Math.round(lost))+
+  entry('Combat awards',bill.awards)+entry('Repairs paid',-bill.repairs)+entry('Supplies bought',-bill.stores)+
+  (net===null?'<p>Incomplete purchase history · net unavailable</p>':
+    '<div class="voyage-total'+(net<0?' loss':'')+'"><span>'+(remaining?'Net on settled cargo':'Flight net')+'</span><b>'+result+'</b></div>')+
+  '<p class="small">Includes repairs and supplies paid for at arrival. Excludes unsold stock, upgrades and contract pay.</p></details>';
+}
+function freightStatement(){
+ const past=Array.isArray(p.freightHistory)?p.freightHistory:[];
+ const bills=[landedFreight(),...past].filter(b=>b?.freight&&typeof b.origin==='string'&&typeof b.destination==='string'&&
+  Number.isFinite(b.seconds)&&Object.values(b.freight).every(row=>row&&typeof row==='object')).slice(0,5);
+ if(!bills.length)return '';
+ return '<section class="voyage-log"><h3>Freight statements</h3>'+bills.map(freightReceipt).join('')+'</section>';
+}
 function tradeLeadDestination(bid){
  if(p.port||p.mission||!canRouteToLocalPort())return;
  if(bid.system===p.system){
