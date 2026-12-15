@@ -1012,6 +1012,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
  buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
  if(p.ternPost)releaseTern();
+ if(p.box27?.booking!=null)releaseLetterBoat();
  populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;

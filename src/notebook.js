@@ -99,7 +99,15 @@ function courierScan(e,prior){
  const peer=route.id==='east'?furnacePackets[2]:walkerPacketRoutes[1];
  const from=leaving?route.hub:peer.hub,to=leaving?peer.hub:route.hub;
  const logs=Array.isArray(prior)?prior.slice(0,2):[];
- if(logs[0]?.to!==to||logs[0].berthed)logs.unshift({from,to});
+ // A roster slot can be reused in another visit. Never pair a stale
+ // departure with an unrelated arrival just because the hull looks alike.
+ const old=logs[0];
+ if(e.packetSeal==null){
+  const legacy=e.packetHome&&!leaving&&old?.to===to&&!old.berthed&&old.seal==null;
+  e.packetSeal=p.nextPacketSeal=(p.nextPacketSeal||0)+1;
+  if(legacy)logs[0]={...old,seal:e.packetSeal};
+ }
+ if(logs[0]?.to!==to||logs[0].berthed||logs[0].seal!==e.packetSeal)logs.unshift({from,to,seal:e.packetSeal});
  const leg=logs[0],load=scanCargoText(e.scanReport);
  if(leaving)leg.departure=load;
  else leg.arrival=load;
@@ -109,8 +117,10 @@ function courierScan(e,prior){
 function confirmCourierBerth(e,port){
  if(!e.walkerPacket||!e.packetHome||!sensorVisible(e))return;
  const entry=p.notebook?.[JSON.stringify(['vessel',scannedVesselId(e)])],leg=entry?.courier?.[0];
- if(!leg||leg.berthed||leg.to!==port.name)return;
+ if(!leg||leg.berthed||leg.to!==port.name||leg.seal!==e.packetSeal)return;
  leg.berthed=true;
+ const notice=witnessLetterBag(entry,leg,e);
+ if(notice){log(notice);notify(notice,7500);return}
  notify(e.name+' · Berth confirmed at '+DisplayNames.text(port.name)+' · Notebook updated');
 }
 function courierHistory(entry){

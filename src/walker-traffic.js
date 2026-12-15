@@ -50,7 +50,7 @@ function validRiftPacket(item){
   Number.isFinite(hull?.health)&&hull.health>0&&hull.cargo&&typeof hull.cargo==='object';
 }
 function packetSnapshot(e){
- return {...combatShipSnapshot(e),cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
+ return {...combatShipSnapshot(e),packetSeal:e.packetSeal,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   retaliating:e.retaliating,aggressed:e.aggressed};
 }
 function departRiftPacket(e,fold){
@@ -104,6 +104,7 @@ function receiveRiftPackets(previous,fold){
   Object.assign(e,packetSnapshot(hull),{pos,yaw:Math.atan2(axis[0],axis[2]),pitch:0,roll:0,vel:V.mul(axis,75),cruise:false,cruiseCharge:0});
   delete e.cruiseGoal;
   if(e.scanReport)e.scanReport.destination=DisplayNames.text(route.hub);
+  carryLetterParts(e);
   if(follow)state.rejoin=e.packetSlot;
  }
 }
@@ -198,7 +199,7 @@ function saveWalkerPackets(){
  const s=p.walkerTraffic;if(!s||!(chartedWalker()||chartedFurnace()))return;
  s.follow=flight.autoMode==='formation'?getE(flight.auto)?.packetSlot??null:null;
  s.ships=world.filter(e=>e.walkerPacket&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.walkerPacket,fleet:e.packetFleet,slot:e.packetSlot,leg:e.packetLeg,outbound:e.packetOutbound,
-  home:e.packetHome,passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
+  home:e.packetHome,passage:e.packetPassage,packetSeal:e.packetSeal,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:savedNpcBerth(e)}));
  s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,...mineFlightRecord(e)}));

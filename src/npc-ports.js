@@ -248,7 +248,10 @@ function updateNpcPort(e,dt){
   else if(e.driftRun)loadDriftWorker(e);
   else if(e.gikkaTrade)gikkaPortFreight(e);
   else if(e.asterCobalt){loadAsterHoleFreight(e);e.asterDestination='Colorado'}
-  else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
+  else if(e.walkerPacket){
+   delete e.packetSeal;
+   e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
+  }
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   if(port.lanternMine&&s.berthRoute)s.hoistTurn=true;
