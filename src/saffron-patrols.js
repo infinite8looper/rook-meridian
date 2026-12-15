@@ -315,6 +315,15 @@ function saveSaffronPatrols(){
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
  else delete state.guildHelm;
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
+ // A lane ride carries the velocity but used to reset the throttle lever.
+ // The pilot may be inspecting a different ship while holding formation.
+ if(state.hudsonRide)Object.assign(state.hudsonRide,{throttle:flight.throttle,thruster:flight.thruster});
+ const mark=target();
+ if(!p.mission&&!p.port&&!warp&&!flight.sequence&&['flight','menu'].includes(mode)&&
+    (state.follow!=null||!transit&&!flight.auto)&&
+    (mark?.saffronPatrol||state.follow!=null&&manualChartMark(mark))){
+  state.patrolSight=chartHelmContact(mark);
+ }else delete state.patrolSight;
  // Manual flight saves exclude active orders. Preserve our own momentum
  // as well as the leader's, including a partially charged cruise drive.
  state.formationDrive=state.follow!=null&&!transit&&!p.port&&!flight.sequence?pilotDriveRecord():null;
@@ -402,12 +411,20 @@ function resumeSaffronFormation(){
   }
   return;
  }
- const follow=state.follow;if(follow==null)return;
- const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
+ if(state.follow!=null)resumePatrolLeader(state);
+ if(!p.mission&&!p.port&&state.patrolSight){
+  const mark=chartHelmEntity(state.patrolSight);
+  if(mark?.saffronPatrol?state.patrolSight.ship!=null&&sensorVisible(mark):manualChartMark(mark)&&chartContactVisible(mark))focusId=mark.id;
+ }
+}
+function resumePatrolLeader(state){
+ const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===state.follow&&!e.dead&&!e.docked);
  if(!leader||isHostile(leader))return;
- const ride=p.saffronPatrols.hudsonRide;
+ const ride=state.hudsonRide;
  if(ride&&leader.npcLane){
   const entry=getE(leader.npcLane.entry);coupleFormation(leader,entry);
+  if(Number.isFinite(ride.throttle))flight.throttle=clamp(ride.throttle,0,1);
+  if(Number.isFinite(ride.thruster))flight.thruster=clamp(ride.thruster,0,100);
   Object.assign(transit,ride.motion);flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
  }else{
   maneuver('formation',leader);

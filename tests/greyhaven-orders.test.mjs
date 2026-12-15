@@ -69,3 +69,17 @@ test('a receiving desk stays marked until Ovenbird has physically cleared the ra
  run("flight.auto=target().id;flight.autoMode='dock'");
  assert.ok(run("!control()&&cue().hint.includes('Docking')&&!cue().hint.includes('F3')"));
 });
+
+test('Continue restores the inspected lighter independently of formation and drops stale sightings',()=>{
+ const run=exchange();
+ run(`function resume(){save();doAction('slot:'+p.slot)}
+  press();resume()`);
+ assert.ok(run("target()===shiftHull('rotor')&&!flight.auto&&control().label==='Scan Crosshead'"));
+ run(`press();press();focusId=laneRoutePort(shiftHub).id;resume()`);
+ assert.ok(run("target()===laneRoutePort(shiftHub)&&flight.auto===shiftHull('rotor').id"));
+ run(`manualFlight();focusId=shiftHull('rotor').id;save();
+  const stale=JSON.parse(localStorage.getItem(slotKey(p.slot)));
+  stale.saffronPatrols.patrolSight.ship='other/registry';
+  localStorage.setItem(slotKey(p.slot),JSON.stringify(stale));doAction('slot:'+p.slot)`);
+ assert.ok(run("target()!==shiftHull('rotor')&&!flight.auto"));
+});

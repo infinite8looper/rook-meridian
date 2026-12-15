@@ -21,7 +21,8 @@ tick(`Math.random=seeded('The last whistle');
  shareTrafficImpulse=(a,b,...args)=>{if(a.cedarHaul?.shift||b.cedarHaul?.shift)contacts++;return share(a,b,...args)};
  const ferry=()=>shiftHull(key);
  function status(){return JSON.stringify([mode,p.port,p.pumpExchange,p.credits,transit?.age,
-  !!transit?.formation,transit||p.port?null:flight.autoMode,p.asterWaybills?.length,shiftServices.map(s=>{
+  !!transit?.formation,!p.port&&target()?.cedarHaul?.shift,
+  transit?.formation?[flight.throttle,flight.thruster]:null,transit||p.port?null:flight.autoMode,p.asterWaybills?.length,shiftServices.map(s=>{
    const e=shiftHull(s.key);
    return e&&[e.name,e.hullBirth,e.pos,e.vel,e.npcPort?.phase,e.npcLane?.age,e.cedarHaul,e.cargo,e.scanReport?.cargo]
   })])}
