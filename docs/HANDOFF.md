@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Sunward clearance and Copper Reach
+
+**Current review.** 30d7b9ac adds [three Sunward review points](BROWSER-QA.md#opening-first-orders-and-service-door) to carrier-624 on port 8942, revision 71bd5e240fd2ebfd. All 17 temporary pilots loaded from saves. The HTTP launcher matched. 396 focused checks passed. The second independent flight now shows the remaining increase in net worth. The log follows Lonner to the bar, the held job at Dispatch, Milo’s timed clearance and the canteen. The canteen review activated formation and filed the seal on the simulation clock. The post-handoff and Sunward starts are separate checkpoints. They do not represent a continuous playthrough. No rendered browser or phone review.
+
+**Next.** [Continue the narrative audit](CAMPAIGN-CONTINUITY.md) at the research convoy offer, including refusal and return. Verify delivery, payment, Copper Reach, the cruiser diversion and Kade’s next call. The reach and custody tests cover separate encounters. Play the full rescue when possible. The 16 missing Isar clips, broader voice backlog and Senet sign-off remain open. Keep the existing unrelated local changes separate. Check Pages and the capture queue directly. The Mac preview launcher is local and can be rebuilt as documented in CONTRIBUTING.md.
+
 ## December 15 · Red Mesa investigation
 
 **Current build.** b90ca04f adds [three chapter two review starts](BROWSER-QA.md#opening-first-orders-and-service-door) on carrier-622, port 8942, revision 87b0e1d1b0c71e47. All 14 pilots restored and the HTTP launcher matched. 348 focused tests passed. Ward’s objective previously switched to Vanner during reload with Plover selected. The gray escort now remains marked, while Plover stays selected. The Watch panel times inbound ships from their actual approach. See [the continuity audit](CAMPAIGN-CONTINUITY.md) for evidence, numbers and remaining checks. The browser host was unavailable earlier. No visual sign-off.
