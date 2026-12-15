@@ -435,7 +435,17 @@ function releaseDisruptedLane(){
 }
 function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');
- return labels.length?'<small class="hazardStatus">'+esc(labels.join(' / '))+(environment.density?' · SENSOR INTERFERENCE':'')+'</small>':'';
+ if(!labels.length)return '';
+ const full=labels.join(' / ')+(environment.density?' · SENSOR INTERFERENCE':'');
+ if(!ui.deck)return '<small class="hazardStatus">'+esc(full)+'</small>';
+ // The port glass has room for one advisory beneath the drive state.
+ // Keep place names on hover and read out the actual local sensor limit.
+ const limited=Number.isFinite(environment.sensorRange);
+ const kinds=new Set(labels.map(s=>s.split(' · ').at(-1)).filter(s=>!limited||s!=='sensor interference'));
+ const status=[...kinds].join(' / ').toUpperCase();
+ const reach=limited?'SENSORS '+num(environment.sensorRange)+' m':environment.density?'INTERFERENCE':'';
+ const text=[status,reach].filter(Boolean).join(' · ');
+ return '<small class="hazardStatus" title="'+esc(full)+'" aria-label="'+esc(full+(limited?' · '+reach:''))+'">'+esc(text)+'</small>';
 }
 function updateDosimeter(reading=radiationReading()){
  const button=$('#dosimeter');if(!button)return;

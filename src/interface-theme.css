@@ -489,6 +489,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-stage .hudtop .iconbtn{font:10px var(--mono);padding:2px;min-width:0;min-height:17px;background:transparent;border:0;color:#a7c7c5}
 #ui.flight .deck-stage .meter{font:9px var(--mono);grid-template-columns:40px 1fr 31px;margin-top:3px;min-height:0}
 #ui.flight .deck-stage .speed{font-size:12px;margin-top:4px;padding-top:2px;line-height:1.1}
+#ui.flight .deck-stage .speed>small:first-child{display:inline;line-height:1.1}
+#ui.flight .deck-stage .speed>.hazardStatus{margin-top:3px;line-height:1.15;color:#f8c58c}
 .deck-stage :is(.targetpanel,.gear,.obj) :is(b,small){display:block;font-size:13px;line-height:1.22;margin:2px 0}
 .deck-stage .minilabel{font:600 10px var(--mono);color:var(--deck-ink)}
 .deck-no-target{color:#8aa7a8;font:13px var(--mono)}

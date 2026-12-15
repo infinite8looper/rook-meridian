@@ -17,6 +17,15 @@ function prospect(){
  return run;
 }
 
+test('the port glass reports a precise sensor limit with the full location still available',()=>{
+ const run=prospect();
+ const readout=run("ui.deck={};environmentHUD()");
+ assert.match(readout,/title="West Greyhaven smog · smog \/ Washhouse Shelf · ice field · SENSOR INTERFERENCE"/);
+ assert.match(readout,/>SMOG \/ ICE FIELD · SENSORS 1,250 m</);
+ assert.match(run("ui.deck=null;environmentHUD()"),/>West Greyhaven smog/);
+ assert.equal(run("environment.labels=[];environmentHUD()"),'');
+});
+
 test('the cyan sight leads moving rocks without disclosing the yield',()=>{
  const run=prospect();
  run(`const barren=world.find(e=>!e.dead&&e.miningDrifter&&!e.ore);
