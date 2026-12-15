@@ -661,10 +661,14 @@ function installDeck(){
   lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution','Flash the ship’s signal lamp (])'][i];
   lamp.setAttribute('aria-label',lamp.title);stage.appendChild(lamp);return lamp;
  });
+ // Paint before attaching the scope. Resolving its first canvas fonts
+ // against the live DOM can lay out all the new controls mid-mount.
+ const canvas=stage.querySelector('.deck-center canvas');
+ canvas.remove();
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas,fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
@@ -824,6 +828,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const scale=clamp(Math.ceil(density),2,4);
  if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
  const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose,bridges);
+ if(!deck.canvas.parentNode)deck.center.prepend(deck.canvas);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.
@@ -959,7 +964,9 @@ function warmGlassStencils(im,fit,aft,current){
    // Transfer a copy. The original mesh must remain available for the
    // inspection camera and the live hangar while the pilot waits.
    const points=!aft&&!hullPlots.has(hull)?new Float32Array(Models.ship(hull.model,hull.livery).p):null;
-   worker.postMessage({url:im.currentSrc||im.src,deck:flightDecks[fit.frame],aft,points},points?[points.buffer]:[]);
+   // A refit can reuse the windshield. Only the silhouette changes.
+   const url=points&&projectorMasks.has(im)?null:im.currentSrc||im.src;
+   worker.postMessage({url,deck:flightDecks[fit.frame],aft,points},points?[points.buffer]:[]);
   }catch{finish()}
  });
 }
@@ -968,7 +975,11 @@ function warmGlassStencils(im,fit,aft,current){
 // A launch, turn or refit can still request either stencil on demand.
 const flightGlassPending=new WeakSet();
 async function prepareFlightGlass(im,fit,aft,home=false){
- if(!im?.decode||flightGlassPending.has(im)||windshieldMasks.has(im)&&projectorMasks.has(im))return;
+ if(!im?.decode||flightGlassPending.has(im))return;
+ // Masks are keyed by the glass, paint by fit, and the scope by hull.
+ // purchaseShip starts preloading before assigning the new registry.
+ if(windshieldMasks.has(im)&&projectorMasks.has(im)&&
+    (aft||cachedCanopy?.image===im&&cachedCanopy.fit===fit&&hullPlots.has(ship())))return;
  flightGlassPending.add(im);
  const idle=()=>new Promise(resolve=>{
   if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:200});
@@ -979,7 +990,8 @@ async function prepareFlightGlass(im,fit,aft,home=false){
   // On the title screen ship() supplies the starter hull. Only the static
   // glass is shared if the chosen pilot has a different hull in that class.
   const current=()=>(p||home&&mode==='home')&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
-  if(current()&&(home||p?.port||aft)&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
+  if(current()&&(home||p?.port||aft)&&im.src&&
+   (!projectorMasks.has(im)||!aft&&!hullPlots.has(ship()))&&typeof Worker!=='undefined'&&
    typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){
    await warmGlassStencils(im,fit,aft,current);
    if(!current())return;
@@ -1005,7 +1017,15 @@ async function prepareFlightGlass(im,fit,aft,home=false){
     }
    }
   }
- }finally{flightGlassPending.delete(im)}
+ }finally{
+  flightGlassPending.delete(im);
+  // The yard may have changed hulls during decode or worker transfer.
+  // A second request for this same image was coalesced above.
+  if(!aft&&p?.port){
+   const next=cockpitFit(ship());
+   if(next!==fit&&next.frame===fit.frame)prepareFlightGlass(im,next,false);
+  }
+ }
 }
 let projectorNet={bow:1,major:[],minor:[]};
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits

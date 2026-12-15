@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {game} from './helpers/legacy-game.mjs';
 
 test('forward labels clear both raised banks in a banked landscape phone and on the scaled glass',()=>{
@@ -173,4 +175,56 @@ test('the home deck prepaints its own courier levers and drops pending work on p
   await prepareFlightGlass(plate(),fit,false,true);
   return marks.length===2;
  })()`));
+});
+
+for(const changing of [false,true])test('a new hull behind shared glass prepares its own finish and outline '+(changing?'during an earlier decode':'after the first launch'),async()=>{
+ const run=game();
+ assert.ok(await run(`(async()=>{
+  p.port='Pueblo Station';mode='station';
+  const old=ship(),first=cockpitFit(old);
+  const index=U.ships.findIndex(q=>q!==old&&cockpitFit(q).frame===first.frame);
+  if(index<0)throw Error('Need two hulls sharing a windshield');
+  const next=U.ships[index],fit=cockpitFit(next);
+  let decodes=0;
+  const im={naturalWidth:1672,src:'deck.webp',decode:async()=>{decodes++}},glass={},shell={};
+  windshieldMasks.set(im,glass);projectorMasks.set(im,shell);
+  const requests=[],plot={},paint=[];
+  globalThis.requestIdleCallback=fn=>fn();
+  globalThis.OffscreenCanvas=class{transferToImageBitmap(){}};
+  globalThis.Worker=class{
+   terminate(){}
+   postMessage(message){requests.push(message);this.onmessage({data:{plot}})}
+  };
+  coatedCanopy=(image,fit)=>{paint.push(fit);cachedCanopy={image,fit,plate:{}};return cachedCanopy.plate};
+  courierLeverSprites=()=>{};
+  hullPlots.set(old,{});
+  if(!${changing})cachedCanopy={image:im,fit:first,plate:{}};
+  const previous=prepareFlightGlass(im,first,false);
+  const loaded=prepareFlightGlass(im,fit,false);
+  p.ship=index;
+  await previous;await loaded;
+  for(let n=0;n<10&&flightGlassPending.has(im);n++)await Promise.resolve();
+  await prepareFlightGlass(im,fit,false);
+  return decodes===(${changing}?2:1)&&requests.length===1&&requests[0].url===null&&
+   requests[0].points.length===Models.ship(next.model,next.livery).p.length&&
+   hullPlot(next)===plot&&hullPlot(old)!==plot&&paint.length===1&&paint[0]===fit&&
+   windshieldMasks.get(im)===glass&&projectorMasks.get(im)===shell&&!flightGlassPending.has(im);
+ })()`));
+});
+
+test('the refit worker transfers only the new hull bitmap without fetching a plate',async()=>{
+ const points=new Float32Array([0,0,0,1,1,1,-1,1,0]),bitmap={};
+ let sent,fetches=0;
+ const self={postMessage(data,transfer){sent={data,transfer}}};
+ const ctx=vm.createContext({
+  self,importScripts(){},fetch(){fetches++;throw Error('Already decoded')},
+  buildHullPlot(input){assert.equal(input,points);return {transferToImageBitmap:()=>bitmap}}
+ });
+ vm.runInContext(readFileSync(new URL('../src/glass-worker.js',import.meta.url),'utf8'),ctx);
+ await self.onmessage({data:{points,url:null}});
+ assert.equal(fetches,0);
+ assert.equal(sent.data.plot,bitmap);
+ assert.equal(sent.transfer.length,1);
+ assert.equal(sent.transfer[0],bitmap);
+ assert.deepEqual(Object.keys(sent.data),['plot']);
 });

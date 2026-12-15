@@ -12,7 +12,8 @@ For the original player requests, concrete implementation approaches and visual 
 ## Launch motion
 
 - [x] Prepare contact labels and hull contours during grid ignition without exposing them. Confirm traffic draws on every frame through the two high canteen windows and that the host station stays hidden.
-- [ ] Reduce the remaining clearance spike. On the latest desktop replay the launch peak was 32 ms at the first cockpit frame. Check a real phone separately.
+- [x] Stage the first scope draw and handle hull changes on shared glass, including a purchase during the old hull’s decode.
+- [ ] Reduce the remaining clearance spike. [Two desktop replays](BROWSER-QA.md#launch-after-a-refit) measured 27–33 ms at the first cockpit frame. Compare HUD mounting and layout separately. Check a real phone.
 
 - [x] [Draw the cockpit on the clearance tick](BROWSER-QA.md#first-frame-at-clearance). Move the gate texture decode off the main thread. Stagger projector preparation during the initial dark interval.
 

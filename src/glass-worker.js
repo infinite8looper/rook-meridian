@@ -5,10 +5,15 @@ importScripts('glass-stencils.js');
 self.onmessage=async({data:{url,deck,aft,points}})=>{
  let source;
  try{
+  const make=()=>new OffscreenCanvas(1,1);
+  if(!url&&points){
+   const plot=buildHullPlot(points,make).transferToImageBitmap();
+   self.postMessage({plot},[plot]);
+   return;
+  }
   const response=await fetch(url);
   if(!response.ok)throw Error('Plate unavailable');
   source=await createImageBitmap(await response.blob());
-  const make=()=>new OffscreenCanvas(1,1);
   const glass=buildWindshieldMask(source,make);
   const mask=buildProjectorMask(source,deck,aft,make);
   const {width,height,coverage,displays}=mask;

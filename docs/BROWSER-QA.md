@@ -1,5 +1,11 @@
 # Local browser verification
 
+## Launch after a refit
+
+Review `bedb83ffcbcaa640` by choosing the highlighted pilot in [Verdant Reach](http://127.0.0.1:8942/carrier-544/review-starts.html?start=departures), [queue to cockpit](http://127.0.0.1:8942/carrier-544/review-starts.html?start=clearexit) or [the short landscape preview](http://127.0.0.1:8942/carrier-544/review-landscape.html?start=clearexit). Click **Return to concourse** to see the ship dealer. When changing ships with the same windshield, compare the silhouette on the center display with the new hull. Watch the switch bank and the paint at the edges of the glass. Also try a direct launch without visiting the dealer.
+
+Two direct launches in desktop Chrome with `&timing=1&profile=1` measured 3.7 and 3.0 ms for Panels, previously 5.2. The overall clearance peaks were 33 and 27 ms. Mount HUD varied from 8.0 to 3.8 ms. Both sampled 120 draws/s in open flight. The shared windshield change itself was checked in automated refit tests. A manual dealer-to-seat pass and physical phone are still outstanding.
+
 ## Rift canteens
 
 For local build `4aa6ee1c4eadf549` click the highlighted pilot after opening a link. These are playable saves with a private pilot store. Loading a new start resets that review pilot.
