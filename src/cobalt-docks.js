@@ -92,15 +92,29 @@ function cobaltJawClosure(port,slot=2){
  if(v.phase==='launch')return 1-smoothStep(clamp(v.age/freightLatchTime,0,1));
  return ['docked','launchqueue'].includes(v.phase)?1:0;
 }
-function visitCobaltDocks(port,r){
- for(const slot of [0,1]){
-  const b=cobaltDockFrame(port,slot,null),lift=43.69029*shutterOpening(port,slot);
-  r.mesh('Cobalt pressure gallery',Landmarks.berthGallery,b.mouth,1,b.basis,9);
-  for(const side of [-1,1]){
-   const leaf=mountToWorld([side*8.6,lift,-1],b.mouth,b.basis,1);
-   r.mesh('Cobalt lift door',Landmarks.harborShutter,leaf,.8,b.basis,17);
-  }
+const cobaltLiftTravel=43.69029;
+function visitCobaltGallery(r,b,lift){
+ r.mesh('Cobalt pressure gallery',Landmarks.berthGallery,b.mouth,1,b.basis,9);
+ for(const side of [-1,1]){
+  const leaf=mountToWorld([side*8.6,lift,-1],b.mouth,b.basis,1);
+  r.mesh('Cobalt lift door',Landmarks.harborShutter,leaf,.8,b.basis,17);
  }
+}
+// The inner tunnel is 18.2 m high. The leaves overlap the sill by 2.5 m.
+// While sealed, draw its actual inner surfaces immediately, giving the
+// station worker the first part of the lift stroke to finish the exterior.
+function drawClosedCobaltBay(port,r,camera){
+ const s=flight.sequence;
+ if(s?.kind!=='launch'||s.port!==port||s.mooring||flight.view!=='cockpit')return false;
+ const slot=cobaltBaySlot(flight,port),lift=cobaltLiftTravel*shutterOpening(port,slot);
+ if(lift>=2)return false;
+ const bay=cobaltDockFrame(port,slot,null);
+ if(dist(camera.eye,bay.mount)>5||V.dot(camera.basis[2],bay.axis)<.99)return false;
+ visitCobaltGallery(r,bay,lift);
+ return true;
+}
+function visitCobaltDocks(port,r){
+ for(const slot of [0,1])visitCobaltGallery(r,cobaltDockFrame(port,slot,null),cobaltLiftTravel*shutterOpening(port,slot));
  const c=cobaltDockFrame(port,2,null),root=V.sub(c.mount,V.mul(c.axis,40));
  r.mesh('Cobalt mooring boom',()=>Landmarks.freightCoupler(10),root,4,c.basis,17);
  const closure=cobaltJawClosure(port),locked=freightLatchSecure(closure);

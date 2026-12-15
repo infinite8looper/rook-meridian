@@ -168,8 +168,8 @@ function lensDeckPlan(type,rock){
 }
 // Habitation terraces flanking the external berth. Work in dock coordinates,
 // then bake the castings into the same local mesh used by the contact visitor.
-function buildLensQuarter(type,{mesh,box,tube,quad}){
- const s=lensDockSeat(2),rock=Landmarks.lensFragment(type),m=mesh(),anchor=type==='A';
+function buildLensQuarter(type,{mesh,box,tube,quad},linerOnly=false){
+ const s=lensDockSeat(2),rock=linerOnly?null:Landmarks.lensFragment(type),m=mesh(),anchor=type==='A';
  const depth=(x,y)=>{
   const ray=mountToWorld([x,y,160],s.local,s.basis,1);
   const hit=meshContact(rock,ray,V.mul(s.basis[2],-1),450);
@@ -185,11 +185,13 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
  // The fallback painter sorts by triangle depth. A single 88 m face
  // cuts across ribs, lamps and the near plane as the ship leaves. Unroll
  // just the inner barrel in short courses, with a continuous 8 m tile.
- const lining=[],pitch=2;
+ // The closest possible pilot is 8 m forward of the mount. Keep one
+ // course behind the eye and preserve the full mesh's texture origin.
+ const lining=[],pitch=2,first=linerOnly?6:-42;
  for(let i=0;i<24;i++){
   const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
   const u0=i/2,u1=(i+1)/2,color=i%3?(anchor?'#43546c':'#3b5259'):'#52627b';
-  for(let z=-42;z<flare;z+=pitch){
+  for(let z=first;z<flare;z+=pitch){
    const end=Math.min(z+pitch,flare),v0=(z+42)/8,v1=(end+42)/8;
    quad(m,point(15.8,a,z),point(15.8,a,end),point(15.8,b,end),point(15.8,b,z),color);
    lining.push(u0,v0,u0,v1,u1,v1,u0,v0,u1,v1,u1,v0);
@@ -200,29 +202,33 @@ function buildLensQuarter(type,{mesh,box,tube,quad}){
  // light rail. Flare the mouth above the highest point of the surrounding rock.
  for(let i=0;i<24;i++){
   const a=i*Math.PI/12,b=(i+1)*Math.PI/12,mid=(a+b)/2;
-  const back=Math.min(...[a,b,mid].map(t=>depth(...point(26,t,0))??rim-18))-4;
   const outer=i%3?30:32,front=rim+(i%3?0:1.6);
   const strip=(r,z,R,Z,col,e=0)=>quad(m,point(r,a,z),point(R,a,Z),point(R,b,Z),point(r,b,z),col,e);
   strip(15.8,flare,19,rim+1.3,i%3?'#5a6670':trim);
   strip(19,rim+1.3,22,rim+1.3,joint);
   strip(22,rim+1.3,23,front,alloy);
-  strip(23,back,23,front,iron);strip(outer,front,outer,back,joint);
-  strip(4.4,-39,15.8,-39,iron);
+  if(!linerOnly){
+   const back=Math.min(...[a,b,mid].map(t=>depth(...point(26,t,0))??rim-18))-4;
+   strip(23,back,23,front,iron);strip(outer,front,outer,back,joint);
+   strip(4.4,-39,15.8,-39,iron);
+  }
   if(i%3===0){
-   for(let z=-38;z<flare;z+=4)
+   for(let z=linerOnly?6:-38;z<flare;z+=4)
     beam(point(15.5,a,z),point(15.5,a,Math.min(flare,z+4)),.43,alloy);
-   for(let z=flare-2;z>-36;z-=9)
+   for(let z=flare-2;z>(linerOnly?5:-36);z-=9)
     beam(point(15.24,a,z-3),point(15.24,a,z),.27,i%6?'#ffb65d':'#b2edff',2.1);
   }
-  for(let z=flare-6;z>-38;z-=12)beam(point(15.5,a,z),point(15.5,b,z),.28,iron);
+  for(let z=flare-6;z>(linerOnly?5:-38);z-=12)beam(point(15.5,a,z),point(15.5,b,z),.28,iron);
   beam(point(20.5,a+.02,rim+1.5),point(20.5,b-.02,rim+1.5),.46,i%6?alloy:trim);
   beam(point(15.6,a,flare),point(15.6,b,flare),.36,i%3?lamp:'#72e8ff',1.55);
+  if(linerOnly)continue;
   strip(23,front,24,front+.6,i%3?alloy:trim);
   strip(24,front+.6,outer,front,i%3?'#48545b':'#798182');
   beam(point(23,a,front+.7),point(outer,a,front+.7),.35,joint);
   beam(point(26,a+.03,front+1),point(26,b-.03,front+1),.46,i%3?lamp:'#65ddfb',1.7);
   if(i%3===0)beam(point(29,mid,front),point(29,mid,front+3),.8,trim);
  }
+ if(linerOnly){place(0,s);return m}
  // Vary deck lengths with the actual shape of the fragment. The innermost
  // end of each piling penetrates its own patch of rock by three metres.
  for(const side of [-1,1]){
@@ -556,6 +562,25 @@ function prepareLensDeparture(port,space){
   };
   worker.postMessage(type);
  }catch{finish()}
+}
+// The deep freight collar has no door. Until the nose reaches the flare,
+// the launch view can only see the shaft and its rim. A cold departure
+// uses those same castings while the worker excavates the rock around them.
+function drawLensLaunchLiner(port,r,camera,basis){
+ const s=flight.sequence;
+ if(s?.kind!=='launch'||s.port!==port||!s.mooring||flight.view!=='cockpit'||
+    port.lensDocks!=='A'||!lensPreparation.has('A'))return false;
+ // A worker message can precede several frames of GPU uploads. Keep
+ // the lining in view until the habitation buffer is actually available.
+ if(r.cache?.has('Veil habitation A')&&r.cache.has('Lens fragment A'))return false;
+ const bay=cobaltDockFrame(port,2,null),delta=V.sub(camera.eye,bay.mount);
+ const [right,up,axis]=bay.basis,z=V.dot(delta,axis);
+ // Radius 15.8 at 46 m limits sight through the shaft. Keep a
+ // conservative margin for the cockpit offset and flared rim.
+ if(z<8||z>19||Math.hypot(V.dot(right,delta),V.dot(up,delta))>1.5||
+    V.dot(axis,camera.basis[2])<.999)return false;
+ r.mesh('Lens departure lining',Landmarks.lensLaunchLiner,port.pos,1,basis,17,'#ffffff','art/material-hull.webp');
+ return true;
 }
 function visitLensBase(port,r,basis){
  const type=port.lensDocks;

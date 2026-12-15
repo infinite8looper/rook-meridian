@@ -10967,6 +10967,7 @@
       if(parts)keys.forEach((key,i)=>{cache[key]??=parts[i]});
       if(keys.every(key=>cache[key]))return keys.map(key=>cache[key]);
     },
+    lensLaunchLiner:()=>cache.lensLaunchLiner??=buildLensQuarter('A',{mesh,tube,box,quad},true),
     preparedMiner(id,stacked,geometry){
       const key='walker-miner-'+id+(stacked?' stacked':'');
       if(geometry)cache[key]??=geometry;

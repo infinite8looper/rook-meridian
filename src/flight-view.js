@@ -231,7 +231,7 @@ function distantContactOutside(e,camera,lens){
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
- if(r.gl&&r.lens&&distantContactOutside(e,camera,r.lens))return;
+ if((r.gl||e.lensDocks)&&r.lens&&distantContactOutside(e,camera,r.lens))return;
  if(e.ironCarbon){drawIronmereIce(e,r,camera);return}
  if(e.plasmaRock){drawPlasmaRock(e,r,camera);return}
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
@@ -276,7 +276,11 @@ function drawContact(e,r,camera,t){
  if(e.amberRest){visitAmberRest(e,r,rot);return}
  if(isGasRefinery(e)){visitVeil19Miner(e,r,rot,range,t);return}
  if(e.rift5Docks){visitRift5Base(e,r,rot);return}
- if(e.shelfBerth){visitShelfWorks(e,r,rot);return}
+ if(e.shelfBerth){
+  if((e.lensDocks||e.cobaltDocks)&&drawClosedCobaltBay(e,r,camera))return;
+  if(e.lensDocks&&drawLensLaunchLiner(e,r,camera,rot))return;
+  visitShelfWorks(e,r,rot);return;
+ }
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
  if(e.slateLanding){visitSlateLanding(e,r,rot);return}
