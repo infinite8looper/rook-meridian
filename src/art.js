@@ -96,9 +96,10 @@ const Art={
 function preloadFlightDeck(hull){
  const fit=cockpitFit(hull);
  Art.cache(fit.path);
+ if(p?.port)prepareFlightGlass(Art.images.get(fit.path),fit,false);
  const rear='art/cockpit-aft-'+fit.frame+'.webp';
  Art.cache(rear);
- prepareRearGlass(Art.images.get(rear),fit);
+ prepareFlightGlass(Art.images.get(rear),fit,true);
 }
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');

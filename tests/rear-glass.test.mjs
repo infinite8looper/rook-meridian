@@ -59,12 +59,12 @@ test('rear glass warms once per plate, yielding between the label and wire masks
   globalThis.requestIdleCallback=fn=>jobs.push(fn);
   windshieldMask=image=>{windshieldMasks.set(image,true);marks.push('glass')};
   projectorMask=frame=>{if(!frame.aft||frame.im!==im||frame.fit!==fit)throw Error('Wrong seat');projectorMasks.set(frame.im,true);marks.push('shell')};
-  const pending=prepareRearGlass(im,fit);
-  await prepareRearGlass(im,fit);
+  const pending=prepareFlightGlass(im,fit,true);
+  await prepareFlightGlass(im,fit,true);
   if(jobs.length!==1||marks.join()!=='decode')throw Error('Repeated or eager work');
   jobs.shift()();await Promise.resolve();
   if(jobs.length!==1||marks.join()!=='decode,glass')throw Error('Masks ran together');
-  jobs.shift()();await pending;await prepareRearGlass(im,fit);
+  jobs.shift()();await pending;await prepareFlightGlass(im,fit,true);
   if(jobs.length||marks.join()!=='decode,glass,shell')throw Error('Redundant mask');
  })()`);
 });
@@ -73,11 +73,32 @@ test('a failed decode or a pilot leaving during preparation releases the pending
  const run=game();
  assert.ok(await run(`(async()=>{
   const fit=cockpitFit(ship()),im={naturalWidth:1440,decode:async()=>{throw Error('No image')}};
-  await prepareRearGlass(im,fit);
-  if(rearGlassPending.has(im))return false;
+  await prepareFlightGlass(im,fit,true);
+  if(flightGlassPending.has(im))return false;
   im.decode=async()=>{};
   globalThis.requestIdleCallback=fn=>{p=null;fn()};
-  await prepareRearGlass(im,fit);
-  return !rearGlassPending.has(im)&&!windshieldMasks.has(im)&&!projectorMasks.has(im);
+  await prepareFlightGlass(im,fit,true);
+  return !flightGlassPending.has(im)&&!windshieldMasks.has(im)&&!projectorMasks.has(im);
  })()`));
+});
+
+test('the docked forward plate prepares both masks and its finish on separate idle turns',async()=>{
+ const run=game();
+ await run(`(async()=>{
+  p.port='Pueblo Station';
+  const jobs=[],marks=[],fit=cockpitFit(ship()),im={naturalWidth:1600,decode:async()=>{}};
+  globalThis.requestIdleCallback=fn=>jobs.push(fn);
+  windshieldMask=image=>{windshieldMasks.set(image,true);marks.push('glass')};
+  projectorMask=frame=>{if(frame.aft!==false||frame.im!==im||frame.fit!==fit)throw Error('Wrong seat');projectorMasks.set(frame.im,true);marks.push('shell')};
+  coatedCanopy=(image,f)=>{if(image!==im||f!==fit)throw Error('Wrong canopy');marks.push('paint')};
+  const pending=prepareFlightGlass(im,fit,false);
+  await Promise.resolve();
+  for(const step of ['glass','shell','paint']){
+   if(jobs.length!==1)throw Error('Expected an idle callback for '+step);
+   jobs.shift()();await Promise.resolve();
+   if(marks.pop()!==step||marks.length)throw Error('Preparation order');
+  }
+  await pending;
+  if(jobs.length||flightGlassPending.has(im))throw Error('Preparation pending');
+ })()`);
 });

@@ -243,6 +243,9 @@ function timedHearthPerformance(){
 }
 function gameLoop(now){
  if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
+ // A frame requested before restoring a pilot can arrive after the load
+ // with its old timestamp. Do not move the simulation clock backwards.
+ if(now<lastRender){requestAnimationFrame(gameLoop);return}
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
  if(!renderer.gl)renderer.canvasDrawn=false;
  const film=mode==='flight'&&activeSphereFilm();

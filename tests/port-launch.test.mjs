@@ -306,6 +306,22 @@ test('clearance displays only the active transit time and follows each ship thro
  assert.ok(run("!flight.portRequest&&!pilotBerthQueue()&&mode==='station'"));
 });
 
+test('a callback queued before the pilot loaded cannot skip the first part of a departure',()=>{
+ const run=departures();
+ run(`
+ let now=1000;
+ globalThis.performance={now:()=>now};
+ animatePort=viewerFrame=tickSoundtrack=()=>{};
+ renderer.gl={};
+ save();lastRender=350;
+ doAction('slot:'+p.slot);
+ const restoredClock=worldClock;
+ gameLoop(361);
+ `);
+ assert.ok(run('mode==="station"&&restoredClock===worldClock&&lastRender===1000'));
+ assert.ok(run('now=1010;gameLoop(now);Math.abs(worldClock-restoredClock-.01)<1e-8'));
+});
+
 test('Canvas stall recovery covers a busy apron and its launch but ignores idle or hidden frames',()=>{
  const run=departures();
  run(`

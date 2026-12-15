@@ -952,13 +952,13 @@ function windshieldBox(w,h,frame){
  };
 }
 const projectorMasks=new WeakMap();
-// The first glance astern can reveal a planet and a whole convoy at once.
-// Decode the rear plate ahead of time, then read its two fixed stencils
-// between frames. An immediate glance still makes either stencil on demand.
-const rearGlassPending=new WeakSet();
-async function prepareRearGlass(im,fit){
- if(!im?.decode||rearGlassPending.has(im)||windshieldMasks.has(im)&&projectorMasks.has(im))return;
- rearGlassPending.add(im);
+// Decode the glass and read its fixed stencils between frames. Work on
+// the forward plate at port so release doesn't stall for a canvas read.
+// A launch, turn or refit can still request either stencil on demand.
+const flightGlassPending=new WeakSet();
+async function prepareFlightGlass(im,fit,aft){
+ if(!im?.decode||flightGlassPending.has(im)||windshieldMasks.has(im)&&projectorMasks.has(im))return;
+ flightGlassPending.add(im);
  const idle=()=>new Promise(resolve=>{
   if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:200});
   else setTimeout(resolve,32);
@@ -972,9 +972,13 @@ async function prepareRearGlass(im,fit){
   }
   if(!projectorMasks.has(im)){
    await idle();if(!current())return;
-   projectorMask({im,fit,aft:true});
+   projectorMask({im,fit,aft});
   }
- }finally{rearGlassPending.delete(im)}
+  if(!aft&&p?.port&&cockpitFit(ship())===fit){
+   await idle();
+   if(current()&&p.port&&cockpitFit(ship())===fit)coatedCanopy(im,fit);
+  }
+ }finally{flightGlassPending.delete(im)}
 }
 let projectorNet={bow:1,major:[],minor:[]};
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits

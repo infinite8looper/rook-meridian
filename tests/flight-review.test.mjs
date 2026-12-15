@@ -40,6 +40,24 @@ test('the optional review meter separates world draws, browser ticks and hidden 
  assert.equal(label.textContent,'50 draws/s · 50 ticks/s · 20 ms max gap\nCanvas · peak 20 ms at 0.0 s · play');
 });
 
+test('the review separates pilot setup from live work even when Chrome delivers a stale first timestamp',()=>{
+ let callback,clock=700;
+ const label={style:{}},doc={body:{append(){}},createElement:()=>label,addEventListener(){}};
+ const r={gl:{},finish(){}};
+ let stage='bay';
+ reviewFrameMeter(r,doc,fn=>{callback=fn},()=>stage,{now:()=>clock,setup:640});
+ for(let i=0;i<=50;i++){
+  clock=700+i*20;
+  r.finish();callback(i?clock:60);
+ }
+ assert.match(label.textContent,/50 draws\/s · 50 ticks\/s · 20 ms max gap/);
+ assert.match(label.textContent,/peak 20 ms.*bay\nPilot setup 640 ms/);
+ for(const [name,dt] of [['bay',180],['launch',40],['launch',10],['flight',50],['flight',720]]){
+  stage=name;clock+=dt;r.finish();callback(clock);
+ }
+ assert.match(label.textContent,/launch peak 50 ms/);
+});
+
 test('the launch meter remembers a slow handoff across reporting windows and ignores time in menus',()=>{
  let frame,phase='queue';
  const label={style:{}},document={body:{append(){}},createElement:()=>label,addEventListener(){}};

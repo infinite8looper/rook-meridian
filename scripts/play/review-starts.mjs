@@ -22,14 +22,14 @@ export function reviewDrawPhase(){
 
 // Injected only in private reviews. Count at most one completed world draw
 // per browser callback, even when a scene renders several passes.
-export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play'){
+export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play',timing){
  const label=document.createElement('span');
  label.style.cssText='position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483647;pointer-events:none;background:#04151eed;color:#b9faf1;font:12px monospace;padding:5px 8px';
  label.style.whiteSpace='pre-line';
  document.body.append(label);
  const finish=renderer.finish;
  let drew=false,start,last,lastDraw,frames=0,draws=0,worst=0;
- let first,peak,peakAt,peakPhase,previous;
+ let first,peak,peakAt,peakPhase,previous,launchPeak;
  renderer.finish=function(...args){
   const result=finish.apply(this,args);
   drew=true;
@@ -37,10 +37,13 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
  };
  function reset(){
   last=start=lastDraw=undefined;frames=draws=worst=0;drew=false;
-  first=previous=undefined;peak=0;
+  first=previous=undefined;peak=launchPeak=0;
   label.textContent='Measuring frame timing…';
  }
  function sample(now){
+  // A callback queued during a synchronous pilot restore can be stamped
+  // before the click. Compare completed callbacks on the monotonic clock.
+  if(timing)now=timing.now();
   const stage=phase();
   if(!document.hidden&&stage){
    first??=now;
@@ -49,6 +52,7 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
     if(drew)draws++;
     const gap=now-(lastDraw??first);
     worst=Math.max(worst,gap);
+    if(stage==='launch'||previous==='launch')launchPeak=Math.max(launchPeak,gap);
     if(gap>peak){
      peak=gap;peakAt=(now-first)/1000;
      peakPhase=previous===stage?stage:previous+' → '+stage;
@@ -61,7 +65,9 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
    if(elapsed>=1000){
     const rate=count=>Math.round(count*1000/elapsed);
     label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap'+
-     '\n'+(renderer.gl?'WebGL':'Canvas')+' · peak '+Math.round(peak)+' ms at '+peakAt.toFixed(1)+' s · '+peakPhase;
+     '\n'+(renderer.gl?'WebGL':'Canvas')+' · peak '+Math.round(peak)+' ms at '+peakAt.toFixed(1)+' s · '+peakPhase+
+     (timing?'\nPilot setup '+Math.round(timing.setup)+' ms'+
+      (launchPeak?' · launch peak '+Math.round(launchPeak)+' ms':''):'');
     start=now;frames=draws=worst=0;
    }
   }else if(last!=null)reset();
@@ -148,10 +154,12 @@ export async function reviewStarts(directory,examples){
      if(!validPilotRecord(pilot))throw Error('Incompatible review pilot');
      localStorage.setItem(slotKey(pilot.slot),JSON.stringify(pilot));
      menu.remove();
+     const before=performance.now();
      doAction('slot:'+pilot.slot);
      if(action)for(const step of [action].flat())doAction(step);
      if(new URLSearchParams(location.search).get('timing')==='1'){
-      (${reviewFrameMeter})(renderer,document,requestAnimationFrame,${reviewDrawPhase});
+      (${reviewFrameMeter})(renderer,document,requestAnimationFrame,${reviewDrawPhase},
+       {now:()=>performance.now(),setup:performance.now()-before});
      }
     };
    }
