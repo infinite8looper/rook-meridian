@@ -41,6 +41,15 @@ try{
  // Seed the first payout via dockAt so the payment and reply gate are real.
  run("launch();finishApproach();p.mission.step=currentDef().steps.findIndex(s=>s.landingBrief);buildStage(false);dockAt(obj())");
  await capture(run,'freightpay','Foundry · Freight money','Try launching, answer Ward, check the payment and launch again.',"wardOnPad()&&!p.wardReply");
+ run(`answerWard('warn');launch();finishApproach();
+   const stages=currentDef().steps;
+   p.mission.step=stages.findIndex(s=>s.prison);buildStage(false);`);
+ await capture(run,'cinder','Foundry · Cinder 19','Check the change from closing on the transport to protecting it. Compare Orders with the pilot log.',"mode==='flight'&&step().prison&&initialPortDisplay()==='orders'&&!p.mission.rescueEngaged&&assignmentText().includes('Intercept Cinder')",['pause']);
+ // Skip the remaining patrol, then use the real landing and dispatch gates.
+ run(`p.mission.step=stages.findIndex(s=>s.homeward);buildStage(false);dockAt(obj());advanceScene(true);stationPage('concourse')`);
+ await capture(run,'freework','Foundry · Between assignments','Find the net-worth requirement, take local work and check the balance again.',"p.port==='Pittsburgh'&&awaitingAshby()&&initialPortDisplay()==='orders'&&ashbyIntervalBrief().includes('3,500')");
+ run("p.credits+=p.storyWork.target-pilotWorth();stationPage('concourse')");
+ await capture(run,'ashbycall','Foundry · Kade calls back','Open Dispatch, plot a course to Hearth and follow the orders to the arrivals bar.',"p.port==='Pittsburgh'&&!awaitingAshby()&&ashbyIntervalBrief().includes('Plot a course')");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

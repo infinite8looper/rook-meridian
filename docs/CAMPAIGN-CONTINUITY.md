@@ -18,13 +18,26 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Verified scope.** The tests in `tests/hearth-guidance.test.mjs` exercise the introduction, both choices, detours, reloading, the first rendezvous and the diplomatic arrival. The landing payment, reply, reload and search are exercised in `tests/game-hearth-convoy.test.mjs`. Other entries describe the code paths. An uninterrupted human playthrough is still required, particularly for radio overlap and whether instructions fit a small cockpit display.
 
+## The Hollow Choir · from the patrol to the customs key
+
+| Moment | Connection | What the pilot can do |
+| --- | --- | --- |
+| Sweep → Cinder 19 | Cinder’s stern doors are failing. Ward breaks off the search for the prison transport. | Stay with Ward or use Objective and Go To on Cinder. When Ward calls the break the objective switches to a pursuer. Check hull and the actual count after loading an older save. |
+| Damage report → broken towers | The tender takes over. Rook leads the search for the missing patrol. | Return within 900 m of Cinder for the report. Select the marked towers and use Go To. Listen once in range. An active approach follows the new distress signal. |
+| Kestrel Four → depot | The surviving pilot has the last fix on her recorder. | Clear the pursuit and stay within 900 m to receive the fix. The depot orders follow the assault phase. Ward takes the recorder home. When he diverts, dock at Foundry. |
+| Paid patrol → independent work | Kade is checking the paperwork. She lets Rook keep the Waylark. Waiting in port will not advance the story. | Increase net worth by 3,500 cr from the post-payment baseline. Check the remaining amount on the Concourse, in the log or in Pause. Complete the active contract before checking Kade’s call. Spending after unlocking the dispatch will not lock it again. |
+| Kade’s call → arrivals bar | Lena is Kestrel Four. Kade needs an independent pilot to check a suspected trafficking route. | At another port choose Dispatch → Plot a course to Hearth, then launch. At Hearth meet Kade and Ward in the arrivals bar. A postponed conversation resumes at the same line. |
+| Customs key → service stairs | Rook can now check bonded manifests. Lonner has slipped out of the ward with a passenger list. | Take the key. Return to the stairs, choose a question, follow Lonner and speak to the equipment clerk. Send Kade the lead. Launch with Ward. Both choices change Kade’s later reply. |
+
+**Checks.** The convoy and investigation tests exercise both sides of the 900 m gate, the updated log text, saved progress, both leads and the earned dispatch. The [temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) skip intervening events. The third Foundry review credits the gap directly. Fly the full sequence with a local contract to assess pacing and radio interference.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
 
 | Next section | Question to resolve on screen |
 | --- | --- |
-| Foundry through Ashby | Does the player understand why a paid escort turns into another patrol, who requested it and how to return to Hearth after independent work? Track the chosen concern about Lonner or the loaner. |
+| Ashby’s investigation | Check the lane change at Juniper, identification at the gate, which transport needs a scan, live pod pickup and delivery. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Can a returning player identify the witness, the reason for the change of allegiance and which ports remain safe? |
 | Golden Anchor through Krell’s Refuge | Trace custody of the panels, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |

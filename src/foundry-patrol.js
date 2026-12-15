@@ -62,6 +62,41 @@ function foundryPatrolBrief(){
  return following?'Hold formation · Stay within 650 m of Ward':'Stay within 650 m of Ward · Objective (N) → Formation (F4)';
 }
 
+// Share the pilot's next action between Orders, Pause and the log. The
+// distress signal becomes a hostile objective when the patrol breaks off.
+function patrolHint(st){
+ const m=p.mission,s=m.patrol;
+ if(st.kind==='sweep')return foundryPatrolBrief();
+ if(p.port)return 'Launch to rejoin the patrol.';
+ if(st.homeward){
+  if(s?.wardDiverted)return 'Ward has peeled off · Objective (N) → Dock (F3) at Foundry';
+  return flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward → Formation (F4) · Return to Foundry';
+ }
+ if(st.kind==='assault')return depotHint();
+ if(st.kind==='rescue'){
+  const name=st.prison?'Cinder 19':'Kestrel Four';
+  if(m.rescueEngaged){
+   const craft=world.find(e=>e.rescue&&!e.dead);
+   const hull=craft?' · hull '+Math.ceil(craft.health):'';
+   return 'Protect '+name+hull+' · Objective (N) · '+m.n+'/'+st.count+' cleared';
+  }
+  if(st.prison&&flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward')return 'Stay with Ward to Cinder 19 · He’ll call the break';
+  return 'Intercept '+name+' · Objective (N) → Go To (F2)';
+ }
+ if(st.kind==='search'){
+  if(s?.heard)return 'Distress call · Listen for the pilot’s position';
+  const fix=obj();
+  if(s?.outerSweep?fix&&dist(flight.pos,fix.pos)<4800:s?.swept)return 'In range · Listen for a signal near the broken towers';
+  return 'Lead Ward to the broken towers · Objective (N) → Go To (F2)';
+ }
+ if(st.kind==='statement'||st.kind==='relief'){
+  const report=st.kind==='statement',ship=patrolActor(report?'kestrel':'cinder');
+  if(!ship||dist(flight.pos,ship.pos)>900)return 'Close to 900 m · Objective (N) → Go To (F2)';
+  return report?'Hold within 900 m · Kestrel Four is sending her last fix':'Hold within 900 m · Wait for Cinder’s damage report';
+ }
+ return '';
+}
+
 function wardBriefingBody() {
   const reply = Object.hasOwn(wardReplies, p.wardReply) && wardReplies[p.wardReply];
   const response = reply
