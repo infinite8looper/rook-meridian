@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Reading the receiving ship
+
+Choose the highlighted flight in [the local review](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raideraft). The chooser uses isolated saves. Build `e49f3b3f0e798f28` includes the aft controls. Use carrier-588 to get the latest stylesheet.
+
+* [Check the new aft call](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=raideraft). Tap the caller on the left, then Jettison within 30 seconds. Watch the gold leave and the range wind down. Check for “Transferred · Scan hold” after receipt. [Try the patrol](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=patrolaft) with three artifacts. The ship should stay visible in the middle of the rear window.
+* [Inspect the receiver](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=raiderhold). Open Contacts promptly, while the target is within 2 km. Scan the selected ship and open Target status. Expect a cargo salvage vehicle carrying one ration and five gold. The projection and equipment list should agree on three mounts. Scroll for the remaining readings.
+* [Compare the registration](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raiderbook). Rotate the hull and check Stillwave, Crossfeed Mk I and Lucent against the schematic. There should be no shipyard link for this utility vessel. [Check the officer](http://127.0.0.1:8942/carrier-588/review-starts.html?start=patrolbook) and follow Hull notes to the Breakwater and Latest scan back.
+* [Scan before paying](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raidercall). Select the caller, press O, then F7. The earlier inventory should stay marked as outdated after collection. Press O again to replace it. A pilot who never scanned the hold should only see a prompt.
+* Run `node scripts/play/cargo-demand.mjs <fresh-directory>` to generate call, aft, beam, haul, clear and scan pilots. For aft, add the review action `flightcmd:rear`. For scan, use `notebook` followed by `bookgroup:vessel`. The driver also replays each refusal, accelerating on full throttle and thrust for 3.75 seconds before trying cruise and retrying through disruption. It verifies that pursuit ends, cargo stays aboard and a lawful berth allows docking.
+
 ## Cargo on the beam
 
 Build `2eb7f08f0736b66e`. Choose the highlighted temporary pilot on each page. Reload to replay. Your regular flight log stays separate.

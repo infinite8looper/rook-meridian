@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Reading the receiving ship
+
+Work on expansion/beams-and-discoveries. See PLAYER-BRIEF.md and TASKS.md for the original Rook story and gameplay goals. Retain the Senet service door visual approval step before expanding acted scenes. Leave the unrelated HANDOFF whitespace, Aster trader edit in src/npc-cargo.js, notes, .claude and cast shapes intact.
+
+**59da93fc and 2168e860 · [Reading the receiving ship](BROWSER-QA.md#reading-the-receiving-ship)**. Carrier-588 on port 8942, script build e49f3b3f0e798f28, includes the final aft CSS override. The review root is /private/tmp/rook-dec12-tank-replot-site, manifest /private/tmp/rook-slag107-starts.json. Use raideraft, patrolaft, raiderhold, raiderbook, patrolbook. Review pilots live in dist/review/dec15-pull220. Replace only these listed pilots and their call, beam and haul variants when rerunning the driver. The clean test tree is /private/tmp/rook-seat24-check.3sgrV8. Use atomic copies there to avoid changing the original through hard links.
+
+**What changed**. Mesh 31 was mistaken for shipyard entry 31 and could never acquire its own notebook registration. Scanner identification now uses authored hulls or a model lookup. Deliberate scans can record an individual service vessel without a dealer listing. A real handoff marks an old scan stale. A fresh scan records the actual hold, equipment and Rook’s note. Continue retains a selected recipient and receipt guarded by identity and model. Aft calls in short landscape views sit on the left so the caller stays visible.
+
+**Checks**. Node 22 passed 785 targeted tests in /private/tmp/rook-dec15-receipt220.log and all 285 review pilot loads in /private/tmp/quay86-vm221.log before the last stylesheet specificity change. /private/tmp/rook-dec15-pull220.log covers active refusal through contact loss and Continue. Patrol escaped in 40 s and Scrappers in 33.15 s under the seeded flight, both near 2.54 km. Chrome 585–586 confirmed the same three fittings and manifest in Contacts, Target status and the notebook, and the officer’s Breakwater link. Chrome 588 showed the patrol beside the card at 667 × 275 and the raider transfer from the aft controls through the scan prompt. Desktop mouse at phone dimensions. Physical touch and tilt remain open.
+
+**Next**. Check generated cargo limits, flight and equipment code for further assumptions that a mesh ID is a shipyard index. Keep the authored service hull and patrol profiles, test against the scanner and handoff, and check relative NPC strength before changing balance. Then continue the economy and salvage tuning in TASKS.md. Recheck the review pruner around 15:08 EST. Continue the original Rook campaign work and preserve the single-scene visual review.
+
+**Delivery**. Public branch verified at f711607d. Git fails before transfer in this session, even with the per-command DNS and trusted CA workaround. gh api user returns 401 here while the user’s normal Terminal login works. Avoid asking for another login or token. Local incremental backup dist/review/receiving-ship.bundle needs base f711607d. Pending pack about 4.8 MB. Local game about 486 MB before documentation media. Prior projection about 874 MB with previews. Check the real assembled Pages size report, and move preview videos first if necessary. No hosting change.
+
 ## December 15 · Cargo on the beam
 
 Continue on expansion/beams-and-discoveries. Follow PLAYER-BRIEF.md and TASKS.md for the original narrative and gameplay direction. Keep the Senet service door review before producing more acted scenes. Preserve pre-existing whitespace in HANDOFF, the Aster cargo change, notes, .claude and the cast files.
