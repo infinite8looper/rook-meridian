@@ -280,6 +280,11 @@ function wreckGunSeat(wreck,basis,lot,slot){
  return {socket,direction:seat?basis[2]:socket.basis[2],ventral:seat?.ventral||turret&&mount%2===1};
 }
 function wreckSelectableFittings(wreck){
+ if(wreck.cargoDepot)return depotSockets.map((_,i)=>({
+  key:'store-'+i,label:'Bay 0'+(i+1),depotBay:i,
+  name:depotBayHP(wreck,i)>0?(wreck.depotKey?depotRackSite(wreck).good:'Superconductors'):'Empty cradle',
+  integrity:Math.ceil(100*depotBayHP(wreck,i)/coldStorePodHP)
+ }));
  if(!wreck.burialWeapon)return [];
  const rows=[];
  if(hasNullLetterRack(wreck))rows.push({key:'wreck-rack',label:'Experimental launcher',name:'Null Letter launcher',rack:true});
@@ -300,6 +305,7 @@ function wreckSelectableFittings(wreck){
  return rows;
 }
 function wreckFittingPosition(wreck,mount){
+ if(mount.depotBay!=null)return coldStorePodPosition(wreck,mount.depotBay);
  const basis=V.basis(wreck.yaw, wreck.pitch, wreck.roll);
  if(mount.bay!==undefined)return mountToWorld(wreckPodLocal(wreck,mount.bay),wreck.pos,basis,wreck.scale);
  if(mount.rack)return nullLetterRack(wreck,basis).pos;

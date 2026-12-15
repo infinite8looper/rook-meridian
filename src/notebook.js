@@ -68,7 +68,7 @@ function recordSortingOffice(source,system){
 }
 function recordPilotInventory(){
  // Earlier pilots can have the receipt without a model in the notebook.
- recordKezTicket();recordLastCar();fileWatchCard();fileLampProof();
+ fileCouplingCard();recordKezTicket();recordLastCar();fileWatchCard();fileLampProof();
  if(p.noonCopy?.mail)recordSortingOffice('Dead letters',p.noonCopy.mail.system);
  observeWare('ship',p.ship,'Pilot registry');
  for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
@@ -209,7 +209,7 @@ function observeContact(e,source,system=p.system){
  if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
  if(e.ringBattery&&e.scanned)details.ringGunScan=e.scanReport.weapons.map(w=>w.condition);
- if(e.hoshinDepot){details.naritaMask=depotMask(e);details.depotKey=e.depotKey}
+ if(e.depotKey){details.naritaMask=depotMask(e);details.depotKey=e.depotKey}
  if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
@@ -301,6 +301,7 @@ function observationNote(e){
  if(e.id==='bunk-hook')return bunkHookNote();
  if(e.id==='haven-cup')return havenCupNote();
  if(e.id===shoeDrawingId&&shoeEdition())return shoeDrawingNote();
+ if(e.id===couplingCardId)return couplingCardNote();
  if(e.id===reliefStubId)return reliefStubNote();
  if(e.id===willowScaleId)return willowChangeNote(p.weighHouse);
  if(e.id==='veil-badge'&&coatState())return coatNotes(coatState());
@@ -612,7 +613,7 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',shoeDrawingId,reliefStubId,willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',cycleStudy,quayCheckId,schoolModelId].includes(e.id))return;
+ if(e.type!=='artifact'||![wardSpool.id,'golden-anchor-panels',lampProofId,glassDeckId,salChart.id,watchCard.id,kezTicket.id,lastCarLog.id,greyfinProofId,'voss-docket','night-brass','onda-pass','heron-slip','veil-badge','haven-cup',shoeDrawingId,reliefStubId,couplingCardId,willowScaleId,'bunk-hook','winter-ring','night-cylinder','night-plates',cycleStudy,quayCheckId,schoolModelId].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
  if(e.id===wardSpool.id){Object.assign(counter,{heading:.18,tilt:.16,spin:false,zoom:1});return}
@@ -632,7 +633,7 @@ function frameNotebookEntry(e){
  if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  if(e.id==='onda-pass'){Object.assign(counter,{heading:p.ondaMarks?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
  if(e.id==='heron-slip'){Object.assign(counter,{heading:p.heronTagRead?Math.PI+.08:.08,tilt:.08,spin:false,zoom:1});return}
- const paper=e.id===shoeDrawingId||e.id===reliefStubId||e.id===salChart.id||e.id===watchCard.id||e.id==='voss-docket'||e.id===kezTicket.id||e.id===lastCarLog.id;
+ const paper=e.id===couplingCardId||e.id===shoeDrawingId||e.id===reliefStubId||e.id===salChart.id||e.id===watchCard.id||e.id==='voss-docket'||e.id===kezTicket.id||e.id===lastCarLog.id;
  Object.assign(counter,{heading:paper?(e.id==='voss-docket'&&p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
 }
 function readHookStamp(){
@@ -667,6 +668,7 @@ function notebookPage(){
  (e.id===greyfinProofId?'<section id="flyleaf">'+greyfinBookPanel()+'</section>':'')+
  (e.id===willowScaleId?'<section id="willow-balance">'+willowScalePanel()+'</section>':'')+
  (e.id===shoeDrawingId&&shoeEdition()?button('Turn the drawing over','eyelet:turn','act primary'):'')+
+ (e.id===couplingCardId?'<section id="shift-card">'+couplingCardControls()+'</section>':'')+
  (e.id===reliefStubId?button('Turn the stub over','weigh:turn','act primary'):'')+
  (e.id===glassDeckId&&p.lastOrders?.ending?orderMixer(p.lastOrders):'')+
  (e.id===lampProofId&&p.thirdLamp?.ending?lampProof(p.thirdLamp):'')+
@@ -716,6 +718,7 @@ function notebookModel(e,r){
  if(e.id==='bunk-hook')return {key:'bunk-hook',mesh:Landmarks.bunkHook(),mode:35,desk:true,depthTest:true,fitOrbit:true,extra:readHookStamp};
  if(e.id==='haven-cup')return {key:'haven-cup',mesh:Landmarks.havenCup(),mode:38,depthTest:true,desk:true,fitOrbit:true};
  if(e.id===shoeDrawingId&&shoeEdition())return {key:shoeDrawingId+'-'+shoeEdition(),mesh:Landmarks.shoeDrawing(shoeEdition()),mode:33,depthTest:true,desk:true,fitOrbit:true,fov:.24,extra:readShoeDrawing};
+ if(e.id===couplingCardId&&hasCouplingCard())return {key:couplingCardId,mesh:Landmarks.couplingCard(),mode:33,depthTest:true,desk:true,fitOrbit:true,fov:.40};
  if(e.id===reliefStubId&&carriesReliefStub())return {key:reliefStubId,mesh:Landmarks.reliefStub(),mode:33,depthTest:true,desk:true,fitOrbit:true,fov:.24,extra:readReliefStub};
  if(e.id===willowScaleId)return willowScaleModel(r);
  if(e.id==='night-cylinder'&&cylinderState()){
@@ -910,7 +913,7 @@ function notebookModel(e,r){
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
- else if(e.type==='wreck')mesh=e.naritaMask!==undefined?Landmarks.coldStore(hoshinDepotMesh(e.naritaMask,hoshinDepotSite(e).paint)):e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='wreck')mesh=e.naritaMask!==undefined?Landmarks.coldStore(depotRackMesh(e,e.naritaMask)):e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=e.texasRing?Landmarks.texasRelay():Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}

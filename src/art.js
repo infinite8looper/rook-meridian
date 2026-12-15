@@ -35,6 +35,8 @@ const Art={
  }if(path.startsWith('paper/shoes-')){
   if(!this.images.has(path))this.images.set(path,shoeDrawingPaper(path.slice('paper/shoes-'.length)));
   return this.images.get(path);
+ }if(path==='paper/relief-hand'){
+  return this.couplingPaper??=couplingPaper();
  }if(path==='paper/sixth-fare'){
   return this.reliefPaper??=reliefStubPaper();
  }if(path.startsWith('paper/watch-card-')){

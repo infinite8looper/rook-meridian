@@ -110,6 +110,7 @@ function placeOuterWrecks(restore,arrival){
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
  if(native){placeNativeWreckChart();native.place?.(restore,arrival)}
  placeBerylExtractors(restore,arrival);
+ placeDriftYards(restore,arrival);
  placeHavenRemains(restore,arrival);
  for(const [index,site] of surveys.entries()){
   if(site.needs&&!p[site.needs])continue;

@@ -10981,6 +10981,7 @@
     salChart:kind=>cache['sal-chart-'+kind]??=buildWatchCard({mesh,quad},null,kind),
     greyfinProof:edition=>cache['proof-'+edition]??=havenPaperMesh({mesh,quad,grow},'paper/greyfin-'+edition,false),
     havenBrakeLog:()=>cache.havenBrakeLog??=havenPaperMesh({mesh,quad,grow},'paper/haven-log',false),
+    couplingCard:()=>cache.couplingCard??=havenPaperMesh({mesh,quad,grow},'paper/relief-hand',false),
     kezTicket:()=>cache.kezTicket??=buildKezTicket({mesh,quad,grow}),
     shoeDrawing:edition=>cache['shoes-'+edition]??=buildShoeDrawing({mesh,quad,grow,tube},edition),
     reliefStub:()=>cache.reliefStub??=buildReliefStub({mesh,quad,grow}),

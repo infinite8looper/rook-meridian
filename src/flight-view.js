@@ -353,9 +353,10 @@ function drawContact(e,r,camera,t){
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
  case 'wreck':if(e.cargoDepot){
-  if(e.hoshinDepot&&range>1800)break;
+  if(e.depotKey&&range>1800)break;
   const part=depotPart(e);r.mesh('cold-store-'+part,()=>Landmarks.coldStore(part),e.pos,1,rot,22);
-  if(e.hoshinDepot)r.glow(mountToWorld(naritaLamp,e.pos,rot,1),'#ff4040',3);
+  if(e.driftRack)drawDriftYardLights(r,e,rot,t);
+  else if(e.hoshinDepot)r.glow(mountToWorld(naritaLamp,e.pos,rot,1),'#ff4040',3);
   break
  }if(e.foundryWreck){
   r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot,{mode:0,hullFinish:e.hullFinish});
@@ -648,6 +649,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();
  if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(p.mission?.courier&&!off)[text,hint]=courierOrders();
+ if(p.reliefHand){const orders=couplingOrders();if(orders)[text,hint]=orders}
  if(p.chairRun){const orders=chairFlightOrders();if(orders)[text,hint]=orders}
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
  if(!off&&p.mission?.recovery&&(st?.kind==='freightRecovery'||st?.kind==='dock'))[text,hint]=recoveryOrders();
