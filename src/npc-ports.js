@@ -63,12 +63,12 @@ function clearPortRequest(){
   button.textContent=button.dataset.launchLabel;delete button.dataset.launchLabel;
  }
 }
-// Both directions share the window while Rook queues and leaves the rail.
-// An inbound ship may still be following a wing or a lane with no berth
-// ticket. Restored freight knows its destination even when local IDs change.
+// The same window also sees ships crossing on other routes. Keep their
+// existing controllers ticking through clearance and both rail sequences.
+// Restored freight can know its destination before it gets a local ID.
 function advanceBerthTraffic(e,port,dt){
  if(e.kind!=='traffic'||e.mission||e.structure||e.docked||e.npcPort||e.dead)return false;
- if(e.routePrevious!==port.id&&e.routeDestination!==port.id&&e.deliveryPort!==port.name)return false;
+ if(e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
  if(updateNpcLane(e,dt))return true;
  if(e.asterTrade)flyAsterTrade(e,dt);
  else if(e.walkerPacket)flyWalkerPacket(e,dt);
@@ -108,7 +108,7 @@ function updatePortDeparture(dt){
   if(npc.claimTrain||npc.claimEscort){advanceParkedClaim(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
-  if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
+  if(npc.npcPort&&(npc.npcPort.port===port.id||npc.kind==='traffic'&&!npc.mission&&!npc.docked))updateNpcPort(npc,dt);
   else if(!advanceBerthTraffic(npc,port,dt)&&(mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
  ageNpcCruiseDisruptions(dt);

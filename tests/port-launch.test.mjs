@@ -206,3 +206,48 @@ test('inbound freight stays in motion through a queued departure and cockpit lau
  assert.equal(run('stalled'),0);
  assert.ok(run('dist(origin,inbound.pos)>150'));
 });
+
+test('a ship crossing the gallery on its way elsewhere keeps flying while Rook waits and launches',()=>{
+ const run=departures();
+ run(`
+ const crossing=createRegionalTransport('Kishiro Technologies',mountToWorld([260,90,550],b.exit,b.basis,1),2);
+ const elsewhere=world.find(e=>e.kind==='gate');
+ Object.assign(crossing,{routeDestination:elsewhere.id,vel:V.mul(b.basis[0],-55),routeLaneUsed:[]});
+ doAction('launch');
+ const distanceByPhase={station:0,approach:0};
+ let frozen=0;
+ for(let i=0;i<660&&mode!=='flight';i++){
+  const before=crossing.pos.slice(),phase=mode;
+  if(mode==='station')watch();else approachFrame(frameDt);
+  const travel=dist(before,crossing.pos);
+  distanceByPhase[phase]+=travel;
+  if(travel<1e-6&&V.len(crossing.vel)>3)frozen++;
+ }
+ `,30000);
+ assert.equal(run('frozen'),0);
+ assert.ok(run('distanceByPhase.station>25&&distanceByPhase.approach>25'));
+ assert.ok(run('crossing.routeDestination===elsewhere.id'));
+});
+
+test('Slate crane traffic follows its orbit exactly once per frame on departure and return',()=>{
+ const {run}=game();
+ run(`
+ mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{};
+ arrive('New Tokyo');
+ const port=laneRoutePort('Shinagawa Station');
+ dockAt(port);
+ const loom=world.find(e=>e.slateQueue===0);
+ function checkCircuit(){
+  const initial=loom.craneAngle;
+  for(let i=0;i<60;i++)approachFrame(1/60);
+  return dist(loom.pos,slateFreightPose(0,initial+slateCraneRate).pos);
+ }
+ doAction('launch');
+ const departureError=checkCircuit();
+ for(let i=0;i<600&&mode==='approach';i++)approachFrame(1/60);
+ stationTransition('dock',port,()=>{});
+ const returnError=checkCircuit();
+ `,30000);
+ assert.equal(run('flight.sequence?.kind'),'dock');
+ assert.ok(run('departureError<1e-6&&returnError<1e-6'),run('JSON.stringify([departureError,returnError])'));
+});

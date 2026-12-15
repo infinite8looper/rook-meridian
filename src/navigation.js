@@ -799,7 +799,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.saffronPatrol){flySaffronPatrol(e,dt);continue}
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt);
-  else if(s.kind==='launch')advanceBerthTraffic(e,s.port,dt)}
+  else advanceBerthTraffic(e,s.port,dt)}
  ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  if(s.kind==='launch'){
   // Stream the same nearby geometry and instrument readings as free flight.
