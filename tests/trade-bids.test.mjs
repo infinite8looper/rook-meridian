@@ -107,6 +107,46 @@ test('unpriced stock stays unpriced through a purchase and a jettisoned parcel r
  assert.ok(run("p.cargo['H-Fuel']===3&&ui.innerHTML.includes('Gross return for 3 units')"));
 });
 
+test('the buyer comparison clocks the selected lane, accounts for the spoiled case and keeps the receipt through Continue',()=>{
+ const run=market();
+ run(`const meal='Luxury Food',id=U.goods.findIndex(g=>g.name===meal),port='Roppongi Station';
+  receiveCommodity(meal,4,160);p.cargoAge={[meal]:62};
+  act('stock:hold');compare(id,4);
+  const leg=tradeMarkets(U.goods[id],false).find(row=>row.port===port).local;
+  const frozen=JSON.stringify([p.cargo,p.cargoAge,p.credits,flight.auto]);
+  act('tradebid:near');act('tradebid:price')`);
+ assert.ok(run('leg.lanes===1&&leg.seconds>38&&leg.seconds<55'));
+ assert.ok(run("frozen===JSON.stringify([p.cargo,p.cargoAge,p.credits,flight.auto])"));
+ assert.match(run('ui.innerHTML'),/3 of 4 expected to arrive[\s\S]*?\+2,720 cr/);
+ run("pin(port);launch();finishApproach();act('cargo')");
+ assert.match(run('ui.innerHTML'),/3 of 4 expected to arrive · 3,360 cr expected/);
+ run("act('back');updatePerishables(leg.seconds);save();startPilot('free');dockAt(laneRoutePort(port));stationPage('market');act('stock:hold');act('pickware:'+id)");
+ assert.ok(run("p.cargo[meal]===3&&p.tradeLead.spoiled===1&&p.tradeLead.stockCost===160"));
+ assert.match(run("counterBody('goods')"),/Sale margin.*?\+960 cr/);
+ run("tradeCommodity(id,1,true);resume();tradeCommodity(id,2,true);resume();act('log')");
+ assert.ok(run("p.tradeLead.sold===3&&p.tradeLead.receipts===3360&&p.tradeLead.stockCost===640"));
+ assert.match(run('ui.innerHTML'),/sold and spoiled units · \+2,720 cr/);
+});
+
+test('a fully spoiled lot clears its basis, an older unpriced receipt never invents a margin',()=>{
+ const run=market();
+ run(`const name='MOX',item=U.goods.find(g=>g.name===name);
+  receiveCommodity(name,1,240);p.tradeLead={good:name,port:yard,system:p.system,price:300};
+  launch();finishApproach();updatePerishables(250);`);
+ assert.ok(run("!p.cargo[name]&&p.basis[name]===undefined&&p.tradeLead.spoiled===1&&tradeLeadCard().includes('-240 cr')"));
+ run(`p.tradeLead={good:name,port:yard,system:p.system,price:300,receipts:600,sold:2};
+  receiveCommodity(name,1,240);dockAt(laneRoutePort(yard));tradeCommodity(U.goods.indexOf(item),1,true);resume();`);
+ assert.match(run('tradeLeadCard()'),/900 cr received/);
+ assert.doesNotMatch(run('tradeLeadCard()'),/sold and spoiled units/);
+});
+
+test('a quote cannot guarantee arrival across unknown legs or a blocked berth',()=>{
+ const run=market();
+ assert.ok(run(`!perishableBid('Luxury Food',4,null)&&!perishableBid('MOX',3,{blocked:true})&&!perishableBid('Water',2,{seconds:500})`));
+ assert.equal(run("perishableBid('Luxury Food',3,{seconds:200}).remaining"),1);
+ assert.equal(run("perishableBid('MOX',3,{seconds:200}).remaining"),3);
+});
+
 test('the pin keeps a buyer-specific receipt across split sales and ignores rejected deals',()=>{
  const run=market();
  run(`compare();pin(yard);act('transact');

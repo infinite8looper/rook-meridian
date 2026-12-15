@@ -268,9 +268,9 @@ function hardwareBody(){
  return '<div class="tabs">'+tabs+'</div>'+socket+'<div class="retail"><aside class="catalog"><div class="eyebrow">'+esc(ammoOnly?'Ammunition':hardwareSections[type])+'</div>'+inventories+'<div class="catalogList">'+list+'</div></aside><article class="product" data-hardware-inspection><div class="prodhead"><h2>'+esc(ammoOnly?item.cartridge:item.name)+'</h2></div>'+modelViewerControls()+hardwareDetails(type,item,ammoOnly)+'</article></div>';
 }
 function cargoManifestRow(good,index,count){
- const id='eject-quantity-'+index;
+ const id='eject-quantity-'+index,avg=p.basis?.[good.name];
  const slider=!p.port&&count>1?'<input id="'+id+'" data-eject-quantity="'+index+'" type="range" min="1" max="'+count+'" value="1" aria-label="'+esc('Units of '+good.name+' to jettison')+'">':'';
- return '<div class="equiprow manifest-lot"><div><b>'+esc(good.name)+'</b><div class="small">'+count+(count===1?' unit':' units')+'</div>'+
+ return '<div class="equiprow manifest-lot"><div><b>'+esc(good.name)+'</b><div class="small">'+count+(count===1?' unit':' units')+(Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</div>'+
   perishableInfo(good.name,p.cargoAge?.[good.name])+button('Compare buyers','tradebid:cargo'+index,'smallBtn compare-bids')+'</div><div class="manifest-eject">'+slider+
   button('Jettison 1','jettison:'+index,'smallBtn','Eject selected cargo into space',!!p.port)+'</div></div>';
 }
