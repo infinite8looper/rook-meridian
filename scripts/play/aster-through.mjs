@@ -25,6 +25,14 @@ tick(`arrive('Kepler');const outbound=${direction==='south'},double=${group==='d
  flight.pos=mountToWorld(asterPlayerSeat(freighter),start,frame,1);flight.vel=V.mul(dir,85);flight.speed=85;
  flight.direction=frame;flight.yaw=freighter.yaw;flight.pitch=freighter.pitch;flight.roll=flight.controlBank=0;
  freighter.health-=5;scanShip(freighter);
+ if(double)scanShip(freight().find(e=>e.asterSlot===1));
+ const registrations=freight().filter(e=>e.asterTrade==='transport').map(e=>({
+  slot:e.asterSlot,key:JSON.stringify(['vessel',scannedVesselId(e)]),finish:String(npcHullFinish(e))
+ }));
+ const checkWear=()=>registrations.every(({slot,key,finish})=>{
+  const hull=freight().find(e=>e.asterSlot===slot),record=p.notebook[key];
+  return record&&String(record.hullFinish)===finish&&(!hull||String(npcHullFinish(hull))===finish);
+ });
  const goods=JSON.stringify(freighter.cargo),birth=freighter.hullBirth;
  const carrier=()=>freight().find(e=>e.hullBirth===birth);
  const state=()=>JSON.stringify([mode,p.system,flight.auto!=null?flight.autoMode:null,transit?.passagePhase,!!transit?.formation,
@@ -60,6 +68,7 @@ for(let half=0;half<720;half++){
   writeFileSync(join(folder,stage+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}),{flag:'wx'});
   tick("startPilot('free')");
   assert.deepEqual(JSON.parse(tick('state()')),JSON.parse(before),stage);
+  assert.ok(tick('checkWear()'),'Transport finish changed during '+stage);
   if(stage==='unloaded')break;
  }
  if(stage==='departed'&&tick("p.asterDispatches[0].age>=8"))tick("maneuver('dock',laneRoutePort('gate:'+gate.destination))");
@@ -67,3 +76,6 @@ for(let half=0;half<720;half++){
 }
 for(const stage of ['clearance','launch','out','in',independent?'departed':'arrival',direction==='north'?'lane':'cruise','berth','unloaded'])assert.ok(seen.has(stage),stage);
 assert.ok(tick("delivered()===(double?2:1)&&(solo?flight.autoMode!=='formation':flight.auto==null)"));
+assert.ok(tick("registrations.every(({key})=>p.notebook[key].waybills.length===1)"));
+tick("openPage('log');doAction('freightbook:0')");
+assert.ok(tick("page==='notebook'&&registrations.some(r=>r.key===notebookChoice)&&ui.innerHTML.includes('received')"));

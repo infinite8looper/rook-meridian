@@ -19,6 +19,7 @@ function pilotHullFinish(){
 const npcHullFinishes=new WeakMap();
 function npcHullIdentity(e){
  if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;
+ if(e.freightPods)return 'foundry/'+e.name;
  // Pale Reach rebuilds the chapter two convoy as ordinary port traffic.
  // Its berth record retains the role and name, even in older pilot files.
  if(e.paleArrivalRole)return 'mission/2/'+e.name;
@@ -34,12 +35,16 @@ function vollWingSlot(e){
  if(e.expeditionRole==='defector1'||e.greyhavenSurrender===1)return 1;
  return null;
 }
+function hullRegistrySystem(e,system=p.system){
+ if(e.asterSerial!=null)return 'Kepler';
+ return vollWingSlot(e)!=null?'Cambridge':system;
+}
 function npcHullFinish(e){
  let finish=npcHullFinishes.get(e);
  if(finish)return finish;
  // The same cruisers cross the gate with Rook. Their replacement plates
  // and paint chips must survive both system changes and chapter changes.
- const origin=vollWingSlot(e)!=null?'Cambridge':p.system;
+ const origin=hullRegistrySystem(e);
  const serial=(e.rescueCapital||e.returnCruiser)&&e.model===35&&e.name?.startsWith('CNS ')?e.name:null;
  finish=hullFinish(hash(serial||[origin,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);

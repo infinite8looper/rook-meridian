@@ -83,8 +83,13 @@ function recordPilotInventory(){
 }
 // A class sketch survives every sighting. A deliberate scan also keeps the
 // individual hull, its paint, the fittings still attached, and their local aim.
+// A through ship carries one registration across the gate. The last
+// observation still records the actual system, fit and loaded cargo.
+function scannedVesselId(e,system=p.system){
+ return [e.asterSerial!=null?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
+}
 function recordScannedVessel(e,hullIndex,system){
- const id=[system,e.model,npcHullIdentity(e)],report=e.scanReport;
+ const id=scannedVesselId(e,system),report=e.scanReport;
  const key=JSON.stringify(['vessel',id]),fresh=!Object.hasOwn(p.notebook,key);
  const guns=npcWeaponMounts(e).map(({index,slot,key,turret})=>({index,slot,key,turret}));
  const launchers=npcLauncherMounts(e).map(({index,key})=>({index,key}));
@@ -101,9 +106,12 @@ function recordScannedVessel(e,hullIndex,system){
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
   if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
  }
+ const freight=['transport','freighter'].includes(e.asterTrade);
+ const waybills=freight?p.notebook[key]?.waybills||[]:null;
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
+  ...(freight?{waybills}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
-  ...(Models.names[e.model]==='Armored Transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
+  ...(Models.names[e.model]==='Armored Transport'||e.freightPods||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
  return fresh;
 }
@@ -130,10 +138,12 @@ function observeContact(e,source,system=p.system){
  }
  if(e.custodyCarrier)return recordObservation('encounterHull','ironmere-custody-carrier',e.vesselClass,source,
   {custodyCarrier:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
- if(e.asterTrade==='transport')return recordObservation('encounterHull','aster-corporate-transport',e.vesselClass,source,{asterTrade:e.asterTrade,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
- if(e.freightPods){
-  const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightPods,scale:e.scale,turretLoadout:e.turretLoadout};
-  return recordObservation('encounterHull',e.vesselClass,e.vesselClass,source,details,system);
+ if(e.asterTrade==='transport'||e.freightPods){
+  const details={model:e.model,hullIndex:e.hullIndex,scale:e.scale,turretLoadout:e.turretLoadout};
+  if(e.freightPods)details.freightPods=e.freightPods;
+  else details.asterTrade=e.asterTrade;
+  const added=recordObservation('encounterHull',e.freightPods?e.vesselClass:'aster-corporate-transport',e.vesselClass,source,details,system);
+  return source==='Ship scan'&&e.scanReport?recordScannedVessel(e,e.hullIndex,system)||added:added;
  }
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
@@ -206,7 +216,7 @@ function observeContact(e,source,system=p.system){
   if(known&&e.texture)known.texture=e.texture;
  }
  for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','sableWatch','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
- if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
+ if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;details.hullFinish=e.hullFinish}
  if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  if(e.podPaint||wreckTrainPods(e))details.detachedPods=detachedWreckPods(e);
  return recordObservation(fieldGasRefinery(e)?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
@@ -589,7 +599,7 @@ function validNotebookEntry(e){
 function scannedFittings(e){
  if(e.type!=='vessel')return '';
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
- return '<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
+ return freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 // A loose slip or an inscribed surface should open facing the pilot, even
 // when the model in the previous entry was spinning or highly magnified.
@@ -906,6 +916,7 @@ function notebookModel(e,r){
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
+ if(e.foundryPart&&e.hullFinish)mode={mode:0,hullFinish:e.hullFinish};
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((wreckTrainPods(e)||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.type==='planet')view.globe=true;
  if(e.recoveryFerry){

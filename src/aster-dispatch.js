@@ -289,10 +289,11 @@ function advanceAsterBackhaul(e,elapsed){
 }
 // Show what Rook scanned, never the live contents of an unseen hold.
 // Selecting the fix only opens the chart. The pilot chooses the order.
-function asterFreightFixes(){
+function asterFreightFixes(carrierName=null){
  const fixes=new Map();
  if(p.port||p.mission||!canRouteToLocalPort())return fixes;
  function track(dest,carrier,report,stage){
+  if(carrierName&&carrierName!==carrier)return;
   if(!dest||!canRouteToBerth(dest)||!report?.cargo)return;
   const goods=Object.entries(report.cargo).filter(([,count])=>count>0).map(([name,count])=>count+' × '+name);
   if(!goods.length)return;
@@ -321,7 +322,10 @@ function asterFreightFixes(){
  if(receipt?.system===p.system){
   const dest=laneRoutePort(receipt.port);
   if(dest&&canRouteToBerth(dest)){
-   const goods=Object.entries(receipt.lots).map(([name,lot])=>lot.count+' × '+name);
+   const goods=Object.entries(receipt.lots).flatMap(([name,lot])=>{
+    const count=carrierName?asterLotLoads(lot).reduce((sum,row)=>sum+(row.carrier===carrierName?row.count:0),0):lot.count;
+    return count>0?[count+' × '+name]:[];
+   });
    if(goods.length)fixes.set(dest.id,{dest,stage:'Just landed',loads:goods});
   }
  }
@@ -352,20 +356,41 @@ function signAsterWaybill(e,port){
   .map(([name,seen])=>({name,seen,received:delivered[name]||0}));
  if(!lines.length)return;
  const bills=p.asterWaybills??=[];
- bills.unshift({port,carrier:e.name,lines,closed:e.dispatchLag>asterTrafficWindow});
+ const signed={port,carrier:e.name,lines,closed:e.dispatchLag>asterTrafficWindow};
+ const registration=JSON.stringify(['vessel',scannedVesselId(e)]);
+ const entry=p.notebook?.[registration];
+ // Save the receipts on the ship as well. The station ledger rotates
+ // after six signatures. A second scan updates the fit, never a signature.
+ if(entry?.waybills){
+  entry.waybills.unshift(signed);
+  entry.waybills.length=Math.min(2,entry.waybills.length);
+  bills.unshift({...signed,registration});
+ }else bills.unshift(signed);
  bills.length=Math.min(6,bills.length);
+}
+function freightReceiptRows(lines){
+ return lines.map(({name,seen,received})=>{
+  const loss=seen-received;
+  const note=loss>0?' · '+loss+' short':'';
+  return '<div>'+esc(DisplayNames.text(name))+' · '+esc(String(seen))+' scanned · '+
+    esc(String(received))+' received'+note+'</div>';
+ }).join('');
+}
+function freightHistory(entry){
+ if(!entry.waybills)return '';
+ const routes=[...asterFreightFixes(entry.name).values()].map(({dest,stage})=>
+  button(stage+' · Chart '+DisplayNames.text(dest.name),'freightfix:'+dest.id,'act')).join('');
+ const bills=entry.waybills.map(({port,lines})=>'<h4>'+esc(DisplayNames.text(port))+'</h4>'+freightReceiptRows(lines)).join('');
+ if(!routes&&!bills)return '';
+ return '<section class="notebook-scan"><h3>Freight watch</h3>'+routes+
+  (bills?'<p>Signed waybills · newest first</p>'+bills:'')+'</section>';
 }
 function asterWaybillLog(){
  if(!p.asterWaybills?.length)return '';
- const entries=p.asterWaybills.map(({port,carrier,lines,closed})=>{
-  const rows=lines.map(({name,seen,received})=>{
-   const loss=seen-received;
-   const note=loss>0?' · '+loss+' short':'';
-   return '<div>'+esc(DisplayNames.text(name))+' · '+esc(String(seen))+' scanned · '+
-    esc(String(received))+' received'+note+'</div>';
-  }).join('');
+ const entries=p.asterWaybills.map(({port,carrier,lines,closed,registration},index)=>{
+  const link=p.notebook?.[registration]?.waybills?button('Inspect ship','freightbook:'+index,'smallBtn'):'';
   return '<section><h3>'+esc(DisplayNames.text(port))+'</h3><p>'+esc(DisplayNames.text(carrier))+
-   '</p>'+rows+(closed?'<small>The receiving desk closed this lot before you arrived.</small>':'')+'</section>';
+   '</p>'+freightReceiptRows(lines)+(closed?'<small>The receiving desk closed this lot before you arrived.</small>':'')+link+'</section>';
  }).join('');
  return '<details class="freight-bills"><summary>Signed waybills · '+p.asterWaybills.length+
   '</summary>'+entries+'</details>';

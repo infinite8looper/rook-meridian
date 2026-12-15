@@ -351,7 +351,7 @@ function drawContact(e,r,camera,t){
   if(e.hoshinDepot)r.glow(mountToWorld(naritaLamp,e.pos,rot,1),'#ff4040',3);
   break
  }if(e.foundryWreck){
-  r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot);
+  r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot,{mode:0,hullFinish:e.hullFinish});
   const pulse=(t+(e.foundryPart==='bow'?0:.35))%2.4;
   if(pulse<.12||pulse>.24&&pulse<.36)r.glow(mountToWorld([0,.39,-.53],e.pos,rot,e.scale),'#ffbc73',1.9);
   break;

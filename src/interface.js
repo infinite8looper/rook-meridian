@@ -796,8 +796,18 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   const quantity=Number(document.getElementById('eject-quantity-'+index)?.value??1);
   jettison(index,quantity);cargoPage();return;
  }
- if(a==='freightfix'&&mode==='menu'&&page==='log'){
-  const fix=asterFreightFixes().get(+k);
+ if(a==='freightbook'&&mode==='menu'&&page==='log'){
+  const registration=p.asterWaybills?.[+k]?.registration;
+  if(p.notebook?.[registration]?.waybills){
+   notebookGroup='vessel';notebookChoice=registration;openPage('notebook');
+   $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  }
+  return;
+ }
+ if(a==='freightfix'&&mode==='menu'&&(page==='log'||page==='notebook')){
+  const entry=page==='notebook'&&p.notebook?.[notebookChoice];
+  if(page==='notebook'&&!entry?.waybills)return;
+  const fix=asterFreightFixes(entry?.name).get(+k);
   if(fix)showClassDestination(fix.dest);
   return;
  }

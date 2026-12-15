@@ -1,5 +1,20 @@
 # Local browser verification
 
+## Registered freight ships
+
+[Two ships](http://127.0.0.1:8942/carrier-475/review-landscape.html?start=freightplates) · [Through the gate](http://127.0.0.1:8942/carrier-475/review-starts.html?start=beforecargo) · [Two signatures](http://127.0.0.1:8942/carrier-475/review-starts.html?start=twoloads) · [Inspect ship](http://127.0.0.1:8942/carrier-475/review-starts.html?start=shipbill) · [Approach to Silver Landing](http://127.0.0.1:8942/carrier-475/review-starts.html?start=northbound) · [Its receipt](http://127.0.0.1:8942/carrier-475/review-starts.html?start=northbill)
+
+Choose the highlighted pilot. Rotate the two scanned transports. Compare the shoulders and the repairs on the same panels. In flight, look for those details on the same hulls on the far side of the gate. At Silver Landing, try the chart button under Freight watch and check that the helm keeps its orders. In the two-signature log, open Signed waybills and use Inspect ship on each slip. Match the name and received count to the record on the ship. A new scan can change the hold and fittings without changing a signed count.
+
+To repeat both trips use fresh output directories. The script stages the last kilometre before the gate, checks both sides of the passage and reloads saves along the route.
+
+```sh
+node scripts/play/aster-through.mjs south dist/review/new-south double
+node scripts/play/aster-through.mjs north dist/review/new-north independent
+```
+
+[Verdant Reach timing](http://127.0.0.1:8942/carrier-475/review-starts.html?start=departures&timing=1) · [Cockpit departure](http://127.0.0.1:8942/carrier-475/review-landscape.html?start=clearexit&timing=1). Watch the long transport emerge from beside the frame. Check for pauses in inbound traffic when Rook requests clearance. Run `node scripts/play/launch-window.mjs path/to/booked.json` on the payroll save to measure the hull through the actual opening. Check pacing on a real display separately.
+
 ## The second seat
 
 [At the counter](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-474/review-starts.html?start=passenger) · [Empty ship](http://127.0.0.1:8942/carrier-474/review-starts.html?start=starter) · [Transfer](http://127.0.0.1:8942/carrier-474/review-starts.html?start=capsule) · [Drifting case](http://127.0.0.1:8942/carrier-474/review-starts.html?start=bluecase) · [Night mail](http://127.0.0.1:8942/carrier-474/review-starts.html?start=nightmail) · [Saved](http://127.0.0.1:8942/carrier-474/review-starts.html?start=star) · [Lost](http://127.0.0.1:8942/carrier-474/review-starts.html?start=cuff)

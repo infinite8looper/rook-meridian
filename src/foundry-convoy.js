@@ -275,7 +275,8 @@ function visitFoundryBreakup(ship,r){
   for(const part of parts){
     const drifting=separation?foundryWreckPose(separation,part,driftTime):null;
     r.mesh('transport break '+ship.model+part+paint,()=>Models.transportPart(ship.model,part,paint),
-      drifting?.pos||ship.pos,ship.scale,drifting?V.basis(drifting.yaw,drifting.pitch,drifting.roll):basis);
+      drifting?.pos||ship.pos,ship.scale,drifting?V.basis(drifting.yaw,drifting.pitch,drifting.roll):basis,
+      {mode:0,hullFinish:npcHullFinish(ship)});
   }
   visitNpcEquipment(ship,r);
 }
@@ -292,8 +293,11 @@ function positionFoundryWreck(e){
   Object.assign(e,foundryWreckPose(record,e.foundryPart,record.age));
 }
 function placeFoundryWreck(record){
+  // Older saves only have the vessel's name and original system.
+  record.hullFinish??=hullFinish(hash([record.system,record.model,'foundry/'+record.name].join('/')));
   for(const part of ['bow','stern']){
     const e=add('wreck',record.name+' · '+part,record.pos.slice(),{
+      hullFinish:record.hullFinish,
       foundryWreck:record.name,foundryPart:part,paint:record.paint,model:record.model,scale:record.scale,r:record.scale*4,
       entry:'Foundry convoy/'+record.name+'/'+part
     });
@@ -416,6 +420,7 @@ function restoreFoundryWrecks(){
 }
 function leaveFoundryWreck(ship){
   const record={name:ship.name,system:p.system,model:ship.model,scale:ship.scale,paint:skinFor(ship),age:.025,
+    hullFinish:npcHullFinish(ship).slice(),
     watch:{checked:[],listen:0},
     pos:V.sub(ship.pos,V.mul(ship.vel,.025)),vel:ship.vel.slice(),yaw:ship.yaw,pitch:ship.pitch,roll:ship.roll};
   (p.foundryWrecks??={})[ship.name]=record;placeFoundryWreck(record);

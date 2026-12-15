@@ -26,7 +26,8 @@ function group(south=true){
 for(const south of [true,false])test('Aster '+(south?'south':'north')+' freight stays together through clearance, both tunnels and Continue',()=>{
  const run=group(south);
  assert.ok(run(`lead().health-=8;lead().cargo={Oxygen:17};scanShip(lead());
-  const before=lead().health,birth=lead().hullBirth;
+  const before=lead().health,birth=lead().hullBirth,finish=String(npcHullFinish(lead()));
+  const shipKey=JSON.stringify(['vessel',scannedVesselId(lead())]),pageForShip=()=>p.notebook[shipKey];
   cargo()[1].mineStock=4;leave(cargo()[1]);reload();
   pilot()===lead()&&cargo().length===1&&p.asterCrossing.ships.length===1`));
  assert.ok(run("leave(lead());reload();pilot()===gate()&&flight.autoMode==='dock'"));
@@ -34,6 +35,7 @@ for(const south of [true,false])test('Aster '+(south?'south':'north')+' freight 
  assert.ok(run("complete();reload();transit.passagePhase==='out'"));
  assert.ok(run("complete();reload();transit.passagePhase==='in'&&cargo().length===2"));
  assert.ok(run("complete();reload();pilot()===lead()&&flight.autoMode==='formation'&&lead().asterSlot===0"));
+ assert.ok(run("String(npcHullFinish(lead()))===finish&&String(pageForShip().hullFinish)===finish"));
  assert.ok(run(`p.system===destination&&lead().health===before&&lead().hullBirth===birth&&
   lead().scanReport.destination===portName&&npcCargo(lead()).Oxygen===17&&cargo()[1].mineStock===4&&
   cargo().every(e=>getE(e.routeDestination)===dock())`));
@@ -52,11 +54,15 @@ for(const south of [true,false])test('Aster '+(south?'south':'north')+' freight 
   updateNpcPort(lead(),12);lead().formedUp=true;cargo()[1].dead=true;
   flight.pos=V.add(home().pos,[250,0,-400]);lead().pos=V.add(home().pos,[240,0,-480]);
   scanShip(lead());maneuver('formation',lead());lead().scanReport.destination===home().name`));
+ assert.ok(run(`pageForShip().system===destination&&pageForShip().waybills.length===1&&
+  pageForShip().waybills[0].lines[0].seen===17&&pageForShip().cargo.includes(goods[0])&&
+  String(notebookModel(pageForShip(),renderer).mode.hullFinish)===finish`));
  assert.ok(run(`departAsterFreight(lead(),home());reload();pilot()===home()&&flight.autoMode==='dock'`));
  assert.ok(run(`transitStart(home());complete();reload();complete();reload();
   p.system==='Kepler'&&transit.passagePhase==='in'&&cargo().length===1`));
  assert.ok(run(`complete();reload();pilot()===lead()&&lead().asterDestination==='freeport'&&
   lead().hullBirth===birth&&lead().health===before&&npcCargo(lead())[goods[0]]>0&&!p.asterCrossing`));
+ assert.ok(run("String(npcHullFinish(lead()))===finish"));
  assert.ok(run(`const hub=laneRoutePort('Ames Research Station'),b=asterDockFrame(hub,'E',lead());
   lead().asterLeg='port-inbound';lead().asterVisit={phase:'approach',slot:'E'};
   lead().pos=b.inside.slice();lead().vel=[0,0,0];flyAsterPortVisit(lead(),.05);
@@ -406,4 +412,27 @@ test('two deliveries of the same good expire independently after repeated trips 
  assert.ok(run(`out();ageAsterDispatches(150);comeBack();reload();
   lots().count===11&&lots().carrier===another.name&&p.asterWaybills.length===1`));
  assert.ok(run(`out();ageAsterDispatches(211);comeBack();!p.asterReceipt&&p.asterWaybills.length===1`));
+});
+
+test('a signed waybill opens the scanned transport and only charts live freight from that carrier',()=>{
+ const run=group();
+ run(`mountViewer=()=>{};lead().cargo={Oxygen:7};scanShip(lead());manualFlight();
+  const carrier=lead().name;leave(lead());leave(lead());reload();cross();complete();reload();
+  lead().pos=berthFrame(dock(),lead()).exit;flyAsterTrade(lead(),.05);updateNpcPort(lead(),20);
+  reload();const desk=dock();openPage('log')`);
+ assert.ok(run("ui.innerHTML.includes('freightbook:0')"));
+ run("doAction('freightbook:0');const file=()=>p.notebook[notebookChoice]");
+ assert.ok(run(`page==='notebook'&&file().name===carrier&&file().fit.guns.length===5&&
+  ui.innerHTML.includes('7 scanned')&&ui.innerHTML.includes('7 received')&&
+  ui.innerHTML.includes('freightfix:'+desk.id)&&file().shipName===Models.names[lead().model]`));
+ run("doAction('freightfix:'+desk.id)");
+ assert.ok(run("page==='map'&&chartSelectedContact()===desk&&!flight.auto"));
+ run(`stack.length=0;enterFlight(true);openPage('notebook');
+  const unrelated={count:4,carrier:'Other carrier'};
+  p.asterReceipt.lots.Oxygen=asterLotTotal([unrelated,{count:3,carrier}],carrier);
+  const own=asterFreightFixes(carrier).get(desk.id).loads;
+  p.asterReceipt.lots.Oxygen=unrelated;
+  doAction('freightfix:'+desk.id);notebookPage()`);
+ assert.ok(run(`own.join()==='3 × Oxygen'&&page==='notebook'&&!ui.innerHTML.includes('freightfix:')&&
+  ui.innerHTML.includes('7 received')&&!flight.auto`));
 });

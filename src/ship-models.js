@@ -843,10 +843,42 @@
     box(m,[1.28,.41,.15],[.30,.18,.38],'dark');box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
     gun(m,0,.41,1.78);return m;
   }
+  // The upper and lower shoulders follow the actual octagonal section.
+  // Each pressing has an inset lip, a removable plate and folded ends.
+  function freightShoulder(m,x,y,z,w,h,d,side,color,sign) {
+    const inside=[x,y,z+d*.5],slope=sign>0?.36:.39;
+    const a=[x+side*w*.5,y+sign*slope*h*.5,0];
+    const b=[x+side*w*(sign>0?.315:.295),y+sign*h*.5,0];
+    const n=unit([side*(1-slope)*h,sign*Math.abs(a[0]-b[0])*2,0]);
+    const at=(u,v,lift)=>add(between(a,b,u),[n[0]*lift,n[1]*lift,z+v]);
+    const count=Math.max(2,Math.round((d-.12)/.25)),step=(d-.12)/count;
+    for(let i=0;i<count;i++){
+      const lo=.06+i*step,hi=lo+step;
+      const rim=[at(.07,lo,.001),at(.93,lo,.001),at(.93,hi-.003,.001),at(.07,hi-.003,.001)];
+      const lid=[at(.12,lo+.007,.008),at(.88,lo+.007,.008),at(.88,hi-.010,.008),at(.12,hi-.010,.008)];
+      const center=at(.5,(lo+hi)/2,.003);
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4;
+        quad(m,rim[j],rim[k],lid[k],lid[j],j%2?'seam':'steel',0,center);
+      }
+      wearQuad(m,...lid,sign>0?mix(color,'edge',.11):tint(color,.68),inside);
+      // Paired captive screws and a rolled grip at the service end.
+      for(const u of [.22,.78]){
+        const v=lo+.024;
+        quad(m,at(u-.035,v,.009),at(u,v-.006,.009),at(u+.035,v,.009),at(u,v+.006,.009),'gun',0,inside);
+      }
+      if(!i||i===count-1){
+        const v=hi-.032;
+        quad(m,at(.29,v-.008,.008),at(.71,v-.008,.008),at(.71,v,.014),at(.29,v,.014),'edge',0,inside);
+        quad(m,at(.29,v,.014),at(.71,v,.014),at(.71,v+.008,.008),at(.29,v+.008,.008),'gun',0,inside);
+      }
+    }
+  }
   function freightContainer(m,x,y,z,w,h,d,side,color,mark,row) {
     // Cargo pods bolt into the side frames. The recessed doors face the service bay aft.
     const top=y+h*.5,outer=x+side*w*.5;
     body(m,x,[[z,w*.45,h*.46,y],[z+.034,w*.5,h*.5,y],[z+d-.034,w*.5,h*.5,y],[z+d,w*.45,h*.46,y]],color,tint(color,.86),'dark');
+    for(const sign of [-1,1])freightShoulder(m,x,y,z,w,h,d,side,color,sign);
     for(const end of [z+.04,z+d-.04]){
       body(m,x,[[end-.016,w*.51,h*.52,y],[end+.016,w*.51,h*.52,y]],'steel','gun');
       box(m,[outer,y+.012,end],[.032,h*.35,.053],mark);
@@ -859,37 +891,80 @@
       tube(m,[cx,y-h*.24,z-.018],[cx,y+h*.24,z-.018],.009,.009,'edge',5);
       box(m,[cx+sign*.034,y-.017,z-.023],[.079,.018,.013],mark);
     }
-    // A stencilled freight band and the small latch lamp sit on the exposed long face.
+    // The strap stops short of the two reinforced corners. Keep the
+    // stencil and the latch lamp proud of the new exterior skins.
+    for(const u of [.065,.765]){
+      const face=(v,t,lift)=>[outer+side*lift,y+h*t,z+d*(u+v*.17)];
+      wearQuad(m,face(0,-.17,.003),face(1,-.17,.003),face(1,.155,.003),face(0,.155,.003),tint(color,.9),[x,y,z+d*.5]);
+      for(const i of [0,1,2]){
+        const v=.19+.29*i;
+        quad(m,face(v,-.132,.003),face(v+.045,-.132,.009),face(v+.045,.125,.009),face(v,.125,.003),'steel',0,[x,y,z+d*.5]);
+        quad(m,face(v+.045,-.132,.009),face(v+.11,-.132,.003),face(v+.11,.125,.003),face(v+.045,.125,.009),'gun',0,[x,y,z+d*.5]);
+      }
+    }
     box(m,[outer,y,z+d*.50],[.012,h*.30,d*.46],mark);
     for(let j=0;j<=row%3;j++)box(m,[outer+side*.009,y,z+d*(.38+j*.07)],[.009,h*.24,.014],'white');
     box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
   }
+  // Slice the original plated keel instead of lofting a new hull for each
+  // half. A patch and its corner chip must retain their original IDs.
+  function splitTransport(source,bow,cut){
+    const m=mesh(),sign=bow?1:-1;
+    m.wearFaces=[];
+    for(let i=0;i<source.p.length;i+=9){
+      if(i===source.bridgeStart){i=source.bridgeEnd-9;continue}
+      const z0=sign*(source.p[i+2]-cut),z1=sign*(source.p[i+5]-cut),z2=sign*(source.p[i+8]-cut);
+      if(Math.max(z0,z1,z2)<0)continue;
+      const tag=source.wearFaces?.[i/9];
+      // Most faces belong entirely to one section. Keep their original
+      // normals and avoid generating new geometry at the moment of impact.
+      if(Math.min(z0,z1,z2)>=0){
+        if(tag)m.wearFaces[m.p.length/9]=tag;
+        for(let k=i;k<i+9;k++){m.p.push(source.p[k]);m.n.push(source.n[k]);m.c.push(source.c[k])}
+        m.e.push(source.e[i/3],source.e[i/3+1],source.e[i/3+2]);
+        continue;
+      }
+      const points=[];
+      for(let j=0;j<3;j++){
+        const a=i+j*3,b=i+(j+1)%3*3;
+        const da=(source.p[a+2]-cut)*sign,db=(source.p[b+2]-cut)*sign;
+        if(da>=0)points.push(source.p.slice(a,a+3));
+        if(da*db<0)points.push(between(source.p.slice(a,a+3),source.p.slice(b,b+3),da/(da-db)));
+      }
+      if(points.length<3)continue;
+      const start=m.p.length/9;
+      cap(m,points,source.c.slice(i,i+3),source.e[i/3]);
+      if(tag)for(let j=start;j<m.p.length/9;j++)m.wearFaces[j]=tag;
+    }
+    m.podSeats=source.podSeats.filter(p=>sign*(p[2]-cut)>0);
+    const face=cut-sign*.005;
+    // Interpolate the same two stations as the unbroken hull.
+    const width=.31-.01*(cut+.68)/1.58;
+    cap(m,section.map(([x,y])=>[x*width,.14+y*.24,cut]),'gun',0,[0,.14,cut+sign]);
+    for(const x of [-.14,.14]){
+      box(m,[x,.14,face],[.13,.29,.024],'#65534a');
+      cylinderZ(m,x,.18,face-.023,face+.023,.048,.048,'gun',12);
+      cylinderZ(m,x,.18,face-.026,face+.026,.030,.030,'black',12);
+    }
+    return m;
+  }
   function utilityTransport(bays,livery,part='complete',podPaint){
     const m=mesh(),paint=mix('#aaa89d',livery||'#796f52',.18),end=-.76-bays*1.22;
-    const cut=-.53,bow=part==='bow',stern=part==='stern',cab=part==='bridge';
+    const cab=part==='bridge';
     if(cab){cockpit(m,0,.43,1.60,.58,'glass',true);return m;}
     // Living quarters and bridge sit ahead of the overhead load frame. The
     // single main engine and its coolant circuit remain accessible aft.
     const aft=[[end,.34,.24,.10],[end+.40,.46,.32,.11],[-.68,.31,.24,.14]];
     const front=[[.90,.30,.24,.14],[1.32,.47,.39,.17],[1.74,.40,.34,.17],[2.12,.23,.19,.14]];
-    const joint=[cut,.309,.24,.14];
-    body(m,0,bow?[joint,...front]:stern?[...aft,joint]:[...aft,...front],paint,'steel','gun','beveled');
-    if(!bow&&!stern)cockpit(m,0,.43,1.60,.58);
-    if(!bow)engine(m,0,.09,end,.34,'steel','amber');
-    if(bow||stern){
-      // Plated end bulkheads, pipe bores and insulation under the broken keel.
-      const face=cut+(bow?-.005:.005);
-      for(const x of [-.14,.14]){
-        box(m,[x,.14,face],[.13,.29,.024],'#65534a');
-        cylinderZ(m,x,.18,face-.023,face+.023,.048,.048,'gun',12);
-        cylinderZ(m,x,.18,face-.026,face+.026,.030,.030,'black',12);
-      }
-    }
+    body(m,0,[...aft,...front],paint,'steel','gun','beveled');
+    m.bridgeStart=m.p.length;
+    cockpit(m,0,.43,1.60,.58);
+    m.bridgeEnd=m.p.length;
+    engine(m,0,.09,end,.34,'steel','amber');
     m.podSeats=[];m.runningLights=[];
     for(const side of [-1,1]){
       const x=side*.57;
       for(let bay=0;bay<bays;bay++){
-        if(bow&&bay>0||stern&&bay===0)continue;
         const z=.74-1.22*(bay+1),d=1.13;
         const medical=bays===2&&bay===1,mark=medical?'#c4cfb9':'#d2b77e';
         if(part!=='empty')freightContainer(m,x,-.06,z,.61,.59,d,side,podPaint||(medical?'#7c4c43':'#9f5545'),mark,bay);
@@ -912,25 +987,22 @@
       const walkwayX=side*.46;
       // Pump housings and replaceable heat sinks occupy the service space
       // between the cargo bay and nozzle. Each tank meets its supply pipe.
-      if(!bow&&(!stern||side>0)){
-        cylinderZ(m,side*.398,.13,end+.30,end+1.23,.134,.134,'steel',20);
-        for(const z of [end+.40,end+.80,end+1.14])
-          cylinderZ(m,side*.398,.13,z,z+.055,.148,.148,'gun',20);
-        tube(m,[side*.398,.13,end+1.23],[side*.27,.34,end+1.32],.041,.029,'#97775b',10);
-        for(let fin=0;fin<9;fin++){
-          const z=end+.41+fin*.085;
-          box(m,[side*.40,-.067,z],[.25,.114,.03],fin%3?'gun':'steel');
-        }
+      cylinderZ(m,side*.398,.13,end+.30,end+1.23,.134,.134,'steel',20);
+      for(const z of [end+.40,end+.80,end+1.14])
+        cylinderZ(m,side*.398,.13,z,z+.055,.148,.148,'gun',20);
+      tube(m,[side*.398,.13,end+1.23],[side*.27,.34,end+1.32],.041,.029,'#97775b',10);
+      for(let fin=0;fin<9;fin++){
+        const z=end+.41+fin*.085;
+        box(m,[side*.40,-.067,z],[.25,.114,.03],fin%3?'gun':'steel');
       }
-      for(let z=end+.31;z<1.18;z+=.36)if(!(bow&&z<cut||stern&&z>cut))
+      for(let z=end+.31;z<1.18;z+=.36)
         tube(m,[walkwayX,.29,z],[walkwayX,.405,z],.012,.012,'steel',6);
-      tube(m,[walkwayX,.405,bow?cut:end+.31],[walkwayX,.405,stern?cut:1.18],.015,.015,'edge',8);
-      if(!bow)for(let j=0;j<5;j++){
+      tube(m,[walkwayX,.405,end+.31],[walkwayX,.405,1.18],.015,.015,'edge',8);
+      for(let j=0;j<5;j++){
         const z=end+.44+j*.063;
         box(m,[side*.36,.33,z],[.23,.065,.032],'gun');
       }
-      tube(m,[side*.27,.34,bow?cut:end+.24],[side*.27,.34,stern?cut:.81],.024,.024,'#97775b',10);
-      if(stern)continue;
+      tube(m,[side*.27,.34,end+.24],[side*.27,.34,.81],.024,.024,'#97775b',10);
       box(m,[side*.402,.16,1.49],[.06,.30,.24],'gun');
       box(m,[side*.437,.156,1.49],[.015,.24,.18],paint);
       box(m,[side*.447,.157,1.55],[.012,.075,.019],'edge');
@@ -2722,6 +2794,11 @@
     return m;
   }
   function transportPart(model,part,livery){
+    if(part==='bow'||part==='stern')return cached('transport-'+model+'-'+part+'-'+(livery||''),()=>{
+      const [family,bays]=specifications[model];
+      const source=family==='transport'?ship(model,livery):utilityTransport(bays,livery);
+      return splitTransport(source,part==='bow',-.53);
+    });
     return cached('transport-'+model+'-'+part+'-'+(livery||''),()=>utilityTransport(specifications[model][1],livery,part));
   }
   function wreckTransport(model,paint,empty){
