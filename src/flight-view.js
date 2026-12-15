@@ -720,11 +720,14 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   const orders=yardBellOrders();if(orders)[text,hint]=orders;
  }
  if(!p.mission&&p.fennClaim?.course){text='Meet Nell at the Verdant Reach bar.';hint=p.system==='Colorado'?'Dock at Verdant Reach.':'Take the marked gate to Red Mesa.'}
- if(!p.mission&&p.willardCourse){text=kadeMeeting().text;hint='Private dispatch · Nami Kade';}
+ if(!p.mission&&(p.willardCourse||!routeEnd&&flight.autoMode!=='formation')){
+  const orders=kadeIntervalOrders();if(orders)[text,hint]=orders;
+ }
  if(!p.mission&&p.departureCourse){text='Meet Kade on the Hearth landing apron.';hint='Independent flight · local contracts remain available.'}
  if(!p.mission&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
- if(st?.kind==='witness'&&!off){text=p.mission.witness?.surveyed?'Follow Milo Rell past the gate.':'Answer the lighter near the Meridian gate.';hint=p.mission.witness?.started?'Monitor the civilian and naval channels.':'Fly within hailing distance of Milo Rell.'}
+ if(st?.kind==='witness'&&!off)[text,hint]=witnessOrders();
+ if(st?.kind==='witness'&&off&&p.system==='New York')hint='Copper Reach rendezvous · Objective (N) → Dock (F3) at the Sunward gate';
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
  if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);

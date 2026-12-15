@@ -651,9 +651,9 @@ function initialPortDisplay(){
  // mounts on the launch animation, before Ward's fighter has spawned.
  if(flight.portDisplay)return flight.portDisplay;
  const firstChapter=p?.mission?.source==='story'&&p.mission.index===0;
- const firstInterval=p?.chapter===1&&currentStoryWork()?.target!=null&&(!p.mission||p.mission.source==='job');
- const investigation=p?.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===1;
- return firstChapter||firstInterval||investigation||p?.ashbyCourse?'orders':'ship';
+ const interval=(p?.chapter===1||p?.chapter===2)&&currentStoryWork()?.target!=null&&(!p.mission||p.mission.source==='job');
+ const investigation=p?.slot==='classic'&&p.mission?.source==='story'&&[1,2].includes(p.mission.index);
+ return firstChapter||interval||investigation||p?.ashbyCourse||p?.willardCourse?'orders':'ship';
 }
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';

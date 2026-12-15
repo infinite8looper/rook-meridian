@@ -188,6 +188,54 @@ function warningAction(key){
   openWarningRoom();
 }
 
+// Kade can call between contracts, and the pilot can postpone the trip
+// again at the bar or the canteen. Keep those three reasons distinct.
+function kadeIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==2||p.mission)return null;
+ if(p.copperWork)return ['The bartender sent you to Copper Reach.',p.port?
+   'Dispatch → Resume the trip to Copper Reach':'Dock and open Dispatch to resume Kade’s trip.'];
+ const work=currentStoryWork();
+ if(!p.willardInvited&&!p.willardBookmark&&work?.target!=null&&!work.earned){
+  const left=work.target-pilotWorth();
+  if(left>0)return ['Earn '+num(left)+' cr more in net worth for Kade’s next call.',
+   'Take work at Dispatch, trade cargo or sell salvage.'];
+ }
+ if(!work&&!p.willardCourse&&!p.willardInvited&&!p.willardBookmark)return null;
+ const meeting=kadeMeeting(),moon=meeting.willardMeeting==='moon';
+ const title=moon?'Return to Kade at Copper Reach.':'Meet Kade at Hearth about Ashby’s case.';
+ if(p.system===meeting.system&&p.port===meeting.targetName)return [title,moon?
+   'Visit the canteen → Return to Kade’s table':'Dispatch → Go to the landing apron'];
+ if(p.willardCourse)return [title,p.port?'Launch to follow Kade’s course.':
+   'Objective (N) → Dock (F3) at '+(p.system!==meeting.system?'the marked gate':moon?'Copper Reach':'Hearth')];
+ if(p.port)return [title,moon?'Dispatch → Resume the rendezvous':'Dispatch → Plot the return to Hearth'];
+ return [title,'Listen for Kade’s call or dock and open Dispatch.'];
+}
+
+function independentBrief(){
+ const orders=kadeIntervalOrders();
+ if(!orders)return ashbyIntervalBrief();
+ const work=currentStoryWork();
+ const note=work?.target!=null&&!work.earned&&!p.willardInvited&&!p.willardBookmark&&!p.copperWork?
+   'Ashby is in custody. Kade is following up on his buyers. ':'';
+ return note+orders.join(' ');
+}
+
+function willardMeetingBrief(st){
+ const m=p.mission;
+ if(!atWillardMeeting()){
+  const destination=st.willardMeeting==='moon'?'Copper Reach':'Hearth';
+  return p.port?'Launch and follow the marked route to '+destination+'.':
+    'Meet Kade at '+destination+'. Objective (N) → Dock (F3).';
+ }
+ if(st.willardMeeting==='hearth'){
+  if(m.warningRoom==='bar')return 'Lonner warned you to leave Concord space. Visit the arrivals bar and ask the bartender about Kade.';
+  return 'Lonner has found you at Hearth. Speak to him on the landing apron before looking for Kade.';
+ }
+ if(m.canteenPhase==='offer')return 'Return to Kade in the terraformers’ canteen to decide whether to escort the research convoy.';
+ if(m.canteenPhase==='accepted')return 'You agreed to escort Alder and Iona. Finish the briefing with Kade in the terraformers’ canteen.';
+ return 'Visit the terraformers’ canteen and meet Kade about Ashby’s cargo.'+(p.sunwardWitness?' You have a flight record from the crossing.':'');
+}
+
 function awaitingKade(){
   return p.slot==='classic'&&p.chapter===2&&!p.willardBookmark&&!p.willardInvited&&belowDispatchRank(5);
 }
