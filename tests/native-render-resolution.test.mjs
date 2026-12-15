@@ -134,6 +134,60 @@ test('late hull textures repaint the parked ship without rebuilding the deck and
  assert.equal(run('hangarRenderer.canvas.clientWidth=960;drawHangarInterior(v);[paint,layouts,casts].join()'),'5,2,2');
 });
 
+test('home preparation stops before uploading a decoded texture if the pilot has left',async()=>{
+ const {run}=game();
+ const result=await run(`(async()=>{
+  mode='home';
+  let frames=0;
+  const uploaded=[],bay={gl:{},images:new Map(),tex:path=>uploaded.push(path)};
+  Art.cache=path=>Art.images.set(path,{decode:async()=>{}});
+  globalThis.requestAnimationFrame=fn=>{if(++frames===2)mode='flight';fn()};
+  await warmBayMaterials(bay,renderer);
+  return [frames,...uploaded].join();
+ })()`);
+ assert.equal(result,'2,art/material-hull-surface.webp');
+});
+
+test('the approaching pilot prepares one buffer or map per frame without drawing the bay early',()=>{
+ const {run}=game();
+ run(`arrive('Colorado');
+  const port=laneRoutePort('Pueblo Station'),planet=world.find(e=>e.kind==='planet');
+  let paints=0,shadows=0,builds=0,uploads=0;
+  renderer.gl={};Object.assign(renderer.canvas,{clientWidth:800,clientHeight:450,getContext(){}});
+  drawHangarShadow=()=>shadows++;renderWorld=prepareGalleryTraffic=()=>{};
+  Art.cache=()=>{};Art.image=()=>({});
+  hangarRenderer={gl:{},cache:new Map(),images:new Map(),canvas:{clientWidth:800,clientHeight:450,style:{}},
+   tex(path){uploads++;this.images.set(path,1)},
+   prepareMesh(key,build){builds++;this.cache.set(key,{m:typeof build==='function'?build():build})},
+   begin(){},mesh(){},finish(){paints++}};
+  prepareArrivalDeck(planet);
+  for(let i=0;i<100;i++){
+   const before=uploads+builds;
+   prepareArrivalDeck(port);
+   if(uploads+builds>before+1)throw Error('Multiple uploads');
+  }
+  const prep=arrivalDecks.get(port);
+  drawShip=()=>{};`);
+ assert.ok(run('!arrivalDecks.has(planet)&&prep.complete&&builds>4&&uploads===5&&shadows===1&&paints===0'));
+ assert.ok(run(`mode='station';openPortVista(port);
+  !arrivalDecks.has(port)&&dockVista.parked===prep.parked&&dockVista.shadows===prep.shadows&&paints===1&&shadows===1`));
+ assert.ok(run(`hangarRenderer.canvas.clientWidth=960;drawHangarInterior(dockVista);
+  dockVista.parked!==prep.parked&&paints===2&&shadows===2`));
+ assert.ok(run(`p.ship=1;drawHangarInterior(dockVista);paints===3&&shadows===3`));
+});
+
+test('skipping an approach after layout still paints the ship and its contact shadow on arrival',()=>{
+ const {run}=game();
+ run(`arrive('Colorado');const port=laneRoutePort('Pueblo Station');
+  let paints=0,shadows=0;
+  renderer.gl={};Object.assign(renderer.canvas,{clientWidth:800,clientHeight:450,getContext(){}});
+  hangarRenderer={gl:{},canvas:{clientWidth:800,clientHeight:450,style:{}},begin(){},mesh(){},finish(){paints++}};
+  drawHangarShadow=()=>shadows++;renderWorld=prepareGalleryTraffic=drawShip=()=>{};
+  prepareArrivalDeck(port);prepareArrivalDeck(port);
+  mode='station';openPortVista(port);`);
+ assert.ok(run('paints===1&&shadows===1&&dockVista.interiorKey&&dockVista.shadows&&!arrivalDecks.has(port)'));
+});
+
 test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{
  const {run}=game();
  const samples=JSON.parse(run(`JSON.stringify((()=>{

@@ -19,6 +19,7 @@ test('the optional departure profile preserves the render calls and ignores text
  }
  const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms},drawContact(e){now+=e.ms}};
  for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
+  'getHangarRenderer','openPortVista','prepareGalleryTraffic','parkedLayout','finishApproach','prepareArrivalDeck',
   'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
   'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay'])scene[name]=()=>{};
  const report=vm.runInNewContext('('+reviewDepartureProfile+')',scene)(()=>now);
@@ -26,11 +27,13 @@ test('the optional departure profile preserves the render calls and ignores text
  assert.equal(scene.renderWorld(12),12);
  scene.renderWorld(2);
  assert.equal(r.tex('sky'),'sky');r.tex('sky');
- assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s/);
+ assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s · sky/);
  assert.equal(r.mesh('hauler',9),'hauler');
  r.mesh('hauler',35);
  scene.drawContact({kind:'ship',ms:3});
  assert.match(report(),/New mesh 9.0 ms .* · hauler\nContact 3.0 ms .* · ship/);
+ r.showroom=true;r.tex('art/apron.webp');r.tex('art/apron.webp');
+ assert.match(report(),/Bay upload 8.0 ms .* · apron.webp/);
 });
 
 test('the private meter follows the local freight rail without a station backdrop',()=>{
@@ -80,6 +83,10 @@ test('the review separates pilot setup from live work even when Chrome delivers 
   stage=name;clock+=dt;r.finish();callback(clock);
  }
  assert.match(label.textContent,/launch peak 50 ms/);
+ for(const [name,dt] of [['dock',20],['dock',31],['bay',63],['bay',900]]){
+  stage=name;clock+=dt;r.finish();callback(clock);
+ }
+ assert.match(label.textContent,/approach 31 ms · arrival 63 ms/);
 });
 
 test('the launch meter remembers a slow handoff across reporting windows and ignores time in menus',()=>{

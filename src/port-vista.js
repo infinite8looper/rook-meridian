@@ -238,8 +238,11 @@ function getHangarRenderer(){
  }
  return hangarRenderer;
 }
+function portVistaRecord(name){
+ return [...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
+}
 function openPortVista(receivingPort=null){
- const name=receivingPort?.name||p.port||sys().base,record=[...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
+ const name=receivingPort?.name||p.port||sys().base,record=portVistaRecord(name);
  // Old saves can still name a planetary port since removed from the flight chart.
  const port=receivingPort||world.find(e=>e.name===name&&['planet','station'].includes(e.kind))||{
   name,kind:record?.type||record?.kind||(name===sys().planet?'planet':'station'),texture:'terran',
@@ -256,7 +259,10 @@ function openPortVista(receivingPort=null){
  sign.textContent=registry+' / '+(isFragmentDock(port)?'ABCDE'[cobaltBaySlot(flight,port)]:String(plan.berthNumber).padStart(2,'0'));
  sign.setAttribute('aria-hidden','true');backdrop.appendChild(sign);
  backdrop.style.setProperty('--hangar-exposure',plan.surface?'.92':plan.structure==='asteroid'?'.73':'.81');
- const shadows=document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
+ const prepared=arrivalDecks.get(port);
+ arrivalDecks.delete(port);
+ const deck=prepared?.parked&&JSON.stringify(prepared.plan)===JSON.stringify(plan)?prepared:null;
+ const shadows=deck?.shadows||document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
  if(renderer?.canvas?.getContext){
   backdrop.appendChild(getHangarRenderer().canvas);
   if(camera.interiorPort)prepareGalleryTraffic(camera);
@@ -264,7 +270,8 @@ function openPortVista(receivingPort=null){
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
  const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
- dockVista={plan,camera,port,frame,shadows,surfaceLights,elapsed:plan.surface?(p.quayClock||0):0,clock:0};
+ dockVista={plan,camera,port,frame,shadows,surfaceLights,elapsed:plan.surface?(p.quayClock||0):0,clock:0,
+  layoutKey:deck?.layoutKey,parked:deck?.parked};
  renderPortVista();
 }
 function drawSurfaceTraffic(r,v){
@@ -397,12 +404,18 @@ const apronCasterCache=new WeakMap();
 function apronCaster(mesh){
  let caster=apronCasterCache.get(mesh);
  if(caster)return caster;
- const points=[],indices=[],seen=new Map();
- for(let i=0;i<mesh.p.length;i+=3){
-  const xyz=mesh.p.slice(i,i+3),key=xyz.join(',');
-  let index=seen.get(key);
-  if(index===undefined){index=points.length;seen.set(key,index);points.push(xyz)}
-  indices.push(index);
+ // Index exact positions without allocating a slice and three formatted
+ // coordinates for every repeated triangle corner.
+ const p=mesh.p,points=[],indices=new Uint32Array(p.length/3),seen=new Map();
+ for(let i=0;i<p.length;i+=3){
+  const x=p[i],y=p[i+1],z=p[i+2];
+  let row=seen.get(x);
+  if(!row)seen.set(x,row=new Map());
+  let column=row.get(y);
+  if(!column)row.set(y,column=new Map());
+  let index=column.get(z);
+  if(index===undefined){index=points.length;column.set(z,index);points.push([x,y,z])}
+  indices[i/3]=index;
  }
  caster={points,indices,projected:new Float32Array(points.length*2)};
  apronCasterCache.set(mesh,caster);
@@ -636,6 +649,92 @@ function stageHangarMaterials(r,paths,ready){
   return true;
  }finally{r.apronUploads=null}
 }
+const bayMaterials=['art/material-hull-surface.webp','art/material-hull.webp',
+ 'art/deck-engineering.webp','art/hearth-motor-pool-metals.webp'];
+async function warmBayMaterials(bay,space){
+ if(!bay.gl)return;
+ // The common trade bay is also the backdrop at both busy freight
+ // galleries. Leave specialized linings for their own approaches.
+ const flightMaterials=['art/nebula-filaments.webp','art/material-hull.webp','art/material-hull-surface.webp',
+  'art/material-rock.webp','art/material-rock-surface.webp'];
+ for(const [r,paths] of [[bay,[...bayMaterials,'art/apron-trade.webp']],[space,flightMaterials]])for(const path of paths){
+  if(mode!=='home'||document.hidden)return;
+  Art.cache(path);
+  try{await Art.images.get(path).decode()}catch{continue}
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  if(mode!=='home'||document.hidden)return;
+  if(!r.images.has(path))r.tex(path);
+ }
+}
+function hangarLayoutKey(width,height,finish){
+ return JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
+  p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),p.hardware]);
+}
+// Keep the flight view live while the next deck is prepared. Never
+// attach the upcoming canvas to the display or serialize it into a save.
+const arrivalDecks=new WeakMap();
+function prepareArrivalDeck(port){
+ const r=hangarRenderer;
+ if(!r?.gl||!renderer?.gl||port.kind!=='station')return;
+ let v=arrivalDecks.get(port);
+ if(!v){
+  const plan=portVistaPlan(sys(),port,portVistaRecord(port.name)),paths=[plan.plate,...bayMaterials];
+  arrivalDecks.set(port,{plan,paths});
+  for(const path of paths)Art.cache(path);
+  return;
+ }
+ if(v.complete)return;
+ if(!v.layoutKey){
+  const {clientWidth:w,clientHeight:h}=renderer.canvas;
+  if(!w||!h)return;
+  v.layoutKey=hangarLayoutKey(w,h,pilotHullFinish());
+  v.parked=parkedLayout(v,w/h);
+  v.width=w;v.height=h;
+  return;
+ }
+ if(v.parked&&!v.shadows){
+  const {cam,floor}=v.parked,light=apronLightAt(v,floor),ly=Math.tan(cam.fov/2);
+  const projection={cam,canvas:{clientWidth:v.width,clientHeight:v.height},
+   lens:[ly*v.width/v.height,ly],project:SpaceRenderer.prototype.project};
+  v.shadows=document.createElement('canvas');
+  drawHangarShadow(v.shadows,projection,v.parked,parkedGearSockets(shipMesh(ship().model)),light);
+  v.parked.parkedShadow=JSON.stringify(light);
+  return;
+ }
+ // Use the same fitted craft as the live draw. Submit only geometry to
+ // the detached context, leaving the first visible frame for lighting.
+ if(v.parked&&r.prepareMesh&&!v.buffers){
+  const builds=new Map();
+  visitParkedCraft({cache:new Map(),mesh(key,build){
+   if(!r.cache.has(key))builds.set(key,build);
+  }},v.parked,pilotHullFinish());
+  v.buffers=[...builds];
+  return;
+ }
+ if(v.buffers?.length){
+  r.prepareMesh(...v.buffers.pop());
+  return;
+ }
+ // One ready texture per frame. Late downloads use the usual repaint path.
+ let pending=false;
+ for(const path of v.paths)if(!r.images.has(path)){
+  if(Art.image(path)){r.tex(path);return}
+  pending=true;
+ }
+ v.complete=!pending;
+}
+function visitParkedCraft(r,placement,finish){
+ const {floor,direction,envelope,service}=placement,up=V.add(floor,[0,envelope.clearance,0]);
+ r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
+ if(envelope.steps)drawBoardingSteps(r,envelope.steps,floor,direction);
+ const sockets=parkedGearSockets(shipMesh(ship().model));
+ drawApronLead(r,placement,sockets,1);
+ const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
+ r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
+ drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
+ visitPlayerEquipment({pos:up,direction},r);
+ return sockets;
+}
 function drawHangarInterior(v){
  const r=hangarRenderer;if(!r)return;
  const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
@@ -644,14 +743,12 @@ function drawHangarInterior(v){
  const finish=pilotHullFinish();
  // Plate and metal textures finish decoding on different frames. Their
  // arrival changes the finish, but never the deck footprint or casters.
- const layoutKey=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
-  p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),p.hardware]);
- const paths=[v.plan.plate,'art/material-hull-surface.webp','art/material-hull.webp',
-  'art/deck-engineering.webp','art/hearth-motor-pool-metals.webp'];
+ const layoutKey=hangarLayoutKey(width,height,finish);
+ const paths=[v.plan.plate,...bayMaterials];
  const ready=paths.map(path=>Art.image(path)!=null);
  const key=layoutKey+JSON.stringify([v.plan.horizon&&Art.image(v.plan.horizon)!=null,...ready]);
  if(v.interiorKey===key)return;
- if(v.layoutKey===layoutKey&&v.parked&&!v.plan.surface&&mode==='station'&&r.gl&&globalThis.performance?.now&&
+ if(v.interiorKey&&v.layoutKey===layoutKey&&v.parked&&!v.plan.surface&&mode==='station'&&r.gl&&globalThis.performance?.now&&
     !stageHangarMaterials(r,paths,ready))return;
  v.interiorKey=key;
  if(v.layoutKey!==layoutKey){
@@ -661,21 +758,13 @@ function drawHangarInterior(v){
  const placement=v.parked;
  if(!placement){r.canvas.style.visibility='hidden';v.shadows.width=1;return}
  r.canvas.style.visibility='visible';
- const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
+ const {cam,floor}=placement;
  cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);
  const side=v.plan.mirror?-1:1,light=apronLightAt(v,floor);
  r.roomLight=side*(v.plan.surface?2:1);
  r.begin(cam,null,'#778998',prefs.quality,null,light?{pos:V.add(cam.eye,light),directional:true}:null,1,v.surfaceLights);
- const {service}=placement;
- r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
- if(envelope.steps)drawBoardingSteps(r,envelope.steps,floor,direction);
- const sockets=parkedGearSockets(shipMesh(ship().model));
- drawApronLead(r,placement,sockets,1);
- const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
- r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
- drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
- visitPlayerEquipment({pos:up,direction},r);
+ const sockets=visitParkedCraft(r,placement,finish);
  const shadowKey=JSON.stringify(light);
  if(placement.parkedShadow!==shadowKey){
   drawHangarShadow(v.shadows,r,placement,sockets,light);
@@ -761,7 +850,7 @@ function renderPortVista(){
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
   if(climbing)return drawSurfaceClimb(v,flight.sequence,climb);
- }else if(v.parked&&renderer.gl&&mode==='station'&&!surfaceShot&&globalThis.performance?.now){
+ }else if(v.interiorKey&&v.parked&&renderer.gl&&mode==='station'&&!surfaceShot&&globalThis.performance?.now){
   // The two WebGL contexts share the same frame. A static repaint of
   // the parked hull can wait while the moving scene uploads its maps.
   const uploads=renderer.apronUploads={remaining:3};
@@ -781,7 +870,9 @@ function apronTrafficMoving(v,e){
  // toward the viewer off the optical axis. Leave an empty sky at idle.
  if(!e.vel)return false;
  const z=V.dot(delta,basis[2]);
- if(z<=0||z>r*600)return false;
+ // Even a small escort beyond 600 radii can traverse several pixels
+ // between idle draws. Test angular travel all the way to the horizon.
+ if(z<=0)return false;
  const x=V.dot(delta,basis[0]),y=V.dot(delta,basis[1]),lens=Math.tan(fov/2);
  if(Math.abs(x)>z*maxHorizontalLens+2*r||Math.abs(y)>z*lens+2*r)return false;
  const radial=V.dot(e.vel,basis[2])/z;

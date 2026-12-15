@@ -45,6 +45,13 @@ export function reviewDepartureProfile(now){
  };
  drawHangarInterior=measure('Deck',drawHangarInterior);
  drawHangarShadow=measure('Shadow',drawHangarShadow);
+ getHangarRenderer=measure('Bay renderer',getHangarRenderer);
+ openPortVista=measure('Open bay',openPortVista);
+ prepareGalleryTraffic=measure('Bay traffic',prepareGalleryTraffic);
+ parkedLayout=measure('Parking',parkedLayout);
+ prepareArrivalDeck=measure('Prepare bay',prepareArrivalDeck);
+ finishApproach=measure('Handoff',finishApproach);
+ const bayUpload=measure('Bay upload',proto.tex,path=>path.split('/').pop());
  projectorMask=measure('Projector',projectorMask);
  coatedCanopy=measure('Canopy',coatedCanopy);
  windshieldMask=measure('Glass',windshieldMask);
@@ -63,9 +70,9 @@ export function reviewDepartureProfile(now){
  showHUD=measure('Mount HUD',showHUD);
  updateHUD=measure('Update HUD',updateHUD);
  const tex=SpaceRenderer.prototype.tex;
- const upload=measure('Texture',tex);
+ const upload=measure('Texture',tex,path=>path.split('/').pop());
  SpaceRenderer.prototype.tex=function(path){
-  return (!path||this.images.has(path)?tex:upload).call(this,path);
+  return (!path||this.images.has(path)?tex:this.showroom?bayUpload:upload).call(this,path);
  };
  return ()=>[...samples].map(([name,{duration,at,detail}])=>
   '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s'+(detail?' · '+detail.slice(0,28):'')).join('');
@@ -80,7 +87,7 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
  document.body.append(label);
  const finish=renderer.finish;
  let drew=false,start,last,lastDraw,frames=0,draws=0,worst=0;
- let first,peak,peakAt,peakPhase,previous,launchPeak;
+ let first,peak,peakAt,peakPhase,previous,launchPeak,dockPeak,handoffPeak;
  renderer.finish=function(...args){
   const result=finish.apply(this,args);
   drew=true;
@@ -88,7 +95,7 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
  };
  function reset(){
   last=start=lastDraw=undefined;frames=draws=worst=0;drew=false;
-  first=previous=undefined;peak=launchPeak=0;
+  first=previous=undefined;peak=launchPeak=dockPeak=handoffPeak=0;
   label.textContent='Measuring frame timing…';
  }
  function sample(now){
@@ -104,6 +111,8 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
     const gap=now-(lastDraw??first);
     worst=Math.max(worst,gap);
     if(stage==='launch'||previous==='launch')launchPeak=Math.max(launchPeak,gap);
+    if(stage==='dock')dockPeak=Math.max(dockPeak,gap);
+    if(previous==='dock'&&stage==='bay')handoffPeak=Math.max(handoffPeak,gap);
     if(gap>peak){
      peak=gap;peakAt=(now-first)/1000;
      peakPhase=previous===stage?stage:previous+' → '+stage;
@@ -118,6 +127,8 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
     label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap'+
      '\n'+(renderer.gl?'WebGL':'Canvas')+' · peak '+Math.round(peak)+' ms at '+peakAt.toFixed(1)+' s · '+peakPhase+
      (timing?'\nPilot setup '+Math.round(timing.setup)+' ms'+
+      (dockPeak?' · approach '+Math.round(dockPeak)+' ms':'')+
+      (handoffPeak?' · arrival '+Math.round(handoffPeak)+' ms':'')+
       (launchPeak?' · launch peak '+Math.round(launchPeak)+' ms':''):'')+(timing?.profile?.()||'');
     start=now;frames=draws=worst=0;
    }

@@ -1902,20 +1902,8 @@ class SpaceRenderer{
   }
   return result;
  }
- mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
-  if(material)mode=material.mode;
-  if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
-  if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
-   this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
-  }
-  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
-  const gl=this.gl,individual=!gl&&typeof key==='object';
-  if(individual){
-   const r=1.6*Math.max(...scale);
-   if(proj.z < -r||proj.z>r&&(Math.abs(proj.x-.5)>.65+r/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+r/proj.z/this.lens[1]))return;
-  }
-  const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;let obj=meshes.get(key);
+ prepareMesh(key,build,meshes=this.cache){
+  const gl=this.gl;let obj=meshes.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
@@ -1933,6 +1921,24 @@ class SpaceRenderer{
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    }meshes.set(key,obj)}
+  return obj;
+ }
+ mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
+  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
+  if(material)mode=material.mode;
+  if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
+  if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
+   this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
+  }
+  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
+  const gl=this.gl,individual=!gl&&typeof key==='object';
+  if(individual){
+   const r=1.6*Math.max(...scale);
+   if(proj.z < -r||proj.z>r&&(Math.abs(proj.x-.5)>.65+r/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+r/proj.z/this.lens[1]))return;
+  }
+  const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;
+  const obj=this.prepareMesh(key,build,meshes);
+  if(!obj)return;
   if(mode===0&&obj.m.surfaceTexture){mode=7;texture=obj.m.surfaceTexture}
   const rad=obj.radius*Math.max(...scale);
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;

@@ -109,6 +109,8 @@ test('fast traffic across the far window stays at display cadence on either side
  assert.equal(run('place(4000,2200);apronTrafficMoving(dockVista,far)'),false);
  assert.equal(run('place(0,2200);far.vel=[0,0,0];apronTrafficMoving(dockVista,far)'),false);
  assert.equal(run('place(950,2200);far.vel=V.mul(cam.basis[2],565);apronTrafficMoving(dockVista,far)'),true);
+ assert.equal(run('place(0,7100);far.r=8;far.vel=V.mul(cam.basis[0],565);apronTrafficMoving(dockVista,far)'),true);
+ assert.equal(run('far.vel=V.mul(cam.basis[0],30);apronTrafficMoving(dockVista,far)'),false);
 });
 
 test('unscheduled traffic eases through the terminal even when bound for another system',()=>{
@@ -128,6 +130,12 @@ test('unscheduled traffic eases through the terminal even when bound for another
  assert.ok(run('speeds.every((v,i)=>!i||v>=speeds[i-1]&&v-speeds[i-1]<1.55)'));
  assert.ok(run('limit(451)-limit(450)<.01&&limit(950)-limit(949)<.01'));
  assert.equal(run('terminalTrafficSpeed(vessel,[],565)'),565);
+ run(`const stop={kind:'station',name:'Amber Hollow',pos:[0,0,0],r:500};
+  vessel.pos=[800,0,0];
+  const gate={kind:'gate',pos:[800,0,0],r:150};`);
+ assert.equal(run('terminalTrafficSpeed(vessel,[gate,stop],565)'),52);
+ assert.equal(run('terminalTrafficSpeed(vessel,[gate,{...stop,uninhabited:true}],565)'),565);
+ assert.equal(run('terminalTrafficSpeed(vessel,[gate,{...stop,dead:true}],565)'),565);
 });
 
 test('a transport reversing its turn carries angular momentum and eases through neutral at every refresh rate',()=>{

@@ -21,6 +21,29 @@ function pueblo(){
  return run;
 }
 
+test('the first lane tick and the final fraction of the ride never repeat a moving pose',()=>{
+ const run=pueblo();
+ run(`flight.pos=V.add(entry.pos,[0,1000,0]);hauler.routeLane=entry.id;
+ const start=hauler.pos.slice(),dt=1/60;
+ updateNpcRoute(hauler,dt);
+ const ride=hauler.npcLane;
+ const moving=ride.age===dt&&dist(hauler.pos,start)>.5&&dist(hauler.pos,npcLanePose(ride,dt).pos)<.001;
+ ride.age=ride.duration-dt-1e-12;
+ hauler.pos=npcLanePose(ride,ride.age).pos;
+ updateNpcLane(hauler,dt);`);
+ assert.ok(run('moving&&!hauler.npcLane&&ride.age===ride.duration&&dist(hauler.pos,ride.end)<.001'));
+});
+
+test('traffic starts coasting on the same tick it reaches a gate',()=>{
+ const run=pueblo();
+ run(`const gate=getE(destination),dt=1/60;
+ hauler.pos=V.add(gate.pos,V.mul(axis,-gate.r-100));
+ const old=hauler.pos.slice();
+ hauler.routeLaneUsed=[entry.id,exit.id];
+ updateNpcRoute(hauler,dt);`);
+ assert.ok(run('hauler.routeWait===6-dt&&V.len(hauler.vel)<60&&dist(hauler.pos,old)>.9'));
+});
+
 test('a repaired Red Mesa lane releases overtaking freight before it can shove a coasting pilot',()=>{
  const run=pueblo();
  run(`flight.pos=entry.pos.slice();transitStart(entry);updateTransit(24);

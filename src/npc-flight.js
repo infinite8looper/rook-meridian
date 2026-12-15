@@ -102,16 +102,18 @@ function npcSceneryDetour(e,destination,direction,distance){
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }
-// Unscheduled traffic can cross a freight terminal on the way to a
-// different destination. Keep it at manoeuvring speed in the roadstead.
-// An inbound ship needs room to shed its cruise velocity before the rail.
-function freightTerminal(ports){
- const name=asterDeliveryPort(p.system);
- return name&&ports.find(port=>port.name===name&&port.kind==='station');
+// A through flight can cross another port's departure lane at cruise.
+// Measure from the nearest occupied station's perimeter, even when the
+// next waypoint is a gate. Leave long-range travel and booked rails alone.
+function stationTrafficClearance(e,ports){
+ let gap=Infinity;
+ for(const port of ports)if(port.kind==='station'&&!port.uninhabited&&!port.dead){
+  gap=Math.min(gap,dist(e.pos,port.pos)-port.r);
+ }
+ return gap;
 }
-function terminalTrafficSpeed(e,ports,pace,terminal=freightTerminal(ports)){
- if(!terminal||pace<=52)return pace;
- const clearance=dist(e.pos,terminal.pos)-terminal.r;
+function terminalTrafficSpeed(e,ports,pace,clearance=stationTrafficClearance(e,ports)){
+ if(clearance>=950||pace<=52)return pace;
  const blend=clamp((clearance-450)/500,0,1);
  return 52+(pace-52)*smoothStep(blend);
 }
@@ -123,6 +125,14 @@ function berthHelm(e,error,dt){
  const target=clamp(error*3,-rate,rate),before=e.berthYawRate||0;
  const after=e.berthYawRate=before+clamp(target-before,-acceleration*dt,acceleration*dt);
  return (before+after)*.5*dt;
+}
+function coastAtWaypoint(e,destination,dt){
+ e.routeWait=Math.max(0,e.routeWait-dt);
+ e.cruise=false;e.cruiseCharge=0;
+ e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}
+ return true;
 }
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
@@ -137,7 +147,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
- if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
+ if(e.routeWait>0)return coastAtWaypoint(e,destination,dt);
  // Keep the assigned itinerary intact while the freight controller has
  // traffic on a temporary holding fix. Rejoin it when the apron reopens.
  const hold=!assignedPort&&reachWaitingPoint(e);
@@ -156,7 +166,18 @@ function updateNpcRoute(e,dt,assignedPort=null){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination,dt))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){
+  // The route has not moved the ship this tick. Transfer that interval
+  // to the new controller so a moving hull never repeats the entry pose.
+  if(entry){
+   if(startNpcLane(e,entry)&&transit?.formation!==e.id)updateNpcLane(e,dt);
+   return true;
+  }
+  if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}
+  if(assignedPort?queueNpcBerth(e,destination,true,dt):startNpcPortVisit(e,destination,dt))return true;
+  e.routeWait=e.patrol?2:6;
+  return coastAtWaypoint(e,destination,dt);
+ }
  let direction=V.unit(delta);
  const inGlass=e.evacTransport&&chartedJuniper()&&p.mission?.expeditionState?.liftRun?.relief;
  if(inGlass)direction=liftGlassCourse(e,direction,distance);
@@ -166,8 +187,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
- const terminal=!assignedPort&&freightTerminal(ports);
- const nearPort=terminal&&dist(e.pos,terminal.pos)<terminal.r+950;
+ const stationGap=assignedPort?Infinity:stationTrafficClearance(e,ports);
+ const nearPort=stationGap<950;
  if(!nearPort&&e.berthYawRate!=null)delete e.berthYawRate;
  const turn=nearPort?berthHelm(e,error,dt):clamp(error,-dt*1.3,dt*1.3);
  e.yaw=normAngle(e.yaw+turn);
@@ -191,7 +212,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
  let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
- if(!assignedPort)pace=terminalTrafficSpeed(e,ports,pace,terminal);
+ if(nearPort)pace=terminalTrafficSpeed(e,ports,pace,stationGap);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
@@ -321,7 +342,9 @@ function updateNpcLane(e,dt){
   return true;
  }
  if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
- lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
+ const next=lane.age+dt;
+ lane.age=next>=lane.duration-1e-9?lane.duration:next;
+ const pose=npcLanePose(lane,lane.age);
  if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}

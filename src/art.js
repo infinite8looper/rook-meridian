@@ -106,6 +106,13 @@ function preloadFlightDeck(hull){
 }
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
+ // This callback also runs while the pilot is choosing a save. Compile
+ // the shared bay shaders here, away from the moving approach and window.
+ if(mode==='home'&&renderer?.gl&&!hangarRenderer){
+  warmBayMaterials(getHangarRenderer(),renderer);
+  const fit=cockpitFit(ship());
+  prepareFlightGlass(Art.images.get(fit.path),fit,false,true);
+ }
  if(!p)return;
  preloadFlightDeck(ship());
  if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();

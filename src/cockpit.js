@@ -967,7 +967,7 @@ function warmGlassStencils(im,fit,aft,current){
 // the forward plate at port so release doesn't stall for a canvas read.
 // A launch, turn or refit can still request either stencil on demand.
 const flightGlassPending=new WeakSet();
-async function prepareFlightGlass(im,fit,aft){
+async function prepareFlightGlass(im,fit,aft,home=false){
  if(!im?.decode||flightGlassPending.has(im)||windshieldMasks.has(im)&&projectorMasks.has(im))return;
  flightGlassPending.add(im);
  const idle=()=>new Promise(resolve=>{
@@ -976,8 +976,10 @@ async function prepareFlightGlass(im,fit,aft){
  });
  try{
   try{await im.decode()}catch{return}
-  const current=()=>p&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
-  if(current()&&p.port&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
+  // On the title screen ship() supplies the starter hull. Only the static
+  // glass is shared if the chosen pilot has a different hull in that class.
+  const current=()=>(p||home&&mode==='home')&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
+  if(current()&&(home||p?.port)&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
    typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){
    await warmGlassStencils(im,fit,aft,current);
    if(!current())return;

@@ -839,6 +839,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  const timeToHandoff=s.duration-s.t;
  const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
  transitionCover(s.mooring||s.kind==='launch'?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
+ if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
  if(q>=1){
   if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
