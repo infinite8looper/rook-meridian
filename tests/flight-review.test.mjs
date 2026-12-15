@@ -16,7 +16,9 @@ test('the optional departure profile preserves the render calls and ignores text
   tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
  }
  const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms}};
- for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam'])scene[name]=()=>{};
+ for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
+  'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
+  'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay'])scene[name]=()=>{};
  const report=vm.runInNewContext('('+reviewDepartureProfile+')',scene)(()=>now);
  const r=new SpaceRenderer();
  assert.equal(scene.renderWorld(12),12);

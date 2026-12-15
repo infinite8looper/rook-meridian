@@ -2,15 +2,29 @@
 
 ## Freight traffic through the viewing bay
 
-Try [Verdant Reach](http://127.0.0.1:8942/carrier-496/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-496/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-496/review-landscape.html?start=clearexit). Select the highlighted card. In build `611167e00162b2c7` watch the long hulls steer past the opening at 12–24 seconds. A transport used to reverse its turn in one frame. The helm now passes through neutral and the inbound crew has more time to swing the stern around.
+Try [Verdant Reach](http://127.0.0.1:8942/carrier-500/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-500/review-landscape.html?start=clearexit). Select the highlighted card. In build `883cf049931b879a` watch the long hulls steer past the opening at 12–24 seconds. A transport used to reverse its turn in one frame. The helm now passes through neutral and the inbound crew has more time to swing the stern around.
 
-The 65-second simulated replays of both bays at 30, 60 and 120 Hz saw no stalls, camera strikes or skipped draws during visible motion. At 60 Hz the peak change of projected travel at either end of the bounding radius at Verdant fell from 11.08 to 2.07 pixels/frame² at 1080p. Peak tip movement fell from 20.98 to 13.17 pixels/frame. To repeat, use `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json`. Desktop Chrome at Verdant showed 120 draws/s with 10–13 ms gaps in the sampled later windows. A 44 ms gap remains 0.2 s after startup. Check real presentation separately from simulated movement.
+The 65-second simulated replays of both bays at 30, 60 and 120 Hz saw no stalls, camera strikes or skipped draws during visible motion. At 60 Hz the peak change of projected travel at either end of the bounding radius at Verdant fell from 11.08 to 2.07 pixels/frame² at 1080p. Peak tip movement fell from 20.98 to 13.17 pixels/frame. To repeat, use `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json`. Earlier build `611167e00162b2c7` in desktop Chrome at Verdant showed 120 draws/s with 10–13 ms gaps in the sampled later windows. It had a 44 ms gap 0.2 s after startup. Check real presentation separately from simulated movement.
 
 Build `ba7a66da7f824615` set the viewing position from the actual berth depth. In `tests/port-launch.test.mjs` the long transport fits behind one jamb, bow or stern facing out, in 166 free-flight station views. This checks the initial pose. It does not imply a large ship can actually dock at every facility.
 
+### Launch profiling
+
+Add `&timing=1&profile=1` to the [desktop cockpit launch](http://127.0.0.1:8942/carrier-500/review-starts.html?start=clearexit) or a viewing bay link. Click the highlighted pilot. The timing readout is local to this review. A parent measurement includes time spent in its children. The values below are individual Chrome samples on this Mac, in milliseconds.
+
+| Scene | Before | Build `883cf049931b879a` |
+| --- | ---: | ---: |
+| Verdant Reach · largest sampled bay gap | 40 | 35 |
+| Silver Landing · largest sampled bay gap | 61 | 37 |
+| Silver Landing · parked ship redraw | 55.5 | 21.3 |
+| Verdant Reach · first cockpit panel draw | 22 | 4.7 |
+| Verdant Reach · first launch gap | 69–72 | 44 |
+
+The foreground renderer stages new texture uploads while keeping the parked ship visible. The cockpit prepares the label and projector masks and hull plot in a worker, with an immediate fallback for early release. The pilot's first control movement still uses live switch state. Check that the silhouette appears on the central instrument during the tag scan. The measured callback rate later reached 120 draws/s. The bay still had a 28–29 ms world draw around 3.85 s at Silver and 4.89 s at Verdant. A 49 ms gap occurred on entry to free flight. Recheck both and test on a physical phone.
+
 ### Tern Post
 
-[Meet Eli](http://127.0.0.1:8942/carrier-496/review-starts.html?start=tern) · [Scan the first load](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternscan) · [Lane ride](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternwing) · [Gate crossing](http://127.0.0.1:8942/carrier-496/review-starts.html?start=terngate) · [Second scan](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternback) · [Collect](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternpay) · [Opposite origin](http://127.0.0.1:8942/carrier-496/review-starts.html?start=terncedar)
+[Meet Eli](http://127.0.0.1:8942/carrier-500/review-starts.html?start=tern) · [Scan the first load](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternscan) · [Lane ride](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternwing) · [Gate crossing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=terngate) · [Second scan](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternback) · [Collect](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternpay) · [Opposite origin](http://127.0.0.1:8942/carrier-500/review-starts.html?start=terncedar)
 
 Book at the concourse and launch. Wait by the door until the carrier clears. Choose **Scan Tern Post** in the pilot log, then **Follow Tern Post**. Stay outside while the crew unloads. Read the first slip, wait for release and repeat for the return load. After both receipts, choose **Dock for payment** in the log. The two slips belong to one vessel in the notebook.
 

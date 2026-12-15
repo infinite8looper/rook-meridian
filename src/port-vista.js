@@ -603,6 +603,20 @@ function projectApronReflection(front,back,pixels,w,h){
   }
  }
 }
+// The parked craft has its own WebGL context. Keep the last complete
+// frame visible while late plate, relief and hull uploads take turns.
+// A resize or refit must still redraw immediately at the new dimensions.
+function stageHangarMaterials(r,paths,ready){
+ const budget=r.apronUploads={remaining:3};
+ try{
+  for(let i=0;i<paths.length;i++){
+   if(!ready[i]||r.images.has(paths[i]))continue;
+   r.tex(paths[i]);
+   if(budget.remaining<=0)return false;
+  }
+  return true;
+ }finally{r.apronUploads=null}
+}
 function drawHangarInterior(v){
  const r=hangarRenderer;if(!r)return;
  const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
@@ -613,10 +627,13 @@ function drawHangarInterior(v){
  // arrival changes the finish, but never the deck footprint or casters.
  const layoutKey=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
   p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),p.hardware]);
- const key=layoutKey+JSON.stringify([(v.plan.horizon&&Art.image(v.plan.horizon)!=null),Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
-  Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null,
-  Art.image('art/hearth-motor-pool-metals.webp')!=null]);
+ const paths=[v.plan.plate,'art/material-hull-surface.webp','art/material-hull.webp',
+  'art/deck-engineering.webp','art/hearth-motor-pool-metals.webp'];
+ const ready=paths.map(path=>Art.image(path)!=null);
+ const key=layoutKey+JSON.stringify([v.plan.horizon&&Art.image(v.plan.horizon)!=null,...ready]);
  if(v.interiorKey===key)return;
+ if(v.layoutKey===layoutKey&&v.parked&&!v.plan.surface&&mode==='station'&&r.gl&&globalThis.performance?.now&&
+    !stageHangarMaterials(r,paths,ready))return;
  v.interiorKey=key;
  if(v.layoutKey!==layoutKey){
   v.parked=parkedLayout(v,width/height);

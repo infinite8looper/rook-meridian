@@ -102,3 +102,56 @@ test('the docked forward plate prepares both masks and its finish on separate id
   if(jobs.length||flightGlassPending.has(im))throw Error('Preparation pending');
  })()`);
 });
+
+test('a late worker keeps the pilot’s active stencil and releases unused bitmaps',async()=>{
+ const run=game();
+ assert.ok(await run(`(async()=>{
+  const fit=cockpitFit(ship()),im={src:'deck.webp'},jobs=[];
+  let closed=0,stopped=0;
+  document.baseURI='https://example.org/game/';
+  globalThis.URL=class{constructor(path){this.path=path}};
+  globalThis.Worker=class{
+   constructor(url){if(url.path!=='src/glass-worker.js')throw Error('Wrong worker');jobs.push(this)}
+   terminate(){stopped++}
+   postMessage(message){this.message=message}
+  };
+  const layer={close(){closed++}},shell={edge:layer,core:layer,sight:layer,field:layer,metal:layer};
+  const plot={},send=(index,glass)=>jobs[index].onmessage({data:{glass,shell,plot:index?null:plot}});
+  const first=warmGlassStencils(im,fit,false,()=>true);
+  if(jobs[0].message.deck!==flightDecks[fit.frame]||jobs[0].message.aft)return false;
+  const vertices=Models.ship(ship().model,ship().livery).p;
+  if(!vertices.length||jobs[0].message.points.length!==vertices.length||jobs[0].message.points===vertices)return false;
+  send(0,1);await first;
+  if(projectorMasks.get(im)!==shell||windshieldMasks.get(im)!==1||hullPlot(ship())!==plot)return false;
+  const rear={src:'rear.webp'},second=warmGlassStencils(rear,fit,true,()=>true);
+  projectorMasks.set(rear,'active');send(1,2);await second;
+  if(projectorMasks.get(rear)!=='active'||!jobs[1].message.aft||jobs[1].message.points)return false;
+  const third=warmGlassStencils(im,fit,false,()=>false);
+  send(2,3);await third;
+  return stopped===3&&closed===10&&windshieldMasks.get(im)===1;
+ })()`));
+});
+
+test('an unavailable worker releases the idle fallback for the forward and rear plates',async()=>{
+ const run=game();
+ assert.ok(await run(`(async()=>{
+  const fit=cockpitFit(ship());p.port='station';
+  let terminated=0,prepared=0;
+  globalThis.OffscreenCanvas=class{transferToImageBitmap(){}};
+  globalThis.URL=class{};
+  globalThis.Worker=class{
+   postMessage(){this.onmessage({data:null})}
+   terminate(){terminated++}
+  };
+  globalThis.requestIdleCallback=fn=>fn();
+  windshieldMask=im=>{windshieldMasks.set(im,true);prepared++};
+  projectorMask=frame=>{projectorMasks.set(frame.im,true);prepared++};
+  coatedCanopy=()=>{};
+  for(const aft of [false,true]){
+   const im={src:'deck.webp',naturalWidth:1440,decode:async()=>{}};
+   await prepareFlightGlass(im,fit,aft);
+   if(flightGlassPending.has(im))return false;
+  }
+  return terminated===2&&prepared===4;
+ })()`));
+});

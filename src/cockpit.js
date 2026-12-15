@@ -44,25 +44,7 @@ function cockpitFit(hull){
 const hullPlots=new WeakMap();
 function hullPlot(hull){
  if(hullPlots.has(hull))return hullPlots.get(hull);
- const mesh=Models.ship(hull.model,hull.livery),points=mesh.p,faces=[];
- let extent=.01;
- for(let i=0;i<points.length;i+=9){
-  const face=[];
-  for(let j=i;j<i+9;j+=3){
-   face.push([points[j],points[j+1],points[j+2]]);
-   extent=Math.max(extent,Math.abs(points[j]),Math.abs(points[j+2]));
-  }
-  faces.push(face);
- }
- const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
- const g=canvas.getContext('2d');g.translate(80,80);g.scale(73/extent,-73/extent);
- faces.sort((a,b)=>a[0][1]+a[1][1]+a[2][1]-b[0][1]-b[1][1]-b[2][1]);
- for(const face of faces){
-  const normal=V.unit(V.cross(V.sub(face[1],face[0]),V.sub(face[2],face[0])));
-  const light=.35+.65*Math.abs(V.dot(normal,[-.46,.8,.38]));
-  g.fillStyle='rgb('+[105,188,186].map(channel=>Math.round(channel*light)).join(',')+')';
-  g.beginPath();g.moveTo(face[0][0],face[0][2]);g.lineTo(face[1][0],face[1][2]);g.lineTo(face[2][0],face[2][2]);g.closePath();g.fill();
- }
+ const canvas=buildHullPlot(Models.ship(hull.model,hull.livery).p,()=>document.createElement('canvas'));
  hullPlots.set(hull,canvas);return canvas;
 }
 
@@ -724,7 +706,9 @@ function deckPage(key){
  const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key)&&!(key==='link'&&deck.linkTab))return;
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
  for(const button of deck[side].querySelectorAll('nav button[data-action^="deckpage:"]'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
- deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
+ const previous=deck[side].dataset.page;
+ deck[side].dataset.page=key;
+ if(previous)deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
@@ -911,22 +895,12 @@ function pilotPlateFrame(w,h){
 // reading the flight canvas or testing every character on every frame.
 const windshieldMasks=new WeakMap();
 function windshieldMask(im){
- const cols=160,rows=90,stride=cols+1;
- let mask=windshieldMasks.get(im);
- if(!mask){
-  const canvas=document.createElement('canvas');canvas.width=cols;canvas.height=rows;
-  const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,cols,rows);
-  const alpha=g.getImageData(0,0,cols,rows)?.data;if(!alpha)return null;
-  mask=new Uint16Array(stride*(rows+1));
-  for(let y=0;y<rows;y++){
-   let solid=0;for(let x=0;x<cols;x++){
-    if(alpha[(y*cols+x)*4+3]>100)solid++;
-    mask[(y+1)*stride+x+1]=mask[y*stride+x+1]+solid;
-   }
-  }
+ if(!windshieldMasks.has(im)){
+  const mask=buildWindshieldMask(im,()=>document.createElement('canvas'));
+  if(!mask)return null;
   windshieldMasks.set(im,mask);
  }
- return mask;
+ return windshieldMasks.get(im);
 }
 function windshieldBox(w,h,frame){
  if(!frame)return null;
@@ -952,6 +926,43 @@ function windshieldBox(w,h,frame){
  };
 }
 const projectorMasks=new WeakMap();
+// This only warms caches. A quick launch still builds the missing parts
+// on demand, and the worker must never replace a mask already in use.
+function warmGlassStencils(im,fit,aft,current){
+ return new Promise(resolve=>{
+  let worker,timer;
+  const hull=ship();
+  const finish=()=>{
+   clearTimeout(timer);worker?.terminate();resolve();
+  };
+  try{
+   worker=new Worker(new URL('src/glass-worker.js',document.baseURI));
+   timer=setTimeout(finish,4000);
+   worker.onmessage=({data})=>{
+    const shell=data?.shell;
+    try{
+     if(data?.plot){
+      if(current()&&ship()===hull&&!hullPlots.has(hull))hullPlots.set(hull,data.plot);
+      else data.plot.close();
+     }
+     if(!shell)return;
+     if(!current()||projectorMasks.has(im)){
+      for(const key of ['edge','core','sight','field','metal'])shell[key].close();
+      return;
+     }
+     if(!windshieldMasks.has(im))windshieldMasks.set(im,data.glass);
+     projectorMasks.set(im,shell);
+    }finally{finish()}
+   };
+   worker.onmessageerror=finish;
+   worker.onerror=event=>{event.preventDefault();finish()};
+   // Transfer a copy. The original mesh must remain available for the
+   // inspection camera and the live hangar while the pilot waits.
+   const points=!aft&&!hullPlots.has(hull)?new Float32Array(Models.ship(hull.model,hull.livery).p):null;
+   worker.postMessage({url:im.currentSrc||im.src,deck:flightDecks[fit.frame],aft,points},points?[points.buffer]:[]);
+  }catch{finish()}
+ });
+}
 // Decode the glass and read its fixed stencils between frames. Work on
 // the forward plate at port so release doesn't stall for a canvas read.
 // A launch, turn or refit can still request either stencil on demand.
@@ -966,6 +977,11 @@ async function prepareFlightGlass(im,fit,aft){
  try{
   try{await im.decode()}catch{return}
   const current=()=>p&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
+  if(current()&&p.port&&im.src&&!projectorMasks.has(im)&&typeof Worker!=='undefined'&&
+   typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){
+   await warmGlassStencils(im,fit,aft,current);
+   if(!current())return;
+  }
   if(!windshieldMasks.has(im)){
    await idle();if(!current())return;
    windshieldMask(im);
@@ -976,7 +992,13 @@ async function prepareFlightGlass(im,fit,aft){
   }
   if(!aft&&p?.port&&cockpitFit(ship())===fit){
    await idle();
-   if(current()&&p.port&&cockpitFit(ship())===fit)coatedCanopy(im,fit);
+   if(current()&&p.port&&cockpitFit(ship())===fit){
+    const plate=coatedCanopy(im,fit);
+    if(plate&&fit.frame==='courier'){
+     await idle();
+     if(current()&&p.port&&cachedCanopy?.plate===plate)courierLeverSprites(plate);
+    }
+   }
   }
  }finally{flightGlassPending.delete(im)}
 }
@@ -1477,90 +1499,10 @@ function projectorOccluder(plate,layout){
  sillStencil={im,frame:fit.frame,w,h,canvas};
  return canvas;
 }
-// Estimate where the starter's light catches a raised lip or a rivet from
-// the local highlights on this particular casting. Sample the metal before
-// filling the screen apertures. No blue veil over space or instrument text.
-function projectorMetalResponse(plate,displays,out){
- const {data:p,width:w,height:h}=plate;
- const luma=i=>(p[i]+2*p[i+1]+p[i+2])*.25;
- for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
-  const k=y*w+x,i=k*4;
-  if(p[i+3]<240||displays?.[k])continue;
-  const light=luma(i),base=.25*(luma(i-8)+luma(i+8)+luma(i-8*w)+luma(i+8*w));
-  const lip=clamp((light-base-3)/42,0,1);
-  const bright=clamp((light-60)/120,0,1);
-  out[i]=112+lip*96;out[i+1]=209+lip*39;out[i+2]=255;
-  out[i+3]=Math.round(35*bright+162*lip);
- }
-}
 function projectorMask(frame,layout){
  const {fit}=frame,im=projectorOccluder(frame,layout);
  if(projectorMasks.has(im))return projectorMasks.get(im);
- const mask=document.createElement('canvas');mask.width=700;mask.height=394;
- const g=mask.getContext('2d',{willReadFrequently:true}),deck=flightDecks[fit.frame];
- g.drawImage(im,0,0,700,394);
- // Keep a narrow unlit gasket around each aperture when the low-resolution
- // phosphor image is magnified to the full windshield.
- g.globalCompositeOperation='destination-in';
- for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
- // Instruments and their bezels also obscure the world, including where an
- // aperture in the art accepts a live DOM display. The shell passes in front.
- const plate=g.getImageData(0,0,mask.width,mask.height);
- for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
- g.globalCompositeOperation='source-over';g.fillStyle='white';
- const traceDisplays=ctx=>{
-  ctx.beginPath();
-  for(const name of ['center','port','starboard','rail']){
-   for(const [i,[x,y]] of deck[name].entries())ctx[i?'lineTo':'moveTo'](x,y);
-   ctx.closePath();
-  }
- };
- if(!frame.aft){
-  // Readouts remain behind the shell. Reserve their lettering and a small
-  // gutter for captions only, without cutting holes in the wire returns.
-  g.clearRect(0,0,mask.width,mask.height);traceDisplays(g);
-  g.lineWidth=14;g.stroke();g.fill();
-  const pixels=g.getImageData(0,0,mask.width,mask.height).data;
-  mask.displays=new Uint8Array(mask.width*mask.height);
-  for(let i=0;i<mask.displays.length;i++)mask.displays[i]=pixels[4*i+3];
- }
- g.putImageData(plate,0,0);
- if(!frame.aft)g.fill();
- // Sights must meet the glass exactly. The wireframe's inset gasket would
- // otherwise cut off a bracket lying just below the lip of the window.
- mask.sight=document.createElement('canvas');mask.sight.width=mask.width;mask.sight.height=mask.height;
- const sight=mask.sight.getContext('2d');
- sight.drawImage(im,0,0,700,394);
- if(!frame.aft){traceDisplays(sight);sight.fill()}
- mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
- const field=mask.field.getContext('2d');
- // Reduce gain along the line of sight and let the outer glass carry a
- // stronger curve. The surface behind the lettering remains transparent.
- const gain=field.createRadialGradient(350,197,20,350,197,390);
- gain.addColorStop(0,'rgba(255,255,255,.20)');gain.addColorStop(.42,'rgba(255,255,255,.41)');
- gain.addColorStop(1,'rgba(255,255,255,.96)');
- field.fillStyle=gain;field.fillRect(0,0,mask.width,mask.height);
- field.globalAlpha=.76;field.drawImage(mask,0,0);
- // Separate the narrow strip bordering a window or instrument. Optical
- // softness and slight misregistration belong only to that strip.
- const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
- mask.metal=copy();
- const metal=mask.metal.getContext('2d'),response=metal.createImageData(mask.width,mask.height);
- projectorMetalResponse(plate,mask.displays,response.data);
- metal.putImageData(response,0,0);
- mask.coverage=g.getImageData(0,0,mask.width,mask.height).data;
- mask.core=copy();const core=mask.core.getContext('2d');
- core.drawImage(mask,0,0);core.globalCompositeOperation='destination-in';
- for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])core.drawImage(mask,x,y);
- mask.edge=copy();const edge=mask.edge.getContext('2d');
- edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
- // The wire image is still in front of the readouts. Reduce its gain on
- // the lit glass only. Do this after extracting the rim so a readout
- // doesn't acquire a second, blurred wire image.
- if(!frame.aft){
-  traceDisplays(core);
-  core.globalCompositeOperation='destination-out';core.globalAlpha=.39;core.fill();
- }
+ const mask=buildProjectorMask(im,flightDecks[fit.frame],frame.aft,()=>document.createElement('canvas'));
  projectorMasks.set(im,mask);return mask;
 }
 // The painted mask is cached by canopy image. Switches that move inboard

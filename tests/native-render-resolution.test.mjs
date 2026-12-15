@@ -78,6 +78,24 @@ test('a busy gallery defers new GPU uploads without dropping existing maps or de
  assert.ok(run("surface.apronUploads=null;surface.tex('rock').id===3&&surface.tex('planet').id===4"));
 });
 
+test('a parked hull keeps its previous frame until the new maps have uploaded, independent of the moving sky',()=>{
+ const {run}=game();
+ run(`
+ const uploaded=[],paths=['plate','paint','hull','atlas'],ready=[true,false,true,true];
+ const deck={images:new Map(),tex(path){
+  uploaded.push(path);this.images.set(path,1);this.apronUploads.remaining-=4;
+ }};
+ const stage=()=>stageHangarMaterials(deck,paths,ready);
+ `);
+ for(const name of ['plate','hull','atlas']){
+  assert.equal(run('stage()'),false);
+  assert.equal(run('uploaded.at(-1)'),name);
+  assert.equal(run('deck.apronUploads'),null);
+ }
+ assert.ok(run('stage()&&uploaded.length===3'));
+ assert.ok(run("ready[1]=true;!stage()&&uploaded.at(-1)==='paint'&&stage()"));
+});
+
 test('a parked ship repaints at the new display density and when its visible missile rack changes',()=>{
  const {run}=game();
  const sizes=JSON.parse(run(`JSON.stringify((()=>{
