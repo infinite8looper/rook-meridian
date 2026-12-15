@@ -1212,7 +1212,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] [Resolve actual ship models and scan hold space](BROWSER-QA.md#working-salvage-hulls). Check generated cargo against physical capacity, preserve the independent and industrial salvage profiles, and test damaged fittings across Continue.
 - [x] Compare the hold reading and fittings in the notebook and the short landscape status view. Check the cost of mixed purchased and salvaged lots through jettison, pickup, reload and resale.
 - [ ] Repeat the aft calls on a physical phone with touch controls and tilt. Check long caller names, safe areas, timing, and the lower telemetry scroll region.
-- [ ] Compare salvage payouts across early, middle and frontier markets. Check the mixed lot on the dealer and in-flight comparison screens in a browser. Include interrupted pulls and perishable freight.
+- [x] [Estimate perishable deliveries](BROWSER-QA.md#cold-freight) using the lane route, active drive and actual cargo clock. Carry spoiled costs into a pinned receipt through split sales and Continue.
+- [ ] Compare salvage payouts across early, middle and frontier markets. Check the mixed lot and cold freight at the dealer and in-flight comparison screens in a browser. Include interrupted pulls and test the quantity slider with touch.
 
 ## Docking camera continuity pass
 

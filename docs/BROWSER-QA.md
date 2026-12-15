@@ -1,5 +1,14 @@
 # Local browser verification
 
+## Cold freight
+
+Local build `4291d3caf78aaec9`. Each link starts an independent review pilot. Select the highlighted flight to open it. The four luxury food cases cost 640 credits together. The ship has 38 seconds before one spoils.
+
+* [Compare offers](http://127.0.0.1:8942/carrier-593/review-landscape.html?start=chilled). Amber Landing should show an estimated three of four arriving, with a margin of 2,720 credits. Check both sorting tabs. The estimate uses the mapped lanes and assumes a clear approach. The clock pauses in menus.
+* [Sell the three surviving cases](http://127.0.0.1:8942/carrier-593/review-starts.html?start=chilledsale). Check that the margin updates as you drag the amount control. A single unit yields 960 credits above cost. Selling all three yields 2,880 before counting the 160-credit case that spoiled.
+* [Read the final receipt](http://127.0.0.1:8942/carrier-593/review-landscape.html?start=chilledbook). Look for 3,360 credits received and a net of 2,720. Verify the short view scrolls through all lines and actions.
+* Recreate the pilots with `node scripts/play/cold-freight.mjs <empty-directory>`. The script starts with a preloaded paid lot. After pinning the bid it uses chart navigation and a real lane ride through docking, sells one case, reloads and sells the other two.
+
 ## Working salvage hulls
 
 Choose the highlighted temporary pilot. Build `68a375ad813ea538` on the local review server keeps these slots separate from your normal saves. These links require the review server on this Mac.

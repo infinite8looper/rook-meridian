@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Playable releases and cold freight
+
+Jeremy approved keeping the project on GitHub and merging playable changes to main as work progresses. Keep unfinished or breaking changes on expansion/beams-and-discoveries. Check origin/main and the actual Pages run before the next promotion. A push to main starts validation and fresh recordings. A newer main push cancels the current run. Let a healthy recording finish when batching playable updates. Preserve local HANDOFF whitespace edits, the Aster fallback in src/npc-cargo.js, notes, .claude and cast shapes. See PLAYER-BRIEF.md and TASKS.md and keep Senet’s first acted scene as the visual approval step.
+
+**Integration**. Merge 7371976a combined 79117346 from main with 8ddeb4dd, retained main’s capture stamps and the development branch’s newer phone copy and ffprobe JSON fix. The full Node 22 run /private/tmp/rook-main228-full.log passed 3,900 of 3,901. A duplicate rumor can legitimately disappear at the second seat. Registry 23 reproduced it while the letter, waypoint, and balance were intact. 954db2c0 tests both registries and requires every unrelated offer to survive reloading. 09ea4283 includes this and 5e741fac. Separate release checkout /private/tmp/rook-main-playable.UJeiem. The production build matches the reviewed gameplay bundle. All 171 checks in /private/tmp/rook-main232-confirm.log and 522 focused checks in /private/tmp/rook-dec15-offer231.log passed. Check hosted full-suite and deployment results separately.
+
+**[Cold freight](BROWSER-QA.md#cold-freight)**. Track actual spoilage since pinning, including stock cost. Keep old receipts gross if the cost is unknown. The estimate deliberately assumes a clear route. It excludes delays and omits remote travel times. The runtime flew the single lane to Amber Landing in 43.9 s against 44 estimated, sold three cases of four for 3,360 cr after one spoiled, and cleared 2,720 cr over cost. See /private/tmp/rook-dec15-cold231.log. All 288 review pilots loaded in /private/tmp/quay86-vm231.log. Carrier-593 uses /private/tmp/rook-slag107-starts.json and dist/review/dec15-cold231. Chrome showed the merge candidate's welcome menu before the new pricing code. Focus kept changing, so the dealer slider, small-screen layout and flight review still need a visual check.
+
+**Next**. Verify main, Actions, Pages and the public capture receipt. Check the actual site-size.txt for that revision after deployment. Continue the market and salvage checks in TASKS.md. Keep the local review pruning schedule and physical phone checks. Use the command-scoped Git method below.
+
 ## December 15 · Working salvage hulls
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md for the original Rook setting, gameplay and visual direction. Keep the Senet service door review before broadening the acted scenes. Preserve the unrelated HANDOFF whitespace, Aster trader line in src/npc-cargo.js, notes, .claude and cast shapes. Clean test mirror /private/tmp/rook-receiver-frame.pZG0ha excludes the Aster change. Use atomic file replacement when syncing.
