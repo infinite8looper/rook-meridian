@@ -2616,7 +2616,7 @@ button.ward-row i{right:auto;left:-11px}
 .trade-bids li:nth-child(2n){background:#0e2431d9}
 .trade-bids small{display:block;margin-top:4px}
 .trade-bids b{color:#9defd3}
-.trade-bids b.loss{color:#ffac91}
+.trade-bids b.loss,.trade-bids .cargo-risk,.trade-lead .cargo-risk{color:#ffac91}
 .trade-bids button,.trade-lead button,.compare-bids{min-height:44px;white-space:normal}
 .trade-lead{border-left:2px solid var(--amber);margin-block:8px;font-variant-numeric:tabular-nums}
 .freight-watch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(105deg,#123349eb,#091823db)}

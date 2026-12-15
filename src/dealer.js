@@ -76,13 +76,14 @@ function tradeCommodity(index,quantity,selling){
    if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
    p.commodityBuyback.lots[name]={...lot,count:(lot?.count||0)+quantity,price};
   }
+  const unitPaid=p.basis?.[name];
   handOverCargo(name,quantity);
   if(breakfastPilot()&&!p.anchorBreakfast&&p.system==='Cortez'&&p.port==='Curacao'&&name==='Luxury Consumer Goods'){
    p.anchorSupplied=true;
   }
   swimSale(name);
   p.credits+=quantity*price;
-  recordWatchedSale(name,quantity,price);
+  recordWatchedSale(name,quantity,price,unitPaid);
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
   if(lot){
@@ -261,6 +262,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
+ if(held&&Number.isFinite(avg)&&counter.qty>0)notes+='<p class="small">Sale margin · <span data-sale-margin>'+tradeSpread((cost-avg)*counter.qty)+'</span></p>';
  const delivery=buybackLot(o);
  if(!held&&delivery?.carrier)notes='<p class="small arrival-carrier">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
  const best=bestSurveyedBid(o);
@@ -380,7 +382,10 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
  el.classList?.toggle?.('paper-desk',!!counter.view.desk);
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
  bindModelControls(el);
- let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=counterQuote(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
+ let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=counterQuote(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr';
+  const margin=ui.querySelector('[data-sale-margin]');
+  if(held&&margin)margin.textContent=tradeSpread((q.sell-p.basis[o.name])*counter.qty);
+ };
  viewerFrame(.016)
 }
 // Fit a full turn at this tilt. The cylindrical bound keeps the camera still
