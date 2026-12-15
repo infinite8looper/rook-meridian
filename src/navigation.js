@@ -297,6 +297,7 @@ function updateSolarPassage(t,dt){
    transit=null;flight.holeArrivalRest=true;flight.boost=false;
    if(t.arrivalOrder)startArrivalOrder(t.arrivalOrder);
    finishAsterCrossing(t);
+   if(p.ternPost)rejoinTern(t);
    save();
   }
  }else if(t.age>=t.duration-1e-10){
@@ -370,6 +371,7 @@ function finishPortalTransit(t){
   else if(expeditionCrossing(t.e))finishExpeditionLeg(destination);
   else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage(destination);
   arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
+  if(p.ternPost)receiveTern(previous,t.e);
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);

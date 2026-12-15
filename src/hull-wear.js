@@ -40,6 +40,7 @@ function vollWingSlot(e){
  return null;
 }
 function hullRegistrySystem(e,system=p.system){
+ if(e.tern)return 'Tau-29';
  if(e.asterSerial!=null)return 'Kepler';
  return vollWingSlot(e)!=null?'Cambridge':system;
 }

@@ -82,6 +82,7 @@ function describeDriftWorker(e,route){
  scan.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.driftRun.returning?'Outbound freight':'Delivering supplies';
 }
 function receiveDriftWorker(e,port){
+ if(e.tern)signTern(e,port);
  if(e.scanReport){
   signAsterWaybill(e,port.name);
   if(!p.port)notify(e.name+' · Receipt signed at '+DisplayNames.text(port.name));
@@ -89,6 +90,7 @@ function receiveDriftWorker(e,port){
  e.cargo={};e.cargoAge={};delete e.scanReport;e.scanned=false;
 }
 function loadDriftWorker(e){
+ if(e.tern)loadTern(e);
  const {outbound,quantity}=currentPatrolRoute(e.saffronPatrol).service;
  e.driftRun.returning=true;e.cargo={[outbound]:quantity};e.cargoAge={};
 }
@@ -158,6 +160,11 @@ function populateDriftWatch(pos){
 // Keep the last observation readable after leaving the system, when neither
 // the ship nor the local route is present in the pilot's current sky.
 function driftFreightNote(entry){
+ if(entry.driftService===ternKey){
+  const signed=entry.waybills||[];
+  return entry.cargo+'. '+(signed.length>=2?'Two scales, two slips. The difference was the weight of the packing. Eli wanted his mother’s name off the fault report.':
+   signed.length?'One clerk signed. Eli folded the paper so carefully the crease ran between two digits.':'Eli keeps an old carbon copy tucked into the corner of the windscreen. I can just make out a surname.');
+ }
  const service=frontierPatrolSurveys.get('Tau-23').byKey.get(entry.driftService)?.service;
  if(!service)return entry.cargo;
  const signed=entry.waybills?.[0],line=signed?.lines?.[0];

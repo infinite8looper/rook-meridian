@@ -213,7 +213,7 @@ function updateSaffronPatrols(dt){
  if(p.mission&&!thetaJob&&!(p.mission.source==='job'&&chartedNewgateWatch())&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
-  if(!worksCarrier(e)&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
+  if(!e.tern&&!worksCarrier(e)&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
  if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
@@ -245,6 +245,7 @@ function currentPatrolRoute(key){
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
 function flySaffronPatrol(e,dt){
+ if(e.tern){flyTern(e,dt);return}
  if(e.ironmereScavenger&&flyIronmereLoot(e,dt))return;
  if(e.ironmereAssault)e.ironmereEngaged=false;
  const route=currentPatrolRoute(e.saffronPatrol);
@@ -287,7 +288,7 @@ function flySaffronPatrol(e,dt){
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
- state.hudsonRide=attached?.hudsonOrder?surveyedRideRecord():null;
+ state.hudsonRide=attached?.hudsonOrder||attached?.tern?surveyedRideRecord():null;
  const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
  if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
@@ -296,6 +297,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.tern?{ternLane:saveTernLane(e)}:{}),
   ...(e.driftWorker?{cargo:{...e.cargo},cargoAge:{...e.cargoAge},driftRun:e.driftRun,returnMouth:e.returnMouth,driftVisit:savedNpcBerth(e)}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
   ...(e.ironmereRecovered?{ironmereRecovered:e.ironmereRecovered}:{}),
@@ -322,7 +324,6 @@ function restoreSaffronPatrols(restore,arrival){
    if(e.scanReport.activity)e.scanReport.activity=e.scanReport.activity.replace(/( · D\d+)\1$/,'$1');
    if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
   }
-  if(data.driftVisit&&route.service)restoreNpcBerth(e,laneRoutePort(route.service.station),data.driftVisit);
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
   if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
@@ -330,6 +331,17 @@ function restoreSaffronPatrols(restore,arrival){
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.slot,'saffron');
+}
+
+// The station moves to its surveyed position after the roster is restored.
+// Resolving the berth sooner can launch a loaded save from the old map.
+function restoreDriftBerths(){
+ for(const e of world)if(e.driftWorker&&e.driftVisit){
+  const service=currentPatrolRoute(e.saffronPatrol)?.service;
+  const port=service&&laneRoutePort(service.station);
+  if(port)restoreNpcBerth(e,port,e.driftVisit);
+  delete e.driftVisit;
+ }
 }
 
 const saffronCompanyEnemies=['Bundschuh','Red Hessians','Xenos','Nomads'];

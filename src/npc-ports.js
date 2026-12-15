@@ -103,9 +103,10 @@ function clearPortRequest(){
 // Restored freight can know its destination before it gets a local ID.
 function advanceBerthTraffic(e,port,dt){
  if(e.kind!=='traffic'||e.mission||e.structure||e.docked||e.npcPort||e.dead)return false;
- if(e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
+ if(!e.tern&&e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
  if(updateNpcLane(e,dt))return true;
- if(e.asterTrade)flyAsterTrade(e,dt);
+ if(e.tern)flyTern(e,dt);
+ else if(e.asterTrade)flyAsterTrade(e,dt);
  else if(e.walkerPacket)flyWalkerPacket(e,dt);
  else if(e.shelfRole)sailShelfPilot(e,dt);
  else updateNpcRoute(e,dt);
@@ -187,6 +188,7 @@ function queueNpcBerth(e,port,committed=false,dt=0){
  e.npcPort={...berthSlot,ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
+ delete e.berthYawRate;
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;
  // Pass the unused route step to the harbour controller. Otherwise a
  // moving hull freezes for one frame just as the braking curve begins.

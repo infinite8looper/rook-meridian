@@ -170,6 +170,12 @@ Mara Orr gives you 22 seconds of flight time to answer. The pilot log pauses the
 
 Wait for both signatures before docking. Collect from Tavi on the Juniper Hollow concourse. If you promised the cans, the pilot log can route you to Lantern Hollow for the balance. You can also let Tavi deduct the purchase from your fee at Juniper. A lost shipment earns nothing. Ask Tavi for another watch if you missed a delivery.
 
+### Tern Post
+
+Eli Rusk is trying to clear his mother's name after a relay sleeve failed. Free pilots and pilots who finished the campaign can witness two loads on a single four-pod transport between Lantern Hollow and Cedar Hollow. Either office can issue the copy. That office pays 3,600 credits once both scales sign. The outbound manifest lists 42 crates of polymer and the return cargo contains 38 replacement collars, in reverse order if you begin at Cedar. Read each clerk's observation in the pilot log and check the signed quantities on the ship in the notebook.
+
+The carrier travels under its own power. Scan within 2 km on each leg before it docks. Following in formation couples to the lanes and requests passage at the gate. Flying manually gives 90 seconds of flight to enter the same gate once the carrier leaves. Skip a scan, miss the crossing, lose the carrier or accept another contract and the witness copy closes. A new sailing is available once the route clears. [Review both directions](BROWSER-QA.md#tern-post).
+
 ### Working the rails
 
 Five excavators line the two original buoy chains. Carbon Works Two and Four sit 1,500 m apart. Their two tank banks occupy the gap. In the western methane field, Juniper Water Five, Six and Seven follow a northeast line through three separate ice faces. Each pilot approaches the medium or large aft socket for their hull. In the transfer camera, choose **Cutter watch** to see the two heads reaching their own rock. Return to **Freight coupling** to inspect the transfer. [Eastern installations and storage](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L942-L989) · [Western installations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L1081-L1125) · [Five ice-carbon faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L3115-L3143)
@@ -396,7 +402,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
 | Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks, 11 local areas and 7 freight services checked, audit remaining long trade routes |
-| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | five freight circuits and ten local watch areas checked, through traffic audit open |
+| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | five freight circuits, ten watch areas and Tern Post to Drift-31 checked, other through traffic open |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
 | Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |

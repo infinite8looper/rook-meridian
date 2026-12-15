@@ -200,7 +200,7 @@ function updateFrontierMining(dt){
    }
    if(old[i]?.entity)old[i].entity.dead=true;
    if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
-    worksCarrier(e)?berylChipConflict(e,piece.pos,piece.size):
+    worksCarrier(e)||e.tern?berylChipConflict(e,piece.pos,piece.size):
     ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
    const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
    const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;

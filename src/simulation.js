@@ -289,6 +289,10 @@ function spawnLocal(restore=false,arrival=null){
  }
  if(restore&&!p.port&&p.loc&&flight.plasmaCells)clearRestoredPlasmaHull();
  if(restore&&!p.port&&p.loc&&outerSphereActive())clearTrenchFloor();
+ if(restore&&p.saffronPatrols){
+  restoreDriftBerths();
+  if(p.ternPost)restoreTernLane();
+ }
  if(p.copperWork&&witnessAssignment()===p.copperWork)buildWitness();
  restoreVeil19Refineries(restore,arrival);restoreRift5Ports(restore,arrival);restoreLensPorts(restore,arrival);restoreAsterTrade(restore,arrival);if(restore)restoreHudsonFlight();restorePoliceWatch(restore,arrival);
  restoreCompanyRounds(restore,arrival);restoreCompanyFighterRounds(restore,arrival);if(restore&&!arrival&&!p.port)restoreCommandDefense(p.loc?.commandDefense);if(restore&&!arrival&&!p.port&&p.loc?.zoneExposure)flight.zoneExposure={...p.loc.zoneExposure};else delete flight.zoneExposure;restoreRepairShips();restoreLooseSalvage(restore,arrival);restoreDeployedMines(restore);warmFlightContacts(flight);loadFlightArt();
@@ -1003,6 +1007,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
  enterFlight(true);
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
  buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
+ if(p.ternPost)releaseTern();
  populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;
@@ -1460,6 +1465,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ if(p.ternPost)checkTern(dt);
  ageAsterDispatches(dt);
  if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
  else if(p.asterCrossing?.back)checkAsterClearance(p.asterCrossing.back);
@@ -1799,12 +1805,13 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcLane(e,dt))continue;
   if(!e.commandFit&&!patrolDefenderFit(e))updateNpcCountermeasures(e,dt);
   if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
-  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)){
+  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)||e.tern){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);
    if(victim&&range<3000)fireNpcGuns(e,axis,victim===flight?null:victim,true,victim.pos,dt);
-   if(worksCarrier(e))flyWorksCarrier(e,dt);
+   if(e.tern)flyTern(e,dt);
+   else if(worksCarrier(e))flyWorksCarrier(e,dt);
    else if(e.asterTrade)flyAsterTrade(e,dt);else flyClaimTrain(e,dt);
    continue;
   }

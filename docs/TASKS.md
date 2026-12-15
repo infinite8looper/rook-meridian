@@ -649,6 +649,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Run all five Drift-29 carriers on the lit channels, check both galleries and rail priority, and fly [all five round trips](BROWSER-QA.md#drift-29-shift-board) with signatures, reloads and crew notes.
 - [x] Rejoin the pump watch after a reload, escort Little Rain through a contested return to Juniper, and check separate bond, pledged cargo and interception outcomes in [The night register](BROWSER-QA.md#the-night-register). Check the ten local patrol areas for deployment, scans and reloads.
 - [x] Fly Pitcher and Old Measure through the pump interception. Verify both signatures belong to the selected ship and the cashier pays once after reloading.
+- [x] Fly [Tern Post](BROWSER-QA.md#tern-post) from each receiving office. Verify the booked ship stays on its surveyed rail after reload and both cargo scans reach the same notebook entry across two gates and four lane rides.
+- [x] Measure projected bow and stern travel in the Verdant and Silver replays. Remove the single-frame helm reversal and slow long hulls rounding the berth.
 - [ ] Vary reputation to include hostile arrivals through the outer patrols and audit inter-system traffic separately from work shuttles.
 - [x] Project the long transport in both orientations at 166 free-flight station views. Keep the whole hull behind the side of the opening even at projecting fuel collars.
 - [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).

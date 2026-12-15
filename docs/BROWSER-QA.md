@@ -2,7 +2,19 @@
 
 ## Freight traffic through the viewing bay
 
-The newest review is build `ba7a66da7f824615`. Try [Verdant Reach](http://127.0.0.1:8942/carrier-495/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-495/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-495/review-landscape.html?start=clearexit). The viewing position now accounts for the actual distance from the berth to the door. In `tests/port-launch.test.mjs` the long transport fits behind one jamb, bow or stern facing out, in 166 free-flight station views. This checks the initial pose. It does not imply a large ship can actually dock at every facility.
+Try [Verdant Reach](http://127.0.0.1:8942/carrier-496/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-496/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-496/review-landscape.html?start=clearexit). Select the highlighted card. In build `611167e00162b2c7` watch the long hulls steer past the opening at 12–24 seconds. A transport used to reverse its turn in one frame. The helm now passes through neutral and the inbound crew has more time to swing the stern around.
+
+The 65-second simulated replays of both bays at 30, 60 and 120 Hz saw no stalls, camera strikes or skipped draws during visible motion. At 60 Hz the peak change of projected travel at either end of the bounding radius at Verdant fell from 11.08 to 2.07 pixels/frame² at 1080p. Peak tip movement fell from 20.98 to 13.17 pixels/frame. To repeat, use `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json`. Desktop Chrome at Verdant showed 120 draws/s with 10–13 ms gaps in the sampled later windows. A 44 ms gap remains 0.2 s after startup. Check real presentation separately from simulated movement.
+
+Build `ba7a66da7f824615` set the viewing position from the actual berth depth. In `tests/port-launch.test.mjs` the long transport fits behind one jamb, bow or stern facing out, in 166 free-flight station views. This checks the initial pose. It does not imply a large ship can actually dock at every facility.
+
+### Tern Post
+
+[Meet Eli](http://127.0.0.1:8942/carrier-496/review-starts.html?start=tern) · [Scan the first load](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternscan) · [Lane ride](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternwing) · [Gate crossing](http://127.0.0.1:8942/carrier-496/review-starts.html?start=terngate) · [Second scan](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternback) · [Collect](http://127.0.0.1:8942/carrier-496/review-starts.html?start=ternpay) · [Opposite origin](http://127.0.0.1:8942/carrier-496/review-starts.html?start=terncedar)
+
+Book at the concourse and launch. Wait by the door until the carrier clears. Choose **Scan Tern Post** in the pilot log, then **Follow Tern Post**. Stay outside while the crew unloads. Read the first slip, wait for release and repeat for the return load. After both receipts, choose **Dock for payment** in the log. The two slips belong to one vessel in the notebook.
+
+Run `node scripts/play/tern-post.mjs dist/review/another-run lantern` with a fresh output directory. Use `cedar` to reverse the order. Both 50 ms runs at friendly reputation finished with zero hull impacts at 571 and 573 simulated seconds. Each reloaded at the dock, both scans, four lane rides, both sides of both gates, both approaches, receipts and payment. Keep `dist/review/dec15-tern528` and `dist/review/dec15-tern529`. Hostile arrivals still need flight checks.
 
 ### Desktop measurements before the berth depth adjustment
 

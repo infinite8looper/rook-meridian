@@ -86,7 +86,7 @@ function recordPilotInventory(){
 // A through ship carries one registration across the gate. The last
 // observation still records the actual system, fit and loaded cargo.
 function scannedVesselId(e,system=p.system){
- return [e.asterSerial!=null?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
+ return [e.tern||e.asterSerial!=null?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
 }
 function recordScannedVessel(e,hullIndex,system){
  const id=scannedVesselId(e,system),report=e.scanReport;
