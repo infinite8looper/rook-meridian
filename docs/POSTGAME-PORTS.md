@@ -2,6 +2,12 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Letters across the Rift
+
+In Free Flight or after the campaign, look for Rill Post heading from Slate Gate Station toward the Rift-11 jump hole. Crowfoot runs the other way from Brass Gate Station. Scan a friendly outbound courier and join Formation with **F4**. Stay within 1,100 m of the mouth when it crosses to follow automatically. If flying independently, be within 3 km when it goes through and enter the same hole within 45 seconds. **Leave courier** restores manual flight on exit.
+
+Scan again after crossing. The same hull keeps its own paint, fittings and cargo. Rook records both readings under **Scanned ships**. Stay within sensor range until the ship berths to confirm its arrival. You need separate clearance for your own ship. The next departure has a fresh load. See [Follow the mail](BROWSER-QA.md#follow-the-mail) for playable checkpoints.
+
 ## Meridian exchange
 
 Some Longhaul Union convoys departing Cedar Anchor for Verdant Reach continue to Juniper Reach before heading home via Verdant Reach. The published route is in Contacts. Cargo still requires a scan. Look for the fresh loads of alloy and machinery. A second carrier can unload first, and the dealer combines the lots. Each consignment keeps its own clock while you are away. [Fly a full circuit or help the two kitchens](BROWSER-QA.md#night-bread).

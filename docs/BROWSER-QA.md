@@ -1,5 +1,37 @@
 # Local browser verification
 
+## Station windows and Rift couriers
+
+Open [Verdant Reach](http://127.0.0.1:8942/carrier-522/review-starts.html?start=departures) or the [landscape preview](http://127.0.0.1:8942/carrier-522/review-landscape.html?start=departures) and click the highlighted pilot. Review `f825c1bb37ab6a16` uses a temporary save. Watch the right edge as the transport emerges, then follow the stern as the ship banks away. Reload to repeat.
+
+In the [five-window test](#station-traffic-and-first-landing), run the same command with `--watch --4k` to check both ends of the hull at 2160p. The game now requests a redraw for a turning ship or an expanding silhouette even when its centre hardly moves. All five 65-second simulations passed at 60 Hz in both resolutions. No vessel touched the camera. Verdant presented all 3,900 updates. Its minimum clearance was 46.7 m and the fastest end of a ship travelled 10.84 pixels in one frame at 1080p or 21.67 pixels at 2160p. The test checks requests to draw. Compare live browser performance separately with `&timing=1&profile=1`. The Chrome connection was unavailable for the final build.
+
+[Brass Hollow](http://127.0.0.1:8942/carrier-522/review-starts.html?start=carbonbay) covers the first approach and cockpit launch. In earlier desktop Chrome samples on this change, the largest measured texture upload dropped from 43.4 ms to 6.9 ms after moving the sky decode to a worker. The landing gap dropped from 77 ms to 39–55 ms. Two cockpit samples measured 10.7–15.4 ms for the seat and 15.2–23.7 ms for instruments. Total startup still took 113 and 151 ms, with a 20.9 ms rock upload in one sample. Keep the startup, moving window and docking measurements separate.
+
+### Follow the mail
+
+* [Rill Post](http://127.0.0.1:8942/carrier-522/review-starts.html?start=rillpost) starts in Formation behind the courier. Stay with it. After the jump, press **O** to scan it again. Watch the ship take a berth and check **Rook’s notebook → Scanned ships → Rill Post 6**. [Final approach](http://127.0.0.1:8942/carrier-522/review-starts.html?start=mailberth) starts a few seconds before the handoff.
+* [Crowfoot](http://127.0.0.1:8942/carrier-522/review-starts.html?start=crowfoot) opens the chart on the way back. Close it to keep following. Try **Leave courier** before the tunnel ends, or queue your own course. Cancelling a queued course also leaves you on manual control.
+
+Regenerate each example in a fresh directory. Both pilots have friendly standing with the courier’s faction. They start at the fold with a valid outbound scan. Both tests use normal flight updates at 50 ms and keep patrols and environmental damage active. Rill Post delivered 14 engine components in 55.5 seconds. Crowfoot delivered 27 consumer goods in 96.5 seconds. Both finished with zero pilot collisions. Both final approaches also confirmed the berth after loading into fresh game instances.
+
+```sh
+node scripts/play/rift-courier.mjs dist/review/new-rill rill
+node scripts/play/rift-courier.mjs dist/review/new-crowfoot crowfoot
+```
+
+### Three hostile exits
+
+Try Hollow Dusk with the [standard Crowned Kite](http://127.0.0.1:8942/carrier-522/review-starts.html?start=kitehollow) and [Brigade II](http://127.0.0.1:8942/carrier-522/review-starts.html?start=brigadehollow). Select the offered dock order. Each row reports the lowest hull out of 345 in one seeded flight per fit. The starter lost all three attempts. All six Kite flights landed without collisions. In Hollow Dusk both shields failed before landing.
+
+| Arrival | Chart ID | Standard | Brigade II |
+| --- | --- | ---: | ---: |
+| Rift-11 | `Rh03_to_Bw04` | 329.7 | 330.1 |
+| Drift-23 | `Bw09_to_Bw08_hole` | 343.8 | 344.0 |
+| Hollow Dusk | `Hi01_to_Ew02_hole` | 194.2 | 256.4 |
+
+Run `node scripts/play/arrival-watch.mjs dist/review/new-kite Hi01_to_Ew02_hole queue 0.05 kite`. Change the output directory for every run and substitute `brigade` or `starter` for the last argument. Compare multiple seeds and manual escape before changing the patrols.
+
 ## Window motion and return flights
 
 In local review `1806ba09c1f4a79c`, select the highlighted pilot. Each link opens a separate test save. Reload to repeat the flight. The links depend on the local review server.
