@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Freight release queue
+
+**Verified release**. Local main and GitHub main matched cf0ef61f after an atomic push with development d62eb710. The merge passed actionlint, the release build, 218 tests and the Willow round trip including the saved return and four-unit quote. [Pages run 49649647150](https://github.com/infinite8looper/rook-meridian/actions/runs/49649647150) superseded the pending checkpoint release and contains its changes. Nine recording jobs on 2b386622 were still active. Check deployment separately.
+
+**Survey starting point**. Read src/rift-survey.js, src/frontier-mining.js and tests/game-markets-mining.test.mjs before expanding the region. The blue primary, exclusion radius and three ice fields are already represented. Verify the actual gameplay around them. Focus on traffic, patrol schedules and their interaction with the player’s delivery routes.
+
 ## December 15 · Cost of a Rift-3 run
 
 **Gameplay**. 522fbc65 adds a full repair quote including locker equipment, arrival reserve replacement, itemized charges and previous-trip costs in Compare buyers. Changing the proposed quantity commits no purchase. The comparison uses the latest exact route in the five recent records, excluding speculative salvage and awards. Older records lack an origin system and do not supply a route comparison. [Five local starts and reproduction commands](BROWSER-QA.md#freight-runs-in-rift-3) cover both landings and both returns. They use temporary pilots.
