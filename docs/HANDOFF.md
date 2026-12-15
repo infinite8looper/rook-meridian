@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Published branches and route observations
+
+**GitHub**. Verified main at 2b386622 and development at fd2ea22e after an atomic push. Local main now matches GitHub. Both delivery simulations and the static build passed on the actual merge. [Pages run 49637056092](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092) began validation, superseding the earlier test run before recording. The [public receipt](https://infinite8looper.github.io/rook-meridian/previews/captures.json) still reported 8c64d4e1 at 15:19 Eastern. Confirm deployment and live receipt before claiming the update is public. Development adds the following diagnostic only. Leave the ongoing release running.
+
+**Route sample**. Run `node scripts/play/freight-exposure.mjs 1 2 3` for six independent Best path runs using the starter ship and four purchased H-Fuel. No enemies or drops were placed and the pilot never fought back. Brass Landing netted 72 credits before repairs in 75 seconds. All three runs met a hostile at 60.05 seconds and passed within 98 metres. Lowest shield values were 51.65, 14.93 and zero out of 90. The last pilot took 1.85 hull damage. Amber Landing netted 48 in 44 seconds and all three flights were quiet. No canister was available to pull on either route.
+
+**Next**. Investigate why free flight starts with a fixed 44-second encounter clock in spawnLocal and a fixed arrival offset in updateFlight. Compare lane and direct paths, save and Continue, regional patrol exclusions and multiple security levels. Preserve authored encounters. Before tuning risk, sample genuine patrol fights, recovery, repair costs and resale. These six passive flights establish neither combat drop rates nor galaxy-wide encounter frequency.
+
 ## December 15 · Freight recovery and phone counters
 
 **Playable changes**. 59fd8d37 keeps the dealer quote, lot controls and average cost together on short phones. 6f5e34ce adds a selected canister pull, capacity, expiry clock and the best visible open local buyer. Selecting a canister rechecks claims, range and space. Transfer still waits for the actual haul. No changes to the launch or the approved holosphere.
