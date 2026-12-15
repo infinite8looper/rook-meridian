@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Main promotion and regional checks
+
+**Verified release**. GitHub main advanced to b40662ef and the development branch to 1ab1efdc together. Both include the playable changes below. Main differs in documentation capture stamps. The GitHub API confirmed the release commit and tree. [Validation and deployment](https://github.com/infinite8looper/rook-meridian/actions/runs/49633550382) was running npm test at 14:59 EST. Check this run and the deployed capture receipt before treating the updated game as live. Keep game hosting on GitHub. Do not interrupt a healthy recording with another main push for tests or notes alone.
+
+**Development follow-up**. No further gameplay changes in the regional payout tests. The controlled 60-unit gold manifests produced 2, 6 and 51 units for the staged Meridian, Crownwell and Hollow Dawn pilots. At the best open local counter these sold once for 1,734, 2,856 and 19,737 credits. Recovery continued across a mid-pull reload, a full hold and a second pickup. /private/tmp/rook-dec15-partial233.log passed all six combat salvage tests. These checks use staged inventories and docking, not a survey of ordinary encounter frequency. Continue with the open visual checks and market play in TASKS.md. Recheck local review pruning at 15:08 EST or later with --if-due. Keep unrelated local edits as described below.
+
 ## December 15 · Playable releases and cold freight
 
 Jeremy approved keeping the project on GitHub and merging playable changes to main as work progresses. Keep unfinished or breaking changes on expansion/beams-and-discoveries. Check origin/main and the actual Pages run before the next promotion. A push to main starts validation and fresh recordings. A newer main push cancels the current run. Let a healthy recording finish when batching playable updates. Preserve local HANDOFF whitespace edits, the Aster fallback in src/npc-cargo.js, notes, .claude and cast shapes. See PLAYER-BRIEF.md and TASKS.md and keep Senet’s first acted scene as the visual approval step.

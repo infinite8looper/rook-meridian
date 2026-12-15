@@ -1213,7 +1213,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare the hold reading and fittings in the notebook and the short landscape status view. Check the cost of mixed purchased and salvaged lots through jettison, pickup, reload and resale.
 - [ ] Repeat the aft calls on a physical phone with touch controls and tilt. Check long caller names, safe areas, timing, and the lower telemetry scroll region.
 - [x] [Estimate perishable deliveries](BROWSER-QA.md#cold-freight) using the lane route, active drive and actual cargo clock. Carry spoiled costs into a pinned receipt through split sales and Continue.
-- [ ] Compare salvage payouts across early, middle and frontier markets. Check the mixed lot and cold freight at the dealer and in-flight comparison screens in a browser. Include interrupted pulls and test the quantity slider with touch.
+- [x] Compare staged salvage payouts across early, middle and frontier markets. Reload an active tractor pull with a short hold, make room and retrieve the outstanding units. Confirm one sale after Continue.
+- [ ] Check the mixed lot and cold freight at the dealer and in-flight comparison screens in a browser. Test the quantity slider with touch. Check the risk and payout of ordinary unstaged encounters.
 
 ## Docking camera continuity pass
 
