@@ -138,6 +138,46 @@ function growCanvasFaces(count){
 }
 const canvasHex=Array.from({length:256},(_,i)=>(i<16?'0':'')+i.toString(16));
 const canvasInk=colour=>'#'+canvasHex[colour>>16]+canvasHex[colour>>8&255]+canvasHex[colour&255];
+// Busy ports can have several complete trains and their fittings in view.
+// For opaque, untextured metal entirely in front of the near plane the
+// painter can submit straight triangles without the clipping, atlas, lamp
+// and reflection machinery. Keep the same painter order and subpixel grid.
+function projectCanvasMetal(o,facing,stride,eye,matrix,offset,light,sx,sy,w,h,tile,sampled,slot,fog,visibility,total,at){
+ const {p,n,c,e,wearFaces}=o.obj.m,{scale,finish}=o;
+ const {xy,first,size,depth,shade,ink,textureAt,lightInk,part}=canvasFaces;
+ const [[m00,m01,m02],[m10,m11,m12],[m20,m21,m22]]=matrix;
+ const [ox,oy,oz]=offset,[ex,ey,ez]=eye,[lx,ly,lz]=light;
+ const {min,max,round,hypot}=Math;
+ for(let i=0,j=0;i<p.length;i+=9,j+=stride){
+  const ax=p[i],ay=p[i+1],az=p[i+2];
+  if(facing[j]*(ex-ax)+facing[j+1]*(ey-ay)+facing[j+2]*(ez-az)<0)continue;
+  const bx=p[i+3],by=p[i+4],bz=p[i+5],cx=p[i+6],cy=p[i+7],cz=p[i+8];
+  const za=oz+m20*ax+m21*ay+m22*az,zb=oz+m20*bx+m21*by+m22*bz,zc=oz+m20*cx+m21*cy+m22*cz;
+  const x0=w*.5+(ox+m00*ax+m01*ay+m02*az)*sx/za,y0=h*.5-(oy+m10*ax+m11*ay+m12*az)*sy/za;
+  const x1=w*.5+(ox+m00*bx+m01*by+m02*bz)*sx/zb,y1=h*.5-(oy+m10*bx+m11*by+m12*bz)*sy/zb;
+  const x2=w*.5+(ox+m00*cx+m01*cy+m02*cz)*sx/zc,y2=h*.5-(oy+m10*cx+m11*cy+m12*cz)*sy/zc;
+  if(!tile){
+   if(max(x0,x1,x2)<0||min(x0,x1,x2)>w||max(y0,y1,y2)<0||min(y0,y1,y2)>h)continue;
+  }else if(sampled&&total>=32&&CanvasPatches.missesSamples(min(x0,x1,x2),max(x0,x1,x2),min(y0,y1,y2),max(y0,y1,y2)))continue;
+  const nx=n[i],ny=n[i+1],nz=n[i+2],length=hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
+  const value=.38+.82*max(0,(nx*lx+ny*ly+nz*lz)/length)+max(0,e[i/3]||0);
+  const tag=finish&&wearFaces?.[i/9],tone=tag?hullFinishTones[hullPlateTone(tag,finish)]:null;
+  let r=min(1,max(0,c[i]*(tone?tone[0]:1)*value));
+  let g=min(1,max(0,c[i+1]*(tone?tone[1]:1)*value));
+  let blue=min(1,max(0,c[i+2]*(tone?tone[2]:1)*value));
+  if(fog){
+   r=fog[0]+(r-fog[0])*visibility;
+   g=fog[1]+(g-fog[1])*visibility;
+   blue=fog[2]+(blue-fog[2])*visibility;
+  }
+  xy[at]=x0;xy[at+1]=y0;xy[at+2]=x1;xy[at+3]=y1;xy[at+4]=x2;xy[at+5]=y2;
+  first[total]=at;size[total]=3;depth[total]=(za+zb+zc)/3;shade[total]=value;
+  textureAt[total]=lightInk[total]=-1;part[total]=slot;
+  ink[total]=round(r*255)<<16|round(g*255)<<8|round(blue*255);
+  at+=6;total++;
+ }
+ return total;
+}
 // Far-to-near order of the first count records: the same order as a stable
 // sort((a,b)=>b.depth-a.depth). Positive doubles order as their bit patterns,
 // so a byte-wise radix pass per differing byte replaces the comparisons.
@@ -2330,7 +2370,10 @@ class SpaceRenderer{
   // have guaranteed the patch path. Small meshes still use native paths.
   const sampledTile=tile&&!material&&!ring&&depth-bound>near&&typeof ImageData!=='undefined';
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
-  for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
+  if(o.mode===0&&!material&&!lighting&&!reveal&&!o.bellSkips&&!this.apronProbe&&depth-bound>near){
+   const end=projectCanvasMetal(o,facing,faceStride,eye,matrix,offset,light,sx,sy,w,h,tile,sampledTile,slot,fog,visibility,total,at);
+   at+=6*(end-total);total=end;
+  }else for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
    if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
    const nx=cliff?n[i]+n[i+3]+n[i+6]:n[i],ny=cliff?n[i+1]+n[i+4]+n[i+7]:n[i+1],nz=cliff?n[i+2]+n[i+5]+n[i+8]:n[i+2];
    let x=p[i],y=p[i+1],z=p[i+2];

@@ -4,6 +4,47 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 const {run}=game();
 const patch=run('new CanvasPatches()');
+
+test('the busy-port Canvas path preserves every painted face, fitted part, depth and wear colour',()=>{
+ const {run:check}=game();
+ check(`
+ const ImageData=class {};
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+  cam:{eye:[0,0,0],basis:V.basis()},canvas:cv,ctx,lens:[1,.625]
+ });
+ const submit=projectCanvasMetal;
+ let fastCalls=0;
+ projectCanvasMetal=(...args)=>{fastCalls++;return submit(...args)};
+ function capture(total,order){
+  const f=canvasFaces;
+  const result=[order.slice(0,total),f.xy.slice(0,f.first[total-1]+2*f.size[total-1])];
+  for(const field of ['first','depth','size','ink','part','textureAt','shade','lightInk'])result.push(f[field].slice(0,total));
+  r.snapshot=result;
+ }
+ r.paintCanvasFaces=(ctx,total,order)=>capture(total,order);
+ r.patches={paint:(ctx,order,start,total)=>capture(total,order)};
+ function plate(model,range,bank,mode,joined){
+  const m=shipMesh(model),obj={m,radius:contactTree(m).hi.reduce((n,x)=>n+Math.abs(x),0)+5};
+  const o={obj,mode,pos:[range*.2,5,range],scale:[9,7,8],basis:V.basis(1.03,.1,bank),finish:hullFinish(407)};
+  r.fog=bank?{density:.00042,color:'#635467'}:null;
+  r.snapshot=null;
+  if(joined)r.drawCanvasBody([o,{...o,pos:[range*.19,3,range+4],finish:hullFinish(175)}]);
+  else r.drawCanvasMesh(o);
+  return r.snapshot;
+ }
+ `);
+ for(const shot of [[49,320,0,false],[49,460,.7,true],[1,190,-.43,false],[49,8400,.58,false]]){
+  const [model,d,bank,joined]=shot;
+  const shoot=mode=>check(`plate(${model},${d},${bank},${mode},${joined})`);
+  // Mode 3 uses the general painter with identical light in the absence of bank lamps.
+  const previous=check('fastCalls'),reference=shoot(3);
+  assert.ok(reference?.[0].length>0);
+  assert.equal(check('fastCalls'),previous);
+  assert.deepEqual(shoot(0),reference);
+  assert.equal(check('fastCalls'),previous+(joined?2:1));
+ }
+});
 function draw(triangles,w,h,left=0,top=0,order=triangles.map((_,i)=>i)){
  const faces={first:triangles.map((_,i)=>6*i),ink:triangles.map(a=>a[0]),xy:triangles.flatMap(a=>a.slice(1))};
  const out=new Uint8ClampedArray(w*h*4);

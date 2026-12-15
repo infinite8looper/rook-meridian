@@ -2,15 +2,17 @@
 
 ## Passing traffic at launch
 
-[Verdant Reach](http://127.0.0.1:8942/carrier-476/review-starts.html?start=departures&timing=1) · [Clearance queue](http://127.0.0.1:8942/carrier-476/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-476/review-starts.html?start=crossingtraffic&timing=1) · [Slate Landing](http://127.0.0.1:8942/carrier-476/review-starts.html?start=craneflight&timing=1)
+[Verdant Reach](http://127.0.0.1:8942/carrier-477/review-starts.html?start=departures&timing=1) · [Clearance queue](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=crossingtraffic&timing=1) · [Slate Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=craneflight&timing=1)
 
 Click the highlighted pilot. At Verdant Reach watch the apron for five to six seconds before choosing Launch. Check that passing ships keep moving while you wait for clearance, when the camera switches to the cockpit and when you regain control. On Slate Landing follow April Loom above the corridor. Watch the maximum frame gap in the top corner, especially when a new hull appears.
 
 Run `node scripts/play/launch-traffic.mjs 60 booked.json` on any docked space station save. Supply additional filenames to check other ports. Try 30 and 120 as well. The script looks at every civilian ship inside a conservative viewing cone, even if a window frame hides the ship. It measures repeated positions and the closest camera clearance to a traffic collision sphere. A zero contact count means that only the clearance check exercised that view. Use a real browser for the cost of painting the frames.
 
+The fallback painter has a shorter projection path for untextured metal in full view of the camera. `node --test tests/canvas-patches.test.mjs` compares the exact projected coordinates, per-face colors, depths and order with the general painter at close range, in fog, on overlapping hulls and on a small distant tile. The WebGL path is separate. Check both with the timing overlay, paying attention to the first appearance of each ship.
+
 ## Registered freight ships
 
-[Two ships](http://127.0.0.1:8942/carrier-476/review-landscape.html?start=freightplates) · [Through the gate](http://127.0.0.1:8942/carrier-476/review-starts.html?start=beforecargo) · [Two signatures](http://127.0.0.1:8942/carrier-476/review-starts.html?start=twoloads) · [Inspect ship](http://127.0.0.1:8942/carrier-476/review-starts.html?start=shipbill) · [Approach to Silver Landing](http://127.0.0.1:8942/carrier-476/review-starts.html?start=northbound) · [Its receipt](http://127.0.0.1:8942/carrier-476/review-starts.html?start=northbill)
+[Two ships](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=freightplates) · [Through the gate](http://127.0.0.1:8942/carrier-477/review-starts.html?start=beforecargo) · [Two signatures](http://127.0.0.1:8942/carrier-477/review-starts.html?start=twoloads) · [Inspect ship](http://127.0.0.1:8942/carrier-477/review-starts.html?start=shipbill) · [Approach to Silver Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=northbound) · [Its receipt](http://127.0.0.1:8942/carrier-477/review-starts.html?start=northbill)
 
 Choose the highlighted pilot. Rotate the two scanned transports. Compare the shoulders and the repairs on the same panels. In flight, look for those details on the same hulls on the far side of the gate. At Silver Landing, try the chart button under Freight watch and check that the helm keeps its orders. In the two-signature log, open Signed waybills and use Inspect ship on each slip. Match the name and received count to the record on the ship. A new scan can change the hold and fittings without changing a signed count.
 
@@ -21,7 +23,7 @@ node scripts/play/aster-through.mjs south dist/review/new-south double
 node scripts/play/aster-through.mjs north dist/review/new-north independent
 ```
 
-[Verdant Reach timing](http://127.0.0.1:8942/carrier-476/review-starts.html?start=departures&timing=1) · [Cockpit departure](http://127.0.0.1:8942/carrier-476/review-landscape.html?start=clearexit&timing=1). Watch the long transport emerge from beside the frame. Check for pauses in inbound traffic when Rook requests clearance. Run `node scripts/play/launch-window.mjs path/to/booked.json` on the payroll save to measure the hull through the actual opening. Check pacing on a real display separately.
+[Verdant Reach timing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=departures&timing=1) · [Cockpit departure](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=clearexit&timing=1). Watch the long transport emerge from beside the frame. Check for pauses in inbound traffic when Rook requests clearance. Run `node scripts/play/launch-window.mjs path/to/booked.json` on the payroll save to measure the hull through the actual opening. Check pacing on a real display separately.
 
 ## The second seat
 
