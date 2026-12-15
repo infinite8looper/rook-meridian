@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Research convoy and Pale Reach relief
+
+**Current review.** 8cbd0831 adds [four convoy review starts](BROWSER-QA.md#opening-first-orders-and-service-door) to carrier-626 on port 8942, revision 9f37fd32dab57998. All 21 temporary pilots reloaded through the game and HTTP served the matching launcher. 355 focused tests passed. The [continuity audit](CAMPAIGN-CONTINUITY.md#research-convoy-and-return-to-copper-reach) covers declined and resumed work, both clearances, the lane recovery, evidence, payment, both berths, the 8 km report, Strider, the armor readout and rank 7. A simulation from Milo’s crossing reached the station battle with the duty reply. Enemy losses were supplied to isolate the transitions. The two post-combat review starts are fixtures. No rendered browser, phone or difficulty verdict.
+
+**Continue.** Test the end of the defense through the Hearth invitation. Carry both Strider replies into the casualty report, the postponed plan and Kez’s evidence. Check where an unfamiliar pilot loses the reason to keep going and make sure the flight orders agree with the log. Keep the 16 missing Isar clips and wider voice and emphasis audit, and the Senet visual sign-off, on the list. Check GitHub Pages and the capture queue directly. Preserve the unrelated local edits.
+
 ## December 15 · Sunward clearance and Copper Reach
 
 **Current review.** 30d7b9ac adds [three Sunward review points](BROWSER-QA.md#opening-first-orders-and-service-door) to carrier-624 on port 8942, revision 71bd5e240fd2ebfd. All 17 temporary pilots loaded from saves. The HTTP launcher matched. 396 focused checks passed. The second independent flight now shows the remaining increase in net worth. The log follows Lonner to the bar, the held job at Dispatch, Milo’s timed clearance and the canteen. The canteen review activated formation and filed the seal on the simulation clock. The post-handoff and Sunward starts are separate checkpoints. They do not represent a continuous playthrough. No rendered browser or phone review.
