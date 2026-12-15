@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Verdant Reach and the Aster interchange
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, landscape controls and Senet as the single acted scene for sign-off. Preserve the existing NPC cargo edit, older handoff spacing and unrelated local files.
+
+**Local review d8ac6ebe9c31b773.** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Use [the live departures and formation starts](BROWSER-QA.md#crossing-aster-in-formation) under carrier-556. The manifest /private/tmp/rook-slag107-starts.json references dist/review/dec15-cedar755. Preserve earlier linked sites. The clean build and all 195 review starts in the game VM passed. Local HTTP 200. Browser access host unavailable for visual inspection.
+
+**cc27113b.** At Verdant Reach, watch the transport leave the rail around 3 s, change pitch at 5–6 s and an escort begin to follow at 14 s. The transport eases in lateral thrust over 12 m. A change in vertical bearing now respects angular acceleration as yaw already did. The escort brings its jets and helm up over 0.65 s. The peak bow or stern change in the 60 Hz, 1080p gallery replay fell from 1.90 to 0.45 pixels per frame². At 30, 60 and 120 Hz the gallery and queued launch kept 46.4 m or more between the camera and traffic bounds. Cedar Anchor kept 49.6 m. No stalled moving hulls or lost visible redraws in those simulations. Three other Verdant random seeds gave identical summaries with the same save. Vary the saved traffic itself next time.
+
+**Flight checks.** 940 tests passed in the clean mirror. Aster traffic continues through handoffs and releases upstream of blocked rings. Two freighters and two escorts used separate curved approaches at Cedar Anchor. A 50-run sweep checked both directions across 25 holding patterns. A 60 Hz flight exposed a patrol colliding with an escort and bouncing into the pilot. Patrols now wait off the lane and escorts can pass above or below the gate traffic. Run scripts/play/aster-interchange.mjs with a fresh output folder to reproduce the two F4 flights and eight Continue checks. The 30 Hz runs reached the next system in 86.13 and 90.17 s.
+
+**Next.** Check actual browser frame delivery and a physical landscape phone. Test independent opposing freight groups and late F4 requests after the first 0.6 s of coupling. Keep the existing history on publication. If GitHub DNS still fails, the local incremental dist/review/aster-interchange.bundle requires f711607d.
+
 ## December 15 · Six windows and gallery motion
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere and landscape controls. Senet remains the one acted scene for sign-off. Preserve the user’s other edits and files, including src/npc-cargo.js and older handoff spacing.

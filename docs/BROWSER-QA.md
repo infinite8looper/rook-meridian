@@ -1,5 +1,27 @@
 # Local browser verification
 
+## Crossing Aster in formation
+
+Select the highlighted pilot in local review `d8ac6ebe9c31b773`. Reload for another run. These are temporary pilots.
+
+* [Watch Verdant Reach](http://127.0.0.1:8942/carrier-556/review-starts.html?start=departures) for a minute. Check the edge of the frame at two seconds, the transport turning off the rail at three seconds and the escort starting from rest around fourteen seconds. [Join the queue](http://127.0.0.1:8942/carrier-556/review-starts.html?start=clearexit) to follow the departure from the cockpit.
+* [Cedar Anchor freight window](http://127.0.0.1:8942/carrier-556/review-starts.html?start=aproncrew) looks across two levels of berths. At about three seconds look for the upper transport and two escorts. Watch again from 24 to 33 seconds. The upper hull should reverse away from the jaws before turning. The lower ships should clear the arms above their doors.
+* Leave the controls alone for [the crossing from the south](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainsouth) or [the reverse trip](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainnorth). Follow the freight through the junction and out the gate. Look for lost momentum or a hull filling the windscreen. Try [cruise charging](http://127.0.0.1:8942/carrier-556/review-starts.html?start=traincharge) and [second coupling](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainjoin) to isolate the two handoffs.
+
+Rebuild all nine Aster saves in a fresh directory. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
+
+```sh
+out=$(mktemp -d)
+node scripts/play/aster-interchange.mjs "$out"
+for hz in 30 60 120
+do
+  node scripts/play/launch-traffic.mjs "$hz" --watch --seed=gallery "$out/gallery.json" dist/review/dec14-chair171/booked.json
+  node scripts/play/launch-traffic.mjs "$hz" --seed=gallery dist/review/dec14-chair171/booked.json
+done
+```
+
+At Verdant Reach the peak change in projected bow or stern movement dropped from 1.90 to 0.45 pixels per frame² at 1080p and 60 Hz. All 3,900 gallery updates requested a draw. At 30, 60 and 120 Hz the nearest hull bound stayed at least 46.4 m from the camera in both Verdant runs. These measurements cover the simulation and draw requests. Check actual display timing in the browser and on a landscape phone.
+
 ## Watching a departure
 
 Review `6d6a1c88c7302200` includes 190 local pilot starts. Select the highlighted pilot. Watch for about a minute. Each gallery uses the live game.

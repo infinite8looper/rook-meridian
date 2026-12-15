@@ -17,6 +17,10 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Launch motion
 
+- [x] [Replay Verdant Reach and Cedar Anchor](BROWSER-QA.md#crossing-aster-in-formation) at 30, 60 and 120 Hz. Ease a long hull’s change of pitch, feed in the side jets after release and bring the waiting escort up to speed.
+- [x] Hold opposite traffic clear of an occupied Aster lane. Test the junction, a disabled ring, berth service, the gate approach and four formation reloads each way.
+- [ ] Inspect the two live gallery replays for frame pacing and cockpit clearance on desktop and phone. Test independent convoys arriving at the junction together and F4 after the entry window closes.
+
 - [x] [Check 17 galleries and freight windows](BROWSER-QA.md#watching-a-departure). Carry the current tick across route changes, ease into fold alignment and match escort velocity to the lead ship.
 
 - [x] Prepare contact labels and hull contours during grid ignition without exposing them. Confirm traffic draws on every frame through the two high canteen windows and that the host station stays hidden.
