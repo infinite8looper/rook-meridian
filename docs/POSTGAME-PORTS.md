@@ -2,6 +2,12 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## The spare chair
+
+Miri Oakes offers [a trip with Iven Kett](BROWSER-QA.md#the-spare-chair) from the Verdant Reach concourse in Red Mesa after the campaign or in Free Flight. Threshold Freight needs to be on speaking terms with Rook. Finish any current assignment before booking.
+
+Windfall carries a real shipment of relay parts to Juniper Reach in Meridian. Fly with Iven or follow him independently. The clerk will still have a signed slip if the dealer has sold out. The scan bonus depends on matching the delivered count. Where you send the chair changes Miri’s letter and details you can find in both bars.
+
 ## Aster freight
 
 In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.

@@ -74,7 +74,7 @@ const verdantRoom=(()=>{
  return {port:'Pueblo Station',key:'regionalBar',people,byId:new Map(people.map(q=>[q.id,q])),density:4,
   weights:[[works,4],[union,3],[freight,3]],publicBroker:true,publicRound:true,liveBar:(...args)=>anchorBarBody(...args),
   shareShift:(a,b)=>!Object.hasOwn(mealShifts,a.id)||!Object.hasOwn(mealShifts,b.id),
-  aside:supperAside,speech:person=>[supperClock(person),supperSpeech(person)].filter(Boolean),
+  aside:person=>chairAside(person)+supperAside(person),speech:person=>[supperClock(person),supperSpeech(person)].filter(Boolean),
   bounds:[0,10,0,6],seats:{counter:[1,3,1,0],lift:[3,1,0,1],window:[7,5,0,-1],piano:[9,3,-1,0],door:[6,1,0,1]},
   seatNames:{counter:'Pie counter',lift:'By the lift',window:'Window stool',piano:'Piano',door:'Kitchen door',call:'On the kitchen phone'},
   reports:{quietLanding:['Colorado','Denver'],foundryRates:['New York','Pittsburgh']},

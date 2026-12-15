@@ -70,12 +70,18 @@ function updatePortDeparture(dt){
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
  const ring=p.port&&world.find(e=>(e.planetRing||e.newgatePrison||freightPatrolMoor(e))&&e.name===p.port);
- if(!request&&!mine&&!relief&&!spire&&!silver&&!ring)return;
- const port=request?getE(request.port):ring||(relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
+ const incoming=p.chairRun?.phase==='flight'&&chairDestination()&&chairShip();
+ if(!request&&!mine&&!relief&&!spire&&!silver&&!ring&&!incoming)return;
+ const port=request?getE(request.port):ring||(incoming?laneRoutePort(p.port):relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
  if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;updateMineWatch(dt);
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
+  if(npc===incoming){
+   if(!updateNpcLane(npc,dt)&&!updateNpcPort(npc,dt))flyAsterDelivery(npc,dt);
+   if(npc.dead){save();if(lastPortTab==='concourse')refreshStation()}
+   continue;
+  }
   if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
   if(npc.asterLeg==='port-inbound'){flyAsterPortVisit(npc,dt);continue}
   if(npc.saffronPatrol){flySaffronPatrol(npc,dt);continue}

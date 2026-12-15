@@ -1,13 +1,14 @@
 'use strict';
 
-const asterCarriers=['Kishiro Technologies','Synth Foods','Samura Industries','Universal Shipping','Zoners'];
+const asterCarriers=['Kishiro Technologies','Synth Foods','Samura Industries','Universal Shipping','Zoners','Gateway Shipping'];
 // Registry goods in the active companies’ and Zoners’ donor lists.
 const asterFreightGoods=[
  'Basic Alloy|Beryllium|Boron|Cobalt|Construction Machinery|Consumer Goods|Diamonds|Engine Components|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Luxury Consumer Goods|Mining Machinery|Niobium|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Hull Panels|Super Alloy|Superconductors|Water',
  'Engine Components|Fertilizer|Food Rations|H-Fuel|Hydrocarbons|Luxury Consumer Goods|Luxury Food|Mining Machinery|Niobium|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Super Alloy|Superconductors|Water',
  'Alien Organisms|Basic Alloy|Boron|Construction Machinery|Consumer Goods|Diamonds|Engine Components|Fertilizer|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Luxury Consumer Goods|Luxury Food|Mining Machinery|MOX|Niobium|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Light Arms|Silver|Super Alloy|Superconductors|Toxic Waste|Water',
  'Alien Organisms|Basic Alloy|Boron|Construction Machinery|Consumer Goods|Copper|Diamonds|Engine Components|Fertilizer|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Luxury Consumer Goods|Mining Machinery|Niobium|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Light Arms|Silver|Super Alloy|Superconductors|Water',
- 'Artifacts|Alien Organisms|Basic Alloy|Consumer Goods|Engine Components|Fertilizer|Food Rations|H-Fuel|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Light Arms|Water'
+ 'Artifacts|Alien Organisms|Basic Alloy|Consumer Goods|Engine Components|Fertilizer|Food Rations|H-Fuel|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Light Arms|Water',
+ 'Gate/Lane Parts'
 ].map(goods=>goods.split('|'));
 const asterWingFitting={hull:'Startracker',frame:1800,armor:1.601613,shield:821,type:'Graviton',guns:[['Flashpoint',2],['Heavy Starbeam',1]],noDisruptor:true,mines:0};
 const asterZonerFittings={
@@ -102,6 +103,7 @@ function createRegionalTransport(faction,pos,slot){
    faction,t0:slot,slow:0,fire:2});
 }
 function asterTraderName(fleet,role,group,slot){
+ if(asterCarriers[fleet]==='Gateway Shipping')return 'Iven Kett · Windfall';
  const kind=role==='transport'?'transport':role==='freighter'?'freighter':'escort';
  return asterCarriers[fleet]+' '+kind+' '+(group+1)+'–'+(slot+1);
 }
@@ -220,7 +222,10 @@ function updateAsterTrade(dt,south=true){
  }
  return true;
 }
-function asterTradeGate(e){return laneRoutePort(e.backhaul?'gate:Kepler':e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'))}
+function asterTradeGate(e){
+ if(e.chairRun&&e.backhaul)return laneRoutePort('gate:New York');
+ return laneRoutePort(e.backhaul?'gate:Kepler':e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'));
+}
 function flyAsterTrade(e,dt){
  if(e.deliveryPort){flyAsterDelivery(e,dt);return}
  if(e.asterLeg==='port-inbound'){flyAsterPortVisit(e,dt);return}
@@ -291,11 +296,17 @@ function saveAsterTrade(){
 }
 function restoreAsterTrade(restore,arrival){
  if(arrival){
+  const onward=p.asterCrossing?.back;
+  if(onward?.jump&&onward.system==='New York'&&p.system===onward.system&&arrival.previous===onward.from)
+   p.asterCrossing=onward;
   if(!restoreAsterReturn(arrival)){
    restoreAsterDelivery(restore,arrival);
    delete p.asterTraffic;
   }
   receiveAsterDispatches(arrival);
+  // A fleeing ship cannot be booked on a new crossing. If there is
+  // neither a hull nor a dispatch, open the next sailing at Miri's desk.
+  if(p.chairRun?.phase==='flight'&&!chairShip()&&!chairTrace())p.chairRun.phase='lost';
   return;
  }
  restoreAsterDelivery(restore,arrival);
@@ -343,6 +354,7 @@ function resumeAsterFormation(){
 // formation berth. A straggler, a wreck or a ship that turned back stays behind.
 function asterFreightRecord(e){
  return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,
+  chairRun:e.chairRun,
   slot:e.asterSlot,double:e.asterDouble,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
   retaliating:e.retaliating,aggressed:e.aggressed};
@@ -351,6 +363,7 @@ function unloadAsterDelivery(e,port){
  // A cargo report is a scan of one load. Keep the hull and fittings
  // through the turn, but require a fresh scan of the outbound manifest.
  if(e.asterTrade==='transport'||e.asterTrade==='freighter'){
+  if(e.chairRun)receiveChairRun(e,port);
   signAsterWaybill(e,port);
   log(e.name+' · Cargo delivered to '+port+' · '+npcCargoText(e));
   const regular=CommodityMarkets.stock(p.system,port)||[];
@@ -368,6 +381,7 @@ function unloadAsterDelivery(e,port){
 }
 function loadAsterReturn(e,port){
  e.backhaul=true;e.cargo={};
+ if(e.chairRun){e.cargo['Gate/Lane Parts']=p.chairRun.count;return}
  if(e.asterTrade!=='transport'&&e.asterTrade!=='freighter')return;
  const stock=CommodityMarkets.stock(p.system,port.name)||[];
  const goods=asterFreightGoods[asterCarriers.indexOf(e.faction)].filter(g=>stock.includes(g));
@@ -381,13 +395,22 @@ function musterAsterReturn(e,dt){
  if(!e.backhaul||e.formedUp)return false;
  const port=laneRoutePort(e.deliveryPort),b=berthFrame(port,e);
  // Stay clear of the exit and give the next ship time to take its place.
- const fix=mountToWorld([e.asterSlot%2?-250:250,110+130*e.asterSlot,340],b.exit,b.basis,1);
+ const seat=e.chairRun?[-340,-180,420]:[e.asterSlot%2?-250:250,110+130*e.asterSlot,340];
+ const fix=mountToWorld(seat,b.exit,b.basis,1);
  const gap=dist(e.pos,fix);
  if(gap>2){
   steerPatrol(e,fix,Math.min(75,gap*.9+6),dt);
   return true;
  }
  e.vel=[0,0,0];e.musterTime=(e.musterTime||0)+dt;
+ if(e.chairRun&&e.musterTime<35&&flight.auto!==e.id)return true;
+ if(e.chairRun&&e.musterTime>=6){
+  // Taking the local shuttle lane first would send the long carrier
+  // around the station and across the incoming queue to save a short hop.
+  const gate=asterTradeGate(e);
+  const entry=world.find(q=>q.kind==='lane'&&q.laneRoute==='gate:'+gate.destination+' → '+port.name&&!q.laneForward);
+  if(entry&&!laneOffline(entry))e.routeLane=entry.id;
+ }
  const members=world.filter(q=>q.deliveryPort===e.deliveryPort&&q.asterGroup===e.asterGroup&&!q.dead&&!q.formedUp);
  if(e.musterTime>55||members.every(q=>q.musterTime>=6))for(const member of members){
   if(member.musterTime)member.formedUp=true;
@@ -456,12 +479,13 @@ function departAsterFreight(e,gate){
   leader?.asterTrade&&leader.asterGroup===e.asterGroup&&!isHostile(leader)&&!isHostile(e)&&
   dist(flight.pos,gate.pos)<1100&&surveyedBuiltGate(gate)&&!concordGateRestriction(gate);
  recordAsterDispatch(e,gate);
+ if(e.chairRun&&!chairTrace())p.chairRun.phase='lost';
  e.dead=true;releasePatrolLeader(e);
  if(!following)return;
  let run=e.backhaul?p.asterCrossing?.back:p.asterCrossing;
  if(run?.group!==e.asterGroup||run.system!==gate.destination){
-  const port=e.backhaul?'Ames Research Station':e.asterOutbound?'Pueblo Station':'Deshima Station';
-  run={group:e.asterGroup,system:gate.destination,port,ships:[]};
+  const port=e.chairRun?'Fort Bush':e.backhaul?'Ames Research Station':e.asterOutbound?'Pueblo Station':'Deshima Station';
+  run={group:e.asterGroup,system:gate.destination,from:p.system,port,ships:[]};
   if(e.backhaul){
    if(!p.asterCrossing)return;
    p.asterCrossing.back=run;
@@ -494,7 +518,7 @@ function checkAsterClearance(run){
 }
 function saveAsterDelivery(){
  const run=p.asterCrossing;if(!run)return;
- if(p.port&&p.port!==run.port||p.mission){delete p.asterCrossing;return}
+ if((p.port&&p.port!==run.port||p.mission)&&!chairShip()){delete p.asterCrossing;return}
  if(p.system==='Kepler'){
   checkAsterClearance(run);
   if(!transit)run.drive=pilotDriveRecord();
@@ -524,8 +548,8 @@ function snapshotAsterCall(run,ships){
 function restoreAsterDelivery(restore,arrival){
  const run=p.asterCrossing;if(!run)return;
  if(restore&&p.system==='Kepler'&&!run.received)return;
- const port=laneRoutePort(run.port),entering=arrival?.previous==='Kepler'&&arrival.e.kind==='gate'&&run.jump;
- if(p.port&&p.port!==run.port||p.mission||!port||p.system!==run.system||!(entering||restore&&run.received)){
+ const port=laneRoutePort(run.port),entering=arrival?.previous===(run.from||'Kepler')&&arrival.e.kind==='gate'&&run.jump;
+ if((p.port&&p.port!==run.port||p.mission)&&!run.ships.some(ship=>ship.chairRun)||!port||p.system!==run.system||!(entering||restore&&run.received)){
   delete p.asterCrossing;return;
  }
  run.received=true;
@@ -588,7 +612,7 @@ function finishAsterCrossing(t){
   return;
  }
  const run=p.asterCrossing;
- if(!run?.received||!run.jump||t.e.destination!=='Kepler')return;
+ if(!run?.received||!run.jump||t.e.destination!==(run.from||'Kepler'))return;
  delete run.jump;
  const lead=world.find(e=>e.deliveryPort&&e.asterGroup===run.group&&!e.dead&&!isHostile(e));
  if(!lead||t.arrivalOrder)return;

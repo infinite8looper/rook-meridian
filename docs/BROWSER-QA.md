@@ -1,5 +1,25 @@
 # Local browser verification
 
+## The spare chair
+
+[Book with Miri](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=chair) · [Join Windfall](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=windfall) · [Match a slip](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=trays) · [Return the tag](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=returntag)
+
+Choose the highlighted temporary pilot on this Mac. Miri needs to trace an unmarked chair travelling with a consignment of relay parts. The goal is to match the shipment to one of three slips, decide where the chair belongs and bring the tag back.
+
+1. At Verdant Reach, book with Miri and launch. Give the next ship about ten seconds to clear the doors. In **Pilot log**, scan Windfall and join formation. The second start puts you here.
+2. Keep formation through the Meridian gate. Request a separate berth at Juniper Reach when Iven turns in. If you get inside first, wait on the concourse. Check that the slips appear when he docks.
+3. On the third pilot, count twelve per tray plus loose parts. Try a wrong slip. Check the balance stays at 6,500 cr and the count and all three controls remain visible. Pick the matching slip, then choose a home for the chair. The balance should rise to 7,500 cr. An unscanned shipment earns 800 cr instead.
+4. Launch and use the chart shortcut in **Pilot log** to take the Red Mesa gate. Open the log again for Verdant Reach. Hand Miri the tag, read her letter and look for it again after Continue. Check the small details with Alec at the watch house and with Iven or Miri at the counter when they are present.
+
+The December 14 flight used a Verdant Reach landing from the Red Mesa shortcut. Run `node scripts/play/spare-chair.mjs <counter.json> <empty-directory>` to generate the checkpoints from a new flight. The run reloads the pilot through formation, two lanes, the crossing, Receiving, the choice and the return.
+
+The first desktop Chrome check at 667 × 275 showed the market card pushing the slips off screen. The revised desk puts the story first and keeps the choices in one row on short screens. The final visual and touch checks remain open. Run the following in a fresh browser environment.
+
+```sh
+CHAIR_PILOT=dist/review/dec14-chair171/receiving.json ROOK_PHONE=1 ROOK_TOUCH=1 TAP=1 \
+  node scripts/play-driver.mjs --scenario scripts/play/chair-slips.mjs --width 667 --height 275
+```
+
 ## Through freight from Aster
 
 [Follow the freighter](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=redmesa)

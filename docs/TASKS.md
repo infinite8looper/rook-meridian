@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Fly [The spare chair](BROWSER-QA.md#the-spare-chair) from Verdant Reach to Juniper Reach and back. Check an early arrival, a long absence, an incorrect slip, both outcomes and the single payment after Continue.
+- [ ] Check the revised freight slips at 667 × 275 and in both phone orientations in landscape. Keep the instruction, all choices and the wrong-slip response together. Verify the scan and formation buttons by touch while Windfall clears the berth.
 - [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks with one and two freighters in simulation. Check that a damaged Four Winds lane releases the formation and retains the repair countdown across Continue.
 - [x] [Trade a landed shipment or follow it home](BROWSER-QA.md#the-return-load). Check both Aster routes through station service, purchase, launch, a second scan, gate, lane and freeport delivery with save and reload.
 - [x] [Track independent freight](BROWSER-QA.md#freight-watch) from the pilot log and buy a unit at Silver Landing in Chrome at 667 × 275. Check credits, lot and hold again at 844 × 390.

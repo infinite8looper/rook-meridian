@@ -5,11 +5,11 @@
 // History advances only on the traffic clock, including saved flights.
 const asterTrafficWindow=360;
 function recordAsterDispatch(e,gate){
- if(e.dispatchLag>asterTrafficWindow)return;
- if(p.mission||isHostile(e)||!surveyedBuiltGate(gate)||concordGateRestriction(gate))return;
+ if(!e.chairRun&&(e.dispatchLag>asterTrafficWindow||p.mission))return;
+ if(isHostile(e)||!surveyedBuiltGate(gate)||concordGateRestriction(gate))return;
  const from=p.system,to=gate.destination;
  const outbound=from==='Kepler'&&asterGateZones[to],inbound=to==='Kepler'&&asterGateZones[from];
- if(!outbound&&!inbound)return;
+ if(!outbound&&!inbound&&!(e.chairRun&&from==='Colorado'&&to==='New York'))return;
  const list=p.asterDispatches??=[];
  list.push({from,to,age:e.dispatchLag||0,group:e.asterGroup,ship:asterFreightRecord(e)});
  if(e.dispatchLag==null&&e.scanReport&&e.asterSlot===0&&mode==='flight'&&flight.autoMode!=='formation')
@@ -21,7 +21,7 @@ function ageAsterDispatches(dt){
  for(let i=list.length-1;i>=0;i--){
   const trip=list[i];
   trip.age+=dt;
-  if(trip.age<=asterTrafficWindow)continue;
+  if(trip.age<=asterTrafficWindow||trip.ship.chairRun)continue;
   // Keep the latest scanned consignment on each route for its final
   // account, even if Rook takes a long way round. Retire anonymous traffic.
   if(!trackedAsterLoad(trip)||list.some((other,j)=>j>i&&other.from===trip.from&&
@@ -37,8 +37,9 @@ function trackedAsterLoad(trip){
 // lane position and berth tickets. A jump order belongs to the pilot and
 // must never be replayed with these ships. One call per receiving system.
 function rememberAsterCall(){
- if(p.mission||!asterGateZones[p.system])return;
- const ships=world.filter(e=>e.deliveryPort&&!e.dead&&!e.fleeing&&!isHostile(e));
+ if(!asterGateZones[p.system]&&p.system!=='New York')return;
+ if(p.mission&&!chairShip())return;
+ const ships=world.filter(e=>e.deliveryPort&&(!p.mission||e.chairRun)&&!e.dead&&!e.fleeing&&!isHostile(e));
  const receipt=p.asterReceipt;
  if((!ships.length&&!receipt)||p.asterCalls?.some(c=>c.system===p.system))return;
  const call={system:p.system,age:0,receipt};
@@ -158,7 +159,7 @@ function receiveAsterDispatches(arrival){
  const departures=list.filter(matches);
  const call=calls.find(c=>c.system===p.system);
  if(!departures.length&&!call)return;
- const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':'Deshima Station');
+ const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':p.system==='New York'?'Fort Bush':'Deshima Station');
  if(!port)return;
  p.asterDispatches=list.filter(trip=>!matches(trip));
  if(!p.asterDispatches.length)delete p.asterDispatches;
@@ -235,7 +236,6 @@ function replayAsterVisits(port,visits,call){
    if(visit.resume){
     if(!updateNpcLane(e,dt)&&!updateNpcPort(e,dt))flyAsterDelivery(e,dt);
     if(e.cruiseDisabled>0)e.cruiseDisabled=Math.max(0,e.cruiseDisabled-dt);
-    if(e.dead)visit.done=true;
    }else if(home){
     flyAsterPortVisit(e,dt);
     // A late pilot can read the signed counts, but the local group
@@ -248,6 +248,7 @@ function replayAsterVisits(port,visits,call){
     advanceAsterBackhaul(e,e.dispatchLag);
     visit.done=true;
    }
+   if(e.dead)visit.done=true;
    delete e.dispatchLag;
   }
   left-=step;
@@ -303,7 +304,7 @@ function asterFreightFixes(){
  for(const e of world){
   if(e.dead||!e.scanReport||!['transport','freighter'].includes(e.asterTrade))continue;
   if(e.asterReceiptDue)track(laneRoutePort('Ames Research Station'),e.name,e.scanReport,'Inbound');
-  else if(e.deliveryPort)track(asterTradeGate(e),e.name,e.scanReport,e.backhaul?'Return load':'Inbound');
+  else if(e.deliveryPort)track(asterTradeGate(e),e.name,e.scanReport,e.backhaul?(e.chairRun?'Outbound':'Return load'):'Inbound');
  }
  const receipt=p.asterReceipt;
  if(receipt?.system===p.system){
