@@ -665,7 +665,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly the four two-ship patrol circuits and the two-way clinic shuttle. [Twelve moons](BROWSER-QA.md#twelve-moons-at-scholars-reach) lets pilots identify both loads, choose a signal or a slower pass, and see the result in flight.
 - [x] Give Scholar’s Reach its own star Daybell and two moons, Chalk and Inkpot. Check atmospheric warnings and heat at all four bodies, all five lane alignments, the airborne save transition and the campaign departure with Kade.
 - [x] Fly [Three strips of daylight](BROWSER-QA.md#an-eclipse-at-the-university) in free flight. Keep the three exposures in the notebook. Use the same apparent disc sizes to light ships in the shadow.
-- [ ] Check the telescope placement, shadow crossing, clinic lamps and ward turn in a live browser and on a landscape phone. Complete the remaining civilian and patrol coverage around the yards, mining facility and gates.
+- [x] Fly [The ninth case](BROWSER-QA.md#the-ninth-case) with Turnstile, check both night class consignments and recover from a failed relay. Patrol pairs now fly both working ports and both gates. Commercial traffic keeps its chosen exit when entering from the side.
+- [ ] Check telescope placement, shadow crossing, clinic lamps, the ward turn and Turnstile’s approach to the carrier in a live browser and on a landscape phone.
+- [ ] Follow civilian traffic past each Scholar’s Reach gate. Check arrivals, outbound clearance, hull identity, cargo and disappearance at the jump. Verify the surrounding systems independently before extending a scheduled service across the border.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [x] Capture README and documentation screenshots, the gate crossing and both audio demos from the current game on each Pages deployment. Validate preview links and record a content hash for every output.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

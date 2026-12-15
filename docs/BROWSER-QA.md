@@ -1,5 +1,16 @@
 # Local browser verification
 
+## The ninth case
+
+Choose the highlighted temporary pilot in local build `5a2402fcebe3cbd2`. Reload to repeat a flight. The regular service runs even if you leave Nel’s question unanswered.
+
+* [At Lantern Crossing Station](http://127.0.0.1:8942/carrier-563/review-starts.html?start=ninthcase), read Nel’s note and launch. Open the Pilot log after Turnstile clears the port, or [start beside the freighter](http://127.0.0.1:8942/carrier-563/review-starts.html?start=turnstile). Scan within 2 km. Ask for a projection reader or a lettering press, then join formation.
+* [Ride the eight relays](http://127.0.0.1:8942/carrier-563/review-starts.html?start=berylride). For the recovery check, [start just after a power failure](http://127.0.0.1:8942/carrier-563/review-starts.html?start=brokenrelay) and rejoin Turnstile from the log. Stay with the ship until it picks up a working relay. The failure was introduced for this check.
+* [Follow the approach](http://127.0.0.1:8942/carrier-563/review-starts.html?start=flankturn). The ship should round the carrier and turn toward its receiving door. Formation releases you automatically. Wait outside until Turnstile comes back out, or [scan the return load](http://127.0.0.1:8942/carrier-563/review-starts.html?start=nightreader). Look for eight cases of mining machinery plus one of optronics for the reader or construction machinery for the press. Join again.
+* After unloading, dock at Lantern Crossing Station and [give Nel the slip](http://127.0.0.1:8942/carrier-563/review-starts.html?start=nelslip). The 2,400 cr fee pays once. The last five starts use the reader.
+
+Run `node scripts/play/mill-run.mjs <new-folder>` for the interrupted run. The two full flights in `tests/lantern-exchange.test.mjs` use the ordinary scan and formation controls and reload at both lane rides, both berths and the final desk. These checks cover simulation. Review [the engine streams](http://127.0.0.1:8942/carrier-563/review-starts.html?start=departures) and [the Inspect ship backdrop](http://127.0.0.1:8942/carrier-563/review-starts.html?start=inspectbay) on the same build.
+
 ## An eclipse at the university
 
 Choose the highlighted temporary pilot in local build `87f809e5cb7b2cd7`. Reload to repeat a flight.

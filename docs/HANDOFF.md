@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Turnstile at Lantern Crossing
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere and landscape phone controls. Tobin’s door is the first acted scene and still needs sign-off. Preserve the unrelated Aster cargo change in npc-cargo.js, three old handoff spacing edits and untracked local work.
+
+**42023984 · [Fly The ninth case](BROWSER-QA.md#the-ninth-case).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-563, build 5a2402fcebe3cbd2. The seven new review starts use dist/review/dec15-mill-run89 and /private/tmp/rook-slag107-starts.json. Production build and HTTP 200 passed. All 226 pilots loaded in the game VM and 1,310 selected tests passed. The browser access host was unavailable. Review Turnstile’s carrier turn, the nozzle streams, local hangar in Inspect ship and the landscape layout on real displays. The exhaust and hangar work is in 30848074 and a9861221. If GitHub remains unreachable, dist/review/turnstile.bundle is incremental from f711607d.
+
+**Reproduce.** Run node scripts/play/mill-run.mjs with a new output folder. Start at Lantern Crossing Station. Launch, open the Pilot log, scan Turnstile, answer Nel and join. The first signature authorizes a real cargo change on the next release from Amber Crossing Command. Scan the return load, join again and collect at Lantern. Use the reader and press tests in tests/lantern-exchange.test.mjs. The review flight disrupts the lane deliberately and reloads during repairs. It returned at 240.2 s at 20 Hz with full hull, no registered impacts and 25.27 m minimum pilot-centre distance beyond the freight radius. This measures the centres and one radius only. The final claim pays 2,400 cr once. Campaign arrivals do not enroll. Save formation and the relay by stable grid addresses after orbital placement. Keep the three side marks in millCourse so the freighter clears the command ship before asking for clearance.
+
+**Next.** In npc-flight.js, updateNpcRoute takes ordinary traffic to the gate but startNpcPortVisit rejects gates and coastAtWaypoint turns civilians back into local traffic after six seconds. Police patrols can legitimately turn back. Compare the special Tern Post crossing, Aster gate holds, gate orientations and both receiving systems before adding an actual service between the Crownwell and Rift borders. Verify queue order, visible entry, on-axis departure, reloading while waiting, player accompaniment and continuity of the hull and cargo on arrival. Keep separate story, free flight and existing airborne pilots. Greyhaven’s mining population and atmospheric survey are still open.
+
 ## December 15 · Three strips of daylight
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, phone landscape controls and the single acted scene awaiting review at Tobin’s door. Leave the unrelated Aster cargo change, old handoff spacing and local files alone.
