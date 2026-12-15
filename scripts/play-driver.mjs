@@ -472,6 +472,8 @@ export async function runPlay(scenario,options={}){
  }
  say((failure?'FAILED':'finished')+' · log '+path.join(output,'log.json')+' · '+log.errors.length+' page error(s), '+log.warnings.length+' warning(s)');
  if(failure)throw failure;
+ try{(await import('./prune-flight-reviews.mjs')).afterFlight()}
+ catch(error){console.warn('Skipped local flight review cleanup:',error.message)}
  return log;
 }
 
