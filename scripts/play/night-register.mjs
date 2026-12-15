@@ -5,7 +5,9 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
 
-const [source,dir,route='bond']=process.argv.slice(2);
+const [source,dir,route='bond',line='water']=process.argv.slice(2);
+const lines={water:5,pitcher:6,measure:7};
+assert.ok(Object.hasOwn(lines,line),'Choose water, pitcher or measure');
 assert.ok(dir&&['bond','guard','hold'].includes(route),'Supply a pilot, new output directory and bond, guard or hold');
 mkdirSync(dir,{recursive:true});
 const {pilot}=JSON.parse(readFileSync(source,'utf8'));
@@ -14,7 +16,8 @@ tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{}
  Math.random=seeded('ice evening');
  const saved=${JSON.stringify(pilot)},act=doAction;
  localStorage.setItem(slotKey(saved.slot),JSON.stringify(saved));act('slot:'+saved.slot);
- const crew=()=>world.find(e=>e.cedarHaul?.hollow===5&&!e.dead),job=()=>p.nightRegister;
+ const rig=p.nightRegister?.rig??${lines[line]};
+ const crew=()=>world.find(e=>e.cedarHaul?.hollow===rig&&!e.dead),job=()=>p.nightRegister;
  let elapsed=0,bumps=0;
  const inspect=()=>JSON.stringify([elapsed.toFixed(2),mode,flight.autoMode,job()?.phase,crew()?.npcPort?.phase,
   crew()?.health,crew()&&Math.round(dist(flight.pos,crew().pos)),world.filter(q=>q.registerWing&&!q.dead).map(q=>[Math.round(dist(q.pos,flight.pos)),isHostile(q)]),p.asterWaybills?.length,bumps]);
@@ -69,7 +72,7 @@ if(tick("job().phase==='failed'")){
  assert.equal(route,'guard');
  console.log('Unescorted loss',tick('job().reason'));
 }else{
- assert.ok(tick('p.asterWaybills.length===2&&bumps===0'));
+ assert.ok(tick('p.asterWaybills.filter(b=>b.carrier===job().name).length===2&&bumps===0'));
  if(route==='hold'&&tick('registerShortage(job())')){
   tick("act('log')");
   action('register:market');

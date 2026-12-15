@@ -174,6 +174,37 @@ test('resizing the viewing bay never exposes a parked transport, even stern firs
  assert.ok(run('surface.lens[0]>1.9'));
 });
 
+test('the entire long transport starts behind one jamb in both directions at every station',()=>{
+ const {run}=game();
+ const total=run(`(()=>{
+  mountViewer=renderWorld=overlayFlight=resizeOverlay=()=>{};
+  Math.random=seeded('gallery');arrive('Colorado');
+  const pad=berthFrame(laneRoutePort('Pueblo Station')).inside;
+  const carrier=createAsterTrader(1,'transport',0,32,false,true,pad.slice());
+  const vertices=vesselHullMesh(carrier).p;
+  let bays=0;
+  for(const system of systems){
+   p.system=system.name;p.mission=null;p.port=null;spawnLocal();
+   for(const port of world.filter(e=>e.kind==='station'&&!e.uninhabited)){
+    const record=system.ports?.find(e=>e.name===port.name);
+    const cam=portApronCamera(port,portVistaPlan(system,port,record)),dock=berthFrame(port);
+    const delta=V.sub(dock.inside,cam.eye),side=Math.sign(V.dot(delta,cam.basis[0]));
+    // If every vertex lies beyond the same side plane, even a triangle
+    // spanning the entire hull stays hidden at the widest permitted lens.
+    const normal=V.unit(V.sub(V.mul(cam.basis[0],side),V.mul(cam.basis[2],cam.maxHorizontalLens)));
+    const centre=V.dot(delta,normal),[x,y,z]=dock.basis.map(axis=>V.dot(axis,normal)*carrier.scale);
+    for(let i=0;i<vertices.length;i+=3){
+     const gap=centre+vertices[i+1]*y-Math.abs(vertices[i]*x+vertices[i+2]*z);
+     if(!(gap>0))throw Error(port.name+' exposes the transport at the start of launch');
+    }
+    bays++;
+   }
+  }
+  return bays;
+ })()`,120000);
+ assert.ok(total>=166);
+});
+
 test('an incoming ship turns continuously as the braking leg gives way to the arc',()=>{
  const run=departures();
  run(`

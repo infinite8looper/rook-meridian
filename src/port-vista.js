@@ -186,10 +186,16 @@ function portApronCamera(port,plan){
  // of the concourse. The stern crosses the side of the aperture more
  // slowly while the pilot can still see the turn into the muster line.
  const express=port.name===asterDeliveryPort(p.system);
- const lateral=express?180:plan.structure==='built'?130:92;
  const inward=express ? .40 : plan.structure==='built' ? .26 : .16;
+ // Some mooring collars project out of the door instead of stopping
+ // inside it. Extend the near side of the widest viewing cone to the
+ // far end of a 59 m stern, allowing 14 m either side of the rail.
+ const maxHorizontalLens=1.22,setback=3;
+ const reach=V.dot(V.sub(berth.inside,sill),berth.axis)+setback+59;
+ const sideSlope=(maxHorizontalLens+inward)/(1-maxHorizontalLens*inward);
+ const lateral=Math.max(express?180:plan.structure==='built'?130:92,14+reach*sideSlope);
  for(const side of [gallery,-gallery]){
-  const origin=mountToWorld([side*lateral,-9,-3],sill,berth.basis,1);
+  const origin=mountToWorld([side*lateral,-9,-setback],sill,berth.basis,1);
   const ray=V.unit(mountToWorld([-side*inward,.05*plan.pan,1],[0,0,0],berth.basis,1));
   let clearance=.7;
   for(const body of bodies){
@@ -201,7 +207,7 @@ function portApronCamera(port,plan){
  }
  // The long transport is removed only once it is fully behind the
  // jamb. Keep that edge outside the frustum even on 32:9 monitors.
- return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port,maxHorizontalLens:1.22};
+ return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port,maxHorizontalLens};
 }
 
 let dockVista=null,hangarRenderer=null;
