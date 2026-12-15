@@ -5,7 +5,8 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
-const folder=process.argv[2];
+const [, ,folder,scenario='direct']=process.argv;
+assert.ok(['direct','outage'].includes(scenario));
 if(folder)mkdirSync(folder,{recursive:true});
 for(const bell of [true,false]){
  const id=bell?'quill':'senet';
@@ -54,6 +55,16 @@ for(const bell of [true,false]){
  record('approach',true);
  reach('transit?.lane&&transit.age>2');
  record('lane');
+ if(scenario==='outage'){
+  tick('damageLane(ring(),180)');
+  reach('!transit');
+  record('dropped');
+  assert.ok(tick('!flight.auto&&laneOffline(ring())&&!lead().npcLane'));
+  reach('!laneOffline(ring())');
+  tick("maneuver('dock',ring())");
+  reach('transit?.lane&&transit.age>1');
+  record('back');
+ }
  reach("step()?.kind==='dock'&&!transit");
  tick("maneuver('dock',laneRoutePort('Leeds'))");
  reach("mode==='station'&&p.port==='Leeds'");

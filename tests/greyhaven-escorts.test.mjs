@@ -34,3 +34,15 @@ for(const bell of [true,false]){
   assert.ok(run("flight.autoMode==='formation'&&getE(flight.auto)===lead()"));
  });
 }
+
+test('Greyhaven relay damage and remaining repair time stay on their own physical line through Continue',()=>{
+ const run=arrival(true);
+ run(`const other=()=>greyhavenEscortRing(false);
+  damageLane(other(),37);damageLane(relay(),180);simTime+=11.5;resumeLog()`);
+ assert.ok(run("other().laneHull===143&&!laneOffline(other())&&laneOffline(relay())"));
+ assert.ok(run("Math.abs(laneRepairUntil(relay())-simTime-18.5)<.001"));
+ run("simTime+=18.51;updateLaneRepairs();resumeLog()");
+ assert.ok(run("!laneOffline(relay())&&other().laneHull===143&&p.greyhavenRings.length===1"));
+ run("arrive('Cambridge');save()");
+ assert.ok(run('!p.greyhavenRings'));
+});

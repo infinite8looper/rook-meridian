@@ -85,13 +85,15 @@ function queueTexasWingLane(entry,exit){
  }
 }
 
-// A Reach relay uses standard bores. Share the damage record only,
+// Reach and Greyhaven use standard bores. Share the damage record only,
 // leaving the mission and formation controllers in charge of rides.
+function greyhavenRelaySurvey(){return p.system==='Leeds'&&p.greyhavenSurvey}
 function savedTrafficRing(e){
- return twinLaneRelay(e)||!!(e?.kind==='lane'&&e.gridRings&&campusSurveyed());
+ return twinLaneRelay(e)||!!(e?.kind==='lane'&&e.gridRings&&(campusSurveyed()||greyhavenRelaySurvey()));
 }
 function twinLaneSaveKeys(){
  if(campusSurveyed())return ['reachRings',null];
+ if(greyhavenRelaySurvey())return ['greyhavenRings',null];
  if(p.system==='Texas'&&p.texasLaneSurvey)return ['texasRings','texasRide'];
  if(chartedIronmereCarbon()&&p.ironmereWaterSurvey)return ['verdantRings','verdantRide'];
  return null;
@@ -99,6 +101,7 @@ function twinLaneSaveKeys(){
 function saveTexasLaneFlight(){
  const keys=twinLaneSaveKeys();
  if(!campusSurveyed())delete p.reachRings;
+ if(!greyhavenRelaySurvey())delete p.greyhavenRings;
  if(p.system!=='Texas'){delete p.texasRings;delete p.texasRide}
  if(p.system!=='Manchester'){delete p.verdantRings;delete p.verdantRide}
  if(!keys)return;

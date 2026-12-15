@@ -62,6 +62,7 @@ function ride(name,cargo){
   reach('!transit&&!ferry().npcLane');
   assert.ok(tick('!flight.auto&&laneOffline(gridRing([shiftService(ferry()).lane,3]))'));
   record('outage');
+  assert.ok(tick('laneOffline(gridRing([shiftService(ferry()).lane,3]))'));
   tick("doAction('contactwing:'+ferry().id)");
   reach('transit?.formation===ferry().id');
   assert.ok(tick('getE(ferry().npcLane.entry).throughRelay'));
