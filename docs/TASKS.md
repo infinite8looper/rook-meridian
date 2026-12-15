@@ -662,6 +662,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Measure the switch from docking to the parked deck separately. Recheck gate traffic, lane entry and distant escorts at [five station windows](BROWSER-QA.md#station-traffic-and-first-landing).
 - [x] Profile immediate Continue at Brass Hollow and an immediate chart order at Rift-11. Prepare the receiving system during the opaque tunnel, share background hull builds with collision and stage visible excavators before opening the bay.
 - [x] Move the full-resolution sky decode off the flight thread, stage the gallery and seat, and repeat five station projections at 1080p and 2160p including turning hulls.
+- [x] Verify the desktop and compact landscape windows in Chrome. Profile Brass Gate under sustained patrol traffic, check the two manifests at the berth and follow Crowfoot out of the tunnel.
 - [ ] Reduce remaining startup spikes in world rendering, rock textures and cockpit instruments. Test several cold and warm runs at the same window size. Preserve the approved holosphere and the full-detail hulls.
 - [ ] Check cold and warm starts, engine glow, camera clearance, motion at the turn and frame timing on a physical landscape phone. Repeat at a dedicated loading rail.
 - [x] Fly the [Brass Hollow approach](BROWSER-QA.md#brass-hollow-final-approach), dock and launch facing out. Test contact on the visible towers, the notebook model and older airborne saves.
