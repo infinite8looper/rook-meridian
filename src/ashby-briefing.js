@@ -93,6 +93,49 @@ function sendAshbyInvitation(){
  save();
 }
 
+// Share the current radio instructions across the cockpit, log and Pause.
+// The dockside conversation has its own actions and can outlast the flight.
+// Add the reason in the log and on Pause. Only recap evidence already
+// available to this pilot. In particular, keep the mistaken identity open.
+function ashbyCaseNote(st){
+ const m=p.mission,s=m.customs;
+ if(st.bondedManifest&&s){
+  if(s.phase==='post'||s.phase==='inspect')return 'Kade thinks Ashby’s buyers can wave freight through customs. Your key lets you compare a ship’s declaration with its hold.';
+  if(s.phase==='order'||s.phase==='disable')return 'The fighter is carrying twenty excavation pieces. Ward wants the pilot alive to explain the license.';
+  if(s.phase==='statement')return s.line>=(surveyedRedMesa()?3:2)?
+   'The name on the license is Merrit Fenn. Ward called him Ashby. Fenn says his wife signed for the cargo.':
+   'The gray fighter has stopped. Ward still needs to identify the pilot.';
+  if(s.phase==='report')return 'The station crew survived. Rook wants to know how two loaded ships slipped past the watch.';
+  return 'Fenn had a valid license. Kade spotted Ashby at Verdant Reach just before the station went silent.';
+ }
+ if(st.kind==='hunt'){
+  if(['chase','duel','reacquire'].includes(m.hunt?.phase))return 'Ward identified Ashby as he left the loading hatch. Kade needs his testimony about the buyers.';
+  return 'A tug at Verdant Reach tagged the second transport. Its signal is the only lead to Ashby’s buyer.';
+ }
+ if(st.livePod)return 'Ashby ejected. His beacon works, but the air pump has failed.';
+ if(st.custodyCrossing)return 'Ashby is in the rescue cradle. Ward needs his custody beacon cleared for the return crossing.';
+ if(st.kind==='custody'||st.ashbyHandoff)return 'The prisoner transport never arrived at Hearth. Kade moved the handoff to the battleship at Slate Reach.';
+ if(outboundAshby())return 'Kade has your lead on Lonner. She needs an independent pilot to check the freight coming through Red Mesa.';
+ return '';
+}
+
+function ashbyFlightOrders(st){
+ const m=p.mission;
+ if(st.bondedManifest&&m.customs)return customsOrders();
+ if(st.kind==='hunt')return [st.text,huntHint()||'Follow the marked contact.'];
+ if(st.livePod){
+  const pod=obj(),air=recoveringAshby()?' · Air '+podAirClock():'';
+  const title='Recover Ashby alive'+air;
+  if(pod?.tractor)return [title,'Tractor attached · Stay in range until the pod is aboard'];
+  if(!pod||!inTractorRange(pod))return [title,'Objective (N) → Go To (F2)'+(pod?' · Close to '+displayDistance(fieldRange(pod)):'')];
+  return [title,'Tractor (B) · The rescue cradle takes no cargo space'];
+ }
+ if(st.custodyCrossing||st.kind==='custody')return custodyOrders();
+ if(st.ashbyHandoff)return ['Deliver Ashby to Slate Reach Command.','Bay three cleared · Objective (N) → Dock (F3)'];
+ if(st.kind==='crossing'&&outboundAshby()&&m.outbound)return ashbyDepartureHud();
+ return null;
+}
+
 function ashbyBrief(){
  const scene=p.mission.ashby;
  if(!ashbyAtHearth())return 'Meet Kade and Ward at the Hearth arrivals bar.';

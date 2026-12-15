@@ -76,6 +76,26 @@ try{
  await capture(run,'fileweather','Foundry · Second contract','Read the log. File the weather archive at Dispatch and check that the receipt leaves Kade on the radio.',"surveyDeskReady()&&assignmentText().includes('File weather archive')&&!p.ashbyInvited");
  run("doAction('dock:dispatch');doAction('surveyhandoff:deliver');if(radio.speaker!=='Kade'||!p.lastFieldReport)throw Error('Dispatch interrupted Kade');stationPage('concourse')");
  await capture(run,'ashbycall','Foundry · Kade calls back','Open Dispatch, plot a course to Hearth and follow the orders to the arrivals bar.',"p.port==='Pittsburgh'&&!awaitingAshby()&&ashbyIntervalBrief().includes('Plot a course')");
+ // Branch from Kade’s call, take Lonner’s camera lead and let Dock fly
+ // each outbound leg. Capture the junction and inspection on the same trip.
+ run(`doAction('acceptstory');launch();finishApproach();dockAt(obj());stationPage('bar');doAction('acceptstory');
+  const finishRoom=()=>{const s=p.mission.ashby;for(let n=0;n<18&&s.line<ashbyDialogue(s.room).length-1;n++)ashbyAction('next')};
+  finishRoom();ashbyAction('accept');launch();finishRoom();ashbyAction('windows');
+  finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');launch();finishApproach();
+  const flyLeg=(leg)=>{
+   keyFlight('KeyN',{});keyFlight('F3',{});
+   for(let i=0;i<3200&&p.system==='New York'&&p.mission.outbound?.leg===leg;i++)updateFlight(.05);
+  };
+  flyLeg(0)`);
+ await capture(run,'juniperturn','Juniper Reach · Change lanes','Resume and follow the second lane to Red Mesa. Let Ward speak to the Vigilant.',"mode==='flight'&&p.mission.outbound?.leg===1&&obj()===ashbyLaneRing(1)&&initialPortDisplay()==='orders'",['pause']);
+ run(`flyLeg(1);flyLeg(2);
+  if(p.system!=='Colorado')throw Error('Did not reach the Red Mesa watch');
+  keyFlight('KeyN',{});keyFlight('F2',{});
+  for(let i=0;i<980;i++)updateFlight(.05)`);
+ await capture(run,'convoyeta','Red Mesa · Customs watch','Resume. Watch the three lane arrivals count down, then listen for Ward to split the work.',"inspectionReceiver()&&watchArrivalSeconds(watchShip('survey'))>0&&bandContacts('Watch').length===0",['pause']);
+ run(`for(let i=0;i<900&&p.mission.customs.release==null;i++)updateFlight(.05);
+  focusId=watchShip('tools').id`);
+ await capture(run,'grayescort','Red Mesa · The third ship','A freighter is selected. Compare the selection with Orders, then use Objective and try scanning before and after closing the distance.',"inspectionReceiver()&&target()===watchShip('tools')&&obj()===watchShip('survey')",['pause']);
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

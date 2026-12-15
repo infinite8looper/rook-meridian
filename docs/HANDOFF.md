@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Red Mesa investigation
+
+**Current build.** b90ca04f adds [three chapter two review starts](BROWSER-QA.md#opening-first-orders-and-service-door) on carrier-622, port 8942, revision 87b0e1d1b0c71e47. All 14 pilots restored and the HTTP launcher matched. 348 focused tests passed. Ward’s objective previously switched to Vanner during reload with Plover selected. The gray escort now remains marked, while Plover stays selected. The Watch panel times inbound ships from their actual approach. See [the continuity audit](CAMPAIGN-CONTINUITY.md) for evidence, numbers and remaining checks. The browser host was unavailable earlier. No visual sign-off.
+
+**Continue.** Check the handoff from Ashby to Kade and the Pale Reach assignment after independent work. Carry both versions of Lonner’s lead forward. Fly the rescue to Slate Reach continuously and review the three new starts in both screen sizes. Return to [the missing Isar voice lines](VOICE-PRODUCTION.md) and Senet’s review. Keep the existing personal changes in src/npc-cargo.js and docs/HANDOFF.md separate. Check GitHub Pages independently of git. Earlier live captures were still running.
+
 ## December 15 · Earned dispatch and field archive
 
 **Start here.** [Eleven temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) in carrier-620, revision bb43a423b7eba9a8, on port 8942. 4b8a15cf replaces the direct credit in ashbycall with the actual patrol and survey rewards. The extra fileweather start catches a confusing landing. The report is paid only at Dispatch. Orders, Pause and the log now carry survey instructions and the landed action. All eleven restored. The local launcher matched via HTTP. 255 focused tests passed. A separate simulation checked Kade called once, then plotted the trip, saved, reloaded and launched with Hearth selected. Encounters used accelerated handlers, not a full real-time playthrough.

@@ -134,9 +134,13 @@ function assignmentText(){
   if(st.kind==='bounty')return bountyOrders().join(' ');
  }
  if(st?.briefing==='ashby')return ashbyBrief();
- if(st?.kind==='crossing'&&!st.custodyCrossing&&p.mission.ashbyRevision>=3&&p.system==='New York'){
-  if(p.port)return 'Kade has your lead on Lonner. Launch with Ward to check bonded cargo at the Red Mesa crossing.';
-  if(p.mission.outbound)return ashbyDepartureHud().join(' ');
+ if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
+  if(p.port){
+   if(outboundAshby()&&p.port==='Manhattan')return 'Kade has your lead on Lonner. Launch with Ward to check bonded cargo at the Red Mesa crossing.';
+   return 'Launch to resume the investigation. '+st.text;
+  }
+  const orders=ashbyFlightOrders(st);
+  if(orders)return [ashbyCaseNote(st),...orders].filter(Boolean).join(' ');
  }
  if(st?.kind==='meet'&&p.system===p.mission.system)return wardBrief();
  if(st?.patrol&&p.system===p.mission.system)return st.text+' '+patrolHint(st);

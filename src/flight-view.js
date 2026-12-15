@@ -723,9 +723,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!p.mission&&p.willardCourse){text=kadeMeeting().text;hint='Private dispatch · Nami Kade';}
  if(!p.mission&&p.departureCourse){text='Meet Kade on the Hearth landing apron.';hint='Independent flight · local contracts remain available.'}
  if(!p.mission&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
- if(outboundAshby()){[text,hint]=ashbyDepartureHud()}else if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
+ if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off){text=p.mission.witness?.surveyed?'Follow Milo Rell past the gate.':'Answer the lighter near the Meridian gate.';hint=p.mission.witness?.started?'Monitor the civilian and naval channels.':'Fly within hailing distance of Milo Rell.'}
- if((st?.custodyCrossing||st?.kind==='custody')&&!off)[text,hint]=custodyOrders();
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
  if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);
@@ -751,10 +750,10 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.fieldHandoff&&!off)hint='Objective (N) → Dock (F3) · Open Dispatch to file the report';
- if(st?.kind==='hunt'&&!off)hint=huntHint();
+ if(st&&!off&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===1){
+  const orders=ashbyFlightOrders(st);if(orders)[text,hint]=orders;
+ }
  if(searchActive()) [text,hint]=searchOrders(p.reliefSearch);
- if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
- if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
  const escort=!off&&greyhavenEscortGuide();

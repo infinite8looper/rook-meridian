@@ -652,7 +652,8 @@ function initialPortDisplay(){
  if(flight.portDisplay)return flight.portDisplay;
  const firstChapter=p?.mission?.source==='story'&&p.mission.index===0;
  const firstInterval=p?.chapter===1&&currentStoryWork()?.target!=null&&(!p.mission||p.mission.source==='job');
- return firstChapter||firstInterval||p?.ashbyCourse?'orders':'ship';
+ const investigation=p?.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===1;
+ return firstChapter||firstInterval||investigation||p?.ashbyCourse?'orders':'ship';
 }
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';

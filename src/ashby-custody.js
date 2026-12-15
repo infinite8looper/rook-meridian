@@ -268,7 +268,7 @@ function custodyOrders(){
     }
     const index=custodyCorridor(s);
     if(index!==null)return [index?'Take the naval lane to Slate Reach Command.':'Take the Juniper trade lane with Ward.',
-      s.leg?'Rendezvous at the exit.':s.rejoin?'Dock with the marked relay to resume the ride.':index?'Ten rings to the receiving ship.':'Five rings to the junction.'];
+      s.leg?'Rendezvous at the exit.':s.rejoin?'Marked relay · Objective (N) → Dock (F3) to rejoin':index?'Objective (N) → Dock (F3) · Ten rings to the ship':'Objective (N) → Dock (F3) · Five rings to Juniper'];
   }
   return {inbound:['Meet the patrol at Juniper Reach.','Dock with the marked lane ring or fly directly to the relay.'],
     ambush:['Repel the prisoner rescue attempt.','Protect your ship and the live pod. Juniper patrol is scrambling.'],

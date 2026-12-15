@@ -31,13 +31,26 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** The convoy and investigation tests exercise both sides of the 900 m gate, the updated log text, saved progress, both leads and the earned dispatch. The [temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) skip intervening events. The review script accepts Clear the approach and Deep-field echoes from the Foundry board. In the December 15 check, the patrol brought net worth from 10,000 to 13,235 cr. The archive was still unpaid when Rook landed. Filing at Dispatch added 2,450 cr and Kade called once. Plotting the course and reloading preserved Hearth as the target. The script moves Rook to each encounter and fast-forwards combat and readings, so a real-time flight is still needed to assess pacing and radio interference.
 
+## The Hollow Choir · the Ashby investigation
+
+| Moment | Reason to act | Controls and conditions |
+| --- | --- | --- |
+| Hearth → Juniper Reach → Red Mesa | Kade needs an outside pilot. Ward takes the lead on the customs channel. | Choose Objective and Dock at each marked lane. If interrupted, rejoin at the marked relay. Select the gate and Dock again after the second lane. Once queued, wait for the Vigilant. |
+| Gate → watch | The watch covers the end of the lane opposite Verdant Reach. | Objective and Go To bring the ship to the post. Stay within 200 m until the watch opens. The three ships approach on separate schedules. Watch shows predicted exits from their live trajectories. |
+| Watch → license | Ward takes the freighters. The fighter carries twenty excavation pieces. | Objective selects the gray escort even with a freighter selected. A distant scan may show cargo. Close to 700 m and Scan to read the declaration. Check Ward’s fallback if the pilot never scans. |
+| Detention → Verdant Reach | Ward has stopped a licensed carrier, Merrit Fenn. Kade locates Ashby elsewhere. | The log identifies the pilot after he speaks. Wait for Kade’s call, follow the marked lane and protect the station. The crew’s locator explains where to look next. |
+| Brasswater → rescue | The tug tagged a transport. Ward identifies Ashby at the loading hatch. His pod loses air. | Track the cargo, then the pilot. Rescue Orders show remaining air, approach distance and when the tractor engages. The cradle works even with a full cargo hold. |
+| Return → Slate Reach | Hearth’s prisoner transport never arrived. Kade changed the transfer berth. | Follow Ward to the Meridian gate. Check in with the Vigilant. After the Juniper interception, take the naval lane and wait for bay three. Dock with Slate Reach Command. Compare the receipt with the lead sent from Hearth. |
+
+**Verified in simulation.** Starting with the camera lead, Objective and Dock cleared both lanes and reached Red Mesa in about 109 seconds. The approach from the gate stopped 74 m from the post. The escort cleared the lane around 77 seconds after arrival. The Watch contact test saves during transit and again with a different ship selected. Before the fix the objective restored as the casting freighter. Now the tender remains selected and the fighter stays marked. The simulation read cargo at 1.26 km and verified the license only after closing. These are observations from the tested flight, not promised timings. Later rescue, homebound and receipt tests use separate checkpoints. Verify the whole arc in real time.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
 
 | Next section | Question to resolve on screen |
 | --- | --- |
-| Ashby’s investigation | Check the lane change at Juniper, identification at the gate, which transport needs a scan, live pod pickup and delivery. Verify that Kade’s response to each lead connects to the next investigation. |
+| Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Can a returning player identify the witness, the reason for the change of allegiance and which ports remain safe? |
 | Golden Anchor through Krell’s Refuge | Trace custody of the panels, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |

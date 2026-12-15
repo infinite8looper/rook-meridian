@@ -1,6 +1,7 @@
 'use strict';
 
 const surveyDriveHull=56;
+const watchOpenTime=26,watchEntryTime=18;
 const watchBriefing={
  rendezvous:['Ward','Welcome to Red Mesa, Rook. Come up beside the lane on my wing. Keep the gate behind you and leave the mouths of the rings clear.'],
  sighting:['Kade','Gamma Six, we have a sighting on the far side of the border. Verdant Reach has the other end of this line. I want somebody watching this end.'],
@@ -130,7 +131,7 @@ function watchCivilian(spec){
   const loaded=spec.role==='alloy'||spec.role==='tools';
   const e=spawnWatchShip(spec.role,'traffic',spec.name,spec.model,pos,{cargo:{...spec.cargo},hullIndex:spec.hullIndex??shipyardIndex(spec.model),scale:loaded?5:3,r:loaded?15:7,
     watchArrival:0,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),vesselClass:loaded?'Bonded freight':'Civilian'});
-  if(e&&surveyedRedMesa()&&e.watchArrival===0)inboundWatchPose(e,0);
+  if(e&&surveyedRedMesa()&&e.watchArrival!=null&&!e.watchPath)inboundWatchPose(e,0);
   if(e&&p.mission.customs.phase==='statement'&&spec.role==='survey'){
     e.driveOut=true;if(p.mission.customs.line>=(surveyedRedMesa()?3:2))e.name='Merrit Fenn · survey pilot';
   }
@@ -152,6 +153,10 @@ function startWatchWave(wave){
 }
 function nextInspection(){
   const s=p.mission.customs;
+  if(s.release!=null&&surveyedRedMesa()){
+    const escort=watchShip('survey');
+    if(escort&&escort.watchArrival==null&&!s.scans.includes('survey'))return escort;
+  }
   return nearest(watchConvoy().filter(x=>!s.scans.includes(x.role)).map(x=>watchShip(x.role)).filter(e=>e&&e.watchArrival==null));
 }
 function watchMarker(){
@@ -161,7 +166,7 @@ function buildCustoms(){
   const s=p.mission.customs??={phase:'post',time:0,scans:[],ships:{},lost:[],drive:surveyDriveHull,hull:360,wave:0};
   if(s.phase==='post')return watchMarker();
   if(['inspect','order','disable','statement'].includes(s.phase)){
-    for(const spec of watchConvoy())if(s.phase!=='inspect'||s.time>=(surveyedRedMesa()?18:spec.delay))watchCivilian(spec);
+    for(const spec of watchConvoy())if(s.phase!=='inspect'||s.time>=(surveyedRedMesa()?watchEntryTime:spec.delay))watchCivilian(spec);
     return s.phase==='inspect'?nextInspection()||watchMarker():watchShip('survey');
   }
   if(reachWingAtStation()){const objective=buildReachRaid();return s.phase==='relief'?reliefEntry():objective}
@@ -186,6 +191,10 @@ function focusWatch(e){if(e)focusId=objectiveId=e.id}
 function scanWatchShip(e){
   const s=p.mission?.customs;
   if(!s||!e.watchRole||!p.ashbyClearance||!watchConvoy().some(x=>x.role===e.watchRole))return false;
+  if(s.phase==='inspect'&&e.watchArrival!=null&&surveyedRedMesa()){
+    notify('Lane traffic · Wait for the ship to clear the ring before inspection.');
+    return true;
+  }
   const report=e.scanReport,role=e.watchRole;
   report.bond=role==='survey'?'Twenty excavation pieces · carriage license issued to M. Fenn':role==='alloy'?'Freight bond · casting stock':role==='tools'?'Freight bond · press tools':'Dispatch flight · unladen';
   notify('Customs inspection · '+scanCargoText(report),4500);
@@ -238,7 +247,7 @@ function updateSurveyWatch(s){
       if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=[0,0,0];ward.yaw=entry.yaw;ward.pitch=entry.pitch}
       s.time=0;s.calls={};focusWatch(watchMarker());notify('Watch missed · patrol restarted at the Red Mesa gate');save();return true;
     }
-    if(range<=200&&s.time>=26){
+    if(range<=200&&s.time>=watchOpenTime){
       setWatchPhase('inspect');focusWatch(watchMarker());watchTransmission(s,'explain');
       if(!flight.consolePage){s.autoReceiver=true;flight.sensorBand='Watch';flight.consolePage='Returns'}
       save();
@@ -247,7 +256,7 @@ function updateSurveyWatch(s){
   }
   if(s.phase!=='inspect')return false;
   if(s.time>=9)watchTransmission(s,'post');
-  if(s.time>=18)for(const spec of watchConvoy())if(!watchShip(spec.role))watchCivilian(spec);
+  if(s.time>=watchEntryTime)for(const spec of watchConvoy())if(!watchShip(spec.role))watchCivilian(spec);
   const escort=watchShip('survey');
   if(escort&&escort.watchArrival==null){
     if(s.release==null){
@@ -371,7 +380,7 @@ function resetWatch(e){
     for(const key of ['convoy','backup'])delete (s.calls||{})[key];
     flight.pos=watchAxes().post;flight.vel=[0,0,0];flight.speed=flight.throttle=0;
   }
-  setWatchPhase(phase);if(phase==='inspect')s.time=surveyedRedMesa()?18:23;
+  setWatchPhase(phase);if(phase==='inspect')s.time=surveyedRedMesa()?watchEntryTime:23;
   bolts=bolts.filter(b=>b.who!=='player'&&b.victim!==e.id);
   flight.auto=null;buildStage(false);save();notify('Civilian lost · customs checkpoint restored');return true;
 }
@@ -471,8 +480,48 @@ function updateCustoms(dt){
     }
   }
 }
+// Read the live approach time including the stagger between ships.
+function watchArrivalSeconds(e){
+ const path=e?.watchPath;
+ if(!path||e.watchArrival==null)return null;
+ return Math.max(1,Math.ceil(path.delay+path.run+path.ride.duration-e.watchArrival));
+}
+function inboundWatchStatus(s){
+ const escort=watchShip('survey'),eta=watchArrivalSeconds(escort);
+ if(eta!=null)return 'Gray escort · Lane exit in '+eta+' s';
+ if(s.time<watchEntryTime)return 'Inbound lane · Next report in '+Math.ceil(watchEntryTime-s.time)+' s';
+ return 'Waiting for the escort to clear the lane';
+}
+// The contact under the cursor may be a freighter even after Ward assigns
+// the escort. Keep the player's selection separate from the mission target.
+function watchInspectionOrders(s){
+ const escort=watchShip('survey'),selected=target();
+ if(surveyedRedMesa()&&s.release==null){
+  return ['Hold at the customs post.',inboundWatchStatus(s)];
+ }
+ if(escort&&escort.watchArrival==null&&s.release!=null){
+  const title='Read the gray escort’s declaration.';
+  if(selected!==escort)return [title,'Ward has the freighters · Objective (N) selects the fighter'];
+  if(!inInspectionRange(escort))return [title,(escort.scanReport?'Cargo only · ':'')+'Go To (F2) · Scan within 700 m'];
+  return [title,'In range · Scan (O) to check the customs seal'];
+ }
+ return ['Inspect ships arriving at the lane.','Select a ship · Scan (O) within 700 m · '+s.scans.length+' read'];
+}
+
+function watchPostOrders(s){
+ const surveyed=surveyedRedMesa(),limit=surveyed?200:310;
+ const range=dist(flight.pos,watchAxes().post);
+ if(range<=limit){
+  const time=surveyed?Math.max(0,Math.ceil(watchOpenTime-s.time)):0;
+  return ['Hold at the customs post.','Stay within '+limit+' m'+(time?' · Watch opens in '+time+' s':' while Ward opens the watch.')];
+ }
+ return ['Take up the customs watch.','Objective (N) → Go To (F2) · Close to '+limit+' m'];
+}
+
 function customsOrders(){
   const s=p.mission.customs;
+  if(s.phase==='post')return watchPostOrders(s);
+  if(s.phase==='inspect')return watchInspectionOrders(s);
   if(reachPatrol()){
     if(s.phase==='relief'){
       const next=transit?.lane?'Remain in the lane':s.rejoin?'Rejoin at the marked relay':'Dock with the marked relay or join Ward’s formation';
@@ -487,11 +536,11 @@ function customsOrders(){
     }
   }
   return {
-    post:['Take up the customs watch.','Fly to the marked holding point beside the outer trade lane.'],
-    inspect:['Inspect ships arriving at the lane.','Select a ship and press O within 700 m · '+s.scans.length+' manifests read'],
     order:['Intercept the gray fighter.','Follow the ship while Ward orders the pilot to stop.'],
     disable:['Disable the fighter’s drive.','Fire from behind the ship or use a cruise disruptor · drive '+Math.ceil(s.drive/surveyDriveHull*100)+'%'],
-    statement:['Hold fire. Identify the pilot.','Remain on the customs channel while Ward takes the statement.'],
+    statement:s.line>=(surveyedRedMesa()?3:2)?
+      ['Hold fire. This is Merrit Fenn.','Ward is recording his statement · Stay on the channel.']:
+      ['Hold fire. Identify the pilot.','Wait for Ward to check the carriage license.'],
     relief:['Answer Verdant Reach’s distress call.','Dock with the marked lane ring or fly directly to the station.'],
     defend:['Defend Verdant Reach.','Intercept the raiders attacking the station · life support '+Math.ceil(s.hull/360*100)+'%'],
     report:['Receive the station damage report.','Stay on the channel for the tug crew’s tracker coordinates.']

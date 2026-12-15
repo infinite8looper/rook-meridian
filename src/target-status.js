@@ -344,7 +344,11 @@ function updateLiveReturns(host){
   const readout=host.querySelector('.watch-readout'),scan=host.querySelector('[data-action="flightcmd:KeyO"]');
   if(readout&&scan){
    const eligible=contact?.watchRole&&!contact.watchRaider&&contact.watchArrival==null;
-   const message=eligible?(contact.scanReport?.bond?scanCargoText(contact.scanReport):'Unread declaration · '+displayDistance(dist(flight.pos,contact.pos))):'Select an arriving ship · scanner range 700 m';
+   const watch=p.mission.customs;
+   const message=eligible&&contact.scanReport?.bond?scanCargoText(contact.scanReport):
+     watch.release==null?inboundWatchStatus(watch):
+     contact?.watchRole!=='survey'?'Ward has the freighters · Select the gray escort':
+     !inInspectionRange(contact)?'Close to 700 m · '+displayDistance(dist(flight.pos,contact.pos))+' away':'In range · Scan the escort’s declaration';
    if(readout.textContent!==message)readout.textContent=message;
    scan.disabled=!eligible||!canScanShip(contact)||!inInspectionRange(contact);
   }
@@ -360,7 +364,16 @@ function updateLiveReturns(host){
   host.querySelector('[data-action="flightcmd:KeyB"]').disabled=locked||
    !world.some(e=>areaTractorCargo(e)||areaTractorWreck(e));
  }
- const visible=bandContacts(band),prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
+ const visible=bandContacts(band);
+ if(band==='Watch'&&inspectionReceiver()){
+  // Show approaching ships as read-only until each clears the ring. Do
+  // not expose them through targeting or allow inspection during transit.
+  for(const spec of watchConvoy()){
+   const e=watchShip(spec.role);
+   if(e&&e.watchArrival!=null)visible.push(e);
+  }
+ }
+ const prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
  // Retain button nodes while the pilot taps or double-clicks a moving contact.
  let freeHold;
  visible.forEach((e,i)=>{
@@ -370,6 +383,8 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=contactDisposition(e).toLowerCase();
+  const inbound=band==='Watch'&&e.watchArrival!=null;
+  if(row.disabled!==inbound)row.disabled=inbound;
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
@@ -379,7 +394,8 @@ function updateLiveReturns(host){
    if(!tow&&room<count)tow=room?' · room '+room:' · hold full';
    tow=' · ×'+count+tow;
   }
-  const reading=band==='Convoy'?convoyReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
+  const eta=inbound?watchArrivalSeconds(e):null;
+  const reading=inbound?(eta==null?'Inbound':'Exit · '+eta+' s'):band==='Convoy'?convoyReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
   if(band==='Convoy')row.dataset.damage=e.driveOut||convoyHull(e)<40?'critical':convoyHull(e)<70?'damaged':'sound';
   else delete row.dataset.damage;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
