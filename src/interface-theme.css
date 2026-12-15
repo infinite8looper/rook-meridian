@@ -809,6 +809,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .status-layout .contact-bands button{padding:5px;font-size:12px}
  .status-layout .status-plot{max-width:calc(200dvh - 210px);margin-inline:auto}
  .status-layout .status-equipment h2{font-size:16px;margin:2px 0}
+ .status-layout .status-manifest h3{font:600 12px var(--mono);color:#9abeb4;margin:6px 0 0}
+ .status-layout .status-manifest p{font-size:12px;margin:2px 0;line-height:1.25}
  .status-layout .status-part{gap:0 6px;font-size:13px}
  #ui:has(.status-layout)~#toast{top:auto;bottom:8px;left:auto;right:14px;transform:none;width:35vw;font-size:11px;padding:6px 8px}
 }
@@ -1316,6 +1318,27 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
   top:62px;left:8px;transform:none;width:24vw;padding:6px;font-size:11px;max-height:calc(50dvh - 66px)
  }
  #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.tele{max-height:calc(50dvh - 12px)}
+}
+
+/* The caller is normally centred in the aft window. Leave that sight line
+   open, including while a thumb is choosing whether to surrender freight. */
+@media(orientation:landscape) and (max-height:520px) and (max-width:960px){
+ #ui.flight[data-aft]>#policeDemand.police-demand:not([hidden]){
+  left:max(8px,env(safe-area-inset-left));top:52px;transform:none;width:clamp(178px,29vw,240px);
+  max-height:min(136px,calc(100dvh - 108px));padding:4px 6px;overflow:auto;touch-action:pan-y;
+  font:12px/1.25 var(--mono);border-left:2px solid #e5ba72;background:linear-gradient(115deg,#0c2531fa,#071522ed)
+ }
+ #ui.flight[data-aft]>.police-demand .police-caller{
+  width:100%;margin:0;padding:2px 0;white-space:normal;overflow-wrap:anywhere;font-size:11px
+ }
+ #ui.flight[data-aft]>.police-demand .police-time{font-size:11px;color:#acd1d5}
+ #ui.flight[data-aft]>.police-demand>div{display:flex;gap:4px}
+ #ui.flight[data-aft]>#policeDemand>div button{margin:2px 0 0;padding:3px 1px;flex:1;font-size:11px;text-align:center;line-height:1.2}
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))>.tele{max-height:max(40px,calc(100dvh - 204px))}
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))>.comms,
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))~#toast{
+  left:52%;top:52px;transform:translateX(-50%);width:35vw;max-height:22dvh
+ }
 }
 
 .commodity-rating::before{content:"";display:inline-block;width:.55em;height:.55em;border:1px solid currentColor;background:currentColor;margin-right:.4em;vertical-align:.08em}

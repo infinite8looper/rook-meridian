@@ -272,7 +272,7 @@ function policeHostileTo(faction){
 }
 function policeDemandPanel(){
  return '<section class="police-demand" id="policeDemand" aria-label="Cargo demand" hidden>'+
-  button('Select caller','police:mark','smallBtn police-caller','Select the ship demanding cargo')+'<p class="police-cargo"></p><span class="police-time"></span><div>'+
+  button('Select caller','police:mark','smallBtn police-caller')+'<p class="police-cargo"></p><span class="police-time"></span><div>'+
   button('Jettison · F7','police:drop','smallBtn')+button('Decline · F8','police:decline','smallBtn')+'</div></section>';
 }
 function updatePolicePanel(){
@@ -281,8 +281,11 @@ function updatePolicePanel(){
  panel.hidden=mode!=='flight'||order?.phase!=='demand';if(panel.hidden)return;
  const caller=flight.inspector,mark=panel.querySelector('.police-caller');
  const selected=!!caller&&target()===caller;
- mark.textContent=(selected?'Tracking · ':'Select · ')+DisplayNames.text(caller?.name||order.faction);
- mark.setAttribute('aria-pressed',String(selected));
+ const label=(selected?'Tracking · ':'Select · ')+DisplayNames.text(caller?.name||order.faction);
+ if(mark.textContent!==label){
+  mark.textContent=label;
+  mark.setAttribute('aria-pressed',String(selected));
+ }
  panel.querySelector('.police-cargo').textContent='Jettison '+Math.min(order.pirate?pirateOutstanding(order):order.count,p.cargo[order.good]||0)+' × '+DisplayNames.text(order.good);
  panel.querySelector('.police-time').textContent=Math.ceil(order.remaining)+' s to respond';
 }

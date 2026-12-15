@@ -36,6 +36,12 @@ for(const pirate of [false,true]){
   return pilot;
  }
  const call=record('call');
+ run(`flight.yaw+=Math.PI;flight.pitch=-flight.pitch;
+  flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;`);
+ record('aft');
+ run("doAction('flightcmd:rear')");
+ assert.ok(run("lookingBack()&&V.dot(flight.direction[2],V.sub(caller().pos,flight.pos))<0"));
+ run("localStorage.setItem(slotKey('free'),"+JSON.stringify(JSON.stringify(call))+");startPilot('free')");
  run(`doAction('police:mark');
   if(pirate){
    flight.engineKill=true;flight.vel=V.mul(flight.direction[0],-115);flight.speed=115;
