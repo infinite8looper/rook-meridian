@@ -13,7 +13,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Prepare contact labels and hull contours during grid ignition without exposing them. Confirm traffic draws on every frame through the two high canteen windows and that the host station stays hidden.
 - [x] Stage the first scope draw and handle hull changes on shared glass, including a purchase during the old hull’s decode.
-- [ ] Reduce the remaining clearance spike. [Two desktop replays](BROWSER-QA.md#launch-after-a-refit) measured 27–33 ms at the first cockpit frame. Compare HUD mounting and layout separately. Check a real phone.
+- [x] [Measure HUD mounting and layout separately](BROWSER-QA.md#station-departures-and-the-first-cockpit-frame). Draw direct and queued departures on clearance. Build both Lens stations in the background and verify the transferred geometry against the normal builders.
+- [ ] Check immediate launches on a physical phone in landscape. Compare cold and warm Sable Anchor, including a launch while the station worker is busy. Separate time since the last idle deck draw from time after tapping Launch.
 
 - [x] [Draw the cockpit on the clearance tick](BROWSER-QA.md#first-frame-at-clearance). Move the gate texture decode off the main thread. Stagger projector preparation during the initial dark interval.
 

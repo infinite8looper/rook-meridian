@@ -1,5 +1,27 @@
 # Local browser verification
 
+## Station departures and the first cockpit frame
+
+Choose the highlighted pilot in local review `1679586b8f34b214`. Each pilot uses the current game and a separate review save.
+
+* [Verdant Reach viewing gallery](http://127.0.0.1:8942/carrier-549/review-starts.html?start=departures). Stay on the deck for a minute. Look for the bow at the window edge, the rest of the ship following it and a smooth turn into the convoy. The parked ship should stay in full view.
+* [Join the departure queue](http://127.0.0.1:8942/carrier-549/review-starts.html?start=clearexit) or use the [short landscape preview](http://127.0.0.1:8942/carrier-549/review-landscape.html?start=clearexit). Watch the preceding transport clear the window. The cockpit should face out on the clearance tick. Check the major grid, minor grid, labels and contours in that order.
+* [Sable Anchor](http://127.0.0.1:8942/carrier-549/review-starts.html?start=launch). Click **Launch**. Repeat immediately after opening to exercise the fallback when the station worker is still building. A cold launch can take longer. No nearby ship crossed the view in the seeded Sable run.
+
+Desktop Chrome in the gallery sampled 120 draws/s and a maximum gap of 12 ms. The 65-second simulated Verdant run saw 12 traffic contacts at each of 30, 60 and 120 Hz. Minimum clearance from the camera to a bounding sphere was 46.3, 46.7 and 46.9 m. No skipped draws with visible travel over half a pixel, repeated moving positions or camera strikes. The direct and queued departures both reached flight. Reproduce the trajectory checks locally with
+
+```sh
+for hz in 30 60 120
+do
+  node scripts/play/launch-traffic.mjs "$hz" --watch --seed=window dist/review/dec14-chair171/booked.json
+done
+node scripts/play/launch-traffic.mjs 60 --seed=window dist/review/dec14-chair171/booked.json dist/review/dec12-watch463/sable.json
+```
+
+Append `&timing=1&profile=mount` for the first cockpit draw. The top-level **First view** includes the HUD and rail draw. For immediate clearance, **Action to draw** and **Action through layout** start at the Launch handler. They exclude the idle wait before the click. A queued departure omits those two readings so the wait behind another ship cannot inflate them. These timings end before the monitor presents the frame. **Pending style** and **Pending layout** force the remaining work after the controls are visible. During the Verdant change, the camera call dropped from 6.6 to 0.2 ms. First view took 12.1 ms, then style and layout 1.1 and 1.3 ms. The clearance gap reached 21 ms, down from 30 ms. Short landscape is a desktop simulation.
+
+Use `&timing=1&profile=1` for the longer breakdown. Desktop Chrome at Sable Anchor originally spent 170.5–193.2 ms in the world draw on launch. Building the rock, habitation and foundations in the worker brought that down to 22.8 ms. Staging the docking fixtures and room lights brought it to 17.0 ms in this build. The peak launch gap fell from 225–254 to 44 ms. That measure can include the previous idle deck interval at 24 Hz. These are individual runs with time for the worker to finish. Repeat on a physical phone and with cold textures.
+
 ## Launch after a refit
 
 Review `bedb83ffcbcaa640` by choosing the highlighted pilot in [Verdant Reach](http://127.0.0.1:8942/carrier-544/review-starts.html?start=departures), [queue to cockpit](http://127.0.0.1:8942/carrier-544/review-starts.html?start=clearexit) or [the short landscape preview](http://127.0.0.1:8942/carrier-544/review-landscape.html?start=clearexit). When changing ships with the same windshield, compare the silhouette on the center display with the new hull. Watch the switch bank and the paint at the edges of the glass. Also try a direct launch without visiting the dealer.

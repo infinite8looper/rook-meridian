@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Lens launch
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, TASKS.md and the preceding Nightjar and Rift entries. Preserve the original setting, approved projector, landscape controls, off-axis gallery and the Senet visual review before rolling out more acted scenes. Keep unrelated work in src/npc-cargo.js, docs/HANDOFF.md, notes, .claude and the local head targets separate.
+
+**Review 1679586b8f34b214.** Serve /private/tmp/rook-dec12-tank-replot-site on 127.0.0.1 port 8942. Click the highlighted pilot in [Verdant traffic](http://127.0.0.1:8942/carrier-549/review-starts.html?start=departures), [queue to cockpit](http://127.0.0.1:8942/carrier-549/review-starts.html?start=clearexit), [short landscape](http://127.0.0.1:8942/carrier-549/review-landscape.html?start=clearexit) or [Sable Anchor](http://127.0.0.1:8942/carrier-549/review-starts.html?start=launch). At Sable press Launch. The menu has 183 pilots, all checked in the game VM. Keep this review and previously linked versions. Only unlinked experiments 545–548 were removed in this pass.
+
+**f928bfb7.** Draw the cockpit synchronously on direct or queued clearance. Defer layout until the controls reach the glass. Build the two inhabited rock stations in a classic worker sharing flight-math.js. Keep the synchronous fallback and preserve identity for pre-existing collision entries. Stage room lights and Cobalt fixtures by frame. Byte comparisons passed for both station variants. The unchanged voice catalog regenerated in memory. Static build passed. Clean mirror batches passed 785 and 907 tests. The 12 private review tests passed again after adding the action clock. Review helpers allow only local cloud maps through their billboard guard.
+
+**Launch motion.** See [timings and replay commands](BROWSER-QA.md#station-departures-and-the-first-cockpit-frame). Verdant Reach cleared the spectator throughout three seeded 65-second runs at 30, 60 and 120 Hz. Desktop Chrome sampled 120 draws/s with a 12 ms max gap. The queued launch changed from 30 to 21 ms. Sable’s manual launch peak went from 225–254 to 44 ms after the worker finished. The world draw went from 170.5–193.2 to 17.0 ms. The idle deck can contribute up to a 24 Hz interval.
+
+**Next.** Use &timing=1&profile=mount after a cold open and again after the deck settles. The new Action through layout timer excludes idle time and queue waits. Its direct and queued paths passed with real pilots in the VM. Browser action timing and a real landscape phone remain open. Watch the wait if Launch beats the worker. Check the Rift dialogue casting list before recording. GitHub still failed DNS on branch push. Backup dist/review/lens-launch.bundle requires f711607d. Retry an ordinary branch push when the host resolves.
+
 ## December 15 · Nightjar launch
 
 Continue on expansion/beams-and-discoveries. Read the preceding Rift canteens entry for the wider plan and the original player brief. Keep Rook’s fiction original, preserve the approved projector and landscape controls, and keep Senet as the only acted scene being considered for rollout. Retain local work from other sessions. The latest player report was ships crossing the camera and moving in jerks.
