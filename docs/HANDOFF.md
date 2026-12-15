@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Greyhaven relay clearance
+
+Continue on expansion/beams-and-discoveries. Use PLAYER-BRIEF.md, TASKS.md and the earlier entries for the original game direction. Keep the single acted-scene sign-off at Senet’s service door. Preserve the unrelated HANDOFF whitespace, Aster cargo change, notes, .claude and cast-shape files.
+
+**6609270a · [Greyhaven escort approaches](BROWSER-QA.md#greyhaven-escort-approaches)**. Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-580 build 5bd4850c6a1217b5 passed HTTP and all 276 pilot loads. Use senetline, quillline, quillall, quillmiddle, senetlast and lastwatch. The manifest /private/tmp/rook-slag107-starts.json uses dist/review/dec15-escort-{direct,outage,middle,last}209 and dec15-escort-direct-000-208. Build a fresh numbered folder from the clean mirror /private/tmp/rook-seat24-check.3sgrV8. Keep the old review links working. Last prune check 13:08 EST found nothing eligible. Recheck with scripts/prune-flight-reviews.mjs around 15:08.
+
+**Why it changed**. Senet’s route used the name of the opposite journey. Quill’s orders pointed 33 km back. Keep transit.e on the entry for drive and repair, put focus and objective on the exit when coupling or resuming, and preserve a pilot’s separate selection. Open Orders for the next helm action. On exit wait for the crew before docking. Kade and Rook used to pass within 0.15 m centre to centre. Coupled vessels skip normal contact handling. They now hold separate positions through larger openings, turn onto the lane upstream and fan out beyond the rim. Old centreline saves ease apart over 0.8 s. The change cannot undo an overlap already present in a save.
+
+**Evidence**. All 508 targeted tests passed in /private/tmp/rook-dec15-guide210.log with Node 22, including a7d003db which fixes a test variable collision. See /private/tmp/quay86-vm210.log for pilot checks. scripts/play/greyhaven-escorts.mjs ran both crews direct, through early and middle repairs and on a last-span coast via Orders. At 20 Hz the minimum clearance between bounding spheres while coupled was 14.12 m. No contacts, frame hits or hull loss. See /private/tmp/rook-dec15-escort-*209.log. Also flew direct and last with helm commands, and all eight direct watch combinations including Quill alone (*208.log). Check every name across the shop conversation, the 7,000 cr fee once and the watch record. This excludes external gear and the frame sweeps take one orientation per tick.
+
+**Live checks**. Chrome 577 Quill reached the concourse with 9,300 cr, 578 Senet made it to the shop prompt in landscape. These preceded the spacing change. In 579 saw Relay 1 count down, the cleared windshield and Dock after the radio. In 580 both lines of the shorter hold order fit 667 × 275 through Senet and Kade. Review text is still small. Six voice assets checked separately. System audio recording was unavailable. Next check the live mix, Kade’s rushed delivery, physical phone controls and hand-steered approaches. Continue the detailed ship and location work. No further acted scenes before visual review.
+
+**Delivery**. Public branch verified at f711607d. The per-command resolver and CA workaround can read the branch. Git credentials remain unavailable here despite normal Terminal login. Keep certificate verification on and do not request another login. Local incremental backup target dist/review/relay-approaches.bundle requires f711607d. The game measured 485.67 MB before the chooser and fresh previews. Use the actual assembled Pages workflow report to decide on video hosting.
+
 ## December 15 · Ovenbird in the sight
 
 Continue on expansion/beams-and-discoveries. See PLAYER-BRIEF.md, TASKS.md and the earlier handoffs for the longer plan. Keep the original Rook story and the single acted-scene review gate for Senet. Preserve the older HANDOFF whitespace changes, the user's Aster cargo edit, notes, .claude and cast-shape files.
