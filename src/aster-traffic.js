@@ -468,19 +468,19 @@ function asterReturnFace(e,gate){
  const sign=e.returnMouth?.sign??(V.dot(axis,V.sub(e.pos,gate.pos))>0?-1:1);
  return {sign,fix:builtGatePoint(gate,builtGateFacePoint(builtGateDockPoint2,sign))};
 }
-function enterAsterReturnGate(e,gate,dt){
+function enterAsterReturnGate(e,gate,dt,depart=departAsterFreight){
  const {sign,fix}=asterReturnFace(e,gate);
  const mouth=e.returnMouth??={sign};
  advanceNpcCruise(e,dt,false);
  holdBuiltGate(gate,e.pos);
  if(!mouth.aligned){
-  const waiting=world.some(q=>q!==e&&!q.dead&&q.backhaul&&q.returnMouth&&
-   (q.returnMouth.aligned||q.asterSlot<e.asterSlot)&&dist(q.pos,fix)<185);
+  const waiting=world.some(q=>q!==e&&!q.dead&&(q.backhaul||q.driftRun?.returning)&&q.returnMouth&&
+   (q.returnMouth.aligned||(q.asterSlot??q.patrolSlot)<(e.asterSlot??e.patrolSlot))&&dist(q.pos,fix)<185);
   if(waiting&&dist(e.pos,fix)<230){e.vel=[0,0,0];return}
   if(steerPatrol(e,fix,95,dt))mouth.aligned=true;
   return;
  }
- if(steerPatrol(e,gate.pos,105,dt))departAsterFreight(e,gate);
+ if(steerPatrol(e,gate.pos,105,dt))depart(e,gate);
 }
 function followAsterFile(e,lead,dt){
  // Leave the pilot a clear starboard berth as the file turns into a ring.

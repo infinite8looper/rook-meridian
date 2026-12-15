@@ -156,7 +156,7 @@ function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,esc
   if(fleet==='zoner'&&!place){e.turretLoadout=Array(5).fill(e.turretLoadout[0]);e.personality='merchant';e.scale=4.8}
  }
  return Object.assign(e,{saffronPatrol:route.key,pilotLevel:(route.leaderLevel??route.level)-(place>0&&!route.flat&&e.thetaJob!=='escort_leader_job'?1:0),patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
-  patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
+  patrolLeg:leg,patrolReverse:reverse,name:route.callsign||route.name+' '+(group+1)+'–'+(place+1)});
 }
 function saffronWingOffset(place,route){
  if(route?.wingOffsets)return route.wingOffsets[place];
@@ -170,7 +170,7 @@ function spawnSaffronPatrol(route,leg,state,near){
   const occupied=new Set();
   for(const e of world){
    // Ore shuttles share the route controller but never reserve a patrol beat.
-   if(!e.saffronPatrol||e.cedarHaul?.beryl||e.dead||occupied.has(e.patrolGroup))continue;
+   if(!e.saffronPatrol||e.cedarHaul?.beryl||e.driftWorker||e.dead||occupied.has(e.patrolGroup))continue;
    occupied.add(e.patrolGroup);
    if(insideSaffronLeg(route.legs[leg],e.pos))return;
   }
@@ -234,6 +234,7 @@ function updateSaffronPatrols(dt){
    if(Math.random()<(route.fleet==='hunter'?.4:.29))spawnSaffronPatrol(route,leg,state,near);
   }
  }
+ if(state.driftHeartbeat!=null&&driftWatchActive())return updateRegionalPopulation(driftWatchZones,state,'driftHeartbeat',dt,drawDriftWatch);
  return inside;
 }
 const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
@@ -295,6 +296,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.driftWorker?{cargo:{...e.cargo},cargoAge:{...e.cargoAge},driftRun:e.driftRun,returnMouth:e.returnMouth,driftVisit:savedNpcBerth(e)}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
   ...(e.ironmereRecovered?{ironmereRecovered:e.ironmereRecovered}:{}),
   ...(e.ironmereAssault?{ironmereEngaged:e.ironmereEngaged}:{}),
@@ -320,6 +322,7 @@ function restoreSaffronPatrols(restore,arrival){
    if(e.scanReport.activity)e.scanReport.activity=e.scanReport.activity.replace(/( · D\d+)\1$/,'$1');
    if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
   }
+  if(data.driftVisit&&route.service)restoreNpcBerth(e,laneRoutePort(route.service.station),data.driftVisit);
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
   if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);

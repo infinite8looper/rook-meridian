@@ -316,7 +316,9 @@ function asterFreightFixes(carrierName=null){
   }
  }
  for(const e of world){
-  if(e.dead||!e.scanReport||!['transport','freighter'].includes(e.asterTrade))continue;
+  if(e.dead||!e.scanReport)continue;
+  if(e.driftRun&&!e.driftRun.returning)track(driftDestination(e,currentPatrolRoute(e.saffronPatrol)),e.name,e.scanReport,'Inbound');
+  if(!['transport','freighter'].includes(e.asterTrade))continue;
   if(e.asterReceiptDue)track(laneRoutePort('Ames Research Station'),e.name,e.scanReport,'Inbound');
   else if(e.deliveryPort)track(asterTradeGate(e),e.name,e.scanReport,e.backhaul?(e.chairRun||e.exchangeGate?'Outbound':'Return load'):'Inbound');
  }

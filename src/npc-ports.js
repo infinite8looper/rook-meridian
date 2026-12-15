@@ -236,6 +236,7 @@ function updateNpcPort(e,dt){
   else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
   else if(e.thetaJob)thetaTradeLaunch(e);
+  else if(e.driftRun)loadDriftWorker(e);
   else if(e.gikkaTrade)gikkaPortFreight(e);
   else if(e.asterCobalt){loadAsterHoleFreight(e);e.asterDestination='Colorado'}
   else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
@@ -258,6 +259,7 @@ function updateNpcPort(e,dt){
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.hudsonOrder?.stops||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
+ if(e.driftRun&&s.phase==='docked')receiveDriftWorker(e,port);
  if(e.cedarHaul?.beryl&&s.phase==='docked')receiveBerylCarrier(e,port);
  if(e.deliveryPort&&s.phase==='docked'){
   s.duration=24;

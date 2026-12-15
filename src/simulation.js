@@ -1002,7 +1002,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
  enterFlight(true);
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
  buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
- populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
+ populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;
  }
@@ -1673,7 +1673,7 @@ function updateLocalWorld(dt,playerFrom){
  if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);
  if(p.system==='Manchester'&&p.ironmereScavengerSurvey)updateIronmereScavengers(dt);
- if(p.system==='Tau-23')startBerylHaulage();
+ if(p.system==='Tau-23'){startBerylHaulage();if(p.saffronPatrols?.driftHeartbeat!=null)updateIronmereScavengers(dt)}
  updateAsterPopulation(dt);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){

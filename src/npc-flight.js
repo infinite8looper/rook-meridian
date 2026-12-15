@@ -69,7 +69,7 @@ function npcSceneryDetour(e,destination,direction,distance){
   }
  }
  for(const body of world){
-  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
+  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.cargoDepot&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.avoidRadius||(body.bellStation?berthBodyRadius(body):body.r);
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
