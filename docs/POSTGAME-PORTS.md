@@ -162,6 +162,15 @@ In free flight or after the campaign, check Dispatch at Brass Hollow or Juniper 
 | Pitcher | Juniper Water Six | 30 Fertilizer | 112 Water |
 | Old Measure | Juniper Water Seven | 28 Terraforming Gases | 96 Water |
 
+### The night register
+
+Tavi Orr has a problem with the water roll. The meter at the old pump stopped moving, and the clerk took eight occupied cabins off the books. Scan Little Rain, Pitcher or Old Measure **on its way out** and choose **Ride with** in the pilot log. Stay within 3 km until the return delivery. If you drift away you have 12 seconds to get back. Wait for the cutter to release the shuttle, then scan its new cargo.
+
+Mara Orr gives you 22 seconds of flight time to answer. The pilot log pauses the clock while you read. You can reserve 640 cr of your 1,800 cr fee for water, promise eight cans from your hold, or refuse and protect the shuttle from the pump watch. Silence also leads to an interception. Whichever you choose, you still need the second scan before delivery.
+
+Wait for both signatures before docking. Collect from Tavi on the Juniper Hollow concourse. If you promised the cans, the pilot log can route you to Lantern Hollow for the balance. You can also let Tavi deduct the purchase from your fee at Juniper. A lost shipment earns nothing. Ask Tavi for another watch if you missed a delivery.
+
+### Working the rails
 
 Five excavators line the two original buoy chains. Carbon Works Two and Four sit 1,500 m apart. Their two tank banks occupy the gap. In the western methane field, Juniper Water Five, Six and Seven follow a northeast line through three separate ice faces. Each pilot approaches the medium or large aft socket for their hull. In the transfer camera, choose **Cutter watch** to see the two heads reaching their own rock. Return to **Freight coupling** to inspect the transfer. [Eastern installations and storage](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L942-L989) · [Western installations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L1081-L1125) · [Five ice-carbon faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L3115-L3143)
 
@@ -387,7 +396,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
 | Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks, 11 local areas and 7 freight services checked, audit remaining long trade routes |
-| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | five freight circuits checked, audit through traffic and patrols |
+| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | five freight circuits and ten local watch areas checked, through traffic audit open |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
 | Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |

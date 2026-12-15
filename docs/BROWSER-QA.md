@@ -1,5 +1,30 @@
 # Local browser verification
 
+## Freight traffic through the viewing bay
+
+[Verdant Reach](http://127.0.0.1:8942/carrier-494/review-starts.html?start=departures&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-494/review-starts.html?start=silverpass&timing=1) · [Cockpit launch](http://127.0.0.1:8942/carrier-494/review-landscape.html?start=clearexit&timing=1)
+
+Click the highlighted card. Watch the edge of the opening as the first ship emerges. Keep the parked Waylark and the sill in sight as the crew turns. At Silver Landing, wait at least 20 seconds. A delivery used to dismiss the view around 12 seconds in. Choose **Return to concourse** to see the newly landed goods. Reload to repeat with a temporary pilot.
+
+Build `f8cd490b1e4e18b7` keeps the same camera. Passing ships ease down to 52 m/s within 450 m of the four freight terminals, with a gradual transition out to 950 m. Assigned flights retain their own speeds. WebGL spreads late exterior uploads over several frames and defers a parked ship repaint after expensive uploads. Add `&profile=1` to a timing link to show peak CPU times per operation. World and deck measurements include child operations. Avoid adding those figures together.
+
+| Desktop Chrome with WebGL | Prior peak between draws | Revised peak | Later samples |
+| --- | ---: | ---: | --- |
+| Verdant Reach | 74 ms | 44 ms and 41 ms on replay | 120 draws/s, 10–12 ms maximum gaps |
+| Silver Landing | 127 ms | 69 ms | 120 draws/s, 11–12 ms maximum gaps |
+
+These are individual browser runs before and after staggering uploads. Startup still hitches. One Verdant world draw took 30 ms at 5.49 seconds. The Silver Landing sky seam took 55 ms on first load. The receiving desk stayed closed until requested. The display hardware's actual presentation intervals and physical phone performance need separate checks.
+
+To measure the trajectories independently of browser performance, run `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json dist/review/dec14-marketnorth139/dealer.json dist/review/dec14-bids89/start.json`. Repeat at 30 and 120 Hz. Remove `--watch` to launch after 5.5 seconds. In 65 seconds at each rate, no traffic entered the camera or missed a redraw while moving more than half a pixel. At 60 Hz the largest 1080p centre step fell from 16.75 to 12.49 pixels at Verdant and from 30.67 to 12.26 at Silver Landing. The second Silver Landing pilot reached 15.86 pixels. All four pilots cleared their queues.
+
+## The night register
+
+[Start the watch](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightoffer) · [Answer Mara](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightclaim) · [Interception](http://127.0.0.1:8942/carrier-494/review-starts.html?start=pumpwatch) · [Find water](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightmarket) · [Buy the cans](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightshop) · [Collect payment](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightpay)
+
+The shortest review starts at **Answer Mara**. Scan Little Rain and compare the three offers. Read the [flight instructions](POSTGAME-PORTS.md#the-night-register) before closing the log. At the cashier, delivering eight cans should change the hold from 8 to 0 and the balance from 6,020 to 7,820 cr. The alternative uses 640 cr from your fee and leaves the cans aboard. Reload and try the other outcome.
+
+Regenerate the starting pilot with `node scripts/play/hollow-haulage.mjs <fresh-folder> water`. Run `node scripts/play/night-register.mjs <fresh-folder>/water-start.json <bond-folder> bond` and repeat from `<bond-folder>/hail.json` with separate new output folders and `guard` or `hold`. These seeded simulations restore the pilot after each step. Both loads were signed in all three runs. Little Rain reached port with 120/120 hull under bond and about 70/120 after the interception. The pledged delivery took a separate trip to Lantern Hollow and back. Eight cans cost 480 cr in this run. The actual quote depends on the market.
+
 ## Verdant Reach and Willow Landing windows
 
 [Verdant Reach departure](http://127.0.0.1:8942/carrier-491/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-491/review-landscape.html?start=clearexit&timing=1)

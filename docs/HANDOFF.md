@@ -1,5 +1,21 @@
 # Rook Meridian handoff
 
+## December 15 · Departure windows and The night register
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.
+
+**Review on this Mac.** [Verdant departure](http://127.0.0.1:8942/carrier-494/review-starts.html?start=departures) · [Silver Landing](http://127.0.0.1:8942/carrier-494/review-starts.html?start=silverpass) · [Cockpit](http://127.0.0.1:8942/carrier-494/review-landscape.html?start=clearexit) · [Answer Mara](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightclaim) · [Cashier](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightpay). Click the highlighted pilot. Add &timing=1&profile=1 to the desktop links for the draw meter and CPU samples. See BROWSER-QA.md for the other checkpoints and commands.
+
+**ec0ff0de.** A passing ship at Silver Landing accelerated to cruise near the rail. Keep scheduled crews on their own paths. Through traffic now eases down at the four freight hubs. Sixty-five seconds per save at 30, 60 and 120 Hz showed no camera strikes, stalls or skipped visible redraws. At 60 Hz Verdant peak projected travel dropped from 16.75 to 12.49 pixels and Silver from 30.67 to 12.26. A second Silver pilot peaked at 15.86. Another problem was market receipts closing the viewing bay after about 12 seconds. Update inventory immediately and defer the desk refresh while viewing. Verified in Chrome through the next delivery and return to the concourse.
+
+Spread late WebGL uploads across draws. Build f8cd490b1e4e18b7 showed startup peaks of 41 and 44 ms at Verdant and 69 ms at Silver in desktop Chrome. Sampled later windows reached 120 draws/s. Some hitches remain, including a 30 ms world draw after 5.49 s. Look at sky seam preparation, parked hull material uploads and glass readbacks next. Verify on a real landscape phone. Do not equate callback timing with display refresh.
+
+**96539a1e.** Ten Drift-29 patrol areas and an original optional water dispute. Scan a departing Juniper shuttle, sign up in the pilot log, scan the return and answer Mara before the 22 seconds of flight expire. scripts/play/night-register.mjs flew Little Rain through both signatures and a reload at each checkpoint. Bond paid 1,160. Refusal led to an interception and about 70/120 hull remaining on the shuttle. The water pledge cost 480 at Lantern Hollow and paid 1,800 on handoff. Chrome verified the choices and payment. Keep dist/review/dec15-melt470 and dec15-pump473, 474 and 478.
+
+**Verification and next steps.** The regional run passed 313 tests before the last traffic changes. The final focused run passed 104 including render, crossing, cruise, watch, review and launch checks. Use Node 22.16.0. Keep the 146 review pilots in /private/tmp/rook-slag107-starts.json and the local server under /private/tmp/rook-dec12-tank-replot-site. The test mirror /private/tmp/rook-seat24-check.3sgrV8 excludes pre-existing src/npc-cargo.js edits. Preserve those edits, three handoff spacing edits, .claude, notes and the two female target files. GitHub DNS still failed on push. Retry the branch push when reachable. The incremental dist/review/night-watch.bundle requires f711607d.
+
+Fly the remaining two Juniper crews under pressure, check hostile visits from outside, and audit Drift-29 through traffic separately from local ships. Continue Rift-7, Cinder Reach, Hollow Crown and the campaign work in TASKS.md. Keep the Senet scene as the quality gate before wider character changes.
+
 ## December 15 · Drift-29 shifts and parked shadows
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original campaign, regional traffic and visual work remain in progress. Keep the approved holosphere, landscape phone layout and single-scene Senet review. Keep 8942 and dist/review intact.
